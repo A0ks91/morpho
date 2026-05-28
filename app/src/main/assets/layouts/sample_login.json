@@ -1,0 +1,152 @@
+{
+  "$schema": "morpho://v1",
+  "version": 1,
+  "root": {
+    "type": "LinearLayout",
+    "id": "login_root",
+    "attributes": {
+      "orientation": "vertical",
+      "padding": 24,
+      "background": "#FF1A1A2E"
+    },
+    "layoutParams": {
+      "width": "match_parent",
+      "height": "match_parent"
+    },
+    "children": [
+      {
+        "type": "TextView",
+        "id": "title",
+        "attributes": {
+          "text": "Welcome to Morpho",
+          "textSize": 28,
+          "textColor": "#FFFFFF",
+          "gravity": "center"
+        },
+        "layoutParams": {
+          "width": "match_parent",
+          "height": "wrap_content",
+          "marginTop": 80
+        }
+      },
+      {
+        "type": "TextView",
+        "id": "subtitle",
+        "attributes": {
+          "text": "Sign in to continue",
+          "textSize": 16,
+          "textColor": "#A0A0B0",
+          "gravity": "center"
+        },
+        "layoutParams": {
+          "width": "match_parent",
+          "height": "wrap_content",
+          "marginTop": 12
+        }
+      },
+      {
+        "type": "TextView",
+        "id": "email_label",
+        "attributes": {
+          "text": "Email",
+          "textSize": 14,
+          "textColor": "#FFFFFF"
+        },
+        "layoutParams": {
+          "width": "wrap_content",
+          "height": "wrap_content",
+          "marginTop": 48
+        }
+      },
+      {
+        "type": "TextView",
+        "id": "email_input",
+        "attributes": {
+          "text": "Enter your email",
+          "textSize": 16,
+          "textColor": "#FFFFFF",
+          "background": "#FF16213E",
+          "padding": 16
+        },
+        "layoutParams": {
+          "width": "match_parent",
+          "height": "wrap_content",
+          "marginTop": 8
+        }
+      },
+      {
+        "type": "TextView",
+        "id": "password_label",
+        "attributes": {
+          "text": "Password",
+          "textSize": 14,
+          "textColor": "#FFFFFF"
+        },
+        "layoutParams": {
+          "width": "wrap_content",
+          "height": "wrap_content",
+          "marginTop": 24
+        }
+      },
+      {
+        "type": "TextView",
+        "id": "password_input",
+        "attributes": {
+          "text": "Enter your password",
+          "textSize": 16,
+          "textColor": "#FFFFFF",
+          "background": "#FF16213E",
+          "padding": 16
+        },
+        "layoutParams": {
+          "width": "match_parent",
+          "height": "wrap_content",
+          "marginTop": 8
+        }
+      },
+      {
+        "type": "Button",
+        "id": "login_button",
+        "attributes": {
+          "text": "Sign In",
+          "textSize": 16,
+          "textColor": "#FFFFFF",
+          "background": "#FF0F3460",
+          "padding": 16
+        },
+        "layoutParams": {
+          "width": "match_parent",
+          "height": "wrap_content",
+          "marginTop": 40
+        },
+        "interaction": {
+          "onClick": {
+            "action": "toast",
+            "target": "Login clicked!"
+          }
+        }
+      },
+      {
+        "type": "TextView",
+        "id": "signup_link",
+        "attributes": {
+          "text": "Don't have an account? Sign up",
+          "textSize": 14,
+          "textColor": "#FF0F3460",
+          "gravity": "center"
+        },
+        "layoutParams": {
+          "width": "match_parent",
+          "height": "wrap_content",
+          "marginTop": 24
+        },
+        "interaction": {
+          "onClick": {
+            "action": "toast",
+            "target": "Navigate to signup"
+          }
+        }
+      }
+    ]
+  }
+}

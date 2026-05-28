@@ -1,0 +1,51 @@
+package com.morpho.core.pool
+
+import java.nio.ByteBuffer
+
+object ThreadLocalBuffers {
+    private val intArrayTL = ThreadLocal.withInitial { IntArray(64) }
+    private val byteArrayTL = ThreadLocal.withInitial { ByteArray(4096) }
+    private val byteBufferTL = ThreadLocal.withInitial { ByteBuffer.allocateDirect(4096) }
+    private val floatArrayTL = ThreadLocal.withInitial { FloatArray(32) }
+    private val objArrayTL = ThreadLocal.withInitial { arrayOfNulls<Any?>(32) }
+
+    fun intArray(minSize: Int): IntArray {
+        val arr = intArrayTL.get()!!
+        return if (arr.size >= minSize) arr
+        else IntArray(minSize).also { intArrayTL.set(it) }
+    }
+
+    fun byteArray(minSize: Int): ByteArray {
+        val arr = byteArrayTL.get()!!
+        return if (arr.size >= minSize) arr
+        else ByteArray(minSize).also { byteArrayTL.set(it) }
+    }
+
+    fun byteBuffer(minSize: Int): ByteBuffer {
+        val buf = byteBufferTL.get()!!
+        return if (buf.capacity() >= minSize) {
+            buf.clear()
+            buf
+        } else ByteBuffer.allocateDirect(minSize).also { byteBufferTL.set(it) }
+    }
+
+    fun floatArray(minSize: Int): FloatArray {
+        val arr = floatArrayTL.get()!!
+        return if (arr.size >= minSize) arr
+        else FloatArray(minSize).also { floatArrayTL.set(it) }
+    }
+
+    fun objArray(minSize: Int): Array<Any?> {
+        val arr = objArrayTL.get()!!
+        return if (arr.size >= minSize) arr
+        else arrayOfNulls<Any?>(minSize).also { objArrayTL.set(it) }
+    }
+
+    fun clearAll() {
+        intArrayTL.set(IntArray(64))
+        byteArrayTL.set(ByteArray(4096))
+        byteBufferTL.set(ByteBuffer.allocateDirect(4096))
+        floatArrayTL.set(FloatArray(32))
+        objArrayTL.set(arrayOfNulls<Any?>(32))
+    }
+}

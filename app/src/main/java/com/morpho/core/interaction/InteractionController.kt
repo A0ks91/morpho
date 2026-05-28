@@ -1,0 +1,66 @@
+package com.morpho.core.interaction
+
+import android.view.View
+import com.morpho.core.render.Attr
+import com.morpho.core.dispatch.EventDispatcher
+import com.morpho.core.parser.ActionBinding
+import com.morpho.core.parser.ViewBlueprint
+
+class InteractionController {
+
+    fun bind(view: View, blueprint: ViewBlueprint) {
+        val context = view.context
+        val clickBinding = blueprint.getInteraction(Attr.ON_CLICK)
+        val longClickBinding = blueprint.getInteraction(Attr.ON_LONG_CLICK)
+        val focusBinding = blueprint.getInteraction(Attr.ON_FOCUS_CHANGE)
+
+        if (clickBinding == null && longClickBinding == null && focusBinding == null) return
+
+        view.tag = InteractionTag(clickBinding, longClickBinding, focusBinding)
+
+        if (clickBinding != null) view.setOnClickListener(CLICK_HANDLER)
+        if (longClickBinding != null) view.setOnLongClickListener(LONG_CLICK_HANDLER)
+        if (focusBinding != null) view.setOnFocusChangeListener(FOCUS_HANDLER)
+    }
+
+    companion object {
+        private val CLICK_HANDLER = View.OnClickListener { view ->
+            val tag = view.tag as? InteractionTag ?: return@OnClickListener
+            tag.onClick?.let { EventDispatcher.dispatch(view.context, view, "onClick", it) }
+        }
+
+        private val LONG_CLICK_HANDLER = View.OnLongClickListener { view ->
+            val tag = view.tag as? InteractionTag ?: return@OnLongClickListener false
+            tag.onLongClick?.let { EventDispatcher.dispatch(view.context, view, "onLongClick", it) }
+            true
+        }
+
+        private val FOCUS_HANDLER = View.OnFocusChangeListener { view, hasFocus ->
+            if (!hasFocus) return@OnFocusChangeListener
+            val tag = view.tag as? InteractionTag ?: return@OnFocusChangeListener
+            tag.onFocusChange?.let { EventDispatcher.dispatch(view.context, view, "onFocusChange", it) }
+        }
+
+        @JvmStatic
+        fun bindDirect(view: View, eventAttrId: Int, actionName: String?) {
+            val context = view.context
+            val binding = ActionBinding(actionName ?: "")
+            view.tag = InteractionTag(
+                onClick = if (eventAttrId == Attr.ON_CLICK) binding else null,
+                onLongClick = if (eventAttrId == Attr.ON_LONG_CLICK) binding else null,
+                onFocusChange = if (eventAttrId == Attr.ON_FOCUS_CHANGE) binding else null
+            )
+            when (eventAttrId) {
+                Attr.ON_CLICK -> view.setOnClickListener(CLICK_HANDLER)
+                Attr.ON_LONG_CLICK -> view.setOnLongClickListener(LONG_CLICK_HANDLER)
+                Attr.ON_FOCUS_CHANGE -> view.setOnFocusChangeListener(FOCUS_HANDLER)
+            }
+        }
+    }
+}
+
+data class InteractionTag(
+    val onClick: ActionBinding?,
+    val onLongClick: ActionBinding?,
+    val onFocusChange: ActionBinding?
+)

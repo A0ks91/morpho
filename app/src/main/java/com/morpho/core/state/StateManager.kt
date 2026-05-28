@@ -1,0 +1,90 @@
+package com.morpho.core.state
+
+import android.content.Context
+import android.util.SparseArray
+import android.view.View
+import android.view.ViewGroup
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Orchestrates per-activity state storage and synchronization.
+ * Uses SparseArray for memory-efficient int-keyed state storage.
+ */
+object StateManager {
+    private val memoryStore = ConcurrentHashMap<String, SparseArray<ViewState>>()
+    private val cachedMap = ThreadLocal<HashMap<String, ViewState>>()
+
+    private fun getCachedMap(): HashMap<String, ViewState> {
+        return cachedMap.get() ?: HashMap<String, ViewState>(128).also { cachedMap.set(it) }
+    }
+
+    fun saveState(context: Context, scope: String, root: View) {
+        val scopeStore = memoryStore.getOrPut(scope) { SparseArray() }
+        synchronized(scopeStore) {
+            traverseAndSave(root, scopeStore)
+        }
+        getCachedMap().let { map ->
+            convertToMap(scopeStore, map)
+            StateSyncEngine.flushToDisk(context, scope, map)
+            map.clear()
+        }
+    }
+
+    fun restoreState(context: Context, scope: String, root: View) {
+        val scopeStore = memoryStore.getOrPut(scope) { SparseArray() }
+        synchronized(scopeStore) {
+            if (scopeStore.size() == 0) {
+                StateSyncEngine.readFromDisk(context, scope)?.let { diskMap ->
+                    diskMap.forEach { (idKey, state) ->
+                        val idInt = idKey.toIntOrNull() ?: return@forEach
+                        scopeStore.put(idInt, state)
+                    }
+                }
+            }
+            traverseAndRestore(root, scopeStore)
+        }
+    }
+
+    private fun traverseAndSave(view: View, store: SparseArray<ViewState>) {
+        val id = view.id
+        if (id != View.NO_ID) {
+            val serializer = ViewStateRegistry.getSerializer(view.javaClass) as? ViewStateSerializer<View>
+            serializer?.serialize(view)?.let { state ->
+                store.put(id, state)
+            }
+        }
+
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                traverseAndSave(view.getChildAt(i), store)
+            }
+        }
+    }
+
+    private fun traverseAndRestore(view: View, store: SparseArray<ViewState>) {
+        val id = view.id
+        if (id != View.NO_ID) {
+            store.get(id)?.let { state ->
+                val serializer = ViewStateRegistry.getSerializer(view.javaClass)
+                serializer?.deserialize(view, state)
+            }
+        }
+
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                traverseAndRestore(view.getChildAt(i), store)
+            }
+        }
+    }
+
+    private fun convertToMap(store: SparseArray<ViewState>, reuse: HashMap<String, ViewState>) {
+        reuse.clear()
+        for (i in 0 until store.size()) {
+            reuse[store.keyAt(i).toString()] = store.valueAt(i)
+        }
+    }
+
+    fun clearState(scope: String) {
+        memoryStore.remove(scope)
+    }
+}

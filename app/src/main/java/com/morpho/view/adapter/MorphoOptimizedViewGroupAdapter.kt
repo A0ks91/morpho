@@ -1,0 +1,13 @@
+package com.morpho.view.adapter
+
+import android.content.Context
+import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.view.MorphoOptimizedViewGroup
+
+class MorphoOptimizedViewGroupAdapter : ViewAdapter<MorphoOptimizedViewGroup> {
+    override fun createView(context: Context): MorphoOptimizedViewGroup = MorphoOptimizedViewGroup(context)
+    
+    override fun applyAttributes(view: MorphoOptimizedViewGroup, blueprint: ViewBlueprint) {
+        // Apply attributes from blueprint
+    }
+}

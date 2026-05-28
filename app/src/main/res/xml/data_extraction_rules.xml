@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="files" path="morpho_state" />
+        <exclude domain="files" path="morpho_state/temp" />
+    </cloud-backup>
+</data-extraction-rules>

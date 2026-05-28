@@ -1,0 +1,1454 @@
+{
+  "/home/abdo/AndroidStudioProjects/morpho/gradlew": {
+    "mtime": 1776713442.4341862,
+    "hash": "266606e78242737ef3da02a80ea0564d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/settings.gradle.kts": {
+    "mtime": 1778444536.9224598,
+    "hash": "b525930940d3a24cf7461ba7247c4ea8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/build.gradle.kts": {
+    "mtime": 1776975690.1860442,
+    "hash": "6e8a4dfe9a818c202c979fcdda1b45d6"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/morpho-gradle-plugin/build.gradle.kts": {
+    "mtime": 1778445645.480328,
+    "hash": "84c48eb17c2c2022e48a61cf909e8117"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/morpho-gradle-plugin/src/main/kotlin/com/morpho/gradle/MorphoGradlePlugin.kt": {
+    "mtime": 1778455593.6037347,
+    "hash": "57d9feb8dc0025d460c8a0299b98bc71"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/ksp-processor/build.gradle.kts": {
+    "mtime": 1778356478.3263423,
+    "hash": "f76210c4bb7ac4ed56910a6118f1b9df"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/ksp-processor/src/main/kotlin/com/morpho/ksp/MorphoProcessor.kt": {
+    "mtime": 1779012140.2413056,
+    "hash": "9bfee8083b9900f2ef55724385377c0f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/build.gradle.kts": {
+    "mtime": 1778445596.6064222,
+    "hash": "5c8ad23853fbefd7e6ac577707927d32"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/ir/DirectMappedBinaryTest.kt": {
+    "mtime": 1778961542.5794842,
+    "hash": "08aec69972d277248508297822f196ab"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/pool/ThreadLocalBuffersTest.kt": {
+    "mtime": 1778961500.16067,
+    "hash": "615890cd4a2b4b4dab5ffe9e2bd7b34c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/pool/AdaptiveViewPoolTest.kt": {
+    "mtime": 1778961780.8694408,
+    "hash": "15c0e1c6d7fb251ebde4fea944fe3c2c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/pool/ViewPoolTest.kt": {
+    "mtime": 1778961491.1087096,
+    "hash": "58668bbdcfab2d6ed92af00b0e37345b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/pool/MorphoArenaTest.kt": {
+    "mtime": 1778961470.2068012,
+    "hash": "3bb5d8adff9ac54775cc49d98d4ff253"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/parser/PackedAttributeArrayTest.kt": {
+    "mtime": 1778961848.1991177,
+    "hash": "c434817a01929b0eddd3866ca5d34dc5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/parser/AttrHashIndexTest.kt": {
+    "mtime": 1778961888.0219216,
+    "hash": "275064dbba3d0a4a22e4f96554ed2b0b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/parser/ViewBlueprintTest.kt": {
+    "mtime": 1778961870.2060094,
+    "hash": "db0212537f30b4f7b18351bfaa52c87c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/test/kotlin/com/morpho/core/state/StateDiffEngineTest.kt": {
+    "mtime": 1778961772.0404797,
+    "hash": "ab09a283c240af492abc7de0ee750761"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/tooling/LayoutPreviewGenerator.kt": {
+    "mtime": 1777026588.4556572,
+    "hash": "5503d1b4e3b03da8fc7620de910be1f7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/testFixtures/java/com/morpho/fixtures/java/JavaFixtures.java": {
+    "mtime": 1778439365.2425196,
+    "hash": "feb0115790cb5c567674c5faa0c87764"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/testFixtures/java/com/morpho/fixtures/java/JavaTestView.java": {
+    "mtime": 1778439362.1155248,
+    "hash": "a0d37dfd955bd008e98ec9be9212329d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/testFixtures/java/com/morpho/fixtures/java/JavaTestViewAdapter.java": {
+    "mtime": 1778439359.803985,
+    "hash": "21c89e1aba92d85118c0431fbbc0e5ce"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/testFixtures/java/com/morpho/fixtures/kotlin/KotlinFixtures.kt": {
+    "mtime": 1778357021.0616305,
+    "hash": "04995d23471f14df6c4f1a90c86bec6d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/MainActivity.kt": {
+    "mtime": 1776983275.4268484,
+    "hash": "53ce0003754a63963cf087189913b1f9"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/custom/CustomViewRegistry.kt": {
+    "mtime": 1778289981.900807,
+    "hash": "51807592b35118e7431690c697e89c93"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/custom/MorphoTextureView.kt": {
+    "mtime": 1778289929.0794709,
+    "hash": "df96b31d70570658576564a3d2970d85"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/ScrollViewAdapter.kt": {
+    "mtime": 1778357021.0641239,
+    "hash": "bc4a5c1138c759aec1bcc958c9aff5b9"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/MorphoTextureViewAdapter.kt": {
+    "mtime": 1778289981.9012997,
+    "hash": "b443a14025feb728ae358cf475bc68e9"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/TextViewAdapter.kt": {
+    "mtime": 1779011890.0609891,
+    "hash": "eac45fa629c2dfed1ae46ac32c6eb657"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/LinearLayoutAdapter.kt": {
+    "mtime": 1779011871.5279658,
+    "hash": "68752932779358c0828ebc70a333f012"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/ConstraintLayoutAdapter.kt": {
+    "mtime": 1778366016.1569564,
+    "hash": "357a0b5d2de77163abc7359b621e2ab7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/ViewPropertyApplyer.kt": {
+    "mtime": 1779011847.3739352,
+    "hash": "cf85838d251f152851dc8e96b18efde8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/ImageViewAdapter.kt": {
+    "mtime": 1779011880.5859773,
+    "hash": "a0aa56647e6ba2321febe5de6ac70ccc"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/MorphoOptimizedViewGroupAdapter.kt": {
+    "mtime": 1778289981.9019237,
+    "hash": "64b6b1762ad96c7097e2947fb3d352e7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/ButtonAdapter.kt": {
+    "mtime": 1779011891.9379916,
+    "hash": "7547001688ced60757d6066e4ab1c786"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/ViewAdapter.kt": {
+    "mtime": 1778442105.3940377,
+    "hash": "b07eec9581fd673d098294a76dd075b2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/view/adapter/RecyclerViewAdapter.kt": {
+    "mtime": 1778367989.2447262,
+    "hash": "807ca150205abbd37f1cac66362e3080"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/sample/CustomViews.kt": {
+    "mtime": 1778436667.7904384,
+    "hash": "a6e400a10c4ffae5db347470e12755ba"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/api/Morpho.kt": {
+    "mtime": 1779012057.1732004,
+    "hash": "05e39c1cc95e7a651ff0383180372619"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/annot/LayoutValidation.kt": {
+    "mtime": 1778289916.722505,
+    "hash": "0dc94154821e430fdc94a9c9a5e77b8a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/annot/MorphoView.java": {
+    "mtime": 1778289916.736505,
+    "hash": "ebb6ea225b8255f3ef5821f40e5a8caf"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/annot/AttrType.java": {
+    "mtime": 1778289916.714505,
+    "hash": "840b0cecb219959a161d6a5cc1f0af3d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/annot/MorphoAttr.java": {
+    "mtime": 1778289916.729505,
+    "hash": "af60ef0a1f8414a53266e33aa8551ff7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/testing/LayoutSnapshot.kt": {
+    "mtime": 1778366003.520003,
+    "hash": "bae8d924d13a76ba26f1f47860dd0c1d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/sdui/SduiEngine.kt": {
+    "mtime": 1778366804.9730515,
+    "hash": "78d2dd393215b95e646e70a1359e360a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/ui/debug/LayoutDebugOverlay.kt": {
+    "mtime": 1777027443.3595216,
+    "hash": "a838eb173e1ef294fcb28272cac3daf2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/ui/theme/Type.kt": {
+    "mtime": 1776713452.5188923,
+    "hash": "51dbe9b6d646fddfe2cb2aa5f5a71775"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/ui/theme/Theme.kt": {
+    "mtime": 1776713457.8793342,
+    "hash": "fe24b02e6dca433e97d22f812b95c437"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/ui/theme/Color.kt": {
+    "mtime": 1776713452.4730115,
+    "hash": "ebcda6d2c1c7a8f555bb583372c032b5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/compose/MorphoComposeView.kt": {
+    "mtime": 1776897104.2820685,
+    "hash": "d8c2d482734bdf5279bbdb627739add6"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/vm/MorphoViewModel.kt": {
+    "mtime": 1778360289.0378165,
+    "hash": "417dcb1a0d30373d217d00cb45ee19c7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/inflation/MorphoViewStub.kt": {
+    "mtime": 1776982723.3539803,
+    "hash": "6eeabf935aab06a10d637f22212c976a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/inflation/AsyncAttributePipeline.kt": {
+    "mtime": 1778442106.6670356,
+    "hash": "54a9869c535d5d7794e296cc89b2970e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/inflation/ResolvedAttributeStore.kt": {
+    "mtime": 1778357021.0677607,
+    "hash": "dd527d9ba9d88a135e43a051c37c9d0c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/inflation/LayeredInflater.kt": {
+    "mtime": 1779012474.6934612,
+    "hash": "d942b94ae09e660c2fe37263a728ffdb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/animation/ViewAnimations.kt": {
+    "mtime": 1777028332.8476157,
+    "hash": "f3036933f187dc7a9683460a11ba7032"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/animation/LayoutAnimations.kt": {
+    "mtime": 1778365987.225063,
+    "hash": "1f0f0c7bf887d2de89d7715fe787b3b6"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/expr/ExpressionEvaluator.kt": {
+    "mtime": 1778289928.8914714,
+    "hash": "820b3c3d5ca3783d76bfad31225b1ce5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/security/IntegrityChecker.kt": {
+    "mtime": 1778289928.9164712,
+    "hash": "c9a159224e42561bbdf02fcf87706d9e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/security/LayoutSignVerifier.kt": {
+    "mtime": 1778289928.9074714,
+    "hash": "35fe953f2070675aed9d17640ac9e69f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/view/ViewFactoryRegistry.kt": {
+    "mtime": 1778434384.6986263,
+    "hash": "0dbadfc30c49de489b2761749c945c99"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/view/MorphoOptimizedViewGroup.kt": {
+    "mtime": 1778289940.7314386,
+    "hash": "b38ca1dbd09d3e5ca48595e4349b4f81"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/view/ViewPreMeasurementCache.kt": {
+    "mtime": 1778289940.7024386,
+    "hash": "7bd181e2517f0652866772d28a5df3c4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/util/MorphoAssertions.kt": {
+    "mtime": 1777027555.8448868,
+    "hash": "f7d3fa3f95372afb8204d3532e88c6fa"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/util/LayoutDiffer.kt": {
+    "mtime": 1777027385.9547172,
+    "hash": "f26a89c1b6d846b67e5b5dd92554f64a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/util/ViewExtensions.kt": {
+    "mtime": 1777059459.6020525,
+    "hash": "acdd6c825617d0a2d582d118c07a7446"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/util/SafeLazy.kt": {
+    "mtime": 1777026547.8049898,
+    "hash": "25f7e365e2324a1b78ec723b5b278042"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/ir/DirectMappedBinary.kt": {
+    "mtime": 1778961933.508698,
+    "hash": "3a1d28e697c5f29c313795a1f9fd8ccb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/ir/IRCacheManager.kt": {
+    "mtime": 1778368919.663328,
+    "hash": "e55a180037ca726939abf14eaa11f362"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/ir/BinaryCompiler.kt": {
+    "mtime": 1778368919.6413279,
+    "hash": "5b6d2d4dfa4652fc928ad7c6e95d24b8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/validation/LayoutValidator.kt": {
+    "mtime": 1777028080.5556335,
+    "hash": "9e887e0e28fe0b30a384a94d0ddc69e6"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/benchmark/MorphoProfiler.kt": {
+    "mtime": 1778367508.3224826,
+    "hash": "091260a8f06b6f86b84a02a27ff4ca26"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/pool/MemoryPressureManager.kt": {
+    "mtime": 1779012254.49845,
+    "hash": "3f7fd5bbec8f14832a63e31fe37bf093"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/pool/ViewPool.kt": {
+    "mtime": 1778289981.9128761,
+    "hash": "b6108831be25e27df07b4872aa2c6382"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/pool/ThreadLocalBuffers.kt": {
+    "mtime": 1778367642.6339922,
+    "hash": "7384ca0e5eb8fd8e3543f7905e34a76a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/pool/MorphoArena.kt": {
+    "mtime": 1778365800.8417504,
+    "hash": "41541d57978e33c40d73f1d0db0306cd"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/pool/AdaptiveViewPool.kt": {
+    "mtime": 1778357210.338643,
+    "hash": "6f4b9c7eecc2cfb5306c96d2792fd930"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/MorphoBufferReader.kt": {
+    "mtime": 1778363314.0986216,
+    "hash": "e05f4a96b899a7600902e883a13b4be1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/AttrHashIndex.kt": {
+    "mtime": 1778359484.6687582,
+    "hash": "36eabe820c7221e5fcbd67953a0b7415"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/MoshiStreamingParser.kt": {
+    "mtime": 1778441938.888311,
+    "hash": "86bad4b3121019692574ebf8e68cd2ad"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/LayoutNode.kt": {
+    "mtime": 1778359563.6075675,
+    "hash": "618bfc34b84314c8eff87cc98e3abe9d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/PackedAttributeArray.kt": {
+    "mtime": 1778961299.13155,
+    "hash": "cad8306ea757f77190188b00756076b5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/ViewBlueprintCloner.kt": {
+    "mtime": 1778357021.0703256,
+    "hash": "b17d942f800bf39ee0e7a9bf1bf9f4aa"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/BlueprintCompiler.kt": {
+    "mtime": 1778364203.4817839,
+    "hash": "07fe6b11fb36671a4ff6c544020f2f11"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/ViewBlueprint.kt": {
+    "mtime": 1779011828.3799179,
+    "hash": "1d435871941515a84e0af661d99b7f36"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/LayoutErrorRecovery.kt": {
+    "mtime": 1777027755.7152717,
+    "hash": "d679dc637cd91f9d9cb5b1025318d017"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/parser/LayoutParser.kt": {
+    "mtime": 1777025539.6719158,
+    "hash": "97c891a1211f516fee8d56eb8c7342f0"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/plugin/PluginSystem.kt": {
+    "mtime": 1778365995.2400336,
+    "hash": "382b553c93b2741656dc2d8316978239"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/i18n/Localization.kt": {
+    "mtime": 1778366014.7809615,
+    "hash": "9e8360fb6f65fcc8c318788e15556ecf"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/dispatch/EventDispatcher.kt": {
+    "mtime": 1778362873.3079205,
+    "hash": "96bf1f56a9f15814fd577ca8dc766a33"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/dispatch/BatchPropertyApplicator.kt": {
+    "mtime": 1778365293.2003727,
+    "hash": "ad3535754cd83eb1f9dd470f212a09f2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/dispatch/ZeroAllocEventDispatcher.kt": {
+    "mtime": 1778367517.863448,
+    "hash": "9f26a5c5fa039c65950f9cf52ea26341"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/dispatch/RenderThreadDispatcher.kt": {
+    "mtime": 1778357445.7634027,
+    "hash": "e1faaf068a0462f273739347ddd8bde9"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/navigation/NavigationGraph.kt": {
+    "mtime": 1778366105.0276287,
+    "hash": "15ce187829d833f684234ffe30dabf83"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/render/ResourceResolver.kt": {
+    "mtime": 1778448705.3369567,
+    "hash": "424c1e70b73a8c1a948b788b9d525228"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/render/LayoutSnapshot.kt": {
+    "mtime": 1778289940.6714387,
+    "hash": "05d5ab4ba447cfb86b17493a063adf75"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/render/MorphoAttributes.kt": {
+    "mtime": 1778442105.4720376,
+    "hash": "73320df23d8a92988acb178466f8f13c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/render/DirectAttributeSetters.kt": {
+    "mtime": 1778442150.0909643,
+    "hash": "0e5fdadd0c607e3888475d1e2953406a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/resource/ResourcesBridge.kt": {
+    "mtime": 1778446674.58213,
+    "hash": "52b62c21065763ef970e10ba92b27634"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/StringStore.kt": {
+    "mtime": 1778363920.6687198,
+    "hash": "10db7f3d79fd5c304350cb2f1db5bbbc"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/FlowBinding.kt": {
+    "mtime": 1778366779.4921446,
+    "hash": "cd799c5bdfe663c33443fcc0c65e7174"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/BindingExpression.kt": {
+    "mtime": 1778447658.660053,
+    "hash": "0e63d738e95e20cd8be030731f735408"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/ObservableArrayList.kt": {
+    "mtime": 1778364006.1754367,
+    "hash": "e0a14fab4300d9d3239f50991ec692ac"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/BindingScope.kt": {
+    "mtime": 1778360268.081867,
+    "hash": "ff7d5ad00830fabf3dadf3852b7c066e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/BindingExtractor.kt": {
+    "mtime": 1778359644.1403732,
+    "hash": "ae79171e8c95227d60b30d4842339dfb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/ObservableProperty.kt": {
+    "mtime": 1778360672.3808703,
+    "hash": "1818d121450b6d586d21525f38f8ff65"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/ViewDataBinder.kt": {
+    "mtime": 1778364397.6801412,
+    "hash": "f47b9bdbf3b167196684571066762c09"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/bind/ObservableArrayMap.kt": {
+    "mtime": 1778364018.2023969,
+    "hash": "8d20b61816a0a9dd63231df83327908b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/ChangeTracker.kt": {
+    "mtime": 1778449126.5241497,
+    "hash": "60cc8de38201336e666ba1038097d875"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/ViewState.kt": {
+    "mtime": 1776893142.4948587,
+    "hash": "f66d37240486363c0d796af1bff57385"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/StateManager.kt": {
+    "mtime": 1776970686.3134477,
+    "hash": "5b0e9ebc14c2ceb83216a058a9506712"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/BinaryStatePersistence.kt": {
+    "mtime": 1776893332.1236978,
+    "hash": "3e1c897bbc2a8713051c7c9cb7df6861"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/MorphoSharedMemory.kt": {
+    "mtime": 1776897642.9909744,
+    "hash": "470c6d98051dbab5667b98f612a402f4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/StateMachine.kt": {
+    "mtime": 1779011788.9429402,
+    "hash": "b66298a849e9b103675c4d49a0820932"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/StateDiffEngine.kt": {
+    "mtime": 1778962039.6791756,
+    "hash": "2241447b05656cbdacff3e71f24901a2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/ViewStateRegistry.kt": {
+    "mtime": 1776955285.724384,
+    "hash": "ef3fc7066e2518272a0bff7246f967a1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/StateSyncEngine.kt": {
+    "mtime": 1776963078.661204,
+    "hash": "781b38f6e9d7c47e716b8cd892ae8955"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/BlueprintHotReloader.kt": {
+    "mtime": 1776972019.76791,
+    "hash": "6d8b15eab560f7a1a425a2455d12fe9e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/state/IncrementalPatchEngine.kt": {
+    "mtime": 1779012518.096426,
+    "hash": "42e26c0d08d6ba11509372a0f9a4bef5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/interaction/AccessibilityInjector.kt": {
+    "mtime": 1778432710.048406,
+    "hash": "e2a712a0a81997f9803cea562dfd4b46"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/interaction/InteractionController.kt": {
+    "mtime": 1778432842.9734902,
+    "hash": "977fb6b55dbbbdfbe7a7a52cb94d27ee"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/interaction/AccessibilityHelpers.kt": {
+    "mtime": 1778367559.443296,
+    "hash": "ad1b76ff4f5d6c41946336eac83172e1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/inflate/PagingInflater.kt": {
+    "mtime": 1778366116.089588,
+    "hash": "7ed48a847d5a7f864c3069b99930a06d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/inflate/ViewInflator.kt": {
+    "mtime": 1779012467.441467,
+    "hash": "74ff4f84f56be41f386fcd265771df76"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/inflate/DirectViewInflation.kt": {
+    "mtime": 1779012598.8603604,
+    "hash": "41364caff3f4dadb755274691347a087"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/lifecycle/MultiWindowSupport.kt": {
+    "mtime": 1778367603.468135,
+    "hash": "8442f690bb57124bcb46ce66baab5b53"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/lifecycle/PersistenceMode.kt": {
+    "mtime": 1776946293.1064806,
+    "hash": "4d6ed3d0e019a28c46a1937e79c24835"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/events/ActionHandler.kt": {
+    "mtime": 1776893057.567324,
+    "hash": "f7afc55e28240f998f042d2e6373a7e5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/core/events/ActionRegistry.kt": {
+    "mtime": 1776893063.6749732,
+    "hash": "35b34fc74bedf186fefd185f4ee80cfd"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/integration/MorphoDelegate.kt": {
+    "mtime": 1778366800.487068,
+    "hash": "8550f94f610711b8bafcbac450e8fe01"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/integration/MorphoComposable.kt": {
+    "mtime": 1778365869.1074986,
+    "hash": "6d05b7a471f05d5a09054c85f623f32a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/integration/MorphoActivity.kt": {
+    "mtime": 1778289981.9218605,
+    "hash": "3b673f8645412e12059dbad083338c87"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/java/com/morpho/adapters/WidgetAdapters.kt": {
+    "mtime": 1778357021.07487,
+    "hash": "81c9c06c7e8669ce56d005bed11f33be"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho_hardware_renderer.cpp": {
+    "mtime": 1778431849.2983334,
+    "hash": "e7a0e2f7ad1f666073343678189286ed"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho-json-parser.cpp": {
+    "mtime": 1778434957.495217,
+    "hash": "32346db4050332497ab815b5eae81d76"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho_renderer.cpp": {
+    "mtime": 1778431836.602204,
+    "hash": "c97a1b047448061a02153093c02486f5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho-sha256.h": {
+    "mtime": 1778434812.812321,
+    "hash": "69a65f0f2e717bea8f2ea09c3fa3ed7e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho_wasm.cpp": {
+    "mtime": 1778431882.653673,
+    "hash": "19a05f19aff9e9210258f07f1dfef450"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho_mmap.cpp": {
+    "mtime": 1778431818.1281028,
+    "hash": "6b54db5b97e8da3d06600da70ff9d986"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho-optimizer.cpp": {
+    "mtime": 1778432569.888417,
+    "hash": "ea70e1c691be3d1e54cc554f35d6893a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho-compiler.cpp": {
+    "mtime": 1778434854.8892927,
+    "hash": "0ba55dd49277975ec1d47fc69ef2bac1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho_scheduler.cpp": {
+    "mtime": 1778431865.5174985,
+    "hash": "d5122d047ed939a90ef99469d8d05345"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho-bytecode.h": {
+    "mtime": 1778432374.2295153,
+    "hash": "8e6ba1d8e0f038a5f37a9feee1579585"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho-bytecode.cpp": {
+    "mtime": 1778432894.440508,
+    "hash": "91eb1276ce0f3e8c0082a053e860699f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/morpho-native.cpp": {
+    "mtime": 1778431751.01391,
+    "hash": "e0f059a62e3f77f532d0b0d0b130dbd0"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/build-cross.py": {
+    "mtime": 1777070227.9095347,
+    "hash": "b893c1f3cc730a3afc36d5847b70151a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/build.zig": {
+    "mtime": 1777070227.9115365,
+    "hash": "8c0b09545d81210b32fda06639334221"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/testutils.py": {
+    "mtime": 1777070227.9762495,
+    "hash": "06fbf1f5f2eb527d5b1fcbe5d9ec5c08"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/run-spec-test.py": {
+    "mtime": 1777070228.6795642,
+    "hash": "b68e0d3ef9ce7bc05b38c8a5ec3f1126"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/run-wasi-test.py": {
+    "mtime": 1777070228.681568,
+    "hash": "f105140d6a908762964c544969a6c60f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/stream/stream.c": {
+    "mtime": 1777070228.8065753,
+    "hash": "9083a2c3cfa60ed428aae81d06b6c202"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/raymarcher/raymarcher.cpp": {
+    "mtime": 1777070228.7745733,
+    "hash": "4db409271b7342dd9fbd7dc314f7b128"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/mandelbrot/doubledouble.h": {
+    "mtime": 1777070228.7575803,
+    "hash": "34a8b939f5090e26417ca20e0fdad56e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/mandelbrot/colors.h": {
+    "mtime": 1777070228.755569,
+    "hash": "6db4c82fb8207c49caade5dba7b94a22"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/mandelbrot/mandel.c": {
+    "mtime": 1777070228.7635772,
+    "hash": "ad92e6040a06af0d2a98d770385d86a4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/mandelbrot/mandel_dd.c": {
+    "mtime": 1777070228.7685795,
+    "hash": "6159e705316740b1958cf27b09c2740a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/c-ray/c-ray-f.c": {
+    "mtime": 1777070228.7165704,
+    "hash": "4fe8085336595e9ee1984a78f9afd1fe"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/smallpt/smallpt-ex.cpp": {
+    "mtime": 1777070228.7995741,
+    "hash": "d437ef9bb12ec82dbcae2e577cb762bb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/smallpt/smallpt.cpp": {
+    "mtime": 1777070228.8025734,
+    "hash": "eac725ce6b8bafecfa12a11028c066f5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/simple/test.c": {
+    "mtime": 1777070228.784569,
+    "hash": "1a9a1745632bdec21c18f7df1a1d5684"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/simple/wasm_api.h": {
+    "mtime": 1777070228.7875693,
+    "hash": "4f9ea716d3b7b739dc450cf4d276248f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/lang/fib.c": {
+    "mtime": 1777070228.6425636,
+    "hash": "40ce289e9c47fc7be39dd0f784e2dda2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/lang/fib.js": {
+    "mtime": 1777070228.6465664,
+    "hash": "0f56858282cc1e3ebc522981aaf02038"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/lang/fib.min.js": {
+    "mtime": 1777070228.6515667,
+    "hash": "7bb8427079ee40aa0d67f49f0d2c8df9"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/lang/fib.py": {
+    "mtime": 1777070228.6525657,
+    "hash": "bf64f523656cb66e788cb5fa3111f988"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/lang/fib.lua": {
+    "mtime": 1777070228.6495657,
+    "hash": "a2bc8241111f1f4c3491ae61ec914f23"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/internal/m3_test.c": {
+    "mtime": 1777070228.6325667,
+    "hash": "5ca0ef44ebf4c9525824dbf1efe3a244"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/internal/tailcall/ops.c": {
+    "mtime": 1777070228.6375613,
+    "hash": "6b281a2e9d3ec388edcdc72ece6793a8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_tracer.h": {
+    "mtime": 1777070228.5605643,
+    "hash": "c3710a8b3e7b63bc466fdc58b3c99608"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_exec_defs.h": {
+    "mtime": 1777070228.6015604,
+    "hash": "4a2382462a22822c15e4a678a8c6b174"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_env.h": {
+    "mtime": 1777070228.5945601,
+    "hash": "aefa84a04e5dfb9a803eea7cf8a2f58f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/wasm3_defs.h": {
+    "mtime": 1777070228.61756,
+    "hash": "432f4f78d68dc5873221a03339ee4275"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_meta_wasi.c": {
+    "mtime": 1777070228.5545564,
+    "hash": "dbd5cfb75585aa54aed7f66b5c796ded"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_code.h": {
+    "mtime": 1777070228.5725617,
+    "hash": "6a95838190f7d47fc4752fbd7d55219c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_function.c": {
+    "mtime": 1777070228.6035595,
+    "hash": "7cafe6cf0c98c968ee2a3ed02023cd2a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_libc.c": {
+    "mtime": 1777070228.5495584,
+    "hash": "d8c22d0c0750e09cc42e7a9cd237c8d6"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_wasi.h": {
+    "mtime": 1777070228.5655575,
+    "hash": "a8995e18ba53ec5022a3e521fb2b9d93"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_module.c": {
+    "mtime": 1777070228.612562,
+    "hash": "35de5467c1f28119938478c4ab8ff3a3"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_config.h": {
+    "mtime": 1777070228.5805614,
+    "hash": "19dac723ced72585d7175f2d259a7afb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_compile.c": {
+    "mtime": 1777070228.575557,
+    "hash": "053913aac6aac9db4e418eb944510b23"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_bind.c": {
+    "mtime": 1777070228.5675576,
+    "hash": "6b350571719c3c485b7ef8e8eafa6eed"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_core.c": {
+    "mtime": 1777070228.5855584,
+    "hash": "9a58b87f07e4ea6f2eb948bc2e206ff5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_wasi.c": {
+    "mtime": 1777070228.5645614,
+    "hash": "22d6088f80e5e74df161a6630abc17c1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_exec.h": {
+    "mtime": 1777070228.6005619,
+    "hash": "2b4c1e2536ab7f8a2b2e954068ffb6ff"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_exec.c": {
+    "mtime": 1777070228.5985613,
+    "hash": "a1d1689dafa7b3bae7e2b94e329be276"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_info.h": {
+    "mtime": 1777070228.609562,
+    "hash": "d7688e812672a4c80decf285e2d9c6f7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_info.c": {
+    "mtime": 1777070228.6075652,
+    "hash": "aefc54f340f469ba14dabf2de3698560"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_uvwasi.c": {
+    "mtime": 1777070228.5625565,
+    "hash": "fb357482594f8c9691903853aeb4fa1e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_tracer.c": {
+    "mtime": 1777070228.5585582,
+    "hash": "3496d9a4bb4d8e8ca88d4593539ca010"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_config_platforms.h": {
+    "mtime": 1777070228.5835676,
+    "hash": "dac618ba4b28abea2cbbc4fc8c7427de"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_function.h": {
+    "mtime": 1777070228.6045601,
+    "hash": "849a438de58d165ba8c5fbe81751a62a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_core.h": {
+    "mtime": 1777070228.5875638,
+    "hash": "aad55bd097432f5bc6204a7ad2e5a8bd"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_code.c": {
+    "mtime": 1777070228.57056,
+    "hash": "1af2088bf9a2578c78a1316a5d99361a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_api_libc.h": {
+    "mtime": 1777070228.5515609,
+    "hash": "c338eb22dcd807a23685c01aba036f18"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/wasm3.h": {
+    "mtime": 1777070228.616565,
+    "hash": "a193ecc825043d5195b470ec6a68030e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_compile.h": {
+    "mtime": 1777070228.577559,
+    "hash": "bdcfbfd9515942f9bc27aab1470a34c3"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_env.c": {
+    "mtime": 1777070228.5915608,
+    "hash": "3964f4fdf9b31b12e39adb885dfd5b34"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_bind.h": {
+    "mtime": 1777070228.5685577,
+    "hash": "eec632e6d8c455fb77676ada886d7324"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_exception.h": {
+    "mtime": 1777070228.596562,
+    "hash": "972fbd0d31e70961a5d737c67642fb0a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_math_utils.h": {
+    "mtime": 1777070228.6115615,
+    "hash": "c8daeef1c1f06915fb3dbbb6621d9f9a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/m3_parse.c": {
+    "mtime": 1777070228.6145773,
+    "hash": "285384cfdc5431af513ae620b6a11739"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/extra/fib64.wasm.h": {
+    "mtime": 1777070228.5445604,
+    "hash": "f16b6a088048a339eabdc519d848f6a0"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/extra/wasi_core.h": {
+    "mtime": 1777070228.5475564,
+    "hash": "43a3376ea36eb36333a0ae9536e6082f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/extra/fib32.wasm.h": {
+    "mtime": 1777070228.5415704,
+    "hash": "ae0804b0b24ee88bd5e99492685afb9d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/extra/fib32_tail.wasm.h": {
+    "mtime": 1777070228.5435665,
+    "hash": "04319e98db9637080699bb91484299ae"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/extra/coremark_minimal.wasm.h": {
+    "mtime": 1777070228.5395622,
+    "hash": "ddbfffd76c209db9253ede81c63003fb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/extensions/m3_extensions.c": {
+    "mtime": 1777070228.5315583,
+    "hash": "16fe136f8bf282558e322ea67e57d621"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/extensions/wasm3_ext.h": {
+    "mtime": 1777070228.5345545,
+    "hash": "76c14533d6047b2fb57fc39f35dc0ea5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf-wasi/main/m3_api_esp_wasi.c": {
+    "mtime": 1777070228.211341,
+    "hash": "e841ec6c797e99a468a396247be99518"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf-wasi/main/main.cpp": {
+    "mtime": 1777070228.2163444,
+    "hash": "b7e9bc843042ea8eaeee2369b3db4a51"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf-wasi/main/wasi_test.wasm.h": {
+    "mtime": 1777070228.219337,
+    "hash": "fd7e298f1598ed22f197d85b17f6afeb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf-wasi/main/m3_api_esp_wasi.h": {
+    "mtime": 1777070228.2143416,
+    "hash": "96c0564b434d7191066be3074d578172"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf/main/main.cpp": {
+    "mtime": 1777070228.2476509,
+    "hash": "4019158e03b39115ed3453d1bffa12ad"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/wm_w600/main.c": {
+    "mtime": 1777070228.4415488,
+    "hash": "da5d3eb444f2cd46041e843ad522567e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/xxhash.h": {
+    "mtime": 1777070228.3539286,
+    "hash": "a8f021b4986bd4264044ff2beb29f70b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/usb.h": {
+    "mtime": 1777070228.3439262,
+    "hash": "d2a0cfd66024fb9a316637d70d6facd2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/spi.h": {
+    "mtime": 1777070228.327739,
+    "hash": "ea22b0cfa6ab5b384e40f9f3be5912be"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/usbcdc.h": {
+    "mtime": 1777070228.3459253,
+    "hash": "4b565025cc378188d4700520d54e96aa"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/crc.h": {
+    "mtime": 1777070228.3013678,
+    "hash": "6c49354f68678d8c2d999ea8839741d8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/toboot-api.h": {
+    "mtime": 1777070228.3357277,
+    "hash": "f81ca93acbe2900cb504bccb74dac3c7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/toboot-internal.h": {
+    "mtime": 1777070228.3399303,
+    "hash": "7ba1a3ca47f1157fb19319b8a7693275"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/csr-defs.h": {
+    "mtime": 1777070228.306669,
+    "hash": "2329b59d2937daae45b37c4baa6ecc19"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/webusb-defs.h": {
+    "mtime": 1777070228.3489287,
+    "hash": "5076b0cdcc528f5972fe9c7c7a466541"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/time.h": {
+    "mtime": 1777070228.3337283,
+    "hash": "780914e79f12988861f1a9c8fb276301"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/irq.h": {
+    "mtime": 1777070228.319668,
+    "hash": "df71c1b7cb33ff929194e1416063de29"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/usbstd.h": {
+    "mtime": 1777070228.3479245,
+    "hash": "431ced76b87211f463e95e5a856c8e42"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/console.h": {
+    "mtime": 1777070228.2993689,
+    "hash": "ccfcfcdbe16364060c321735ca07cb97"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/usb-desc.h": {
+    "mtime": 1777070228.3419268,
+    "hash": "3dbb15ae817e3909e057b01fbb8d8b20"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/xxhash.c": {
+    "mtime": 1777070228.3509269,
+    "hash": "5c5208e22e1071e484766404bba82b19"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/spiflash.h": {
+    "mtime": 1777070228.3297274,
+    "hash": "2871fecf6e0752223e0812317607a77f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/printf.h": {
+    "mtime": 1777070228.3216734,
+    "hash": "67a5f6626127e5318efc95091ad0bf7d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/rgb.h": {
+    "mtime": 1777070228.3257284,
+    "hash": "5c5efda423c8ad8694d377c3fafcf166"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/system.h": {
+    "mtime": 1777070228.3317297,
+    "hash": "f526f2a0c92e412dc878057ea06bc8dc"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/hw/flags.h": {
+    "mtime": 1777070228.317665,
+    "hash": "4d87729f43dfcaa2fb1e82f1354d02cb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/hw/common.h": {
+    "mtime": 1777070228.3166661,
+    "hash": "d082eacae50daed3e476a6380b6bb5d2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/generated/csr.h": {
+    "mtime": 1777070228.3116643,
+    "hash": "defc5c77c8385b36dea2dadd29aca267"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/include/generated/mem.h": {
+    "mtime": 1777070228.3136652,
+    "hash": "68537134132a4738efafa15641bea68d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/src/usb-epfifo.c": {
+    "mtime": 1777070228.3832932,
+    "hash": "d3e6c09efa73a7dbd7442f012aa2e53f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/src/usb-dev.c": {
+    "mtime": 1777070228.3822918,
+    "hash": "7e369d542a902f04290edd2ff7c3e732"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/src/rgb.c": {
+    "mtime": 1777070228.3742952,
+    "hash": "1b21a3fd38740fa14cae997a4253cd66"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/src/time.c": {
+    "mtime": 1777070228.3773055,
+    "hash": "2eb2aef6570142cf3a1c23c3b08ab1cd"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/src/usb-desc.c": {
+    "mtime": 1777070228.3802948,
+    "hash": "e9d75aca30f332dabdc2e8d230741062"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/src/ltoa.c": {
+    "mtime": 1777070228.3674653,
+    "hash": "ca4f3e033f7a2f5e2dc29796cb00fa04"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/src/main.c": {
+    "mtime": 1777070228.3694682,
+    "hash": "1b132da3d16db3b041721730ef10a9f8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-pio/src/main.cpp": {
+    "mtime": 1777070228.263197,
+    "hash": "4019158e03b39115ed3453d1bffa12ad"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-pio/src/sdkconfig.h": {
+    "mtime": 1777070228.2671964,
+    "hash": "28bcc30b70b1a1c86449648fcf09a95d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/hifive1/src/main.c": {
+    "mtime": 1777070228.402545,
+    "hash": "f942d829d82b50d16f70eb561cf84a15"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/bluepill/src/main.cpp": {
+    "mtime": 1777070228.1904564,
+    "hash": "05c67868116ae7acaf6d2e93d1a12c14"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/arduino/src/main.cpp": {
+    "mtime": 1777070228.172841,
+    "hash": "a0471f638a5d3c372a21872d8e7bb294"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp8266/src/main.cpp": {
+    "mtime": 1777070228.2768767,
+    "hash": "a7cf55cfb8497dfff3170f6181847f75"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/app_fuzz/fuzzer.c": {
+    "mtime": 1777070228.1136155,
+    "hash": "abfab394f53d59b1c63ff26a9b43f44a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/gradlew": {
+    "mtime": 1777070228.0922883,
+    "hash": "612b39ff5398c062438b10dd0a2b4ecb"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/settings.gradle": {
+    "mtime": 1777070228.1053617,
+    "hash": "9ed960be3cdf076e2d602e1a5742c3a1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/build.gradle": {
+    "mtime": 1777070228.0767272,
+    "hash": "bd3b73ea8ee8e7bcf165c5bf46b37229"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/build.gradle": {
+    "mtime": 1777070228.009504,
+    "hash": "189a2fb59f53f53392dd8c5a0e78b2e0"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/java/com/example/wasm3/MainActivity.java": {
+    "mtime": 1777070228.0342324,
+    "hash": "6eb8185516743b9205528f0fa900c037"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/cpp/main.c": {
+    "mtime": 1777070228.029234,
+    "hash": "78bbc9b608e48c4194a3905dd14bb7c2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/cpp/jni.c": {
+    "mtime": 1777070228.026235,
+    "hash": "bb656569f6a9681033f3ec9563e2a8ac"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/ios/wasm3/ViewController.swift": {
+    "mtime": 1777070228.5125513,
+    "hash": "8f4becef8e4c7b994cd4300204447f11"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/ios/wasm3/Bridging-Header.h": {
+    "mtime": 1777070228.508551,
+    "hash": "93a7aea2245444f69d493e8c12ac5e3e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/ios/wasm3/main.c": {
+    "mtime": 1777070228.5175574,
+    "hash": "de1ebab8134b4d608a93394cdefaa702"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/ios/wasm3/AppDelegate.swift": {
+    "mtime": 1777070228.495553,
+    "hash": "94c062759c258da7724092227c233dd5"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/emscripten_lib/run_wasm3.js": {
+    "mtime": 1777070228.4595492,
+    "hash": "9575b3380c86e5256d0f648ff13e1e2f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/emscripten_lib/run_native.js": {
+    "mtime": 1777070228.4575531,
+    "hash": "a4170facd95e5e432d5b4cd2c7c408d2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/emscripten_lib/main.c": {
+    "mtime": 1777070228.4525523,
+    "hash": "972359277aebf17edb7e81092c2af231"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/cpp/main.cpp": {
+    "mtime": 1777070228.1348486,
+    "hash": "edb66f07193ee1b8b4c1e701b186d4ac"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/cpp/wasm/test_prog.wasm.h": {
+    "mtime": 1777070228.1498458,
+    "hash": "0e290a684fd7ed2946e6e08234d48046"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/cpp/wasm/test_prog.c": {
+    "mtime": 1777070228.1458483,
+    "hash": "0c12e61b251cc7d3118712faf8b4767d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/cpp/wasm3_cpp/include/wasm3_cpp.h": {
+    "mtime": 1777070228.158761,
+    "hash": "edcf84557d7239a954ac9894c9baf925"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/emscripten/main.c": {
+    "mtime": 1777070228.448547,
+    "hash": "8468b96d4150b0c111a82dcb7c5aa091"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/app/main.c": {
+    "mtime": 1777070228.1116147,
+    "hash": "4563179f35871c6206a12f93d013a0de"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/PROJECT_DOCUMENTATION.md": {
+    "mtime": 1779013235.6385581,
+    "hash": "171be2580bc325b7f5d48b68d9990644"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/GEMINI.md": {
+    "mtime": 1776890702.1167767,
+    "hash": "ab254d0a1c83f1f4813a79ddddbdf284"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/docs/DEEP_ENGINE_ANALYSIS.md": {
+    "mtime": 1778960905.8527315,
+    "hash": "3eada9d9d9a4d7d7a229cd206c6aa23b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/docs/OPTIMIZATION_STRATEGIES.md": {
+    "mtime": 1778288149.3279288,
+    "hash": "efc3b3c3da8242f2c5da14b875c56af6"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/docs/API_REFERENCE.md": {
+    "mtime": 1778366194.5072987,
+    "hash": "100fa565d6ea49854f047a648324aa65"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/docs/EXTREME_OPTIMIZATION_REPORT.md": {
+    "mtime": 1778960840.8634286,
+    "hash": "c2979f81af22dacc2835f12ba69d55ed"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/docs/PERFORMANCE_AUDIT_REPORT.md": {
+    "mtime": 1778960762.3067496,
+    "hash": "34444034e86c9bb7fa87356282e0eb10"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/CMakeLists.txt": {
+    "mtime": 1778433078.745476,
+    "hash": "39b103a8b3a8bc1c9c5916b66e01ca2f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/CMakeLists.txt": {
+    "mtime": 1777070227.9002683,
+    "hash": "a7dee549e698d058e034621bd97bbdd9"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/README.md": {
+    "mtime": 1777070227.9085343,
+    "hash": "b3633ca33c59b55e9e3e907e7325b6a4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/wapm-package/README.md": {
+    "mtime": 1777070227.9842467,
+    "hash": "36253e65b0bb34f4a883ac08337f0f94"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/mal/README.md": {
+    "mtime": 1777070228.7435744,
+    "hash": "5936e272f7d6b95d2f0f19567d2344ff"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/brotli/README.md": {
+    "mtime": 1777070228.692569,
+    "hash": "edb2a5c065282b4c50b6d8b9f34e0c4c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/brotli/alice29.txt": {
+    "mtime": 1777070228.6955638,
+    "hash": "74c3b556c76ea0cfae111cdb64d08255"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/brotli/alice29_small.txt": {
+    "mtime": 1777070228.6995695,
+    "hash": "ad4af43b6d50ed74a483b78a88972984"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/mandelbrot/README.md": {
+    "mtime": 1777070228.7535696,
+    "hash": "d83cd11f35cf6fdde08d03deb82061de"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/coremark/README.md": {
+    "mtime": 1777070228.7335868,
+    "hash": "b2244ae81a9f401383959e883a73582a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/c-ray/README.md": {
+    "mtime": 1777070228.7145936,
+    "hash": "4d1534a00b3038c108210c65314d0dc2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/smallpt/README.md": {
+    "mtime": 1777070228.792573,
+    "hash": "69df328b390eddfdc4169492dcb50b34"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/simple/README.md": {
+    "mtime": 1777070228.7815714,
+    "hash": "15d87cc6c82fa891345ec054c2b0ea4a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/simple/0.txt": {
+    "mtime": 1777070228.7795744,
+    "hash": "3e25960a79dbc69b674cd4ec67a72c62"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/wasmboy/README.md": {
+    "mtime": 1777070228.8125722,
+    "hash": "55737da9bf3800a11840c105ad2f370b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/wasmsynth/README.md": {
+    "mtime": 1777070228.818571,
+    "hash": "f455f4a5b64cca2de4252023c7a5dcde"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/lang/README.md": {
+    "mtime": 1777070228.6405687,
+    "hash": "de275195beacb5b46add05e9a85062b4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/source/CMakeLists.txt": {
+    "mtime": 1777070228.5295544,
+    "hash": "dcceef61cba07091a5bed9d4007b5fb8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Cookbook.md": {
+    "mtime": 1777070227.9145339,
+    "hash": "4aca8c8c91b56bcfb4a1f11528457f5f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Demos.md": {
+    "mtime": 1777070227.9175394,
+    "hash": "1ad72e91e1dd09efd4eda4c23868a804"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Diagnostics.md": {
+    "mtime": 1777070227.9241166,
+    "hash": "8e62e2e5e8aeeda8167fc878ef4fb27a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Development.md": {
+    "mtime": 1777070227.9221163,
+    "hash": "b5f57e844513588172e1eee6d359f450"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Hardware.md": {
+    "mtime": 1777070227.9261208,
+    "hash": "1d58ade9b012837e2c4cef841aff3d15"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Testing.md": {
+    "mtime": 1777070227.9331083,
+    "hash": "51f1bd648f980583da458e3f6fd7c085"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Performance.md": {
+    "mtime": 1777070227.9311097,
+    "hash": "965e724205c34a5e3eb235246ccd9088"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Troubleshooting.md": {
+    "mtime": 1777070227.9341109,
+    "hash": "2a5082965198e24c4d000efecf416c79"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Interpreter.md": {
+    "mtime": 1777070227.92911,
+    "hash": "4e02a77a865ad53669883d152d9d8dee"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/docs/Installation.md": {
+    "mtime": 1777070227.9281101,
+    "hash": "2b9e69114a786c1625124fb0bf297382"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf-wasi/CMakeLists.txt": {
+    "mtime": 1777070228.2004578,
+    "hash": "9e8b7b99322cd3b20a54ebdb99fbdaae"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf-wasi/README.md": {
+    "mtime": 1777070228.2024565,
+    "hash": "b7890ff61145c79eafd4014d0358f8cf"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf-wasi/main/CMakeLists.txt": {
+    "mtime": 1777070228.207339,
+    "hash": "70efb8fb3fc42cf8a8e5e6c1f33701a4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf/CMakeLists.txt": {
+    "mtime": 1777070228.2353818,
+    "hash": "9e8b7b99322cd3b20a54ebdb99fbdaae"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf/README.md": {
+    "mtime": 1777070228.237382,
+    "hash": "d4d7166649f7fe2b0576b26012e3b6fd"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-idf/main/CMakeLists.txt": {
+    "mtime": 1777070228.242658,
+    "hash": "8754e26fca5e1436a1d35fd0e36fae2b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/wm_w600/README.md": {
+    "mtime": 1777070228.4355526,
+    "hash": "6cc282960374f9345fb6f1e070231809"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/fomu/README.md": {
+    "mtime": 1777070228.2943728,
+    "hash": "c4523f7c9cc150b5be79fe8379bce560"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/esp32-pio/lib/wasm3/README.md": {
+    "mtime": 1777070228.2549336,
+    "hash": "c932277998f07119e57147933b4f2e54"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/hifive1/README.md": {
+    "mtime": 1777070228.3925483,
+    "hash": "c4b158590dc9bd8e7e1ccb871ccb4223"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/embedded/particle/README.md": {
+    "mtime": 1777070228.4125576,
+    "hash": "9e4fa88d6bf9c2ab54ab64adf016d29f"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/python/README.md": {
+    "mtime": 1777070228.526552,
+    "hash": "7b931e1e8aa532fcf15fe4823b0005c2"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/openwrt/README.md": {
+    "mtime": 1777070228.5205512,
+    "hash": "426bd0bc2b7b2fe9d5ddeb8369a33dfd"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/README.md": {
+    "mtime": 1777070228.005505,
+    "hash": "cf2cb1644c4a0cbfa2172e1089ec72a0"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/override.txt": {
+    "mtime": 1777070228.100288,
+    "hash": "df7663e4b8f52b9e4fb37a073a273850"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/cpp/CMakeLists.txt": {
+    "mtime": 1777070228.0232358,
+    "hash": "0199b02ada0312991781f4447d01067a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/ios/README.md": {
+    "mtime": 1777070228.4665473,
+    "hash": "ac30bf2ba9256ca16e0a011c849bd351"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/cpp/CMakeLists.txt": {
+    "mtime": 1777070228.1308522,
+    "hash": "9b9551726aaa44e8443c5ff6a9e3dee0"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/cpp/README.md": {
+    "mtime": 1777070228.132849,
+    "hash": "e6ba1fce5d04e32d8aa5f0f8384bb42e"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/cpp/wasm3_cpp/CMakeLists.txt": {
+    "mtime": 1777070228.1538463,
+    "hash": "f7212dc892c4408ea2abcf155fe44058"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/emscripten/README.md": {
+    "mtime": 1777070228.4465477,
+    "hash": "1e4cac2b227b9d2ff5ff43c6f3574535"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/app/README.md": {
+    "mtime": 1777070228.1096158,
+    "hash": "f12099c271a28acbaaf785a1d72f8319"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp": {
+    "mtime": 1776713445.660535,
+    "hash": "ea180e8d1a2e8300cc998b987266b736"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp": {
+    "mtime": 1776713445.688287,
+    "hash": "947842742b29eeda80ee0805e1600366"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-hdpi/ic_launcher.webp": {
+    "mtime": 1776713445.453965,
+    "hash": "39d9bb21eb48f128a71c3f01ad3cd427"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp": {
+    "mtime": 1776713445.4796813,
+    "hash": "70d6f58af3c76ee221c829b1ce9daa04"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp": {
+    "mtime": 1776713445.7319212,
+    "hash": "54ab624970c86c2146e76b93f27586f7"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp": {
+    "mtime": 1776713445.7578652,
+    "hash": "9ee591be72fb336861a8044086054daa"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-xhdpi/ic_launcher.webp": {
+    "mtime": 1776713445.5909903,
+    "hash": "bd087d80b70bec05a43c745f29dc3ffc"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp": {
+    "mtime": 1776713445.61697,
+    "hash": "7479edd56ab712609f030054bffd7263"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/drawable/placeholder.png": {
+    "mtime": 1776713452.2060916,
+    "hash": "0a2835e1e9a9916fe111c464c7070a9b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-mdpi/ic_launcher.webp": {
+    "mtime": 1776713445.5233054,
+    "hash": "d2acce71c7b46e5e9540d23a9f7b2166"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp": {
+    "mtime": 1776713445.5493515,
+    "hash": "6376acb48f96a855ee95c113cd7fd616"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logo.png": {
+    "mtime": 1777070227.9469843,
+    "hash": "4f9a5761210cf6c37721fab1d9236d55"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/screenshot-ios.png": {
+    "mtime": 1777070227.9732437,
+    "hash": "48d23210fba5fc0b7121443f1bab0f99"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/screenshot-android.png": {
+    "mtime": 1777070227.9684782,
+    "hash": "2a5976ad98ce4dbc4f2cf03680fc9bff"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/button.png": {
+    "mtime": 1777070227.9419863,
+    "hash": "d8f10b0b43a3a02281c9916f2ef1f29d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/wasm-symbol.svg": {
+    "mtime": 1777070227.99683,
+    "hash": "7e7c03c770d0ee2750a3b7adfcb9a3fd"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logos/blynk.png": {
+    "mtime": 1777070227.9499881,
+    "hash": "0af9604c54032bef5f49f8038bad11fc"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logos/shareup_app.svg": {
+    "mtime": 1777070227.9614794,
+    "hash": "5a6f04a862ea486f1181eddd9a607bf1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logos/wowcube.png": {
+    "mtime": 1777070227.9654791,
+    "hash": "f065bddab0491ab02cded1196d03ab3d"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logos/losant.png": {
+    "mtime": 1777070227.957476,
+    "hash": "95c676e4d1a21b099ceb8f85e661789b"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logos/wasmcloud.png": {
+    "mtime": 1777070227.9634752,
+    "hash": "f81a6fceca52dd524690d919861156d8"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logos/iden3.svg": {
+    "mtime": 1777070227.954462,
+    "hash": "b1baf2f9ffb6d1663c06327ee7a3deb1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/extra/logos/scailable.png": {
+    "mtime": 1777070227.9604783,
+    "hash": "8e2adebf6c9b510a5caab715ad4037e6"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/mandelbrot/image.png": {
+    "mtime": 1777070228.7625704,
+    "hash": "38d892904d351a967ec4a772dc7e06d4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/c-ray/sphfract.jpg": {
+    "mtime": 1777070228.7315729,
+    "hash": "150fa5bc297059c2468bfa7feb10ede4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/c-ray/scene.jpg": {
+    "mtime": 1777070228.7255747,
+    "hash": "85a960995e453b046c7a15c8c75b3553"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/smallpt/image.jpg": {
+    "mtime": 1777070228.7965753,
+    "hash": "adf5f20254dd6a3083b0351debc1d00c"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/wasmboy/image.png": {
+    "mtime": 1777070228.8145754,
+    "hash": "acc7112cfccbce0e1b0d9329e236ef31"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/test/wasi/wasmsynth/image.png": {
+    "mtime": 1777070228.8235786,
+    "hash": "9afe3bc40439ba58af06519ca289965a"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1777070228.0587814,
+    "hash": "97ae3a1687586a45f2254336870c17a1"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1777070228.0501738,
+    "hash": "6163cc9869c342da17cf01b303c3f6df"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1777070228.0617812,
+    "hash": "491df5c2e2358f64e551715147885320"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1777070228.0567834,
+    "hash": "ec233c9fd1fe9b8d8c9ba9797753dac4"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/res/drawable/ic_launcher.png": {
+    "mtime": 1777070228.0411737,
+    "hash": "c1e637786765c723e8f6501757fe3447"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1777070228.052174,
+    "hash": "a85e85e4ee9e199b6d57ad3391ad2651"
+  },
+  "/home/abdo/AndroidStudioProjects/morpho/app/src/main/cpp/wasm3_src/platforms/ios/wasm3/icon.png": {
+    "mtime": 1777070228.5145526,
+    "hash": "491df5c2e2358f64e551715147885320"
+  }
+}

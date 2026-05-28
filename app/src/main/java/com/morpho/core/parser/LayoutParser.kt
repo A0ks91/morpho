@@ -1,0 +1,25 @@
+package com.morpho.core.parser
+
+import java.io.InputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Interface for parsing raw layout source into a LayoutNode tree.
+ */
+interface LayoutParser {
+    /**
+     * Parses the given [InputStream] into a [LayoutNode].
+     * @throws Exception if parsing fails or schema validation fails.
+     */
+    fun parse(inputStream: InputStream): LayoutNode
+}
+
+/**
+ * Async extension for parsing on background dispatcher.
+ * Use for large layouts (>100 nodes) to avoid blocking UI thread.
+ */
+suspend fun LayoutParser.parseAsync(inputStream: InputStream): LayoutNode =
+    withContext(Dispatchers.Default) {
+        parse(inputStream)
+    }

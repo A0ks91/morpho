@@ -1,0 +1,70 @@
+package com.morpho.core.state
+
+import android.view.View
+import android.widget.CheckBox
+import android.widget.ScrollView
+import android.widget.ImageView
+import android.widget.TextView
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * ViewStateRegistry with lazy initialization.
+ * Serializers are loaded on-demand to reduce startup overhead.
+ */
+object ViewStateRegistry {
+    private val serializers = ConcurrentHashMap<Class<out View>, ViewStateSerializer<out View>>()
+    private val initialized = AtomicReference(false)
+
+    @Suppress("UNCHECKED_CAST")
+    fun <T : View> getSerializer(clazz: Class<T>): ViewStateSerializer<T>? {
+        if (!initialized.get()) {
+            synchronized(this) {
+                if (!initialized.get()) {
+                    registerDefaults()
+                    initialized.set(true)
+                }
+            }
+        }
+        return serializers[clazz] as? ViewStateSerializer<T>
+    }
+
+    @Synchronized
+    private fun registerDefaults() {
+        register(TextView::class.java, TextViewSerializer())
+        register(CheckBox::class.java, CheckBoxSerializer())
+        register(ScrollView::class.java, ScrollViewSerializer())
+        register(ImageView::class.java, ImageViewSerializer())
+    }
+
+    fun <T : View> register(clazz: Class<T>, serializer: ViewStateSerializer<T>) {
+        serializers[clazz] = serializer
+    }
+}
+
+class TextViewSerializer : ViewStateSerializer<TextView> {
+    override fun serialize(view: TextView): ViewState = TextState(view.text.toString())
+    override fun deserialize(view: TextView, state: ViewState) {
+        if (state is TextState) view.text = state.text
+    }
+}
+
+class CheckBoxSerializer : ViewStateSerializer<CheckBox> {
+    override fun serialize(view: CheckBox): ViewState = CheckState(view.isChecked)
+    override fun deserialize(view: CheckBox, state: ViewState) {
+        if (state is CheckState) view.isChecked = state.isChecked
+    }
+}
+
+class ScrollViewSerializer : ViewStateSerializer<ScrollView> {
+    override fun serialize(view: ScrollView): ViewState = ScrollState(view.scrollX, view.scrollY)
+    override fun deserialize(view: ScrollView, state: ViewState) {
+        if (state is ScrollState) view.scrollTo(state.scrollX, state.scrollY)
+    }
+}
+
+class ImageViewSerializer : ViewStateSerializer<ImageView> {
+    // Note: Image resource serialization is complex (URI vs DrawableId); for now, dummy.
+    override fun serialize(view: ImageView): ViewState? = null 
+    override fun deserialize(view: ImageView, state: ViewState) {}
+}
