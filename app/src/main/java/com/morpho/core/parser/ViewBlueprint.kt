@@ -95,8 +95,9 @@ data class ViewBlueprint(
     }
 
     fun getAttrCount(): Int = packedAttrs?.size
-        ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
-        ?: attrs.size()
+            ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
+            ?: attrs.size()
+            ?: 0
 
     fun getInteraction(eventId: Int): ActionBinding? {
         for (i in interactKeys.indices) {

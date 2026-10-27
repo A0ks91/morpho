@@ -1,0 +1,25 @@
+package com.morpho.view.adapter
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.widget.ProgressBar
+import com.morpho.core.inflate.MorphoTags
+import com.morpho.core.render.Attr
+import com.morpho.core.parser.ViewBlueprint
+
+class ProgressBarAdapter : ViewAdapter<ProgressBar> {
+    override fun createView(context: Context): ProgressBar = ProgressBar(context)
+    override fun applyAttributes(view: ProgressBar, blueprint: ViewBlueprint) {
+        ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->
+            val pb = v as ProgressBar
+            when (attrId) {
+                Attr.PROGRESS -> pb.progress = value
+                Attr.PROGRESS_MAX -> pb.max = value
+            }
+        })
+    }
+    override fun reset(view: ProgressBar) {
+        MorphoTags.setBlueprintId(view, null); MorphoTags.setInteractionData(view, null)
+        MorphoTags.setStateChecksum(view, 0); view.progress = 0
+    }
+}

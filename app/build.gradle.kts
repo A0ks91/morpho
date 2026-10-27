@@ -11,7 +11,6 @@ morpho {
 }
 
 
-
 ksp {
     arg("module", "morpho")
     arg("generateCompatCompanion", "true")
@@ -26,14 +25,11 @@ android {
 
     defaultConfig {
         minSdk = 24
-        ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
-        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
     }
-    
+
     @Suppress("UnstableApiUsage")
     testFixtures {
         enable = true
@@ -60,7 +56,7 @@ android {
         compose = true
         buildConfig = true
     }
-    
+
     kotlin {
         compilerOptions {
             freeCompilerArgs.addAll(
@@ -75,7 +71,7 @@ android {
             version = "3.22.1"
         }
     }
-    
+
     packaging {
         resources {
             excludes += listOf(
@@ -112,33 +108,34 @@ dependencies {
     implementation(libs.flatbuffers.java)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
-    
+
+    // MISSING DEPENDENCIES ADDED FOR ROOT CAUSE 1
+    implementation(libs.material)                    // Material Components
+    implementation("androidx.cardview:cardview:1.0.0") // CardView
+
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.core.v150)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.androidx.core)
-    testImplementation(libs.androidx.junit)
     testImplementation(libs.ksp.api)
-    
+
     testFixturesImplementation(libs.ksp.api)
     testFixturesImplementation(libs.junit)
     testFixturesImplementation(libs.androidx.core.v170)
     testFixturesImplementation(platform(libs.androidx.compose.bom))
     testFixturesImplementation(libs.androidx.compose.ui)
-    
+
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.runner)
     androidTestImplementation(libs.androidx.benchmark.junit4)
-    
+
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-    
+
     // KSP processor for custom annotations
     ksp(project(":ksp-processor"))
-    
+
     "ksp"(libs.moshi.kotlin.codegen)
 }

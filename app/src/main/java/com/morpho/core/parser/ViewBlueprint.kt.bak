@@ -1,0 +1,526 @@
+package com.morpho.core.parser
+
+import android.util.SparseArray
+import com.morpho.core.lifecycle.PersistenceMode
+
+/**
+ * Sentinel object used to distinguish "attribute not found" from "attribute value is null".
+ * Stored in [SparseArray.get] default parameter to detect missing keys without confusion
+ * with actual null attribute values.
+ */
+private val MISSING_SENTINEL = Any()
+
+/**
+ * Core data model representing a compiled, inflation-ready view tree node.
+ *
+ * This is the primary intermediate representation between JSON/layout parsing and Android view
+ * inflation. A [ViewBlueprint] captures everything needed to create a concrete Android [android.view.View]:
+ * the view type, its identifier, styling attributes, interaction handlers, accessibility metadata,
+ * layout parameters, and child views.
+ *
+ * Attributes can be stored in three complementary representations for optimal performance:
+ * - [attrs]: General-purpose [SparseArray] for arbitrary attribute values.
+ * - [typedAttrs]: Type-separated arrays ([TypedAttributeArray]) avoiding boxing for primitives.
+ * - [packedAttrs]: Memory-efficient packed long array ([PackedAttributeArray]) for int/float/boolean.
+ *
+ * Performance Optimization Strategy:
+ * During inflation, the system checks storage tiers in order of decreasing access cost:
+ * 1. [packedAttrs] first (O(1) direct array access, zero allocations)
+ * 2. [typedAttrs] second (O(log n) binary search, zero boxing for primitives)
+ * 3. [attrs] as fallback (O(log n) SparseArray search, involves boxing/unboxing)
+ *
+ * This tiered approach minimizes allocations and maximizes cache locality for the common case
+ * where most attributes fit in the packed or typed arrays.
+ *
+ * @property type The Android view class name (e.g. "LinearLayout", "TextView").
+ * @property id Optional string identifier for the view, used for view lookups and accessibility.
+ * @property persistence Determines whether view state survives configuration changes.
+ * @property attrs General-purpose attribute storage mapping integer attribute IDs to values.
+ * @property typedAttrs Type-separated attribute storage for zero-boxing primitive lookups.
+ * @property packedAttrs Memory-efficient packed attribute array using sorted longs.
+ * @property interactKeys Integer array of event type IDs (e.g. click, longClick) for interactions.
+ * @property interactActions Parallel array of [ActionBinding] objects for each interaction event.
+ * @property accessKeys Integer array of accessibility attribute IDs.
+ * @property accessValues Parallel array of string values for accessibility attributes.
+ * @property layoutParams Compiled layout parameters for this view within its parent container.
+ * @property children List of child [ViewBlueprint] nodes forming the view subtree.
+ * @property flags Bitmask encoding boolean view properties: bit 0 = focusable, bit 1 = clickable,
+ *   bits 2-3 = visibility (0=visible, 1=invisible, 2=gone), bit 4 = opaque.
+ * @property preloadTargets Optional array of layout names that should be preloaded when this view is displayed.
+ */
+data class ViewBlueprint(
+    val type: String,
+    val id: String?,
+    val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
+    val attrs: SparseArray<Any?> = SparseArray(),
+    val typedAttrs: TypedAttributeArray? = null,
+    val packedAttrs: PackedAttributeArray? = null,
+    val interactKeys: IntArray = intArrayOf(),
+    val interactActions: Array<ActionBinding> = emptyArray(),
+    val accessKeys: IntArray = intArrayOf(),
+    val accessValues: Array<String?> = emptyArray(),
+    val layoutParams: LayoutParamsBlueprint = LayoutParamsBlueprint.DEFAULT,
+    val children: List<ViewBlueprint> = emptyList(),
+    val flags: Int = 0,
+    val preloadTargets: IntArray? = null
+) {
+    /**
+     * Unique cache key combining the view type, id, and identity hash code.
+     * Used by template caches to distinguish different instances of the same view type.
+     */
+    val cacheKey: String by lazy(LazyThreadSafetyMode.NONE) { "${type}_${id}" }
+
+    /**
+     * Creates a deep copy of this [ViewBlueprint], recursively cloning all children,
+     * attribute arrays, interaction data, and accessibility values.
+     *
+     * @return A new [ViewBlueprint] with independent mutable copies of all arrays and child lists.
+     */
+    fun deepCopy(): ViewBlueprint {
+        return copy(
+            type = type,
+            id = id,
+            persistence = persistence,
+            attrs = attrs.clone(),
+            typedAttrs = typedAttrs,
+            packedAttrs = packedAttrs,
+            interactKeys = interactKeys.copyOf(),
+            interactActions = interactActions.copyOf(),
+            accessKeys = accessKeys.copyOf(),
+            accessValues = accessValues.copyOf(),
+            layoutParams = layoutParams,
+            flags = flags,
+            preloadTargets = preloadTargets?.copyOf(),
+            children = children.map { it.deepCopy() }
+        )
+    }
+
+    /**
+     * Returns whether this view is focusable, encoded in bit 0 of [flags].
+     *
+     * @return `true` if the view can receive keyboard focus.
+     */
+    fun isFocusable(): Boolean = (flags and 1) != 0
+
+    /**
+     * Returns whether this view is clickable, encoded in bit 1 of [flags].
+     *
+     * @return `true` if the view has click interaction handlers.
+     */
+    fun isClickable(): Boolean = (flags and 2) != 0
+
+    /**
+     * Extracts the visibility value from bits 2-3 of [flags].
+     *
+     * @return Visibility integer: 0 = VISIBLE, 1 = INVISIBLE, 2 = GONE.
+     */
+    fun getVisibility(): Int = (flags shr 2) and 0x3
+
+    /**
+     * Returns whether this view is opaque, encoded in bit 4 of [flags].
+     *
+     * @return `true` if the view does not need per-pixel translucency compositing.
+     */
+    fun isOpaque(): Boolean = (flags and (1 shl 4)) != 0
+
+    /**
+     * Retrieves an attribute value by its integer key ID, checking all storage tiers.
+     *
+     * Search order: [attrs] (SparseArray) -> [typedAttrs] (binary search across int, float,
+     * bool, string arrays) -> returns null if not found in any tier.
+     *
+     * @param keyId The integer attribute ID to look up (from [com.morpho.core.render.Attr]).
+     * @return The attribute value, or `null` if the key is not present.
+     */
+    fun getAttr(keyId: Int): Any? {
+        // Use native implementation if available
+        return getAttrDelegator(keyId)
+    }
+
+    /**
+     * Retrieves an integer attribute value by key ID, with type coercion from Number types.
+     *
+     * Search order: [packedAttrs] (fastest) -> [typedAttrs] -> [attrs] with Number coercion.
+     *
+     * @param keyId The integer attribute ID to look up.
+     * @param default Value returned if the attribute is missing or cannot be coerced to Int.
+     * @return The integer attribute value, or [default] if not found.
+     */
+    fun getIntAttr(keyId: Int, default: Int = 0): Int {
+        // Use native implementation if available
+        return getIntAttrDelegator(keyId, default)
+    }
+
+    /**
+     * Retrieves a float attribute value by key ID, with type coercion from Number types.
+     *
+     * Search order: [packedAttrs] (fastest) -> [typedAttrs] -> [attrs] with Number coercion.
+     *
+     * @param keyId The integer attribute ID to look up.
+     * @param default Value returned if the attribute is missing or cannot be coerced to Float.
+     * @return The float attribute value, or [default] if not found.
+     */
+    fun getFloatAttr(keyId: Int, default: Float = 0f): Float {
+        // Use native implementation if available
+        return getFloatAttrDelegator(keyId, default)
+    }
+
+    /**
+     * Retrieves a boolean attribute value by key ID, with type coercion from Number and Boolean.
+     *
+     * Search order: [packedAttrs] (fastest) -> [typedAttrs] -> [attrs] with Number coercion.
+     *
+     * @param keyId The integer attribute ID to look up.
+     * @param default Value returned if the attribute is missing or cannot be coerced to Boolean.
+     * @return The boolean attribute value, or [default] if not found.
+     */
+    fun getBooleanAttr(keyId: Int, default: Boolean = false): Boolean {
+        // Use native implementation if available
+        return getBooleanAttrDelegator(keyId, default)
+    }
+
+    /**
+     * Retrieves a string attribute value by key ID.
+     *
+     * Search order: [typedAttrs] (binary search on string keys) -> [attrs] with toString() fallback.
+     *
+     * @param keyId The integer attribute ID to look up.
+     * @return The string attribute value, or `null` if not found.
+     */
+    fun getStringAttr(keyId: Int): String? {
+        // Use native implementation if available
+        return getStringAttrDelegator(keyId)
+    }
+
+    /**
+     * Sets an attribute value in the general-purpose [attrs] SparseArray.
+     * This mutates the blueprint in-place; prefer using [copy] for immutable updates.
+     *
+     * @param keyId The integer attribute ID to set.
+     * @param value The value to associate, or `null` to effectively remove the attribute.
+     */
+    fun setAttr(keyId: Int, value: Any?) { attrs.put(keyId, value) }
+
+    /**
+     * Checks whether an attribute with the given key ID exists in any storage tier.
+     *
+     * Search order: [packedAttrs] -> [typedAttrs] (binary search across all type arrays) -> [attrs].
+     *
+     * @param keyId The integer attribute ID to check.
+     * @return `true` if the attribute exists in at least one storage tier.
+     */
+    fun hasAttr(keyId: Int): Boolean {
+        // Use native implementation if available
+        return hasAttrDelegator(keyId)
+    }
+
+    /**
+     * Removes an attribute by key ID from the general-purpose [attrs] SparseArray.
+     *
+     * @param keyId The integer attribute ID to remove.
+     * @return The removed value, or `null` if the key was not present.
+     */
+    fun removeAttr(keyId: Int): Any? {
+        // Find the index of the key in the SparseArray
+        val idx = attrs.indexOfKey(keyId)
+        if (idx < 0) return null
+        // Extract the value before removal
+        val value = attrs.valueAt(idx)
+        attrs.removeAt(idx)
+        return value
+    }
+
+    /**
+     * Returns the total number of attributes across all storage tiers.
+     *
+     * Count source order: [packedAttrs].size -> [typedAttrs] sum of all type array sizes -> [attrs].size().
+     *
+     * @return Total attribute count.
+     */
+    fun getAttrCount(): Int = packedAttrs?.size
+        ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
+        ?: attrs.size()
+
+    /**
+     * Retrieves the [ActionBinding] for a given interaction event ID.
+     *
+     * Performs a linear scan of [interactKeys] to find the matching index, then
+     * returns the corresponding entry from [interactActions].
+     *
+     * @param eventId The event type ID (e.g. click, longClick).
+     * @return The matching [ActionBinding], or `null` if no handler is registered for this event.
+     */
+    fun getInteraction(eventId: Int): ActionBinding? {
+        // Linear scan of the interaction keys array
+        for (i in interactKeys.indices) {
+            if (interactKeys[i] == eventId) return interactActions[i]
+        }
+        return null
+    }
+
+    /**
+     * Retrieves an accessibility attribute value by key ID.
+     *
+     * Performs a linear scan of [accessKeys] to find the matching index, then
+     * returns the corresponding string from [accessValues].
+     *
+     * @param keyId The accessibility attribute ID (e.g. contentDescription).
+     * @return The string value, or `null` if not present.
+     */
+    fun getAccess(keyId: Int): String? {
+        // Linear scan of the accessibility keys array
+        for (i in accessKeys.indices) {
+            if (accessKeys[i] == keyId) return accessValues[i]
+        }
+        return null
+    }
+
+    /**
+     * Structural equality check comparing type, id, attributes, and children.
+     * Interaction and accessibility data are excluded from equality to allow
+     * independent event handler assignment on structurally identical views.
+     *
+     * @param other The object to compare against.
+     * @return `true` if the blueprints are structurally equal.
+     */
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as ViewBlueprint
+        return type == other.type && id == other.id && attrsAreEqual(other) && children == other.children
+    }
+
+    /**
+     * Compares attribute contents between this blueprint and [other] by iterating
+     * all keys in this blueprint's [attrs] SparseArray and verifying matching values.
+     *
+     * @param other The blueprint to compare attributes against.
+     * @return `true` if both blueprints have identical attribute key-value pairs.
+     */
+    private fun attrsAreEqual(other: ViewBlueprint): Boolean {
+        // Verify size matches first as a fast-rejection check
+        val size = attrs.size()
+        if (size != other.attrs.size()) return false
+        // Check every key-value pair in this blueprint exists in the other
+        for (i in 0 until size) {
+            val key = attrs.keyAt(i)
+            val value = attrs.valueAt(i)
+            val idx = other.attrs.indexOfKey(key)
+            val otherValue = if (idx >= 0) other.attrs.valueAt(idx) else null
+            if (value != otherValue) return false
+        }
+        return true
+    }
+
+    /**
+     * Hash code based on type, id, and all attribute key-value pairs.
+     * Ensures consistency with [equals].
+     *
+     * @return A hash code representing the structural identity of this blueprint.
+     */
+    override fun hashCode(): Int {
+        var result = type.hashCode()
+        result = 31 * result + (id?.hashCode() ?: 0)
+        val size = attrs.size()
+        for (i in 0 until size) {
+            result = 31 * result + attrs.keyAt(i)
+            val value = attrs.valueAt(i)
+            if (value != null) {
+                result = 31 * result + value.hashCode()
+            }
+        }
+        return result
+    }
+
+    /**
+     * Human-readable string representation for debugging.
+     *
+     * @return A string containing the type, id, and attributes of this blueprint.
+     */
+    override fun toString(): String {
+        return "ViewBlueprint(type='$type', id=$id, attrs=$attrs)"
+    }
+
+    // Companion object for native library loading and delegation
+    companion object {
+        init {
+            // Attempt to load the native library; set availability flag based on success
+            try {
+                System.loadLibrary("morpho")
+                nativeEnabled = true
+            } catch (e: UnsatisfiedLinkError) {
+                nativeEnabled = false
+            }
+        }
+
+        /** Whether the native JNI library is available for attribute access. */
+        @Volatile private var nativeEnabled = false
+
+        /**
+         * Delegates to native implementation if available, otherwise falls back to Java implementation.
+         * This ensures consistent behavior regardless of native library availability.
+         */
+        private fun getAttrDelegator(keyId: Int): Any? =
+            if (nativeEnabled) nativeGetAttr(keyId) else getAttrFallback(keyId)
+
+        private fun getIntAttrDelegator(keyId: Int, default: Int): Int =
+            if (nativeEnabled) nativeGetIntAttr(keyId, default) else getIntAttrFallback(keyId, default)
+
+        private fun getFloatAttrDelegator(keyId: Int, default: Float): Float =
+            if (nativeEnabled) nativeGetFloatAttr(keyId, default) else getFloatAttrFallback(keyId, default)
+
+        private fun getBooleanAttrDelegator(keyId: Int, default: Boolean): Boolean =
+            if (nativeEnabled) nativeGetBooleanAttr(keyId, default) else getBooleanAttrFallback(keyId, default)
+
+        private fun getStringAttrDelegator(keyId: Int): String? =
+            if (nativeEnabled) nativeGetStringAttr(keyId) else getStringAttrFallback(keyId)
+
+        private fun hasAttrDelegator(keyId: Int): Boolean =
+            if (nativeEnabled) nativeHasAttr(keyId) else hasAttrFallback(keyId)
+
+        // Native methods for high-performance attribute access
+        private external fun nativeGetAttr(keyId: Int): Any?
+        private external fun nativeGetIntAttr(keyId: Int, default: Int): Int
+        private external fun nativeGetFloatAttr(keyId: Int, default: Float): Float
+        private external fun nativeGetBooleanAttr(keyId: Int, default: Boolean): Boolean
+        private external fun nativeGetStringAttr(keyId: Int): String?
+        private external fun nativeHasAttr(keyId: Int): Boolean
+
+        // Fallback to Java implementation when native is not available
+        private fun getAttrFallback(keyId: Int): Any? {
+            // Check the general-purpose SparseArray first
+            val value = attrs.get(keyId, MISSING_SENTINEL)
+            if (value !== MISSING_SENTINEL) return value
+            // Fall back to type-separated arrays with binary search
+            typedAttrs?.let {
+                val intIdx = it.intKeys.binarySearch(keyId)
+                if (intIdx >= 0) return it.intValues[intIdx]
+                val floatIdx = it.floatKeys.binarySearch(keyId)
+                if (floatIdx >= 0) return it.floatValues[floatIdx]
+                val boolIdx = it.boolKeys.binarySearch(keyId)
+                if (boolIdx >= 0) return it.boolValues[boolIdx]
+                val strIdx = it.stringKeys.binarySearch(keyId)
+                if (strIdx >= 0) return it.stringValues[strIdx]
+            }
+            return null
+        }
+
+        private fun getIntAttrFallback(keyId: Int, default: Int): Int {
+            // Try packed array first (zero-allocation path)
+            packedAttrs?.let { return it.getDirect(keyId, default) }
+            // Try typed array next (no boxing)
+            typedAttrs?.let { return it.getInt(keyId, default) }
+            // Fallback to SparseArray directly — skip getAttr which redundantly re-checks typedAttrs
+            val v = attrs.get(keyId, MISSING_SENTINEL)
+            return if (v !== MISSING_SENTINEL && v is Number) v.toInt() else default
+        }
+
+        private fun getFloatAttrFallback(keyId: Int, default: Float): Float {
+            // Try packed array first (zero-allocation path)
+            packedAttrs?.let { return it.getDirectFloat(keyId, default) }
+            // Try typed array next (no boxing)
+            typedAttrs?.let { return it.getFloat(keyId, default) }
+            // Fallback to SparseArray directly — skip getAttr which redundantly re-checks typedAttrs
+            val v = attrs.get(keyId, MISSING_SENTINEL)
+            return if (v !== MISSING_SENTINEL && v is Number) v.toFloat() else default
+        }
+
+        private fun getBooleanAttrFallback(keyId: Int, default: Boolean): Boolean {
+            // Try packed array first (zero-allocation path)
+            packedAttrs?.let { return it.getDirectBoolean(keyId, default) }
+            // Try typed array next (no boxing)
+            typedAttrs?.let { return it.getBoolean(keyId, default) }
+            // Fallback to SparseArray directly — skip getAttr which redundantly re-checks typedAttrs
+            val v = attrs.get(keyId, MISSING_SENTINEL)
+            return when {
+                v === MISSING_SENTINEL -> default
+                v is Boolean -> v
+                v is Number -> v.toInt() != 0
+                else -> default
+            }
+        }
+
+        private fun getStringAttrFallback(keyId: Int): String? {
+            // Try typed array first (sorted string lookup)
+            typedAttrs?.getString(keyId)?.let { return it }
+            // Fallback to generic lookup — avoid toString() if already a String/CharSequence
+            val v = getAttrFallback(keyId)
+            return when (v) {
+                is CharSequence -> v.toString()
+                null -> null
+                else -> v.toString()
+            }
+        }
+
+        private fun hasAttrFallback(keyId: Int): Boolean {
+            // Check packed array first
+            packedAttrs?.let { return it.hasKeyDirect(keyId) }
+            // Check typed array with binary search across all type buckets
+            typedAttrs?.let {
+                if (it.intKeys.binarySearch(keyId) >= 0) return true
+                if (it.floatKeys.binarySearch(keyId) >= 0) return true
+                if (it.boolKeys.binarySearch(keyId) >= 0) return true
+                if (it.stringKeys.binarySearch(keyId) >= 0) return true
+                return false
+            }
+            // Fallback to SparseArray key lookup
+            return attrs.indexOfKey(keyId) >= 0
+        }
+    }
+}
+
+/**
+ * Compiled layout parameters for a view within its parent container.
+ *
+ * Mirrors Android's [android.view.ViewGroup.LayoutParams] but in a serializable, allocation-free form.
+ * Stored inside [ViewBlueprint] and used during inflation to set the view's layout parameters.
+ *
+ * @property width The desired width in pixels, or [MATCH_PARENT] / [WRAP_CONTENT].
+ * @property height The desired height in pixels, or [MATCH_PARENT] / [WRAP_CONTENT].
+ * @property margins Margin values for each edge of the view.
+ * @property weight Weight factor for LinearLayout children (0f = no weighting).
+ * @property gravity Gravity constant for positioning within the parent (-1 = default).
+ */
+data class LayoutParamsBlueprint(
+    val width: Int,
+    val height: Int,
+    val margins: Margins = Margins(),
+    val weight: Float = 0f,
+    val gravity: Int = -1
+) {
+    companion object {
+        /** Constant indicating the view should fill its parent's available space. */
+        const val MATCH_PARENT = -1
+
+        /** Constant indicating the view should wrap its content. */
+        const val WRAP_CONTENT = -2
+
+        /** Default layout params: wrap_content for both dimensions, no margins, no weight. */
+        val DEFAULT = LayoutParamsBlueprint(WRAP_CONTENT, WRAP_CONTENT, Margins(), 0f, -1)
+    }
+
+    /**
+     * Checks whether this instance is the singleton [DEFAULT] layout params.
+     *
+     * @return `true` if this is the default wrap_content/no-margin configuration.
+     */
+    fun isDefault(): Boolean = this === DEFAULT
+}
+
+/**
+ * Margin values for the four edges of a view.
+ *
+ * Used by [LayoutParamsBlueprint] to specify spacing around a view. Individual edge
+ * margins override the uniform `margin` value when specified.
+ *
+ * @property left Left margin in pixels.
+ * @property top Top margin in pixels.
+ * @property right Right margin in pixels.
+ * @property bottom Bottom margin in pixels.
+ */
+data class Margins(
+    val left: Int = 0,
+    val top: Int = 0,
+    val right: Int = 0,
+    val bottom: Int = 0
+)

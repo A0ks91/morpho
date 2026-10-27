@@ -1,0 +1,352 @@
+package com.morpho.core.state
+
+import android.util.SparseArray
+import android.view.View
+import com.morpho.core.render.Attr
+import com.morpho.core.parser.ViewBlueprint
+
+/**
+ * Applies incremental patches to existing view trees without full re-inflation.
+ *
+ * This engine compares a new [ViewBlueprint] against an old one and applies only the changed
+ * attributes to the target [View], avoiding expensive view recreation. It uses [SparseArray]
+ * containers guarded by a [lock] for thread-safe caching of blueprints and hash tracking.
+ *
+ * ## Usage
+ * - Call [applyIncremental] with a target view and new/old blueprints to compute and apply the diff.
+ * - Use [cacheBlueprint] / [getCachedBlueprint] to cache parsed blueprints by view ID.
+ * - Use [setLastHash] / [getLastHash] to track the hash of the last applied blueprint per view.
+ *
+ * ## Relationships
+ * - Delegates change detection to [ChangeTracker.hasChanged].
+ * - Applies individual attributes via [applyAttribute], mapping [Attr] keys to view setters.
+ * - Works alongside [BlueprintVersionManager] for versioning of cached blueprints.
+ */
+object IncrementalPatchEngine {
+
+    /** Lock object guarding all [SparseArray] access for thread safety. */
+    private val lock = Any()
+
+    /**
+     * Cache of parsed [ViewBlueprint] instances keyed by view ID.
+     * Prevents redundant parsing when the same blueprint is applied repeatedly.
+     */
+    private val blueprintCache = SparseArray<ViewBlueprint>()
+
+    /**
+     * Tracks the hash code of the last successfully applied blueprint per view ID.
+     * Used to skip patching when the blueprint hasn't changed.
+     */
+    private val lastAppliedHash = SparseArray<Int>()
+
+    /**
+     * Applies an incremental diff between [newBlueprint] and [oldBlueprint] to the given [view].
+     *
+     * When [oldBlueprint] is `null` (first render or cache miss), a full attribute application
+     * is performed. Otherwise, only attributes that have changed (as determined by [ChangeTracker])
+     * are applied, and unchanged attributes are skipped.
+     *
+     * @param view The target Android [View] to patch.
+     * @param newBlueprint The new desired state of the view.
+     * @param oldBlueprint The previous state of the view, or `null` for a full apply.
+     * @return A [PatchResult] summarizing the number of applied, skipped, and total attributes.
+     */
+    fun applyIncremental(view: View, newBlueprint: ViewBlueprint, oldBlueprint: ViewBlueprint?): PatchResult {
+        if (oldBlueprint == null) {
+            // No previous state — apply every attribute from scratch
+            return PatchResult(applyFull(view, newBlueprint), 0, 0)
+        }
+        var applied = 0
+        var skipped = 0
+        // Iterate over packed attributes if available (fast path), else iterate sparse attrs
+        val packed = newBlueprint.packedAttrs
+        if (packed != null) {
+            for (i in 0 until packed.size) {
+                val key = packed.keys[i]
+                val newValue = newBlueprint.getAttr(key)
+                val oldValue = oldBlueprint.getAttr(key)
+                if (ChangeTracker.hasChanged(oldValue, newValue)) {
+                    applyAttribute(view, key, newValue)
+                    applied++
+                } else skipped++
+            }
+        } else {
+            val attrs = newBlueprint.attrs
+            for (i in 0 until attrs.size()) {
+                val key = attrs.keyAt(i)
+                val newValue = attrs.valueAt(i)
+                val oldValue = oldBlueprint.getAttr(key)
+                if (ChangeTracker.hasChanged(oldValue, newValue)) {
+                    applyAttribute(view, key, newValue)
+                    applied++
+                } else skipped++
+            }
+        }
+        return PatchResult(applied, skipped, newBlueprint.getAttrCount())
+    }
+
+    /**
+     * Applies every attribute from [blueprint] to [view] unconditionally.
+     *
+     * This is the fallback path used when no old blueprint is available for diffing.
+     *
+     * @param view The target [View] to apply attributes to.
+     * @param blueprint The [ViewBlueprint] containing all desired attribute values.
+     * @return The total number of attributes applied.
+     */
+    private fun applyFull(view: View, blueprint: ViewBlueprint): Int {
+        var applied = 0
+        val packed = blueprint.packedAttrs
+        if (packed != null) {
+            for (i in 0 until packed.size) {
+                val key = packed.keys[i]
+                applyAttribute(view, key, blueprint.getAttr(key))
+                applied++
+            }
+        } else {
+            val attrs = blueprint.attrs
+            for (i in 0 until attrs.size()) {
+                val key = attrs.keyAt(i)
+                applyAttribute(view, key, attrs.valueAt(i))
+                applied++
+            }
+        }
+        return applied
+    }
+
+    /**
+     * Applies a single attribute [value] identified by [key] to the given [view].
+     *
+     * Maps known [Attr] constants to their corresponding view property setters.
+     * Only applies the value if the current view state differs, to avoid redundant layout passes.
+     *
+     * @param view The target [View] to modify.
+     * @param key The attribute key constant from [Attr].
+     * @param value The new attribute value, or `null` for defaults.
+     */
+    private fun applyAttribute(view: View, key: Int, value: Any?) {
+        when (key) {
+            Attr.TEXT -> if (view is android.widget.TextView) {
+                // Convert value to string and update TextView only if text actually changed
+                val str = if (value is CharSequence) value else value?.toString() ?: ""
+                if (view.text != str) view.text = str
+            }
+            Attr.VISIBILITY -> {
+                // Parse visibility from Int or String ("gone", "invisible", default "visible")
+                val s = value as? String
+                val v = if (value is Int) value
+                else if (s != null && (s == "gone" || s.equals("gone", ignoreCase = true))) View.GONE
+                else if (s != null && (s == "invisible" || s.equals("invisible", ignoreCase = true))) View.INVISIBLE
+                else View.VISIBLE
+                if (view.visibility != v) view.visibility = v
+            }
+            Attr.ALPHA -> {
+                // Coerce value to Float; default alpha is 1.0 (fully opaque)
+                val a = (value as? Number)?.toFloat() ?: 1.0f
+                if (view.alpha != a) view.alpha = a
+            }
+            Attr.BACKGROUND -> if (value is Int) view.setBackgroundColor(value)
+        }
+    }
+
+    /**
+     * Caches a parsed [ViewBlueprint] for the given [viewId].
+     *
+     * The cache is synchronized on [lock] to support concurrent access from
+     * multiple threads (e.g., inflation pipeline and hot-reloader).
+     *
+     * @param viewId The integer ID of the view to cache the blueprint for.
+     * @param blueprint The parsed [ViewBlueprint] to store.
+     */
+    fun cacheBlueprint(viewId: Int, blueprint: ViewBlueprint) {
+        synchronized(lock) { blueprintCache.put(viewId, blueprint) }
+    }
+
+    /**
+     * Retrieves a previously cached [ViewBlueprint] for the given [viewId].
+     *
+     * @param viewId The integer ID of the view to look up.
+     * @return The cached [ViewBlueprint], or `null` if not found.
+     */
+    fun getCachedBlueprint(viewId: Int): ViewBlueprint? {
+        return synchronized(lock) { blueprintCache.get(viewId) }
+    }
+
+    /**
+     * Returns the hash code of the last successfully applied blueprint for [viewId].
+     *
+     * @param viewId The integer ID of the view to query.
+     * @return The stored hash, or `0` if no hash has been recorded.
+     */
+    fun getLastHash(viewId: Int): Int = synchronized(lock) { lastAppliedHash.get(viewId, 0) }
+
+    /**
+     * Records the hash code of the most recently applied blueprint for [viewId].
+     *
+     * @param viewId The integer ID of the view.
+     * @param hash The hash code to store for future comparison.
+     */
+    fun setLastHash(viewId: Int, hash: Int) {
+        synchronized(lock) { lastAppliedHash.put(viewId, hash) }
+    }
+
+    /**
+     * Invalidates all cached state for [viewId], removing both the cached blueprint and hash.
+     *
+     * Call this when a view is detached or its blueprint should be fully re-evaluated.
+     *
+     * @param viewId The integer ID of the view to invalidate.
+     */
+    fun invalidate(viewId: Int) {
+        synchronized(lock) {
+            blueprintCache.remove(viewId)
+            lastAppliedHash.remove(viewId)
+        }
+    }
+
+    /**
+     * Clears all cached blueprints and hashes from the engine.
+     *
+     * Typically called on configuration changes or when the entire view tree is rebuilt.
+     */
+    fun clearCache() {
+        synchronized(lock) {
+            blueprintCache.clear()
+            lastAppliedHash.clear()
+        }
+    }
+
+    /**
+     * Returns the current number of cached blueprints in the engine.
+     *
+     * Useful for diagnostics and memory monitoring.
+     *
+     * @return The number of entries in [blueprintCache].
+     */
+    fun getCacheSize(): Int = synchronized(lock) { blueprintCache.size() }
+}
+
+/**
+ * Immutable result of an incremental patch operation.
+ *
+ * Returned by [IncrementalPatchEngine.applyIncremental] to report how many attributes
+ * were actually applied versus skipped during the diff.
+ *
+ * @property applied The number of attributes that changed and were applied to the view.
+ * @property skipped The number of attributes that were unchanged and therefore skipped.
+ * @property total The total number of attributes in the new blueprint.
+ */
+data class PatchResult(
+    val applied: Int,
+    val skipped: Int,
+    val total: Int
+)
+
+/**
+ * Manages monotonically increasing version numbers for view blueprints.
+ *
+ * Each view ID is assigned a unique, ever-incrementing version number and an associated
+ * timestamp. This enables clients to determine whether a view's blueprint has been updated
+ * since a given minimum version, supporting efficient dirty-checking and staleness detection.
+ *
+ * All operations are thread-safe, guarded by an internal [lock]. The [globalVersion] counter
+ * is marked `@Volatile` for visibility across threads before the lock is acquired.
+ *
+ * ## Relationships
+ * - Used alongside [IncrementalPatchEngine] to track blueprint freshness.
+ * - Consumed by the diff pipeline to skip views that haven't been versioned past a threshold.
+ */
+object BlueprintVersionManager {
+
+    /** Lock object guarding all version and timestamp access. */
+    private val lock = Any()
+
+    /** Maps view ID to its current version number. */
+    private val versions = SparseArray<Long>()
+
+    /** Maps view ID to the wall-clock time (millis) when its version was last incremented. */
+    private val versionTimestamps = SparseArray<Long>()
+
+    /**
+     * Global monotonically increasing version counter.
+     * Marked `@Volatile` so increments are visible across threads even outside the lock.
+     */
+    @Volatile private var globalVersion = 0L
+
+    /**
+     * Returns the current version number for [viewId].
+     *
+     * @param viewId The integer ID of the view to query.
+     * @return The version number, or `0` if the view has never been versioned.
+     */
+    fun getVersion(viewId: Int): Long = synchronized(lock) { versions.get(viewId, 0L) }
+
+    /**
+     * Sets an explicit version number for [viewId].
+     *
+     * @param viewId The integer ID of the view.
+     * @param version The version number to assign.
+     */
+    fun setVersion(viewId: Int, version: Long) {
+        synchronized(lock) { versions.put(viewId, version) }
+    }
+
+    /**
+     * Atomically increments the global version counter and assigns the new version to [viewId].
+     *
+     * Also records the current wall-clock timestamp for age calculations.
+     *
+     * @param viewId The integer ID of the view to version.
+     * @return The newly assigned version number.
+     */
+    fun incrementVersion(viewId: Int): Long {
+        return synchronized(lock) {
+            globalVersion++
+            versions.put(viewId, globalVersion)
+            versionTimestamps.put(viewId, System.currentTimeMillis())
+            globalVersion
+        }
+    }
+
+    /**
+     * Checks whether [viewId]'s current version exceeds [minVersion].
+     *
+     * Used by the diff pipeline to skip views whose blueprints haven't changed
+     * since the caller last processed them.
+     *
+     * @param viewId The integer ID of the view to check.
+     * @param minVersion The minimum version threshold.
+     * @return `true` if the view's version is strictly greater than [minVersion].
+     */
+    fun shouldUpdate(viewId: Int, minVersion: Long): Boolean {
+        return synchronized(lock) {
+            val current = versions.get(viewId)
+            current > minVersion
+        }
+    }
+
+    /**
+     * Returns the age of [viewId]'s version in milliseconds since the last increment.
+     *
+     * @param viewId The integer ID of the view to query.
+     * @return The age in milliseconds, or `-1` if the view has never been versioned.
+     */
+    fun getAge(viewId: Int): Long {
+        return synchronized(lock) {
+            val ts = versionTimestamps.get(viewId, 0L)
+            if (ts == 0L) -1 else System.currentTimeMillis() - ts
+        }
+    }
+
+    /**
+     * Clears all version and timestamp data.
+     *
+     * Typically called on configuration changes or full tree rebuilds.
+     */
+    fun clear() {
+        synchronized(lock) {
+            versions.clear()
+            versionTimestamps.clear()
+        }
+    }
+}
