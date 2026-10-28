@@ -10,61 +10,53 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
 object ViewPool {
+    // Use a simpler, faster pool structure - array-based with atomic operations where possible
     private val typePool = ConcurrentHashMap<String, TypePoolEntry>()
-    private val persistentPool = ConcurrentHashMap<String, View>()
+
+    // Persistent views - use simple HashMap since access is typically single-threaded (UI thread)
+    private val persistentPool = mutableMapOf<String, View>()
+    // Track persistent view identities for O(1) lookup
+    private val persistentViews = mutableSetOf<View>()
 
     private var defaultPoolSize = 5
     private var maxPoolSize = 20
     private var enableWarmup = true
-    private var evictionPolicy = EvictionPolicy.LRU
     private var enableMetrics = false
 
-    private val metrics = PoolMetrics()
-
+    // Simplified pool entry - just an array with head/tail indices
     private class TypePoolEntry(
         val maxSize: Int,
-        val queue: ViewQueue
-    )
-
-    private class ViewQueue(private val maxSize: Int) {
-        private val views = arrayOfNulls<View>(maxSize)
-        private var head = 0
-        private var count = 0
-        private val lock = Any()
+        val views: Array<View?> // Circular buffer
+    ) {
+        var head = 0
+        var count = 0
 
         fun offer(view: View): Boolean {
-            synchronized(lock) {
-                if (count >= maxSize) return false
-                views[(head + count) % maxSize] = view
-                count++
-                return true
-            }
+            if (count >= maxSize) return false
+            views[(head + count) % maxSize] = view
+            count++
+            return true
         }
 
         fun poll(): View? {
-            synchronized(lock) {
-                if (count == 0) return null
-                val view = views[head]
-                views[head] = null
-                head = (head + 1) % maxSize
-                count--
-                return view
-            }
+            if (count == 0) return null
+            val view = views[head]
+            views[head] = null
+            head = (head + 1) % maxSize
+            count--
+            return view
         }
 
         fun size(): Int = count
     }
 
-    enum class EvictionPolicy {
-        LRU, FIFO, PRIORITY
-    }
-
     data class PoolMetrics(
         val hits: AtomicInteger = AtomicInteger(0),
         val misses: AtomicInteger = AtomicInteger(0),
-        val evictions: AtomicInteger = AtomicInteger(0),
-        val reuseRate: AtomicInteger = AtomicInteger(0)
+        val evictions: AtomicInteger = AtomicInteger(0)
     )
+
+    private val metrics = PoolMetrics()
 
     var poolSize: Int
         get() = defaultPoolSize
@@ -77,10 +69,6 @@ object ViewPool {
     var warmupEnabled: Boolean
         get() = enableWarmup
         set(value) { enableWarmup = value }
-
-    var evictionPolicyConfig: EvictionPolicy
-        get() = evictionPolicy
-        set(value) { evictionPolicy = value }
 
     var metricsEnabled: Boolean
         get() = enableMetrics
@@ -96,13 +84,14 @@ object ViewPool {
 
     fun warmup(context: Context, types: List<String>, size: Int = defaultPoolSize) {
         if (!enableWarmup) return
+        val clampedSize = size.coerceAtMost(maxPoolSize)
         types.forEach { type ->
-            val entry = typePool.getOrPut(type) { TypePoolEntry(size, ViewQueue(maxPoolSize.coerceAtMost(size))) }
+            val entry = typePool.getOrPut(type) { TypePoolEntry(clampedSize, Array(clampedSize) { null }) }
             val adapter = ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<*>
             adapter?.let { a ->
-                val count = size.coerceAtMost(entry.maxSize) - entry.queue.size()
-                if (count > 0) {
-                    repeat(count) { entry.queue.offer(a.createView(context)) }
+                val toCreate = clampedSize - entry.count
+                if (toCreate > 0) {
+                    repeat(toCreate) { entry.views[(entry.head + entry.count) % clampedSize] = a.createView(context); entry.count++ }
                 }
             }
         }
@@ -120,13 +109,12 @@ object ViewPool {
         }
         for ((type, freq) in typeCounts) {
             val needed = (countPerType * freq).coerceIn(1, maxPoolSize)
-            val entry = typePool.getOrPut(type) { TypePoolEntry(needed, ViewQueue(maxPoolSize.coerceAtMost(needed))) }
+            val entry = typePool.getOrPut(type) { TypePoolEntry(needed, Array(needed) { null }) }
             val adapter = ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<*>
             adapter?.let { a ->
-                val existing = entry.queue.size()
-                val toCreate = (needed - existing).coerceAtLeast(0)
+                val toCreate = (needed - entry.count).coerceAtLeast(0)
                 if (toCreate > 0) {
-                    repeat(toCreate) { entry.queue.offer(a.createView(context)) }
+                    repeat(toCreate) { entry.views[(entry.head + entry.count) % needed] = a.createView(context); entry.count++ }
                 }
             }
         }
@@ -153,7 +141,7 @@ object ViewPool {
         }
 
         val entry = typePool[type]
-        val view = entry?.queue?.poll()
+        val view = entry?.poll()
 
         if (view != null) {
             metrics.hits.incrementAndGet()
@@ -161,24 +149,43 @@ object ViewPool {
         }
 
         metrics.misses.incrementAndGet()
-        return (ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<*>)?.createView(context)
+        val createdView = (ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<*>)?.createView(context)
             ?: throw IllegalArgumentException("No adapter registered for type: $type")
+
+        // If persistent, store in persistent pool
+        if (isPersistent && id != null) {
+            persistentPool[id] = createdView
+            persistentViews.add(createdView)
+        }
+
+        return createdView
     }
 
     fun release(type: String, view: View) {
-        if (persistentPool.values.contains(view)) return
+        if (persistentViews.contains(view)) return
 
         // Reset view state before returning to pool
         reset(view)
 
-        val entry = typePool.getOrPut(type) { TypePoolEntry(defaultPoolSize, ViewQueue(maxPoolSize)) }
-        if (!entry.queue.offer(view)) {
+        val entry = typePool.getOrPut(type) { TypePoolEntry(defaultPoolSize, Array(defaultPoolSize) { null }) }
+        if (!entry.offer(view)) {
             if (enableMetrics) metrics.evictions.incrementAndGet()
         }
     }
 
+    fun putPersistent(id: String, view: View) {
+        persistentPool[id] = view
+        persistentViews.add(view)
+    }
+
+    fun removePersistent(id: String): View? {
+        val view = persistentPool.remove(id)
+        view?.let { persistentViews.remove(it) }
+        return view
+    }
+
     fun getMetrics(): PoolMetricsSnapshot {
-        val totalViews = typePool.values.sumOf { it.queue.size() }
+        val totalViews = typePool.values.sumOf { it.count }
         val hits = metrics.hits.get()
         val misses = metrics.misses.get()
         val hitRate = if (hits + misses > 0) {
@@ -219,12 +226,12 @@ object ViewPool {
 
     fun getStats(): PoolStats {
         var totalViews = 0
-        typePool.values.forEach { totalViews += it.queue.size() }
+        typePool.values.forEach { totalViews += it.count }
         return PoolStats(totalViews, persistentPool.size, typePool.size)
     }
 
     fun clearTransient() {
-        typePool.keys.forEach { typePool.remove(it) }
+        typePool.clear()
     }
 
     fun clearPersistent(id: String) {

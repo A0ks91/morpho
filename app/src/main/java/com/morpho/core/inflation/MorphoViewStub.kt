@@ -2,6 +2,7 @@ package com.morpho.core.inflation
 
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -77,7 +78,11 @@ class MorphoViewStub @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (inflateOnInit && !inflated && (layoutResource != null || layoutStream != null)) {
-            try { inflate() } catch (e: Exception) { }
+            try {
+                inflate()
+            } catch (e: Exception) {
+                Log.w("MorphoViewStub", "Failed to inflate view stub", e)
+            }
         }
     }
 }

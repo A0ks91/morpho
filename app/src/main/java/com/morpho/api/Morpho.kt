@@ -4,132 +4,127 @@ import android.content.Context
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import com.morpho.core.view.ViewFactoryRegistry
-import com.morpho.core.inflate.ViewInflator
-import com.morpho.core.inflate.RenderNodeFastPath
+import com.morpho.core.bind.BindingScope
+import com.morpho.core.bind.ViewDataBinder
+import com.morpho.core.init.MorphoInitializer
+import com.morpho.core.inflate.LayoutInflationService
+import com.morpho.core.inflate.BlueprintCache
+import com.morpho.core.inflate.InflationConfig
+import com.morpho.core.inflate.InflationResult
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
-import com.morpho.core.parser.StreamingBlueprintReader
-import com.morpho.core.parser.NativeBlueprintReader
 import com.morpho.core.parser.BuiltMirLoader
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.parser.PackedAttributeArray
-import com.morpho.core.parser.HotLayoutTracker
-import com.morpho.view.adapter.LinearLayoutAdapter
-import com.morpho.view.adapter.TextViewAdapter
-import com.morpho.view.adapter.ImageViewAdapter
-import com.morpho.view.adapter.ButtonAdapter
-import com.morpho.view.adapter.ScrollViewAdapter
-import com.morpho.view.adapter.RecyclerViewAdapter
-import com.morpho.view.adapter.MorphoTextureViewAdapter
-import com.morpho.view.adapter.MorphoOptimizedViewGroupAdapter
-import com.morpho.core.ir.IRCacheManager
-import com.morpho.core.ir.IREncoder
-import com.morpho.core.ir.IRDecoder
-import com.morpho.generated.CompiledAdapters
-import com.morpho.generated.CompiledAttributeSetters
-import com.morpho.generated.PrecompiledBlueprints as GenBlueprints
-import com.morpho.core.render.Attr
 import com.morpho.core.parser.CompiledLayout
 import com.morpho.core.events.ActionRegistry
 import com.morpho.core.events.ToastAction
-import com.morpho.core.pool.MemoryPressureManager
-import com.morpho.core.pool.ViewPool
-import com.morpho.core.bind.ViewDataBinder
-import com.morpho.core.bind.BindingScope
+import com.morpho.core.view.BuiltinAdapters
+import com.morpho.generated.CompiledAdapters
+import com.morpho.generated.CompiledAttributeSetters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
-import java.io.InputStream
 import java.io.ByteArrayInputStream
+import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * Main entry point for the Morpho JSON-to-View inflation engine.
+ *
+ * This object provides the public API for:
+ * - Initialization and configuration
+ * - Layout inflation (async/sync)
+ * - Data binding with view models
+ * - Blueprint parsing and caching
+ * - View pooling and memory management
+ *
+ * Architecture:
+ * - Uses [LayoutInflationService] for inflation logic (SRP)
+ * - Uses [BuiltinAdapters] for adapter registration (SRP)
+ * - Uses [MorphoInitializer] for subsystem initialization (SRP)
+ * - Configuration via @JvmStatic properties for Java interop
+ *
+ * @see LayoutInflationService
+ * @see BuiltinAdapters
+ * @see MorphoInitializer
+ */
 object Morpho {
+
+    // =========================================================================
+    // Core Components (Published for advanced usage)
+    // =========================================================================
+
     @PublishedApi
     internal val parser = MoshiStreamingParser()
+
     @PublishedApi
     internal val compiler = BlueprintCompiler()
 
-    private val blueprints = object : LinkedHashMap<String, ViewBlueprint>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ViewBlueprint>?): Boolean {
-            return size > 128
-        }
-    }
-    private val scope = CoroutineScope(Dispatchers.Default)
+    // =========================================================================
+    // Configuration (Thread-safe via @Volatile)
+    // =========================================================================
 
-    @Volatile
-    private var isInitialized = false
-
-    @Volatile
-    @JvmStatic
-    var enableBinaryCache = true
-
-    @Volatile
-    @JvmStatic
-    var enablePrecompiled = true
-
-    @Volatile
-    @JvmStatic
-    var enableMirAssets = true
-
-    @Volatile
-    private var fallbackEnabled = true
-
-    @Volatile
-    @JvmStatic
-    var enableRenderNodeFastPath = true
+    @Volatile @JvmStatic var enableBinaryCache = true
+    @Volatile @JvmStatic var enablePrecompiled = true
+    @Volatile @JvmStatic var enableMirAssets = true
+    @Volatile @JvmStatic var enableRenderNodeFastPath = true
+    @Volatile private var fallbackEnabled = true
 
     private const val TAG = "Morpho"
 
-    @JvmStatic
-    fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
-        scope.launch {
-            inputs.map { (key, stream) ->
-                async { prefetch(context, stream, key) }
-            }.awaitAll()
-        }
-    }
+    // =========================================================================
+    // Internal State
+    // =========================================================================
 
+    private val blueprints = LruMap<String, ViewBlueprint>(128)
+    private val binders = ConcurrentHashMap<String, ViewDataBinder>()
+    private val scope = CoroutineScope(Dispatchers.Default)
+    private val inflationService = LayoutInflationService(parser, compiler, LruBlueprintCache())
+    @Volatile private var isInitialized = false
+
+    // =========================================================================
+    // Initialization
+    // =========================================================================
+
+    /**
+     * Initializes Morpho with all subsystems.
+     * Call once in Application.onCreate() or Activity.onCreate().
+     *
+     * @param context Android context for resource access
+     * @see BuiltinAdapters#registerAll
+     * @see MorphoInitializer#initialize
+     */
     @JvmStatic
     fun initialize(context: Context) {
         if (isInitialized) return
         synchronized(this) {
             if (isInitialized) return
             try {
-                try { CompiledAdapters.registerAll() } catch (_: Exception) {}
+                // Register KSP-generated adapters & attribute setters
+                try { CompiledAdapters.registerAll() } catch (e: Exception) {
+                    Log.w(TAG, "Failed to register compiled adapters", e)
+                }
+                try { CompiledAttributeSetters.registerAll() } catch (e: Exception) {
+                    Log.w(TAG, "Failed to register compiled attribute setters", e)
+                }
 
-                try { CompiledAttributeSetters.registerAll() } catch (_: Exception) {}
+                // Register all 35 built-in view adapters
+                BuiltinAdapters.registerAll(context)
 
-                ViewFactoryRegistry.register("TextView", TextViewAdapter())
-                ViewFactoryRegistry.register("LinearLayout", LinearLayoutAdapter())
-                ViewFactoryRegistry.register("ImageView", ImageViewAdapter())
-                ViewFactoryRegistry.register("Button", ButtonAdapter())
-                ViewFactoryRegistry.register("ScrollView", ScrollViewAdapter())
-                ViewFactoryRegistry.register("RecyclerView", RecyclerViewAdapter())
-                ViewFactoryRegistry.register("FrameLayout", MorphoOptimizedViewGroupAdapter())
-                ViewFactoryRegistry.register("MorphoTextureView", MorphoTextureViewAdapter())
-
+                // Register built-in actions
                 ActionRegistry.register("toast", ToastAction())
 
-                BuiltMirLoader.init()
-
-                try {
-                    val precompiled = GenBlueprints.getAllBlueprints()
-                    if (precompiled.isNotEmpty()) {
-                        ViewPool.warmupFromBlueprints(context, precompiled, 2)
-                    }
-                } catch (_: Exception) {}
-
-                MemoryPressureManager.setLowMemoryListener {
-                    synchronized(this) { blueprints.clear() }
-                    BuiltMirLoader.clearCache()
-                }
-
-                if (enableRenderNodeFastPath) {
-                    RenderNodeFastPath.setEnabled(true)
-                }
+                // Initialize subsystems (binary cache, precompiled blueprints, MIR, RenderNode, memory pressure)
+                MorphoInitializer.initialize(
+                    context,
+                    enableBinaryCache = enableBinaryCache,
+                    enablePrecompiled = enablePrecompiled,
+                    enableMirAssets = enableMirAssets,
+                    enableRenderNodeFastPath = enableRenderNodeFastPath
+                )
 
                 isInitialized = true
             } catch (e: Exception) {
@@ -138,62 +133,19 @@ object Morpho {
         }
     }
 
-    @JvmStatic
-    fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
-        scope.launch {
-            try {
-                synchronized(blueprints) { if (blueprints.containsKey(cacheKey)) return@launch }
+    // =========================================================================
+    // Inflation API
+    // =========================================================================
 
-                if (enableMirAssets) {
-                    BuiltMirLoader.loadFromAssets(context, cacheKey)?.let { bp ->
-                        synchronized(blueprints) { blueprints[cacheKey] = bp }
-                        HotLayoutTracker.recordAccess(cacheKey)
-                        return@launch
-                    }
-                }
-
-                var blueprint: ViewBlueprint? = null
-                if (enableBinaryCache) {
-                    val directBinary = IRCacheManager.loadDirectMapped(context, cacheKey)
-                    if (directBinary == null) {
-                        IRCacheManager.load(context, cacheKey)?.let { bytes ->
-                            try {
-                                blueprint = compiler.compile(IRDecoder.decode(bytes))
-                            } catch (_: Exception) { }
-                        }
-                    }
-                }
-                if (blueprint == null) {
-                    if (enableBinaryCache) {
-                        val node = parser.parse(inputStream)
-                        blueprint = compiler.compile(node)
-                        try {
-                            val ir = IREncoder.encode(node)
-                            IRCacheManager.save(context, cacheKey, ir)
-                        } catch (_: Exception) { }
-                    } else {
-                        blueprint = if (NativeBlueprintReader.isAvailable) {
-                            NativeBlueprintReader(inputStream).read()
-                        } else {
-                            StreamingBlueprintReader(inputStream).read()
-                        }
-                    }
-                }
-                synchronized(blueprints) { blueprint?.let { blueprints[cacheKey] = it } }
-                HotLayoutTracker.recordAccess(cacheKey)
-            } catch (e: Exception) {
-                Log.w(TAG, "Prefetch failed for key: $cacheKey", e)
-            }
-        }
-    }
-
-    @JvmStatic
-    fun getPackedAttrs(cacheKey: String): PackedAttributeArray? {
-        synchronized(blueprints) {
-            return blueprints[cacheKey]?.packedAttrs
-        }
-    }
-
+    /**
+     * Asynchronously inflates a layout from JSON input stream.
+     *
+     * @param container ViewGroup to attach inflated view to
+     * @param inputStream JSON layout input stream
+     * @param cacheKey Optional cache key for blueprint reuse
+     * @param onComplete Callback when inflation completes
+     * @return Result containing View on success, Exception on failure
+     */
     @JvmStatic
     @JvmOverloads
     fun inflateAsync(
@@ -202,108 +154,25 @@ object Morpho {
         cacheKey: String? = null,
         onComplete: (View) -> Unit = {}
     ): Result<View> {
-        val context = container.context
-        return try {
-            if (cacheKey != null) {
-                synchronized(blueprints) {
-                    blueprints[cacheKey]?.let { blueprint ->
-                        val view = ViewInflator(context).inflate(blueprint)
-                        container.addView(view)
-                        onComplete(view)
-                        HotLayoutTracker.recordAccess(cacheKey)
-                        return Result.success(view)
-                    }
-                }
-
-                if (enablePrecompiled) {
-                    try {
-                        GenBlueprints.getBlueprint(cacheKey)?.let { blueprint ->
-                            val view = ViewInflator(context).inflate(blueprint)
-                            container.addView(view)
-                            synchronized(blueprints) { blueprints[cacheKey] = blueprint }
-                            onComplete(view)
-                            HotLayoutTracker.recordAccess(cacheKey)
-                            return Result.success(view)
-                        }
-                    } catch (_: Exception) { }
-                }
-
-                if (enableMirAssets) {
-                    BuiltMirLoader.loadFromAssets(context, cacheKey)?.let { blueprint ->
-                        val view = ViewInflator(context).inflate(blueprint)
-                        container.addView(view)
-                        synchronized(blueprints) { blueprints[cacheKey] = blueprint }
-                        onComplete(view)
-                        HotLayoutTracker.recordAccess(cacheKey)
-                        return Result.success(view)
-                    }
-                }
-
-                if (enableBinaryCache) {
-                    val directBinary = IRCacheManager.loadDirectMapped(context, cacheKey)
-                    if (directBinary != null) {
-                        val view = com.morpho.core.inflate.DirectViewInflation.fromMappedBinary(context, directBinary).inflate(0)
-                        container.addView(view)
-                        onComplete(view)
-                        HotLayoutTracker.recordAccess(cacheKey)
-                        return Result.success(view)
-                    }
-
-                    IRCacheManager.load(context, cacheKey)?.let { bytes ->
-                        try {
-                            val blueprint = compiler.compile(IRDecoder.decode(bytes))
-                            val view = ViewInflator(context).inflate(blueprint)
-                            container.addView(view)
-                            synchronized(blueprints) { blueprints[cacheKey] = blueprint }
-                            onComplete(view)
-                            HotLayoutTracker.recordAccess(cacheKey)
-                            return Result.success(view)
-                        } catch (_: Exception) { }
-                    }
-                }
-            }
-
-            val blueprint: ViewBlueprint
-            if (enableBinaryCache) {
-                val node = parser.parse(inputStream)
-                blueprint = compiler.compile(node)
-                if (cacheKey != null) {
-                    try {
-                        val ir = IREncoder.encode(node)
-                        IRCacheManager.save(context, cacheKey, ir)
-                    } catch (_: Exception) { }
-                }
-            } else {
-                if (enableMirAssets && cacheKey != null) {
-                    val k = cacheKey
-                    val mirBp = BuiltMirLoader.loadFromAssets(context, k)
-                    if (mirBp != null) {
-                        synchronized(blueprints) { blueprints[k] = mirBp }
-                        val view = ViewInflator(context).inflate(mirBp)
-                        container.addView(view)
-                        onComplete(view)
-                        HotLayoutTracker.recordAccess(k)
-                        return Result.success(view)
-                    }
-                }
-                blueprint = if (NativeBlueprintReader.isAvailable) {
-                    NativeBlueprintReader(inputStream).read()
-                } else {
-                    StreamingBlueprintReader(inputStream).read()
-                }
-            }
-            if (cacheKey != null) synchronized(blueprints) { blueprints[cacheKey] = blueprint }
-            val view = ViewInflator(context).inflate(blueprint)
-            container.addView(view)
-            onComplete(view)
-            if (cacheKey != null) HotLayoutTracker.recordAccess(cacheKey)
-            Result.success(view)
-        } catch (e: Exception) {
-            Log.e(TAG, "Inflation failed", e)
-            Result.failure(e)
-        }
+        val config = InflationConfig.fromMorpho(
+            enableBinaryCache = enableBinaryCache,
+            enablePrecompiled = enablePrecompiled,
+            enableMirAssets = enableMirAssets,
+            enableRenderNodeFastPath = enableRenderNodeFastPath,
+            fallbackEnabled = fallbackEnabled
+        )
+        val result = inflationService.inflateAsync(container, inputStream, cacheKey, onComplete)
+        return convertResult(result, container, fallbackEnabled)
     }
 
+    /**
+     * Synchronously inflates a layout from JSON input stream.
+     *
+     * @param container ViewGroup to attach inflated view to
+     * @param inputStream JSON layout input stream
+     * @param cacheKey Optional cache key for blueprint reuse
+     * @return Result containing View on success, Exception on failure
+     */
     @JvmStatic
     @JvmOverloads
     fun inflateSync(
@@ -311,54 +180,37 @@ object Morpho {
         inputStream: InputStream,
         cacheKey: String? = null
     ): Result<View> {
-        return try {
-            val result = inflateAsync(container, inputStream, cacheKey) {}
-            if (result.isSuccess) {
-                result
-            } else if (fallbackEnabled) {
+        val config = InflationConfig.fromMorpho(
+            enableBinaryCache = enableBinaryCache,
+            enablePrecompiled = enablePrecompiled,
+            enableMirAssets = enableMirAssets,
+            enableRenderNodeFastPath = enableRenderNodeFastPath,
+            fallbackEnabled = fallbackEnabled
+        )
+        val result = inflationService.inflateSync(container, inputStream, cacheKey, fallbackEnabled)
+        return convertResult(result, container, fallbackEnabled)
+    }
+
+    private fun convertResult(result: InflationResult, container: ViewGroup, fallback: Boolean): Result<View> {
+        return when (result) {
+            is InflationResult.Success -> Result.success(result.view)
+            is InflationResult.Failure -> if (fallback) {
                 Result.success(container.getChildAt(0) ?: throw IllegalStateException("No view created"))
             } else {
-                result
+                Result.failure(result.exception)
             }
-        } catch (e: Exception) {
-            Result.failure(e)
         }
     }
 
-    fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
-        return try {
-            val blueprint = if (NativeBlueprintReader.isAvailable) {
-                NativeBlueprintReader(inputStream).read()
-            } else {
-                StreamingBlueprintReader(inputStream).read()
-            }
-            Result.success(blueprint)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    fun parseBlueprint(json: String): Result<ViewBlueprint> {
-        return parseBlueprint(ByteArrayInputStream(json.toByteArray()))
-    }
-
-    @JvmStatic
-    fun applyPatch(container: ViewGroup, patchJson: String): Result<Unit> {
-        return try {
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    private val binders = ConcurrentHashMap<String, ViewDataBinder>()
-
-    private fun compileWithData(inputStream: InputStream): CompiledLayout {
-        val node = parser.parse(inputStream)
-        val dataVars = parser.getDataBlock()?.variables ?: emptyMap()
-        return compiler.compileWithBindings(node, dataVars)
-    }
-
+    /**
+     * Inflates a layout with data binding support.
+     *
+     * @param container ViewGroup to attach inflated view to
+     * @param inputStream JSON layout input stream
+     * @param cacheKey Optional cache key
+     * @param viewModel View model for data binding (supports @{...} expressions)
+     * @return Result containing View on success
+     */
     @JvmStatic
     @JvmOverloads
     fun inflateWithBindings(
@@ -370,23 +222,21 @@ object Morpho {
         return try {
             val compiled = compileWithData(inputStream)
             val blueprint = compiled.blueprint
-            val inflater = ViewInflator(container.context)
+            val inflater = com.morpho.core.inflate.ViewInflator(container.context)
             val view = inflater.inflate(blueprint)
 
-            if (cacheKey != null) {
-                synchronized(blueprints) { blueprints[cacheKey] = blueprint }
-            }
+            cacheKey?.let { blueprints[it] = blueprint }
 
             if (viewModel != null || compiled.bindings.isNotEmpty()) {
                 val binder = ViewDataBinder()
                 compiled.dataVariables.forEach { (varName, varType) ->
-                    binder.setVariable(varName, Attr.fromString(varType))
+                    binder.setVariable(varName, com.morpho.core.render.Attr.fromString(varType))
                 }
                 if (viewModel != null) binder.bindViewModel(viewModel)
                 compiled.bindings.forEach { (_, decls) ->
                     binder.bind(view, decls)
                 }
-                if (cacheKey != null) binders[cacheKey] = binder
+                cacheKey?.let { binders[it] = binder }
             }
 
             container.addView(view)
@@ -397,6 +247,9 @@ object Morpho {
         }
     }
 
+    /**
+     * Inflates a layout with a binding scope for advanced scenarios.
+     */
     @JvmStatic
     @JvmOverloads
     fun inflateWithScope(
@@ -408,18 +261,18 @@ object Morpho {
         return try {
             val compiled = compileWithData(inputStream)
             val blueprint = compiled.blueprint
-            val inflater = ViewInflator(container.context)
+            val inflater = com.morpho.core.inflate.ViewInflator(container.context)
             val view = inflater.inflate(blueprint)
 
             if (compiled.bindings.isNotEmpty()) {
                 val binder = ViewDataBinder()
                 compiled.dataVariables.forEach { (varName, varType) ->
-                    binder.setVariable(varName, Attr.fromString(varType))
+                    binder.setVariable(varName, com.morpho.core.render.Attr.fromString(varType))
                 }
                 compiled.bindings.forEach { (_, decls) ->
                     binder.bind(view, decls)
                 }
-                if (cacheKey != null) binders[cacheKey] = binder
+                cacheKey?.let { binders[it] = binder }
             }
 
             container.addView(view)
@@ -429,6 +282,16 @@ object Morpho {
             Result.failure(e)
         }
     }
+
+    private fun compileWithData(inputStream: InputStream): CompiledLayout {
+        val node = parser.parse(inputStream)
+        val dataVars = parser.getDataBlock()?.variables ?: emptyMap()
+        return compiler.compileWithBindings(node, dataVars)
+    }
+
+    // =========================================================================
+    // Data Binding Management
+    // =========================================================================
 
     @JvmStatic
     fun setViewModel(cacheKey: String, viewModel: Any) {
@@ -448,24 +311,103 @@ object Morpho {
         binders[cacheKey]?.setVariable(name, value)
     }
 
-    @JvmStatic
-    fun setBinaryCacheEnabled(enabled: Boolean) {
-        enableBinaryCache = enabled
+    // =========================================================================
+    // Blueprint Parsing & Caching
+    // =========================================================================
+
+    /**
+     * Parses a blueprint without inflating.
+     */
+    fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
+        return inflationService.parseBlueprint(inputStream)
     }
 
-    @JvmStatic
-    fun setFallbackEnabled(enabled: Boolean) {
-        fallbackEnabled = enabled
+    fun parseBlueprint(json: String): Result<ViewBlueprint> {
+        return parseBlueprint(ByteArrayInputStream(json.toByteArray()))
     }
 
+    /**
+     * Prefetches and caches a layout for later inflation.
+     */
     @JvmStatic
-    fun getCachedBlueprint(key: String): ViewBlueprint? = synchronized(blueprints) { blueprints[key] }
+    fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
+        inflationService.prefetch(context, inputStream, cacheKey)
+    }
+
+    /**
+     * Prefetches multiple layouts in parallel.
+     */
+    @JvmStatic
+    fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
+        inflationService.prefetchAll(context, inputs)
+    }
+
+    /**
+     * Returns cached blueprint if available.
+     */
+    @JvmStatic
+    fun getCachedBlueprint(key: String): ViewBlueprint? = blueprints[key]
+
+    /**
+     * Returns packed attributes for a cached blueprint.
+     */
+    @JvmStatic
+    fun getPackedAttrs(cacheKey: String): PackedAttributeArray? {
+        return blueprints[cacheKey]?.packedAttrs
+    }
+
+    // =========================================================================
+    // Configuration Setters
+    // =========================================================================
+
+    @JvmStatic fun setBinaryCacheEnabled(enabled: Boolean) { enableBinaryCache = enabled }
+    @JvmStatic fun setFallbackEnabled(enabled: Boolean) { fallbackEnabled = enabled }
+
+    // =========================================================================
+    // Cache Management
+    // =========================================================================
 
     @JvmStatic
     fun clearCache() {
-        synchronized(blueprints) { blueprints.clear() }
+        blueprints.clear()
         BuiltMirLoader.clearCache()
     }
 }
 
+/**
+ * LRU blueprint cache implementation.
+ */
+private class LruBlueprintCache : BlueprintCache {
+    private val map = LruMap<String, ViewBlueprint>(128)
+
+    override fun get(key: String): ViewBlueprint? = synchronized(map) { map[key] }
+    override fun put(key: String, blueprint: ViewBlueprint) = synchronized(map) { map[key] = blueprint }
+    override fun contains(key: String): Boolean = synchronized(map) { map.containsKey(key) }
+    override fun clear() = synchronized(map) { map.clear() }
+}
+
+/**
+ * Simple LRU map implementation using LinkedHashMap internally.
+ * Avoids the removeEldestEntry override signature issue in Kotlin.
+ */
+private class LruMap<K, V>(private val maxSize: Int) {
+    private val map = java.util.LinkedHashMap<K, V>(16, 0.75f, true)
+
+    operator fun get(key: K): V? = synchronized(map) { map[key] }
+
+    operator fun set(key: K, value: V) = synchronized(map) {
+        map[key] = value
+        if (map.size > maxSize) {
+            map.remove(map.keys.first())
+        }
+    }
+
+    fun containsKey(key: K): Boolean = synchronized(map) { map.containsKey(key) }
+
+    fun clear() = synchronized(map) { map.clear() }
+}
+
+/**
+ * Exception thrown during inflation failures.
+ */
 class InflateException @JvmOverloads constructor(message: String, cause: Throwable? = null) : Exception(message, cause)

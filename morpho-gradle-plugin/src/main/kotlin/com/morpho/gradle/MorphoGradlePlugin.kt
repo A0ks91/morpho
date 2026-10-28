@@ -116,7 +116,9 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
                             }
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) {
+                    logger.warn("Failed to parse resource file: ${file.name}", e)
+                }
             }
         }
 

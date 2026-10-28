@@ -1,6 +1,7 @@
 package com.morpho.core.state
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -77,7 +78,8 @@ object StateSyncEngine {
                     HashMap(result)
                 }
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w("StateSyncEngine", "Failed to read state from disk: $scopeName", e)
             null
         }
     }
@@ -104,27 +106,34 @@ object StateSyncEngine {
     private fun decompressState(compressed: ByteArray): MutableMap<String, ViewState> {
         val inflater = Inflater()
         inflater.setInput(compressed)
-        val raw = ByteArray(1024)
-        var decompressedSize = 0
-        while (!inflater.finished()) {
-            if (raw.size - decompressedSize < 256) {
-                return HashMap() 
-            }
-            decompressedSize += inflater.inflate(raw, decompressedSize, 256)
-        }
-        val result = getBufferMap()
-        result.clear()
-        DataInputStream(ByteArrayInputStream(raw.copyOf(decompressedSize))).use { dis ->
-            val size = dis.readInt()
-            repeat(size) {
-                val id = dis.readUTF()
-                val state = BinaryStatePersistence.read(dis)
-                if (state != null) {
-                    result[id] = state
+        val raw = ByteArrayOutputStream(compressed.size * 4)
+        val buffer = ByteArray(4096)
+        try {
+            while (!inflater.finished()) {
+                val count = inflater.inflate(buffer)
+                if (count > 0) {
+                    raw.write(buffer, 0, count)
                 }
             }
+            val result = getBufferMap()
+            result.clear()
+            DataInputStream(ByteArrayInputStream(raw.toByteArray())).use { dis ->
+                val size = dis.readInt()
+                repeat(size) {
+                    val id = dis.readUTF()
+                    val state = BinaryStatePersistence.read(dis)
+                    if (state != null) {
+                        result[id] = state
+                    }
+                }
+            }
+            return HashMap(result)
+        } catch (e: Exception) {
+            Log.w("StateSyncEngine", "Decompression failed", e)
+            return HashMap()
+        } finally {
+            inflater.end()
         }
-        return HashMap(result)
     }
 
     fun useMemoryMappedIO(): Boolean = true

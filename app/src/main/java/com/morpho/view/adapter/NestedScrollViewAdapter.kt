@@ -1,0 +1,20 @@
+package com.morpho.view.adapter
+
+import android.content.Context
+import androidx.core.widget.NestedScrollView
+import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
+import com.morpho.view.adapter.ViewPropertyApplier
+
+class NestedScrollViewAdapter : ViewAdapter<NestedScrollView> {
+    override fun createView(context: Context): NestedScrollView {
+        return NestedScrollView(context)
+    }
+
+    override fun applyAttributes(view: NestedScrollView, blueprint: ViewBlueprint) {
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+
+        view.setFillViewport(blueprint.getBooleanAttr(Attr.FILL_VIEWPORT))
+        view.isNestedScrollingEnabled = blueprint.getBooleanAttr(Attr.NESTED_SCROLLING_ENABLED)
+    }
+}

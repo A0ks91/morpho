@@ -3,14 +3,12 @@ package com.morpho.core.render
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Color
+import android.util.Log
 import android.util.TypedValue
 import java.util.concurrent.ConcurrentHashMap
 
 object ResourceResolver {
     private val resolvedCache = ConcurrentHashMap<String, Any>(128)
-
-    private val dimPattern = Regex("""^(\d+(?:\.\d+)?)(dp|sp|px|dip|sip|mm|in|pt)$""", RegexOption.IGNORE_CASE)
-    private val resPattern = Regex("""^@(string|dimen|color|drawable|integer|bool)/(.+)$""")
 
     fun resolve(context: Context, value: String): Any? {
         resolvedCache[value]?.let { return it }
@@ -23,26 +21,31 @@ object ResourceResolver {
     }
 
     private fun resolveImpl(context: Context, value: String): Any? {
-        val resMatch = resPattern.matchEntire(value.trim())
-        if (resMatch != null) {
-            val type = resMatch.groupValues[1]
-            val name = resMatch.groupValues[2]
-            val res = context.resources
-            val pkg = context.packageName
-            return when (type) {
-                "string" -> resolveString(res, pkg, name)
-                "dimen" -> resolveDimen(res, pkg, name)
-                "color" -> resolveColorRes(res, pkg, name)
-                "integer" -> resolveInteger(res, pkg, name)
-                "bool" -> resolveBool(res, pkg, name)
-                else -> value
+        val trimmed = value.trim()
+
+        // Check for resource reference: @type/name
+        if (trimmed.startsWith("@")) {
+            val slashIndex = trimmed.indexOf('/', 1)
+            if (slashIndex > 1) {
+                val type = trimmed.substring(1, slashIndex)
+                val name = trimmed.substring(slashIndex + 1)
+                val res = context.resources
+                val pkg = context.packageName
+                return when (type) {
+                    "string" -> resolveString(res, pkg, name)
+                    "dimen" -> resolveDimen(res, pkg, name)
+                    "color" -> resolveColorRes(res, pkg, name)
+                    "integer" -> resolveInteger(res, pkg, name)
+                    "bool" -> resolveBool(res, pkg, name)
+                    else -> value
+                }
             }
         }
 
-        val dimMatch = dimPattern.matchEntire(value.trim())
-        if (dimMatch != null) {
-            val num = dimMatch.groupValues[1].toFloatOrNull() ?: return value
-            val unit = dimMatch.groupValues[2].lowercase()
+        // Check for dimension: number + unit (dp, sp, px, etc.)
+        val dimResult = parseDimension(trimmed)
+        if (dimResult != null) {
+            val (num, unit) = dimResult
             val unitEnum = when (unit) {
                 "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
                 "sp" -> TypedValue.COMPLEX_UNIT_SP
@@ -55,17 +58,43 @@ object ResourceResolver {
             return TypedValue.applyDimension(unitEnum, num, context.resources.displayMetrics)
         }
 
-        if (value.startsWith("#")) {
-            val hex = value.substring(1)
+        if (trimmed.startsWith("#")) {
+            val hex = trimmed.substring(1)
             val expanded = when (hex.length) {
                 3 -> hex.map { "$it$it" }.joinToString("")
                 4 -> hex.map { "$it$it" }.joinToString("")
                 else -> hex
             }
-            return try { Color.parseColor("#$expanded") } catch (_: Exception) { null }
+            return try {
+                Color.parseColor("#$expanded")
+            } catch (e: Exception) {
+                Log.d("ResourceResolver", "Failed to parse color: $value", e)
+                null
+            }
         }
 
         return value
+    }
+
+    // Manual dimension parsing - avoids Regex allocation
+    private fun parseDimension(value: String): Pair<Float, String>? {
+        val len = value.length
+        if (len < 3) return null // Minimum: "1dp"
+
+        // Find where the unit starts (last non-digit, non-dot, non-minus char)
+        var i = len - 1
+        while (i >= 0) {
+            val c = value[i]
+            if (c.isDigit() || c == '.' || c == '-') break
+            i--
+        }
+
+        if (i < 0 || i == len - 1) return null
+
+        val numStr = value.substring(0, i + 1)
+        val unit = value.substring(i + 1).lowercase()
+        val num = numStr.toFloatOrNull() ?: return null
+        return Pair(num, unit)
     }
 
     private fun resolveString(res: Resources, pkg: String, name: String): String? {

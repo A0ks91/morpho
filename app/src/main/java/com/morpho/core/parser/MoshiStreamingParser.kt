@@ -22,12 +22,16 @@ class MoshiStreamingParser : LayoutParser {
     private val actionBuffer = HashMap<String, ActionBinding>(8)
     private var dataBlock: DataBlock? = null
 
+    // Pre-allocated lists for children to avoid allocation per node
+    private val childList = ArrayList<LayoutNode>(16)
+
     private fun resetBuffers() {
         childCount = 0
         valueCount = 0
         mapBuffer.clear()
         actionBuffer.clear()
         dataBlock = null
+        childList.clear()
     }
 
     data class DataBlock(
@@ -118,8 +122,10 @@ class MoshiStreamingParser : LayoutParser {
                         childArray[childCount++] = readViewNode(reader)
                     }
                     reader.endArray()
-                    children = ArrayList<LayoutNode>(childCount)
-                    for (i in 0 until childCount) children.add(childArray[i]!!)
+                    childList.clear()
+                    childList.ensureCapacity(childCount)
+                    for (i in 0 until childCount) childList.add(childArray[i]!!)
+                    children = childList
                 }
                 "interaction" -> interaction = readInteraction(reader)
                 "accessibility" -> accessibility = readAccessibility(reader)
@@ -167,7 +173,8 @@ class MoshiStreamingParser : LayoutParser {
             }
         }
         reader.endObject()
-        return mapBuffer
+        // Return a copy to avoid mutation issues
+        return HashMap(mapBuffer)
     }
 
     private fun readValue(reader: JsonReader): Any? {
@@ -184,9 +191,12 @@ class MoshiStreamingParser : LayoutParser {
                     valueArray[valueCount++] = readValue(reader)
                 }
                 reader.endArray()
-                ArrayList<Any?>(valueCount).also { list ->
-                    for (i in 0 until valueCount) valueArray[i]?.let { list.add(it) }
+                val list = ArrayList<Any?>(valueCount)
+                for (i in 0 until valueCount) {
+                    val v = valueArray[i]
+                    if (v != null) list.add(v)
                 }
+                list
             }
             JsonReader.Token.BEGIN_OBJECT -> readMap(reader)
             JsonReader.Token.STRING -> reader.nextString()

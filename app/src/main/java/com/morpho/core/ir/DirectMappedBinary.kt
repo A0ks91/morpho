@@ -1,6 +1,7 @@
 package com.morpho.core.ir
 
 import android.content.Context
+import android.util.Log
 import com.morpho.core.parser.PackedAttributeArray
 import java.io.File
 import java.io.RandomAccessFile
@@ -12,8 +13,8 @@ class DirectMappedBinary(private val buffer: ByteBuffer) {
     companion object {
         private const val MAGIC = 0x4D525048
         private const val VERSION = 2
-        private const val HEADER_SIZE = 32
-        private const val NODE_ENTRY_SIZE = 12
+        internal const val HEADER_SIZE = 32
+        internal const val NODE_ENTRY_SIZE = 12
 
         fun mmap(context: Context, file: File): DirectMappedBinary? {
             return try {
@@ -23,7 +24,10 @@ class DirectMappedBinary(private val buffer: ByteBuffer) {
                 buf.order(ByteOrder.LITTLE_ENDIAN)
                 if (buf.getInt(0) != MAGIC || buf.getInt(4) != VERSION) return null
                 DirectMappedBinary(buf)
-            } catch (e: Exception) { null }
+            } catch (e: Exception) {
+                Log.w("DirectMappedBinary", "Failed to mmap file: ${file.absolutePath}", e)
+                null
+            }
         }
 
         fun mmapFromBytes(data: ByteArray): DirectMappedBinary? {
@@ -32,7 +36,10 @@ class DirectMappedBinary(private val buffer: ByteBuffer) {
                 buf.order(ByteOrder.LITTLE_ENDIAN)
                 if (buf.getInt(0) != MAGIC || buf.getInt(4) != VERSION) return null
                 DirectMappedBinary(buf)
-            } catch (e: Exception) { null }
+            } catch (e: Exception) {
+                Log.w("DirectMappedBinary", "Failed to mmap from bytes", e)
+                null
+            }
         }
     }
 

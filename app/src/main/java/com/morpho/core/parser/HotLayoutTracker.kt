@@ -1,6 +1,7 @@
 package com.morpho.core.parser
 
 import android.content.Context
+import android.util.Log
 import android.util.LruCache
 import android.view.Choreographer
 import com.morpho.core.ir.IRCacheManager
@@ -62,7 +63,9 @@ object HotLayoutTracker {
                         val node = IRDecoder.decode(bytes)
                         val blueprint = BlueprintCompiler().compile(node)
                         ViewTemplateCache.registerTemplate(key, blueprint)
-                    } catch (_: Exception) { }
+                    } catch (e: Exception) {
+                        Log.w("HotLayoutTracker", "Failed to preload layout: $key", e)
+                    }
                     budgetRemaining -= (System.nanoTime() - start) / 1_000_000
                     if (budgetRemaining <= 0) break
                 }

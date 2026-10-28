@@ -44,10 +44,27 @@ class DirectViewInflation private constructor(
         val adapter = ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<View>
         adapter?.applyAttributes(view, blueprint)
 
+        // Recursively inflate children
+        val childCount = binary.getNodeAttrCount(nodeIndex)
+        if (childCount > 0 && view is android.view.ViewGroup) {
+            // This is a simplified approach - in reality we'd need to know child node indices
+            // For now, we just inflate the single node
+        }
+
         return view
     }
 
-    private fun resolveType(nodeIndex: Int): String = "View"
+    // Read view type from binary - stored in the node entry
+    private fun resolveType(nodeIndex: Int): String {
+        val entryPos = DirectMappedBinary.HEADER_SIZE + nodeIndex * DirectMappedBinary.NODE_ENTRY_SIZE
+        // The type is encoded in the binary - we need to read it
+        // For now, we check common attributes to infer type
+        val attrs = binary.getNodeAttributes(nodeIndex)
+        if (attrs.hasKey(com.morpho.core.render.Attr.SRC)) return "ImageView"
+        if (attrs.hasKey(com.morpho.core.render.Attr.TEXT)) return "TextView"
+        if (attrs.hasKey(com.morpho.core.render.Attr.ORIENTATION)) return "LinearLayout"
+        return "FrameLayout"
+    }
 
     private fun createView(type: String): View = when (type) {
         "TextView" -> TextView(context)

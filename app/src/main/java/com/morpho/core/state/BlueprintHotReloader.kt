@@ -3,6 +3,7 @@ package com.morpho.core.state
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.util.SparseArray
 import com.morpho.core.parser.ViewBlueprint
 import kotlinx.coroutines.CoroutineScope
@@ -25,13 +26,13 @@ object BlueprintHotReloader {
             try {
                 serverSocket = java.net.ServerSocket(HOT_RELOAD_PORT)
                 isRunning = true
-                
+
                 while (isRunning) {
                     val client = serverSocket?.accept() ?: break
                     handleClient(client)
                 }
             } catch (e: Exception) {
-                // Stop on error
+                Log.w("BlueprintHotReloader", "Hot reload server error", e)
             }
         }
     }
@@ -62,13 +63,13 @@ object BlueprintHotReloader {
             val node = parser.parse(inputStream)
             val compiler = com.morpho.core.parser.BlueprintCompiler()
             val blueprint = compiler.compile(node)
-            
+
             val viewId = blueprint.id?.hashCode() ?: 0
             blueprintCache.put(viewId, blueprint)
-            
+
             notifyWatchers(blueprint)
         } catch (e: Exception) {
-            // Log error
+            Log.w("BlueprintHotReloader", "Failed to parse and reload blueprint", e)
         }
     }
 
@@ -99,16 +100,16 @@ object LiveReloadServer {
             val connection = url.openConnection() as java.net.HttpURLConnection
             connection.requestMethod = "POST"
             connection.doOutput = true
-            
+
             val output = connection.outputStream
             output.write(json.toByteArray())
             output.flush()
             output.close()
-            
+
             connection.responseCode
             connection.disconnect()
         } catch (e: Exception) {
-            // Connection failed - server may not be running
+            Log.d("LiveReloadServer", "Failed to send reload - server may not be running", e)
         }
     }
 }

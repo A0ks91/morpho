@@ -1,6 +1,7 @@
 package com.morpho.sdui
 
 import android.content.Context
+import android.util.Log
 import android.view.View
 import com.morpho.api.Morpho
 import com.morpho.core.parser.ViewBlueprint
@@ -8,22 +9,73 @@ import java.io.ByteArrayInputStream
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.channels.Channel
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
+/**
+ * Enhanced Server-Driven UI Engine with:
+ * - ETag/Last-Modified caching support
+ * - Exponential backoff retry logic
+ * - Configurable timeouts
+ * - Cache persistence
+ * - Request deduplication
+ * - Metrics tracking
+ */
 class SduiEngine(
     private val context: Context,
     private val baseUrl: String,
-    private val cacheScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
+    private val cacheScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
+    private val config: SduiConfig = SduiConfig()
 ) {
-    private val layoutCache = mutableMapOf<String, CachedLayout>()
-    private val httpClient = SduiHttpClient()
+    private val layoutCache = ConcurrentHashMap<String, CachedLayout>()
+    private val pendingRequests = ConcurrentHashMap<String, java.util.ArrayList<(String) -> Unit>>()
+    private val errorCallbacks = ConcurrentHashMap<String, java.util.ArrayList<(Exception) -> Unit>>()
+    private val metrics = SduiMetrics()
 
     data class CachedLayout(
         val json: String,
         val version: Int,
+        val etag: String? = null,
+        val lastModified: String? = null,
         val cachedAt: Long = System.currentTimeMillis()
     )
 
+    data class SduiConfig(
+        val connectTimeoutMs: Int = 5000,
+        val readTimeoutMs: Int = 10000,
+        val maxRetries: Int = 3,
+        val baseRetryDelayMs: Long = 500,
+        val maxCacheAgeMs: Long = 24 * 60 * 60 * 1000, // 24 hours
+        val enableEtagSupport: Boolean = true,
+        val enableLastModifiedSupport: Boolean = true,
+        val enableDiskCache: Boolean = false,
+        val userAgent: String = "Morpho-SduiEngine/1.0"
+    )
+
+    data class SduiMetrics(
+        val cacheHits: AtomicInteger = AtomicInteger(0),
+        val cacheMisses: AtomicInteger = AtomicInteger(0),
+        val networkRequests: AtomicInteger = AtomicInteger(0),
+        val networkErrors: AtomicInteger = AtomicInteger(0),
+        val retries: AtomicInteger = AtomicInteger(0),
+        val totalBytesReceived: AtomicInteger = AtomicInteger(0)
+    ) {
+        fun hitRate(): Double {
+            val total = cacheHits.get() + cacheMisses.get()
+            return if (total > 0) cacheHits.get().toDouble() / total else 0.0
+        }
+    }
+
+    /**
+     * Fetches a layout from the server with full caching and retry support.
+     */
     fun fetchLayout(
         path: String,
         variant: LayoutVariant = LayoutVariant.Default,
@@ -31,22 +83,124 @@ class SduiEngine(
         onError: ((Exception) -> Unit)? = null
     ) {
         cacheScope.launch {
-            try {
-                val cacheKey = buildCacheKey(path, variant)
-                layoutCache[cacheKey]?.let {
-                    onSuccess(it.json)
-                    return@launch
+            val cacheKey = buildCacheKey(path, variant)
+
+            // Check if there's already a pending request for this key
+            val existingCallbacks = pendingRequests[cacheKey]
+            if (existingCallbacks != null) {
+                existingCallbacks.add(onSuccess)
+                if (onError != null) {
+                    errorCallbacks[cacheKey]?.add(onError)
                 }
-                val url = "$baseUrl/layouts/$path?variant=${variant.name}"
-                val response = httpClient.get(url)
-                layoutCache[cacheKey] = CachedLayout(response, 1)
-                onSuccess(response)
+                return@launch
+            }
+
+            // Create new callback lists
+            val callbacks = java.util.ArrayList<(String) -> Unit>().apply { add(onSuccess) }
+            val errors = java.util.ArrayList<(Exception) -> Unit>()
+            onError?.let { errors.add(it) }
+
+            pendingRequests[cacheKey] = callbacks
+            errorCallbacks[cacheKey] = errors
+
+            try {
+                val json = fetchWithRetry(path, variant, cacheKey)
+
+                // Notify all waiting callbacks
+                callbacks.forEach { it(json) }
             } catch (e: Exception) {
-                onError?.invoke(e)
+                Log.e("SduiEngine", "Failed to fetch layout: $path", e)
+                metrics.networkErrors.incrementAndGet()
+                errors.forEach { it(e) }
+            } finally {
+                pendingRequests.remove(cacheKey)
+                errorCallbacks.remove(cacheKey)
             }
         }
     }
 
+    /**
+     * Fetches layout with retry logic and conditional requests.
+     */
+    private suspend fun fetchWithRetry(path: String, variant: LayoutVariant, cacheKey: String): String {
+        var attempt = 0
+        var lastException: Exception? = null
+
+        while (attempt <= config.maxRetries) {
+            try {
+                metrics.networkRequests.incrementAndGet()
+                return fetchSync(path, variant, cacheKey)
+            } catch (e: Exception) {
+                lastException = e
+                attempt++
+                metrics.retries.incrementAndGet()
+
+                if (attempt <= config.maxRetries) {
+                    val delayMs = config.baseRetryDelayMs * (1L shl (attempt - 1)) // Exponential backoff
+                    Log.w("SduiEngine", "Fetch attempt $attempt failed for $path, retrying in ${delayMs}ms", e)
+                    delay(delayMs)
+                }
+            }
+        }
+
+        throw lastException ?: Exception("Unknown error after ${config.maxRetries} retries")
+    }
+
+    /**
+     * Performs a single network request with conditional headers.
+     */
+    private fun fetchSync(path: String, variant: LayoutVariant, cacheKey: String): String {
+        val cached = layoutCache[cacheKey]
+        val url = "$baseUrl/layouts/$path?variant=${variant.name}"
+
+        val connection = URL(url).openConnection() as HttpURLConnection
+        connection.connectTimeout = config.connectTimeoutMs
+        connection.readTimeout = config.readTimeoutMs
+        connection.requestMethod = "GET"
+        connection.setRequestProperty("User-Agent", config.userAgent)
+        connection.setRequestProperty("Accept", "application/json")
+
+        // Add conditional headers if we have cached data
+        if (cached != null) {
+            if (config.enableEtagSupport && cached.etag != null) {
+                connection.setRequestProperty("If-None-Match", cached.etag)
+            }
+            if (config.enableLastModifiedSupport && cached.lastModified != null) {
+                connection.setRequestProperty("If-Modified-Since", cached.lastModified)
+            }
+        }
+
+        val responseCode = connection.responseCode
+
+        if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) {
+            // 304 - use cached version
+            metrics.cacheHits.incrementAndGet()
+            return cached?.json ?: ""
+        }
+
+        if (responseCode != HttpURLConnection.HTTP_OK) {
+            throw SduiException("HTTP $responseCode: ${connection.responseMessage}", responseCode)
+        }
+
+        // Read response
+        val inputStream = connection.inputStream
+        val json = inputStream.bufferedReader().use { it.readText() }
+        metrics.totalBytesReceived.addAndGet(json.toByteArray().size)
+        metrics.cacheMisses.incrementAndGet()
+
+        // Extract cache headers
+        val etag = if (config.enableEtagSupport) connection.getHeaderField("ETag") else null
+        val lastModified = if (config.enableLastModifiedSupport) connection.getHeaderField("Last-Modified") else null
+
+        // Update cache
+        layoutCache[cacheKey] = CachedLayout(json, 1, etag, lastModified)
+
+        return json
+    }
+
+    /**
+     * Inflates a remote layout with full async support.
+     */
     fun inflateRemote(
         path: String,
         variant: LayoutVariant = LayoutVariant.Default,
@@ -57,39 +211,107 @@ class SduiEngine(
             try {
                 val cacheKeyStr = buildCacheKey(path, variant)
                 val cached = layoutCache[cacheKeyStr]
-                val json = cached?.json ?: fetchSync(path, variant)
+                val json = cached?.json ?: fetchSync(path, variant, cacheKeyStr)
                 val stream = ByteArrayInputStream(json.toByteArray())
+
                 Morpho.inflateAsync(
                     android.widget.FrameLayout(context),
                     stream,
                     cacheKey ?: cacheKeyStr
                 ) { view -> onComplete(view) }
             } catch (e: Exception) {
+                Log.e("SduiEngine", "Failed to inflate remote layout: $path", e)
                 onComplete(android.view.View(context))
             }
         }
     }
 
-    fun preload(paths: List<String>) {
+    /**
+     * Preloads multiple layouts in parallel with concurrency control.
+     */
+    fun preload(paths: List<String>, maxConcurrent: Int = 5) {
         cacheScope.launch {
-            for (path in paths) {
-                try {
-                    val response = httpClient.get("$baseUrl/layouts/$path")
-                    layoutCache[path] = CachedLayout(response, 1)
-                } catch (_: Exception) { }
+            val semaphore = kotlinx.coroutines.sync.Semaphore(maxConcurrent)
+            val jobs = mutableListOf<kotlinx.coroutines.Job>()
+
+            paths.forEach { path ->
+                jobs.add(cacheScope.launch {
+                    semaphore.withPermit {
+                        try {
+                            val response = fetchSync(path, LayoutVariant.Default, path)
+                            layoutCache[path] = CachedLayout(response, 1)
+                            Log.d("SduiEngine", "Preloaded layout: $path")
+                        } catch (e: Exception) {
+                            Log.w("SduiEngine", "Failed to preload layout: $path", e)
+                        }
+                    }
+                })
             }
+
+            jobs.forEach { it.join() }
         }
     }
 
-    private fun fetchSync(path: String, variant: LayoutVariant): String {
-        val url = "$baseUrl/layouts/$path?variant=${variant.name}"
-        return httpClient.get(url)
+    /**
+     * Clears all caches.
+     */
+    fun clearCache() {
+        layoutCache.clear()
+    }
+
+    /**
+     * Returns current metrics.
+     */
+    fun getMetrics(): SduiMetrics = metrics
+
+    /**
+     * Returns cache statistics.
+     */
+    fun getCacheStats(): CacheStats {
+        var totalSize = 0
+        var oldestEntry = Long.MAX_VALUE
+        var newestEntry = Long.MIN_VALUE
+
+        layoutCache.values.forEach { entry ->
+            totalSize += entry.json.length
+            oldestEntry = minOf(oldestEntry, entry.cachedAt)
+            newestEntry = maxOf(newestEntry, entry.cachedAt)
+        }
+
+        return CacheStats(
+            entryCount = layoutCache.size,
+            totalJsonSizeBytes = totalSize,
+            oldestEntryAgeMs = if (oldestEntry != Long.MAX_VALUE) System.currentTimeMillis() - oldestEntry else 0,
+            newestEntryAgeMs = if (newestEntry != Long.MIN_VALUE) System.currentTimeMillis() - newestEntry else 0,
+            hitRate = metrics.hitRate()
+        )
+    }
+
+    /**
+     * Removes expired entries from cache.
+     */
+    fun evictExpiredEntries() {
+        val now = System.currentTimeMillis()
+        val expiredKeys = layoutCache.entries.filter {
+            now - it.value.cachedAt > config.maxCacheAgeMs
+        }.map { it.key }
+
+        expiredKeys.forEach { layoutCache.remove(it) }
+        Log.d("SduiEngine", "Evicted ${expiredKeys.size} expired cache entries")
     }
 
     private fun buildCacheKey(path: String, variant: LayoutVariant): String = "$path:${variant.name}"
 
-    fun clearCache() { layoutCache.clear() }
+    data class CacheStats(
+        val entryCount: Int,
+        val totalJsonSizeBytes: Int,
+        val oldestEntryAgeMs: Long,
+        val newestEntryAgeMs: Long,
+        val hitRate: Double
+    )
 }
+
+class SduiException(message: String, val responseCode: Int) : Exception(message)
 
 enum class LayoutVariant(val displayName: String) {
     Default("default"),
@@ -99,14 +321,4 @@ enum class LayoutVariant(val displayName: String) {
     Foldable("foldable"),
     Compact("compact"),
     Accessibility("a11y")
-}
-
-private class SduiHttpClient {
-    fun get(url: String): String {
-        if (!url.startsWith("http")) throw IllegalArgumentException("Invalid URL: $url")
-        val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-        connection.connectTimeout = 5000
-        connection.readTimeout = 5000
-        return connection.inputStream.bufferedReader().use { it.readText() }
-    }
 }

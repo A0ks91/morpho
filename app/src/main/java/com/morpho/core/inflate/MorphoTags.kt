@@ -9,13 +9,13 @@ import android.view.View
 object MorphoTags {
 
     /** Key used for storing the blueprint ID */
-    private val KEY_BLUEPRINT_ID = 0x12345678
+    private const val KEY_BLUEPRINT_ID = 0x12345678.toInt()
 
     /** Key used for storing interaction data */
-    private val KEY_INTERACTION_DATA = 0x87654321
+    private const val KEY_INTERACTION_DATA = 0x87654321.toInt()
 
     /** Key used for storing state checksum */
-    private val KEY_STATE_CHECKSUM = 0xABCDEF01
+    private const val KEY_STATE_CHECKSUM = 0xABCDEF01.toInt()
 
     /**
      * Sets the blueprint ID associated with a view.

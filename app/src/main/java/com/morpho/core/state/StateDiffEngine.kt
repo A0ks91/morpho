@@ -1,5 +1,6 @@
 package com.morpho.core.state
 
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import com.morpho.core.render.Attr
@@ -178,6 +179,7 @@ object StateDiffEngine {
             val result = IncrementalPatchEngine.applyIncremental(view, blueprint, null)
             updateCount = result.applied
         } catch (e: Exception) {
+            Log.w("StateDiffEngine", "Incremental patch failed, falling back to full diff", e)
             applyDiffRecursive(view, blueprint)
         }
     }
@@ -207,31 +209,57 @@ object StateDiffEngine {
     }
 
     private fun applyAttributes(view: View, blueprint: ViewBlueprint) {
+        // Use packedAttrs if available for O(1) iteration
+        blueprint.packedAttrs?.let { packed ->
+            for (i in 0 until packed.size) {
+                val key = (packed.pairs[i] ushr 32).toInt()
+                val value = packed.pairs[i].toInt()
+                if (applySingle(view, key, value)) updateCount++
+            }
+            return
+        }
+
+        // Fall back to typedAttrs
+        blueprint.typedAttrs?.let { typed ->
+            for (i in typed.intKeys.indices) {
+                if (applySingle(view, typed.intKeys[i], typed.intValues[i])) updateCount++
+            }
+            for (i in typed.floatKeys.indices) {
+                if (applySingle(view, typed.floatKeys[i], typed.floatValues[i])) updateCount++
+            }
+            for (i in typed.boolKeys.indices) {
+                if (applySingle(view, typed.boolKeys[i], if (typed.boolValues[i]) 1 else 0)) updateCount++
+            }
+            return
+        }
+
+        // Fall back to SparseArray
         val size = blueprint.attrs.size()
         for (i in 0 until size) {
             val key = blueprint.attrs.keyAt(i)
             val newValue = blueprint.attrs.valueAt(i)
+            if (applySingle(view, key, newValue)) updateCount++
+        }
+    }
 
-            val changed = when (key) {
-                Attr.TEXT -> if (view is android.widget.TextView) {
-                    val str = if (newValue is String) newValue else newValue?.toString() ?: ""
-                    if (view.text != str) {
-                        view.text = str
-                        true
-                    } else false
+    private fun applySingle(view: View, key: Int, value: Any?): Boolean {
+        val newValue = value
+        return when (key) {
+            Attr.TEXT -> if (view is android.widget.TextView) {
+                val str = if (newValue is String) newValue else newValue?.toString() ?: ""
+                if (view.text != str) {
+                    view.text = str
+                    true
                 } else false
-                Attr.VISIBILITY -> {
-                    val v = parseVisibility(newValue)
-                    if (view.visibility != v) { view.visibility = v; true } else false
-                }
-                Attr.BACKGROUND -> if (newValue is Int) {
-                    view.setBackgroundColor(newValue); true
-                } else false
-                else -> false
+            } else false
+            Attr.VISIBILITY -> {
+                val v = parseVisibility(newValue)
+                if (view.visibility != v) { view.visibility = v; true } else false
             }
-            if (changed) {
-                updateCount++
-            }
+            Attr.BACKGROUND -> if (newValue is Int) {
+                view.setBackgroundColor(newValue); true
+            } else false
+            else -> false
         }
     }
 

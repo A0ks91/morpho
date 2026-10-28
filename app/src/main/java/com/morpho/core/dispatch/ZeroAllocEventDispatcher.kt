@@ -2,6 +2,7 @@ package com.morpho.core.dispatch
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.View
 
 object ZeroAllocEventDispatcher {
@@ -120,7 +121,11 @@ object FastEventBus {
 
     private class Subscriber(private val callback: (Any?) -> Unit) {
         fun invoke(data: Any?) {
-            try { callback(data) } catch (_: Exception) { }
+            try {
+                callback(data)
+            } catch (e: Exception) {
+                Log.w("ZeroAllocEventDispatcher", "Callback threw exception", e)
+            }
         }
     }
 }

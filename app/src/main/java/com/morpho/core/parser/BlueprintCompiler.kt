@@ -24,6 +24,7 @@ class BlueprintCompiler {
 
         val attrs = compileAttributes(node.attributes ?: emptyMap())
         val typedAttrs = if (node.attributes != null) TypedAttributeArray.fromAttributes(node.attributes) else null
+        val packedAttrs = if (node.attributes != null) compilePackedAttributes(node.attributes!!) else null
         val (iKeys, iActions) = compileInteractions(node.interaction ?: emptyMap())
         val (aKeys, aValues) = compileAccessibility(node.accessibility)
 
@@ -77,6 +78,7 @@ class BlueprintCompiler {
                 persistence = node.persistence,
                 attrs = attrs,
                 typedAttrs = typedAttrs,
+                packedAttrs = packedAttrs,
                 interactKeys = iKeys,
                 interactActions = iActions,
                 accessKeys = aKeys,
@@ -102,6 +104,69 @@ class BlueprintCompiler {
         val sparse = SparseArray<Any?>(attrs.size)
         attrs.forEach { (k, v) -> sparse.put(Attr.fromString(k), v) }
         return sparse
+    }
+
+    // More efficient attribute compilation using PackedAttributeArray
+    private fun compilePackedAttributes(attrs: Map<String, Any>): PackedAttributeArray? {
+        val size = attrs.size
+        if (size == 0) return null
+
+        // Pre-allocate arrays for known size - avoids list allocations
+        val pairs = LongArray(size)
+        var count = 0
+
+        for ((k, v) in attrs) {
+            val id = Attr.fromString(k)
+            val packed: Long? = when (v) {
+                is Int -> (id.toLong() shl 32) or (v.toLong() and 0xFFFFFFFFL)
+                is Float -> (id.toLong() shl 32) or (v.toRawBits().toLong() and 0xFFFFFFFFL)
+                is Boolean -> (id.toLong() shl 32) or (if (v) 1L else 0L)
+                is Double -> (id.toLong() shl 32) or (v.toFloat().toRawBits().toLong() and 0xFFFFFFFFL)
+                is Long -> (id.toLong() shl 32) or (v.toInt().toLong() and 0xFFFFFFFFL)
+                else -> null
+            }
+            packed?.let {
+                pairs[count] = it
+                count++
+            }
+        }
+
+        if (count == 0) return null
+
+        // Resize if needed (for skipped String values)
+        val finalPairs = if (count < size) pairs.copyOf(count) else pairs
+
+        // Sort by key (upper 32 bits) using quicksort
+        sortPairsByKey(finalPairs)
+
+        return PackedAttributeArray.fromSortedPairs(finalPairs)
+    }
+
+    // In-place quicksort on LongArray by upper 32 bits (key)
+    private fun sortPairsByKey(pairs: LongArray) {
+        if (pairs.size <= 1) return
+        val stack = IntArray(32)
+        var top = 0
+        stack[top++] = 0
+        stack[top++] = pairs.size - 1
+        while (top >= 2) {
+            val high = stack[--top]
+            val low = stack[--top]
+            if (low >= high) continue
+            val pivot = pairs[(low + high) ushr 1]
+            var i = low
+            var j = high
+            while (i <= j) {
+                while ((pairs[i] ushr 32) < (pivot ushr 32)) i++
+                while ((pairs[j] ushr 32) > (pivot ushr 32)) j--
+                if (i <= j) {
+                    val tmp = pairs[i]; pairs[i] = pairs[j]; pairs[j] = tmp
+                    i++; j--
+                }
+            }
+            if (low < j) { stack[top++] = low; stack[top++] = j }
+            if (i < high) { stack[top++] = i; stack[top++] = high }
+        }
     }
 
     private fun compileInteractions(interact: Map<String, ActionBinding>): Pair<IntArray, Array<ActionBinding>> {

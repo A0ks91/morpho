@@ -2,26 +2,25 @@ package com.morpho.core.inflation
 
 import android.content.Context
 import android.graphics.Color
+import android.util.Log
 import android.util.LruCache
 import android.util.SparseArray
-import com.morpho.core.render.Attr
-import com.morpho.core.render.ResourceResolver
 import com.morpho.core.parser.PackedAttributeArray
+import com.morpho.core.parser.TypedAttributeArray
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.pool.ThreadLocalBuffers
+import com.morpho.core.render.Attr
+import com.morpho.core.render.ResourceResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import androidx.core.util.size
 import androidx.core.graphics.toColorInt
-
-private val DIMENSION_PATTERN = Regex("""^\d+(\.\d+)?(dp|sp|px|dip|mm|in|pt)$""", RegexOption.IGNORE_CASE)
 
 object AsyncAttributePipeline {
     private val colorCache = LruCache<String, Int>(256)
     private val dimCache = LruCache<Int, Int>(128)
 
     suspend fun resolveToPacked(blueprint: ViewBlueprint): PackedAttributeArray = withContext(Dispatchers.Default) {
-        val size = blueprint.attrs.size
+        val size = blueprint.attrs.size()
         val keys = ThreadLocalBuffers.intArray(size).also {
             if (it.size >= size) it else IntArray(size)
         }
@@ -51,11 +50,11 @@ object AsyncAttributePipeline {
     }
 
     suspend fun resolve(context: Context, blueprint: ViewBlueprint): ViewBlueprint = withContext(Dispatchers.Default) {
-        val resolvedAttrs = SparseArray<Any?>(blueprint.attrs.size)
+        val resolvedAttrs = SparseArray<Any?>(blueprint.attrs.size())
         val metrics = context.resources.displayMetrics
         val density = metrics.density.toInt()
 
-        for (i in 0 until blueprint.attrs.size) {
+        for (i in 0 until blueprint.attrs.size()) {
             val key = blueprint.attrs.keyAt(i)
             val value = blueprint.attrs.valueAt(i)
 
@@ -73,12 +72,30 @@ object AsyncAttributePipeline {
 
         blueprint.copy(
             attrs = resolvedAttrs,
-            children = resolvedChildren
+            children = resolvedChildren,
+            typedAttrs = blueprint.typedAttrs?.copy(),
+            packedAttrs = blueprint.packedAttrs?.copy()
         )
     }
 
+    // Manual dimension pattern check - avoids Regex allocation
+    private fun isDimension(value: String): Boolean {
+        val trimmed = value.trim()
+        val len = trimmed.length
+        if (len < 3) return false
+        var i = len - 1
+        while (i >= 0) {
+            val c = trimmed[i]
+            if (c.isDigit() || c == '.' || c == '-') break
+            i--
+        }
+        if (i < 0 || i == len - 1) return false
+        val unit = trimmed.substring(i + 1).lowercase()
+        return unit in setOf("dp", "sp", "px", "dip", "mm", "in", "pt")
+    }
+
     private fun resolveResourceIfNeeded(context: Context, value: Any?): Any? {
-        if (value is String && (value.startsWith("@") || DIMENSION_PATTERN.matches(value.trim()))) {
+        if (value is String && (value.startsWith("@") || isDimension(value))) {
             return ResourceResolver.resolve(context, value) ?: value
         }
         return value
@@ -89,7 +106,12 @@ object AsyncAttributePipeline {
         if (value is String && value.startsWith("#")) {
             var result = colorCache.get(value)
             if (result == null) {
-                result = try { value.toColorInt() } catch (_: Exception) { Color.BLACK }
+                result = try {
+                    value.toColorInt()
+                } catch (e: Exception) {
+                    Log.w("AsyncAttributePipeline", "Failed to parse color: $value", e)
+                    Color.BLACK
+                }
                 colorCache.put(value, result)
             }
             return result
@@ -101,7 +123,12 @@ object AsyncAttributePipeline {
         if (value is String && value.startsWith("#")) {
             var result = colorCache.get(value)
             if (result == null) {
-                result = try { value.toColorInt() } catch (_: Exception) { Color.BLACK }
+                result = try {
+                    value.toColorInt()
+                } catch (e: Exception) {
+                    Log.w("AsyncAttributePipeline", "Failed to parse color: $value", e)
+                    Color.BLACK
+                }
                 colorCache.put(value, result)
             }
             return result

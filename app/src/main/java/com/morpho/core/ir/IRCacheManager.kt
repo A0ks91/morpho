@@ -1,6 +1,7 @@
 package com.morpho.core.ir
 
 import android.content.Context
+import android.util.Log
 import android.util.LruCache
 import com.morpho.core.pool.ThreadLocalBuffers
 import java.io.File
@@ -21,7 +22,9 @@ object IRCacheManager {
             file.writeBytes(ByteArray(data.remaining()).also { data.get(it) })
             data.rewind()
             DirectMappedBinary.mmapFromBytes(file.readBytes())?.let { memoryCache.put(key, it) }
-        } catch (e: Exception) { }
+        } catch (e: Exception) {
+            Log.w("IRCacheManager", "Failed to save direct mapped binary for key: $key", e)
+        }
     }
 
     fun loadDirectMapped(context: Context, key: String): DirectMappedBinary? {
@@ -41,7 +44,10 @@ object IRCacheManager {
                 val bytes = file.readBytes()
                 DirectMappedBinary.mmapFromBytes(bytes)?.also { memoryCache.put(key, it) }
             }
-        } catch (e: Exception) { null }
+        } catch (e: Exception) {
+            Log.w("IRCacheManager", "Failed to load direct mapped binary for key: $key", e)
+            null
+        }
     }
 
     fun save(context: Context, key: String, data: ByteArray): Boolean {
@@ -51,7 +57,10 @@ object IRCacheManager {
             file.writeBytes(data)
             binaryCache.put(key, data)
             true
-        } catch (e: Exception) { false }
+        } catch (e: Exception) {
+            Log.w("IRCacheManager", "Failed to save binary for key: $key", e)
+            false
+        }
     }
 
     fun load(context: Context, key: String): ByteArray? {
@@ -62,7 +71,10 @@ object IRCacheManager {
             val bytes = file.readBytes()
             binaryCache.put(key, bytes)
             bytes
-        } catch (e: Exception) { null }
+        } catch (e: Exception) {
+            Log.w("IRCacheManager", "Failed to load binary for key: $key", e)
+            null
+        }
     }
 
     fun contains(context: Context, key: String): Boolean {

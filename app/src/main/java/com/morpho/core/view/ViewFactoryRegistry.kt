@@ -5,7 +5,9 @@ import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
 
 object ViewFactoryRegistry {
-    private val builtin = arrayOfNulls<ViewAdapter<out View>>(8)
+    // Built-in adapter types - all registered adapters get fast O(1) array lookup
+    // Add new types here AND register them in Morpho.initialize() for best performance
+    private val builtin = arrayOfNulls<ViewAdapter<out View>>(35)
     private val dynamic = ConcurrentHashMap<String, ViewAdapter<out View>>()
     private val classAdapters = ConcurrentHashMap<Class<*>, ViewAdapter<out View>>()
 
@@ -52,6 +54,7 @@ object ViewFactoryRegistry {
     }
 
     private fun builtinIndex(type: String): Int = when (type) {
+        // Basic views (0-7)
         "TextView" -> 0
         "LinearLayout" -> 1
         "ImageView" -> 2
@@ -60,6 +63,42 @@ object ViewFactoryRegistry {
         "RecyclerView" -> 5
         "FrameLayout" -> 6
         "MorphoTextureView" -> 7
+
+        // Layout containers (8-15)
+        "ConstraintLayout" -> 8
+        "CoordinatorLayout" -> 9
+        "GridLayout" -> 10
+        "HorizontalScrollView" -> 11
+        "NestedScrollView" -> 12
+        "ViewPager2" -> 13
+        "Toolbar" -> 14
+        "TabLayout" -> 15
+
+        // Material & advanced widgets (16-23)
+        "CardView" -> 16
+        "Chip" -> 17
+        "ChipGroup" -> 18
+        "MaterialButton" -> 19
+        "ExtendedFloatingActionButton" -> 20
+        "BottomNavigationView" -> 21
+        "SwitchCompat" -> 22
+        "ProgressBar" -> 23
+
+        // Legacy & specialized (24-31)
+        "ListView" -> 24
+        "GridView" -> 25
+        "RatingBar" -> 26
+        "WebView" -> 27
+        "TextInputLayout" -> 28
+        "ComposeView" -> 29
+        "MorphoOptimizedViewGroup" -> 30
+        // Index 31 reserved for future use
+
+        // Additional widget adapters (32-34)
+        "NumberPicker" -> 32
+        "TimePicker" -> 33
+        "DatePicker" -> 34
+
         else -> -1
     }
 }

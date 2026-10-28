@@ -1,5 +1,6 @@
 package com.morpho.core.parser
 
+import android.util.Log
 import java.nio.ByteBuffer
 
 object NativeJsonParser {
@@ -10,7 +11,9 @@ object NativeJsonParser {
         try {
             System.loadLibrary("morpho")
             ok = true
-        } catch (_: UnsatisfiedLinkError) { }
+        } catch (e: UnsatisfiedLinkError) {
+            Log.d("NativeJsonParser", "Native library not available, falling back to JVM parser", e)
+        }
         isAvailable = ok
     }
 

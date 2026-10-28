@@ -1,5 +1,6 @@
 package com.morpho.core.security
 
+import android.util.Log
 import java.security.Signature
 import java.security.PublicKey
 import java.util.Base64
@@ -22,6 +23,7 @@ object LayoutSignVerifier {
             }
             sig.verify(signatureBytes)
         } catch (e: Exception) {
+            Log.d("LayoutSignVerifier", "Signature verification failed", e)
             false
         }
     }

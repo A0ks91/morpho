@@ -18,6 +18,7 @@ object DirectAttributeSetters {
     }
 
     @JvmStatic
+    @Suppress("UNUSED_PARAMETER")
     fun apply(view: View, attrId: Int, value: Any): Boolean {
         if (attrId >= setters.size) return false
         val setter = setters[attrId] ?: return false
@@ -36,6 +37,29 @@ object DirectAttributeSetters {
 
     @JvmStatic
     fun applyAll(view: View, blueprint: ViewBlueprint) {
+        // Use packedAttrs if available for faster access
+        blueprint.packedAttrs?.let {
+            for (i in 0 until it.size) {
+                val key = (it.pairs[i] ushr 32).toInt()
+                val value = it.pairs[i].toInt()
+                apply(view, key, value)
+            }
+            return
+        }
+        blueprint.typedAttrs?.let {
+            // Apply typed attributes efficiently
+            for (i in it.intKeys.indices) {
+                apply(view, it.intKeys[i], it.intValues[i])
+            }
+            for (i in it.floatKeys.indices) {
+                apply(view, it.floatKeys[i], it.floatValues[i])
+            }
+            for (i in it.boolKeys.indices) {
+                apply(view, it.boolKeys[i], it.boolValues[i])
+            }
+            return
+        }
+        // Fall back to SparseArray
         applyAll(view, blueprint.attrs)
     }
 

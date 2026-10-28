@@ -1,6 +1,7 @@
 package com.morpho.core.benchmark
 
 import android.util.SparseArray
+import android.view.View
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import java.util.concurrent.TimeUnit
@@ -15,7 +16,7 @@ object ViewBlueprintBenchmark {
     private val testAttributeIds = intArrayOf(
         Attr.TEXT,
         Attr.TEXT_SIZE,
-        Attr.VISIBLE,
+        View.VISIBLE,
         Attr.ALPHA,
         Attr.BACKGROUND,
         Attr.LAYOUT_MARGIN_START,   // ✅ Fixed: was Attr.MARGIN_START
@@ -29,7 +30,7 @@ object ViewBlueprintBenchmark {
         val attrs = SparseArray<Any?>().apply {
             put(Attr.TEXT, "Hello World")
             put(Attr.TEXT_SIZE, 16.0f)
-            put(Attr.VISIBLE, true)
+            put(View.VISIBLE, true)
             put(Attr.ALPHA, 0.8f)
             put(Attr.BACKGROUND, 0xFF0000FF)
             put(Attr.LAYOUT_MARGIN_START, 8)     // ✅ Fixed: was Attr.MARGIN_START
@@ -157,7 +158,7 @@ object ViewBlueprintBenchmark {
             .append("  getBooleanAttr(): ${getBooleanAttrTime * 1_000_000.0 / ITERATIONS}ns\n")
             .append("  hasAttr(): ${hasAttrTime * 1_000_000.0 / ITERATIONS}ns\n")
             .append("\n")
-            .append("Native implementation enabled: ${ViewBlueprint.nativeEnabled}\n")
+            .append("Native parser available: ${com.morpho.core.parser.NativeJsonParser.isAvailable}\n")
             .toString()
     }
 }

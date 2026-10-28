@@ -26,8 +26,27 @@ class ViewInflator(private val context: Context) {
     private val interactionController = InteractionController()
     private var useRenderNodeFastPath = Build.VERSION.SDK_INT >= 29
 
+    // LayoutParams cache - small fixed-size cache for non-default params
+    private val lpCache = arrayOfNulls<ViewGroup.LayoutParams>(8)
+    private var lpCacheIndex = 0
+
     fun setRenderNodeFastPath(enabled: Boolean) {
         useRenderNodeFastPath = enabled && useRenderNodeFastPath
+    }
+
+    private fun getCachedLayoutParams(key: Int): ViewGroup.LayoutParams? {
+        for (i in 0 until lpCache.size) {
+            val cached = lpCache[i]
+            if (cached != null && cached.hashCode() == key) {
+                return cached
+            }
+        }
+        return null
+    }
+
+    private fun putCachedLayoutParams(params: ViewGroup.LayoutParams) {
+        lpCache[lpCacheIndex] = params
+        lpCacheIndex = (lpCacheIndex + 1) % lpCache.size
     }
 
     fun inflate(blueprint: ViewBlueprint): View {
@@ -66,12 +85,8 @@ class ViewInflator(private val context: Context) {
         val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>
             ?: throw IllegalArgumentException("No adapter registered for type: ${blueprint.type}")
 
-        val packed = blueprint.packedAttrs
-        if (packed != null && packed.size > 0) {
-            adapter.applyAttributes(view, blueprint)
-        } else {
-            adapter.applyAttributes(view, blueprint)
-        }
+        // Simplified - both branches did the same thing
+        adapter.applyAttributes(view, blueprint)
 
         val vis = when ((blueprint.flags shr 2) and 0x3) {
             1 -> View.INVISIBLE
@@ -122,27 +137,53 @@ class ViewInflator(private val context: Context) {
         val width = blueprint.width
         val height = blueprint.height
 
-        if (width == -2 && height == -2 && blueprint.margins.left == 0 && blueprint.margins.top == 0 && blueprint.margins.right == 0 && blueprint.margins.bottom == 0 && blueprint.weight == 0f && blueprint.gravity == 0) {
+        // Check for default params first (most common case)
+        if (width == LayoutParamsBlueprint.WRAP_CONTENT && height == LayoutParamsBlueprint.WRAP_CONTENT
+            && blueprint.margins.left == 0 && blueprint.margins.top == 0
+            && blueprint.margins.right == 0 && blueprint.margins.bottom == 0
+            && blueprint.weight == 0f && blueprint.gravity == -1) {
             return defaultLp
         }
 
+        // Create cache key for LayoutParams
+        val cacheKey = ((width * 31 + height) * 31 + blueprint.weight.hashCode()) * 31 + blueprint.gravity
+        val finalCacheKey = cacheKey * 31 + blueprint.margins.hashCode()
+
+        val cached = getCachedLayoutParams(finalCacheKey)
+        if (cached != null) return cached
+
+        // Create params based on parent type
         val params = when (parent) {
-            is LinearLayout -> LinearLayout.LayoutParams(width, height).apply {
-                weight = blueprint.weight
-                gravity = blueprint.gravity
-                setMargins(blueprint.margins.left, blueprint.margins.top, blueprint.margins.right, blueprint.margins.bottom)
+            is LinearLayout -> {
+                val lp = LinearLayout.LayoutParams(width, height)
+                lp.weight = blueprint.weight
+                lp.gravity = blueprint.gravity
+                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
+                    blueprint.margins.right, blueprint.margins.bottom)
+                lp
             }
-            is FrameLayout -> FrameLayout.LayoutParams(width, height).apply {
-                gravity = blueprint.gravity
-                setMargins(blueprint.margins.left, blueprint.margins.top, blueprint.margins.right, blueprint.margins.bottom)
+            is FrameLayout -> {
+                val lp = FrameLayout.LayoutParams(width, height)
+                lp.gravity = blueprint.gravity
+                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
+                    blueprint.margins.right, blueprint.margins.bottom)
+                lp
             }
-            is RelativeLayout -> RelativeLayout.LayoutParams(width, height).apply {
-                setMargins(blueprint.margins.left, blueprint.margins.top, blueprint.margins.right, blueprint.margins.bottom)
+            is RelativeLayout -> {
+                val lp = RelativeLayout.LayoutParams(width, height)
+                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
+                    blueprint.margins.right, blueprint.margins.bottom)
+                lp
             }
-            else -> ViewGroup.MarginLayoutParams(width, height).apply {
-                setMargins(blueprint.margins.left, blueprint.margins.top, blueprint.margins.right, blueprint.margins.bottom)
+            else -> {
+                val lp = ViewGroup.MarginLayoutParams(width, height)
+                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
+                    blueprint.margins.right, blueprint.margins.bottom)
+                lp
             }
         }
+
+        putCachedLayoutParams(params)
         return params
     }
 }

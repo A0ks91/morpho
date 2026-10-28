@@ -1,6 +1,7 @@
 package com.morpho.core.parser
 
 import android.content.Context
+import android.util.Log
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -14,7 +15,8 @@ object BuiltMirLoader {
 
         val stream = try {
             context.assets.open("mir/$layoutName.mir")
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.d("BuiltMirLoader", "Layout not found in assets: $layoutName", e)
             return null
         }
 
@@ -30,7 +32,8 @@ object BuiltMirLoader {
         if (layoutName in cache) return true
         return try {
             context.assets.open("mir/$layoutName.mir").use { true }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.d("BuiltMirLoader", "Layout not found in assets: $layoutName", e)
             false
         }
     }

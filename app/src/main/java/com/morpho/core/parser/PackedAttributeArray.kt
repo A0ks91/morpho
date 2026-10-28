@@ -1,9 +1,11 @@
 package com.morpho.core.parser
 
 class PackedAttributeArray private constructor(
-    private val pairs: LongArray
+    internal val pairs: LongArray
 ) {
     val size: Int get() = pairs.size
+
+    fun copy(): PackedAttributeArray = PackedAttributeArray(pairs.copyOf())
 
     val keys: IntArray get() {
         val k = IntArray(pairs.size)
@@ -18,22 +20,37 @@ class PackedAttributeArray private constructor(
     }
 
     fun getInt(key: Int, default: Int = 0): Int {
-        for (i in pairs.indices) {
-            if ((pairs[i] ushr 32).toInt() == key) return pairs[i].toInt()
+        var low = 0
+        var high = pairs.size - 1
+        while (low <= high) {
+            val mid = (low + high) ushr 1
+            val midKey = (pairs[mid] ushr 32).toInt()
+            if (midKey == key) return pairs[mid].toInt()
+            if (midKey < key) low = mid + 1 else high = mid - 1
         }
         return default
     }
 
     fun getFloat(key: Int, default: Float = 0f): Float {
-        for (i in pairs.indices) {
-            if ((pairs[i] ushr 32).toInt() == key) return Float.fromBits(pairs[i].toInt())
+        var low = 0
+        var high = pairs.size - 1
+        while (low <= high) {
+            val mid = (low + high) ushr 1
+            val midKey = (pairs[mid] ushr 32).toInt()
+            if (midKey == key) return Float.fromBits(pairs[mid].toInt())
+            if (midKey < key) low = mid + 1 else high = mid - 1
         }
         return default
     }
 
     fun getBoolean(key: Int, default: Boolean = false): Boolean {
-        for (i in pairs.indices) {
-            if ((pairs[i] ushr 32).toInt() == key) return pairs[i].toInt() != 0
+        var low = 0
+        var high = pairs.size - 1
+        while (low <= high) {
+            val mid = (low + high) ushr 1
+            val midKey = (pairs[mid] ushr 32).toInt()
+            if (midKey == key) return pairs[mid].toInt() != 0
+            if (midKey < key) low = mid + 1 else high = mid - 1
         }
         return default
     }
@@ -41,8 +58,13 @@ class PackedAttributeArray private constructor(
     fun getString(key: Int): String? = null
 
     fun hasKey(key: Int): Boolean {
-        for (i in pairs.indices) {
-            if ((pairs[i] ushr 32).toInt() == key) return true
+        var low = 0
+        var high = pairs.size - 1
+        while (low <= high) {
+            val mid = (low + high) ushr 1
+            val midKey = (pairs[mid] ushr 32).toInt()
+            if (midKey == key) return true
+            if (midKey < key) low = mid + 1 else high = mid - 1
         }
         return false
     }
@@ -61,6 +83,11 @@ class PackedAttributeArray private constructor(
             val sorted = Array(n) { i -> (keys[i].toLong() shl 32) or (values[i].toLong() and 0xFFFFFFFFL) }
             sortPairs(sorted)
             return PackedAttributeArray(LongArray(n).also { for (i in 0 until n) it[i] = sorted[i] })
+        }
+
+        // Factory method for pre-sorted LongArray (already sorted by upper 32 bits)
+        internal fun fromSortedPairs(pairs: LongArray): PackedAttributeArray {
+            return PackedAttributeArray(pairs)
         }
 
         fun fromSparseArray(sparse: android.util.SparseArray<Any?>): PackedAttributeArray? {

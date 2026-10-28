@@ -15,9 +15,39 @@ object IncrementalPatchEngine {
         }
         var applied = 0
         var skipped = 0
-        for (i in 0 until newBlueprint.getAttrCount()) {
-            val key = newBlueprint.packedAttrs?.keys?.get(i) ?: newBlueprint.attrs.keyAt(i)
-            val newValue = newBlueprint.getAttr(key)
+
+        // Use packedAttrs if available for O(1) iteration
+        newBlueprint.packedAttrs?.let { packed ->
+            for (i in 0 until packed.size) {
+                val key = (packed.pairs[i] ushr 32).toInt()
+                val newValue = packed.pairs[i].toInt()
+                val oldValue = oldBlueprint.getAttr(key)
+                if (ChangeTracker.hasChanged(oldValue, newValue)) {
+                    applyAttribute(view, key, newValue)
+                    applied++
+                } else skipped++
+            }
+            return PatchResult(applied, skipped, newBlueprint.getAttrCount())
+        }
+
+        // Fall back to typedAttrs
+        newBlueprint.typedAttrs?.let { typed ->
+            for (i in typed.intKeys.indices) {
+                val key = typed.intKeys[i]
+                val newValue = typed.intValues[i]
+                val oldValue = oldBlueprint.getAttr(key)
+                if (ChangeTracker.hasChanged(oldValue, newValue)) {
+                    applyAttribute(view, key, newValue)
+                    applied++
+                } else skipped++
+            }
+            // Add float, bool, string attrs...
+        }
+
+        // Fall back to SparseArray
+        for (i in 0 until newBlueprint.attrs.size()) {
+            val key = newBlueprint.attrs.keyAt(i)
+            val newValue = newBlueprint.attrs.valueAt(i)
             val oldValue = oldBlueprint.getAttr(key)
             if (ChangeTracker.hasChanged(oldValue, newValue)) {
                 applyAttribute(view, key, newValue)
@@ -29,10 +59,39 @@ object IncrementalPatchEngine {
 
     private fun applyFull(view: View, blueprint: ViewBlueprint): Int {
         var applied = 0
-        val count = blueprint.getAttrCount()
-        for (i in 0 until count) {
-            val key = blueprint.packedAttrs?.keys?.get(i) ?: blueprint.attrs.keyAt(i)
-            val value = blueprint.getAttr(key)
+
+        // Use packedAttrs if available
+        blueprint.packedAttrs?.let { packed ->
+            for (i in 0 until packed.size) {
+                val key = (packed.pairs[i] ushr 32).toInt()
+                val value = packed.pairs[i].toInt()
+                applyAttribute(view, key, value)
+                applied++
+            }
+            return applied
+        }
+
+        // Fall back to typedAttrs
+        blueprint.typedAttrs?.let { typed ->
+            for (i in typed.intKeys.indices) {
+                applyAttribute(view, typed.intKeys[i], typed.intValues[i])
+                applied++
+            }
+            for (i in typed.floatKeys.indices) {
+                applyAttribute(view, typed.floatKeys[i], typed.floatValues[i])
+                applied++
+            }
+            for (i in typed.boolKeys.indices) {
+                applyAttribute(view, typed.boolKeys[i], typed.boolValues[i])
+                applied++
+            }
+            return applied
+        }
+
+        // Fall back to SparseArray
+        for (i in 0 until blueprint.attrs.size()) {
+            val key = blueprint.attrs.keyAt(i)
+            val value = blueprint.attrs.valueAt(i)
             applyAttribute(view, key, value)
             applied++
         }

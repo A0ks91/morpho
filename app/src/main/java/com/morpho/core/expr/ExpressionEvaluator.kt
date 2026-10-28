@@ -108,23 +108,28 @@ enum class ExprType {
 object ExpressionLexer {
     fun tokenize(expr: String): CompiledExpression {
         val tokens = ArrayList<Token>(expr.length / 2)
+        val chars = expr.toCharArray() // Single allocation instead of many substring calls
         var i = 0
-        
-        while (i < expr.length) {
-            val c = expr[i]
-            
+        val n = chars.size
+
+        while (i < n) {
+            val c = chars[i]
+
             when {
                 c.isWhitespace() -> i++
                 c.isDigit() || c == '.' -> {
                     var j = i
-                    while (j < expr.length && (expr[j].isDigit() || expr[j] == '.')) j++
-                    tokens.add(Token(TokenType.NUMBER, expr.substring(i, j).toDoubleOrNull() ?: 0.0))
+                    while (j < n && (chars[j].isDigit() || chars[j] == '.')) j++
+                    // Parse double directly from char array without substring allocation
+                    val num = parseDouble(chars, i, j)
+                    tokens.add(Token(TokenType.NUMBER, num))
                     i = j
                 }
                 c == '"' -> {
                     var j = i + 1
-                    while (j < expr.length && expr[j] != '"') j++
-                    tokens.add(Token(TokenType.STRING, expr.substring(i + 1, j)))
+                    while (j < n && chars[j] != '"') j++
+                    // String allocation is necessary here for the token value
+                    tokens.add(Token(TokenType.STRING, String(chars, i + 1, j - i - 1)))
                     i = j + 1
                 }
                 c == '+' -> { tokens.add(Token(TokenType.PLUS)); i++ }
@@ -137,16 +142,17 @@ object ExpressionLexer {
                 c == '{' -> { tokens.add(Token(TokenType.LBRACE)); i++ }
                 c == '}' -> { tokens.add(Token(TokenType.RBRACE)); i++ }
                 c == '.' -> { tokens.add(Token(TokenType.DOT)); i++ }
-                c == '=' && expr.getOrNull(i + 1) == '=' -> { tokens.add(Token(TokenType.EQ)); i += 2 }
-                c == '!' && expr.getOrNull(i + 1) == '=' -> { tokens.add(Token(TokenType.NEQ)); i += 2 }
-                c == '>' && expr.getOrNull(i + 1) == '=' -> { tokens.add(Token(TokenType.GTE)); i += 2 }
-                c == '<' && expr.getOrNull(i + 1) == '=' -> { tokens.add(Token(TokenType.LTE)); i += 2 }
+                c == '=' && i + 1 < n && chars[i + 1] == '=' -> { tokens.add(Token(TokenType.EQ)); i += 2 }
+                c == '!' && i + 1 < n && chars[i + 1] == '=' -> { tokens.add(Token(TokenType.NEQ)); i += 2 }
+                c == '>' && i + 1 < n && chars[i + 1] == '=' -> { tokens.add(Token(TokenType.GTE)); i += 2 }
+                c == '<' && i + 1 < n && chars[i + 1] == '=' -> { tokens.add(Token(TokenType.LTE)); i += 2 }
                 c == '>' -> { tokens.add(Token(TokenType.GT)); i++ }
                 c == '<' -> { tokens.add(Token(TokenType.LT)); i++ }
                 c.isLetter() || c == '_' -> {
                     var j = i
-                    while (j < expr.length && (expr[j].isLetterOrDigit() || expr[j] == '_')) j++
-                    val name = expr.substring(i, j)
+                    while (j < n && (chars[j].isLetterOrDigit() || chars[j] == '_')) j++
+                    // Create string only once for identifier lookup
+                    val name = String(chars, i, j - i)
                     when (name) {
                         "and" -> tokens.add(Token(TokenType.AND))
                         "or" -> tokens.add(Token(TokenType.OR))
@@ -159,9 +165,36 @@ object ExpressionLexer {
                 else -> i++
             }
         }
-        
+
         tokens.add(Token(TokenType.EOF))
         return CompiledExpression(tokens.toTypedArray(), detectExpressionType(tokens))
+    }
+
+    /**
+     * Parses a double from a char array range without creating substring.
+     * Handles integers and decimals.
+     */
+    private fun parseDouble(chars: CharArray, start: Int, endExclusive: Int): Double {
+        var result = 0L
+        var divisor = 1L
+        var decimalPoint = false
+        var i = start
+
+        while (i < endExclusive) {
+            val c = chars[i]
+            if (c == '.') {
+                decimalPoint = true
+            } else if (c.isDigit()) {
+                val digit = c - '0'
+                if (decimalPoint) {
+                    divisor *= 10
+                }
+                result = result * 10 + digit.toLong()
+            }
+            i++
+        }
+
+        return if (decimalPoint) result.toDouble() / divisor else result.toDouble()
     }
 
     private fun detectExpressionType(tokens: List<Token>): ExprType {

@@ -1,11 +1,37 @@
 package com.morpho.view.adapter
 
 import android.content.Context
+import android.view.Gravity
 import android.widget.LinearLayout
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
 class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
+    private companion object {
+        // Static map for O(1) gravity lookup - avoids multiple string comparisons
+        val GRAVITY_MAP = mapOf(
+            "top" to Gravity.TOP,
+            "bottom" to Gravity.BOTTOM,
+            "left" to Gravity.LEFT,
+            "right" to Gravity.RIGHT,
+            "center" to Gravity.CENTER,
+            "center_horizontal" to Gravity.CENTER_HORIZONTAL,
+            "center_vertical" to Gravity.CENTER_VERTICAL,
+            "fill" to Gravity.FILL,
+            "fill_horizontal" to Gravity.FILL_HORIZONTAL,
+            "fill_vertical" to Gravity.FILL_VERTICAL,
+            "clip_horizontal" to Gravity.CLIP_HORIZONTAL,
+            "clip_vertical" to Gravity.CLIP_VERTICAL,
+            "start" to Gravity.START,
+            "end" to Gravity.END
+        )
+
+        val ORIENTATION_MAP = mapOf(
+            "vertical" to LinearLayout.VERTICAL,
+            "horizontal" to LinearLayout.HORIZONTAL
+        )
+    }
+
     override fun createView(context: Context): LinearLayout {
         return LinearLayout(context)
     }
@@ -15,11 +41,7 @@ class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
 
         view.orientation = blueprint.getIntAttr(Attr.ORIENTATION, -1).let {
             if (it != -1) it
-            else {
-                val s = blueprint.getStringAttr(Attr.ORIENTATION)
-                if (s.equals("vertical", ignoreCase = true)) LinearLayout.VERTICAL
-                else LinearLayout.HORIZONTAL
-            }
+            else parseOrientation(blueprint.getStringAttr(Attr.ORIENTATION) ?: "")
         }
 
         view.gravity = blueprint.getIntAttr(Attr.GRAVITY, -1).let {
@@ -28,21 +50,8 @@ class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
         }
     }
 
-    private fun parseGravity(value: String): Int = when {
-        value.equals("top", ignoreCase = true) -> android.view.Gravity.TOP
-        value.equals("bottom", ignoreCase = true) -> android.view.Gravity.BOTTOM
-        value.equals("left", ignoreCase = true) -> android.view.Gravity.LEFT
-        value.equals("right", ignoreCase = true) -> android.view.Gravity.RIGHT
-        value.equals("center", ignoreCase = true) -> android.view.Gravity.CENTER
-        value.equals("center_horizontal", ignoreCase = true) -> android.view.Gravity.CENTER_HORIZONTAL
-        value.equals("center_vertical", ignoreCase = true) -> android.view.Gravity.CENTER_VERTICAL
-        value.equals("fill", ignoreCase = true) -> android.view.Gravity.FILL
-        value.equals("fill_horizontal", ignoreCase = true) -> android.view.Gravity.FILL_HORIZONTAL
-        value.equals("fill_vertical", ignoreCase = true) -> android.view.Gravity.FILL_VERTICAL
-        value.equals("clip_horizontal", ignoreCase = true) -> android.view.Gravity.CLIP_HORIZONTAL
-        value.equals("clip_vertical", ignoreCase = true) -> android.view.Gravity.CLIP_VERTICAL
-        value.equals("start", ignoreCase = true) -> android.view.Gravity.START
-        value.equals("end", ignoreCase = true) -> android.view.Gravity.END
-        else -> android.view.Gravity.NO_GRAVITY
-    }
+    private fun parseGravity(value: String): Int = GRAVITY_MAP[value.lowercase()] ?: Gravity.NO_GRAVITY
+
+    private fun parseOrientation(value: String): Int =
+        ORIENTATION_MAP[value.lowercase()] ?: LinearLayout.HORIZONTAL
 }

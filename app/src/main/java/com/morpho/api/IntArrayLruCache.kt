@@ -166,7 +166,7 @@ class IntArrayLruCache<T>(private val maxEntries: Int) {
             }
 
             // Create result array and copy non-null values
-            val result = Array(count) { null }
+            val result = arrayOfNulls<Any?>(count) as Array<T?>
             var idx = 0
             for (i in 0 until maxEntries) {
                 if (values[i] != null) {

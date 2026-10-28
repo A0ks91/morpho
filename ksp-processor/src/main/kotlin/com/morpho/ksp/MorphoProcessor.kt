@@ -285,18 +285,115 @@ class MorphoProcessor(
 
     // ── 1. CompiledAttrs: full fromString()/nameFor() when-table ────────────
     private val builtinAttrs = listOf(
+        // Common attributes (1-27)
         "visibility" to 1, "alpha" to 2, "background" to 3,
         "padding" to 4, "paddingLeft" to 5, "paddingTop" to 6,
         "paddingRight" to 7, "paddingBottom" to 8, "enabled" to 9, "clickable" to 10,
+        "longClickable" to 11, "focusable" to 12, "focusableInTouchMode" to 13,
+        "elevation" to 14, "paddingStart" to 15, "paddingEnd" to 16,
+        "paddingHorizontal" to 17, "paddingVertical" to 18, "foreground" to 19,
+        "minWidth" to 20, "minHeight" to 21, "overScrollMode" to 22,
+        "importantForAccessibility" to 23, "layerType" to 24, "transitionName" to 25,
+        "fitsSystemWindows" to 26, "clipToPadding" to 27,
+
+        // Text attributes (100-121)
         "text" to 100, "textSize" to 101, "textColor" to 102,
-        "textAllCaps" to 103, "hint" to 104,
-        "scaleType" to 200, "src" to 201,
-        "orientation" to 300, "gravity" to 301,
+        "textAllCaps" to 103, "hint" to 104, "textColorHint" to 105,
+        "fontFamily" to 106, "letterSpacing" to 107, "lineSpacingExtra" to 108,
+        "lineSpacingMultiplier" to 109, "shadowColor" to 110, "shadowDx" to 111,
+        "shadowDy" to 112, "shadowRadius" to 113, "textScaleX" to 114,
+        "textStyle" to 115, "maxLines" to 116, "singleLine" to 117,
+        "inputType" to 118, "cursorVisible" to 119, "maxLength" to 120, "editable" to 121,
+
+        // Image attributes (200-205)
+        "scaleType" to 200, "src" to 201, "adjustViewBounds" to 202,
+        "cropToPadding" to 203, "maxWidth" to 204, "maxHeight" to 205,
+
+        // Layout attributes (300-312)
+        "orientation" to 300, "gravity" to 301, "layoutGravity" to 302,
+        "layoutMargin" to 303, "layoutMarginLeft" to 304, "layoutMarginTop" to 305,
+        "layoutMarginRight" to 306, "layoutMarginBottom" to 307, "layoutMarginStart" to 308,
+        "layoutMarginEnd" to 309, "weight" to 310, "fillViewport" to 311,
+        "measureAllChildren" to 312,
+
+        // Event attributes (400-403)
         "onClick" to 400, "onLongClick" to 401, "onFocusChange" to 402, "onTextChanged" to 403,
+
+        // Accessibility attributes (500-505)
         "contentDescription" to 500, "nextFocusDown" to 501, "nextFocusUp" to 502,
+        "nextFocusLeft" to 503, "nextFocusRight" to 504, "nextFocusForward" to 505,
+
+        // Transform attributes (600-609)
         "translationX" to 600, "translationY" to 601, "translationZ" to 602,
         "scaleX" to 603, "scaleY" to 604, "rotation" to 605,
-        "rotationX" to 606, "rotationY" to 607
+        "rotationX" to 606, "rotationY" to 607, "transformPivotX" to 608, "transformPivotY" to 609,
+
+        // ViewGroup attributes (700-705)
+        "clipChildren" to 700, "animateLayoutChanges" to 701, "splitMotionEvents" to 702,
+        "layoutAnimation" to 703, "statusBarBackground" to 704, "nestedScrollingEnabled" to 705,
+
+        // Widget attributes (800-817)
+        "switchTextOn" to 800, "switchTextOff" to 801, "progress" to 802,
+        "progressMax" to 803, "numColumns" to 804, "columnWidth" to 805,
+        "horizontalSpacing" to 806, "verticalSpacing" to 807, "stretchMode" to 808,
+        "checked" to 809, "rating" to 810, "offscreenPageLimit" to 811,
+        "title" to 812, "subtitle" to 813, "titleTextColor" to 814,
+        "subtitleTextColor" to 815, "navigationIcon" to 816, "logo" to 817,
+
+        // ConstraintLayout attributes (900-921)
+        "constrainLeftToLeft" to 900, "constrainLeftToRight" to 901, "constrainRightToLeft" to 902,
+        "constrainRightToRight" to 903, "constrainTopToTop" to 904, "constrainTopToBottom" to 905,
+        "constrainBottomToTop" to 906, "constrainBottomToBottom" to 907, "constrainStartToStart" to 908,
+        "constrainStartToEnd" to 909, "constrainEndToStart" to 910, "constrainEndToEnd" to 911,
+        "constrainBaselineToBaseline" to 912, "constrainHorizontalBias" to 913,
+        "constrainVerticalBias" to 914, "constrainWidthPercent" to 915, "constrainHeightPercent" to 916,
+        "constrainDimensionRatio" to 917, "constrainHorizontalChainStyle" to 918,
+        "constrainVerticalChainStyle" to 919, "constrainWidth" to 920, "constrainHeight" to 921,
+
+        // Material attributes (1300-1399)
+        "cornerRadius" to 1300, "rippleColor" to 1301, "backgroundTint" to 1302,
+        "strokeColor" to 1303, "strokeWidth" to 1304, "icon" to 1305, "iconGravity" to 1306,
+        "iconTint" to 1307, "iconSize" to 1308, "fabSize" to 1309, "shapeAppearance" to 1310,
+        "elevationOverlayEnabled" to 1311, "ensureMinTouchTargetSize" to 1312,
+        "backgroundTintList" to 1313, "strokeTint" to 1314, "iconTintList" to 1315,
+        "helperText" to 1316, "errorText" to 1317, "counterEnabled" to 1318,
+        "counterMaxLength" to 1319, "boxBackgroundMode" to 1320,
+        "boxCornerRadiusTopStart" to 1321, "boxCornerRadiusTopEnd" to 1322,
+        "boxCornerRadiusBottomStart" to 1323, "boxCornerRadiusBottomEnd" to 1324,
+        "boxBackgroundColor" to 1325, "boxStrokeColor" to 1326, "boxStrokeWidth" to 1327,
+        "hintEnabled" to 1328, "hintAnimationEnabled" to 1329, "placeholderText" to 1330,
+        "startIconDrawable" to 1331, "endIconDrawable" to 1332, "prefixText" to 1333,
+        "suffixText" to 1334, "boxStrokeWidthFocused" to 1335, "chipText" to 1336,
+        "chipIcon" to 1337, "chipIconEnabled" to 1338, "closeIcon" to 1339,
+        "closeIconEnabled" to 1340, "chipBackgroundColor" to 1341, "chipStrokeColor" to 1342,
+        "chipStrokeWidth" to 1343, "checkedIcon" to 1344, "checkedIconVisible" to 1345,
+        "chipCornerRadius" to 1346, "chipMinHeight" to 1347, "chipSpacing" to 1348,
+        "closeIconEndPadding" to 1349, "closeIconStartPadding" to 1350, "closeIconSize" to 1351,
+        "chipMinTouchTargetSize" to 1352, "checkedIconTint" to 1353,
+        "chipSpacingHorizontal" to 1354, "chipSpacingVertical" to 1355,
+        "singleSelection" to 1355, "selectionRequired" to 1356, "chipGroupSingleLine" to 1357,
+        "itemIconTint" to 1358, "itemTextColor" to 1359, "itemRippleColor" to 1360,
+        "itemBackground" to 1361, "labelVisibilityMode" to 1362, "tabGravity" to 1363,
+        "tabMode" to 1364, "tabIndicatorColor" to 1365, "tabIndicatorHeight" to 1366,
+        "tabTextColor" to 1367, "tabSelectedTextColor" to 1368, "tabRippleColor" to 1369,
+        "tabIndicatorFullWidth" to 1370, "tabInlineLabel" to 1371, "tabMultiSelect" to 1372,
+        "tabIndicatorAnimationDuration" to 1373, "tabBackground" to 1374, "tabUnboundedRipple" to 1375,
+
+        // CardView attributes (1400-1412)
+        "cardCornerRadius" to 1400, "cardElevation" to 1401, "cardBackgroundColor" to 1402,
+        "cardPreventCornerOverlap" to 1403, "cardUseCompatPadding" to 1404, "contentPadding" to 1405,
+        "contentPaddingLeft" to 1406, "contentPaddingTop" to 1407, "contentPaddingRight" to 1408,
+        "contentPaddingBottom" to 1409, "contentPaddingStart" to 1410, "contentPaddingEnd" to 1411,
+        "cardMaxElevation" to 1412,
+
+        // FlexboxLayout attributes (1420-1429)
+        "flexDirection" to 1420, "flexWrap" to 1421, "justifyContent" to 1422,
+        "alignItems" to 1423, "alignContent" to 1424, "order" to 1425,
+        "flexGrow" to 1426, "flexShrink" to 1427, "alignSelf" to 1428, "flexBasisPercent" to 1429,
+
+        // GridLayout attributes (1440-1443)
+        "gridColumnCount" to 1440, "gridRowCount" to 1441, "gridAlignmentMode" to 1442,
+        "useDefaultMargins" to 1443
     )
 
     private fun generateCompiledAttrs() {

@@ -23,7 +23,11 @@ data class ViewBlueprint(
 ) {
     fun deepCopy(): ViewBlueprint {
         val newAttrs = attrs.clone()
-        return copy(attrs = newAttrs)
+        return copy(
+            attrs = newAttrs,
+            typedAttrs = typedAttrs?.copy(),
+            packedAttrs = packedAttrs?.copy()
+        )
     }
 
     fun isFocusable(): Boolean = (flags and 1) != 0
@@ -113,14 +117,36 @@ data class ViewBlueprint(
         return null
     }
 
+    // Cache hashCode since blueprints are immutable after creation
+    private var _hashCode: Int? = null
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
         other as ViewBlueprint
-        return type == other.type && id == other.id && attrsAreEqual(other) && children == other.children
+
+        // Quick checks first
+        if (type != other.type) return false
+        if (id != other.id) return false
+        if (flags != other.flags) return false
+        if (persistence != other.persistence) return false
+        if (layoutParams != other.layoutParams) return false
+        if (children != other.children) return false
+
+        // Compare attrs efficiently using packed/typed if available
+        return attrsAreEqual(other)
     }
 
     private fun attrsAreEqual(other: ViewBlueprint): Boolean {
+        // If both have packedAttrs, compare those (sorted, O(n))
+        if (packedAttrs != null && other.packedAttrs != null) {
+            return packedAttrs == other.packedAttrs
+        }
+        // If both have typedAttrs, compare those
+        if (typedAttrs != null && other.typedAttrs != null) {
+            return typedAttrs == other.typedAttrs
+        }
+        // Fall back to SparseArray comparison
         val size = attrs.size()
         if (size != other.attrs.size()) return false
         for (i in 0 until size) {
@@ -134,16 +160,30 @@ data class ViewBlueprint(
     }
 
     override fun hashCode(): Int {
+        if (_hashCode != null) return _hashCode!!
         var result = type.hashCode()
         result = 31 * result + (id?.hashCode() ?: 0)
-        val size = attrs.size()
-        for (i in 0 until size) {
-            result = 31 * result + attrs.keyAt(i)
-            val value = attrs.valueAt(i)
-            if (value != null) {
-                result = 31 * result + value.hashCode()
+        result = 31 * result + flags
+        result = 31 * result + persistence.hashCode()
+        result = 31 * result + layoutParams.hashCode()
+        result = 31 * result + children.hashCode()
+
+        // Use packed/typed attrs for hash if available (more efficient)
+        if (packedAttrs != null) {
+            result = 31 * result + packedAttrs!!.hashCode()
+        } else if (typedAttrs != null) {
+            result = 31 * result + typedAttrs!!.hashCode()
+        } else {
+            val size = attrs.size()
+            for (i in 0 until size) {
+                result = 31 * result + attrs.keyAt(i)
+                val value = attrs.valueAt(i)
+                if (value != null) {
+                    result = 31 * result + value.hashCode()
+                }
             }
         }
+        _hashCode = result
         return result
     }
 

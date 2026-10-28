@@ -58,6 +58,7 @@ private const val VAL_PROP = 110
 private const val VAL_METHOD = 120
 
 object ExpressionParser {
+    // Pre-compiled patterns - Regex is compiled lazily on first use
     private val exprPattern = Regex("""@\{(.+?)\}""")
     private val twoWayPattern = Regex("""@=\{(.+?)\}""")
     private val cache = object : LinkedHashMap<String, IntArray>(64, 0.75f, true) {

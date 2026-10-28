@@ -12,6 +12,13 @@ class TypedAttributeArray(
     val boolKeys: IntArray,
     val boolValues: BooleanArray
 ) {
+    fun copy(): TypedAttributeArray = TypedAttributeArray(
+        intKeys.copyOf(), intValues.copyOf(),
+        floatKeys.copyOf(), floatValues.copyOf(),
+        stringKeys.copyOf(), stringValues.copyOf(),
+        boolKeys.copyOf(), boolValues.copyOf()
+    )
+
     fun getInt(key: Int, default: Int = 0): Int {
         val idx = intKeys.binarySearch(key)
         return if (idx >= 0) intValues[idx] else default
@@ -112,18 +119,13 @@ class TypedAttributeArray(
 
         private fun <T> sortByKey(keys: MutableList<Int>, values: MutableList<T>) {
             if (keys.size <= 1) return
+            // Use more efficient sort - convert to array, sort, copy back
             val n = keys.size
-            for (i in 1 until n) {
-                val k = keys[i]
-                val v = values[i]
-                var j = i - 1
-                while (j >= 0 && keys[j] > k) {
-                    keys[j + 1] = keys[j]
-                    values[j + 1] = values[j]
-                    j--
-                }
-                keys[j + 1] = k
-                values[j + 1] = v
+            val pairs = Array(n) { i -> Pair(keys[i], values[i]) }
+            pairs.sortBy { it.first }
+            for (i in 0 until n) {
+                keys[i] = pairs[i].first
+                values[i] = pairs[i].second
             }
         }
     }
