@@ -128,4 +128,38 @@ object ResourceResolver {
     }
 
     fun clearCache() { resolvedCache.clear() }
+
+    /**
+     * Parses a color literal without a Context: #RRGGBB, #AARRGGBB, #RGB,
+     * #RGBA (alpha-first expansion). Returns null when unparseable.
+     */
+    fun resolveColorLiteral(value: String): Int? {
+        if (!value.startsWith("#")) return null
+        val hex = value.substring(1)
+        val expanded = when (hex.length) {
+            3 -> hex.map { "$it$it" }.joinToString("")
+            4 -> "" + hex[3] + hex[3] + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
+            6, 8 -> hex
+            else -> return null
+        }
+        return try { Color.parseColor("#$expanded") } catch (e: Exception) { null }
+    }
+
+    /**
+     * Resolves a dimension string ("16dp", "8sp", ...) to whole pixels using
+     * the system display metrics - usable at compile time, no Context needed.
+     */
+    fun resolveDimensionPx(value: String): Int? {
+        val (num, unit) = parseDimension(value.trim()) ?: return null
+        val unitEnum = when (unit) {
+            "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
+            "sp" -> TypedValue.COMPLEX_UNIT_SP
+            "px" -> return num.toInt()
+            "mm" -> TypedValue.COMPLEX_UNIT_MM
+            "in" -> TypedValue.COMPLEX_UNIT_IN
+            "pt" -> TypedValue.COMPLEX_UNIT_PT
+            else -> return null
+        }
+        return TypedValue.applyDimension(unitEnum, num, android.content.res.Resources.getSystem().displayMetrics).toInt()
+    }
 }

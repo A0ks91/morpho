@@ -100,6 +100,27 @@ class BlueprintCompiler {
         )
     }
 
+    /**
+     * Resolves string attribute values at compile time (review round 1 #4):
+     * hex colors ("#RRGGBB", "#AARRGGBB", "#RGB", "#RGBA"), dimensions
+     * ("16dp", "8sp" -> px ints via system metrics), and plain numeric
+     * strings. Unresolvable strings stay out of the packed array as before.
+     */
+    private fun packStringValue(id: Int, v: String): Long? {
+        val t = v.trim()
+        if (t.isEmpty()) return null
+        if (t.startsWith("#")) {
+            val color = com.morpho.core.render.ResourceResolver.resolveColorLiteral(t) ?: return null
+            return PackedAttributeArray.packPair(id, 0, color)
+        }
+        com.morpho.core.render.ResourceResolver.resolveDimensionPx(t)?.let { px ->
+            return PackedAttributeArray.packPair(id, 0, px)
+        }
+        t.toIntOrNull()?.let { return PackedAttributeArray.packPair(id, 0, it) }
+        t.toFloatOrNull()?.let { return PackedAttributeArray.packPair(id, 1, it.toRawBits()) }
+        return null
+    }
+
     private fun canFlatten(node: LayoutNode): Boolean {
         if (node.children?.size != 1) return false
         if (node.type != "FrameLayout" && node.type != "LinearLayout") return false
@@ -141,6 +162,7 @@ class BlueprintCompiler {
                 is Boolean -> PackedAttributeArray.packPair(id, 2, if (v) 1 else 0)
                 is Double -> PackedAttributeArray.packPair(id, 1, v.toFloat().toRawBits())
                 is Long -> PackedAttributeArray.packPair(id, 0, v.toInt())
+                is String -> packStringValue(id, v)
                 else -> null
             }
             packed?.let {

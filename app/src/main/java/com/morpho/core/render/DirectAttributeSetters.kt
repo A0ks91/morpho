@@ -41,7 +41,7 @@ object DirectAttributeSetters {
         blueprint.packedAttrs?.let {
             for (i in 0 until it.size) {
                 val key = it.keyAt(i)
-                val value = it.intValueAt(i)
+                val value = it.rawValueAt(i)
                 apply(view, key, value)
             }
             return

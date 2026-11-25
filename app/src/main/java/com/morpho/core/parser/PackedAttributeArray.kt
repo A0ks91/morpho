@@ -20,6 +20,10 @@ class PackedAttributeArray private constructor(
     /** Decoded attribute key at index [i] (tag stripped). */
     fun keyAt(i: Int): Int = (pairs[i] ushr 32).toInt() ushr 2
 
+    /** Raw stored bits at index [i] - no type conversion. Callers that apply
+     *  Float.fromBits (alpha, elevation) must use this, not [intValueAt]. */
+    fun rawValueAt(i: Int): Int = pairs[i].toInt()
+
     /** Value at index [i] as Int: float bits are converted, booleans are 1/0. */
     fun intValueAt(i: Int): Int {
         val raw = pairs[i].toInt()
@@ -46,8 +50,9 @@ class PackedAttributeArray private constructor(
     }
 
     val values: IntArray get() {
+        // Raw stored bits (historic contract: apply sites Float.fromBits them).
         val v = IntArray(pairs.size)
-        for (i in pairs.indices) v[i] = intValueAt(i)
+        for (i in pairs.indices) v[i] = pairs[i].toInt()
         return v
     }
 

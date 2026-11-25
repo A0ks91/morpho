@@ -62,9 +62,8 @@ object ViewPropertyApplier {
         val newPacked = blueprint.packedAttrs
         val oldPacked = cached.packedAttrs
         if (newPacked != null) {
-            val keys = newPacked.keys; val values = newPacked.values
-            for (i in keys.indices) {
-                val key = keys[i]; val newVal = values[i]
+            for (i in 0 until newPacked.size) {
+                val key = newPacked.keyAt(i); val newVal = newPacked.rawValueAt(i)
                 val oldVal = oldPacked?.getInt(key, 0) ?: 0
                 if (newVal == oldVal) { skipped++; continue }
                 when (key) {
@@ -104,13 +103,12 @@ object ViewPropertyApplier {
         var changed = false
         val packed = blueprint.packedAttrs ?: return false
 
-        val keys = packed.keys; val values = packed.values
         var pad = 0; var pl = 0; var pt = 0; var pr = 0; var pb = 0; var hasPadSides = false
         var margin = 0; var ml = 0; var mt = 0; var mr = 0; var mb = 0; var hasMarginSides = false
 
-        for (i in keys.indices) {
-            val v = values[i]
-            when (keys[i]) {
+        for (i in 0 until packed.size) {
+            val v = packed.rawValueAt(i)
+            when (packed.keyAt(i)) {
                 // ── Common (1-27) ──────────────────────────
                 Attr.VISIBILITY -> { if (view.visibility != v) { view.visibility = v; changed = true } }
                 Attr.ALPHA -> { val f = Float.fromBits(v); if (view.alpha != f) { view.alpha = f; changed = true } }
@@ -175,7 +173,7 @@ object ViewPropertyApplier {
                 Attr.LAYOUT_MARGIN_START -> { ml = v; hasMarginSides = true }
                 Attr.LAYOUT_MARGIN_END -> { mr = v; hasMarginSides = true }
                 // ── Delegate to adapter ──────────────────────
-                else -> handler?.handleAttr(view, keys[i], v, packed)
+                else -> handler?.handleAttr(view, packed.keyAt(i), v, packed)
             }
         }
 
@@ -232,29 +230,29 @@ object ViewPropertyApplier {
         if (view.alpha != alpha) { view.alpha = alpha; updates++ } else skipped++
 
         if (packed != null) {
-            val keys = packed.keys; val values = packed.values
             var pad = 0; var hasPadSides = false; var pl = 0; var pt = 0; var pr = 0; var pb = 0
-            for (i in keys.indices) {
-                when (keys[i]) {
-                    Attr.BACKGROUND -> { view.setBackgroundColor(values[i]); updates++ }
-                    Attr.PADDING -> pad = values[i]
-                    Attr.PADDING_LEFT -> { pl = values[i]; hasPadSides = true }
-                    Attr.PADDING_TOP -> { pt = values[i]; hasPadSides = true }
-                    Attr.PADDING_RIGHT -> { pr = values[i]; hasPadSides = true }
-                    Attr.PADDING_BOTTOM -> { pb = values[i]; hasPadSides = true }
-                    Attr.ELEVATION -> { view.elevation = Float.fromBits(values[i]); updates++ }
-                    Attr.LONG_CLICKABLE -> { view.isLongClickable = values[i] == 1; updates++ }
-                    Attr.FOCUSABLE -> { view.isFocusable = values[i] == 1; updates++ }
+            for (i in 0 until packed.size) {
+                val value = packed.rawValueAt(i)
+                when (packed.keyAt(i)) {
+                    Attr.BACKGROUND -> { view.setBackgroundColor(value); updates++ }
+                    Attr.PADDING -> pad = value
+                    Attr.PADDING_LEFT -> { pl = value; hasPadSides = true }
+                    Attr.PADDING_TOP -> { pt = value; hasPadSides = true }
+                    Attr.PADDING_RIGHT -> { pr = value; hasPadSides = true }
+                    Attr.PADDING_BOTTOM -> { pb = value; hasPadSides = true }
+                    Attr.ELEVATION -> { view.elevation = Float.fromBits(value); updates++ }
+                    Attr.LONG_CLICKABLE -> { view.isLongClickable = value == 1; updates++ }
+                    Attr.FOCUSABLE -> { view.isFocusable = value == 1; updates++ }
                     Attr.FOREGROUND -> {
                         val fg = view.foreground
-                        if (fg !is ColorDrawable || fg.color != values[i]) {
-                            view.foreground = ColorDrawable(values[i])
+                        if (fg !is ColorDrawable || fg.color != value) {
+                            view.foreground = ColorDrawable(value)
                         }
                         updates++
                     }
-                    Attr.OVER_SCROLL_MODE -> { view.overScrollMode = values[i]; updates++ }
-                    Attr.FITS_SYSTEM_WINDOWS -> { view.fitsSystemWindows = values[i] == 1; updates++ }
-                    Attr.CLIP_TO_PADDING -> if (view is ViewGroup) { view.clipToPadding = values[i] == 1; updates++ }
+                    Attr.OVER_SCROLL_MODE -> { view.overScrollMode = value; updates++ }
+                    Attr.FITS_SYSTEM_WINDOWS -> { view.fitsSystemWindows = value == 1; updates++ }
+                    Attr.CLIP_TO_PADDING -> if (view is ViewGroup) { view.clipToPadding = value == 1; updates++ }
                     else -> skipped++
                 }
             }

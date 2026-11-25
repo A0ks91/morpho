@@ -98,7 +98,7 @@ object BlueprintDiffer {
         val newPacked = new.packedAttrs
         if (oldPacked != null && newPacked != null) {
             if (oldPacked.size != newPacked.size) return true
-            val oldKeys = oldPacked.keys
+            val oldKeys = oldPacked.keys  // diff runs once per state change, allocation acceptable
             val oldVals = oldPacked.values
             val newKeys = newPacked.keys
             val newVals = newPacked.values

@@ -213,7 +213,7 @@ object StateDiffEngine {
         blueprint.packedAttrs?.let { packed ->
             for (i in 0 until packed.size) {
                 val key = packed.keyAt(i)
-                val value = packed.intValueAt(i)
+                val value = packed.rawValueAt(i)
                 if (applySingle(view, key, value)) updateCount++
             }
             return
