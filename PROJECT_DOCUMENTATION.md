@@ -1,3 +1,5 @@
+> **Status note (Nov 2026, review rounds 1-3):** this document describes the pre-cleanup design and contains aspirational claims (binary IR, KSP codegen, native layer, arena pooling, layout security) that were removed as dead or broken code. See README.md for what the library actually does today.
+
 # Morpho — JSON-Driven Android UI Inflation Engine
 
 ## Overview

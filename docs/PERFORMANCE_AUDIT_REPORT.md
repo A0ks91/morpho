@@ -1,3 +1,5 @@
+> **Status note (Nov 2026, review rounds 1-3):** this document describes the pre-cleanup design and may contain aspirational claims (binary IR, KSP codegen, native layer, arena pooling, layout security) that were removed as dead or broken code. See README.md for what the library actually does today.
+
 # 🚀 MORPHO: Performance & Efficiency Optimization Report
 
 This document outlines the current state of the Morpho library, identifies performance bottlenecks, and provides a roadmap for achieving **Zero-Allocation**, **Reflection-Free**, and **Low-Latency** UI inflation.
