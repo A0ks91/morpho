@@ -68,21 +68,29 @@ object RenderThreadDispatcher {
             return
         }
 
-        synchronized(this) {
-            drainCount = 0
-            while (activeOps.isNotEmpty() && drainCount < drainBuffer.size) {
-                drainBuffer[drainCount++] = activeOps.removeFirst()
+        // Drain in batches until empty: the old loop applied at most
+        // drainBuffer.size ops and then pendingOps.clear() silently dropped
+        // the rest, so views kept stale transform values.
+        while (true) {
+            synchronized(this) {
+                drainCount = 0
+                while (activeOps.isNotEmpty() && drainCount < drainBuffer.size) {
+                    drainBuffer[drainCount++] = activeOps.removeFirst()
+                }
+                if (activeOps.isEmpty()) {
+                    pendingOps.clear()
+                    isScheduled = false
+                }
             }
-            pendingOps.clear()
-            isScheduled = false
-        }
 
-        for (i in 0 until drainCount) {
-            val op = drainBuffer[i] ?: continue
-            applyOp(op)
-            recycleOp(op)
+            if (drainCount == 0) break
+            for (i in 0 until drainCount) {
+                val op = drainBuffer[i] ?: continue
+                applyOp(op)
+                recycleOp(op)
+            }
+            drainCount = 0
         }
-        drainCount = 0
     }
 
     private fun applyOp(op: RenderOp) {

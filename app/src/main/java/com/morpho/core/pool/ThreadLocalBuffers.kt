@@ -42,10 +42,12 @@ object ThreadLocalBuffers {
     }
 
     fun clearAll() {
-        intArrayTL.set(IntArray(64))
-        byteArrayTL.set(ByteArray(4096))
-        byteBufferTL.set(ByteBuffer.allocateDirect(4096))
-        floatArrayTL.set(FloatArray(32))
-        objArrayTL.set(arrayOfNulls<Any?>(32))
+        // remove(), not set(new): a fresh array still pins the memory to the
+        // thread forever (review memory notes).
+        intArrayTL.remove()
+        byteArrayTL.remove()
+        byteBufferTL.remove()
+        floatArrayTL.remove()
+        objArrayTL.remove()
     }
 }

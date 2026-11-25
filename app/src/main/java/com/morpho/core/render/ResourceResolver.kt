@@ -61,8 +61,11 @@ object ResourceResolver {
         if (trimmed.startsWith("#")) {
             val hex = trimmed.substring(1)
             val expanded = when (hex.length) {
+                // #RGB -> #RRGGBB
                 3 -> hex.map { "$it$it" }.joinToString("")
-                4 -> hex.map { "$it$it" }.joinToString("")
+                // #RGBA -> #AARRGGBB: Color.parseColor wants alpha first
+                // (the old digit-by-digit expansion produced RRGGBBAA).
+                4 -> "" + hex[3] + hex[3] + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
                 else -> hex
             }
             return try {

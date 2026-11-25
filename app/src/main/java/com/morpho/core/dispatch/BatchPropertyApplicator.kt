@@ -64,41 +64,58 @@ object BatchPropertyApplicator {
             if (!isScheduled) return
             isScheduled = false
             while (pendingUpdates.isNotEmpty()) {
-                updates.addLast(pendingUpdates.removeLast())
+                updates.addLast(pendingUpdates.removeFirst())
             }
         }
 
         suppressLayout = true
         val layoutAffected = java.util.HashSet<View>()
 
-        while (updates.isNotEmpty()) {
-            val update = updates.removeLast()
-            val view = update.view ?: continue
-            when (update.attrKey) {
-                Attr.VISIBILITY -> {
-                    view.visibility = parseVisibility(update.value)
-                    layoutAffected.add(view)
-                }
-                Attr.ALPHA -> view.alpha = (update.value as? Number)?.toFloat() ?: 1.0f
-                Attr.BACKGROUND -> {
-                    val v = update.value
-                    if (v is Int) view.setBackgroundColor(v)
-                    else if (v is String && v.startsWith("#")) {
-                        view.setBackgroundColor(android.graphics.Color.parseColor(v))
+        try {
+            while (updates.isNotEmpty()) {
+                val update = updates.removeFirst()
+                try {
+                    val view = update.view
+                    if (view != null) when (update.attrKey) {
+                        Attr.VISIBILITY -> {
+                            view.visibility = parseVisibility(update.value)
+                            layoutAffected.add(view)
+                        }
+                        Attr.ALPHA -> view.alpha = (update.value as? Number)?.toFloat() ?: 1.0f
+                        Attr.BACKGROUND -> {
+                            val v = update.value
+                            if (v is Int) view.setBackgroundColor(v)
+                            else if (v is String && v.startsWith("#")) {
+                                view.setBackgroundColor(android.graphics.Color.parseColor(v))
+                            }
+                        }
+                        Attr.TEXT -> {
+                            if (view is android.widget.TextView) {
+                                view.text = update.value.toString()
+                            }
+                        }
                     }
-                }
-                Attr.TEXT -> {
-                    if (view is android.widget.TextView) {
-                        view.text = update.value.toString()
-                    }
+                } catch (e: Exception) {
+                    // One bad update must not kill the batch or wedge
+                    // suppressLayout forever (review: flush had no guard).
+                    android.util.Log.w("BatchPropertyApplicator", "update failed", e)
+                } finally {
+                    releaseUpdate(update)
                 }
             }
-            releaseUpdate(update)
+        } finally {
+            suppressLayout = false
         }
-
-        suppressLayout = false
         for (v in layoutAffected) {
             v.requestLayout()
+        }
+
+        // Updates scheduled while we flushed still need a frame.
+        synchronized(pendingUpdates) {
+            if (pendingUpdates.isNotEmpty() && !isScheduled) {
+                isScheduled = true
+                Choreographer.getInstance().postFrameCallback(callback)
+            }
         }
     }
 

@@ -35,8 +35,9 @@ class SduiEngine(
     private val config: SduiConfig = SduiConfig()
 ) {
     private val layoutCache = ConcurrentHashMap<String, CachedLayout>()
-    private val pendingRequests = ConcurrentHashMap<String, java.util.ArrayList<(String) -> Unit>>()
-    private val errorCallbacks = ConcurrentHashMap<String, java.util.ArrayList<(Exception) -> Unit>>()
+    // CopyOnWriteArrayList: callbacks are added from concurrent coroutines.
+    private val pendingRequests = ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>>()
+    private val errorCallbacks = ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(Exception) -> Unit>>()
     private val metrics = SduiMetrics()
 
     data class CachedLayout(
@@ -85,22 +86,18 @@ class SduiEngine(
         cacheScope.launch {
             val cacheKey = buildCacheKey(path, variant)
 
-            // Check if there's already a pending request for this key
-            val existingCallbacks = pendingRequests[cacheKey]
-            if (existingCallbacks != null) {
-                existingCallbacks.add(onSuccess)
-                if (onError != null) {
-                    errorCallbacks[cacheKey]?.add(onError)
-                }
-                return@launch
-            }
-
-            // Create new callback lists
-            val callbacks = java.util.ArrayList<(String) -> Unit>().apply { add(onSuccess) }
-            val errors = java.util.ArrayList<(Exception) -> Unit>()
+            // Atomic dedup (review round 1 #13): the old check-then-put let
+            // two concurrent fetches both miss and both hit the network.
+            val callbacks = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>().apply { add(onSuccess) }
+            val errors = java.util.concurrent.CopyOnWriteArrayList<(Exception) -> Unit>()
             onError?.let { errors.add(it) }
 
-            pendingRequests[cacheKey] = callbacks
+            val existing = pendingRequests.putIfAbsent(cacheKey, callbacks)
+            if (existing != null) {
+                existing.add(onSuccess)
+                if (onError != null) errorCallbacks[cacheKey]?.add(onError)
+                return@launch
+            }
             errorCallbacks[cacheKey] = errors
 
             try {
@@ -205,7 +202,8 @@ class SduiEngine(
         path: String,
         variant: LayoutVariant = LayoutVariant.Default,
         cacheKey: String? = null,
-        onComplete: (View) -> Unit
+        onComplete: (View) -> Unit,
+        onError: ((Exception) -> Unit)? = null
     ) {
         cacheScope.launch {
             try {
@@ -214,14 +212,27 @@ class SduiEngine(
                 val json = cached?.json ?: fetchSync(path, variant, cacheKeyStr)
                 val stream = ByteArrayInputStream(json.toByteArray())
 
+                val holder = android.widget.FrameLayout(context)
                 Morpho.inflateAsync(
-                    android.widget.FrameLayout(context),
+                    holder,
                     stream,
-                    cacheKey ?: cacheKeyStr
-                ) { view -> onComplete(view) }
+                    cacheKey ?: cacheKeyStr,
+                    onError = { e ->
+                        Log.e("SduiEngine", "Failed to inflate remote layout: $path", e)
+                        // Failure is failure (review round 1 #13): no empty
+                        // View masquerading as success.
+                        onError?.invoke(e)
+                    }
+                ) { view ->
+                    // Detach from the throwaway holder so callers can add the
+                    // view to their own container without "already has a
+                    // parent" (review round 1 #13).
+                    holder.removeView(view)
+                    onComplete(view)
+                }
             } catch (e: Exception) {
                 Log.e("SduiEngine", "Failed to inflate remote layout: $path", e)
-                onComplete(android.view.View(context))
+                onError?.invoke(e)
             }
         }
     }
@@ -238,8 +249,11 @@ class SduiEngine(
                 jobs.add(cacheScope.launch {
                     semaphore.withPermit {
                         try {
-                            val response = fetchSync(path, LayoutVariant.Default, path)
-                            layoutCache[path] = CachedLayout(response, 1)
+                            // Same key shape as fetchLayout, otherwise the
+                            // preload never hits the cache (review round 1 #13).
+                            val key = buildCacheKey(path, LayoutVariant.Default)
+                            val response = fetchSync(path, LayoutVariant.Default, key)
+                            layoutCache[key] = CachedLayout(response, 1)
                             Log.d("SduiEngine", "Preloaded layout: $path")
                         } catch (e: Exception) {
                             Log.w("SduiEngine", "Failed to preload layout: $path", e)
