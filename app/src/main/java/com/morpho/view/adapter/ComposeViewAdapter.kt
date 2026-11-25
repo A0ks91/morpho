@@ -13,6 +13,9 @@ import com.morpho.core.parser.ViewBlueprint
 class ComposeViewAdapter : ViewAdapter<FrameLayout> {
     override fun createView(context: Context): FrameLayout = FrameLayout(context)
 
-    // Uses default applyAttributes implementation from ViewAdapter
-    // Override if ComposeView-specific attribute handling is needed
+    override fun applyAttributes(view: FrameLayout, blueprint: ViewBlueprint) {
+        // The interface default routes to DirectAttributeSetters, which is a
+        // no-op; apply common attributes explicitly.
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+    }
 }

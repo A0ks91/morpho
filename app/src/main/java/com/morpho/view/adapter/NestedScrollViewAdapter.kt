@@ -15,6 +15,9 @@ class NestedScrollViewAdapter : ViewAdapter<NestedScrollView> {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
 
         view.setFillViewport(blueprint.getBooleanAttr(Attr.FILL_VIEWPORT))
-        view.isNestedScrollingEnabled = blueprint.getBooleanAttr(Attr.NESTED_SCROLLING_ENABLED)
+        // Default must stay true: getBooleanAttr defaults to false, and
+        // unconditionally applying it silently disabled nested scrolling on
+        // every NestedScrollView (deep review D20).
+        view.isNestedScrollingEnabled = blueprint.getBooleanAttr(Attr.NESTED_SCROLLING_ENABLED, true)
     }
 }

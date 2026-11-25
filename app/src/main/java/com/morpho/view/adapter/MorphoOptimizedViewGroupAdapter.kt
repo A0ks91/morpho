@@ -8,6 +8,6 @@ class MorphoOptimizedViewGroupAdapter : ViewAdapter<MorphoOptimizedViewGroup> {
     override fun createView(context: Context): MorphoOptimizedViewGroup = MorphoOptimizedViewGroup(context)
     
     override fun applyAttributes(view: MorphoOptimizedViewGroup, blueprint: ViewBlueprint) {
-        // Apply attributes from blueprint
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }
 }

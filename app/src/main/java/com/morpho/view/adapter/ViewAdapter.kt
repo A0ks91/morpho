@@ -17,10 +17,12 @@ interface ViewAdapter<T : View> {
 
     /**
      * Applies attributes from the blueprint to the view.
-     * Default implementation uses generated CompiledAttributeSetters fast path.
+     * Default applies the common attributes; adapters override to add
+     * type-specific handling. (Previously routed to DirectAttributeSetters,
+     * which has no registered setters and applied nothing.)
      */
     fun applyAttributes(view: T, blueprint: ViewBlueprint) {
-        DirectAttributeSetters.applyAll(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }
     
     /**
