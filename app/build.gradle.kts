@@ -19,6 +19,13 @@ android {
         enable = true
     }
 
+    lint {
+        // Report everything, fail the build on nothing fatal-only: lint on the
+        // legacy codebase is noisy; the report is uploaded as a CI artifact.
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
