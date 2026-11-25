@@ -35,8 +35,15 @@ class PackedAttributeArrayTest {
 
     @Test
     fun `getFloat returns stored float bits`() {
-        val arr = PackedAttributeArray.from(intArrayOf(1), intArrayOf(1.5f.toRawBits()))
+        // from() tags values as ints; float bits come through fromSparseArray.
+        val sparse = SparseArray<Any?>(1)
+        sparse.put(1, 1.5f)
+        val arr = PackedAttributeArray.fromSparseArray(sparse)!!
         assertEquals(1.5f, arr.getFloat(1), 0f)
+        // from() int values widen to float on getFloat (typed tags, review #3)
+        val ints = PackedAttributeArray.from(intArrayOf(1), intArrayOf(7))
+        assertEquals(7f, ints.getFloat(1), 0f)
+        assertEquals(7, ints.getInt(1))
     }
 
     @Test

@@ -19,8 +19,8 @@ object IncrementalPatchEngine {
         // Use packedAttrs if available for O(1) iteration
         newBlueprint.packedAttrs?.let { packed ->
             for (i in 0 until packed.size) {
-                val key = (packed.pairs[i] ushr 32).toInt()
-                val newValue = packed.pairs[i].toInt()
+                val key = packed.keyAt(i)
+                val newValue = packed.intValueAt(i)
                 val oldValue = oldBlueprint.getAttr(key)
                 if (ChangeTracker.hasChanged(oldValue, newValue)) {
                     applyAttribute(view, key, newValue)
@@ -63,8 +63,8 @@ object IncrementalPatchEngine {
         // Use packedAttrs if available
         blueprint.packedAttrs?.let { packed ->
             for (i in 0 until packed.size) {
-                val key = (packed.pairs[i] ushr 32).toInt()
-                val value = packed.pairs[i].toInt()
+                val key = packed.keyAt(i)
+                val value = packed.intValueAt(i)
                 applyAttribute(view, key, value)
                 applied++
             }

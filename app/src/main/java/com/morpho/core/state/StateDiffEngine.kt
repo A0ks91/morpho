@@ -212,8 +212,8 @@ object StateDiffEngine {
         // Use packedAttrs if available for O(1) iteration
         blueprint.packedAttrs?.let { packed ->
             for (i in 0 until packed.size) {
-                val key = (packed.pairs[i] ushr 32).toInt()
-                val value = packed.pairs[i].toInt()
+                val key = packed.keyAt(i)
+                val value = packed.intValueAt(i)
                 if (applySingle(view, key, value)) updateCount++
             }
             return

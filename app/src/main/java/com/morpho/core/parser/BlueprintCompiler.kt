@@ -118,11 +118,11 @@ class BlueprintCompiler {
         for ((k, v) in attrs) {
             val id = Attr.fromString(k)
             val packed: Long? = when (v) {
-                is Int -> (id.toLong() shl 32) or (v.toLong() and 0xFFFFFFFFL)
-                is Float -> (id.toLong() shl 32) or (v.toRawBits().toLong() and 0xFFFFFFFFL)
-                is Boolean -> (id.toLong() shl 32) or (if (v) 1L else 0L)
-                is Double -> (id.toLong() shl 32) or (v.toFloat().toRawBits().toLong() and 0xFFFFFFFFL)
-                is Long -> (id.toLong() shl 32) or (v.toInt().toLong() and 0xFFFFFFFFL)
+                is Int -> PackedAttributeArray.packPair(id, 0, v)
+                is Float -> PackedAttributeArray.packPair(id, 1, v.toRawBits())
+                is Boolean -> PackedAttributeArray.packPair(id, 2, if (v) 1 else 0)
+                is Double -> PackedAttributeArray.packPair(id, 1, v.toFloat().toRawBits())
+                is Long -> PackedAttributeArray.packPair(id, 0, v.toInt())
                 else -> null
             }
             packed?.let {

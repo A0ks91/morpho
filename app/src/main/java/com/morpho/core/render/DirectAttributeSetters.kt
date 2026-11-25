@@ -40,8 +40,8 @@ object DirectAttributeSetters {
         // Use packedAttrs if available for faster access
         blueprint.packedAttrs?.let {
             for (i in 0 until it.size) {
-                val key = (it.pairs[i] ushr 32).toInt()
-                val value = it.pairs[i].toInt()
+                val key = it.keyAt(i)
+                val value = it.intValueAt(i)
                 apply(view, key, value)
             }
             return
