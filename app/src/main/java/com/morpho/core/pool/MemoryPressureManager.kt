@@ -3,7 +3,6 @@ package com.morpho.core.pool
 import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
-import com.morpho.core.parser.ViewTemplateCache
 
 object MemoryPressureManager {
     private var onLowMemory: (() -> Unit)? = null
@@ -18,24 +17,21 @@ object MemoryPressureManager {
     }
 
     fun onTrim(level: Int) {
-        when {
-            @Suppress("DEPRECATION") level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE -> {
-                ViewTemplateCache.clear()
-            }
-            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
-                ViewTemplateCache.clear()
-            }
+        // Actually free memory: previously this cleared ViewTemplateCache,
+        // which nothing ever populated (deep review D21).
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            ViewPool.clearTransient()
         }
         onTrimMemory?.invoke(level)
     }
 
     fun onLowMemory() {
-        ViewTemplateCache.clear()
+        ViewPool.clearTransient()
         onLowMemory?.invoke()
     }
 
     fun clearAllCaches() {
-        ViewTemplateCache.clear()
+        ViewPool.clearTransient()
     }
 
     fun getAvailableMemory(context: Context): Long {
