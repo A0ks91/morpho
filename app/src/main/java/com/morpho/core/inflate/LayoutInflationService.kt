@@ -1,5 +1,7 @@
 package com.morpho.core.inflate
 
+import com.morpho.core.concurrent.DefaultMorphoDispatchers
+import com.morpho.core.concurrent.MorphoDispatchers
 import android.content.Context
 import android.util.Log
 import android.view.View
@@ -36,7 +38,8 @@ class LayoutInflationService(
     private val parser: MoshiStreamingParser,
     private val compiler: BlueprintCompiler,
     private val blueprintCache: BlueprintCache,
-    private val scope: CoroutineScope = CoroutineScope(Dispatchers.Default),
+    private val dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
+    private val scope: CoroutineScope = CoroutineScope(dispatchers.default),
     private val config: InflationConfig = InflationConfig()
 ) {
 
@@ -60,7 +63,7 @@ class LayoutInflationService(
                 } else {
                     inputStream.use { compiler.compile(parser.parse(it)) }
                 }
-                withContext(Dispatchers.Main) {
+                withContext(dispatchers.main) {
                     val view = ViewInflator(context).inflate(blueprint)
                     releaseChildren(container)
                     container.addView(view)
@@ -68,7 +71,7 @@ class LayoutInflationService(
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Inflation failed", e)
-                withContext(Dispatchers.Main) { onError(e) }
+                withContext(dispatchers.main) { onError(e) }
             }
         }
     }

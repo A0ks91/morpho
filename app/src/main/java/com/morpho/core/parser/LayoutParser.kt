@@ -1,5 +1,7 @@
 package com.morpho.core.parser
 
+import com.morpho.core.concurrent.DefaultMorphoDispatchers
+import com.morpho.core.concurrent.MorphoDispatchers
 import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,7 +21,10 @@ interface LayoutParser {
  * Async extension for parsing on background dispatcher.
  * Use for large layouts (>100 nodes) to avoid blocking UI thread.
  */
-suspend fun LayoutParser.parseAsync(inputStream: InputStream): LayoutNode =
-    withContext(Dispatchers.Default) {
+suspend fun LayoutParser.parseAsync(
+    inputStream: InputStream,
+    dispatchers: MorphoDispatchers = DefaultMorphoDispatchers
+): LayoutNode =
+    withContext(dispatchers.default) {
         parse(inputStream)
     }
