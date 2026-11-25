@@ -3,7 +3,6 @@ package com.morpho.core.pool
 import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
-import com.morpho.core.inflation.AsyncAttributePipeline
 import com.morpho.core.parser.ViewTemplateCache
 
 object MemoryPressureManager {
@@ -22,11 +21,9 @@ object MemoryPressureManager {
         when {
             @Suppress("DEPRECATION") level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE -> {
                 ViewTemplateCache.clear()
-                AsyncAttributePipeline.clearCache()
             }
             level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
                 ViewTemplateCache.clear()
-                AsyncAttributePipeline.clearCache()
             }
         }
         onTrimMemory?.invoke(level)
@@ -34,13 +31,11 @@ object MemoryPressureManager {
 
     fun onLowMemory() {
         ViewTemplateCache.clear()
-        AsyncAttributePipeline.clearCache()
         onLowMemory?.invoke()
     }
 
     fun clearAllCaches() {
         ViewTemplateCache.clear()
-        AsyncAttributePipeline.clearCache()
     }
 
     fun getAvailableMemory(context: Context): Long {
