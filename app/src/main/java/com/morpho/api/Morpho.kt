@@ -77,7 +77,11 @@ object Morpho {
     // =========================================================================
 
     private val blueprints = LruMap<String, ViewBlueprint>(128)
-    private val binders = ConcurrentHashMap<String, ViewDataBinder>()
+    // Bounded (review memory notes): least-recently-used binder evicted at 64.
+    private val binders = object : LinkedHashMap<String, ViewDataBinder>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ViewDataBinder>?): Boolean = size > 64
+    }
+    private val bindersLock = Any()
     private val scope = CoroutineScope(Dispatchers.Default)
 
     // Built per call so configuration flags set via the setters always take
@@ -225,7 +229,7 @@ object Morpho {
                 compiled.bindings.forEach { (_, decls) ->
                     binder.bind(view, decls)
                 }
-                cacheKey?.let { binders[it] = binder }
+                cacheKey?.let { key -> synchronized(bindersLock) { binders[key] = binder } }
             }
 
             container.addView(view)
@@ -261,7 +265,7 @@ object Morpho {
                 compiled.bindings.forEach { (_, decls) ->
                     binder.bind(view, decls)
                 }
-                cacheKey?.let { binders[it] = binder }
+                cacheKey?.let { key -> synchronized(bindersLock) { binders[key] = binder } }
             }
 
             container.addView(view)
@@ -284,20 +288,20 @@ object Morpho {
 
     @JvmStatic
     fun setViewModel(cacheKey: String, viewModel: Any) {
-        binders[cacheKey]?.bindViewModel(viewModel)
+        synchronized(bindersLock) { binders[cacheKey] }?.bindViewModel(viewModel)
     }
 
     @JvmStatic
-    fun getBinder(cacheKey: String): ViewDataBinder? = binders[cacheKey]
+    fun getBinder(cacheKey: String): ViewDataBinder? = synchronized(bindersLock) { binders[cacheKey] }
 
     @JvmStatic
     fun rebind(cacheKey: String) {
-        binders[cacheKey]?.rebindAll()
+        synchronized(bindersLock) { binders[cacheKey] }?.rebindAll()
     }
 
     @JvmStatic
     fun setBindingVariable(cacheKey: String, name: String, value: Any?) {
-        binders[cacheKey]?.setVariable(name, value)
+        synchronized(bindersLock) { binders[cacheKey] }?.setVariable(name, value)
     }
 
     // =========================================================================

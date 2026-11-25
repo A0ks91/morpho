@@ -34,7 +34,11 @@ class SduiEngine(
     private val cacheScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
     private val config: SduiConfig = SduiConfig()
 ) {
-    private val layoutCache = ConcurrentHashMap<String, CachedLayout>()
+    // Bounded (review memory notes): oldest entries are evicted past the cap.
+    private val layoutCache = object : LinkedHashMap<String, CachedLayout>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedLayout>?): Boolean = size > 64
+    }
+    private val layoutCacheLock = Any()
     // CopyOnWriteArrayList: callbacks are added from concurrent coroutines.
     private val pendingRequests = ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>>()
     private val errorCallbacks = ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(Exception) -> Unit>>()
@@ -147,7 +151,7 @@ class SduiEngine(
      * Performs a single network request with conditional headers.
      */
     private fun fetchSync(path: String, variant: LayoutVariant, cacheKey: String): String {
-        val cached = layoutCache[cacheKey]
+        val cached = synchronized(layoutCacheLock) { layoutCache[cacheKey] }
         val url = "$baseUrl/layouts/$path?variant=${variant.name}"
 
         val connection = URL(url).openConnection() as HttpURLConnection
@@ -190,7 +194,7 @@ class SduiEngine(
         val lastModified = if (config.enableLastModifiedSupport) connection.getHeaderField("Last-Modified") else null
 
         // Update cache
-        layoutCache[cacheKey] = CachedLayout(json, 1, etag, lastModified)
+        synchronized(layoutCacheLock) { layoutCache[cacheKey] = CachedLayout(json, 1, etag, lastModified) }
 
         return json
     }
@@ -208,7 +212,7 @@ class SduiEngine(
         cacheScope.launch {
             try {
                 val cacheKeyStr = buildCacheKey(path, variant)
-                val cached = layoutCache[cacheKeyStr]
+                val cached = synchronized(layoutCacheLock) { layoutCache[cacheKeyStr] }
                 val json = cached?.json ?: fetchSync(path, variant, cacheKeyStr)
                 val stream = ByteArrayInputStream(json.toByteArray())
 
@@ -253,7 +257,7 @@ class SduiEngine(
                             // preload never hits the cache (review round 1 #13).
                             val key = buildCacheKey(path, LayoutVariant.Default)
                             val response = fetchSync(path, LayoutVariant.Default, key)
-                            layoutCache[key] = CachedLayout(response, 1)
+                            synchronized(layoutCacheLock) { layoutCache[key] = CachedLayout(response, 1) }
                             Log.d("SduiEngine", "Preloaded layout: $path")
                         } catch (e: Exception) {
                             Log.w("SduiEngine", "Failed to preload layout: $path", e)
@@ -270,7 +274,7 @@ class SduiEngine(
      * Clears all caches.
      */
     fun clearCache() {
-        layoutCache.clear()
+        synchronized(layoutCacheLock) { layoutCache.clear() }
     }
 
     /**
@@ -286,14 +290,14 @@ class SduiEngine(
         var oldestEntry = Long.MAX_VALUE
         var newestEntry = Long.MIN_VALUE
 
-        layoutCache.values.forEach { entry ->
+        synchronized(layoutCacheLock) { layoutCache.values }.forEach { entry ->
             totalSize += entry.json.length
             oldestEntry = minOf(oldestEntry, entry.cachedAt)
             newestEntry = maxOf(newestEntry, entry.cachedAt)
         }
 
         return CacheStats(
-            entryCount = layoutCache.size,
+            entryCount = synchronized(layoutCacheLock) { layoutCache.size },
             totalJsonSizeBytes = totalSize,
             oldestEntryAgeMs = if (oldestEntry != Long.MAX_VALUE) System.currentTimeMillis() - oldestEntry else 0,
             newestEntryAgeMs = if (newestEntry != Long.MIN_VALUE) System.currentTimeMillis() - newestEntry else 0,
@@ -306,11 +310,11 @@ class SduiEngine(
      */
     fun evictExpiredEntries() {
         val now = System.currentTimeMillis()
-        val expiredKeys = layoutCache.entries.filter {
+        val expiredKeys = synchronized(layoutCacheLock) { layoutCache.entries.toList() }.filter {
             now - it.value.cachedAt > config.maxCacheAgeMs
         }.map { it.key }
 
-        expiredKeys.forEach { layoutCache.remove(it) }
+        expiredKeys.forEach { synchronized(layoutCacheLock) { layoutCache.remove(it) } }
         Log.d("SduiEngine", "Evicted ${expiredKeys.size} expired cache entries")
     }
 
