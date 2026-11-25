@@ -139,9 +139,18 @@ class BlueprintCompiler {
         return true
     }
 
+    // Unknown attribute names used to collapse to ID 0 and silently
+    // overwrite each other (deep review D15); register them as custom attrs
+    // so they keep their own IDs and stay readable by adapters. "tag" keeps
+    // its historical ID 0.
+    private fun attrIdFor(name: String): Int {
+        val id = Attr.fromString(name)
+        return if (id != 0 || name == "tag") id else Attr.registerCustomAttr(name)
+    }
+
     private fun compileAttributes(attrs: Map<String, Any>): SparseArray<Any?> {
         val sparse = SparseArray<Any?>(attrs.size)
-        attrs.forEach { (k, v) -> sparse.put(Attr.fromString(k), v) }
+        attrs.forEach { (k, v) -> sparse.put(attrIdFor(k), v) }
         return sparse
     }
 
@@ -155,7 +164,7 @@ class BlueprintCompiler {
         var count = 0
 
         for ((k, v) in attrs) {
-            val id = Attr.fromString(k)
+            val id = attrIdFor(k)
             val packed: Long? = when (v) {
                 is Int -> PackedAttributeArray.packPair(id, 0, v)
                 is Float -> PackedAttributeArray.packPair(id, 1, v.toRawBits())
@@ -215,7 +224,7 @@ class BlueprintCompiler {
         val keys = mutableListOf<Int>()
         val values = mutableListOf<ActionBinding>()
         interact.forEach { (k, v) ->
-            keys.add(Attr.fromString(k))
+            keys.add(attrIdFor(k))
             values.add(v)
         }
         return Pair(keys.toIntArray(), values.toTypedArray())

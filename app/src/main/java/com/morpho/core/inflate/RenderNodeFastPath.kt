@@ -7,9 +7,9 @@ import com.morpho.core.parser.ViewBlueprint
 
 object RenderNodeFastPath {
 
-    private var supported = Build.VERSION.SDK_INT >= 29
+    private var enabled = true
 
-    fun isSupported(): Boolean = supported
+    fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 29
 
     fun inflateWithCache(
         inflater: ViewInflator,
@@ -51,6 +51,6 @@ object RenderNodeFastPath {
     }
 
     fun setEnabled(enabled: Boolean) {
-        supported = enabled && isSupported()
+        this.enabled = enabled
     }
 }

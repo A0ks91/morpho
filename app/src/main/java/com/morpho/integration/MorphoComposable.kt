@@ -5,6 +5,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -100,8 +103,11 @@ fun MorphoComposableLazy(
 ) {
     val context = LocalContext.current
     val inputStream = remember(json) { ByteArrayInputStream(json.toByteArray()) }
+    // Placeholder shows only until the view is created; previously it was
+    // composed unconditionally and never went away (deep review D14).
+    var loaded by remember { mutableStateOf(false) }
 
-    if (placeholder != null) {
+    if (!loaded && placeholder != null) {
         placeholder()
     }
 
@@ -109,6 +115,9 @@ fun MorphoComposableLazy(
         inputStream = inputStream,
         modifier = modifier,
         cacheKey = cacheKey,
-        onViewCreated = onViewCreated
+        onViewCreated = { view ->
+            loaded = true
+            onViewCreated(view)
+        }
     )
 }

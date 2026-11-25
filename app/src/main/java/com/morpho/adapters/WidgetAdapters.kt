@@ -4,25 +4,22 @@ import android.content.Context
 import android.widget.NumberPicker
 import android.widget.TimePicker
 import android.widget.DatePicker
-import android.widget.FrameLayout
 import android.view.ViewGroup
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.view.adapter.ViewAdapter
 
 class NumberPickerAdapter : ViewAdapter<NumberPicker> {
-    override fun createView(context: Context): NumberPicker {
-        return NumberPicker(context).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
+    override fun createView(context: Context): NumberPicker = NumberPicker(context)
+
+    companion object {
+        private val MIN_VALUE = Attr.registerCustomAttr("minValue")
+        private val MAX_VALUE = Attr.registerCustomAttr("maxValue")
     }
 
     override fun applyAttributes(view: NumberPicker, blueprint: ViewBlueprint) {
-        blueprint.getAttr(Attr.forName("minValue"))?.let { view.minValue = (it as? Number)?.toInt() ?: 0 }
-        blueprint.getAttr(Attr.forName("maxValue"))?.let { view.maxValue = (it as? Number)?.toInt() ?: 100 }
+        view.minValue = blueprint.getIntAttr(MIN_VALUE, 0)
+        view.maxValue = blueprint.getIntAttr(MAX_VALUE, 100)
     }
 }
 
@@ -56,10 +53,3 @@ class DatePickerAdapter : ViewAdapter<DatePicker> {
     }
 }
 
-class FrameLayoutAdapter : ViewAdapter<FrameLayout> {
-    override fun createView(context: Context): FrameLayout = FrameLayout(context)
-
-    override fun applyAttributes(view: FrameLayout, blueprint: ViewBlueprint) {
-        // Basic attributes
-    }
-}
