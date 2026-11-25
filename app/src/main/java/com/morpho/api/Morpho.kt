@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import com.morpho.core.bind.BindingScope
 import com.morpho.core.bind.ViewDataBinder
 import com.morpho.core.init.MorphoInitializer
 import com.morpho.core.inflate.LayoutInflationService
@@ -236,42 +235,6 @@ object Morpho {
             Result.success(view)
         } catch (e: Exception) {
             Log.e(TAG, "Binding inflation failed", e)
-            Result.failure(e)
-        }
-    }
-
-    /**
-     * Inflates a layout with a binding scope for advanced scenarios.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun inflateWithScope(
-        container: ViewGroup,
-        inputStream: InputStream,
-        scope: BindingScope,
-        cacheKey: String? = null
-    ): Result<View> {
-        return try {
-            val compiled = compileWithData(inputStream)
-            val blueprint = compiled.blueprint
-            val inflater = com.morpho.core.inflate.ViewInflator(container.context)
-            val view = inflater.inflate(blueprint)
-
-            if (compiled.bindings.isNotEmpty()) {
-                val binder = ViewDataBinder()
-                compiled.dataVariables.forEach { (varName, varType) ->
-                    binder.setVariable(varName, com.morpho.core.render.Attr.fromString(varType))
-                }
-                compiled.bindings.forEach { (_, decls) ->
-                    binder.bind(view, decls)
-                }
-                cacheKey?.let { key -> synchronized(bindersLock) { binders[key] = binder } }
-            }
-
-            container.addView(view)
-            Result.success(view)
-        } catch (e: Exception) {
-            Log.e(TAG, "Scope inflation failed", e)
             Result.failure(e)
         }
     }

@@ -9,19 +9,22 @@ import com.morpho.core.bind.IntProperty
 import com.morpho.core.render.Attr
 
 class MorphoViewModel : ViewModel(), Bindable {
-    private val loadingProp = IntProperty(Attr.fromString("isLoading"), 0)
-    private val errorProp = IntProperty(Attr.fromString("error"), 0)
+
+    private val loadingProp = IntProperty(IS_LOADING_ID, 0)
+
+    @Volatile
+    private var errorMessage: String? = null
 
     override fun get(propId: Int): Any? {
         return when (propId) {
-            Attr.fromString("isLoading") -> loadingProp.getInt()
-            Attr.fromString("error") -> errorProp.getInt()
+            IS_LOADING_ID -> loadingProp.getInt()
+            ERROR_ID -> errorMessage
             else -> null
         }
     }
 
     override fun set(propId: Int, value: Any?) {
-        // ViewModel properties are typically read-only from bindings
+        // ViewModel properties are read-only from bindings
     }
 
     fun setLoading(loading: Boolean) {
@@ -29,7 +32,14 @@ class MorphoViewModel : ViewModel(), Bindable {
     }
 
     fun setError(error: String?) {
-        errorProp.set(error?.hashCode() ?: 0)
+        errorMessage = error
+    }
+
+    fun getError(): String? = errorMessage
+
+    companion object {
+        private val IS_LOADING_ID = Attr.registerCustomAttr("isLoading")
+        private val ERROR_ID = Attr.registerCustomAttr("error")
     }
 }
 
