@@ -2,6 +2,7 @@ package com.morpho.core.view
 
 import android.content.Context
 import android.graphics.Canvas
+import android.os.Build
 import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
@@ -33,10 +34,15 @@ class MorphoOptimizedViewGroup(context: Context) : FrameLayout(context) {
                     childRect.set(child.left, child.top, child.right, child.bottom)
                     
                     if (Rect.intersects(siblingRect, childRect)) {
-                        if (sc == -1) sc = canvas.save()
-                        // Clip out the part of the child covered by the sibling
-                        canvas.clipOutRect(siblingRect)
-                        clipped = true
+                        // clipOutRect needs API 26; minSdk is 24, and an
+                        // unguarded call is a NoSuchMethodError on first draw
+                        // (review round 1 #17). On older APIs skip the
+                        // optimization - drawing stays correct without it.
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            if (sc == -1) sc = canvas.save()
+                            canvas.clipOutRect(siblingRect)
+                            clipped = true
+                        }
                     }
                 }
             }

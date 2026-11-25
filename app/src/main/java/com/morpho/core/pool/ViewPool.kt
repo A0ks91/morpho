@@ -164,6 +164,10 @@ object ViewPool {
     fun release(type: String, view: View) {
         if (persistentViews.contains(view)) return
 
+        // Detach first: a pooled view that still has a parent corrupts both
+        // the old hierarchy and the next acquire (review round 1 #11).
+        (view.parent as? ViewGroup)?.removeView(view)
+
         // Reset view state before returning to pool
         reset(view)
 
@@ -208,7 +212,20 @@ object ViewPool {
     }
 
     fun reset(view: View) {
+        // Full reset (review round 1 #11): a recycled view must not keep a
+        // stale click listener (ghost taps), text, padding or background from
+        // the layout it came from.
         view.tag = null
+        com.morpho.core.inflate.MorphoTags.clear(view)
+        view.setOnClickListener(null)
+        view.isClickable = false
+        view.setOnLongClickListener(null)
+        view.isLongClickable = false
+        view.setOnFocusChangeListener(null)
+        view.setOnTouchListener(null)
+        view.background = null
+        view.setPadding(0, 0, 0, 0)
+        view.contentDescription = null
         view.visibility = View.VISIBLE
         view.alpha = 1f
         view.scaleX = 1f
@@ -218,7 +235,19 @@ object ViewPool {
         view.rotation = 0f
         view.rotationX = 0f
         view.rotationY = 0f
+        view.isEnabled = true
+        view.isFocusable = false
 
+        if (view is android.widget.TextView) {
+            view.text = ""
+        }
+        if (view is android.widget.ImageView) {
+            view.setImageDrawable(null)
+        }
+        if (view is android.widget.CompoundButton) {
+            view.setOnCheckedChangeListener(null)
+            view.isChecked = false
+        }
         if (view is ViewGroup) {
             view.removeAllViews()
         }

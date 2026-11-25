@@ -63,6 +63,7 @@ class ViewInflator(private val context: Context) {
         }
 
         MorphoTags.setBlueprintId(view, blueprint.id)
+        MorphoTags.setViewType(view, blueprint.type)
 
         @Suppress("UNCHECKED_CAST")
         val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>

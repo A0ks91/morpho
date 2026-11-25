@@ -17,6 +17,9 @@ object MorphoTags {
     /** Key used for storing state checksum */
     private const val KEY_STATE_CHECKSUM = 0xABCDEF01.toInt()
 
+    /** Key used for storing the blueprint view type (needed by ViewPool.release) */
+    private const val KEY_VIEW_TYPE = 0x13579BDF.toInt()
+
     /**
      * Sets the blueprint ID associated with a view.
      *
@@ -77,6 +80,14 @@ object MorphoTags {
         return view?.getTag(KEY_STATE_CHECKSUM) as? Int ?: 0
     }
 
+    fun setViewType(view: View?, type: String?) {
+        view?.setTag(KEY_VIEW_TYPE, type)
+    }
+
+    fun getViewType(view: View?): String? {
+        return view?.getTag(KEY_VIEW_TYPE) as? String
+    }
+
     /**
      * Clears all MorphoTags metadata from a view.
      *
@@ -87,6 +98,7 @@ object MorphoTags {
             it.setTag(KEY_BLUEPRINT_ID, null)
             it.setTag(KEY_INTERACTION_DATA, null)
             it.setTag(KEY_STATE_CHECKSUM, 0)
+            it.setTag(KEY_VIEW_TYPE, null)
         }
     }
 }

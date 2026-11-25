@@ -17,9 +17,13 @@ class BlueprintCompiler {
         return compileWithBindings(node).blueprint
     }
 
-    fun compileWithBindings(node: LayoutNode, dataVariables: Map<String, String> = emptyMap()): CompiledLayout {
+    fun compileWithBindings(
+        node: LayoutNode,
+        dataVariables: Map<String, String> = emptyMap(),
+        path: String = "root"
+    ): CompiledLayout {
         if (canFlatten(node)) {
-            return compileWithBindings(node.children!![0])
+            return compileWithBindings(node.children!![0], dataVariables, path)
         }
 
         val attrs = compileAttributes(node.attributes ?: emptyMap())
@@ -64,12 +68,16 @@ class BlueprintCompiler {
         }
         flags = flags or (visibility shl 2)
 
-        val children = node.children?.map { compileWithBindings(it) } ?: emptyList()
+        val children = node.children?.mapIndexed { i, child ->
+            // Unique key per node (review round 1 #9): every node used to
+            // store under "root", so siblings overwrote each other's bindings.
+            compileWithBindings(child, dataVariables, "$path/${child.type}[$i]")
+        } ?: emptyList()
         val childBindings = children.flatMap { it.bindings.entries }
 
         val allBindings = mutableMapOf<String, List<BindingDeclaration>>()
-        if (nodeBindings.isNotEmpty()) allBindings["root"] = nodeBindings
-        childBindings.forEach { (key, value) -> allBindings.put(key, value) }
+        if (nodeBindings.isNotEmpty()) allBindings[node.id ?: path] = nodeBindings
+        childBindings.forEach { (key, value) -> allBindings[key] = value }
 
         return CompiledLayout(
             blueprint = ViewBlueprint(
@@ -94,10 +102,20 @@ class BlueprintCompiler {
 
     private fun canFlatten(node: LayoutNode): Boolean {
         if (node.children?.size != 1) return false
+        if (node.type != "FrameLayout" && node.type != "LinearLayout") return false
+        // Strict (review round 1 #8): flattening drops the parent node, so any
+        // data on it - layoutParams, interactions, accessibility, bindings,
+        // focus, persistence, attributes - would be silently lost.
         if (node.id != null) return false
-        val attrs = node.attributes ?: emptyMap()
-        if (attrs.containsKey("background") || attrs.containsKey("padding") || attrs.containsKey("alpha")) return false
-        return node.type == "FrameLayout" || node.type == "LinearLayout"
+        if (!node.attributes.isNullOrEmpty()) return false
+        if (!node.layoutParams.isNullOrEmpty()) return false
+        if (!node.interaction.isNullOrEmpty()) return false
+        if (node.accessibility != null) return false
+        if (!node.bindings.isNullOrEmpty()) return false
+        if (node.focusable != null) return false
+        if (node.touchMode != null) return false
+        if (node.persistence != com.morpho.core.lifecycle.PersistenceMode.TRANSIENT) return false
+        return true
     }
 
     private fun compileAttributes(attrs: Map<String, Any>): SparseArray<Any?> {

@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.pool.ViewPool
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,7 +62,7 @@ class LayoutInflationService(
                 }
                 withContext(Dispatchers.Main) {
                     val view = ViewInflator(context).inflate(blueprint)
-                    container.removeAllViews()
+                    releaseChildren(container)
                     container.addView(view)
                     onComplete(view)
                 }
@@ -83,6 +84,24 @@ class LayoutInflationService(
      * Intended for tests and background precompute; never call on the main
      * thread for user-facing layouts.
      */
+    /** Returns a container's current children to the pool, deepest first (#11). */
+    private fun releaseChildren(container: ViewGroup) {
+        for (i in container.childCount - 1 downTo 0) {
+            releaseRecursive(container.getChildAt(i))
+        }
+        container.removeAllViews()
+    }
+
+    private fun releaseRecursive(view: View) {
+        if (view is ViewGroup) {
+            for (i in view.childCount - 1 downTo 0) releaseRecursive(view.getChildAt(i))
+            view.removeAllViews()
+        }
+        com.morpho.core.dispatch.EventDispatcher.evictView(view)
+        val type = MorphoTags.getViewType(view)
+        if (type != null) ViewPool.release(type, view)
+    }
+
     fun inflateBlocking(
         container: ViewGroup,
         inputStream: InputStream,
@@ -95,7 +114,7 @@ class LayoutInflationService(
                 inputStream.use { compiler.compile(parser.parse(it)) }
             }
             val view = ViewInflator(container.context).inflate(blueprint)
-            container.removeAllViews()
+            releaseChildren(container)
             container.addView(view)
             InflationResult.success(view)
         } catch (e: Exception) {

@@ -31,15 +31,24 @@ object ViewFactoryRegistry {
         return dynamic[type]
     }
 
+    // Resolved superclass-chain results cached per concrete class (#21).
+    private val classLookupCache = java.util.concurrent.ConcurrentHashMap<Class<*>, ViewAdapter<out View>?>()
+
     fun getAdapterByView(view: View): ViewAdapter<out View>? {
-        var cls: Class<*>? = view.javaClass
+        val concrete = view.javaClass
+        if (classLookupCache.containsKey(concrete)) return classLookupCache[concrete]
+        var cls: Class<*>? = concrete
         while (cls != null) {
-            classAdapters[cls]?.let { return it }
+            classAdapters[cls]?.let {
+                classLookupCache[concrete] = it
+                return it
+            }
             cls = cls.superclass
         }
-        val idx = builtinIndex(view.javaClass.simpleName)
-        if (idx >= 0) return builtin[idx]
-        return dynamic[view.javaClass.simpleName]
+        val idx = builtinIndex(concrete.simpleName)
+        val resolved = if (idx >= 0) builtin[idx] else dynamic[concrete.simpleName]
+        classLookupCache[concrete] = resolved
+        return resolved
     }
 
     fun isRegistered(type: String): Boolean {
