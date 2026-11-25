@@ -35,6 +35,14 @@ class ViewInflator(private val context: Context) {
         return view
     }
 
+    companion object {
+        /** Stable, positive View.id derived from a blueprint id string. */
+        fun stableViewId(blueprintId: String): Int {
+            val h = blueprintId.hashCode() and 0x7FFFFFFF
+            return if (h == 0) 1 else h
+        }
+    }
+
     private fun isStaticTree(bp: ViewBlueprint): Boolean {
         if (bp.interactKeys.isNotEmpty()) return false
         for (child in bp.children) {
@@ -64,6 +72,10 @@ class ViewInflator(private val context: Context) {
 
         MorphoTags.setBlueprintId(view, blueprint.id)
         MorphoTags.setViewType(view, blueprint.type)
+
+        // StateManager save/restore keys off View.id; without this the whole
+        // state-persistence path was a silent no-op (deep review D9).
+        view.id = blueprint.id?.let { stableViewId(it) } ?: View.NO_ID
 
         @Suppress("UNCHECKED_CAST")
         val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>
