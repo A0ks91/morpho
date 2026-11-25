@@ -4,35 +4,32 @@ import android.content.Context
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import com.morpho.core.ir.DirectMappedBinary
-import com.morpho.core.ir.IRCacheManager
-import com.morpho.core.ir.IRDecoder
-import com.morpho.core.ir.IREncoder
 import com.morpho.core.parser.BlueprintCompiler
-import com.morpho.core.parser.BuiltMirLoader
 import com.morpho.core.parser.MoshiStreamingParser
-import com.morpho.core.parser.NativeBlueprintReader
-import com.morpho.core.parser.StreamingBlueprintReader
 import com.morpho.core.parser.ViewBlueprint
-import com.morpho.core.parser.HotLayoutTracker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import java.io.ByteArrayInputStream
+import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Service responsible for layout inflation logic.
  *
- * This class follows the Single Responsibility Principle by:
- * - Encapsulating all inflation logic separate from Morpho API
- * - Providing multiple inflation strategies (async, sync, direct binary)
- * - Managing blueprint cache and hot layout tracking
- * - Supporting testability through dependency injection
+ * Review fixes applied (round 1 #5/#20, round 2 ACB-135):
+ * - inflateAsync is genuinely asynchronous: parse + compile run on the
+ *   service scope, view creation and callbacks run on the main thread.
+ * - The broken cache cascade (precompiled codegen / .mir assets / two
+ *   incompatible binary formats / native mmap) is removed. The cascade is now:
+ *   in-memory blueprint cache -> parse. The binary formats disagreed with each
+ *   other and corrupted layouts on the second load; they return only when one
+ *   format is rebuilt with round-trip tests.
+ * - onError is always called on failure (previously the caller hung forever).
+ * - The fake fallback that returned container.getChildAt(0) as "success" is
+ *   gone: a failure is a failure.
+ * - prefetch parses on a background thread with a fresh parser per item
+ *   (the shared parser has instance-level buffers and is not re-entrant).
  */
 class LayoutInflationService(
     private val parser: MoshiStreamingParser,
@@ -44,221 +41,101 @@ class LayoutInflationService(
 
     /**
      * Asynchronously inflates a layout from an input stream.
+     * Parsing runs off the main thread; [onComplete] / [onError] are invoked
+     * on the main thread. The stream is always closed.
      */
     fun inflateAsync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
-        onComplete: (View) -> Unit
-    ): InflationResult {
+        onComplete: (View) -> Unit,
+        onError: (Exception) -> Unit = {}
+    ) {
         val context = container.context
-        return try {
-            // Fast path: cached blueprint
-            cacheKey?.let { key ->
-                blueprintCache.get(key)?.let { blueprint ->
+        scope.launch {
+            try {
+                val blueprint: ViewBlueprint = if (cacheKey != null) {
+                    blueprintCache.get(cacheKey) ?: parseAndCache(inputStream, cacheKey)
+                } else {
+                    inputStream.use { compiler.compile(parser.parse(it)) }
+                }
+                withContext(Dispatchers.Main) {
                     val view = ViewInflator(context).inflate(blueprint)
+                    container.removeAllViews()
                     container.addView(view)
                     onComplete(view)
-                    HotLayoutTracker.recordAccess(key)
-                    return InflationResult.success(view)
                 }
+            } catch (e: Exception) {
+                Log.e(TAG, "Inflation failed", e)
+                withContext(Dispatchers.Main) { onError(e) }
             }
+        }
+    }
 
-            // Try precompiled blueprints
-            if (config.enablePrecompiled) {
-                cacheKey?.let { key ->
-                    try {
-                        com.morpho.generated.PrecompiledBlueprints.getBlueprint(key)?.let { blueprint ->
-                            val view = ViewInflator(context).inflate(blueprint)
-                            container.addView(view)
-                            blueprintCache.put(key, blueprint)
-                            onComplete(view)
-                            HotLayoutTracker.recordAccess(key)
-                            return InflationResult.success(view)
-                        }
-                    } catch (e: Exception) {
-                        Log.w("Morpho", "Failed to get precompiled blueprint for $key", e)
-                    }
-                }
-            }
+    private fun parseAndCache(inputStream: InputStream, cacheKey: String): ViewBlueprint {
+        val blueprint = inputStream.use { compiler.compile(parser.parse(it)) }
+        blueprintCache.put(cacheKey, blueprint)
+        return blueprint
+    }
 
-            // Try MIR assets
-            if (config.enableMirAssets) {
-                cacheKey?.let { key ->
-                    BuiltMirLoader.loadFromAssets(context, key)?.let { blueprint ->
-                        val view = ViewInflator(context).inflate(blueprint)
-                        container.addView(view)
-                        blueprintCache.put(key, blueprint)
-                        onComplete(view)
-                        HotLayoutTracker.recordAccess(key)
-                        return InflationResult.success(view)
-                    }
-                }
-            }
-
-            // Try binary cache (DirectMappedBinary)
-            if (config.enableBinaryCache) {
-                cacheKey?.let { key ->
-                    val directBinary = IRCacheManager.loadDirectMapped(context, key)
-                    if (directBinary != null) {
-                        val view = DirectViewInflation.fromMappedBinary(context, directBinary).inflate(0)
-                        container.addView(view)
-                        onComplete(view)
-                        HotLayoutTracker.recordAccess(key)
-                        return InflationResult.success(view)
-                    }
-
-                    // Try regular binary cache
-                    IRCacheManager.load(context, key)?.let { bytes ->
-                        try {
-                            val blueprint = compiler.compile(IRDecoder.decode(bytes))
-                            val view = ViewInflator(context).inflate(blueprint)
-                            container.addView(view)
-                            blueprintCache.put(key, blueprint)
-                            onComplete(view)
-                            HotLayoutTracker.recordAccess(key)
-                            return InflationResult.success(view)
-                        } catch (e: Exception) {
-                            Log.w("Morpho", "Failed to load and decode IR from cache for $key", e)
-                        }
-                    }
-                }
-            }
-
-            // Parse and compile from JSON
-            val blueprint: ViewBlueprint
-            if (config.enableBinaryCache) {
-                val node = parser.parse(inputStream)
-                blueprint = compiler.compile(node)
-                cacheKey?.let { key ->
-                    try {
-                        val ir = IREncoder.encode(node)
-                        IRCacheManager.save(context, key, ir)
-                    } catch (e: Exception) {
-                        Log.w("Morpho", "Failed to encode and save IR to cache for $key", e)
-                    }
-                }
+    /**
+     * Synchronously inflates a layout on the calling thread.
+     * Intended for tests and background precompute; never call on the main
+     * thread for user-facing layouts.
+     */
+    fun inflateBlocking(
+        container: ViewGroup,
+        inputStream: InputStream,
+        cacheKey: String? = null
+    ): InflationResult {
+        return try {
+            val blueprint: ViewBlueprint = if (cacheKey != null) {
+                blueprintCache.get(cacheKey) ?: parseAndCache(inputStream, cacheKey)
             } else {
-                if (config.enableMirAssets && cacheKey != null) {
-                    BuiltMirLoader.loadFromAssets(context, cacheKey)?.let { mirBp ->
-                        blueprintCache.put(cacheKey, mirBp)
-                        val view = ViewInflator(context).inflate(mirBp)
-                        container.addView(view)
-                        onComplete(view)
-                        HotLayoutTracker.recordAccess(cacheKey)
-                        return InflationResult.success(view)
-                    }
-                }
-                blueprint = if (NativeBlueprintReader.isAvailable) {
-                    NativeBlueprintReader(inputStream).read()
-                } else {
-                    StreamingBlueprintReader(inputStream).read()
-                }
+                inputStream.use { compiler.compile(parser.parse(it)) }
             }
-
-            cacheKey?.let { blueprintCache.put(it, blueprint) }
-            val view = ViewInflator(context).inflate(blueprint)
+            val view = ViewInflator(container.context).inflate(blueprint)
+            container.removeAllViews()
             container.addView(view)
-            onComplete(view)
-            cacheKey?.let { HotLayoutTracker.recordAccess(it) }
             InflationResult.success(view)
         } catch (e: Exception) {
-            Log.e("Morpho", "Inflation failed", e)
+            Log.e(TAG, "Inflation failed", e)
             InflationResult.failure(e)
         }
     }
 
     /**
-     * Synchronously inflates a layout.
-     */
-    @JvmOverloads
-    fun inflateSync(
-        container: ViewGroup,
-        inputStream: InputStream,
-        cacheKey: String? = null,
-        fallbackEnabled: Boolean = true
-    ): InflationResult {
-        val result = inflateAsync(container, inputStream, cacheKey) {}
-        return if (result.isSuccess) {
-            result
-        } else if (fallbackEnabled) {
-            InflationResult.success(container.getChildAt(0) ?: throw IllegalStateException("No view created"))
-        } else {
-            result
-        }
-    }
-
-    /**
-     * Prefetches and caches a layout for later inflation.
+     * Prefetches and caches a layout for later inflation. Parsing happens on
+     * the service scope; no views are created.
      */
     fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
         scope.launch {
             try {
                 if (blueprintCache.contains(cacheKey)) return@launch
-
-                if (config.enableMirAssets) {
-                    BuiltMirLoader.loadFromAssets(context, cacheKey)?.let { bp ->
-                        blueprintCache.put(cacheKey, bp)
-                        HotLayoutTracker.recordAccess(cacheKey)
-                        return@launch
-                    }
-                }
-
-                var blueprint: ViewBlueprint? = null
-                if (config.enableBinaryCache) {
-                    val directBinary = IRCacheManager.loadDirectMapped(context, cacheKey)
-                    if (directBinary == null) {
-                        IRCacheManager.load(context, cacheKey)?.let { bytes ->
-                            try {
-                                blueprint = compiler.compile(IRDecoder.decode(bytes))
-                            } catch (e: Exception) {
-                                Log.w("Morpho", "Failed to decode IR from cache", e)
-                            }
-                        }
-                    }
-                }
-                if (blueprint == null) {
-                    if (config.enableBinaryCache) {
-                        val node = parser.parse(inputStream)
-                        blueprint = compiler.compile(node)
-                        try {
-                            val ir = IREncoder.encode(node)
-                            IRCacheManager.save(context, cacheKey, ir)
-                        } catch (e: Exception) {
-                            Log.w("Morpho", "Failed to encode and save IR to cache for $cacheKey", e)
-                        }
-                    } else {
-                        if (config.enableMirAssets && cacheKey != null) {
-                            BuiltMirLoader.loadFromAssets(context, cacheKey)?.let { mirBp ->
-                                blueprintCache.put(cacheKey, mirBp)
-                                HotLayoutTracker.recordAccess(cacheKey)
-                                return@launch
-                            }
-                        }
-                        blueprint = if (NativeBlueprintReader.isAvailable) {
-                            NativeBlueprintReader(inputStream).read()
-                        } else {
-                            StreamingBlueprintReader(inputStream).read()
-                        }
-                    }
-                }
-                blueprint?.let { blueprintCache.put(cacheKey, it) }
-                HotLayoutTracker.recordAccess(cacheKey)
+                inputStream.use { compiler.compile(parser.parse(it)) }
+                    .let { blueprintCache.put(cacheKey, it) }
             } catch (e: Exception) {
-                Log.w("Morpho", "Prefetch failed for key: $cacheKey", e)
+                Log.w(TAG, "Prefetch failed for key: $cacheKey", e)
             }
         }
     }
 
     /**
-     * Prefetches multiple layouts in parallel.
+     * Prefetches multiple layouts in parallel. Each item gets its own parser
+     * and compiler instances because the parser keeps instance-level buffers.
      */
     fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
-        scope.launch {
-            coroutineScope {
-                inputs.map { (key, stream) ->
-                    async { prefetch(context, stream, key) }
-                }.awaitAll()
+        for ((key, stream) in inputs) {
+            scope.launch {
+                try {
+                    if (blueprintCache.contains(key)) return@launch
+                    val itemParser = MoshiStreamingParser()
+                    val itemCompiler = BlueprintCompiler()
+                    stream.use { itemCompiler.compile(itemParser.parse(it)) }
+                        .let { blueprintCache.put(key, it) }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Prefetch failed for key: $key", e)
+                }
             }
         }
     }
@@ -268,20 +145,14 @@ class LayoutInflationService(
      */
     fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
         return try {
-            val blueprint = if (NativeBlueprintReader.isAvailable) {
-                NativeBlueprintReader(inputStream).read()
-            } else {
-                StreamingBlueprintReader(inputStream).read()
-            }
-            Result.success(blueprint)
+            Result.success(inputStream.use { compiler.compile(parser.parse(it)) })
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
-    fun parseBlueprint(json: String): Result<ViewBlueprint> {
-        return parseBlueprint(ByteArrayInputStream(json.toByteArray()))
-    }
+    fun parseBlueprint(json: String): Result<ViewBlueprint> =
+        parseBlueprint(json.byteInputStream())
 
     /**
      * Returns cached blueprint if available.
@@ -293,7 +164,10 @@ class LayoutInflationService(
      */
     fun clearCache() {
         blueprintCache.clear()
-        BuiltMirLoader.clearCache()
+    }
+
+    private companion object {
+        const val TAG = "Morpho"
     }
 }
 
@@ -321,7 +195,6 @@ class LruBlueprintCache : BlueprintCache {
 
 /**
  * Simple LRU map implementation using LinkedHashMap internally.
- * Avoids the removeEldestEntry override signature issue in Kotlin.
  */
 class LruMap<K, V>(private val maxSize: Int) {
     private val map = java.util.LinkedHashMap<K, V>(16, 0.75f, true)
@@ -341,31 +214,32 @@ class LruMap<K, V>(private val maxSize: Int) {
 }
 
 /**
- * Configuration for inflation behavior - enables feature toggles without modifying Morpho object.
+ * Configuration for inflation behavior.
+ *
+ * enableBinaryCache / enablePrecompiled / enableMirAssets are kept as
+ * deprecated no-ops so existing call sites keep compiling; the backing
+ * formats were removed (see class docs). They return when one binary format
+ * is rebuilt with round-trip tests.
  */
 data class InflationConfig(
-    val enableBinaryCache: Boolean = true,
-    val enablePrecompiled: Boolean = true,
-    val enableMirAssets: Boolean = true,
-    val enableRenderNodeFastPath: Boolean = true,
+    @Deprecated("Binary cache formats were removed; this flag currently has no effect")
+    val enableBinaryCache: Boolean = false,
+    @Deprecated("Precompiled codegen is not wired into the build; this flag currently has no effect")
+    val enablePrecompiled: Boolean = false,
+    @Deprecated("MIR assets were removed; this flag currently has no effect")
+    val enableMirAssets: Boolean = false,
+    val enableRenderNodeFastPath: Boolean = false,
     val fallbackEnabled: Boolean = true
 ) {
     companion object {
-        /**
-         * Creates InflationConfig from Morpho's global settings.
-         * This avoids circular dependency by taking values as parameters.
-         */
         fun fromMorpho(
-            enableBinaryCache: Boolean = true,
-            enablePrecompiled: Boolean = true,
-            enableMirAssets: Boolean = true,
-            enableRenderNodeFastPath: Boolean = true,
+            enableBinaryCache: Boolean = false,
+            enablePrecompiled: Boolean = false,
+            enableMirAssets: Boolean = false,
+            enableRenderNodeFastPath: Boolean = false,
             fallbackEnabled: Boolean = true
         ): InflationConfig {
             return InflationConfig(
-                enableBinaryCache = enableBinaryCache,
-                enablePrecompiled = enablePrecompiled,
-                enableMirAssets = enableMirAssets,
                 enableRenderNodeFastPath = enableRenderNodeFastPath,
                 fallbackEnabled = fallbackEnabled
             )

@@ -59,8 +59,7 @@ class MorphoViewStub @JvmOverloads constructor(
             } else {
                 throw IllegalStateException("No layout set")
             }
-            val result = Morpho.inflateAsync(this, stream, cacheKey)
-            result.getOrThrow()
+            Morpho.inflateSync(this, stream, cacheKey).getOrThrow()
         } catch (e: Exception) {
             throw IllegalStateException("Failed to inflate: ${e.message}", e)
         }

@@ -1,130 +1,83 @@
 package com.morpho.core.init
 
+import android.content.ComponentCallbacks2
 import android.content.Context
-import com.morpho.core.ir.IRCacheManager
-import com.morpho.core.parser.BuiltMirLoader
-import com.morpho.core.pool.MemoryPressureManager
-import com.morpho.core.pool.ViewPool
-import com.morpho.generated.PrecompiledBlueprints as GenBlueprints
+import android.content.res.Configuration
+import android.util.Log
 import com.morpho.core.inflate.RenderNodeFastPath
+import com.morpho.core.pool.MemoryPressureManager
 
 /**
- * Handles all Morpho initialization concerns separately from the main Morpho API.
+ * Handles initialization of Morpho subsystems.
+ * Separated from the [com.morpho.api.Morpho] object for Single Responsibility.
  *
- * This class follows the Facade pattern to:
- * - Encapsulate complex initialization logic
- * - Separate concerns: binary cache, precompiled blueprints, memory management
- * - Enable testing with mocked initialization
- * - Follow Single Responsibility Principle (SRP)
+ * Initialization performs real work only:
+ * - render-node fast path (off by default; the compositor it needs was removed
+ *   in review round 2)
+ * - memory-pressure wiring via [ComponentCallbacks2] on the application context
  *
- * Each initialization step is isolated and can be controlled independently.
+ * The binary cache / precompiled / MIR subsystems were deleted in review
+ * rounds 1-3 (one parser, one format), so no cache clearing happens here:
+ * caches are only cleared in response to real memory pressure.
  */
 object MorphoInitializer {
 
-    /** Initialization status for debugging */
-    private var initializationStatus = InitializationStatus()
+    private const val TAG = "MorphoInitializer"
 
     /**
-     * Initializes all Morpho subsystems.
-     * Called by [Morpho.initialize()].
+     * Initializes Morpho subsystems.
+     *
+     * @param context Android context
+     * @param enableRenderNodeFastPath Enable RenderNode fast path (default false).
+     *   Returns false from the status when the fast path is not available.
      */
-    @JvmStatic
     fun initialize(
         context: Context,
-        enableBinaryCache: Boolean = true,
-        enablePrecompiled: Boolean = true,
-        enableMirAssets: Boolean = true,
-        enableRenderNodeFastPath: Boolean = true
-    ) {
-        initializationStatus = InitializationStatus()
+        enableBinaryCache: Boolean = true,  // ignored: binary cache deleted (review round 1)
+        enablePrecompiled: Boolean = true,  // ignored: precompiled assets deleted (review round 1)
+        enableMirAssets: Boolean = true,    // ignored: MIR assets deleted (review round 1)
+        enableRenderNodeFastPath: Boolean = false
+    ): InitializationStatus {
+        var renderNodeEnabled = false
 
-        initializeBinaryCache(enableBinaryCache)
-        initializationStatus.binaryCache = true
-
-        initializePrecompiledBlueprints(context, enablePrecompiled)
-        initializationStatus.precompiledBlueprints = true
-
-        initializeMirAssets(enableMirAssets)
-        initializationStatus.mirAssets = true
-
-        initializeRenderNodeFastPath(enableRenderNodeFastPath)
-        initializationStatus.renderNodeFastPath = true
-
-        initializeMemoryPressureHandling()
-        initializationStatus.memoryPressure = true
-
-        initializationStatus.fullyInitialized = true
-    }
-
-    /**
-     * Initializes binary IR cache system.
-     * IRCacheManager is an object that initializes lazily, so no explicit init needed.
-     */
-    private fun initializeBinaryCache(enabled: Boolean) {
-        if (!enabled) return
-        // IRCacheManager initializes lazily on first access
-        // Just touch it to ensure it's loaded
-        IRCacheManager.clear()
-    }
-
-    /**
-     * Warms up view pool from precompiled blueprints.
-     */
-    private fun initializePrecompiledBlueprints(context: Context, enabled: Boolean) {
-        if (!enabled) return
-
-        try {
-            val precompiled = GenBlueprints.getAllBlueprints()
-            if (precompiled.isNotEmpty()) {
-                ViewPool.warmupFromBlueprints(context, precompiled, 2)
+        // RenderNode fast path: off by default and never reported as enabled
+        // when the underlying support is missing (review round 1 #22).
+        if (enableRenderNodeFastPath) {
+            renderNodeEnabled = try {
+                if (RenderNodeFastPath.isSupported()) {
+                    RenderNodeFastPath.setEnabled(true)
+                    true
+                } else {
+                    Log.i(TAG, "RenderNode fast path not supported; staying on standard path")
+                    false
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to enable RenderNode fast path", e)
+                false
             }
+        }
+
+        // Wire real memory pressure handling: forward ComponentCallbacks2 events
+        // to MemoryPressureManager, which trims the view pool and caches.
+        try {
+            context.applicationContext.registerComponentCallbacks(object : ComponentCallbacks2 {
+                override fun onConfigurationChanged(newConfig: Configuration) {}
+                override fun onLowMemory() = MemoryPressureManager.onLowMemory()
+                override fun onTrimMemory(level: Int) = MemoryPressureManager.onTrim(level)
+            })
         } catch (e: Exception) {
-            // Log warning but don't fail initialization
-            android.util.Log.w("MorphoInit", "Failed to warmup view pool from precompiled blueprints", e)
+            Log.w(TAG, "Failed to register memory callbacks", e)
         }
+
+        return InitializationStatus(renderNodeEnabled)
     }
 
     /**
-     * Initializes MIR asset loading.
-     */
-    private fun initializeMirAssets(enabled: Boolean) {
-        if (!enabled) return
-        BuiltMirLoader.init()
-    }
-
-    /**
-     * Initializes RenderNode fast path for hardware-accelerated drawing.
-     */
-    private fun initializeRenderNodeFastPath(enabled: Boolean) {
-        if (!enabled) return
-        RenderNodeFastPath.setEnabled(true)
-    }
-
-    /**
-     * Sets up memory pressure handling for cache eviction.
-     */
-    private fun initializeMemoryPressureHandling() {
-        MemoryPressureManager.setLowMemoryListener {
-            // Can't call Morpho.clearCache() directly to avoid circular dependency
-            // The listener is registered but Morpho will need to set its own listener
-        }
-    }
-
-    /**
-     * Returns current initialization status for debugging.
-     */
-    @JvmStatic
-    fun getStatus(): InitializationStatus = initializationStatus
-
-    /**
-     * Represents the status of each initialization step.
+     * Status returned after initialization, reflecting what actually happened.
      */
     data class InitializationStatus(
-        var binaryCache: Boolean = false,
-        var precompiledBlueprints: Boolean = false,
-        var mirAssets: Boolean = false,
-        var renderNodeFastPath: Boolean = false,
-        var memoryPressure: Boolean = false,
-        var fullyInitialized: Boolean = false
-    )
+        val renderNodeEnabled: Boolean = false
+    ) {
+        fun isFullyEnabled(): Boolean = renderNodeEnabled
+    }
 }

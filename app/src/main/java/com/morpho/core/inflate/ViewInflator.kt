@@ -17,36 +17,17 @@ import com.morpho.core.parser.LayoutParamsBlueprint
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.pool.ViewPool
 import com.morpho.core.render.Attr
-import com.morpho.core.resource.ResourcesTypes
 import com.morpho.core.view.ViewFactoryRegistry
-import com.morpho.generated.MorphoResources
 import com.morpho.view.adapter.ViewAdapter
 
 class ViewInflator(private val context: Context) {
     private val interactionController = InteractionController()
     private var useRenderNodeFastPath = Build.VERSION.SDK_INT >= 29
 
-    // LayoutParams cache - small fixed-size cache for non-default params
-    private val lpCache = arrayOfNulls<ViewGroup.LayoutParams>(8)
-    private var lpCacheIndex = 0
-
     fun setRenderNodeFastPath(enabled: Boolean) {
-        useRenderNodeFastPath = enabled && useRenderNodeFastPath
-    }
-
-    private fun getCachedLayoutParams(key: Int): ViewGroup.LayoutParams? {
-        for (i in 0 until lpCache.size) {
-            val cached = lpCache[i]
-            if (cached != null && cached.hashCode() == key) {
-                return cached
-            }
-        }
-        return null
-    }
-
-    private fun putCachedLayoutParams(params: ViewGroup.LayoutParams) {
-        lpCache[lpCacheIndex] = params
-        lpCacheIndex = (lpCacheIndex + 1) % lpCache.size
+        // Sticky-false bug fix (review round 1 #22): && against the old value
+        // meant it could never be re-enabled.
+        useRenderNodeFastPath = enabled && Build.VERSION.SDK_INT >= 29
     }
 
     fun inflate(blueprint: ViewBlueprint): View {
@@ -70,7 +51,9 @@ class ViewInflator(private val context: Context) {
             blueprint.persistence == PersistenceMode.PERSISTENT
         )
 
-        if (view.tag == blueprint.id && ((view as? ViewGroup)?.childCount ?: 0) > 0) {
+        // Pooled-view fast path: keyed by MorphoTags, never the default tag
+        // slot (review round 1 #10).
+        if (MorphoTags.getBlueprintId(view) == blueprint.id && ((view as? ViewGroup)?.childCount ?: 0) > 0) {
             @Suppress("UNCHECKED_CAST")
             val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>
             adapter?.applyAttributes(view, blueprint)
@@ -79,7 +62,7 @@ class ViewInflator(private val context: Context) {
             return view
         }
 
-        blueprint.id?.let { view.tag = it }
+        MorphoTags.setBlueprintId(view, blueprint.id)
 
         @Suppress("UNCHECKED_CAST")
         val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>
@@ -117,40 +100,31 @@ class ViewInflator(private val context: Context) {
         for (i in 0 until blueprint.attrs.size) {
             if (blueprint.attrs.keyAt(i) == Attr.fromString("theme")) {
                 val themeRef = blueprint.attrs.valueAt(i)?.toString() ?: return context
-                if (themeRef.startsWith("@style/")) {
-                    val name = themeRef.substring(7)
-                    val id = MorphoResources.getResId(ResourcesTypes.STYLE, name)
-                    if (id != 0) return ContextThemeWrapper(context, id)
-                }
-                val id = MorphoResources.getResId(ResourcesTypes.STYLE, themeRef)
+                // Resolve @style/Name through the context's own resources
+                // (review round 1: MorphoResources was KSP-generated, now gone).
+                val name = themeRef.removePrefix("@style/")
+                val id = context.resources.getIdentifier(name, "style", context.packageName)
                 if (id != 0) return ContextThemeWrapper(context, id)
             }
         }
         return context
     }
 
-    private val defaultLp = ViewGroup.MarginLayoutParams(-2, -2).also {
-        it.setMargins(0, 0, 0, 0)
-    }
-
     private fun createLayoutParams(parent: ViewGroup, blueprint: LayoutParamsBlueprint): ViewGroup.LayoutParams {
         val width = blueprint.width
         val height = blueprint.height
 
-        // Check for default params first (most common case)
+        // Default params case: fresh instance every time (review round 1 #12:
+        // the old shared/cached LayoutParams were mutated in place by parents).
         if (width == LayoutParamsBlueprint.WRAP_CONTENT && height == LayoutParamsBlueprint.WRAP_CONTENT
             && blueprint.margins.left == 0 && blueprint.margins.top == 0
             && blueprint.margins.right == 0 && blueprint.margins.bottom == 0
             && blueprint.weight == 0f && blueprint.gravity == -1) {
-            return defaultLp
+            return ViewGroup.MarginLayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
-
-        // Create cache key for LayoutParams
-        val cacheKey = ((width * 31 + height) * 31 + blueprint.weight.hashCode()) * 31 + blueprint.gravity
-        val finalCacheKey = cacheKey * 31 + blueprint.margins.hashCode()
-
-        val cached = getCachedLayoutParams(finalCacheKey)
-        if (cached != null) return cached
 
         // Create params based on parent type
         val params = when (parent) {
@@ -183,7 +157,6 @@ class ViewInflator(private val context: Context) {
             }
         }
 
-        putCachedLayoutParams(params)
         return params
     }
 }

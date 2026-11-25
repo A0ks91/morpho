@@ -13,15 +13,12 @@ import com.morpho.core.inflate.InflationConfig
 import com.morpho.core.inflate.InflationResult
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
-import com.morpho.core.parser.BuiltMirLoader
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.parser.PackedAttributeArray
 import com.morpho.core.parser.CompiledLayout
 import com.morpho.core.events.ActionRegistry
 import com.morpho.core.events.ToastAction
 import com.morpho.core.view.BuiltinAdapters
-import com.morpho.generated.CompiledAdapters
-import com.morpho.generated.CompiledAttributeSetters
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -82,7 +79,19 @@ object Morpho {
     private val blueprints = LruMap<String, ViewBlueprint>(128)
     private val binders = ConcurrentHashMap<String, ViewDataBinder>()
     private val scope = CoroutineScope(Dispatchers.Default)
-    private val inflationService = LayoutInflationService(parser, compiler, LruBlueprintCache())
+
+    // Built per call so configuration flags set via the setters always take
+    // effect (review round 1 #16: the old single instance ignored every flag).
+    private val inflationService: LayoutInflationService
+        get() = LayoutInflationService(
+            parser, compiler, blueprintCache,
+            scope = scope,
+            config = InflationConfig.fromMorpho(
+                enableRenderNodeFastPath = enableRenderNodeFastPath,
+                fallbackEnabled = fallbackEnabled
+            )
+        )
+    private val blueprintCache = LruBlueprintCache()
     @Volatile private var isInitialized = false
 
     // =========================================================================
@@ -103,14 +112,6 @@ object Morpho {
         synchronized(this) {
             if (isInitialized) return
             try {
-                // Register KSP-generated adapters & attribute setters
-                try { CompiledAdapters.registerAll() } catch (e: Exception) {
-                    Log.w(TAG, "Failed to register compiled adapters", e)
-                }
-                try { CompiledAttributeSetters.registerAll() } catch (e: Exception) {
-                    Log.w(TAG, "Failed to register compiled attribute setters", e)
-                }
-
                 // Register all 35 built-in view adapters
                 BuiltinAdapters.registerAll(context)
 
@@ -146,23 +147,26 @@ object Morpho {
      * @param onComplete Callback when inflation completes
      * @return Result containing View on success, Exception on failure
      */
+    /**
+     * Asynchronously inflates a layout from JSON input stream.
+     * Parsing runs on a background thread; callbacks run on the main thread.
+     *
+     * @param container ViewGroup to attach inflated view to
+     * @param inputStream JSON layout input stream
+     * @param cacheKey Optional cache key for blueprint reuse
+     * @param onComplete Callback when inflation completes
+     * @param onError Callback when inflation fails (always called on failure)
+     */
     @JvmStatic
     @JvmOverloads
     fun inflateAsync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
+        onError: (Exception) -> Unit = {},
         onComplete: (View) -> Unit = {}
-    ): Result<View> {
-        val config = InflationConfig.fromMorpho(
-            enableBinaryCache = enableBinaryCache,
-            enablePrecompiled = enablePrecompiled,
-            enableMirAssets = enableMirAssets,
-            enableRenderNodeFastPath = enableRenderNodeFastPath,
-            fallbackEnabled = fallbackEnabled
-        )
-        val result = inflationService.inflateAsync(container, inputStream, cacheKey, onComplete)
-        return convertResult(result, container, fallbackEnabled)
+    ) {
+        inflationService.inflateAsync(container, inputStream, cacheKey, onComplete, onError)
     }
 
     /**
@@ -180,25 +184,10 @@ object Morpho {
         inputStream: InputStream,
         cacheKey: String? = null
     ): Result<View> {
-        val config = InflationConfig.fromMorpho(
-            enableBinaryCache = enableBinaryCache,
-            enablePrecompiled = enablePrecompiled,
-            enableMirAssets = enableMirAssets,
-            enableRenderNodeFastPath = enableRenderNodeFastPath,
-            fallbackEnabled = fallbackEnabled
-        )
-        val result = inflationService.inflateSync(container, inputStream, cacheKey, fallbackEnabled)
-        return convertResult(result, container, fallbackEnabled)
-    }
-
-    private fun convertResult(result: InflationResult, container: ViewGroup, fallback: Boolean): Result<View> {
+        val result = inflationService.inflateBlocking(container, inputStream, cacheKey)
         return when (result) {
             is InflationResult.Success -> Result.success(result.view)
-            is InflationResult.Failure -> if (fallback) {
-                Result.success(container.getChildAt(0) ?: throw IllegalStateException("No view created"))
-            } else {
-                Result.failure(result.exception)
-            }
+            is InflationResult.Failure -> Result.failure(result.exception)
         }
     }
 
@@ -370,7 +359,6 @@ object Morpho {
     @JvmStatic
     fun clearCache() {
         blueprints.clear()
-        BuiltMirLoader.clearCache()
     }
 }
 

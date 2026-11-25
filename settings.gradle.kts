@@ -11,9 +11,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -24,5 +22,11 @@ dependencyResolutionManagement {
 
 rootProject.name = "morpho"
 include(":app")
-include(":ksp-processor")
-includeBuild("morpho-gradle-plugin")
+
+// NOTE: :ksp-processor and the morpho-gradle-plugin composite build are
+// temporarily excluded from the build. Their generated code carried wrong
+// attribute IDs (shifted by one) and build-time code injection risks; see the
+// review file. They are kept in the repo but not wired into the build until
+// the KSP attr table is generated from MorphoAttributes.kt (ACB-138 fix).
+// include(":ksp-processor")
+// includeBuild("morpho-gradle-plugin")

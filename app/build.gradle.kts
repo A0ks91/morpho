@@ -1,27 +1,11 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.google.devtools.ksp)
-    id("com.morpho") version "1.0.0"
-}
-
-morpho {
-    resDir = "${project.projectDir}/src/main/res/values"
-    packageName = "com.morpho.generated"
-}
-
-
-ksp {
-    arg("module", "morpho")
-    arg("generateCompatCompanion", "true")
-    arg("allowAllTargets", "true")
-    arg("assetsDir", "src/main/assets/layouts")
-    arg("projectDir", project.projectDir.absolutePath)
 }
 
 android {
     namespace = "com.morpho"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24
@@ -65,13 +49,6 @@ android {
         }
     }
 
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
-    }
-
     packaging {
         resources {
             excludes += listOf(
@@ -93,7 +70,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
-    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -103,39 +79,28 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.moshi)
     implementation(libs.moshi.kotlin)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.flatbuffers.java)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
-
-    // MISSING DEPENDENCIES ADDED FOR ROOT CAUSE 1
-    implementation(libs.material)                    // Material Components
-    implementation("androidx.cardview:cardview:1.0.0") // CardView
+    implementation(libs.material)
+    implementation(libs.androidx.cardview)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.core.v150)
-    testImplementation(libs.ksp.api)
+    testImplementation(libs.androidx.core)
 
-    testFixturesImplementation(libs.ksp.api)
     testFixturesImplementation(libs.junit)
-    testFixturesImplementation(libs.androidx.core.v170)
-    testFixturesImplementation(platform(libs.androidx.compose.bom))
+    testFixturesImplementation(libs.androidx.core)
     testFixturesImplementation(libs.androidx.compose.ui)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.runner)
     androidTestImplementation(libs.androidx.benchmark.junit4)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-
-    // KSP processor for custom annotations
-    ksp(project(":ksp-processor"))
-
-    "ksp"(libs.moshi.kotlin.codegen)
 }

@@ -4,6 +4,7 @@
 /.idea
 .DS_Store
 build/
+**/build/
 /captures
 .externalNativeBuild
 .cxx
@@ -11,11 +12,23 @@ local.properties
 *.aar
 *.dex
 *.class
-*.jar
-*.bin
 *.tab
-*.png
-*.jpg
-*.jpeg
-*.webp
 input_images/
+
+# Kotlin crash logs
+.kotlin/
+
+# Local AI-agent settings and analysis artifacts (machine-local, not project config)
+.claude/
+.gemini/
+graphify-out/
+
+# Backup / corrupted working files
+*.bak
+*.backup*
+*.corrupted
+
+# Gradle wrapper distribution must never be committed, but the wrapper jar must be
+gradle/wrapper/dists/
+!gradle/wrapper/gradle-wrapper.jar
+dists/
