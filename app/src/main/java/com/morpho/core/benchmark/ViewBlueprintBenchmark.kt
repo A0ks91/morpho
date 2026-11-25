@@ -158,7 +158,6 @@ object ViewBlueprintBenchmark {
             .append("  getBooleanAttr(): ${getBooleanAttrTime * 1_000_000.0 / ITERATIONS}ns\n")
             .append("  hasAttr(): ${hasAttrTime * 1_000_000.0 / ITERATIONS}ns\n")
             .append("\n")
-            .append("Native parser available: ${com.morpho.core.parser.NativeJsonParser.isAvailable}\n")
             .toString()
     }
 }

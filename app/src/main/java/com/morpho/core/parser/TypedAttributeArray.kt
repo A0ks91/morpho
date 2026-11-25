@@ -40,7 +40,7 @@ class TypedAttributeArray(
     }
 
     companion object {
-        fun fromAttributes(attrs: Map<String, Any>, cache: AttrIdCache? = null): TypedAttributeArray {
+        fun fromAttributes(attrs: Map<String, Any>): TypedAttributeArray {
             val intK = mutableListOf<Int>()
             val intV = mutableListOf<Int>()
             val floatK = mutableListOf<Int>()
@@ -51,7 +51,7 @@ class TypedAttributeArray(
             val boolV = mutableListOf<Boolean>()
 
             for ((k, v) in attrs) {
-                val id = cache?.get(k) ?: Attr.fromString(k)
+                val id = Attr.fromString(k)
                 classify(v, id, intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
             }
 
@@ -69,8 +69,7 @@ class TypedAttributeArray(
         }
 
         fun fromSparseArray(
-            sparse: android.util.SparseArray<Any?>,
-            cache: AttrIdCache? = null
+            sparse: android.util.SparseArray<Any?>
         ): TypedAttributeArray? {
             val n = sparse.size()
             if (n == 0) return null

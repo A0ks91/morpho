@@ -22,7 +22,6 @@ import com.morpho.view.adapter.LinearLayoutAdapter
 import com.morpho.view.adapter.ListViewAdapter
 import com.morpho.view.adapter.MaterialButtonAdapter
 import com.morpho.view.adapter.MorphoOptimizedViewGroupAdapter
-import com.morpho.view.adapter.MorphoTextureViewAdapter
 import com.morpho.view.adapter.NestedScrollViewAdapter
 import com.morpho.view.adapter.ProgressBarAdapter
 import com.morpho.view.adapter.RatingBarAdapter
@@ -85,7 +84,7 @@ object BuiltinAdapters {
 
     /**
      * Registers only basic view adapters (TextView, LinearLayout, ImageView, Button,
-     * ScrollView, RecyclerView, FrameLayout, MorphoTextureView).
+     * ScrollView, RecyclerView, FrameLayout, ).
      * Useful for minimal app configurations.
      */
     @JvmStatic
@@ -137,7 +136,6 @@ object BuiltinAdapters {
         ViewFactoryRegistry.register("ScrollView", ScrollViewAdapter())
         ViewFactoryRegistry.register("RecyclerView", RecyclerViewAdapter())
         ViewFactoryRegistry.register("FrameLayout", FrameLayoutAdapter())
-        ViewFactoryRegistry.register("MorphoTextureView", MorphoTextureViewAdapter())
     }
 
     private fun registerLayoutContainersInternal() {

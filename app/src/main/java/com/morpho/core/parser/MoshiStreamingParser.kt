@@ -12,27 +12,12 @@ import java.util.HashMap
 class MoshiStreamingParser : LayoutParser {
     private val moshi = Moshi.Builder().build()
 
-    private var childArray = arrayOfNulls<LayoutNode>(64)
-    private var childCount = 0
-
-    private var valueArray = arrayOfNulls<Any?>(32)
-    private var valueCount = 0
-
-    private val mapBuffer = HashMap<String, Any>(32)
-    private val actionBuffer = HashMap<String, ActionBinding>(8)
+    // No instance-level parse buffers: readViewNode recurses, so shared
+    // buffers corrupt every tree deeper than two levels and make the parser
+    // unsafe for the parallel prefetch path (review round 1 #1). Every node
+    // builds its own local lists and maps.
+    @Volatile
     private var dataBlock: DataBlock? = null
-
-    // Pre-allocated lists for children to avoid allocation per node
-    private val childList = ArrayList<LayoutNode>(16)
-
-    private fun resetBuffers() {
-        childCount = 0
-        valueCount = 0
-        mapBuffer.clear()
-        actionBuffer.clear()
-        dataBlock = null
-        childList.clear()
-    }
 
     data class DataBlock(
         val imports: List<String> = emptyList(),
@@ -111,21 +96,11 @@ class MoshiStreamingParser : LayoutParser {
                 "attributes" -> attributes = readMap(reader)
                 "layoutParams" -> layoutParams = readMap(reader)
                 "children" -> {
-                    childCount = 0
                     reader.beginArray()
-                    while (reader.hasNext()) {
-                        if (childCount >= childArray.size) {
-                            val newArray = arrayOfNulls<LayoutNode>(childArray.size * 2)
-                            childArray.copyInto(newArray, 0, 0, childCount)
-                            childArray = newArray
-                        }
-                        childArray[childCount++] = readViewNode(reader)
-                    }
+                    val list = ArrayList<LayoutNode>(8)
+                    while (reader.hasNext()) list.add(readViewNode(reader))
                     reader.endArray()
-                    childList.clear()
-                    childList.ensureCapacity(childCount)
-                    for (i in 0 until childCount) childList.add(childArray[i]!!)
-                    children = childList
+                    children = list
                 }
                 "interaction" -> interaction = readInteraction(reader)
                 "accessibility" -> accessibility = readAccessibility(reader)
@@ -163,44 +138,41 @@ class MoshiStreamingParser : LayoutParser {
     }
 
     private fun readMap(reader: JsonReader): Map<String, Any> {
-        mapBuffer.clear()
+        val map = HashMap<String, Any>()
         reader.beginObject()
         while (reader.hasNext()) {
             val key = reader.nextName()
             val value = readValue(reader)
             if (value != null) {
-                mapBuffer[key] = value
+                map[key] = value
             }
         }
         reader.endObject()
-        // Return a copy to avoid mutation issues
-        return HashMap(mapBuffer)
+        return map
     }
 
     private fun readValue(reader: JsonReader): Any? {
         return when (reader.peek()) {
             JsonReader.Token.BEGIN_ARRAY -> {
-                valueCount = 0
                 reader.beginArray()
+                val list = ArrayList<Any?>()
                 while (reader.hasNext()) {
-                    if (valueCount >= valueArray.size) {
-                        val newArray = arrayOfNulls<Any?>(valueArray.size * 2)
-                        valueArray.copyInto(newArray, 0, 0, valueCount)
-                        valueArray = newArray
-                    }
-                    valueArray[valueCount++] = readValue(reader)
-                }
-                reader.endArray()
-                val list = ArrayList<Any?>(valueCount)
-                for (i in 0 until valueCount) {
-                    val v = valueArray[i]
+                    val v = readValue(reader)
                     if (v != null) list.add(v)
                 }
+                reader.endArray()
                 list
             }
             JsonReader.Token.BEGIN_OBJECT -> readMap(reader)
             JsonReader.Token.STRING -> reader.nextString()
-            JsonReader.Token.NUMBER -> reader.nextDouble()
+            JsonReader.Token.NUMBER -> {
+                // Ints stay ints: reading everything as Double turned
+                // padding:16 into the float bits of 16.0 downstream
+                // (review round 1 #2).
+                val d = reader.nextDouble()
+                val i = d.toInt()
+                if (d == i.toDouble()) i else d.toFloat()
+            }
             JsonReader.Token.BOOLEAN -> reader.nextBoolean()
             JsonReader.Token.NULL -> reader.nextNull()
             else -> {
@@ -211,14 +183,13 @@ class MoshiStreamingParser : LayoutParser {
     }
 
     private fun readInteraction(reader: JsonReader): Map<String, ActionBinding> {
-        actionBuffer.clear()
+        val map = HashMap<String, ActionBinding>(4)
         reader.beginObject()
         while (reader.hasNext()) {
-            val event = reader.nextName()
-            actionBuffer[event] = readActionBinding(reader)
+            map[reader.nextName()] = readActionBinding(reader)
         }
         reader.endObject()
-        return actionBuffer
+        return map
     }
 
     private fun readActionBinding(reader: JsonReader): ActionBinding {

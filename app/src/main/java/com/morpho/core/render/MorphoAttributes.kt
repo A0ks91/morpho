@@ -226,7 +226,7 @@ object Attr {
     const val PLACEHOLDER_TEXT = 1330
     const val START_ICON_DRAWABLE = 1331
     const val END_ICON_DRAWABLE = 1332
-    const val PREFIX_TEXT = 1332
+    const val PREFIX_TEXT = 1444  // was 1332, collided with END_ICON_DRAWABLE (review r3 attr-ids)
     const val SUFFIX_TEXT = 1333
     const val BOX_STROKE_WIDTH_FOCUSED = 1334
     const val CHIP_TEXT = 1335

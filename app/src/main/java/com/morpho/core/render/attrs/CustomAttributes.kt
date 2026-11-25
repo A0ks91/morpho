@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Provides thread-safe registration and lookup.
  */
 object CustomAttributes {
-    const val CUSTOM_ATTR_START = 1000
+    const val CUSTOM_ATTR_START = 10000  // was 1000, inside the built-in ID range 1..1444 (review r3 attr-ids)
 
     private val customAttrMap = ConcurrentHashMap<String, Int>()
     private val idToName = ConcurrentHashMap<Int, String>()
