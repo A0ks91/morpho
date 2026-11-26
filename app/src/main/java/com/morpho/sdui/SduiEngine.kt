@@ -32,8 +32,22 @@ class SduiEngine(
     private val context: Context,
     private val baseUrl: String,
     private val cacheScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
-    private val config: SduiConfig = SduiConfig()
+    private val config: SduiConfig = SduiConfig(),
+    private val client: LayoutHttpClient = UrlConnectionLayoutClient(config.connectTimeoutMs, config.readTimeoutMs)
 ) {
+    private val disk: DiskLayoutCache? =
+        if (config.enableDiskCache) DiskLayoutCache(java.io.File(context.cacheDir, "morpho-sdui")) else null
+
+    private fun cachedEntry(key: String): CachedLayout? =
+        synchronized(layoutCacheLock) { layoutCache[key] } ?: disk?.read(key)?.also {
+            synchronized(layoutCacheLock) { layoutCache[key] = it }
+        }
+
+    private fun store(key: String, v: CachedLayout) {
+        synchronized(layoutCacheLock) { layoutCache[key] = v }
+        disk?.write(key, v)
+    }
+
     // Bounded (review memory notes): oldest entries are evicted past the cap.
     private val layoutCache = object : LinkedHashMap<String, CachedLayout>(32, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedLayout>?): Boolean = size > 64
@@ -151,51 +165,42 @@ class SduiEngine(
      * Performs a single network request with conditional headers.
      */
     private fun fetchSync(path: String, variant: LayoutVariant, cacheKey: String): String {
-        val cached = synchronized(layoutCacheLock) { layoutCache[cacheKey] }
+        val cached = cachedEntry(cacheKey)
         val url = "$baseUrl/layouts/$path?variant=${variant.name}"
 
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = config.connectTimeoutMs
-        connection.readTimeout = config.readTimeoutMs
-        connection.requestMethod = "GET"
-        connection.setRequestProperty("User-Agent", config.userAgent)
-        connection.setRequestProperty("Accept", "application/json")
-
-        // Add conditional headers if we have cached data
+        val headers = HashMap<String, String>()
+        headers["User-Agent"] = config.userAgent
+        headers["Accept"] = "application/json"
         if (cached != null) {
-            if (config.enableEtagSupport && cached.etag != null) {
-                connection.setRequestProperty("If-None-Match", cached.etag)
-            }
-            if (config.enableLastModifiedSupport && cached.lastModified != null) {
-                connection.setRequestProperty("If-Modified-Since", cached.lastModified)
-            }
+            if (config.enableEtagSupport && cached.etag != null) headers["If-None-Match"] = cached.etag
+            if (config.enableLastModifiedSupport && cached.lastModified != null) headers["If-Modified-Since"] = cached.lastModified
         }
 
-        val responseCode = connection.responseCode
+        val response = try {
+            client.get(url, headers)
+        } catch (e: java.io.IOException) {
+            // Offline: a stale layout beats an error screen.
+            if (cached != null) {
+                metrics.cacheHits.incrementAndGet()
+                return cached.json
+            }
+            throw e
+        }
 
-        if (responseCode == HttpURLConnection.HTTP_NOT_MODIFIED) {
-            // 304 - use cached version
+        if (response.code == HttpURLConnection.HTTP_NOT_MODIFIED && cached != null) {
             metrics.cacheHits.incrementAndGet()
-            return cached?.json ?: ""
+            return cached.json
         }
-
-        if (responseCode != HttpURLConnection.HTTP_OK) {
-            throw SduiException("HTTP $responseCode: ${connection.responseMessage}", responseCode)
+        val json = response.body
+        if (response.code != HttpURLConnection.HTTP_OK || json == null) {
+            throw SduiException("HTTP ${response.code}: ${response.message}", response.code)
         }
-
-        // Read response
-        val inputStream = connection.inputStream
-        val json = inputStream.bufferedReader().use { it.readText() }
         metrics.totalBytesReceived.addAndGet(json.toByteArray().size)
         metrics.cacheMisses.incrementAndGet()
 
-        // Extract cache headers
-        val etag = if (config.enableEtagSupport) connection.getHeaderField("ETag") else null
-        val lastModified = if (config.enableLastModifiedSupport) connection.getHeaderField("Last-Modified") else null
-
-        // Update cache
-        synchronized(layoutCacheLock) { layoutCache[cacheKey] = CachedLayout(json, 1, etag, lastModified) }
-
+        val etag = if (config.enableEtagSupport) response.header("ETag") else null
+        val lastModified = if (config.enableLastModifiedSupport) response.header("Last-Modified") else null
+        store(cacheKey, CachedLayout(json, 1, etag, lastModified))
         return json
     }
 
@@ -212,7 +217,7 @@ class SduiEngine(
         cacheScope.launch {
             try {
                 val cacheKeyStr = buildCacheKey(path, variant)
-                val cached = synchronized(layoutCacheLock) { layoutCache[cacheKeyStr] }
+                val cached = cachedEntry(cacheKeyStr)
                 val json = cached?.json ?: fetchSync(path, variant, cacheKeyStr)
                 val stream = ByteArrayInputStream(json.toByteArray())
 
@@ -256,8 +261,7 @@ class SduiEngine(
                             // Same key shape as fetchLayout, otherwise the
                             // preload never hits the cache (review round 1 #13).
                             val key = buildCacheKey(path, LayoutVariant.Default)
-                            val response = fetchSync(path, LayoutVariant.Default, key)
-                            synchronized(layoutCacheLock) { layoutCache[key] = CachedLayout(response, 1) }
+                            fetchSync(path, LayoutVariant.Default, key)
                             Log.d("SduiEngine", "Preloaded layout: $path")
                         } catch (e: Exception) {
                             Log.w("SduiEngine", "Failed to preload layout: $path", e)
@@ -275,6 +279,7 @@ class SduiEngine(
      */
     fun clearCache() {
         synchronized(layoutCacheLock) { layoutCache.clear() }
+        disk?.clear()
     }
 
     /**
