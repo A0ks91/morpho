@@ -161,6 +161,22 @@ private class ViewDataBinderImpl : PropertyObserver {
                     scope.set(propId, isChecked)
                 }
             }
+            Attr.PROGRESS -> {
+                // ProgressBar only dispatches on actual changes, so a
+                // same-value write-back cannot loop.
+                (view as? android.widget.SeekBar)?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(seekBar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                        scope.set(propId, progress)
+                    }
+                    override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
+                    override fun onStopTrackingTouch(seekBar: android.widget.SeekBar) {}
+                })
+            }
+            Attr.RATING -> {
+                (view as? android.widget.RatingBar)?.setOnRatingBarChangeListener { _, rating, _ ->
+                    scope.set(propId, rating)
+                }
+            }
         }
     }
 
@@ -177,6 +193,8 @@ private class ViewDataBinderImpl : PropertyObserver {
             Attr.ENABLED -> view.isEnabled = ExpressionParser.truthy(value)
             Attr.CLICKABLE -> view.isClickable = ExpressionParser.truthy(value)
             Attr.CHECKED -> (view as? android.widget.Checkable)?.isChecked = ExpressionParser.truthy(value)
+            Attr.PROGRESS -> (value as? Number)?.let { (view as? android.widget.ProgressBar)?.progress = it.toInt() }
+            Attr.RATING -> (value as? Number)?.let { (view as? android.widget.RatingBar)?.rating = it.toFloat() }
             Attr.TEXT_SIZE -> (value as? Number)?.let { (view as? TextView)?.textSize = it.toFloat() }
             else -> {
                 val adapter = ViewFactoryRegistry.getAdapterByView(view) ?: return

@@ -124,4 +124,47 @@ class ViewDataBinderTest {
         binder.setVariable("darkMode", false)
         assertEquals(false, checkBox.isChecked)
     }
+
+    @Test fun twoWayProgressWritesBackToModel() {
+        val binder = ViewDataBinder()
+        val vm = RecordingBindable()
+        binder.bindViewModel(vm)
+        val seekBar = android.widget.SeekBar(context)
+        binder.bind(seekBar, listOf(twoWayDecl(Attr.PROGRESS, "volume")))
+
+        seekBar.progress = 40
+
+        val propId = ExpressionParser.extractPropertyId(ExpressionParser.parse("volume"))
+        assertEquals(40, vm.written[propId])
+    }
+
+    @Test fun twoWayRatingWritesBackToModel() {
+        val binder = ViewDataBinder()
+        val vm = RecordingBindable()
+        binder.bindViewModel(vm)
+        val ratingBar = android.widget.RatingBar(context)
+        binder.bind(ratingBar, listOf(twoWayDecl(Attr.RATING, "score")))
+
+        ratingBar.rating = 3.5f
+
+        val propId = ExpressionParser.extractPropertyId(ExpressionParser.parse("score"))
+        assertEquals(3.5f, vm.written[propId])
+    }
+
+    @Test fun progressAndRatingBindFromModelToView() {
+        val binder = ViewDataBinder()
+        val seekBar = android.widget.SeekBar(context)
+        val ratingBar = android.widget.RatingBar(context)
+        binder.setVariable("volume", 30)
+        binder.setVariable("score", 2.5f)
+        binder.bind(seekBar, listOf(decl(Attr.PROGRESS, "volume")))
+        binder.bind(ratingBar, listOf(decl(Attr.RATING, "score")))
+        assertEquals(30, seekBar.progress)
+        assertEquals(2.5f, ratingBar.rating)
+
+        binder.setVariable("volume", 10)
+        binder.setVariable("score", 1f)
+        assertEquals(10, seekBar.progress)
+        assertEquals(1f, ratingBar.rating)
+    }
 }
