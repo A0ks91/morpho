@@ -8,7 +8,7 @@ import com.morpho.core.parser.ViewBlueprint
 class ImageViewAdapter : ViewAdapter<ImageView> {
     private companion object {
         // Static map for O(1) scaleType lookup - avoids iterating enum values
-        private val SCALE_TYPE_MAP = ImageView.ScaleType.values().associateBy { it.name.lowercase() }
+        private val SCALE_TYPE_MAP = ImageView.ScaleType.values().associateBy { it.name.replace("_", "").lowercase() }
     }
 
     override fun createView(context: Context): ImageView {
@@ -21,9 +21,13 @@ class ImageViewAdapter : ViewAdapter<ImageView> {
         val src = blueprint.getIntAttr(Attr.SRC)
         if (src != 0) view.setImageResource(src)
 
-        val scaleTypeName = blueprint.getStringAttr(Attr.SCALE_TYPE)
-        scaleTypeName?.let { name ->
-            SCALE_TYPE_MAP[name.lowercase()]?.let { view.scaleType = it }
+        // adjustViewBounds first: setAdjustViewBounds(true) resets the scale type to FIT_CENTER.
+        blueprint.flag(Attr.ADJUST_VIEW_BOUNDS)?.let { view.adjustViewBounds = it }
+        // string(): scaleType is stored as a string, which getStringAttr (sparse store only) never saw.
+        blueprint.string(Attr.SCALE_TYPE)?.let { name ->
+            SCALE_TYPE_MAP[name.replace("_", "").lowercase()]?.let { view.scaleType = it }
         }
+        blueprint.intOrNull(Attr.MAX_WIDTH)?.let { view.maxWidth = it }
+        blueprint.intOrNull(Attr.MAX_HEIGHT)?.let { view.maxHeight = it }
     }
 }
