@@ -18,10 +18,10 @@ object ViewPool {
     // Track persistent view identities for O(1) lookup
     private val persistentViews = mutableSetOf<View>()
 
-    private var defaultPoolSize = 5
-    private var maxPoolSize = 20
-    private var enableWarmup = true
-    private var enableMetrics = false
+    @Volatile private var defaultPoolSize = 5
+    @Volatile private var maxPoolSize = 20
+    @Volatile private var enableWarmup = true
+    @Volatile private var enableMetrics = false
 
     // Simplified pool entry - just an array with head/tail indices
     private class TypePoolEntry(
