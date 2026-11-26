@@ -225,38 +225,6 @@ internal interface BlueprintCache {
 }
 
 /**
- * Default implementation using LRU map with max 128 entries.
- */
-internal class LruBlueprintCache : BlueprintCache {
-    private val map = LruMap<String, ViewBlueprint>(128)
-
-    override fun get(key: String): ViewBlueprint? = synchronized(map) { map[key] }
-    override fun put(key: String, blueprint: ViewBlueprint) = synchronized(map) { map[key] = blueprint }
-    override fun contains(key: String): Boolean = synchronized(map) { map.containsKey(key) }
-    override fun clear() = synchronized(map) { map.clear() }
-}
-
-/**
- * Simple LRU map implementation using LinkedHashMap internally.
- */
-internal class LruMap<K, V>(private val maxSize: Int) {
-    private val map = java.util.LinkedHashMap<K, V>(16, 0.75f, true)
-
-    operator fun get(key: K): V? = synchronized(map) { map[key] }
-
-    operator fun set(key: K, value: V) = synchronized(map) {
-        map[key] = value
-        if (map.size > maxSize) {
-            map.remove(map.keys.first())
-        }
-    }
-
-    fun containsKey(key: K): Boolean = synchronized(map) { map.containsKey(key) }
-
-    fun clear() = synchronized(map) { map.clear() }
-}
-
-/**
  * Configuration for inflation behavior.
  */
 internal data class InflationConfig(
