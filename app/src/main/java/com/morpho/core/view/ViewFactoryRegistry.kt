@@ -15,6 +15,8 @@ public object ViewFactoryRegistry {
         val idx = builtinIndex(type)
         if (idx >= 0) builtin[idx] = adapter
         else dynamic[type] = adapter
+        // Per-class resolutions cached before this registration are stale now.
+        classLookupCache.clear()
     }
 
     public fun batchRegister(entries: Array<Pair<String, ViewAdapter<out View>>>) {
@@ -67,6 +69,7 @@ public object ViewFactoryRegistry {
         builtin.fill(null)
         dynamic.clear()
         classAdapters.clear()
+        classLookupCache.clear()
     }
 
     private fun builtinIndex(type: String): Int = when (type) {
