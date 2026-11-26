@@ -5,6 +5,13 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Runtime modules (`MorphoModules`): load, replace and unload code in a running app (new classes, view adapters, layout actions) from a dex jar with a mandatory SHA-256; atomic replace with rollback. See docs/RUNTIME_MODULES.md. Not device-verified.
+- Explicit API mode (strict) for the library: `internal` by default, `public` only for types developers use or that public signatures expose.
+- Binary input: `Morpho.inflateSync/inflateAsync/parseBlueprint` accept a `ByteArray` (MRPH) beside JSON, XML and MorphoML.
+- Full layout params: LinearLayout, FrameLayout, ConstraintLayout (constraints, bias, ratio, chains), CoordinatorLayout, RelativeLayout rules, GridLayout cells, `layout_gravity`, margin start/end/horizontal/vertical.
+- More views: EditText family, CheckBox, RadioButton/Group, ToggleButton, SeekBar, ImageButton, View, Space, Switch, TextClock, Chronometer, Spinner, ViewFlipper, MaterialDivider, FAB, MaterialCardView, MaterialToolbar, AppBarLayout, Slider, RangeSlider, DrawerLayout, NavigationView, CollapsingToolbarLayout, BottomAppBar, MaterialSwitch, Linear/CircularProgressIndicator.
+- More attributes: 15 text attrs, ImageView adjustViewBounds/maxWidth/maxHeight/cropToPadding, paddingHorizontal/Vertical, measureAllChildren, columnWidth, cardMaxElevation, contentPaddingStart/End, editable, tab inlineLabel/unboundedRipple/background, color state lists (`backgroundTintList`, `strokeTint`, `iconTintList` as a color or a state map).
+- Faster JSON: hand-written `JsonLayoutScanner` (about 18% faster than the Moshi-based path in the benchmark). See docs/PERFORMANCE.md rounds 4 and 5.
 - Android layout XML importer (`AndroidXmlImporter`, hand-written single-pass scanner): XML to LayoutNode, MorphoML or MRPH binary; `MoshiStreamingParser` auto-detects XML. See docs/XML_IMPORT.md.
 - Disk layout cache uses a binary container (`MRPC`) instead of a JSON wrapper, and stores the layout pre-compiled to MRPH (with its data block) so warm starts skip text parsing. MRPH version 3 carries the data block (imports and variables); version 2 files still decode.
 - Benchmarks: opt-in JVM microbenchmark of JSON vs MorphoML vs MRPH binary (size, parse, write), compile and diff, with measured numbers in docs/PERFORMANCE.md. `TypedAttributeArray` now has structural equality so `BlueprintDiffer` no longer reports every node as changed.
@@ -22,6 +29,10 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 - `:sample` application module; `:app` is the library.
 
 ### Fixed
+- ImageView `scaleType` was never applied; `ViewBlueprint.hasAttr` and `getStringAttr` ignored typed strings.
+- Saving state for text over 65535 UTF-8 bytes no longer fails (long-text record).
+- Padding rules lived in three places with different behavior; now one `PaddingResolver` (side > horizontal/vertical > padding).
+- Removed the unused Moshi dependencies and rules from the library module.
 - `MorphoDelegate.onDestroy` no longer clears the shared transient view pool.
 - The `tag` attribute is a real attribute (`Attr.TAG`) applied to `View.tag`.
 - Compile is about 4x faster (single pass, primitive typed arrays); `PackedAttributeArray` has structural equality.
