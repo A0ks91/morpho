@@ -277,27 +277,34 @@ public class BlueprintCompiler {
     }
 
     private fun compileInteractions(interact: Map<String, ActionBinding>): Pair<IntArray, Array<ActionBinding>> {
-        if (interact.isEmpty()) return Pair(IntArray(0), emptyArray())
-
-        val keys = mutableListOf<Int>()
-        val values = mutableListOf<ActionBinding>()
-        interact.forEach { (k, v) ->
-            keys.add(attrIdFor(k))
-            values.add(v)
+        if (interact.isEmpty()) return Pair(EMPTY_INT_ARRAY, EMPTY_ACTIONS)
+        val size = interact.size
+        val keys = IntArray(size)
+        val values = arrayOfNulls<ActionBinding>(size)
+        var i = 0
+        for ((k, v) in interact) {
+            keys[i] = attrIdFor(k)
+            values[i] = v
+            i++
         }
-        return Pair(keys.toIntArray(), values.toTypedArray())
+        @Suppress("UNCHECKED_CAST")
+        return Pair(keys, values as Array<ActionBinding>)
     }
 
     private fun compileAccessibility(acc: AccessibilityMetadata?): Pair<IntArray, Array<String?>> {
-        if (acc == null) return Pair(IntArray(0), emptyArray())
-
-        val keys = mutableListOf<Int>()
-        val values = mutableListOf<String>()
-        acc.contentDescription?.let { keys.add(Attr.CONTENT_DESCRIPTION); values.add(it) }
-        acc.nextFocusDown?.let { keys.add(Attr.NEXT_FOCUS_DOWN); values.add(it) }
-        acc.nextFocusUp?.let { keys.add(Attr.NEXT_FOCUS_UP); values.add(it) }
-
-        return Pair(keys.toIntArray(), values.toTypedArray())
+        if (acc == null) return Pair(EMPTY_INT_ARRAY, EMPTY_STRINGS)
+        var count = 0
+        if (acc.contentDescription != null) count++
+        if (acc.nextFocusDown != null) count++
+        if (acc.nextFocusUp != null) count++
+        if (count == 0) return Pair(EMPTY_INT_ARRAY, EMPTY_STRINGS)
+        val keys = IntArray(count)
+        val values = arrayOfNulls<String>(count)
+        var i = 0
+        acc.contentDescription?.let { keys[i] = Attr.CONTENT_DESCRIPTION; values[i] = it; i++ }
+        acc.nextFocusDown?.let { keys[i] = Attr.NEXT_FOCUS_DOWN; values[i] = it; i++ }
+        acc.nextFocusUp?.let { keys[i] = Attr.NEXT_FOCUS_UP; values[i] = it; i++ }
+        return Pair(keys, values)
     }
 
     private fun compileLayoutParams(params: Map<String, Any>): LayoutParamsBlueprint {
@@ -311,14 +318,16 @@ public class BlueprintCompiler {
         val margin = px(params["margin"]) ?: 0
         val horizontal = px(params["marginHorizontal"]) ?: margin
         val vertical = px(params["marginVertical"]) ?: margin
-        val margins = Margins(
-            left = px(params["marginLeft"]) ?: horizontal,
-            top = px(params["marginTop"]) ?: vertical,
-            right = px(params["marginRight"]) ?: horizontal,
-            bottom = px(params["marginBottom"]) ?: vertical,
-            start = px(params["marginStart"]) ?: Margins().start,
-            end = px(params["marginEnd"]) ?: Margins().end
-        )
+        val left = px(params["marginLeft"]) ?: horizontal
+        val top = px(params["marginTop"]) ?: vertical
+        val right = px(params["marginRight"]) ?: horizontal
+        val bottom = px(params["marginBottom"]) ?: vertical
+        val start = px(params["marginStart"]) ?: Int.MIN_VALUE
+        val end = px(params["marginEnd"]) ?: Int.MIN_VALUE
+        val margins =
+            if (left == 0 && top == 0 && right == 0 && bottom == 0 && start == Int.MIN_VALUE && end == Int.MIN_VALUE)
+                Margins.ZERO
+            else Margins(left = left, top = top, right = right, bottom = bottom, start = start, end = end)
         val gravityValue = params["layoutGravity"] ?: params["layout_gravity"] ?: params["gravity"]
         var extras: HashMap<String, Any>? = null
         for ((k, v) in params) if (k !in CORE_PARAMS) (extras ?: HashMap<String, Any>().also { extras = it })[k] = v
@@ -351,6 +360,9 @@ public class BlueprintCompiler {
     }
 
     private companion object {
+        val EMPTY_INT_ARRAY = IntArray(0)
+        val EMPTY_ACTIONS: Array<ActionBinding> = emptyArray()
+        val EMPTY_STRINGS: Array<String?> = emptyArray()
         val CORE_PARAMS = setOf(
             "width", "height", "margin", "marginHorizontal", "marginVertical", "marginLeft", "marginTop",
             "marginRight", "marginBottom", "marginStart", "marginEnd", "weight", "gravity", "layoutGravity", "layout_gravity"

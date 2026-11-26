@@ -4,6 +4,9 @@ import android.util.SparseArray
 import com.morpho.core.lifecycle.PersistenceMode
 
 private val MISSING_SENTINEL = Any()
+private val EMPTY_INT_ARRAY = IntArray(0)
+private val EMPTY_ACTIONS: Array<ActionBinding> = emptyArray()
+private val EMPTY_STRINGS: Array<String?> = emptyArray()
 
 public data class ViewBlueprint(
     val type: String,
@@ -12,10 +15,10 @@ public data class ViewBlueprint(
     val attrs: SparseArray<Any?> = SparseArray(),
     val typedAttrs: TypedAttributeArray? = null,
     val packedAttrs: PackedAttributeArray? = null,
-    val interactKeys: IntArray = intArrayOf(),
-    val interactActions: Array<ActionBinding> = emptyArray(),
-    val accessKeys: IntArray = intArrayOf(),
-    val accessValues: Array<String?> = emptyArray(),
+    val interactKeys: IntArray = EMPTY_INT_ARRAY,
+    val interactActions: Array<ActionBinding> = EMPTY_ACTIONS,
+    val accessKeys: IntArray = EMPTY_INT_ARRAY,
+    val accessValues: Array<String?> = EMPTY_STRINGS,
     val layoutParams: LayoutParamsBlueprint = LayoutParamsBlueprint.DEFAULT,
     val children: List<ViewBlueprint> = emptyList(),
     val flags: Int = 0,
@@ -117,7 +120,7 @@ public data class ViewBlueprint(
     }
 
     // Cache hashCode since blueprints are immutable after creation
-    private var _hashCode: Int? = null
+    private var _hashCode: Int = 0
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -159,7 +162,8 @@ public data class ViewBlueprint(
     }
 
     override fun hashCode(): Int {
-        if (_hashCode != null) return _hashCode!!
+        val cached = _hashCode
+        if (cached != 0) return cached
         var result = type.hashCode()
         result = 31 * result + (id?.hashCode() ?: 0)
         result = 31 * result + flags
@@ -182,6 +186,7 @@ public data class ViewBlueprint(
                 }
             }
         }
+        if (result == 0) result = 1
         _hashCode = result
         return result
     }
@@ -194,7 +199,7 @@ public data class ViewBlueprint(
 public data class LayoutParamsBlueprint(
     val width: Int,
     val height: Int,
-    val margins: Margins = Margins(),
+    val margins: Margins = Margins.ZERO,
     val weight: Float = 0f,
     val gravity: Int = -1,
     /** Parent-specific values (constraints, relative rules, grid cells), see LayoutParamsFactory. */
@@ -204,7 +209,7 @@ public data class LayoutParamsBlueprint(
         public const val MATCH_PARENT: Int = -1
         public const val WRAP_CONTENT: Int = -2
 
-        public val DEFAULT: LayoutParamsBlueprint = LayoutParamsBlueprint(WRAP_CONTENT, WRAP_CONTENT, Margins(), 0f, -1)
+        public val DEFAULT: LayoutParamsBlueprint = LayoutParamsBlueprint(WRAP_CONTENT, WRAP_CONTENT, Margins.ZERO, 0f, -1)
     }
 
     public fun isDefault(): Boolean = this === DEFAULT
@@ -218,4 +223,9 @@ public data class Margins(
     /** Relative start/end margins; Int.MIN_VALUE means not set. */
     val start: Int = Int.MIN_VALUE,
     val end: Int = Int.MIN_VALUE
-)
+) {
+    public companion object {
+        /** Shared all-zero margins; immutable, safe to reuse. */
+        public val ZERO: Margins = Margins()
+    }
+}
