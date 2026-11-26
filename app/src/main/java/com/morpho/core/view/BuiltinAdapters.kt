@@ -8,6 +8,7 @@ import android.widget.TextClock
 import android.widget.ViewFlipper
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.flexbox.FlexboxLayout
 import com.google.android.material.card.MaterialCardView
 import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
@@ -221,6 +222,8 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("MaterialCardView", SubclassAdapter(::MaterialCardView, CardViewAdapter()))
         ViewFactoryRegistry.register("MaterialToolbar", SubclassAdapter(::MaterialToolbar, ToolbarAdapter()))
         ViewFactoryRegistry.register("AppBarLayout", SubclassAdapter(::AppBarLayout, LinearLayoutAdapter()))
+        ViewFactoryRegistry.register("FlexboxLayout", FlexboxLayoutAdapter())
+        ViewFactoryRegistry.register("SwipeRefreshLayout", SwipeRefreshLayoutAdapter())
         ViewFactoryRegistry.register("Slider", SimpleViewAdapter(::Slider))
         ViewFactoryRegistry.register("RangeSlider", SimpleViewAdapter(::RangeSlider))
         ViewFactoryRegistry.register("DrawerLayout", SimpleViewAdapter(::DrawerLayout))
@@ -257,7 +260,7 @@ internal object BuiltinAdapters {
         "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Switch", "TextClock", "Chronometer",
         "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout",
         "Slider", "RangeSlider", "DrawerLayout", "NavigationView", "CollapsingToolbarLayout", "BottomAppBar",
-        "MaterialSwitch", "LinearProgressIndicator", "CircularProgressIndicator"
+        "MaterialSwitch", "LinearProgressIndicator", "CircularProgressIndicator", "FlexboxLayout", "SwipeRefreshLayout"
     )
 
     /**

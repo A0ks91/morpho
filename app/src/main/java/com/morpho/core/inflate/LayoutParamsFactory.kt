@@ -7,7 +7,9 @@ import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import com.google.android.flexbox.FlexboxLayout
 import com.morpho.core.parser.LayoutParamsBlueprint
+import com.morpho.view.adapter.FlexNames
 
 /**
  * Builds the LayoutParams a parent needs from a [LayoutParamsBlueprint]. Parent-specific
@@ -23,6 +25,7 @@ internal object LayoutParamsFactory {
                 it.weight = bp.weight
                 it.gravity = bp.gravity
             }
+            is FlexboxLayout -> FlexboxLayout.LayoutParams(bp.width, bp.height).also { applyFlex(it, extras) }
             is ConstraintLayout -> ConstraintLayout.LayoutParams(bp.width, bp.height).also { applyConstraints(it, extras, idOf) }
             is CoordinatorLayout -> CoordinatorLayout.LayoutParams(bp.width, bp.height).also { it.gravity = bp.gravity }
             is FrameLayout -> FrameLayout.LayoutParams(bp.width, bp.height).also { it.gravity = bp.gravity }
@@ -55,6 +58,14 @@ internal object LayoutParamsFactory {
     private fun targetId(value: Any?, idOf: (String) -> Int, parentId: Int): Int? {
         val name = value?.toString()?.substringAfterLast('/') ?: return null
         return if (name == "parent") parentId else idOf(name)
+    }
+
+    private fun applyFlex(lp: FlexboxLayout.LayoutParams, e: Map<String, Any>) {
+        (e["order"] as? Number)?.let { lp.order = it.toInt() }
+        (e["flexgrow"] as? Number)?.let { lp.flexGrow = it.toFloat() }
+        (e["flexshrink"] as? Number)?.let { lp.flexShrink = it.toFloat() }
+        (e["flexbasispercent"] as? Number)?.let { lp.flexBasisPercent = it.toFloat() }
+        FlexNames.resolve(e["alignself"], FlexNames.ALIGN_SELF)?.let { lp.alignSelf = it }
     }
 
     private fun flag(v: Any?): Boolean = v == true || v == "true"
