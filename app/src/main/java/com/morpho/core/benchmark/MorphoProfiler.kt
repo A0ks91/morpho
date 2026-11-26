@@ -17,8 +17,14 @@ internal object MorphoProfiler {
         val name: String,
         val startTime: Long,
         val endTime: Long,
-        @Suppress("DEPRECATION") val threadId: Long = Thread.currentThread().id
+        val threadId: Long = currentThreadId()
     )
+
+    /** Thread.threadId() exists from API 36; older levels fall back to the deprecated Thread.getId(). */
+    @Suppress("DEPRECATION")
+    private fun currentThreadId(): Long =
+        if (android.os.Build.VERSION.SDK_INT >= 36) Thread.currentThread().threadId()
+        else Thread.currentThread().id
 
     fun start() { enabled = true }
     fun stop() { enabled = false }
