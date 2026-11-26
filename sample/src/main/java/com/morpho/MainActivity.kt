@@ -46,13 +46,16 @@ fun SpeedBenchmark(modifier: Modifier = Modifier) {
     
     val json = """
     {
-        "type": "LinearLayout",
-        "orientation": "vertical",
-        "children": [
-            {"type": "TextView", "text": "Test 1"},
-            {"type": "TextView", "text": "Test 2"},
-            {"type": "TextView", "text": "Test 3"}
-        ]
+        "version": 1,
+        "root": {
+            "type": "LinearLayout",
+            "attributes": {"orientation": "vertical"},
+            "children": [
+                {"type": "TextView", "attributes": {"text": "Test 1"}},
+                {"type": "TextView", "attributes": {"text": "Test 2"}},
+                {"type": "TextView", "attributes": {"text": "Test 3"}}
+            ]
+        }
     }
     """.trimIndent()
     
@@ -62,7 +65,8 @@ fun SpeedBenchmark(modifier: Modifier = Modifier) {
         Morpho.inflateAsync(
             container = container,
             inputStream = ByteArrayInputStream(json.toByteArray()),
-            cacheKey = "benchmark"
+            cacheKey = "benchmark",
+            onError = { resultText = "Failed: ${it.message}" }
         ) { view ->
             resultText = "Done!"
         }
