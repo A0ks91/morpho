@@ -1,0 +1,193 @@
+package com.morpho.ksp
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class MorphoCodegenTest {
+
+    // ── name mapping ────────────────────────────────────────────────────────
+
+    @Test
+    fun `toConstName converts json names to Attr constant names`() {
+        assertEquals("TEXT_SIZE", MorphoCodegen.toConstName("textSize"))
+        assertEquals("ON_CLICK", MorphoCodegen.toConstName("onClick"))
+        assertEquals("FOCUSABLE_IN_TOUCH_MODE", MorphoCodegen.toConstName("focusableInTouchMode"))
+        assertEquals("SINGLE_SELECTION", MorphoCodegen.toConstName("singleSelection"))
+        assertEquals("PADDING", MorphoCodegen.toConstName("padding"))
+    }
+
+    /**
+     * Drift guard: every JSON name in Attr's nameMap must reference a const
+     * that is actually declared, and JSON names must be unique. The processor
+     * parses this same table, so a bad entry here means broken generated code.
+     */
+    @Test
+    fun `every Attr nameMap entry references a declared constant`() {
+        val source = File("../app/src/main/java/com/morpho/core/render/MorphoAttributes.kt")
+        assertTrue("Attr source not found at ${source.absolutePath}", source.isFile)
+        val text = source.readText()
+        val pairs = Regex("""(\w+)\s+to\s+"([^"]+)"""").findAll(text)
+            .map { it.groupValues[1] to it.groupValues[2] }.toList()
+        assertTrue("expected Attr nameMap entries", pairs.size > 200)
+        val declaredConsts = Regex("""const val (\w+)\s*:\s*Int""").findAll(text)
+            .map { it.groupValues[1] }.toSet()
+        val undeclared = pairs.filter { (constName, _) -> constName !in declaredConsts }
+        assertEquals("nameMap entries without a declared const: $undeclared", 0, undeclared.size)
+        val jsonNames = pairs.map { it.second }
+        val dupes = jsonNames.groupBy { it }.filterValues { it.size > 1 }.keys
+        assertEquals("duplicate JSON names in nameMap: $dupes", 0, dupes.size)
+    }
+
+    @Test
+    fun `attrRef uses the nameMap mapping when the JSON name is not derivable`() {
+        assertEquals(
+            "Attr.SWIPE_REFRESHING",
+            MorphoCodegen.attrRef("refreshing", emptySet(), mapOf("refreshing" to "SWIPE_REFRESHING"))
+        )
+        assertEquals(
+            "Attr.TEXT_SIZE",
+            MorphoCodegen.attrRef("textSize", emptySet(), mapOf("textSize" to "TEXT_SIZE"))
+        )
+    }
+
+    // ── attrRef ─────────────────────────────────────────────────────────────
+
+    @Test
+    fun `attrRef resolves builtins to Attr constants and customs to runtime registration`() {
+        assertEquals("Attr.TEXT_SIZE", MorphoCodegen.attrRef("textSize", emptySet()))
+        assertEquals(
+            "Attr.registerCustomAttr(\"cardColor\")",
+            MorphoCodegen.attrRef("cardColor", setOf("cardColor"))
+        )
+    }
+
+    // ── stringLiteral ───────────────────────────────────────────────────────
+
+    @Test
+    fun `stringLiteral escapes quotes slashes dollars and controls`() {
+        assertEquals("\"plain\"", MorphoCodegen.stringLiteral("plain"))
+        assertEquals("\"say \\\"hi\\\"\"", MorphoCodegen.stringLiteral("say \"hi\""))
+        assertEquals("\"c:\\\\path\"", MorphoCodegen.stringLiteral("c:\\path"))
+        assertEquals("\"a\\nb\"", MorphoCodegen.stringLiteral("a\nb"))
+        assertEquals("\"no \\\$interpolation\"", MorphoCodegen.stringLiteral("no \$interpolation"))
+    }
+
+    @Test
+    fun `generated attribute values cannot break out of the string literal`() {
+        val node = MorphoCodegen.LayoutNode(
+            type = "TextView", id = null,
+            attributes = mapOf("text" to "\"); hack(\""),
+            layoutParams = null, children = null
+        )
+        val src = MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to node), emptySet())
+        assertFalse(src.contains("\"); hack(\""))
+        val expected = "put(Attr.TEXT, " + '"' + '\\' + '"' + "); hack(" + '\\' + '"' + '"'
+        assertTrue(src.contains(expected))
+    }
+
+    // ── adapters ────────────────────────────────────────────────────────────
+
+    @Test
+    fun `compiledAdapters registers by descending priority`() {
+        val src = MorphoCodegen.compiledAdaptersSource(
+            listOf(
+                MorphoCodegen.AdapterInfo("com.x.LowAdapter", "low", 1),
+                MorphoCodegen.AdapterInfo("com.x.HighAdapter", "high", 10)
+            )
+        )
+        val highIdx = src.indexOf("\"high\" to HighAdapter()")
+        val lowIdx = src.indexOf("\"low\" to LowAdapter()")
+        assertTrue(highIdx in 1 until lowIdx)
+        assertTrue(src.contains("ViewFactoryRegistry.batchRegister(adapters)"))
+    }
+
+    @Test
+    fun `compiledAdapters with no adapters still generates a valid object`() {
+        val src = MorphoCodegen.compiledAdaptersSource(emptyList())
+        assertTrue(src.contains("object CompiledAdapters"))
+        assertTrue(src.contains("fun registerAll()"))
+    }
+
+    // ── setters ─────────────────────────────────────────────────────────────
+
+    @Test
+    fun `compiledSetters emits method and property setters`() {
+        val src = MorphoCodegen.compiledSettersSource(
+            listOf(
+                MorphoCodegen.DirectSetterInfo("title", "com.x.Card", true, "setTitle", "String"),
+                MorphoCodegen.DirectSetterInfo("elevation", "com.x.Card", false, "elevation", "Float")
+            ),
+            customAttrNames = setOf("title")
+        )
+        assertTrue(src.contains("DirectAttributeSetters.register(Attr.registerCustomAttr(\"title\"))"))
+        assertTrue(src.contains("(view as com.x.Card).setTitle(value as String)"))
+        assertTrue(src.contains("DirectAttributeSetters.register(Attr.ELEVATION)"))
+        assertTrue(src.contains("(view as com.x.Card).elevation = value as Float"))
+    }
+
+    // ── blueprints ──────────────────────────────────────────────────────────
+
+    private fun loginNode() = MorphoCodegen.LayoutNode(
+        type = "LinearLayout", id = "root",
+        attributes = mapOf("orientation" to "vertical", "padding" to 24),
+        layoutParams = mapOf("width" to "match_parent", "height" to "wrap_content", "marginTop" to 80),
+        children = listOf(
+            MorphoCodegen.LayoutNode(
+                type = "Button", id = "btn",
+                attributes = mapOf("text" to "Sign In", "clickable" to true),
+                layoutParams = null, children = null,
+                interactions = mapOf("onClick" to mapOf("action" to "toast", "target" to "Hi"))
+            )
+        )
+    )
+
+    @Test
+    fun `blueprints contain the full tree with escaped strings and layout params`() {
+        val src = MorphoCodegen.precompiledBlueprintsSource(mapOf("sample_login" to loginNode()), emptySet())
+        assertTrue(src.contains("m[\"sample_login\"]"))
+        assertTrue(src.contains("type = \"LinearLayout\""))
+        assertTrue(src.contains("put(Attr.ORIENTATION, \"vertical\")"))
+        assertTrue(src.contains("LayoutParamsBlueprint(-1, -2, Margins(0, 80, 0, 0), 0.0f, -1)"))
+        assertTrue(src.contains("ActionBinding(\"toast\", target = \"Hi\")"))
+        assertTrue(src.contains("Attr.ON_CLICK"))
+    }
+
+    @Test
+    fun `all attribute values stay in the sparse array so reads are correct`() {
+        val src = MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to loginNode()), emptySet())
+        // No packed table: PackedAttributeArray returns the default for missing
+        // keys without falling back, so a partial pack would corrupt reads.
+        assertFalse(src.contains("PackedAttributeArray.from("))
+        assertTrue(src.contains("put(Attr.PADDING, 24)"))
+        assertTrue(src.contains("put(Attr.CLICKABLE, true)"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `layout file names that are not identifiers are rejected`() {
+        MorphoCodegen.precompiledBlueprintsSource(mapOf("../evil" to loginNode()), emptySet())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `style references require the resources class arg`() {
+        val node = loginNode().copy(attributes = mapOf("background" to "@style/Dark"))
+        MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to node), emptySet(), resourcesClass = null)
+    }
+
+    @Test
+    fun `custom attribute in a layout resolves at runtime`() {
+        val node = loginNode().copy(attributes = mapOf("cardColor" to "#FF0000"))
+        val src = MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to node), setOf("cardColor"))
+        assertTrue(src.contains("put(Attr.registerCustomAttr(\"cardColor\"), \"#FF0000\")"))
+    }
+
+    @Test
+    fun `identifier validation`() {
+        assertTrue(MorphoCodegen.isValidIdentifier("sample_login"))
+        assertFalse(MorphoCodegen.isValidIdentifier("2bad"))
+        assertFalse(MorphoCodegen.isValidIdentifier("with space"))
+        assertFalse(MorphoCodegen.isValidIdentifier("class"))
+    }
+}

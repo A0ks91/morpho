@@ -1,7 +1,14 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
     id("com.morpho")
+}
+
+ksp {
+    arg("morpho.assetsDir", file("src/main/assets/layouts").absolutePath)
+    arg("morpho.attrSource", rootProject.file("app/src/main/java/com/morpho/core/render/MorphoAttributes.kt").absolutePath)
+    arg("morpho.resourcesClass", "com.morpho.sample.MorphoResources")
 }
 
 morpho {
@@ -47,4 +54,8 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.material)
+    ksp(project(":ksp-processor"))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 }

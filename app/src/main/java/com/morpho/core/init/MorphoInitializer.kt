@@ -67,6 +67,10 @@ internal object MorphoInitializer {
             Log.w(TAG, "Failed to register memory callbacks", e)
         }
 
+        // Pick up KSP-generated registrations (adapters, direct setters) when
+        // the consuming module applied the processor; a no-op otherwise.
+        GeneratedCodeHooks.registerAll()
+
         return InitializationStatus(renderNodeEnabled)
     }
 

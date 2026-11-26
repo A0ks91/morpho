@@ -6,6 +6,7 @@ import android.content.Context
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import com.morpho.core.init.GeneratedCodeHooks
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.parser.ViewBlueprint
@@ -59,7 +60,9 @@ internal class LayoutInflationService(
         scope.launch {
             try {
                 val blueprint: ViewBlueprint = if (cacheKey != null) {
-                    blueprintCache.get(cacheKey) ?: parseAndCache(inputStream, cacheKey)
+                    blueprintCache.get(cacheKey)
+                        ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
+                        ?: parseAndCache(inputStream, cacheKey)
                 } else {
                     inputStream.use { compiler.compile(parser.parse(it)) }
                 }
@@ -129,7 +132,9 @@ internal class LayoutInflationService(
     ): InflationResult {
         return try {
             val blueprint: ViewBlueprint = if (cacheKey != null) {
-                blueprintCache.get(cacheKey) ?: parseAndCache(inputStream, cacheKey)
+                blueprintCache.get(cacheKey)
+                    ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
+                    ?: parseAndCache(inputStream, cacheKey)
             } else {
                 inputStream.use { compiler.compile(parser.parse(it)) }
             }
@@ -148,6 +153,8 @@ internal class LayoutInflationService(
         scope.launch {
             try {
                 if (blueprintCache.contains(cacheKey)) return@launch
+                // Precompiled blueprints are already in memory; no parse needed.
+                if (GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null) return@launch
                 inputStream.use { compiler.compile(parser.parse(it)) }
                     .let { blueprintCache.put(cacheKey, it) }
             } catch (e: Exception) {
