@@ -6,6 +6,7 @@ import android.widget.TextView
 import org.robolectric.RuntimeEnvironment
 import com.morpho.core.render.Attr
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -149,6 +150,18 @@ class ViewDataBinderTest {
 
         val propId = ExpressionParser.extractPropertyId(ExpressionParser.parse("score"))
         assertEquals(3.5f, vm.written[propId])
+    }
+
+    @Test fun binderReleasesCollectedViews() {
+        val binder = ViewDataBinder()
+        var view: TextView? = TextView(context)
+        binder.setVariable("t", "x")
+        binder.bind(view!!, listOf(decl(Attr.TEXT, "t")))
+        val ref = java.lang.ref.WeakReference(view)
+        view = null
+        var tries = 0
+        while (ref.get() != null && tries < 50) { System.gc(); Thread.sleep(20); tries++ }
+        assertNull("binder must not retain bound views after they are garbage", ref.get())
     }
 
     @Test fun progressAndRatingBindFromModelToView() {
