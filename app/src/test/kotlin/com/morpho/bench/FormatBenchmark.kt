@@ -64,6 +64,21 @@ class FormatBenchmark {
         return sb.toString()
     }
 
+    private fun xml(n: LayoutNode): String {
+        val sb = StringBuilder("<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:layout_width=\"match_parent\" android:layout_height=\"match_parent\">")
+        fun node(n: LayoutNode) {
+            sb.append('<').append(n.type)
+            n.id?.let { sb.append(" android:id=\"@+id/$it\"") }
+            n.attributes?.forEach { (k, v) -> sb.append(" android:$k=\"$v\"") }
+            n.layoutParams?.forEach { (k, v) -> sb.append(" android:layout_$k=\"$v\"") }
+            n.bindings?.forEach { (k, v) -> sb.append(" android:$k=\"$v\"") }
+            val ch = n.children
+            if (ch == null) sb.append("/>") else { sb.append('>'); ch.forEach { node(it) }; sb.append("</").append(n.type).append('>') }
+        }
+        node(n)
+        return sb.append("</LinearLayout>").toString()
+    }
+
     private fun count(n: LayoutNode): Int = 1 + (n.children?.sumOf { count(it) } ?: 0)
 
     private inline fun measure(block: () -> Unit): Double {
@@ -106,6 +121,11 @@ class FormatBenchmark {
             out.append("| $nodes | MorphoML | ${mb.size} | %.1f | %.1f |\n".format(pm, wm))
             out.append("| $nodes | MRPH binary | ${b.size} | %.1f | %.1f |\n".format(pb, wb))
         }
+        val xmlTree = sample(100)
+        val x = xml(xmlTree).toByteArray()
+        assertEquals(count(xmlTree) + 1, count(com.morpho.tooling.AndroidXmlImporter.import(x.inputStream()).root))
+        val px = measure { parser.parse(x.inputStream()) }
+        out.append("\nAndroid layout XML import (${count(xmlTree) + 1} nodes, ${x.size} bytes): %.1f us parse to LayoutNode\n".format(px))
         val tree = sample(100)
         val compiler = BlueprintCompiler()
         val bp = compiler.compile(tree)
