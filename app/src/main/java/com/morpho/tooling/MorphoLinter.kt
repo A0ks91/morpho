@@ -18,7 +18,10 @@ data class LintIssue(val severity: Severity, val path: String, val message: Stri
  * names resolve.
  */
 object MorphoLinter {
-    private val structural = setOf("type", "children", "id")
+    private val nodeKeys = setOf(
+        "type", "id", "persistence", "children", "attributes", "layoutParams",
+        "interaction", "accessibility", "focusable", "touchMode", "bindings"
+    )
 
     fun lint(json: String): List<LintIssue> {
         val root = try {
@@ -46,9 +49,22 @@ object MorphoLinter {
         val keys = node.keys()
         while (keys.hasNext()) {
             val key = keys.next()
-            if (key in structural) continue
-            if (Attr.fromString(key) == 0) {
-                out += LintIssue(LintIssue.Severity.WARNING, path, "Unknown attribute \"$key\"")
+            if (key !in nodeKeys) {
+                out += LintIssue(LintIssue.Severity.WARNING, path, "Unknown node key \"$key\" (attributes go inside \"attributes\")")
+            }
+        }
+        if (node.has("attributes")) {
+            val attrs = node.optJSONObject("attributes")
+            if (attrs == null) {
+                out += LintIssue(LintIssue.Severity.ERROR, path, "\"attributes\" must be an object")
+            } else {
+                val names = attrs.keys()
+                while (names.hasNext()) {
+                    val name = names.next()
+                    if (Attr.fromString(name) == 0) {
+                        out += LintIssue(LintIssue.Severity.WARNING, "$path.attributes", "Unknown attribute \"$name\"")
+                    }
+                }
             }
         }
         if (node.has("children")) {

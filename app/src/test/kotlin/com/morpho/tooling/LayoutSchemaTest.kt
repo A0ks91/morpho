@@ -45,17 +45,23 @@ class LayoutSchemaTest {
         ${arr(types)}
           ]
         },
+        "id": { "type": "string" },
+        "persistence": { "type": "string" },
         "children": { "type": "array", "items": { "${'$'}ref": "#/definitions/node" } },
-        "id": { "type": "string" }
-      },
-      "propertyNames": {
-        "anyOf": [
-          { "enum": ["type", "children", "id"] },
-          { "enum": [
+        "attributes": {
+          "type": "object",
+          "propertyNames": { "enum": [
         ${arr(attrs)}
           ] }
-        ]
-      }
+        },
+        "layoutParams": { "type": "object" },
+        "interaction": { "type": "object" },
+        "accessibility": { "type": "object" },
+        "focusable": { "type": "boolean" },
+        "touchMode": { "type": "string" },
+        "bindings": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": false
     }
   }
 }

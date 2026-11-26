@@ -14,7 +14,7 @@ class MorphoLinterTest {
     @Before fun setUp() { BuiltinAdapters.registerAll(RuntimeEnvironment.getApplication()) }
 
     @Test fun validLayoutHasNoIssues() {
-        val json = """{"type":"LinearLayout","children":[{"type":"TextView","id":"a","text":"hi"}]}"""
+        val json = """{"type":"LinearLayout","children":[{"type":"TextView","id":"a","attributes":{"text":"hi"}}]}"""
         assertTrue(MorphoLinter.lint(json).isEmpty())
     }
 
@@ -23,12 +23,12 @@ class MorphoLinterTest {
     }
 
     @Test fun reportsUnknownTypeMissingTypeAndBadAttribute() {
-        val json = """{"type":"LinearLayout","children":[{"type":"Nope"},{"text":"x"},{"type":"TextView","bogusAttr":1}]}"""
+        val json = """{"type":"LinearLayout","children":[{"type":"Nope"},{"attributes":{"text":"x"}},{"type":"TextView","attributes":{"bogusAttr":1}}]}"""
         val issues = MorphoLinter.lint(json)
         assertEquals(3, issues.size)
         assertTrue(issues.any { it.path == "$.children[0]" && it.message.contains("Unknown view type") })
         assertTrue(issues.any { it.path == "$.children[1]" && it.message.contains("Missing") })
-        assertTrue(issues.any { it.path == "$.children[2]" && it.severity == LintIssue.Severity.WARNING })
+        assertTrue(issues.any { it.path == "$.children[2].attributes" && it.severity == LintIssue.Severity.WARNING })
     }
 
     @Test fun reportsDuplicateIds() {
