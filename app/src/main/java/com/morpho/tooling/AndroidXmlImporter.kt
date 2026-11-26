@@ -1,21 +1,17 @@
 package com.morpho.tooling
 
-import android.util.Xml
 import com.morpho.core.parser.AccessibilityMetadata
 import com.morpho.core.parser.ActionBinding
 import com.morpho.core.parser.LayoutNode
 import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MorphoMlWriter
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserException
 import java.io.InputStream
-import java.io.StringReader
 
 /**
  * Converts an Android layout XML file into a Morpho [LayoutNode] tree, which can then be
  * written as MorphoML or the MRPH binary format.
  *
- * One streaming pass over the XML (the platform pull parser), no intermediate DOM.
+ * One streaming pass over the XML (a hand-written scanner, no pull-parser objects), no intermediate DOM.
  *
  * Mapping:
  * - the tag's package is dropped (`android.widget.TextView` is `TextView`)
@@ -38,58 +34,131 @@ object AndroidXmlImporter {
 
     class Result(val root: LayoutNode, val warnings: List<String>)
 
-    fun import(xml: String): Result = run(Xml.newPullParser().also { it.setInput(StringReader(xml)) })
+    fun import(xml: String): Result = run(xml)
 
-    fun import(stream: InputStream): Result = run(Xml.newPullParser().also { it.setInput(stream, null) })
+    fun import(stream: InputStream): Result = run(String(stream.readBytes(), Charsets.UTF_8))
 
     fun toMorphoMl(xml: String): String = MorphoMlWriter.write(import(xml).root)
 
     fun toBinary(xml: String): ByteArray = MorphoBinary.encode(import(xml).root)
 
-    private class Frame(val builder: NodeBuilder) { val children = ArrayList<LayoutNode>(4) }
+    private class Frame(val builder: NodeBuilder, val tag: String) { val children = ArrayList<LayoutNode>(4) }
 
-    private fun run(p: XmlPullParser): Result {
+    private fun fail(msg: String, s: String, pos: Int): Nothing {
+        var line = 1
+        for (i in 0 until minOf(pos, s.length)) if (s[i] == '\n') line++
+        throw IllegalArgumentException("Invalid layout XML: $msg (line $line)")
+    }
+
+    private fun lineOf(s: String, pos: Int): Int {
+        var line = 1
+        for (i in 0 until minOf(pos, s.length)) if (s[i] == '\n') line++
+        return line
+    }
+
+    private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_' || c == ':' || c == '.' || c == '-'
+
+    /** Hand-written single-pass scanner: no pull-parser objects, names and values are cut straight from the text. */
+    private fun run(s: String): Result {
         val warnings = ArrayList<String>()
         val stack = ArrayList<Frame>()
+        val n = s.length
         var root: LayoutNode? = null
-        try {
-            var event = p.eventType
-            while (event != XmlPullParser.END_DOCUMENT) {
-                when (event) {
-                    XmlPullParser.START_TAG -> {
-                        val name = simpleName(p.name)
-                        if (name == "include" || name == "fragment" || name == "ViewStub" || name == "requestFocus") {
-                            if (name != "requestFocus") warnings.add("line ${p.lineNumber}: <${p.name}> cannot be inlined and was skipped")
-                            skipSubtree(p)
-                        } else {
-                            val b = NodeBuilder(if (name == "merge") "FrameLayout" else name)
-                            for (i in 0 until p.attributeCount) b.put(p.getAttributeNamespace(i), p.getAttributeName(i), p.getAttributeValue(i), warnings, p.lineNumber)
-                            stack.add(Frame(b))
-                        }
-                    }
-                    XmlPullParser.END_TAG -> {
-                        val top = stack.removeAt(stack.size - 1)
-                        val node = top.builder.build(top.children)
-                        if (stack.isEmpty()) root = node else stack[stack.size - 1].children.add(node)
-                    }
-                }
-                event = p.next()
+        var skipDepth = 0
+        var toolsPrefixes: ArrayList<String>? = null
+        var i = 0
+        while (i < n) {
+            val lt = s.indexOf('<', i)
+            if (lt < 0) break
+            i = lt + 1
+            if (i >= n) fail("unexpected end of document", s, i)
+            val c = s[i]
+            if (c == '?') { val e = s.indexOf("?>", i); if (e < 0) fail("unterminated <? ?>", s, i); i = e + 2; continue }
+            if (c == '!') {
+                if (s.startsWith("!--", i)) { val e = s.indexOf("-->", i + 3); if (e < 0) fail("unterminated comment", s, i); i = e + 3 }
+                else if (s.startsWith("![CDATA[", i)) { val e = s.indexOf("]]>", i); if (e < 0) fail("unterminated CDATA", s, i); i = e + 3 }
+                else { var d = 0; while (i < n) { val ch = s[i++]; if (ch == '<') d++ else if (ch == '>') { if (d == 0) break else d-- } } }
+                continue
             }
-        } catch (e: XmlPullParserException) {
-            throw IllegalArgumentException("Invalid layout XML: ${e.message}", e)
+            if (c == '/') {
+                val e = s.indexOf('>', i); if (e < 0) fail("unterminated end tag", s, i)
+                val name = s.substring(i + 1, e).trim()
+                i = e + 1
+                if (skipDepth > 0) { skipDepth--; continue }
+                if (stack.isEmpty()) fail("unexpected end tag </$name>", s, i)
+                val top = stack.removeAt(stack.size - 1)
+                if (top.tag != name) fail("end tag </$name> does not match <${top.tag}>", s, i)
+                val node = top.builder.build(top.children)
+                if (stack.isEmpty()) root = node else stack[stack.size - 1].children.add(node)
+                continue
+            }
+            // start tag
+            val nameStart = i
+            while (i < n && isNameChar(s[i])) i++
+            if (i == nameStart) fail("bad tag name", s, i)
+            val tag = s.substring(nameStart, i)
+            val simple = simpleName(tag)
+            val skipThis = skipDepth > 0 || simple == "include" || simple == "fragment" || simple == "ViewStub" || simple == "requestFocus"
+            if (skipThis && skipDepth == 0 && simple != "requestFocus") warnings.add("line ${lineOf(s, nameStart)}: <$tag> cannot be inlined and was skipped")
+            val builder = if (skipThis) null else NodeBuilder(if (simple == "merge") "FrameLayout" else simple)
+            var selfClose = false
+            while (true) {
+                while (i < n && s[i].isWhitespace()) i++
+                if (i >= n) fail("unterminated tag <$tag>", s, i)
+                val ch = s[i]
+                if (ch == '>') { i++; break }
+                if (ch == '/') { if (i + 1 < n && s[i + 1] == '>') { selfClose = true; i += 2; break } else fail("bad tag <$tag>", s, i) }
+                val an = i
+                while (i < n && isNameChar(s[i])) i++
+                if (i == an) fail("bad attribute in <$tag>", s, i)
+                val rawName = s.substring(an, i)
+                while (i < n && s[i].isWhitespace()) i++
+                if (i >= n || s[i] != '=') fail("attribute $rawName has no value", s, i)
+                i++
+                while (i < n && s[i].isWhitespace()) i++
+                if (i >= n || (s[i] != '"' && s[i] != '\'')) fail("attribute $rawName is not quoted", s, i)
+                val q = s[i]; val vs = i + 1
+                val ve = s.indexOf(q, vs); if (ve < 0) fail("unterminated attribute value", s, i)
+                i = ve + 1
+                if (rawName.startsWith("xmlns:")) {
+                    if (s.regionMatches(vs, TOOLS_NS, 0, TOOLS_NS.length) && ve - vs == TOOLS_NS.length)
+                        (toolsPrefixes ?: ArrayList<String>(1).also { toolsPrefixes = it }).add(rawName.substring(6))
+                    continue
+                }
+                if (builder == null) continue
+                var value = s.substring(vs, ve)
+                if (value.indexOf('&') >= 0) value = unescape(value)
+                builder.put(rawName, value, warnings, s, an, toolsPrefixes)
+            }
+            if (skipThis) { if (!selfClose) skipDepth++ }
+            else if (selfClose) {
+                val node = builder!!.build(emptyList())
+                if (stack.isEmpty()) root = node else stack[stack.size - 1].children.add(node)
+            } else stack.add(Frame(builder!!, tag))
         }
+        if (stack.isNotEmpty()) fail("unclosed element <${stack[stack.size - 1].tag}>", s, n)
         return Result(root ?: throw IllegalArgumentException("Layout XML has no root element"), warnings)
     }
 
-    private fun skipSubtree(p: XmlPullParser) {
-        var depth = 1
-        while (depth > 0) {
-            when (p.next()) {
-                XmlPullParser.START_TAG -> depth++
-                XmlPullParser.END_TAG -> depth--
-                XmlPullParser.END_DOCUMENT -> return
+    private fun unescape(v: String): String {
+        val sb = StringBuilder(v.length)
+        var i = 0
+        while (i < v.length) {
+            val c = v[i]
+            if (c != '&') { sb.append(c); i++; continue }
+            val e = v.indexOf(';', i)
+            if (e < 0) { sb.append(c); i++; continue }
+            when (val ent = v.substring(i + 1, e)) {
+                "amp" -> sb.append('&'); "lt" -> sb.append('<'); "gt" -> sb.append('>')
+                "quot" -> sb.append('"'); "apos" -> sb.append('\'')
+                else -> {
+                    val cp = if (ent.startsWith("#x")) ent.substring(2).toIntOrNull(16) else if (ent.startsWith("#")) ent.substring(1).toIntOrNull() else null
+                    if (cp != null) sb.appendCodePoint(cp) else sb.append('&').append(ent).append(';')
+                }
             }
+            i = e + 1
         }
+        return sb.toString()
     }
 
     private const val TOOLS_NS = "http://schemas.android.com/tools"
@@ -107,11 +176,13 @@ object AndroidXmlImporter {
         private var description: String? = null
         private var id: String? = null
 
-        fun put(namespace: String?, rawName: String, value: String, warnings: MutableList<String>, line: Int) {
-            if (rawName == "xmlns" || rawName.startsWith("xmlns:")) return
+        fun put(rawName: String, value: String, warnings: MutableList<String>, src: String, pos: Int, toolsPrefixes: List<String>?) {
+            if (rawName == "xmlns") return
             val colon = rawName.indexOf(':')
-            val prefix = if (colon < 0) "" else rawName.substring(0, colon)
-            if (prefix == "tools" || namespace == TOOLS_NS) return
+            if (colon >= 0) {
+                val prefix = rawName.substring(0, colon)
+                if (prefix == "tools" || (toolsPrefixes != null && prefix in toolsPrefixes)) return
+            }
             val name = if (colon < 0) rawName else rawName.substring(colon + 1)
             when (name) {
                 "id" -> id = value.substringAfterLast('/')
@@ -126,7 +197,7 @@ object AndroidXmlImporter {
                 "layout_marginBottom" -> lp()["marginBottom"] = value
                 "onClick" -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })["onClick"] = ActionBinding(value)
                 else ->
-                    if (name.startsWith("layout_")) warnings.add("line $line: $rawName has no Morpho equivalent and was skipped")
+                    if (name.startsWith("layout_")) warnings.add("line ${lineOf(src, pos)}: $rawName has no Morpho equivalent and was skipped")
                     else if (value.contains("@{")) (bindings ?: HashMap<String, String>().also { bindings = it })[name] = value
                     else attributes[name] = typed(value)
             }
