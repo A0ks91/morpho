@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Developer control (`MorphoView`): find views by layout id, read and set attributes by name through the same adapters as layouts, attach click, text-change and refresh listeners.
+- Lists: RecyclerView `layoutManager` (linear, grid, staggered), `spanCount`, `orientation`, `reverseLayout`, `hasFixedSize`, `itemAnimator`; `MorphoListAdapter` (background DiffUtil, view types, headers/footers, item click, load-more); `Morpho.inflate(context, blueprint)` for item templates. ListView `dividerHeight`, `choiceMode`, `fastScrollEnabled`, `stackFromBottom`; GridView reads typed values.
+- FlexboxLayout (container attrs and child `order`, `flexGrow`, `flexShrink`, `flexBasisPercent`, `alignSelf`) and SwipeRefreshLayout (`refreshing`, `colorScheme`, `progressBackgroundColor`, `distanceToTrigger`). New dependencies `androidx.swiperefreshlayout:swiperefreshlayout:1.2.0` and `com.google.android.flexbox:flexbox:3.0.0`, which apps receive transitively.
 - Runtime modules (`MorphoModules`): load, replace and unload code in a running app (new classes, view adapters, layout actions) from a dex jar with a mandatory SHA-256; atomic replace with rollback. See docs/RUNTIME_MODULES.md. Not device-verified.
 - Explicit API mode (strict) for the library: `internal` by default, `public` only for types developers use or that public signatures expose.
 - Binary input: `Morpho.inflateSync/inflateAsync/parseBlueprint` accept a `ByteArray` (MRPH) beside JSON, XML and MorphoML.
