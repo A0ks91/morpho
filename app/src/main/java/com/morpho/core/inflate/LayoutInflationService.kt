@@ -251,27 +251,13 @@ internal class LruMap<K, V>(private val maxSize: Int) {
 
 /**
  * Configuration for inflation behavior.
- *
- * enableBinaryCache / enablePrecompiled / enableMirAssets are kept as
- * deprecated no-ops so existing call sites keep compiling; the backing
- * formats were removed (see class docs). They return when one binary format
- * is rebuilt with round-trip tests.
  */
 internal data class InflationConfig(
-    @Deprecated("Binary cache formats were removed; this flag currently has no effect")
-    val enableBinaryCache: Boolean = false,
-    @Deprecated("Precompiled codegen is not wired into the build; this flag currently has no effect")
-    val enablePrecompiled: Boolean = false,
-    @Deprecated("MIR assets were removed; this flag currently has no effect")
-    val enableMirAssets: Boolean = false,
     val enableRenderNodeFastPath: Boolean = false,
     val fallbackEnabled: Boolean = true
 ) {
     companion object {
         fun fromMorpho(
-            enableBinaryCache: Boolean = false,
-            enablePrecompiled: Boolean = false,
-            enableMirAssets: Boolean = false,
             enableRenderNodeFastPath: Boolean = false,
             fallbackEnabled: Boolean = true
         ): InflationConfig {

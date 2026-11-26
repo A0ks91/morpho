@@ -63,9 +63,6 @@ public class MorphoEngine(
     // Configuration (Thread-safe via @Volatile)
     // =========================================================================
 
-    @Volatile public var enableBinaryCache: Boolean = true
-    @Volatile public var enablePrecompiled: Boolean = true
-    @Volatile public var enableMirAssets: Boolean = true
     @Volatile public var enableRenderNodeFastPath: Boolean = true
     @Volatile private var fallbackEnabled = true
 
@@ -123,9 +120,6 @@ public class MorphoEngine(
                 // Initialize subsystems (binary cache, precompiled blueprints, MIR, RenderNode, memory pressure)
                 MorphoInitializer.initialize(
                     context,
-                    enableBinaryCache = enableBinaryCache,
-                    enablePrecompiled = enablePrecompiled,
-                    enableMirAssets = enableMirAssets,
                     enableRenderNodeFastPath = enableRenderNodeFastPath
                 )
 
@@ -312,7 +306,6 @@ public class MorphoEngine(
     // Configuration Setters
     // =========================================================================
 
-    public fun setBinaryCacheEnabled(enabled: Boolean) { enableBinaryCache = enabled }
     public fun setFallbackEnabled(enabled: Boolean) { fallbackEnabled = enabled }
 
     // =========================================================================

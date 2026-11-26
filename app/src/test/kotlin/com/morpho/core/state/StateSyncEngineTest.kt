@@ -36,7 +36,7 @@ class StateSyncEngineTest {
     @Test fun noTempFileLeftBehind() {
         val f = file()
         StateSyncEngine.writeAtomically(f, mapOf("1" to TextState("x")))
-        assertNotNull(f.parentFile.listFiles()!!.single { it.name == "s.state" })
-        assertEquals(1, f.parentFile.listFiles()!!.size)
+        assertNotNull(f.parentFile!!.listFiles()!!.single { it.name == "s.state" })
+        assertEquals(1, f.parentFile!!.listFiles()!!.size)
     }
 }

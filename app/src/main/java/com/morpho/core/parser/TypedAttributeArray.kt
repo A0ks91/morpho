@@ -97,8 +97,7 @@ public class TypedAttributeArray(
             for (i in 1 until nb) { val k = boolK[i]; val v = boolV[i]; var j = i - 1
                 while (j >= 0 && boolK[j] > k) { boolK[j + 1] = boolK[j]; boolV[j + 1] = boolV[j]; j-- }
                 boolK[j + 1] = k; boolV[j + 1] = v }
-            @Suppress("UNCHECKED_CAST")
-            return TypedAttributeArray(intK, intV, floatK, floatV, stringK, stringV as Array<String?>, boolK, boolV)
+            return TypedAttributeArray(intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
         }
 
         public fun fromAttributes(attrs: Map<String, Any>): TypedAttributeArray {
