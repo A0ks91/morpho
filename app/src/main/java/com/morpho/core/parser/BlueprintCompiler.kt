@@ -23,27 +23,7 @@ public class BlueprintCompiler {
         var n = node
         while (canFlatten(n)) n = n.children!![0]
         val attributes = n.attributes
-        val sparse: SparseArray<Any?>
-        var typed: TypedAttributeArray? = null
-        var packed: PackedAttributeArray? = null
-        if (attributes == null || attributes.isEmpty()) {
-            sparse = SparseArray()
-            if (attributes != null) typed = TypedAttributeArray.fromIdsAndValues(IntArray(0), arrayOfNulls(0), 0)
-        } else {
-            val size = attributes.size
-            val ids = IntArray(size)
-            val vals = arrayOfNulls<Any?>(size)
-            sparse = SparseArray(size)
-            var i = 0
-            for ((k, v) in attributes) {
-                val id = attrIdFor(k)
-                ids[i] = id; vals[i] = v
-                sparse.put(id, v)
-                i++
-            }
-            typed = TypedAttributeArray.fromIdsAndValues(ids, vals, size)
-            packed = packFrom(ids, vals, size)
-        }
+        val stores = compileAttrStores(attributes)
         val (iKeys, iActions) = compileInteractions(n.interaction ?: emptyMap())
         val (aKeys, aValues) = compileAccessibility(n.accessibility)
         var flags = 0
@@ -63,12 +43,41 @@ public class BlueprintCompiler {
         }
         return ViewBlueprint(
             type = n.type, id = n.id, persistence = n.persistence,
-            attrs = sparse, typedAttrs = typed, packedAttrs = packed,
+            attrs = stores.sparse, typedAttrs = stores.typed, packedAttrs = stores.packed,
             interactKeys = iKeys, interactActions = iActions,
             accessKeys = aKeys, accessValues = aValues,
             layoutParams = compileLayoutParams(n.layoutParams ?: emptyMap()),
             children = children, flags = flags
         )
+    }
+
+    /** The three attribute stores from one pass over the map: each name is resolved once. */
+    private class AttrStores(
+        val sparse: SparseArray<Any?>,
+        val typed: TypedAttributeArray?,
+        val packed: PackedAttributeArray?
+    )
+
+    private fun compileAttrStores(attributes: Map<String, Any>?): AttrStores {
+        if (attributes == null || attributes.isEmpty()) {
+            return AttrStores(
+                SparseArray(),
+                if (attributes != null) TypedAttributeArray.fromIdsAndValues(IntArray(0), arrayOfNulls(0), 0) else null,
+                null
+            )
+        }
+        val size = attributes.size
+        val ids = IntArray(size)
+        val vals = arrayOfNulls<Any?>(size)
+        val sparse = SparseArray<Any?>(size)
+        var i = 0
+        for ((k, v) in attributes) {
+            val id = attrIdFor(k)
+            ids[i] = id; vals[i] = v
+            sparse.put(id, v)
+            i++
+        }
+        return AttrStores(sparse, TypedAttributeArray.fromIdsAndValues(ids, vals, size), packFrom(ids, vals, size))
     }
 
     private fun packFrom(ids: IntArray, vals: Array<Any?>, size: Int): PackedAttributeArray? {
@@ -102,9 +111,10 @@ public class BlueprintCompiler {
             return compileWithBindings(node.children!![0], dataVariables, path)
         }
 
-        val attrs = compileAttributes(node.attributes ?: emptyMap())
-        val typedAttrs = if (node.attributes != null) TypedAttributeArray.fromAttributes(node.attributes) else null
-        val packedAttrs = node.attributes?.let { compilePackedAttributes(it) }
+        val stores = compileAttrStores(node.attributes)
+        val attrs = stores.sparse
+        val typedAttrs = stores.typed
+        val packedAttrs = stores.packed
         val (iKeys, iActions) = compileInteractions(node.interaction ?: emptyMap())
         val (aKeys, aValues) = compileAccessibility(node.accessibility)
 
@@ -237,49 +247,6 @@ public class BlueprintCompiler {
     private fun attrIdFor(name: String): Int {
         val id = Attr.fromString(name)
         return if (id != 0) id else Attr.registerCustomAttr(name)
-    }
-
-    private fun compileAttributes(attrs: Map<String, Any>): SparseArray<Any?> {
-        val sparse = SparseArray<Any?>(attrs.size)
-        attrs.forEach { (k, v) -> sparse.put(attrIdFor(k), v) }
-        return sparse
-    }
-
-    // More efficient attribute compilation using PackedAttributeArray
-    private fun compilePackedAttributes(attrs: Map<String, Any>): PackedAttributeArray? {
-        val size = attrs.size
-        if (size == 0) return null
-
-        // Pre-allocate arrays for known size - avoids list allocations
-        val pairs = LongArray(size)
-        var count = 0
-
-        for ((k, v) in attrs) {
-            val id = attrIdFor(k)
-            val packed: Long? = when (v) {
-                is Int -> PackedAttributeArray.packPair(id, 0, v)
-                is Float -> PackedAttributeArray.packPair(id, 1, v.toRawBits())
-                is Boolean -> PackedAttributeArray.packPair(id, 2, if (v) 1 else 0)
-                is Double -> PackedAttributeArray.packPair(id, 1, v.toFloat().toRawBits())
-                is Long -> PackedAttributeArray.packPair(id, 0, v.toInt())
-                is String -> packStringValue(id, v)
-                else -> null
-            }
-            packed?.let {
-                pairs[count] = it
-                count++
-            }
-        }
-
-        if (count == 0) return null
-
-        // Resize if needed (for skipped String values)
-        val finalPairs = if (count < size) pairs.copyOf(count) else pairs
-
-        // Sort by key (upper 32 bits) using quicksort
-        sortPairsByKey(finalPairs)
-
-        return PackedAttributeArray.fromSortedPairs(finalPairs)
     }
 
     // In-place quicksort on LongArray by upper 32 bits (key)
