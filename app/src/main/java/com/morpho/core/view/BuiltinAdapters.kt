@@ -9,6 +9,15 @@ import android.widget.ViewFlipper
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.card.MaterialCardView
+import androidx.drawerlayout.widget.DrawerLayout
+import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.bottomappbar.BottomAppBar
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.navigation.NavigationView
+import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.slider.RangeSlider
+import com.google.android.material.slider.Slider
 import com.google.android.material.divider.MaterialDivider
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.morpho.adapters.DatePickerAdapter
@@ -212,6 +221,15 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("MaterialCardView", SubclassAdapter(::MaterialCardView, CardViewAdapter()))
         ViewFactoryRegistry.register("MaterialToolbar", SubclassAdapter(::MaterialToolbar, ToolbarAdapter()))
         ViewFactoryRegistry.register("AppBarLayout", SubclassAdapter(::AppBarLayout, LinearLayoutAdapter()))
+        ViewFactoryRegistry.register("Slider", SimpleViewAdapter(::Slider))
+        ViewFactoryRegistry.register("RangeSlider", SimpleViewAdapter(::RangeSlider))
+        ViewFactoryRegistry.register("DrawerLayout", SimpleViewAdapter(::DrawerLayout))
+        ViewFactoryRegistry.register("NavigationView", SubclassAdapter(::NavigationView, FrameLayoutAdapter()))
+        ViewFactoryRegistry.register("CollapsingToolbarLayout", SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()))
+        ViewFactoryRegistry.register("BottomAppBar", SubclassAdapter(::BottomAppBar, ToolbarAdapter()))
+        ViewFactoryRegistry.register("MaterialSwitch", SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()))
+        ViewFactoryRegistry.register("LinearProgressIndicator", SubclassAdapter(::LinearProgressIndicator, ProgressBarAdapter()))
+        ViewFactoryRegistry.register("CircularProgressIndicator", SubclassAdapter(::CircularProgressIndicator, ProgressBarAdapter()))
     }
 
     /**
@@ -237,7 +255,9 @@ internal object BuiltinAdapters {
         // Shared-adapter widgets
         "EditText", "AppCompatEditText", "TextInputEditText", "CheckBox", "RadioButton", "RadioGroup",
         "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Switch", "TextClock", "Chronometer",
-        "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout"
+        "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout",
+        "Slider", "RangeSlider", "DrawerLayout", "NavigationView", "CollapsingToolbarLayout", "BottomAppBar",
+        "MaterialSwitch", "LinearProgressIndicator", "CircularProgressIndicator"
     )
 
     /**
