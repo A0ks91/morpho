@@ -91,4 +91,37 @@ class ViewDataBinderTest {
         assertEquals(7, received.get())
         com.morpho.core.render.DirectAttributeSetters.clear()
     }
+
+    private class RecordingBindable : Bindable {
+        val written = HashMap<Int, Any?>()
+        override fun get(propId: Int): Any? = written[propId]
+        override fun set(propId: Int, value: Any?) { written[propId] = value }
+    }
+
+    private fun twoWayDecl(attr: Int, source: String) =
+        BindingDeclaration(attr, ExpressionParser.parse(source), isTwoWay = true)
+
+    @Test fun twoWayCheckedWritesBackToModel() {
+        val binder = ViewDataBinder()
+        val vm = RecordingBindable()
+        binder.bindViewModel(vm)
+        val checkBox = android.widget.CheckBox(context)
+        binder.bind(checkBox, listOf(twoWayDecl(Attr.CHECKED, "darkMode")))
+
+        checkBox.isChecked = true
+
+        val propId = ExpressionParser.extractPropertyId(ExpressionParser.parse("darkMode"))
+        assertEquals(true, vm.written[propId])
+    }
+
+    @Test fun checkedBindsFromModelToView() {
+        val binder = ViewDataBinder()
+        val checkBox = android.widget.CheckBox(context)
+        binder.setVariable("darkMode", true)
+        binder.bind(checkBox, listOf(decl(Attr.CHECKED, "darkMode")))
+        assertEquals(true, checkBox.isChecked)
+
+        binder.setVariable("darkMode", false)
+        assertEquals(false, checkBox.isChecked)
+    }
 }
