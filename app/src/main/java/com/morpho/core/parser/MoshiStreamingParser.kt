@@ -24,6 +24,13 @@ class MoshiStreamingParser : LayoutParser {
         val variables: Map<String, String> = emptyMap()
     )
 
+    private companion object {
+        val NODE_KEYS: JsonReader.Options = JsonReader.Options.of(
+            "type", "id", "persistence", "attributes", "layoutParams", "children",
+            "interaction", "accessibility", "focusable", "touchMode", "bindings"
+        )
+    }
+
     fun getDataBlock(): DataBlock? = dataBlock
 
     override fun parse(inputStream: InputStream): LayoutNode {
@@ -112,25 +119,26 @@ class MoshiStreamingParser : LayoutParser {
 
         reader.beginObject()
         while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "type" -> type = reader.nextString()
-                "id" -> id = reader.nextString()
-                "persistence" -> persistence = PersistenceMode.valueOf(reader.nextString().uppercase())
-                "attributes" -> attributes = readMap(reader)
-                "layoutParams" -> layoutParams = readMap(reader)
-                "children" -> {
+            // selectName matches the key against pre-built options without allocating a String per key.
+            when (reader.selectName(NODE_KEYS)) {
+                0 -> type = reader.nextString()
+                1 -> id = reader.nextString()
+                2 -> persistence = PersistenceMode.valueOf(reader.nextString().uppercase())
+                3 -> attributes = readMap(reader)
+                4 -> layoutParams = readMap(reader)
+                5 -> {
                     reader.beginArray()
                     val list = ArrayList<LayoutNode>(8)
                     while (reader.hasNext()) list.add(readViewNode(reader))
                     reader.endArray()
                     children = list
                 }
-                "interaction" -> interaction = readInteraction(reader)
-                "accessibility" -> accessibility = readAccessibility(reader)
-                "focusable" -> focusable = reader.nextBoolean()
-                "touchMode" -> touchMode = TouchMode.valueOf(reader.nextString().uppercase())
-                "bindings" -> bindings = readStringMap(reader)
-                else -> reader.skipValue()
+                6 -> interaction = readInteraction(reader)
+                7 -> accessibility = readAccessibility(reader)
+                8 -> focusable = reader.nextBoolean()
+                9 -> touchMode = TouchMode.valueOf(reader.nextString().uppercase())
+                10 -> bindings = readStringMap(reader)
+                else -> { reader.nextName(); reader.skipValue() }
             }
         }
         reader.endObject()
@@ -192,9 +200,9 @@ class MoshiStreamingParser : LayoutParser {
                 // Ints stay ints: reading everything as Double turned
                 // padding:16 into the float bits of 16.0 downstream
                 // (review round 1 #2).
-                val d = reader.nextDouble()
-                val i = d.toInt()
-                if (d == i.toDouble()) i else d.toFloat()
+                // Plain integers (the common case) skip double parsing.
+                val t = reader.nextString()
+                t.toIntOrNull() ?: t.toDouble().let { d -> val i = d.toInt(); if (d == i.toDouble()) i else d.toFloat() }
             }
             JsonReader.Token.BOOLEAN -> reader.nextBoolean()
             JsonReader.Token.NULL -> reader.nextNull()
