@@ -117,4 +117,8 @@ public object Morpho {
     @JvmStatic public fun setBinaryCacheEnabled(enabled: Boolean): Unit = engine.setBinaryCacheEnabled(enabled)
     @JvmStatic public fun setFallbackEnabled(enabled: Boolean): Unit = engine.setFallbackEnabled(enabled)
     @JvmStatic public fun clearCache(): Unit = engine.clearCache()
+
+    /** Builds a detached view tree from [blueprint], for example one list item per row. */
+    @JvmStatic public fun inflate(context: Context, blueprint: ViewBlueprint): View =
+        com.morpho.core.inflate.ViewInflator(context).inflate(blueprint)
 }

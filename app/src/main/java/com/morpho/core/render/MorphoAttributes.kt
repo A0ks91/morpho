@@ -311,6 +311,13 @@ public object Attr {
     public const val SWIPE_PROGRESS_BACKGROUND: Int = 1462
     public const val SWIPE_DISTANCE_TO_TRIGGER: Int = 1463
 
+    // RecyclerView attributes (1480-1489)
+    public const val RV_LAYOUT_MANAGER: Int = 1480
+    public const val RV_SPAN_COUNT: Int = 1481
+    public const val RV_REVERSE_LAYOUT: Int = 1482
+    public const val RV_FIXED_SIZE: Int = 1483
+    public const val RV_ITEM_ANIMATOR: Int = 1484
+
     public const val CUSTOM_ATTR_START: Int = CustomAttributes.CUSTOM_ATTR_START
 
     /**
@@ -578,6 +585,11 @@ public object Attr {
             SWIPE_COLOR_SCHEME to "colorScheme",
             SWIPE_PROGRESS_BACKGROUND to "progressBackgroundColor",
             SWIPE_DISTANCE_TO_TRIGGER to "distanceToTrigger",
+            RV_LAYOUT_MANAGER to "layoutManager",
+            RV_SPAN_COUNT to "spanCount",
+            RV_REVERSE_LAYOUT to "reverseLayout",
+            RV_FIXED_SIZE to "hasFixedSize",
+            RV_ITEM_ANIMATOR to "itemAnimator",
 
             // FlexboxLayout (1420-1429)
             FLEX_DIRECTION to "flexDirection",
