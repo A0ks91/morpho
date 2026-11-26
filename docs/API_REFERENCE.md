@@ -20,6 +20,16 @@ Main entry point for the Morpho UI framework.
 | `setViewModel(cacheKey, viewModel)` | Bind a view model |
 | `rebind(cacheKey)` | Re-evaluate all bindings |
 | `setBindingVariable(cacheKey, name, value)` | Set a binding variable |
+| `enableRenderNodeFastPath` | Global switch for the RenderNode fast path (default on; costs nothing until a view opts in) |
+
+### Per-view render caching (`cacheLayer`)
+
+Mark a view that stays visually static with `cacheLayer="true"` to give it a
+hardware layer (RenderNode fast path): faster redraws in exchange for one GPU
+layer per marked view. Works in every format (XML, JSON, MorphoML, binary),
+has to be set per view, and unmarked views are never touched, so the default
+is off. Put it on views that do not change; a frequently changing view would
+re-record its layer on every change. Recycled views have the layer cleared.
 
 ## Parsing & Compilation
 

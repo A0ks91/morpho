@@ -51,6 +51,7 @@ internal class ViewInflator(private val context: Context) {
             adapter?.applyAttributes(view, blueprint)
             interactionController.bind(view, blueprint)
             AccessibilityInjector.inject(view, blueprint)
+            RenderNodeFastPath.applyIfMarked(view, blueprint)
             MorphoTags.setAppliedBlueprint(view, blueprint)
             return view
         }
@@ -80,6 +81,7 @@ internal class ViewInflator(private val context: Context) {
 
         interactionController.bind(view, blueprint)
         AccessibilityInjector.inject(view, blueprint)
+        RenderNodeFastPath.applyIfMarked(view, blueprint)
 
         if (view is ViewGroup) {
             if (view.isNotEmpty()) view.removeAllViews()
