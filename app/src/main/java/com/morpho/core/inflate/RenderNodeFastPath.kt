@@ -2,52 +2,35 @@ package com.morpho.core.inflate
 
 import android.os.Build
 import android.view.View
-import android.view.ViewGroup
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
 
+/**
+ * RenderNode fast path: an opt-in, per-view hardware layer.
+ *
+ * The developer marks a view that will not change with `cacheLayer="true"`
+ * (works in XML, JSON, MorphoML and binary - every format lands in the same
+ * attribute store). Only marked views get [View.LAYER_TYPE_HARDWARE]; unmarked
+ * views are never touched, so the default is off and costs nothing. The global
+ * [com.morpho.api.Morpho.enableRenderNodeFastPath] switch disables the feature
+ * entirely.
+ *
+ * A hardware layer is always correct (Android re-records it on invalidate), it
+ * is a speed/memory tradeoff: faster redraws for static views, GPU memory per
+ * layer. That is why the marker belongs on views that stay visually static.
+ */
 internal object RenderNodeFastPath {
 
     private var enabled = true
 
     fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 29
 
-    fun inflateWithCache(
-        inflater: ViewInflator,
-        blueprint: ViewBlueprint
-    ): View {
-        val view = inflater.inflate(blueprint)
-
-        if (!isSupported()) return view
-        if (hasInteractions(blueprint)) return view
-
-        enableLayerCache(view)
-        return view
-    }
-
-    private fun hasInteractions(bp: ViewBlueprint): Boolean {
-        if (bp.interactKeys.isNotEmpty()) return true
-        for (child in bp.children) {
-            if (hasInteractions(child)) return true
-        }
-        return false
-    }
-
-    private fun enableLayerCache(view: View) {
-        if (isSupported()) {
+    /** Applies the hardware layer when [blueprint] is marked with cacheLayer. */
+    fun applyIfMarked(view: View, blueprint: ViewBlueprint) {
+        if (!isSupported()) return
+        if (blueprint.getBooleanAttr(Attr.CACHE_LAYER, false)) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         }
-        if (view is ViewGroup) {
-            view.clipChildren = false
-        }
-        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(v: View) {
-                val parent = v.parent as? ViewGroup
-                if (parent != null && isSupported()) {
-                    parent.setLayerType(View.LAYER_TYPE_HARDWARE, null)
-                }
-            }
-            override fun onViewDetachedFromWindow(v: View) {}
-        })
     }
 
     fun setEnabled(enabled: Boolean) {

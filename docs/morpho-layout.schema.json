@@ -79,6 +79,7 @@
         "boxStrokeColor",
         "boxStrokeWidth",
         "boxStrokeWidthFocused",
+        "cacheLayer",
         "cardBackgroundColor",
         "cardCornerRadius",
         "cardElevation",

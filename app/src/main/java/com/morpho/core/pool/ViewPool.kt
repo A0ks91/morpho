@@ -237,6 +237,9 @@ internal object ViewPool {
         view.rotationY = 0f
         view.isEnabled = true
         view.isFocusable = false
+        // RenderNode fast path (cacheLayer): a recycled view must not keep a
+        // hardware layer it never asked for.
+        view.setLayerType(View.LAYER_TYPE_NONE, null)
 
         if (view is android.widget.TextView) {
             view.text = ""

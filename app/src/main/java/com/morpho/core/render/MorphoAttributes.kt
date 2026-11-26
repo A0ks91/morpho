@@ -67,6 +67,8 @@ public object Attr {
     public const val FITS_SYSTEM_WINDOWS: Int = 26
     public const val CLIP_TO_PADDING: Int = 27
     public const val TAG: Int = 28
+    /** Opt-in: mark a static view for the RenderNode fast path (hardware layer). */
+    public const val CACHE_LAYER: Int = 29
 
     // Text attributes (100-199)
     public const val TEXT: Int = 100
@@ -371,6 +373,7 @@ public object Attr {
             LAYER_TYPE to "layerType",
             TRANSITION_NAME to "transitionName",
             TAG to "tag",
+            CACHE_LAYER to "cacheLayer",
             FITS_SYSTEM_WINDOWS to "fitsSystemWindows",
             CLIP_TO_PADDING to "clipToPadding",
 

@@ -63,7 +63,16 @@ public class MorphoEngine(
     // Configuration (Thread-safe via @Volatile)
     // =========================================================================
 
+    /**
+     * Global switch for the per-view RenderNode fast path. Default true: the
+     * feature still costs nothing until a view is marked `cacheLayer="true"`;
+     * set false to disable it app-wide.
+     */
     @Volatile public var enableRenderNodeFastPath: Boolean = true
+        set(value) {
+            field = value
+            com.morpho.core.inflate.RenderNodeFastPath.setEnabled(value)
+        }
     @Volatile private var fallbackEnabled = true
 
 
