@@ -248,6 +248,14 @@ internal object ViewPool {
             view.setOnCheckedChangeListener(null)
             view.isChecked = false
         }
+        // Two-way binding listeners (progress/rating): a recycled view must
+        // not keep writing back into the binder scope it came from.
+        if (view is android.widget.SeekBar) {
+            view.setOnSeekBarChangeListener(null)
+        }
+        if (view is android.widget.RatingBar) {
+            view.setOnRatingBarChangeListener(null)
+        }
         if (view is ViewGroup) {
             view.removeAllViews()
         }
