@@ -19,6 +19,14 @@ internal class BottomNavigationViewAdapter : ViewAdapter<BottomNavigationView> {
                 Attr.LABEL_VISIBILITY_MODE -> bn.labelVisibilityMode = value
             }
         })
+        // Typed-store aware readers (the handler above only sees the packed and sparse stores).
+        blueprint.colorStateList(Attr.ITEM_ICON_TINT)?.let { view.itemIconTintList = it }
+        blueprint.colorStateList(Attr.ITEM_TEXT_COLOR)?.let { view.itemTextColor = it }
+        blueprint.colorStateList(Attr.ITEM_RIPPLE_COLOR)?.let { view.itemRippleColor = it }
+        blueprint.colorStateList(Attr.ITEM_BACKGROUND)?.let {
+            view.itemBackground = android.graphics.drawable.ColorDrawable(it.defaultColor)
+        }
+        blueprint.intOrNull(Attr.LABEL_VISIBILITY_MODE)?.let { view.labelVisibilityMode = it }
     }
     override fun reset(view: BottomNavigationView) {
         MorphoTags.setBlueprintId(view, null); MorphoTags.setInteractionData(view, null)
