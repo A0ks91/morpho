@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.ListView
 import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
 
 /**
  * View adapter for [android.widget.ListView] that maps server-driven blueprint attributes
@@ -43,6 +44,18 @@ internal class ListViewAdapter : ViewAdapter<ListView> {
     override fun applyAttributes(view: ListView, blueprint: ViewBlueprint) {
         /** Apply shared view properties: visibility, alpha, background, padding. */
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        blueprint.intOrNull(Attr.LIST_DIVIDER_HEIGHT)?.let { view.dividerHeight = it }
+        blueprint.string(Attr.LIST_CHOICE_MODE)?.let { name ->
+            view.choiceMode = when (name.lowercase().replace("_", "")) {
+                "single" -> ListView.CHOICE_MODE_SINGLE
+                "multiple" -> ListView.CHOICE_MODE_MULTIPLE
+                "multiplemodal" -> ListView.CHOICE_MODE_MULTIPLE_MODAL
+                "none" -> ListView.CHOICE_MODE_NONE
+                else -> name.toIntOrNull() ?: view.choiceMode
+            }
+        }
+        blueprint.flag(Attr.LIST_FAST_SCROLL)?.let { view.isFastScrollEnabled = it }
+        blueprint.flag(Attr.LIST_STACK_FROM_BOTTOM)?.let { view.isStackFromBottom = it }
     }
 
     /**

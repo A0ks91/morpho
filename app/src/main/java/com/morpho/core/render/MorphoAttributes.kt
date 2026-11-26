@@ -318,6 +318,12 @@ public object Attr {
     public const val RV_FIXED_SIZE: Int = 1483
     public const val RV_ITEM_ANIMATOR: Int = 1484
 
+    // ListView attributes (1490-1499)
+    public const val LIST_DIVIDER_HEIGHT: Int = 1490
+    public const val LIST_CHOICE_MODE: Int = 1491
+    public const val LIST_FAST_SCROLL: Int = 1492
+    public const val LIST_STACK_FROM_BOTTOM: Int = 1493
+
     public const val CUSTOM_ATTR_START: Int = CustomAttributes.CUSTOM_ATTR_START
 
     /**
@@ -590,6 +596,10 @@ public object Attr {
             RV_REVERSE_LAYOUT to "reverseLayout",
             RV_FIXED_SIZE to "hasFixedSize",
             RV_ITEM_ANIMATOR to "itemAnimator",
+            LIST_DIVIDER_HEIGHT to "dividerHeight",
+            LIST_CHOICE_MODE to "choiceMode",
+            LIST_FAST_SCROLL to "fastScrollEnabled",
+            LIST_STACK_FROM_BOTTOM to "stackFromBottom",
 
             // FlexboxLayout (1420-1429)
             FLEX_DIRECTION to "flexDirection",
