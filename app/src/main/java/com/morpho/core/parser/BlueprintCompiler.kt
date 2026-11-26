@@ -28,7 +28,7 @@ class BlueprintCompiler {
 
         val attrs = compileAttributes(node.attributes ?: emptyMap())
         val typedAttrs = if (node.attributes != null) TypedAttributeArray.fromAttributes(node.attributes) else null
-        val packedAttrs = if (node.attributes != null) compilePackedAttributes(node.attributes!!) else null
+        val packedAttrs = node.attributes?.let { compilePackedAttributes(it) }
         val (iKeys, iActions) = compileInteractions(node.interaction ?: emptyMap())
         val (aKeys, aValues) = compileAccessibility(node.accessibility)
 

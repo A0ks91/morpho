@@ -48,7 +48,7 @@ object StateManager {
     private fun traverseAndSave(view: View, store: SparseArray<ViewState>) {
         val id = view.id
         if (id != View.NO_ID) {
-            val serializer = ViewStateRegistry.getSerializer(view.javaClass) as? ViewStateSerializer<View>
+            val serializer = ViewStateRegistry.getSerializer(view.javaClass)
             serializer?.serialize(view)?.let { state ->
                 store.put(id, state)
             }

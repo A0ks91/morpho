@@ -10,6 +10,7 @@ import com.morpho.core.parser.ViewBlueprint
 class TabLayoutAdapter : ViewAdapter<TabLayout> {
     override fun createView(context: Context): TabLayout = TabLayout(context)
 
+    @Suppress("DEPRECATION") // no non-deprecated Material equivalent for these two setters
     override fun applyAttributes(view: TabLayout, blueprint: ViewBlueprint) {
         var tabTextColor = 0; var tabSelectedTextColor = 0
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->

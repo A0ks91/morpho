@@ -63,7 +63,7 @@ android {
     kotlin {
         compilerOptions {
             freeCompilerArgs.addAll(
-                "-Xjvm-default=all"
+                "-jvm-default=no-compatibility"
             )
         }
     }
@@ -128,7 +128,7 @@ dependencies {
 // Publishing (JitPack and Maven Central). Nothing is published by building.
 // ---------------------------------------------------------------------------
 
-val javadocJar by tasks.registering(Jar::class) {
+val javadocJar = tasks.register<Jar>("javadocJar") {
     // Maven Central requires a javadoc jar; Kotlin docs are in the README for now.
     archiveClassifier.set("javadoc")
     from(rootProject.file("README.md"))

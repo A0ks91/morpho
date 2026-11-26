@@ -87,7 +87,7 @@ object ViewPool {
         val clampedSize = size.coerceAtMost(maxPoolSize)
         types.forEach { type ->
             val entry = typePool.getOrPut(type) { TypePoolEntry(clampedSize, Array(clampedSize) { null }) }
-            val adapter = ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<*>
+            val adapter = ViewFactoryRegistry.getAdapter(type)
             adapter?.let { a ->
                 val toCreate = clampedSize - entry.count
                 if (toCreate > 0) {
@@ -110,7 +110,7 @@ object ViewPool {
         for ((type, freq) in typeCounts) {
             val needed = (countPerType * freq).coerceIn(1, maxPoolSize)
             val entry = typePool.getOrPut(type) { TypePoolEntry(needed, Array(needed) { null }) }
-            val adapter = ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<*>
+            val adapter = ViewFactoryRegistry.getAdapter(type)
             adapter?.let { a ->
                 val toCreate = (needed - entry.count).coerceAtLeast(0)
                 if (toCreate > 0) {
@@ -149,7 +149,7 @@ object ViewPool {
         }
 
         metrics.misses.incrementAndGet()
-        val createdView = (ViewFactoryRegistry.getAdapter(type) as? ViewAdapter<*>)?.createView(context)
+        val createdView = (ViewFactoryRegistry.getAdapter(type))?.createView(context)
             ?: throw IllegalArgumentException("No adapter registered for type: $type")
 
         // If persistent, store in persistent pool

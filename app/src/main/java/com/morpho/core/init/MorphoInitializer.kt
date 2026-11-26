@@ -62,6 +62,7 @@ object MorphoInitializer {
         try {
             context.applicationContext.registerComponentCallbacks(object : ComponentCallbacks2 {
                 override fun onConfigurationChanged(newConfig: Configuration) {}
+                @Suppress("OVERRIDE_DEPRECATION")
                 override fun onLowMemory() = MemoryPressureManager.onLowMemory()
                 override fun onTrimMemory(level: Int) = MemoryPressureManager.onTrim(level)
             })

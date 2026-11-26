@@ -10,6 +10,7 @@ import com.morpho.core.parser.ViewBlueprint
 class ChipAdapter : ViewAdapter<Chip> {
     override fun createView(context: Context): Chip = Chip(context)
 
+    @Suppress("DEPRECATION") // no non-deprecated Material equivalent for these two setters
     override fun applyAttributes(view: Chip, blueprint: ViewBlueprint) {
         var hasChipIcon = false; var chipIconRes = 0; var chipIconEnabled = -1
         var hasCloseIcon = false; var closeIconRes = 0; var closeIconEnabled = -1

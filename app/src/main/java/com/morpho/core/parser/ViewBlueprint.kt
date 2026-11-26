@@ -101,7 +101,6 @@ data class ViewBlueprint(
     fun getAttrCount(): Int = packedAttrs?.size
             ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
             ?: attrs.size()
-            ?: 0
 
     fun getInteraction(eventId: Int): ActionBinding? {
         for (i in interactKeys.indices) {
@@ -170,9 +169,9 @@ data class ViewBlueprint(
 
         // Use packed/typed attrs for hash if available (more efficient)
         if (packedAttrs != null) {
-            result = 31 * result + packedAttrs!!.hashCode()
+            result = 31 * result + packedAttrs.hashCode()
         } else if (typedAttrs != null) {
-            result = 31 * result + typedAttrs!!.hashCode()
+            result = 31 * result + typedAttrs.hashCode()
         } else {
             val size = attrs.size()
             for (i in 0 until size) {
