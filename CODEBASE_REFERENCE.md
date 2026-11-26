@@ -54,13 +54,16 @@ morpho/
 
 ```json
 {
-  "type": "LinearLayout",
-  "id": "root",
-  "layoutParams": {"width": "match_parent", "height": "wrap_content"},
-  "attributes": {"orientation": "vertical", "padding": "16"},
-  "children": [
-    {"type": "TextView", "attributes": {"text": "Hello World"}}
-  ]
+  "version": 1,
+  "root": {
+    "type": "LinearLayout",
+    "id": "root",
+    "layoutParams": {"width": "match_parent", "height": "wrap_content"},
+    "attributes": {"orientation": "vertical", "padding": "16"},
+    "children": [
+      {"type": "TextView", "attributes": {"text": "Hello World"}}
+    ]
+  }
 }
 ```
 
@@ -739,50 +742,53 @@ ViewFactoryRegistry.register("MyWidget", MyWidgetAdapter())
 ### Server Layout JSON Format
 ```json
 {
-  "type": "LinearLayout",
-  "id": "root",
-  "layoutParams": {
-    "width": "match_parent",
-    "height": "wrap_content",
-    "margins": "16dp"
-  },
-  "attributes": {
-    "orientation": "vertical",
-    "padding": "16dp",
-    "background": "#FFFFFF"
-  },
-  "interaction": {
-    "onClick": {
-      "action": "navigate",
-      "target": "detail_screen"
-    }
-  },
-  "accessibility": {
-    "contentDescription": "Main container"
-  },
-  "children": [
-    {
-      "type": "TextView",
-      "attributes": {
-        "text": "@string/welcome",
-        "textSize": "24sp",
-        "textColor": "#333333"
+  "version": 1,
+  "root": {
+    "type": "LinearLayout",
+    "id": "root",
+    "layoutParams": {
+      "width": "match_parent",
+      "height": "wrap_content",
+      "margins": "16dp"
+    },
+    "attributes": {
+      "orientation": "vertical",
+      "padding": "16dp",
+      "background": "#FFFFFF"
+    },
+    "interaction": {
+      "onClick": {
+        "action": "navigate",
+        "target": "detail_screen"
       }
     },
-    {
-      "type": "Button",
-      "attributes": {
-        "text": "Click Me",
-        "background": "@color/primary"
+    "accessibility": {
+      "contentDescription": "Main container"
+    },
+    "children": [
+      {
+        "type": "TextView",
+        "attributes": {
+          "text": "@string/welcome",
+          "textSize": "24sp",
+          "textColor": "#333333"
+        }
       },
-      "interaction": {
-        "onClick": {
-          "action": "toast",
-          "target": "Hello World!"
+      {
+        "type": "Button",
+        "attributes": {
+          "text": "Click Me",
+          "background": "@color/primary"
+        },
+        "interaction": {
+          "onClick": {
+            "action": "toast",
+            "target": "Hello World!"
+          }
         }
       }
-    }
-  ]
+    ]
+  }
 }
 ```
 

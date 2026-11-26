@@ -45,14 +45,19 @@ Dependency injection: `Morpho` is a static facade over a `MorphoEngine`. Create 
 
 ```json
 {
-  "type": "LinearLayout",
-  "orientation": "vertical",
-  "children": [
-    { "type": "TextView", "text": "Hello @{user.name}" },
-    { "type": "TextView", "visibility": "@{count > 0 ? 0 : 2}", "text": "@{count} items" }
-  ]
+  "version": 1,
+  "root": {
+    "type": "LinearLayout",
+    "attributes": { "orientation": "vertical" },
+    "children": [
+      { "type": "TextView", "bindings": { "text": "Hello @{user.name}" } },
+      { "type": "TextView", "bindings": { "visibility": "@{count > 0 ? 0 : 2}", "text": "@{count} items" } }
+    ]
+  }
 }
 ```
+
+A layout file has a `root` node. Each node has a `type`, optional `id`, `attributes` (static values), `layoutParams`, `bindings` (attribute name to expression), `interaction`, `accessibility` and `children`.
 
 Binding expressions use `@{...}` (one way) and `@={...}` (two way). Values are typed (Int, Float, Boolean, String, null). Supported: `+ - * /`, comparisons, `== !=`, `&& || !` (and `and or not`), `cond ? a : b`, and string literals.
 
