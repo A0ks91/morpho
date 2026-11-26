@@ -101,4 +101,37 @@ class AndroidXmlImporterTest {
         try { AndroidXmlImporter.import("<LinearLayout><TextView></LinearLayout>"); fail() }
         catch (e: IllegalArgumentException) { assertNotNull(e.message); assertTrue(e.message!!.startsWith("Invalid layout XML")) }
     }
+
+
+    @Test fun numericAttributeValuesKeepTheirTypesLikeJson() {
+        val r = AndroidXmlImporter.import("""
+            <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android">
+                <TextView
+                    android:alpha="0.5"
+                    android:elevation="-1.5"
+                    android:maxLines="2"
+                    android:enabled="true"
+                    android:textSize="18sp" />
+            </LinearLayout>
+        """.trimIndent())
+        val attrs = r.root.children!![0].attributes!!
+        assertEquals(0.5f, attrs["alpha"])
+        assertEquals(-1.5f, attrs["elevation"])
+        assertEquals(2, attrs["maxLines"])
+        assertEquals(true, attrs["enabled"])
+        assertEquals("18sp", attrs["textSize"])
+    }
+
+    @Test fun xmlAndJsonProduceTheSameAttributeTypes() {
+        val xmlNode = AndroidXmlImporter.import("""
+            <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android">
+                <TextView android:alpha="0.5" android:maxLines="2" android:enabled="false" android:text="hi" />
+            </LinearLayout>
+        """.trimIndent()).root.children!![0]
+        val jsonNode = com.morpho.core.parser.JsonLayoutScanner("""
+            {"version":1,"root":{"type":"LinearLayout","children":[
+              {"type":"TextView","attributes":{"alpha":0.5,"maxLines":2,"enabled":false,"text":"hi"}}]}}
+        """.trimIndent()).parseDocument().children!![0]
+        assertEquals(jsonNode.attributes, xmlNode.attributes)
+    }
 }

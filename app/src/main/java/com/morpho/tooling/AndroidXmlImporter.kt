@@ -214,11 +214,22 @@ public object AndroidXmlImporter {
 
         private fun dimension(v: String): Any = if (v == "fill_parent") "match_parent" else v
 
+        // Same typing as the JSON scanner: whole numbers are Int, decimals are
+        // Float, so a layout compiles to the same tree whether it came from
+        // XML or JSON (the old version left decimals as strings).
         private fun typed(v: String): Any {
             if (v == "true") return true
             if (v == "false") return false
             val c = if (v.isEmpty()) ' ' else v[0]
-            if (c.isDigit() || c == '-') v.toIntOrNull()?.let { return it }
+            if (c.isDigit() || c == '-' || c == '.') {
+                v.toIntOrNull()?.let { return it }
+                if (v.any { it == '.' || it == 'e' || it == 'E' }) {
+                    v.toDoubleOrNull()?.let { d ->
+                        val i = d.toInt()
+                        return if (d == i.toDouble() && !d.isInfinite()) i else d.toFloat()
+                    }
+                }
+            }
             return v
         }
 
