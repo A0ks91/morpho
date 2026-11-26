@@ -22,6 +22,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "morpho"
 include(":app")
+include(":sample")
 
 // NOTE: :ksp-processor and the morpho-gradle-plugin composite build are
 // temporarily excluded from the build. Their generated code carried wrong
