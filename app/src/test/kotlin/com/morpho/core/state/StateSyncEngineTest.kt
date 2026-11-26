@@ -1,0 +1,34 @@
+package com.morpho.core.state
+
+import java.nio.file.Files
+import java.util.Random
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+
+class StateSyncEngineTest {
+    private fun file() = Files.createTempDirectory("morpho-state").resolve("s.state").toFile()
+
+    @Test fun roundTripsMixedState() {
+        val f = file()
+        val state = mapOf<String, ViewState>("1" to TextState("héllo"), "2" to CheckState(true), "3" to ScrollState(4, 5), "4" to ProgressState(70))
+        StateSyncEngine.writeAtomically(f, state)
+        assertEquals(state, StateSyncEngine.readFile(f))
+    }
+
+    @Test fun incompressibleStateIsNotTruncated() {
+        val f = file()
+        val rnd = Random(7)
+        val state = HashMap<String, ViewState>()
+        for (i in 0 until 400) state["$i"] = TextState(String(CharArray(60) { ('!'.code + rnd.nextInt(90)).toChar() }))
+        StateSyncEngine.writeAtomically(f, state)
+        assertEquals(state, StateSyncEngine.readFile(f))
+    }
+
+    @Test fun noTempFileLeftBehind() {
+        val f = file()
+        StateSyncEngine.writeAtomically(f, mapOf("1" to TextState("x")))
+        assertNotNull(f.parentFile.listFiles()!!.single { it.name == "s.state" })
+        assertEquals(1, f.parentFile.listFiles()!!.size)
+    }
+}
