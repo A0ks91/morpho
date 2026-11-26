@@ -71,7 +71,9 @@ data class ViewBlueprint(
         }
     }
 
+    /** Typed store first (where string attributes live), then the sparse store. */
     fun getStringAttr(keyId: Int): String? {
+        typedAttrs?.getString(keyId)?.let { return it }
         val v = getAttr(keyId)
         return v?.toString()
     }
