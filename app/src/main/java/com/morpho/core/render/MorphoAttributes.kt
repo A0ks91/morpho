@@ -324,6 +324,13 @@ public object Attr {
     public const val LIST_FAST_SCROLL: Int = 1492
     public const val LIST_STACK_FROM_BOTTOM: Int = 1493
 
+    // Slider / RangeSlider attributes (1500-1509)
+    public const val SLIDER_VALUE_FROM: Int = 1500
+    public const val SLIDER_VALUE_TO: Int = 1501
+    public const val SLIDER_STEP_SIZE: Int = 1502
+    public const val SLIDER_VALUE: Int = 1503
+    public const val SLIDER_VALUES: Int = 1504
+
     public const val CUSTOM_ATTR_START: Int = CustomAttributes.CUSTOM_ATTR_START
 
     /**
@@ -600,6 +607,11 @@ public object Attr {
             LIST_CHOICE_MODE to "choiceMode",
             LIST_FAST_SCROLL to "fastScrollEnabled",
             LIST_STACK_FROM_BOTTOM to "stackFromBottom",
+            SLIDER_VALUE_FROM to "valueFrom",
+            SLIDER_VALUE_TO to "valueTo",
+            SLIDER_STEP_SIZE to "stepSize",
+            SLIDER_VALUE to "value",
+            SLIDER_VALUES to "values",
 
             // FlexboxLayout (1420-1429)
             FLEX_DIRECTION to "flexDirection",

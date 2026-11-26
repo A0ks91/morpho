@@ -271,6 +271,7 @@
         "stackFromBottom",
         "startIconDrawable",
         "statusBarBackground",
+        "stepSize",
         "stretchMode",
         "strokeColor",
         "strokeTint",
@@ -310,6 +311,10 @@
         "translationY",
         "translationZ",
         "useDefaultMargins",
+        "value",
+        "valueFrom",
+        "valueTo",
+        "values",
         "verticalSpacing",
         "visibility",
         "weight"
