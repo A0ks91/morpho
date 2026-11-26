@@ -20,9 +20,10 @@ internal class CardViewAdapter : ViewAdapter<CardView> {
                 Attr.CARD_PREVENT_CORNER_OVERLAP -> cv.preventCornerOverlap = value == 1
                 Attr.CARD_USE_COMPAT_PADDING -> cv.useCompatPadding = value == 1
                 Attr.CONTENT_PADDING -> cp = value
-                Attr.CONTENT_PADDING_LEFT -> { cpL = value; hasCpSides = true }
+                Attr.CARD_MAX_ELEVATION -> cv.maxCardElevation = Float.fromBits(value)
+                Attr.CONTENT_PADDING_LEFT, Attr.CONTENT_PADDING_START -> { cpL = value; hasCpSides = true }
                 Attr.CONTENT_PADDING_TOP -> { cpT = value; hasCpSides = true }
-                Attr.CONTENT_PADDING_RIGHT -> { cpR = value; hasCpSides = true }
+                Attr.CONTENT_PADDING_RIGHT, Attr.CONTENT_PADDING_END -> { cpR = value; hasCpSides = true }
                 Attr.CONTENT_PADDING_BOTTOM -> { cpB = value; hasCpSides = true }
             }
         })
