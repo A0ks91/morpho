@@ -11,6 +11,8 @@ object ResourceResolver {
     private val resolvedCache = ConcurrentHashMap<String, Any>(128)
 
     fun resolve(context: Context, value: String): Any? {
+        // Tokens depend on the active theme and night mode, so they are never cached.
+        if (value.startsWith("@token/")) return MorphoTheme.resolveToken(context, value.substring(7))
         resolvedCache[value]?.let { return it }
 
         val result = resolveImpl(context, value)
