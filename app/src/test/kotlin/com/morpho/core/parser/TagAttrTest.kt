@@ -16,4 +16,10 @@ class TagAttrTest {
         val bp = BlueprintCompiler().compile(LayoutNode(type = "View", attributes = mapOf("tag" to "hero")))
         assertEquals("hero", bp.typedAttrs?.getString(Attr.TAG))
     }
+
+    @Test fun getStringAttrReadsTheTypedStore() {
+        val bp = BlueprintCompiler().compile(LayoutNode(type = "Toolbar", attributes = mapOf("title" to "Home", "orientation" to "vertical")))
+        assertEquals("Home", bp.getStringAttr(Attr.TITLE))
+        assertEquals("vertical", bp.getStringAttr(Attr.ORIENTATION))
+    }
 }

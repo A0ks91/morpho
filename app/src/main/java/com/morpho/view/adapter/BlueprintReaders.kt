@@ -6,8 +6,7 @@ import com.morpho.core.parser.ViewBlueprint
  * Reads one attribute from whichever storage holds it (packed, typed strings,
  * sparse), so adapters do not each repeat the fallback chain.
  */
-internal fun ViewBlueprint.string(id: Int): String? =
-    typedAttrs?.getString(id) ?: getStringAttr(id)
+internal fun ViewBlueprint.string(id: Int): String? = getStringAttr(id)
 
 /** Boolean that also accepts the strings "true" and "false". */
 internal fun ViewBlueprint.flag(id: Int): Boolean? {
