@@ -103,6 +103,8 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.material)
     implementation(libs.androidx.cardview)
+    implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.flexbox)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

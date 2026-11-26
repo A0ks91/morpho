@@ -305,6 +305,12 @@ public object Attr {
     public const val GRID_ALIGNMENT_MODE: Int = 1442
     public const val USE_DEFAULT_MARGINS: Int = 1443
 
+    // SwipeRefreshLayout attributes (1460-1479)
+    public const val SWIPE_REFRESHING: Int = 1460
+    public const val SWIPE_COLOR_SCHEME: Int = 1461
+    public const val SWIPE_PROGRESS_BACKGROUND: Int = 1462
+    public const val SWIPE_DISTANCE_TO_TRIGGER: Int = 1463
+
     public const val CUSTOM_ATTR_START: Int = CustomAttributes.CUSTOM_ATTR_START
 
     /**
@@ -566,6 +572,12 @@ public object Attr {
             CONTENT_PADDING_START to "contentPaddingStart",
             CONTENT_PADDING_END to "contentPaddingEnd",
             CARD_MAX_ELEVATION to "cardMaxElevation",
+
+            // SwipeRefreshLayout (1460-1463)
+            SWIPE_REFRESHING to "refreshing",
+            SWIPE_COLOR_SCHEME to "colorScheme",
+            SWIPE_PROGRESS_BACKGROUND to "progressBackgroundColor",
+            SWIPE_DISTANCE_TO_TRIGGER to "distanceToTrigger",
 
             // FlexboxLayout (1420-1429)
             FLEX_DIRECTION to "flexDirection",
