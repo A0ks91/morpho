@@ -1,7 +1,6 @@
 package com.morpho.core.inflate
 
 import android.content.Context
-import android.os.Build
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
@@ -22,13 +21,6 @@ import com.morpho.view.adapter.ViewAdapter
 
 internal class ViewInflator(private val context: Context) {
     private val interactionController = InteractionController()
-    private var useRenderNodeFastPath = Build.VERSION.SDK_INT >= 29
-
-    fun setRenderNodeFastPath(enabled: Boolean) {
-        // Sticky-false bug fix (review round 1 #22): && against the old value
-        // meant it could never be re-enabled.
-        useRenderNodeFastPath = enabled && Build.VERSION.SDK_INT >= 29
-    }
 
     fun inflate(blueprint: ViewBlueprint): View {
         val view = inflateInternal(blueprint)
@@ -41,14 +33,6 @@ internal class ViewInflator(private val context: Context) {
             val h = blueprintId.hashCode() and 0x7FFFFFFF
             return if (h == 0) 1 else h
         }
-    }
-
-    private fun isStaticTree(bp: ViewBlueprint): Boolean {
-        if (bp.interactKeys.isNotEmpty()) return false
-        for (child in bp.children) {
-            if (!isStaticTree(child)) return false
-        }
-        return true
     }
 
     private fun inflateInternal(blueprint: ViewBlueprint): View {
@@ -148,5 +132,5 @@ internal class ViewInflator(private val context: Context) {
 
     private fun LayoutParamsBlueprint.isDefaultShape(): Boolean =
         width == LayoutParamsBlueprint.WRAP_CONTENT && height == LayoutParamsBlueprint.WRAP_CONTENT &&
-            margins == com.morpho.core.parser.Margins() && weight == 0f && gravity == -1 && extras == null
+            margins == com.morpho.core.parser.Margins.ZERO && weight == 0f && gravity == -1 && extras == null
 }
