@@ -43,7 +43,17 @@ internal object ViewPropertyApplier {
 
     @JvmStatic
     fun applyCommonAttributes(view: View, blueprint: ViewBlueprint): Boolean {
-        return applyAll(view, blueprint, null)
+        val changed = applyAll(view, blueprint, null)
+        applyLayoutTransition(view, blueprint)
+        return changed
+    }
+
+    /** `animateLayoutChanges`: child add, remove and resize animate with the default LayoutTransition. */
+    private fun applyLayoutTransition(view: View, blueprint: ViewBlueprint) {
+        val group = view as? android.view.ViewGroup ?: return
+        val on = blueprint.flag(Attr.ANIMATE_LAYOUT_CHANGES) ?: return
+        if (on && group.layoutTransition == null) group.layoutTransition = android.animation.LayoutTransition()
+        else if (!on && group.layoutTransition != null) group.layoutTransition = null
     }
 
     @JvmStatic
