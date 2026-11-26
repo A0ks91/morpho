@@ -80,17 +80,11 @@ internal object ViewPropertyApplier {
                     else -> skipped++
                 }
             }
-            val padding = newPacked.getInt(Attr.PADDING, 0)
-            val oldPadding = oldPacked?.getInt(Attr.PADDING, 0) ?: 0
-            val pl = newPacked.getInt(Attr.PADDING_LEFT, padding)
-            val pt = newPacked.getInt(Attr.PADDING_TOP, padding)
-            val pr = newPacked.getInt(Attr.PADDING_RIGHT, padding)
-            val pb = newPacked.getInt(Attr.PADDING_BOTTOM, padding)
-            val opl = oldPacked?.getInt(Attr.PADDING_LEFT, oldPadding) ?: oldPadding
-            val opt = oldPacked?.getInt(Attr.PADDING_TOP, oldPadding) ?: oldPadding
-            val opr = oldPacked?.getInt(Attr.PADDING_RIGHT, oldPadding) ?: oldPadding
-            val opb = oldPacked?.getInt(Attr.PADDING_BOTTOM, oldPadding) ?: oldPadding
-            if (pl != opl || pt != opt || pr != opr || pb != opb) { view.setPadding(pl, pt, pr, pb); updated++ }
+            val newPad = PaddingResolver.from(newPacked)
+            val oldPad = PaddingResolver.from(oldPacked)
+            if (newPad.resolvedLeft != oldPad.resolvedLeft || newPad.resolvedTop != oldPad.resolvedTop ||
+                newPad.resolvedRight != oldPad.resolvedRight || newPad.resolvedBottom != oldPad.resolvedBottom
+            ) { view.setPadding(newPad.resolvedLeft, newPad.resolvedTop, newPad.resolvedRight, newPad.resolvedBottom); updated++ }
         }
         return ApplyResult.of(updated, skipped, blueprint.getAttrCount())
     }
@@ -103,11 +97,12 @@ internal object ViewPropertyApplier {
         var changed = false
         val packed = blueprint.packedAttrs ?: return false
 
-        var pad = 0; var pl = 0; var pt = 0; var pr = 0; var pb = 0; var hasPadSides = false
+        val padding = PaddingResolver()
         var margin = 0; var ml = 0; var mt = 0; var mr = 0; var mb = 0; var hasMarginSides = false
 
         for (i in 0 until packed.size) {
             val v = packed.rawValueAt(i)
+            if (padding.accept(packed.keyAt(i), v)) continue
             when (packed.keyAt(i)) {
                 // ── Common (1-27) ──────────────────────────
                 Attr.VISIBILITY -> { if (view.visibility != v) { view.visibility = v; changed = true } }
@@ -116,19 +111,12 @@ internal object ViewPropertyApplier {
                     val bg = view.background
                     if (bg !is ColorDrawable || bg.color != v) { view.setBackgroundColor(v); changed = true }
                 }
-                Attr.PADDING -> pad = v
-                Attr.PADDING_LEFT -> { pl = v; hasPadSides = true }
-                Attr.PADDING_TOP -> { pt = v; hasPadSides = true }
-                Attr.PADDING_RIGHT -> { pr = v; hasPadSides = true }
-                Attr.PADDING_BOTTOM -> { pb = v; hasPadSides = true }
                 Attr.ENABLED -> { val b = v == 1; if (view.isEnabled != b) { view.isEnabled = b; changed = true } }
                 Attr.CLICKABLE -> { val b = v == 1; if (view.isClickable != b) { view.isClickable = b; changed = true } }
                 Attr.LONG_CLICKABLE -> { val b = v == 1; if (view.isLongClickable != b) { view.isLongClickable = b; changed = true } }
                 Attr.FOCUSABLE -> { val b = v == 1; if (view.isFocusable != b) { view.isFocusable = b; changed = true } }
                 Attr.FOCUSABLE_IN_TOUCH_MODE -> { val b = v == 1; if (view.isFocusableInTouchMode != b) { view.isFocusableInTouchMode = b; changed = true } }
                 Attr.ELEVATION -> { val f = Float.fromBits(v); if (view.elevation != f) { view.elevation = f; changed = true } }
-                Attr.PADDING_START -> { pl = v; hasPadSides = true }
-                Attr.PADDING_END -> { pr = v; hasPadSides = true }
                 Attr.FOREGROUND -> {
                     if (v != 0) {
                         val fg = view.foreground
@@ -180,15 +168,7 @@ internal object ViewPropertyApplier {
         // Deferred padding
         // Apply padding changes after the main loop to avoid multiple setPadding calls
         // which can trigger unnecessary layout passes
-        if (hasPadSides || pad != 0) {
-            val fpl = if (hasPadSides) pl else pad
-            val fpt = if (hasPadSides) pt else pad
-            val fpr = if (hasPadSides) pr else pad
-            val fpb = if (hasPadSides) pb else pad
-            if (fpl != view.paddingLeft || fpt != view.paddingTop || fpr != view.paddingRight || fpb != view.paddingBottom) {
-                view.setPadding(fpl, fpt, fpr, fpb); changed = true
-            }
-        }
+        if (padding.applyTo(view)) changed = true
 
         // Deferred margins
         // Apply margin changes after the main loop to avoid multiple layout requests
@@ -231,16 +211,12 @@ internal object ViewPropertyApplier {
         if (view.alpha != alpha) { view.alpha = alpha; updates++ } else skipped++
 
         if (packed != null) {
-            var pad = 0; var hasPadSides = false; var pl = 0; var pt = 0; var pr = 0; var pb = 0
+            val padding = PaddingResolver()
             for (i in 0 until packed.size) {
                 val value = packed.rawValueAt(i)
+                if (padding.accept(packed.keyAt(i), value)) continue
                 when (packed.keyAt(i)) {
                     Attr.BACKGROUND -> { view.setBackgroundColor(value); updates++ }
-                    Attr.PADDING -> pad = value
-                    Attr.PADDING_LEFT -> { pl = value; hasPadSides = true }
-                    Attr.PADDING_TOP -> { pt = value; hasPadSides = true }
-                    Attr.PADDING_RIGHT -> { pr = value; hasPadSides = true }
-                    Attr.PADDING_BOTTOM -> { pb = value; hasPadSides = true }
                     Attr.ELEVATION -> { view.elevation = Float.fromBits(value); updates++ }
                     Attr.LONG_CLICKABLE -> { view.isLongClickable = value == 1; updates++ }
                     Attr.FOCUSABLE -> { view.isFocusable = value == 1; updates++ }
@@ -257,9 +233,7 @@ internal object ViewPropertyApplier {
                     else -> skipped++
                 }
             }
-            if (hasPadSides || pad != 0) {
-                view.setPadding(if (hasPadSides) pl else pad, if (hasPadSides) pt else pad, if (hasPadSides) pr else pad, if (hasPadSides) pb else pad); updates++
-            }
+            if (padding.applyTo(view)) updates++
         } else {
             // Use typed attributes directly to avoid boxing when possible
             val bgValue = blueprint.typedAttrs?.getInt(Attr.BACKGROUND) ?: blueprint.getIntAttr(Attr.BACKGROUND)
