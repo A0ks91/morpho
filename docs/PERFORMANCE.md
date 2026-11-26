@@ -65,3 +65,7 @@ Route used by `AndroidXmlImporter.toBinary`: XML to LayoutNode to MRPH.
 Total about 620-640 us, of which import is about 430-440 us and encode about 156 us.
 
 A direct XML to MRPH writer would skip the LayoutNode objects and attribute maps, so it can save at most part of the 156 us encode (about 25% of the route). It would also copy the importer's attribute typing and layoutParams routing into the writer, which breaks the single source of truth. I tried cheaper encoder tweaks first (header join without a second body copy, larger initial buffer, HashMap string table, one-byte varint fast path): no measurable change, so they were dropped. Decision: keep the node route until a device profile shows encode matters. Binary files should be produced at build time (the tooling API) and loaded as bytes, which is the 50-70 us path.
+
+## Round 5: hand-written JSON scanner (JVM, 601 nodes, back-to-back runs)
+
+JSON parse 365.8 us to 298.1 us (about 18% faster). The Moshi JsonReader and okio buffer are replaced by a single-pass scanner over the decoded String (`JsonLayoutScanner`): no token objects, substring for strings without escapes, a digit loop for small integers. Same tree as before. Whole numbers too big for Int now stay Long instead of becoming Float. MorphoML (320 to 331 us) and MRPH (50 us) are unchanged in the same runs. Machine noise is up to 2x, so read the ratio only.
