@@ -1,0 +1,104 @@
+package com.morpho.tooling
+
+import com.morpho.core.parser.BlueprintCompiler
+import com.morpho.core.parser.MorphoBinary
+import com.morpho.core.parser.MorphoMlParser
+import com.morpho.core.parser.MoshiStreamingParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class AndroidXmlImporterTest {
+    private val xml = """
+        <?xml version="1.0" encoding="utf-8"?>
+        <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            xmlns:tools="http://schemas.android.com/tools"
+            android:id="@+id/root"
+            android:layout_width="match_parent"
+            android:layout_height="fill_parent"
+            android:orientation="vertical"
+            android:padding="16"
+            tools:context=".Main">
+            <!-- a comment -->
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                android:text="Hello @{user.name}"
+                android:textSize="18sp"
+                android:textColor="#333333"
+                android:maxLines="2"
+                android:enabled="true" />
+            <android.widget.Button
+                android:id="@+id/go"
+                android:onClick="openDetail"
+                android:contentDescription="Open"
+                android:text="Go" />
+            <include layout="@layout/other" />
+        </LinearLayout>
+    """.trimIndent()
+
+    @Test fun mapsStructureAttributesAndRoutesThem() {
+        val r = AndroidXmlImporter.import(xml)
+        val root = r.root
+        assertEquals("LinearLayout", root.type)
+        assertEquals("root", root.id)
+        assertEquals("vertical", root.attributes!!["orientation"])
+        assertEquals(16, root.attributes!!["padding"])
+        assertEquals("match_parent", root.layoutParams!!["width"])
+        assertEquals("match_parent", root.layoutParams!!["height"])
+        assertEquals(null, root.attributes!!["context"])
+        assertEquals(2, root.children!!.size)
+        val title = root.children!![0]
+        assertEquals("title", title.id)
+        assertEquals("8dp", title.layoutParams!!["marginTop"])
+        assertEquals(1f, title.layoutParams!!["weight"])
+        assertEquals("Hello @{user.name}", title.bindings!!["text"])
+        assertEquals("18sp", title.attributes!!["textSize"])
+        assertEquals(2, title.attributes!!["maxLines"])
+        assertEquals(true, title.attributes!!["enabled"])
+        val button = root.children!![1]
+        assertEquals("Button", button.type)
+        assertEquals("openDetail", button.interaction!!["onClick"]!!.action)
+        assertEquals("Open", button.accessibility!!.contentDescription)
+        assertEquals(1, r.warnings.size)
+        assertTrue(r.warnings[0], r.warnings[0].contains("include"))
+    }
+
+    @Test fun engineParserDetectsXmlAndCompiles() {
+        val node = MoshiStreamingParser().parse(xml.byteInputStream())
+        assertEquals("root", node.id)
+        val bp = BlueprintCompiler().compile(node)
+        assertEquals(2, bp.children.size)
+        // dp margins now resolve to pixels instead of being dropped
+        assertTrue(bp.children[0].layoutParams.margins.top > 0)
+    }
+
+    @Test fun xmlToMorphoMlRoundTrips() {
+        val ml = AndroidXmlImporter.toMorphoMl(xml)
+        assertEquals(AndroidXmlImporter.import(xml).root.children!!.size, MorphoMlParser().parse(ml).children!!.size)
+    }
+
+    @Test fun xmlToBinaryRoundTrips() {
+        val node = AndroidXmlImporter.import(xml).root
+        assertEquals(node, MorphoBinary.decode(AndroidXmlImporter.toBinary(xml)))
+    }
+
+    @Test fun mergeBecomesFrameLayout() {
+        val n = AndroidXmlImporter.import("""<merge xmlns:android="http://schemas.android.com/apk/res/android"><View/></merge>""").root
+        assertEquals("FrameLayout", n.type)
+    }
+
+    @Test fun brokenXmlFailsWithClearError() {
+        try { AndroidXmlImporter.import("<LinearLayout><TextView></LinearLayout>"); fail() }
+        catch (e: IllegalArgumentException) { assertNotNull(e.message); assertTrue(e.message!!.startsWith("Invalid layout XML")) }
+    }
+}
