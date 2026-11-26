@@ -62,7 +62,11 @@ internal class IntProperty(
             if (arr[i] === observer) {
                 val shift = observerCount - i - 1
                 if (shift > 0) arr.copyInto(arr, i, i + 1, observerCount)
-                arr[--observerCount] = arr[0] // scrub ref
+                // Scrub the tail slot so the removed observer can be collected.
+                // (It used to copy arr[0] over it, which kept a stale reference
+                // and left the removed observer in place when it was the only one.)
+                @Suppress("UNCHECKED_CAST")
+                (arr as Array<PropertyObserver?>)[--observerCount] = null
                 return
             }
         }
@@ -114,7 +118,8 @@ internal class FloatProperty(
         for (i in 0 until observerCount) { if (arr[i] === observer) {
             val shift = observerCount - i - 1
             if (shift > 0) arr.copyInto(arr, i, i + 1, observerCount)
-            arr[--observerCount] = arr[0]; return
+            @Suppress("UNCHECKED_CAST")
+            (arr as Array<PropertyObserver?>)[--observerCount] = null; return
         }}
     }
 
