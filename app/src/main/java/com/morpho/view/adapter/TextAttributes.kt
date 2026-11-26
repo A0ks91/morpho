@@ -22,6 +22,11 @@ internal object TextAttributes {
         bp.intOrNull(Attr.TEXT_COLOR_HINT)?.let { view.setHintTextColor(it) }
         bp.intOrNull(Attr.MAX_LINES)?.let { view.maxLines = it }
         bp.flag(Attr.SINGLE_LINE)?.let { view.isSingleLine = it }
+        // editable=false makes a read-only field: no key input, no caret (EditText only).
+        if (view is android.widget.EditText && bp.flag(Attr.EDITABLE) == false) {
+            view.keyListener = null
+            view.isCursorVisible = false
+        }
         bp.flag(Attr.TEXT_ALL_CAPS)?.let { view.isAllCaps = it }
         bp.floatOrNull(Attr.LETTER_SPACING)?.let { view.letterSpacing = it }
         bp.floatOrNull(Attr.TEXT_SCALE_X)?.let { view.textScaleX = it }
