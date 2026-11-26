@@ -16,6 +16,14 @@ class StateSyncEngineTest {
         assertEquals(state, StateSyncEngine.readFile(f))
     }
 
+    @Test fun textBeyondTheWriteUtfLimitRoundTrips() {
+        val f = file()
+        val long = "\u0627".repeat(40_000) // 80,000 UTF-8 bytes, over the 65,535 writeUTF limit
+        val state = mapOf<String, ViewState>("1" to TextState(long), "2" to TextState("short"))
+        StateSyncEngine.writeAtomically(f, state)
+        assertEquals(state, StateSyncEngine.readFile(f))
+    }
+
     @Test fun incompressibleStateIsNotTruncated() {
         val f = file()
         val rnd = Random(7)

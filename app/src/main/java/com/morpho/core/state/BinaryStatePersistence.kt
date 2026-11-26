@@ -12,12 +12,23 @@ object BinaryStatePersistence {
     private const val TYPE_CHECK = 2
     private const val TYPE_SCROLL = 3
     private const val TYPE_PROGRESS = 4
+    /** Text over the 65535-byte writeUTF limit: int length plus UTF-8 bytes. */
+    private const val TYPE_TEXT_LONG = 5
+    private const val UTF_LIMIT = 0xFFFF
 
     fun write(dos: DataOutputStream, state: ViewState) {
         when (state) {
             is TextState -> {
-                dos.writeByte(TYPE_TEXT)
-                dos.writeUTF(state.text)
+                // writeUTF throws past 65535 encoded bytes, which long EditText content can reach.
+                val bytes = state.text.toByteArray(Charsets.UTF_8)
+                if (bytes.size <= UTF_LIMIT) {
+                    dos.writeByte(TYPE_TEXT)
+                    dos.writeUTF(state.text)
+                } else {
+                    dos.writeByte(TYPE_TEXT_LONG)
+                    dos.writeInt(bytes.size)
+                    dos.write(bytes)
+                }
             }
             is CheckState -> {
                 dos.writeByte(TYPE_CHECK)
@@ -39,6 +50,11 @@ object BinaryStatePersistence {
         if (dis.available() <= 0) return null
         return when (dis.readByte().toInt()) {
             TYPE_TEXT -> TextState(dis.readUTF())
+            TYPE_TEXT_LONG -> {
+                val bytes = ByteArray(dis.readInt())
+                dis.readFully(bytes)
+                TextState(String(bytes, Charsets.UTF_8))
+            }
             TYPE_CHECK -> CheckState(dis.readBoolean())
             TYPE_SCROLL -> ScrollState(dis.readInt(), dis.readInt())
             TYPE_PROGRESS -> ProgressState(dis.readInt())
