@@ -64,4 +64,31 @@ class ViewDataBinderTest {
         binder.bind(view, listOf(decl(Attr.TEXT, "n + 1")))
         assertEquals("4", view.text.toString())
     }
+
+    @Test fun adapterBoundValuesKeepTheirRealTypes() {
+        com.morpho.core.view.BuiltinAdapters.registerAll(context)
+        com.morpho.core.render.DirectAttributeSetters.clear()
+        val binder = ViewDataBinder()
+        val view = TextView(context)
+        val received = java.util.concurrent.atomic.AtomicReference<Any?>()
+        val attrId = Attr.registerCustomAttr("captureAttrForBindingTest")
+        com.morpho.core.render.DirectAttributeSetters.register(attrId) { _, value -> received.set(value) }
+
+        binder.setVariable("s", "hello")
+        binder.bind(view, listOf(decl(attrId, "s")))
+        assertEquals("hello", received.get())
+
+        binder.setVariable("f", 0.5f)
+        binder.bind(view, listOf(decl(attrId, "f")))
+        assertEquals(0.5f, received.get())
+
+        binder.setVariable("b", true)
+        binder.bind(view, listOf(decl(attrId, "b")))
+        assertEquals(true, received.get())
+
+        binder.setVariable("i", 7)
+        binder.bind(view, listOf(decl(attrId, "i")))
+        assertEquals(7, received.get())
+        com.morpho.core.render.DirectAttributeSetters.clear()
+    }
 }

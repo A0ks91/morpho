@@ -194,13 +194,20 @@ private class ViewDataBinderImpl : PropertyObserver {
         else -> View.GONE
     }
 
-    /** Adapters take raw ints: floats as bits, booleans as 0/1, strings as their name id. */
-    private fun rawOf(v: Any?): Int = when (v) {
-        is Boolean -> if (v) 1 else 0
-        is Int -> v
-        is Number -> java.lang.Float.floatToRawIntBits(v.toFloat())
-        is String -> Attr.fromString(v)
-        else -> 0
+    /**
+     * Adapters and KSP-generated setters receive values with their real types
+     * (String stays a String, Float stays a Float, Boolean stays a Boolean).
+     * The old raw-int contract mangled bound values: strings became an
+     * attribute id (0 when unknown) and floats/booleans became int bits that
+     * generated setters (`value as Float` / `value as Boolean`) could not cast.
+     */
+    private fun rawOf(v: Any?): Any = when (v) {
+        null -> 0
+        is Double -> v.toFloat()
+        is Long -> v.toInt()
+        is Float, is Int, is Boolean, is String -> v
+        is Number -> v.toFloat()
+        else -> v
     }
 
     fun clear() {
