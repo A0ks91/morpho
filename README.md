@@ -76,6 +76,19 @@ Code can also be added at runtime: see docs/RUNTIME_MODULES.md (`MorphoModules.l
 | Server-driven layouts | `SduiEngine(context, baseUrl)` with ETag caching, retry and request dedup |
 | Threads and tests | pass a `MorphoDispatchers` to `MorphoEngine` |
 
+## Controlling views and lists
+
+```kotlin
+val root = Morpho.inflateSync(container, stream).getOrThrow()
+MorphoView.set(MorphoView.find(root, "title")!!, "text", "Hello")     // same handling as a layout
+MorphoView.onRefresh(root, "swipe") { reload(); MorphoView.setRefreshing(root, "swipe", false) }
+MorphoView.onTextChanged(root, "search") { query -> filter(query) }
+```
+
+RecyclerView takes `layoutManager` (`linear`, `grid`, `staggered`), `spanCount`, `orientation`, `reverseLayout`, `hasFixedSize`. `MorphoListAdapter` adds background DiffUtil, view types, headers and footers, item click and load-more; build item views from a layout with `Morpho.inflate(context, blueprint)`.
+
+FlexboxLayout and SwipeRefreshLayout are built in. Apps using the library get `swiperefreshlayout` and `flexbox` as transitive dependencies.
+
 ## State
 
 `MorphoViewModel` exposes one immutable `MorphoUiState` as a `StateFlow`. Change it through its methods only.
