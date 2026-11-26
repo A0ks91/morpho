@@ -4,7 +4,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /** Response of a layout GET. Header names are looked up case-insensitively. */
-class LayoutHttpResponse(
+public class LayoutHttpResponse(
     val code: Int,
     val message: String?,
     val body: String?,
@@ -19,12 +19,12 @@ class LayoutHttpResponse(
  * Called off the main thread. Throw an IOException on network failure so the
  * engine can fall back to the cached layout.
  */
-fun interface LayoutHttpClient {
+public fun interface LayoutHttpClient {
     fun get(url: String, headers: Map<String, String>): LayoutHttpResponse
 }
 
 /** Default transport based on HttpURLConnection (no extra dependencies). */
-class UrlConnectionLayoutClient(
+internal class UrlConnectionLayoutClient(
     private val connectTimeoutMs: Int = 5000,
     private val readTimeoutMs: Int = 10000
 ) : LayoutHttpClient {

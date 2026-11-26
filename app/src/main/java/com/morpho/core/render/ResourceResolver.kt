@@ -7,7 +7,7 @@ import android.util.Log
 import android.util.TypedValue
 import java.util.concurrent.ConcurrentHashMap
 
-object ResourceResolver {
+internal object ResourceResolver {
     private val resolvedCache = ConcurrentHashMap<String, Any>(128)
 
     fun resolve(context: Context, value: String): Any? {

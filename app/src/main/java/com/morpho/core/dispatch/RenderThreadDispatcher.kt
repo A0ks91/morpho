@@ -8,7 +8,7 @@ import com.morpho.core.render.Attr
 import java.util.ArrayDeque
 import java.util.IdentityHashMap
 
-object RenderThreadDispatcher {
+internal object RenderThreadDispatcher {
     private val choreographer: Choreographer = Choreographer.getInstance()
 
     enum class PerformanceMode { NORMAL, LOW_POWER }
@@ -133,7 +133,7 @@ object RenderThreadDispatcher {
     }
 }
 
-object TransformExecutor {
+internal object TransformExecutor {
     fun execute(view: View, transform: ViewTransform) {
         view.translationX = transform.translationX
         view.translationY = transform.translationY
@@ -163,7 +163,7 @@ object TransformExecutor {
     }
 }
 
-class ViewTransform(
+internal class ViewTransform(
     var translationX: Float = 0f,
     var translationY: Float = 0f,
     var translationZ: Float = 0f,
@@ -187,7 +187,7 @@ class ViewTransform(
     }
 }
 
-object AnimationRunner {
+internal object AnimationRunner {
     private val runningAnimations = IdentityHashMap<View, AnimationState>()
     private val statePool = ArrayDeque<AnimationState>(32)
     private val tempTransform = ViewTransform()

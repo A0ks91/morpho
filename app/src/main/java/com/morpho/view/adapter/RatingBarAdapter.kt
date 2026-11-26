@@ -6,7 +6,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class RatingBarAdapter : ViewAdapter<RatingBar> {
+internal class RatingBarAdapter : ViewAdapter<RatingBar> {
     override fun createView(context: Context): RatingBar = RatingBar(context)
     override fun applyAttributes(view: RatingBar, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->

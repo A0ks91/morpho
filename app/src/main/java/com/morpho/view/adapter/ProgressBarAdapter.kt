@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class ProgressBarAdapter : ViewAdapter<ProgressBar> {
+internal class ProgressBarAdapter : ViewAdapter<ProgressBar> {
     override fun createView(context: Context): ProgressBar = ProgressBar(context)
     override fun applyAttributes(view: ProgressBar, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->

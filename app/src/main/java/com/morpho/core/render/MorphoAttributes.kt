@@ -36,276 +36,276 @@ import com.morpho.core.render.attrs.CustomAttributes
  * @see AttrKey
  * @see DirectAttributeSetters
  */
-object Attr {
+public object Attr {
     // Define all attribute constants directly in this object for external access
     // Common attributes (1-99)
-    const val VISIBILITY = 1
-    const val ALPHA = 2
-    const val BACKGROUND = 3
-    const val PADDING = 4
-    const val PADDING_LEFT = 5
-    const val PADDING_TOP = 6
-    const val PADDING_RIGHT = 7
-    const val PADDING_BOTTOM = 8
-    const val ENABLED = 9
-    const val CLICKABLE = 10
-    const val LONG_CLICKABLE = 11
-    const val FOCUSABLE = 12
-    const val FOCUSABLE_IN_TOUCH_MODE = 13
-    const val ELEVATION = 14
-    const val PADDING_START = 15
-    const val PADDING_END = 16
-    const val PADDING_HORIZONTAL = 17
-    const val PADDING_VERTICAL = 18
-    const val FOREGROUND = 19
-    const val MIN_WIDTH = 20
-    const val MIN_HEIGHT = 21
-    const val OVER_SCROLL_MODE = 22
-    const val IMPORTANT_FOR_ACCESSIBILITY = 23
-    const val LAYER_TYPE = 24
-    const val TRANSITION_NAME = 25
-    const val FITS_SYSTEM_WINDOWS = 26
-    const val CLIP_TO_PADDING = 27
-    const val TAG = 28
+    public const val VISIBILITY: Int = 1
+    public const val ALPHA: Int = 2
+    public const val BACKGROUND: Int = 3
+    public const val PADDING: Int = 4
+    public const val PADDING_LEFT: Int = 5
+    public const val PADDING_TOP: Int = 6
+    public const val PADDING_RIGHT: Int = 7
+    public const val PADDING_BOTTOM: Int = 8
+    public const val ENABLED: Int = 9
+    public const val CLICKABLE: Int = 10
+    public const val LONG_CLICKABLE: Int = 11
+    public const val FOCUSABLE: Int = 12
+    public const val FOCUSABLE_IN_TOUCH_MODE: Int = 13
+    public const val ELEVATION: Int = 14
+    public const val PADDING_START: Int = 15
+    public const val PADDING_END: Int = 16
+    public const val PADDING_HORIZONTAL: Int = 17
+    public const val PADDING_VERTICAL: Int = 18
+    public const val FOREGROUND: Int = 19
+    public const val MIN_WIDTH: Int = 20
+    public const val MIN_HEIGHT: Int = 21
+    public const val OVER_SCROLL_MODE: Int = 22
+    public const val IMPORTANT_FOR_ACCESSIBILITY: Int = 23
+    public const val LAYER_TYPE: Int = 24
+    public const val TRANSITION_NAME: Int = 25
+    public const val FITS_SYSTEM_WINDOWS: Int = 26
+    public const val CLIP_TO_PADDING: Int = 27
+    public const val TAG: Int = 28
 
     // Text attributes (100-199)
-    const val TEXT = 100
-    const val TEXT_SIZE = 101
-    const val TEXT_COLOR = 102
-    const val TEXT_ALL_CAPS = 103
-    const val HINT = 104
-    const val TEXT_COLOR_HINT = 105
-    const val FONT_FAMILY = 106
-    const val LETTER_SPACING = 107
-    const val LINE_SPACING_EXTRA = 108
-    const val LINE_SPACING_MULTIPLIER = 109
-    const val SHADOW_COLOR = 110
-    const val SHADOW_DX = 111
-    const val SHADOW_DY = 112
-    const val SHADOW_RADIUS = 113
-    const val TEXT_SCALE_X = 114
-    const val TEXT_STYLE = 115
-    const val MAX_LINES = 116
-    const val SINGLE_LINE = 117
-    const val INPUT_TYPE = 118
-    const val CURSOR_VISIBLE = 119
-    const val MAX_LENGTH = 120
-    const val EDITABLE = 121
+    public const val TEXT: Int = 100
+    public const val TEXT_SIZE: Int = 101
+    public const val TEXT_COLOR: Int = 102
+    public const val TEXT_ALL_CAPS: Int = 103
+    public const val HINT: Int = 104
+    public const val TEXT_COLOR_HINT: Int = 105
+    public const val FONT_FAMILY: Int = 106
+    public const val LETTER_SPACING: Int = 107
+    public const val LINE_SPACING_EXTRA: Int = 108
+    public const val LINE_SPACING_MULTIPLIER: Int = 109
+    public const val SHADOW_COLOR: Int = 110
+    public const val SHADOW_DX: Int = 111
+    public const val SHADOW_DY: Int = 112
+    public const val SHADOW_RADIUS: Int = 113
+    public const val TEXT_SCALE_X: Int = 114
+    public const val TEXT_STYLE: Int = 115
+    public const val MAX_LINES: Int = 116
+    public const val SINGLE_LINE: Int = 117
+    public const val INPUT_TYPE: Int = 118
+    public const val CURSOR_VISIBLE: Int = 119
+    public const val MAX_LENGTH: Int = 120
+    public const val EDITABLE: Int = 121
 
     // Image attributes (200-299)
-    const val SCALE_TYPE = 200
-    const val SRC = 201
-    const val ADJUST_VIEW_BOUNDS = 202
-    const val CROP_TO_PADDING = 203
-    const val MAX_WIDTH = 204
-    const val MAX_HEIGHT = 205
+    public const val SCALE_TYPE: Int = 200
+    public const val SRC: Int = 201
+    public const val ADJUST_VIEW_BOUNDS: Int = 202
+    public const val CROP_TO_PADDING: Int = 203
+    public const val MAX_WIDTH: Int = 204
+    public const val MAX_HEIGHT: Int = 205
 
     // Layout attributes (300-399)
-    const val ORIENTATION = 300
-    const val GRAVITY = 301
-    const val LAYOUT_GRAVITY = 302
-    const val LAYOUT_MARGIN = 303
-    const val LAYOUT_MARGIN_LEFT = 304
-    const val LAYOUT_MARGIN_TOP = 305
-    const val LAYOUT_MARGIN_RIGHT = 306
-    const val LAYOUT_MARGIN_BOTTOM = 307
-    const val LAYOUT_MARGIN_START = 308
-    const val LAYOUT_MARGIN_END = 309
-    const val WEIGHT = 310
-    const val FILL_VIEWPORT = 311
-    const val MEASURE_ALL_CHILDREN = 312
+    public const val ORIENTATION: Int = 300
+    public const val GRAVITY: Int = 301
+    public const val LAYOUT_GRAVITY: Int = 302
+    public const val LAYOUT_MARGIN: Int = 303
+    public const val LAYOUT_MARGIN_LEFT: Int = 304
+    public const val LAYOUT_MARGIN_TOP: Int = 305
+    public const val LAYOUT_MARGIN_RIGHT: Int = 306
+    public const val LAYOUT_MARGIN_BOTTOM: Int = 307
+    public const val LAYOUT_MARGIN_START: Int = 308
+    public const val LAYOUT_MARGIN_END: Int = 309
+    public const val WEIGHT: Int = 310
+    public const val FILL_VIEWPORT: Int = 311
+    public const val MEASURE_ALL_CHILDREN: Int = 312
 
     // Event attributes (400-499)
-    const val ON_CLICK = 400
-    const val ON_LONG_CLICK = 401
-    const val ON_FOCUS_CHANGE = 402
-    const val ON_TEXT_CHANGED = 403
+    public const val ON_CLICK: Int = 400
+    public const val ON_LONG_CLICK: Int = 401
+    public const val ON_FOCUS_CHANGE: Int = 402
+    public const val ON_TEXT_CHANGED: Int = 403
 
     // Accessibility attributes (500-599)
-    const val CONTENT_DESCRIPTION = 500
-    const val NEXT_FOCUS_DOWN = 501
-    const val NEXT_FOCUS_UP = 502
-    const val NEXT_FOCUS_LEFT = 503
-    const val NEXT_FOCUS_RIGHT = 504
-    const val NEXT_FOCUS_FORWARD = 505
+    public const val CONTENT_DESCRIPTION: Int = 500
+    public const val NEXT_FOCUS_DOWN: Int = 501
+    public const val NEXT_FOCUS_UP: Int = 502
+    public const val NEXT_FOCUS_LEFT: Int = 503
+    public const val NEXT_FOCUS_RIGHT: Int = 504
+    public const val NEXT_FOCUS_FORWARD: Int = 505
 
     // Transform attributes (600-699)
-    const val TRANSLATION_X = 600
-    const val TRANSLATION_Y = 601
-    const val TRANSLATION_Z = 602
-    const val SCALE_X = 603
-    const val SCALE_Y = 604
-    const val ROTATION = 605
-    const val ROTATION_X = 606
-    const val ROTATION_Y = 607
-    const val TRANSFORM_PIVOT_X = 608
-    const val TRANSFORM_PIVOT_Y = 609
+    public const val TRANSLATION_X: Int = 600
+    public const val TRANSLATION_Y: Int = 601
+    public const val TRANSLATION_Z: Int = 602
+    public const val SCALE_X: Int = 603
+    public const val SCALE_Y: Int = 604
+    public const val ROTATION: Int = 605
+    public const val ROTATION_X: Int = 606
+    public const val ROTATION_Y: Int = 607
+    public const val TRANSFORM_PIVOT_X: Int = 608
+    public const val TRANSFORM_PIVOT_Y: Int = 609
 
     // ViewGroup attributes (700-799)
-    const val CLIP_CHILDREN = 700
-    const val ANIMATE_LAYOUT_CHANGES = 701
-    const val SPLIT_MOTION_EVENTS = 702
-    const val LAYOUT_ANIMATION = 703
-    const val STATUS_BAR_BACKGROUND = 704
-    const val NESTED_SCROLLING_ENABLED = 705
+    public const val CLIP_CHILDREN: Int = 700
+    public const val ANIMATE_LAYOUT_CHANGES: Int = 701
+    public const val SPLIT_MOTION_EVENTS: Int = 702
+    public const val LAYOUT_ANIMATION: Int = 703
+    public const val STATUS_BAR_BACKGROUND: Int = 704
+    public const val NESTED_SCROLLING_ENABLED: Int = 705
 
     // Widget attributes (800-899)
-    const val SWITCH_TEXT_ON = 800
-    const val SWITCH_TEXT_OFF = 801
-    const val PROGRESS = 802
-    const val PROGRESS_MAX = 803
-    const val NUM_COLUMNS = 804
-    const val COLUMN_WIDTH = 805
-    const val HORIZONTAL_SPACING = 806
-    const val VERTICAL_SPACING = 807
-    const val STRETCH_MODE = 808
-    const val CHECKED = 809
-    const val RATING = 810
-    const val OFFSCREEN_PAGE_LIMIT = 811
-    const val TITLE = 812
-    const val SUBTITLE = 813
-    const val TITLE_TEXT_COLOR = 814
-    const val SUBTITLE_TEXT_COLOR = 815
-    const val NAVIGATION_ICON = 816
-    const val LOGO = 817
+    public const val SWITCH_TEXT_ON: Int = 800
+    public const val SWITCH_TEXT_OFF: Int = 801
+    public const val PROGRESS: Int = 802
+    public const val PROGRESS_MAX: Int = 803
+    public const val NUM_COLUMNS: Int = 804
+    public const val COLUMN_WIDTH: Int = 805
+    public const val HORIZONTAL_SPACING: Int = 806
+    public const val VERTICAL_SPACING: Int = 807
+    public const val STRETCH_MODE: Int = 808
+    public const val CHECKED: Int = 809
+    public const val RATING: Int = 810
+    public const val OFFSCREEN_PAGE_LIMIT: Int = 811
+    public const val TITLE: Int = 812
+    public const val SUBTITLE: Int = 813
+    public const val TITLE_TEXT_COLOR: Int = 814
+    public const val SUBTITLE_TEXT_COLOR: Int = 815
+    public const val NAVIGATION_ICON: Int = 816
+    public const val LOGO: Int = 817
 
     // ConstraintLayout attributes (900-999)
-    const val CONSTRAIN_LEFT_TO_LEFT = 900
-    const val CONSTRAIN_LEFT_TO_RIGHT = 901
-    const val CONSTRAIN_RIGHT_TO_LEFT = 902
-    const val CONSTRAIN_RIGHT_TO_RIGHT = 903
-    const val CONSTRAIN_TOP_TO_TOP = 904
-    const val CONSTRAIN_TOP_TO_BOTTOM = 905
-    const val CONSTRAIN_BOTTOM_TO_TOP = 906
-    const val CONSTRAIN_BOTTOM_TO_BOTTOM = 907
-    const val CONSTRAIN_START_TO_START = 908
-    const val CONSTRAIN_START_TO_END = 909
-    const val CONSTRAIN_END_TO_START = 910
-    const val CONSTRAIN_END_TO_END = 911
-    const val CONSTRAIN_BASELINE_TO_BASELINE = 912
-    const val CONSTRAIN_HORIZONTAL_BIAS = 913
-    const val CONSTRAIN_VERTICAL_BIAS = 914
-    const val CONSTRAIN_WIDTH_PERCENT = 915
-    const val CONSTRAIN_HEIGHT_PERCENT = 916
-    const val CONSTRAIN_DIMENSION_RATIO = 917
-    const val CONSTRAIN_HORIZONTAL_CHAIN_STYLE = 918
-    const val CONSTRAIN_VERTICAL_CHAIN_STYLE = 919
-    const val CONSTRAIN_WIDTH = 920
-    const val CONSTRAIN_HEIGHT = 921
+    public const val CONSTRAIN_LEFT_TO_LEFT: Int = 900
+    public const val CONSTRAIN_LEFT_TO_RIGHT: Int = 901
+    public const val CONSTRAIN_RIGHT_TO_LEFT: Int = 902
+    public const val CONSTRAIN_RIGHT_TO_RIGHT: Int = 903
+    public const val CONSTRAIN_TOP_TO_TOP: Int = 904
+    public const val CONSTRAIN_TOP_TO_BOTTOM: Int = 905
+    public const val CONSTRAIN_BOTTOM_TO_TOP: Int = 906
+    public const val CONSTRAIN_BOTTOM_TO_BOTTOM: Int = 907
+    public const val CONSTRAIN_START_TO_START: Int = 908
+    public const val CONSTRAIN_START_TO_END: Int = 909
+    public const val CONSTRAIN_END_TO_START: Int = 910
+    public const val CONSTRAIN_END_TO_END: Int = 911
+    public const val CONSTRAIN_BASELINE_TO_BASELINE: Int = 912
+    public const val CONSTRAIN_HORIZONTAL_BIAS: Int = 913
+    public const val CONSTRAIN_VERTICAL_BIAS: Int = 914
+    public const val CONSTRAIN_WIDTH_PERCENT: Int = 915
+    public const val CONSTRAIN_HEIGHT_PERCENT: Int = 916
+    public const val CONSTRAIN_DIMENSION_RATIO: Int = 917
+    public const val CONSTRAIN_HORIZONTAL_CHAIN_STYLE: Int = 918
+    public const val CONSTRAIN_VERTICAL_CHAIN_STYLE: Int = 919
+    public const val CONSTRAIN_WIDTH: Int = 920
+    public const val CONSTRAIN_HEIGHT: Int = 921
 
     // Material attributes (1300-1399)
-    const val CORNER_RADIUS = 1300
-    const val RIPPLE_COLOR = 1301
-    const val BACKGROUND_TINT = 1302
-    const val STROKE_COLOR = 1303
-    const val STROKE_WIDTH = 1304
-    const val ICON = 1305
-    const val ICON_GRAVITY = 1306
-    const val ICON_TINT = 1307
-    const val ICON_SIZE = 1308
-    const val FAB_SIZE = 1309
-    const val SHAPE_APPEARANCE = 1310
-    const val ELEVATION_OVERLAY_ENABLED = 1311
-    const val ENSURE_MIN_TOUCH_TARGET_SIZE = 1312
-    const val BACKGROUND_TINT_LIST = 1313
-    const val STROKE_TINT = 1314
-    const val ICON_TINT_LIST = 1315
-    const val HELPER_TEXT = 1316
-    const val ERROR_TEXT = 1317
-    const val COUNTER_ENABLED = 1318
-    const val COUNTER_MAX_LENGTH = 1319
-    const val BOX_BACKGROUND_MODE = 1320
-    const val BOX_CORNER_RADIUS_TOP_START = 1321
-    const val BOX_CORNER_RADIUS_TOP_END = 1322
-    const val BOX_CORNER_RADIUS_BOTTOM_START = 1323
-    const val BOX_CORNER_RADIUS_BOTTOM_END = 1324
-    const val BOX_BACKGROUND_COLOR = 1325
-    const val BOX_STROKE_COLOR = 1326
-    const val BOX_STROKE_WIDTH = 1327
-    const val HINT_ENABLED = 1328
-    const val HINT_ANIMATION_ENABLED = 1329
-    const val PLACEHOLDER_TEXT = 1330
-    const val START_ICON_DRAWABLE = 1331
-    const val END_ICON_DRAWABLE = 1332
-    const val PREFIX_TEXT = 1444  // was 1332, collided with END_ICON_DRAWABLE (review r3 attr-ids)
-    const val SUFFIX_TEXT = 1333
-    const val BOX_STROKE_WIDTH_FOCUSED = 1334
-    const val CHIP_TEXT = 1335
-    const val CHIP_ICON = 1336
-    const val CHIP_ICON_ENABLED = 1337
-    const val CLOSE_ICON = 1338
-    const val CLOSE_ICON_ENABLED = 1339
-    const val CHIP_BACKGROUND_COLOR = 1340
-    const val CHIP_STROKE_COLOR = 1341
-    const val CHIP_STROKE_WIDTH = 1342
-    const val CHECKED_ICON = 1343
-    const val CHECKED_ICON_VISIBLE = 1344
-    const val CHIP_CORNER_RADIUS = 1345
-    const val CHIP_MIN_HEIGHT = 1346
-    const val CHIP_SPACING = 1347
-    const val CLOSE_ICON_END_PADDING = 1348
-    const val CLOSE_ICON_START_PADDING = 1349
-    const val CLOSE_ICON_SIZE = 1350
-    const val CHIP_MIN_TOUCH_TARGET_SIZE = 1351
-    const val CHECKED_ICON_TINT = 1352
-    const val CHIP_SPACING_HORIZONTAL = 1353
-    const val CHIP_SPACING_VERTICAL = 1354
-    const val SINGLE_SELECTION = 1355
-    const val SELECTION_REQUIRED = 1356
-    const val CHIP_GROUP_SINGLE_LINE = 1357
-    const val ITEM_ICON_TINT = 1358
-    const val ITEM_TEXT_COLOR = 1359
-    const val ITEM_RIPPLE_COLOR = 1360
-    const val ITEM_BACKGROUND = 1361
-    const val LABEL_VISIBILITY_MODE = 1362
-    const val TAB_GRAVITY = 1363
-    const val TAB_MODE = 1364
-    const val TAB_INDICATOR_COLOR = 1365
-    const val TAB_INDICATOR_HEIGHT = 1366
-    const val TAB_TEXT_COLOR = 1367
-    const val TAB_SELECTED_TEXT_COLOR = 1368
-    const val TAB_RIPPLE_COLOR = 1369
-    const val TAB_INDICATOR_FULL_WIDTH = 1370
-    const val TAB_INLINE_LABEL = 1371
-    const val TAB_MULTI_SELECT = 1372
-    const val TAB_INDICATOR_ANIMATION_DURATION = 1373
-    const val TAB_BACKGROUND = 1374
-    const val TAB_UNBOUNDED_RIPPLE = 1375
+    public const val CORNER_RADIUS: Int = 1300
+    public const val RIPPLE_COLOR: Int = 1301
+    public const val BACKGROUND_TINT: Int = 1302
+    public const val STROKE_COLOR: Int = 1303
+    public const val STROKE_WIDTH: Int = 1304
+    public const val ICON: Int = 1305
+    public const val ICON_GRAVITY: Int = 1306
+    public const val ICON_TINT: Int = 1307
+    public const val ICON_SIZE: Int = 1308
+    public const val FAB_SIZE: Int = 1309
+    public const val SHAPE_APPEARANCE: Int = 1310
+    public const val ELEVATION_OVERLAY_ENABLED: Int = 1311
+    public const val ENSURE_MIN_TOUCH_TARGET_SIZE: Int = 1312
+    public const val BACKGROUND_TINT_LIST: Int = 1313
+    public const val STROKE_TINT: Int = 1314
+    public const val ICON_TINT_LIST: Int = 1315
+    public const val HELPER_TEXT: Int = 1316
+    public const val ERROR_TEXT: Int = 1317
+    public const val COUNTER_ENABLED: Int = 1318
+    public const val COUNTER_MAX_LENGTH: Int = 1319
+    public const val BOX_BACKGROUND_MODE: Int = 1320
+    public const val BOX_CORNER_RADIUS_TOP_START: Int = 1321
+    public const val BOX_CORNER_RADIUS_TOP_END: Int = 1322
+    public const val BOX_CORNER_RADIUS_BOTTOM_START: Int = 1323
+    public const val BOX_CORNER_RADIUS_BOTTOM_END: Int = 1324
+    public const val BOX_BACKGROUND_COLOR: Int = 1325
+    public const val BOX_STROKE_COLOR: Int = 1326
+    public const val BOX_STROKE_WIDTH: Int = 1327
+    public const val HINT_ENABLED: Int = 1328
+    public const val HINT_ANIMATION_ENABLED: Int = 1329
+    public const val PLACEHOLDER_TEXT: Int = 1330
+    public const val START_ICON_DRAWABLE: Int = 1331
+    public const val END_ICON_DRAWABLE: Int = 1332
+    public const val PREFIX_TEXT: Int = 1444 // was 1332, collided with END_ICON_DRAWABLE (review r3 attr-ids)
+    public const val SUFFIX_TEXT: Int = 1333
+    public const val BOX_STROKE_WIDTH_FOCUSED: Int = 1334
+    public const val CHIP_TEXT: Int = 1335
+    public const val CHIP_ICON: Int = 1336
+    public const val CHIP_ICON_ENABLED: Int = 1337
+    public const val CLOSE_ICON: Int = 1338
+    public const val CLOSE_ICON_ENABLED: Int = 1339
+    public const val CHIP_BACKGROUND_COLOR: Int = 1340
+    public const val CHIP_STROKE_COLOR: Int = 1341
+    public const val CHIP_STROKE_WIDTH: Int = 1342
+    public const val CHECKED_ICON: Int = 1343
+    public const val CHECKED_ICON_VISIBLE: Int = 1344
+    public const val CHIP_CORNER_RADIUS: Int = 1345
+    public const val CHIP_MIN_HEIGHT: Int = 1346
+    public const val CHIP_SPACING: Int = 1347
+    public const val CLOSE_ICON_END_PADDING: Int = 1348
+    public const val CLOSE_ICON_START_PADDING: Int = 1349
+    public const val CLOSE_ICON_SIZE: Int = 1350
+    public const val CHIP_MIN_TOUCH_TARGET_SIZE: Int = 1351
+    public const val CHECKED_ICON_TINT: Int = 1352
+    public const val CHIP_SPACING_HORIZONTAL: Int = 1353
+    public const val CHIP_SPACING_VERTICAL: Int = 1354
+    public const val SINGLE_SELECTION: Int = 1355
+    public const val SELECTION_REQUIRED: Int = 1356
+    public const val CHIP_GROUP_SINGLE_LINE: Int = 1357
+    public const val ITEM_ICON_TINT: Int = 1358
+    public const val ITEM_TEXT_COLOR: Int = 1359
+    public const val ITEM_RIPPLE_COLOR: Int = 1360
+    public const val ITEM_BACKGROUND: Int = 1361
+    public const val LABEL_VISIBILITY_MODE: Int = 1362
+    public const val TAB_GRAVITY: Int = 1363
+    public const val TAB_MODE: Int = 1364
+    public const val TAB_INDICATOR_COLOR: Int = 1365
+    public const val TAB_INDICATOR_HEIGHT: Int = 1366
+    public const val TAB_TEXT_COLOR: Int = 1367
+    public const val TAB_SELECTED_TEXT_COLOR: Int = 1368
+    public const val TAB_RIPPLE_COLOR: Int = 1369
+    public const val TAB_INDICATOR_FULL_WIDTH: Int = 1370
+    public const val TAB_INLINE_LABEL: Int = 1371
+    public const val TAB_MULTI_SELECT: Int = 1372
+    public const val TAB_INDICATOR_ANIMATION_DURATION: Int = 1373
+    public const val TAB_BACKGROUND: Int = 1374
+    public const val TAB_UNBOUNDED_RIPPLE: Int = 1375
 
     // CardView attributes (1400-1419)
-    const val CARD_CORNER_RADIUS = 1400
-    const val CARD_ELEVATION = 1401
-    const val CARD_BACKGROUND_COLOR = 1402
-    const val CARD_PREVENT_CORNER_OVERLAP = 1403
-    const val CARD_USE_COMPAT_PADDING = 1404
-    const val CONTENT_PADDING = 1405
-    const val CONTENT_PADDING_LEFT = 1406
-    const val CONTENT_PADDING_TOP = 1407
-    const val CONTENT_PADDING_RIGHT = 1408
-    const val CONTENT_PADDING_BOTTOM = 1409
-    const val CONTENT_PADDING_START = 1410
-    const val CONTENT_PADDING_END = 1411
-    const val CARD_MAX_ELEVATION = 1412
+    public const val CARD_CORNER_RADIUS: Int = 1400
+    public const val CARD_ELEVATION: Int = 1401
+    public const val CARD_BACKGROUND_COLOR: Int = 1402
+    public const val CARD_PREVENT_CORNER_OVERLAP: Int = 1403
+    public const val CARD_USE_COMPAT_PADDING: Int = 1404
+    public const val CONTENT_PADDING: Int = 1405
+    public const val CONTENT_PADDING_LEFT: Int = 1406
+    public const val CONTENT_PADDING_TOP: Int = 1407
+    public const val CONTENT_PADDING_RIGHT: Int = 1408
+    public const val CONTENT_PADDING_BOTTOM: Int = 1409
+    public const val CONTENT_PADDING_START: Int = 1410
+    public const val CONTENT_PADDING_END: Int = 1411
+    public const val CARD_MAX_ELEVATION: Int = 1412
 
     // FlexboxLayout attributes (1420-1439)
-    const val FLEX_DIRECTION = 1420
-    const val FLEX_WRAP = 1421
-    const val JUSTIFY_CONTENT = 1422
-    const val ALIGN_ITEMS = 1423
-    const val ALIGN_CONTENT = 1424
-    const val ORDER = 1425
-    const val FLEX_GROW = 1426
-    const val FLEX_SHRINK = 1427
-    const val ALIGN_SELF = 1428
-    const val FLEX_BASIS_PERCENT = 1429
+    public const val FLEX_DIRECTION: Int = 1420
+    public const val FLEX_WRAP: Int = 1421
+    public const val JUSTIFY_CONTENT: Int = 1422
+    public const val ALIGN_ITEMS: Int = 1423
+    public const val ALIGN_CONTENT: Int = 1424
+    public const val ORDER: Int = 1425
+    public const val FLEX_GROW: Int = 1426
+    public const val FLEX_SHRINK: Int = 1427
+    public const val ALIGN_SELF: Int = 1428
+    public const val FLEX_BASIS_PERCENT: Int = 1429
 
     // GridLayout attributes (1440-1459)
-    const val GRID_COLUMN_COUNT = 1440
-    const val GRID_ROW_COUNT = 1441
-    const val GRID_ALIGNMENT_MODE = 1442
-    const val USE_DEFAULT_MARGINS = 1443
+    public const val GRID_COLUMN_COUNT: Int = 1440
+    public const val GRID_ROW_COUNT: Int = 1441
+    public const val GRID_ALIGNMENT_MODE: Int = 1442
+    public const val USE_DEFAULT_MARGINS: Int = 1443
 
-    const val CUSTOM_ATTR_START = CustomAttributes.CUSTOM_ATTR_START
+    public const val CUSTOM_ATTR_START = CustomAttributes.CUSTOM_ATTR_START
 
     /**
      * Reverse lookup map: integer ID → string attribute name.
@@ -597,7 +597,7 @@ object Attr {
      * @return The integer attribute ID, or 0 if the attribute is unknown.
      */
     @JvmStatic
-    fun fromString(key: String): Int = fromStringInline(key)
+    public fun fromString(key: String): Int = fromStringInline(key)
 
     /**
      * Alias for [fromString]. Resolves a string attribute name to its integer ID.
@@ -606,7 +606,7 @@ object Attr {
      * @return The integer attribute ID, or 0 if unknown.
      */
     @JvmStatic
-    fun forName(name: String): Int = fromString(name)
+    public fun forName(name: String): Int = fromString(name)
 
     /**
      * Registers a custom attribute and returns its unique integer ID.
@@ -618,7 +618,7 @@ object Attr {
      * @return The unique integer ID for this custom attribute.
      */
     @JvmStatic
-    fun registerCustomAttr(name: String): Int = CustomAttributes.registerCustomAttr(name)
+    public fun registerCustomAttr(name: String): Int = CustomAttributes.registerCustomAttr(name)
 
     /**
      * Returns the string name for the given attribute ID.
@@ -629,7 +629,7 @@ object Attr {
      * @return The string name, or `null` if the ID is unknown.
      */
     @JvmStatic
-    fun nameFor(id: Int): String? = nameMap[id] ?: CustomAttributes.getCustomAttrName(id)
+    public fun nameFor(id: Int): String? = nameMap[id] ?: CustomAttributes.getCustomAttrName(id)
 
     /**
      * Alias for [nameFor]. Returns the string name for the given attribute ID.
@@ -638,7 +638,7 @@ object Attr {
      * @return The string name, or `null` if unknown.
      */
     @JvmStatic
-    fun getName(id: Int): String? = nameFor(id)
+    public fun getName(id: Int): String? = nameFor(id)
 
     /**
      * Returns the number of registered custom attributes.
@@ -646,7 +646,7 @@ object Attr {
      * @return The count of custom attributes currently registered.
      */
     @JvmStatic
-    fun getCustomAttrCount(): Int = CustomAttributes.getCustomAttrCount()
+    public fun getCustomAttrCount(): Int = CustomAttributes.getCustomAttrCount()
 
     /**
      * Clears all custom attribute registrations and resets the ID counter.
@@ -654,7 +654,7 @@ object Attr {
      * Built-in attributes are unaffected. Typically called during teardown or reinitialization.
      */
     @JvmStatic
-    fun clearCustomAttrs() {
+    public fun clearCustomAttrs() {
         CustomAttributes.clearCustomAttrs()
     }
 
@@ -666,6 +666,6 @@ object Attr {
      * @return The integer attribute ID, or 0 if the attribute is unknown.
      */
     @JvmStatic
-    fun fromStringInline(key: String): Int =
+    public fun fromStringInline(key: String): Int =
         idMap[key] ?: CustomAttributes.getCustomAttrId(key) ?: 0
 }

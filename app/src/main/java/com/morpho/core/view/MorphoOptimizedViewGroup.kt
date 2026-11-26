@@ -13,7 +13,7 @@ import com.morpho.core.util.isTrulyOpaque
  * A FrameLayout that optimizes drawing by clipping regions of children 
  * that are covered by opaque siblings on top of them.
  */
-class MorphoOptimizedViewGroup(context: Context) : FrameLayout(context) {
+internal class MorphoOptimizedViewGroup(context: Context) : FrameLayout(context) {
     private val clipRect = Rect()
     private val childRect = Rect()
     private val siblingRect = Rect()

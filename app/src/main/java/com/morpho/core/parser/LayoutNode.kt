@@ -7,7 +7,7 @@ import com.morpho.core.lifecycle.PersistenceMode
  * This structure reflects the raw JSON/XML content before it is compiled
  * into a ViewBlueprint or binary IR.
  */
-data class LayoutNode(
+public data class LayoutNode(
     val type: String,
     val id: String? = null,
     val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
@@ -21,7 +21,7 @@ data class LayoutNode(
     val bindings: Map<String, String>? = null
 )
 
-data class ActionBinding(
+public data class ActionBinding(
     val action: String,
     val target: String? = null,
     val debounceMs: Int? = null,
@@ -30,7 +30,7 @@ data class ActionBinding(
     val validator: String? = null
 )
 
-data class AccessibilityMetadata(
+public data class AccessibilityMetadata(
     val contentDescription: String? = null,
     val nextFocusDown: String? = null,
     val nextFocusUp: String? = null,
@@ -39,6 +39,6 @@ data class AccessibilityMetadata(
     val nextFocusForward: String? = null
 )
 
-enum class TouchMode {
+public enum class TouchMode {
     CONSUME, PROPAGATE, INTERCEPT
 }

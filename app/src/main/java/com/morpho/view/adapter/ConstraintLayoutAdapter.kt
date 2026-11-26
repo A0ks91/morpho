@@ -7,7 +7,7 @@ import com.morpho.core.parser.PackedAttributeArray
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
-class ConstraintLayoutAdapter : ViewAdapter<ConstraintLayout> {
+internal class ConstraintLayoutAdapter : ViewAdapter<ConstraintLayout> {
 
     override fun createView(context: Context): ConstraintLayout {
         return ConstraintLayout(context)

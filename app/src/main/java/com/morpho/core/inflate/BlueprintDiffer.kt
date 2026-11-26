@@ -22,7 +22,7 @@ import com.morpho.core.parser.ViewBlueprint
  * @see ViewInflator
  * @see ViewBlueprint
  */
-object BlueprintDiffer {
+internal object BlueprintDiffer {
 
     /** Action constant: create a new view for this child. */
     const val ACTION_CREATE = 0

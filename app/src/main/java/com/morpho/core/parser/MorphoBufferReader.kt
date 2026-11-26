@@ -3,7 +3,7 @@ package com.morpho.core.parser
 import com.morpho.core.lifecycle.PersistenceMode
 
 /** Decodes MRPH bytes (see [MorphoBinary]) into a [LayoutNode] tree in one forward pass. */
-class MorphoBufferReader(private val b: ByteArray) {
+internal class MorphoBufferReader(private val b: ByteArray) {
     private var p = 0
     private lateinit var strings: Array<String>
 

@@ -13,21 +13,21 @@ import java.util.concurrent.atomic.AtomicReference
  * `@color/x`, plain strings. A token missing from the dark map falls back to
  * the light one.
  */
-class MorphoThemeTokens(
-    val light: Map<String, String>,
-    val dark: Map<String, String> = emptyMap()
+public class MorphoThemeTokens(
+    public val light: Map<String, String>,
+    public val dark: Map<String, String> = emptyMap()
 ) {
-    fun value(name: String, night: Boolean): String? =
+    public fun value(name: String, night: Boolean): String? =
         (if (night) dark[name] else null) ?: light[name]
 }
 
-object MorphoTheme {
+public object MorphoTheme {
     private val tokens = AtomicReference(MorphoThemeTokens(emptyMap()))
 
     /** Replaces the active theme. Layouts inflated afterwards use it. */
-    fun set(theme: MorphoThemeTokens) { tokens.set(theme) }
+    public fun set(theme: MorphoThemeTokens) { tokens.set(theme) }
 
-    fun current(): MorphoThemeTokens = tokens.get()
+    public fun current(): MorphoThemeTokens = tokens.get()
 
     internal fun resolveToken(context: Context, name: String): Any? {
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==

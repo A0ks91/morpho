@@ -5,7 +5,7 @@ import android.widget.LinearLayout
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
+internal class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
     private companion object {
         val ORIENTATION_MAP = mapOf(
             "vertical" to LinearLayout.VERTICAL,

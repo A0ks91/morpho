@@ -63,7 +63,8 @@ android {
     kotlin {
         compilerOptions {
             freeCompilerArgs.addAll(
-                "-jvm-default=no-compatibility"
+                "-jvm-default=no-compatibility",
+                "-Xexplicit-api=strict"
             )
         }
     }

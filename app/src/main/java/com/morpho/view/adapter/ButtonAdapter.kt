@@ -4,7 +4,7 @@ import android.content.Context
 import android.widget.Button
 import com.morpho.core.parser.ViewBlueprint
 
-class ButtonAdapter : ViewAdapter<Button> {
+internal class ButtonAdapter : ViewAdapter<Button> {
     override fun createView(context: Context): Button = Button(context)
 
     override fun applyAttributes(view: Button, blueprint: ViewBlueprint) {

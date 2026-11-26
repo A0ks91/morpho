@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import androidx.core.util.size
 
-class RecyclerViewAdapter : ViewAdapter<RecyclerView> {
+internal class RecyclerViewAdapter : ViewAdapter<RecyclerView> {
     private val viewHolderCache = ConcurrentHashMap<Int, RecyclerView.ViewHolder>()
     private val holderPool = RecyclerView.RecycledViewPool()
     private var cacheSize = 10
@@ -75,7 +75,7 @@ class RecyclerViewAdapter : ViewAdapter<RecyclerView> {
     fun generateViewId(): Int = viewIdCounter.incrementAndGet()
 }
 
-class SimpleCache<K>(private val maxSize: Int) {
+internal class SimpleCache<K>(private val maxSize: Int) {
     private val cache = ConcurrentHashMap<K, SparseArray<Any?>?>()
     
     fun put(key: K, value: SparseArray<Any?>) {

@@ -7,7 +7,7 @@ package com.morpho.annot
     AnnotationTarget.CLASS
 )
 @Retention(AnnotationRetention.BINARY)
-annotation class MorphoAttr(
+public annotation class MorphoAttr(
     val value: String,
     val type: AttrType = AttrType.STRING
 )

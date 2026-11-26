@@ -30,17 +30,17 @@ import java.io.InputStream
  * Warnings are collected in [Result.warnings] instead of failing, so a mostly convertible file
  * still converts.
  */
-object AndroidXmlImporter {
+public object AndroidXmlImporter {
 
-    class Result(val root: LayoutNode, val warnings: List<String>)
+    public class Result(public val root: LayoutNode, public val warnings: List<String>)
 
-    fun import(xml: String): Result = run(xml)
+    public fun import(xml: String): Result = run(xml)
 
-    fun import(stream: InputStream): Result = run(String(stream.readBytes(), Charsets.UTF_8))
+    public fun import(stream: InputStream): Result = run(String(stream.readBytes(), Charsets.UTF_8))
 
-    fun toMorphoMl(xml: String): String = MorphoMlWriter.write(import(xml).root)
+    public fun toMorphoMl(xml: String): String = MorphoMlWriter.write(import(xml).root)
 
-    fun toBinary(xml: String): ByteArray = MorphoBinary.encode(import(xml).root)
+    public fun toBinary(xml: String): ByteArray = MorphoBinary.encode(import(xml).root)
 
     private class Frame(val builder: NodeBuilder, val tag: String) { val children = ArrayList<LayoutNode>(4) }
 

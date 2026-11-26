@@ -19,7 +19,7 @@ import java.io.InputStream
  * [cacheKey] must come with a fresh [layoutSource].
  */
 @Composable
-fun MorphoComposeView(
+public fun MorphoComposeView(
     layoutSource: InputStream,
     cacheKey: String,
     modifier: Modifier = Modifier

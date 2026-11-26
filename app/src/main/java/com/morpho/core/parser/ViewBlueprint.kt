@@ -5,7 +5,7 @@ import com.morpho.core.lifecycle.PersistenceMode
 
 private val MISSING_SENTINEL = Any()
 
-data class ViewBlueprint(
+public data class ViewBlueprint(
     val type: String,
     val id: String?,
     val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
@@ -191,7 +191,7 @@ data class ViewBlueprint(
     }
 }
 
-data class LayoutParamsBlueprint(
+public data class LayoutParamsBlueprint(
     val width: Int,
     val height: Int,
     val margins: Margins = Margins(),
@@ -210,7 +210,7 @@ data class LayoutParamsBlueprint(
     fun isDefault(): Boolean = this === DEFAULT
 }
 
-data class Margins(
+public data class Margins(
     val left: Int = 0,
     val top: Int = 0,
     val right: Int = 0,

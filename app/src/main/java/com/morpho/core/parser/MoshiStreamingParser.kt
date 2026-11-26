@@ -5,7 +5,7 @@ import java.io.InputStream
 import com.morpho.core.lifecycle.PersistenceMode
 import java.util.HashMap
 
-class MoshiStreamingParser : LayoutParser {
+public class MoshiStreamingParser : LayoutParser {
     // No instance-level parse buffers: readViewNode recurses, so shared
     // buffers corrupt every tree deeper than two levels and make the parser
     // unsafe for the parallel prefetch path (review round 1 #1). Every node

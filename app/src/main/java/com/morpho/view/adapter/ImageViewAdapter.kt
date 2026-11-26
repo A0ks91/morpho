@@ -5,7 +5,7 @@ import android.widget.ImageView
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class ImageViewAdapter : ViewAdapter<ImageView> {
+internal class ImageViewAdapter : ViewAdapter<ImageView> {
     private companion object {
         // Static map for O(1) scaleType lookup - avoids iterating enum values
         private val SCALE_TYPE_MAP = ImageView.ScaleType.values().associateBy { it.name.replace("_", "").lowercase() }

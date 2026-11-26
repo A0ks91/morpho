@@ -12,7 +12,7 @@ import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
 
 /** Variable scope that stores real typed values (Int, Float, Boolean, String, objects). */
-class SimpleBindable : Bindable {
+internal class SimpleBindable : Bindable {
     private val values = HashMap<Int, Any?>()
 
     @Synchronized
@@ -31,7 +31,7 @@ class SimpleBindable : Bindable {
     fun clear() = values.clear()
 }
 
-class ViewDataBinder {
+public class ViewDataBinder {
     private val binder = ViewDataBinderImpl()
     fun bindViewModel(vm: Any) = binder.bindViewModel(vm)
     fun bind(view: View, expressions: IntArray, attrIds: IntArray) = binder.bind(view, expressions, attrIds)
@@ -46,7 +46,7 @@ class ViewDataBinder {
     fun setVariable(name: String, value: Any?) = binder.setVariable(name, value)
 }
 
-data class BindingSet(
+public data class BindingSet(
     val expressions: IntArray,
     val attrIds: IntArray
 )

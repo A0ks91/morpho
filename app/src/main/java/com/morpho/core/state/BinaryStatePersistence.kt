@@ -7,7 +7,7 @@ import java.io.DataOutputStream
  * Optimized Binary State Serializer.
  * Writes raw primitives to a stream instead of using slow Java Serialization.
  */
-object BinaryStatePersistence {
+internal object BinaryStatePersistence {
     private const val TYPE_TEXT = 1
     private const val TYPE_CHECK = 2
     private const val TYPE_SCROLL = 3

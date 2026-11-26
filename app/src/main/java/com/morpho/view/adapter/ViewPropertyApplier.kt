@@ -14,7 +14,7 @@ import com.morpho.core.parser.PackedAttributeArray
  * Callback interface for type-specific attribute handling.
  * Adapters implement this to handle their own attrs within a single packed-array iteration.
  */
-fun interface AttrHandler {
+internal fun interface AttrHandler {
     /**
      * Called for each packed attr NOT handled by ViewPropertyApplier.
      * [packed] is the full packed array for direct O(1) access if needed.
@@ -39,7 +39,7 @@ fun interface AttrHandler {
  * everything in a single `for (i in keys.indices)` with a when-switch for common attrs
  * and a callback for type-specific attrs.
  */
-object ViewPropertyApplier {
+internal object ViewPropertyApplier {
 
     @JvmStatic
     fun applyCommonAttributes(view: View, blueprint: ViewBlueprint): Boolean {
@@ -271,7 +271,7 @@ object ViewPropertyApplier {
 
 /** Inline value class — zero boxing overhead for ApplyResult. */
 @JvmInline
-value class ApplyResult(val packed: Long) {
+internal value class ApplyResult(val packed: Long) {
     val updated: Int get() = (packed shr 32).toInt()
     val skipped: Int get() = packed.toInt()
     val total: Int get() = (packed shr 16).toInt() and 0xFFFF

@@ -5,13 +5,13 @@ import android.view.View
 import com.morpho.core.render.Attr
 import java.util.ArrayDeque
 
-data class PropertyUpdate(
+internal data class PropertyUpdate(
     var view: View? = null,
     var attrKey: Int = 0,
     var value: Any? = null
 )
 
-object BatchPropertyApplicator {
+internal object BatchPropertyApplicator {
     private val pendingUpdates = ArrayDeque<PropertyUpdate>(64)
     private val updatePool = mutableListOf<PropertyUpdate>()
     private var isScheduled = false

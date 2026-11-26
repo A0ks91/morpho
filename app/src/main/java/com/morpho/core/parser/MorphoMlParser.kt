@@ -3,7 +3,7 @@ package com.morpho.core.parser
 import java.io.InputStream
 
 /** Syntax error in a MorphoML document, with a 1-based position. */
-class MorphoMlException(message: String, val line: Int, val column: Int) :
+internal class MorphoMlException(message: String, val line: Int, val column: Int) :
     IllegalArgumentException("$message (line $line, column $column)")
 
 /**
@@ -19,7 +19,7 @@ class MorphoMlException(message: String, val line: Int, val column: Int) :
  * One forward pass over the characters: no regex, no backtracking, no token
  * objects. The only allocations are the nodes and their small maps.
  */
-class MorphoMlParser : LayoutParser {
+internal class MorphoMlParser : LayoutParser {
 
     override fun parse(inputStream: InputStream): LayoutNode =
         parse(String(inputStream.readBytes(), Charsets.UTF_8))

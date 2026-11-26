@@ -63,7 +63,7 @@ import com.morpho.view.adapter.WebViewAdapter
  * BuiltinAdapters.registerLayoutContainers()
  * ```
  */
-object BuiltinAdapters {
+internal object BuiltinAdapters {
 
     /** Category: Basic view types (8 adapters) */
     private const val BASIC_VIEWS = "basic_views"

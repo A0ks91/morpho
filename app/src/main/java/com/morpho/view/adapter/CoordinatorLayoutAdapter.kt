@@ -8,7 +8,7 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import com.morpho.view.adapter.ViewPropertyApplier
 
-class CoordinatorLayoutAdapter : ViewAdapter<CoordinatorLayout> {
+internal class CoordinatorLayoutAdapter : ViewAdapter<CoordinatorLayout> {
     override fun createView(context: Context): CoordinatorLayout {
         return CoordinatorLayout(context)
     }

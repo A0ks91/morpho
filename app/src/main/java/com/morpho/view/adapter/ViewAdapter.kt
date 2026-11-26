@@ -9,11 +9,11 @@ import com.morpho.core.render.DirectAttributeSetters
  * Base interface for view adapters that handle inflation and attribute application
  * for specific Android View types.
  */
-interface ViewAdapter<T : View> {
+public interface ViewAdapter<T : View> {
     /**
      * Creates a new instance of the view.
      */
-    fun createView(context: Context): T
+    public fun createView(context: Context): T
 
     /**
      * Applies attributes from the blueprint to the view.
@@ -21,21 +21,21 @@ interface ViewAdapter<T : View> {
      * type-specific handling. (Previously routed to DirectAttributeSetters,
      * which has no registered setters and applied nothing.)
      */
-    fun applyAttributes(view: T, blueprint: ViewBlueprint) {
+    public fun applyAttributes(view: T, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }
     
     /**
      * Applies a single attribute by ID (used by data binding).
      */
-    fun applyAttribute(view: T, attrId: Int, value: Any) {
+    public fun applyAttribute(view: T, attrId: Int, value: Any) {
         DirectAttributeSetters.apply(view, attrId, value)
     }
 
     /**
      * Resets a view for reuse (optional override).
      */
-    fun reset(view: T) {
+    public fun reset(view: T) {
         view.tag = null
         view.visibility = View.VISIBLE
         if (view is android.view.ViewGroup) {

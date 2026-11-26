@@ -5,13 +5,13 @@ import com.morpho.core.render.Attr
 import com.morpho.core.bind.ExpressionParser
 import com.morpho.core.bind.BindingDeclaration
 
-data class CompiledLayout(
+public data class CompiledLayout(
     val blueprint: ViewBlueprint,
     val dataVariables: Map<String, String> = emptyMap(),
     val bindings: Map<String, List<BindingDeclaration>> = emptyMap()
 )
 
-class BlueprintCompiler {
+public class BlueprintCompiler {
 
     /**
      * Compiles [node] to a [ViewBlueprint] without collecting binding declarations

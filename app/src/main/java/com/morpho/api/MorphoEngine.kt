@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentHashMap
  * @see BuiltinAdapters
  * @see MorphoInitializer
  */
-class MorphoEngine(
+public class MorphoEngine(
     private val dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
     @PublishedApi internal val parser: MoshiStreamingParser = MoshiStreamingParser(),
     @PublishedApi internal val compiler: BlueprintCompiler = BlueprintCompiler()
@@ -63,10 +63,10 @@ class MorphoEngine(
     // Configuration (Thread-safe via @Volatile)
     // =========================================================================
 
-    @Volatile var enableBinaryCache = true
-    @Volatile var enablePrecompiled = true
-    @Volatile var enableMirAssets = true
-    @Volatile var enableRenderNodeFastPath = true
+    @Volatile public var enableBinaryCache = true
+    @Volatile public var enablePrecompiled = true
+    @Volatile public var enableMirAssets = true
+    @Volatile public var enableRenderNodeFastPath = true
     @Volatile private var fallbackEnabled = true
 
 
@@ -109,7 +109,7 @@ class MorphoEngine(
      * @see BuiltinAdapters#registerAll
      * @see MorphoInitializer#initialize
      */
-    fun initialize(context: Context) {
+    public fun initialize(context: Context) {
         if (isInitialized) return
         synchronized(this) {
             if (isInitialized) return
@@ -160,7 +160,7 @@ class MorphoEngine(
      * @param onError Callback when inflation fails (always called on failure)
      */
     @JvmOverloads
-    fun inflateAsync(
+    public fun inflateAsync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
@@ -179,7 +179,7 @@ class MorphoEngine(
      * @return Result containing View on success, Exception on failure
      */
     @JvmOverloads
-    fun inflateSync(
+    public fun inflateSync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null
@@ -201,7 +201,7 @@ class MorphoEngine(
      * @return Result containing View on success
      */
     @JvmOverloads
-    fun inflateWithBindings(
+    public fun inflateWithBindings(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
@@ -253,17 +253,17 @@ class MorphoEngine(
     // Data Binding Management
     // =========================================================================
 
-    fun setViewModel(cacheKey: String, viewModel: Any) {
+    public fun setViewModel(cacheKey: String, viewModel: Any) {
         synchronized(bindersLock) { binders[cacheKey] }?.bindViewModel(viewModel)
     }
 
-    fun getBinder(cacheKey: String): ViewDataBinder? = synchronized(bindersLock) { binders[cacheKey] }
+    public fun getBinder(cacheKey: String): ViewDataBinder? = synchronized(bindersLock) { binders[cacheKey] }
 
-    fun rebind(cacheKey: String) {
+    public fun rebind(cacheKey: String) {
         synchronized(bindersLock) { binders[cacheKey] }?.rebindAll()
     }
 
-    fun setBindingVariable(cacheKey: String, name: String, value: Any?) {
+    public fun setBindingVariable(cacheKey: String, name: String, value: Any?) {
         synchronized(bindersLock) { binders[cacheKey] }?.setVariable(name, value)
     }
 
@@ -274,37 +274,37 @@ class MorphoEngine(
     /**
      * Parses a blueprint without inflating.
      */
-    fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
+    public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
         return inflationService.parseBlueprint(inputStream)
     }
 
-    fun parseBlueprint(json: String): Result<ViewBlueprint> {
+    public fun parseBlueprint(json: String): Result<ViewBlueprint> {
         return parseBlueprint(ByteArrayInputStream(json.toByteArray()))
     }
 
     /**
      * Prefetches and caches a layout for later inflation.
      */
-    fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
+    public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
         inflationService.prefetch(context, inputStream, cacheKey)
     }
 
     /**
      * Prefetches multiple layouts in parallel.
      */
-    fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
+    public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
         inflationService.prefetchAll(context, inputs)
     }
 
     /**
      * Returns cached blueprint if available.
      */
-    fun getCachedBlueprint(key: String): ViewBlueprint? = blueprints[key]
+    public fun getCachedBlueprint(key: String): ViewBlueprint? = blueprints[key]
 
     /**
      * Returns packed attributes for a cached blueprint.
      */
-    fun getPackedAttrs(cacheKey: String): PackedAttributeArray? {
+    public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? {
         return blueprints[cacheKey]?.packedAttrs
     }
 
@@ -312,14 +312,14 @@ class MorphoEngine(
     // Configuration Setters
     // =========================================================================
 
-    fun setBinaryCacheEnabled(enabled: Boolean) { enableBinaryCache = enabled }
-    fun setFallbackEnabled(enabled: Boolean) { fallbackEnabled = enabled }
+    public fun setBinaryCacheEnabled(enabled: Boolean) { enableBinaryCache = enabled }
+    public fun setFallbackEnabled(enabled: Boolean) { fallbackEnabled = enabled }
 
     // =========================================================================
     // Cache Management
     // =========================================================================
 
-    fun clearCache() {
+    public fun clearCache() {
         blueprints.clear()
     }
 }
@@ -362,4 +362,4 @@ private class LruMap<K, V>(private val maxSize: Int) {
 /**
  * Exception thrown during inflation failures.
  */
-class InflateException @JvmOverloads constructor(message: String, cause: Throwable? = null) : Exception(message, cause)
+public class InflateException @JvmOverloads constructor(message: String, cause: Throwable? = null) : Exception(message, cause)

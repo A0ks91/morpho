@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class TabLayoutAdapter : ViewAdapter<TabLayout> {
+internal class TabLayoutAdapter : ViewAdapter<TabLayout> {
     override fun createView(context: Context): TabLayout = TabLayout(context)
 
     @Suppress("DEPRECATION") // no non-deprecated Material equivalent for these two setters

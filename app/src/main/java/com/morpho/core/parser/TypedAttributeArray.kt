@@ -2,7 +2,7 @@ package com.morpho.core.parser
 
 import com.morpho.core.render.Attr
 
-class TypedAttributeArray(
+public class TypedAttributeArray(
     val intKeys: IntArray,
     val intValues: IntArray,
     val floatKeys: IntArray,

@@ -1,6 +1,6 @@
 package com.morpho.core.bind
 
-class StringStore(private val capacity: Int = 128) {
+internal class StringStore(private val capacity: Int = 128) {
     private val keys = IntArray(capacity)
     private val values = arrayOfNulls<String>(capacity)
     private var size = 0

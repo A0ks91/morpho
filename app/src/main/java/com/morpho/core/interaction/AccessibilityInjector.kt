@@ -11,7 +11,7 @@ import com.morpho.core.parser.ViewBlueprint
  * installed, so adapters and user code keep full control of accessibility
  * delegates.
  */
-object AccessibilityInjector {
+internal object AccessibilityInjector {
 
     fun inject(view: View, blueprint: ViewBlueprint) {
         blueprint.getAccess(Attr.CONTENT_DESCRIPTION)?.let {

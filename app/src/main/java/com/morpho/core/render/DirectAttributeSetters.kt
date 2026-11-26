@@ -4,7 +4,7 @@ import android.view.View
 import android.util.SparseArray
 import com.morpho.core.parser.ViewBlueprint
 
-object DirectAttributeSetters {
+internal object DirectAttributeSetters {
     // Copy-on-write: readers (render path) take one volatile read and never lock.
     @Volatile private var setters = arrayOfNulls<(View, Any) -> Unit>(64)
     private val lock = Any()

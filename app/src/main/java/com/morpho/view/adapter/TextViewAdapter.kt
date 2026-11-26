@@ -6,7 +6,7 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
 /** Adapter for plain TextView; the text handling is shared with every TextView subclass. */
-open class TextViewAdapter : ViewAdapter<TextView> {
+internal open class TextViewAdapter : ViewAdapter<TextView> {
     override fun createView(context: Context): TextView = TextView(context)
 
     override fun applyAttributes(view: TextView, blueprint: ViewBlueprint) {

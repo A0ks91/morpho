@@ -24,7 +24,7 @@ import com.morpho.view.adapter.ViewAdapter
  * blueprint on each view). If a view carries no applied blueprint, or its child count does
  * not match, the caller gets `null` and rebuilds normally.
  */
-class ViewPatcher(private val context: Context) {
+internal class ViewPatcher(private val context: Context) {
 
     private val inflator = ViewInflator(context)
     private val interactionController = InteractionController()

@@ -14,25 +14,25 @@ import java.io.InputStream
  * Integers are LEB128 varints (zigzag for signed values), so small numbers and
  * string indexes cost one byte. Decoding is one forward pass over a byte array.
  */
-object MorphoBinary {
-    const val VERSION = 2
+public object MorphoBinary {
+    public const val VERSION: Int = 2
     /** Version written when the document carries a data block (imports and variables). */
-    const val VERSION_WITH_DATA = 3
+    public const val VERSION_WITH_DATA: Int = 3
     private val MAGIC = byteArrayOf('M'.code.toByte(), 'R'.code.toByte(), 'P'.code.toByte(), 'H'.code.toByte())
 
     /** True when [head] (at least 5 bytes) starts a MRPH document. */
-    fun isBinary(head: ByteArray, length: Int): Boolean =
+    public fun isBinary(head: ByteArray, length: Int): Boolean =
         length >= 5 && head[0] == MAGIC[0] && head[1] == MAGIC[1] && head[2] == MAGIC[2] && head[3] == MAGIC[3] && head[4] in 1..8
 
-    fun encode(root: LayoutNode): ByteArray = MorphoBufferWriter().write(root)
+    public fun encode(root: LayoutNode): ByteArray = MorphoBufferWriter().write(root)
 
     /** Encodes [root] together with its data block (version 3) so the layout round-trips losslessly. */
-    fun encode(root: LayoutNode, data: MoshiStreamingParser.DataBlock?): ByteArray = MorphoBufferWriter().write(root, data)
+    public fun encode(root: LayoutNode, data: MoshiStreamingParser.DataBlock?): ByteArray = MorphoBufferWriter().write(root, data)
 
-    fun decode(bytes: ByteArray): LayoutNode = MorphoBufferReader(bytes).readRoot()
+    public fun decode(bytes: ByteArray): LayoutNode = MorphoBufferReader(bytes).readRoot()
 
     /** Decodes [bytes] and returns the tree with its data block (null for version 2 documents or empty blocks). */
-    fun decodeWithData(bytes: ByteArray): Pair<LayoutNode, MoshiStreamingParser.DataBlock?> {
+    public fun decodeWithData(bytes: ByteArray): Pair<LayoutNode, MoshiStreamingParser.DataBlock?> {
         val r = MorphoBufferReader(bytes)
         val root = r.readRoot()
         return root to r.dataBlock
@@ -65,20 +65,20 @@ object MorphoBinary {
 }
 
 /** LayoutParser for MRPH data. */
-class MorphoBinaryParser : LayoutParser {
+public class MorphoBinaryParser : LayoutParser {
     override fun parse(inputStream: InputStream): LayoutNode = MorphoBinary.decode(inputStream.readBytes())
 }
 
-class MorphoBinaryException(message: String) : IllegalArgumentException(message)
+public class MorphoBinaryException(message: String) : IllegalArgumentException(message)
 
 /** Encodes a [LayoutNode] tree as MRPH bytes. */
-class MorphoBufferWriter {
+public class MorphoBufferWriter {
     private var buf = ByteArray(256)
     private var len = 0
     private val strings = LinkedHashMap<String, Int>()
     private val stringBytes = ArrayList<ByteArray>()
 
-    fun write(root: LayoutNode, data: MoshiStreamingParser.DataBlock? = null): ByteArray {
+    public fun write(root: LayoutNode, data: MoshiStreamingParser.DataBlock? = null): ByteArray {
         len = 0; strings.clear(); stringBytes.clear()
         val withData = data != null && (data.imports.isNotEmpty() || data.variables.isNotEmpty())
         if (withData) {

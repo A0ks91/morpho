@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
  * Benchmark for measuring ViewBlueprint attribute access performance.
  * This compares Java implementation vs native implementation (when available).
  */
-object ViewBlueprintBenchmark {
+internal object ViewBlueprintBenchmark {
 
     private const val ITERATIONS = 1_000_000
     private val testAttributeIds = intArrayOf(

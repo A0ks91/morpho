@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicReference
  * ViewStateRegistry with lazy initialization.
  * Serializers are loaded on-demand to reduce startup overhead.
  */
-object ViewStateRegistry {
+internal object ViewStateRegistry {
     private val serializers = ConcurrentHashMap<Class<out View>, ViewStateSerializer<out View>>()
     private val initialized = AtomicReference(false)
 
@@ -42,28 +42,28 @@ object ViewStateRegistry {
     }
 }
 
-class TextViewSerializer : ViewStateSerializer<TextView> {
+internal class TextViewSerializer : ViewStateSerializer<TextView> {
     override fun serialize(view: TextView): ViewState = TextState(view.text.toString())
     override fun deserialize(view: TextView, state: ViewState) {
         if (state is TextState) view.text = state.text
     }
 }
 
-class CheckBoxSerializer : ViewStateSerializer<CheckBox> {
+internal class CheckBoxSerializer : ViewStateSerializer<CheckBox> {
     override fun serialize(view: CheckBox): ViewState = CheckState(view.isChecked)
     override fun deserialize(view: CheckBox, state: ViewState) {
         if (state is CheckState) view.isChecked = state.isChecked
     }
 }
 
-class ScrollViewSerializer : ViewStateSerializer<ScrollView> {
+internal class ScrollViewSerializer : ViewStateSerializer<ScrollView> {
     override fun serialize(view: ScrollView): ViewState = ScrollState(view.scrollX, view.scrollY)
     override fun deserialize(view: ScrollView, state: ViewState) {
         if (state is ScrollState) view.scrollTo(state.scrollX, state.scrollY)
     }
 }
 
-class ImageViewSerializer : ViewStateSerializer<ImageView> {
+internal class ImageViewSerializer : ViewStateSerializer<ImageView> {
     // Note: Image resource serialization is complex (URI vs DrawableId); for now, dummy.
     override fun serialize(view: ImageView): ViewState? = null 
     override fun deserialize(view: ImageView, state: ViewState) {}

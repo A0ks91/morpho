@@ -6,7 +6,7 @@ import android.view.View
  * Utility class for storing metadata on Views using tags.
  * This allows associating custom data with views without interfering with their normal operation.
  */
-object MorphoTags {
+internal object MorphoTags {
 
     /** Key used for storing the blueprint ID */
     private const val KEY_BLUEPRINT_ID = 0x12345678.toInt()

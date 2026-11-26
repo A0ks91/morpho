@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * - Request deduplication
  * - Metrics tracking
  */
-class SduiEngine(
+public class SduiEngine(
     private val context: Context,
     private val baseUrl: String,
     private val cacheScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
@@ -58,7 +58,7 @@ class SduiEngine(
     private val errorCallbacks = ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(Exception) -> Unit>>()
     private val metrics = SduiMetrics()
 
-    data class CachedLayout(
+    public data class CachedLayout(
         val json: String,
         val version: Int,
         val etag: String? = null,
@@ -83,7 +83,7 @@ class SduiEngine(
         null
     }
 
-    data class SduiConfig(
+    public data class SduiConfig(
         val connectTimeoutMs: Int = 5000,
         val readTimeoutMs: Int = 10000,
         val maxRetries: Int = 3,
@@ -95,7 +95,7 @@ class SduiEngine(
         val userAgent: String = "Morpho-SduiEngine/1.0"
     )
 
-    data class SduiMetrics(
+    public data class SduiMetrics(
         val cacheHits: AtomicInteger = AtomicInteger(0),
         val cacheMisses: AtomicInteger = AtomicInteger(0),
         val networkRequests: AtomicInteger = AtomicInteger(0),
@@ -103,7 +103,7 @@ class SduiEngine(
         val retries: AtomicInteger = AtomicInteger(0),
         val totalBytesReceived: AtomicInteger = AtomicInteger(0)
     ) {
-        fun hitRate(): Double {
+        public fun hitRate(): Double {
             val total = cacheHits.get() + cacheMisses.get()
             return if (total > 0) cacheHits.get().toDouble() / total else 0.0
         }
@@ -112,7 +112,7 @@ class SduiEngine(
     /**
      * Fetches a layout from the server with full caching and retry support.
      */
-    fun fetchLayout(
+    public fun fetchLayout(
         path: String,
         variant: LayoutVariant = LayoutVariant.Default,
         onSuccess: (String) -> Unit,
@@ -224,7 +224,7 @@ class SduiEngine(
     /**
      * Inflates a remote layout with full async support.
      */
-    fun inflateRemote(
+    public fun inflateRemote(
         path: String,
         variant: LayoutVariant = LayoutVariant.Default,
         cacheKey: String? = null,
@@ -267,7 +267,7 @@ class SduiEngine(
     /**
      * Preloads multiple layouts in parallel with concurrency control.
      */
-    fun preload(paths: List<String>, maxConcurrent: Int = 5) {
+    public fun preload(paths: List<String>, maxConcurrent: Int = 5) {
         cacheScope.launch {
             val semaphore = kotlinx.coroutines.sync.Semaphore(maxConcurrent)
             val jobs = mutableListOf<kotlinx.coroutines.Job>()
@@ -295,7 +295,7 @@ class SduiEngine(
     /**
      * Clears all caches.
      */
-    fun clearCache() {
+    public fun clearCache() {
         synchronized(layoutCacheLock) { layoutCache.clear() }
         disk?.clear()
     }
@@ -303,12 +303,12 @@ class SduiEngine(
     /**
      * Returns current metrics.
      */
-    fun getMetrics(): SduiMetrics = metrics
+    public fun getMetrics(): SduiMetrics = metrics
 
     /**
      * Returns cache statistics.
      */
-    fun getCacheStats(): CacheStats {
+    public fun getCacheStats(): CacheStats {
         var totalSize = 0
         var oldestEntry = Long.MAX_VALUE
         var newestEntry = Long.MIN_VALUE
@@ -331,7 +331,7 @@ class SduiEngine(
     /**
      * Removes expired entries from cache.
      */
-    fun evictExpiredEntries() {
+    public fun evictExpiredEntries() {
         val now = System.currentTimeMillis()
         val expiredKeys = synchronized(layoutCacheLock) { layoutCache.entries.toList() }.filter {
             now - it.value.cachedAt > config.maxCacheAgeMs
@@ -343,7 +343,7 @@ class SduiEngine(
 
     private fun buildCacheKey(path: String, variant: LayoutVariant): String = "$path:${variant.name}"
 
-    data class CacheStats(
+    public data class CacheStats(
         val entryCount: Int,
         val totalJsonSizeBytes: Int,
         val oldestEntryAgeMs: Long,
@@ -352,9 +352,9 @@ class SduiEngine(
     )
 }
 
-class SduiException(message: String, val responseCode: Int) : Exception(message)
+public class SduiException(message: String, public val responseCode: Int) : Exception(message)
 
-enum class LayoutVariant(val displayName: String) {
+public enum class LayoutVariant(public val displayName: String) {
     Default("default"),
     Tablet("tablet"),
     Landscape("landscape"),

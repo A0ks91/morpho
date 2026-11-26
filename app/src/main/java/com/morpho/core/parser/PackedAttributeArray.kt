@@ -8,7 +8,7 @@ package com.morpho.core.parser
  * Layout of each pair: upper 32 bits = (key shl 2) or tag, lower 32 = value.
  * Tags: 0 = int, 1 = float bits, 2 = boolean (1/0).
  */
-class PackedAttributeArray private constructor(
+public class PackedAttributeArray private constructor(
     internal val pairs: LongArray
 ) {
     val size: Int get() = pairs.size

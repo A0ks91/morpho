@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Custom attribute registry for dynamically registered attributes (1000+).
  * Provides thread-safe registration and lookup.
  */
-object CustomAttributes {
+internal object CustomAttributes {
     const val CUSTOM_ATTR_START = 10000  // was 1000, inside the built-in ID range 1..1444 (review r3 attr-ids)
 
     private val customAttrMap = ConcurrentHashMap<String, Int>()

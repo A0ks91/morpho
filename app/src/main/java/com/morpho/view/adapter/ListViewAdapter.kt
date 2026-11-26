@@ -19,7 +19,7 @@ import com.morpho.core.parser.ViewBlueprint
  * @see ViewAdapter
  * @see ViewPropertyApplier
  */
-class ListViewAdapter : ViewAdapter<ListView> {
+internal class ListViewAdapter : ViewAdapter<ListView> {
     /**
      * Creates a new [ListView] instance with the given context.
      *

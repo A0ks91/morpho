@@ -6,7 +6,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class SwitchCompatAdapter : ViewAdapter<SwitchCompat> {
+internal class SwitchCompatAdapter : ViewAdapter<SwitchCompat> {
     override fun createView(context: Context): SwitchCompat = SwitchCompat(context)
     override fun applyAttributes(view: SwitchCompat, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->

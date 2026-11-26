@@ -6,7 +6,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class GridViewAdapter : ViewAdapter<GridView> {
+internal class GridViewAdapter : ViewAdapter<GridView> {
     override fun createView(context: Context): GridView = GridView(context)
     override fun applyAttributes(view: GridView, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->

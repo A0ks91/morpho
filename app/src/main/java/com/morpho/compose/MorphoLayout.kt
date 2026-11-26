@@ -19,10 +19,10 @@ import java.io.ByteArrayInputStream
 
 /** What a Morpho layout is doing right now. Immutable, so the UI can skip work when it did not change. */
 @Immutable
-sealed interface MorphoLayoutState {
-    data object Loading : MorphoLayoutState
-    data class Ready(val view: View) : MorphoLayoutState
-    data class Failed(val error: Exception) : MorphoLayoutState
+public sealed interface MorphoLayoutState {
+    public data object Loading : MorphoLayoutState
+    public data class Ready(val view: View) : MorphoLayoutState
+    public data class Failed(val error: Exception) : MorphoLayoutState
 }
 
 /**
@@ -33,7 +33,7 @@ sealed interface MorphoLayoutState {
  * inflated again with the same [cacheKey], so it survives navigation and configuration changes.
  */
 @Composable
-fun rememberMorphoLayoutState(
+public fun rememberMorphoLayoutState(
     json: String,
     cacheKey: String = json.hashCode().toString()
 ): MorphoLayoutState {
@@ -67,7 +67,7 @@ fun rememberMorphoLayoutState(
  * (state hoisting) and pass it down; this composable holds nothing.
  */
 @Composable
-fun MorphoLayout(
+public fun MorphoLayout(
     state: MorphoLayoutState,
     modifier: Modifier = Modifier,
     loading: @Composable () -> Unit = {},
@@ -82,7 +82,7 @@ fun MorphoLayout(
 
 /** Convenience: [rememberMorphoLayoutState] plus [MorphoLayout] in one call. */
 @Composable
-fun MorphoLayout(
+public fun MorphoLayout(
     json: String,
     modifier: Modifier = Modifier,
     cacheKey: String = json.hashCode().toString(),

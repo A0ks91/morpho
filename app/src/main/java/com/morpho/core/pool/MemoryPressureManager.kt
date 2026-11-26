@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 
-object MemoryPressureManager {
+internal object MemoryPressureManager {
     private var onLowMemory: (() -> Unit)? = null
     private var onTrimMemory: ((Int) -> Unit)? = null
 

@@ -9,7 +9,7 @@ import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-object ViewPool {
+internal object ViewPool {
     // Use a simpler, faster pool structure - array-based with atomic operations where possible
     private val typePool = ConcurrentHashMap<String, TypePoolEntry>()
 
@@ -273,19 +273,19 @@ object ViewPool {
     }
 }
 
-data class PoolConfig(
+internal data class PoolConfig(
     val defaultSize: Int = 5,
     val maxSize: Int = 20,
     val enableWarmup: Boolean = true
 )
 
-data class PoolStats(
+internal data class PoolStats(
     val totalViews: Int,
     val persistentViews: Int,
     val totalPoolTypes: Int
 )
 
-data class PoolMetricsSnapshot(
+internal data class PoolMetricsSnapshot(
     val hits: Int,
     val misses: Int,
     val evictions: Int,

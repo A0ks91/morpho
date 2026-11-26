@@ -2,7 +2,7 @@ package com.morpho.core.pool
 
 import java.nio.ByteBuffer
 
-object ThreadLocalBuffers {
+internal object ThreadLocalBuffers {
     private val intArrayTL = ThreadLocal.withInitial { IntArray(64) }
     private val byteArrayTL = ThreadLocal.withInitial { ByteArray(4096) }
     private val byteBufferTL = ThreadLocal.withInitial { ByteBuffer.allocateDirect(4096) }
