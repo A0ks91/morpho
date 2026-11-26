@@ -37,7 +37,8 @@ class MorphoDelegate(
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
-        com.morpho.core.pool.ViewPool.clearTransient()
+        // The transient view pool is process-wide and shared by every screen: clearing it here would
+        // evict other screens' warm views. It is size-bounded and trimmed by MemoryPressureManager.
         StateManager.clearState(scopeName)
         com.morpho.core.dispatch.EventDispatcher.evictView(rootView ?: return)
         rootView = null
