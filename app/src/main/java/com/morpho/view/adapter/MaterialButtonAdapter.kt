@@ -41,6 +41,9 @@ internal class MaterialButtonAdapter : ViewAdapter<MaterialButton> {
             if (iconSize != 0) view.iconSize = iconSize
             if (iconTint != 0) view.iconTint = ColorStateList.valueOf(iconTint)
         }
+        blueprint.colorStateList(Attr.BACKGROUND_TINT_LIST)?.let { view.backgroundTintList = it }
+        blueprint.colorStateList(Attr.STROKE_TINT)?.let { view.strokeColor = it }
+        blueprint.colorStateList(Attr.ICON_TINT_LIST)?.let { view.iconTint = it }
         blueprint.typedAttrs?.let { typed ->
             view.text = typed.getString(Attr.TEXT) ?: ""
             typed.getString(Attr.HINT)?.let { view.hint = it }
