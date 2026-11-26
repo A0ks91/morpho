@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `MorphoLinter`: validates layout JSON (syntax, types, attributes, duplicate ids) without inflating.
 - `SduiEngine`: pluggable `LayoutHttpClient`, optional disk cache, offline fallback to the last cached layout.
 - `MorphoEngine` with constructor DI behind the static `Morpho` facade.
 - Typed binding end to end.
