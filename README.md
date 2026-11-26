@@ -67,6 +67,8 @@ Editor support: point your editor at `docs/morpho-layout.schema.json` for comple
 
 ## Extension points
 
+Code can also be added at runtime: see docs/RUNTIME_MODULES.md (`MorphoModules.load`, hash-checked, replace with rollback).
+
 | Point | API |
 |-------|-----|
 | Custom view type | `ViewFactoryRegistry.register("MyView", MyViewAdapter())` |
