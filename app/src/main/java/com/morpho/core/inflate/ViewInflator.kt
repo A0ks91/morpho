@@ -112,18 +112,27 @@ class ViewInflator(private val context: Context) {
     }
 
     private fun resolveThemeContext(blueprint: ViewBlueprint): Context {
-        for (i in 0 until blueprint.attrs.size) {
-            if (blueprint.attrs.keyAt(i) == Attr.fromString("theme")) {
-                val themeRef = blueprint.attrs.valueAt(i)?.toString() ?: return context
-                // Resolve @style/Name through the context's own resources
-                // (review round 1: MorphoResources was KSP-generated, now gone).
-                val name = themeRef.removePrefix("@style/")
-                val id = context.resources.getIdentifier(name, "style", context.packageName)
-                if (id != 0) return ContextThemeWrapper(context, id)
-            }
-        }
-        return context
+        val attrs = blueprint.attrs
+        // Runs for every view: bail out before any lookup when there are no attributes, and use one
+        // binary search on the sorted key array instead of a name lookup per attribute.
+        if (attrs.size() == 0) return context
+        val idx = attrs.indexOfKey(themeAttrId())
+        if (idx < 0) return context
+        val themeRef = attrs.valueAt(idx)?.toString() ?: return context
+        // Resolve @style/Name through the context's own resources
+        // (review round 1: MorphoResources was KSP-generated, now gone).
+        val name = themeRef.removePrefix("@style/")
+        val id = context.resources.getIdentifier(name, "style", context.packageName)
+        return if (id != 0) ContextThemeWrapper(context, id) else context
     }
+
+    private fun themeAttrId(): Int {
+        val cached = themeId
+        if (cached != 0) return cached
+        return Attr.fromString("theme").also { themeId = it }
+    }
+
+    @Volatile private var themeId = 0
 
     internal fun createLayoutParams(parent: ViewGroup, blueprint: LayoutParamsBlueprint): ViewGroup.LayoutParams {
         val width = blueprint.width
