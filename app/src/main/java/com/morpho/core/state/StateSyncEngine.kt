@@ -19,7 +19,7 @@ import java.util.HashMap
 /**
  * Handles persistence of state to disk using memory-mapped I/O and LZ4 compression.
  */
-object StateSyncEngine {
+internal object StateSyncEngine {
     private val scope = CoroutineScope(DefaultMorphoDispatchers.io + SupervisorJob())
     private const val STATE_DIR = "morpho_state"
     private const val COMPRESSION_ENABLED = true

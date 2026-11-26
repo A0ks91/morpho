@@ -18,7 +18,7 @@ import java.io.ByteArrayInputStream
 import java.io.InputStream
 
 @Composable
-fun MorphoComposable(
+public fun MorphoComposable(
     json: String,
     modifier: Modifier = Modifier,
     cacheKey: String? = null,
@@ -35,7 +35,7 @@ fun MorphoComposable(
 }
 
 @Composable
-fun MorphoComposable(
+public fun MorphoComposable(
     inputStream: InputStream,
     modifier: Modifier = Modifier,
     cacheKey: String? = null,
@@ -50,7 +50,7 @@ fun MorphoComposable(
 }
 
 @Composable
-fun MorphoComposable(
+public fun MorphoComposable(
     blueprint: ViewBlueprint,
     modifier: Modifier = Modifier,
     onViewCreated: (View) -> Unit = {}
@@ -94,7 +94,7 @@ private fun MorphoComposableInternal(
 }
 
 @Composable
-fun MorphoComposableLazy(
+public fun MorphoComposableLazy(
     json: String,
     modifier: Modifier = Modifier,
     cacheKey: String? = null,

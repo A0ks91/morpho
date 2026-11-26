@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap
  * - prefetch parses on a background thread with a fresh parser per item
  *   (the shared parser has instance-level buffers and is not re-entrant).
  */
-class LayoutInflationService(
+internal class LayoutInflationService(
     private val parser: MoshiStreamingParser,
     private val compiler: BlueprintCompiler,
     private val blueprintCache: BlueprintCache,
@@ -210,7 +210,7 @@ class LayoutInflationService(
 /**
  * Simple cache interface for blueprints - enables testing and swapping implementations.
  */
-interface BlueprintCache {
+internal interface BlueprintCache {
     fun get(key: String): ViewBlueprint?
     fun put(key: String, blueprint: ViewBlueprint)
     fun contains(key: String): Boolean
@@ -220,7 +220,7 @@ interface BlueprintCache {
 /**
  * Default implementation using LRU map with max 128 entries.
  */
-class LruBlueprintCache : BlueprintCache {
+internal class LruBlueprintCache : BlueprintCache {
     private val map = LruMap<String, ViewBlueprint>(128)
 
     override fun get(key: String): ViewBlueprint? = synchronized(map) { map[key] }
@@ -232,7 +232,7 @@ class LruBlueprintCache : BlueprintCache {
 /**
  * Simple LRU map implementation using LinkedHashMap internally.
  */
-class LruMap<K, V>(private val maxSize: Int) {
+internal class LruMap<K, V>(private val maxSize: Int) {
     private val map = java.util.LinkedHashMap<K, V>(16, 0.75f, true)
 
     operator fun get(key: K): V? = synchronized(map) { map[key] }
@@ -257,7 +257,7 @@ class LruMap<K, V>(private val maxSize: Int) {
  * formats were removed (see class docs). They return when one binary format
  * is rebuilt with round-trip tests.
  */
-data class InflationConfig(
+internal data class InflationConfig(
     @Deprecated("Binary cache formats were removed; this flag currently has no effect")
     val enableBinaryCache: Boolean = false,
     @Deprecated("Precompiled codegen is not wired into the build; this flag currently has no effect")
@@ -286,7 +286,7 @@ data class InflationConfig(
 /**
  * Result wrapper for inflation operations.
  */
-sealed class InflationResult {
+internal sealed class InflationResult {
     data class Success(val view: View) : InflationResult()
     data class Failure(val exception: Exception) : InflationResult()
 

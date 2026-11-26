@@ -7,11 +7,11 @@ import com.morpho.core.parser.ActionBinding
 /**
  * Interface for executable logic triggered by an event.
  */
-interface ActionHandler {
+internal interface ActionHandler {
     fun handle(context: Context, view: View, binding: ActionBinding)
 }
 
-class ToastAction : ActionHandler {
+internal class ToastAction : ActionHandler {
     override fun handle(context: Context, view: View, binding: ActionBinding) {
         val message = binding.target ?: "Action Triggered"
         android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()

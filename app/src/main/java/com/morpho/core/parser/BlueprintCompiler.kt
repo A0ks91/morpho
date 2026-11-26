@@ -5,13 +5,13 @@ import com.morpho.core.render.Attr
 import com.morpho.core.bind.ExpressionParser
 import com.morpho.core.bind.BindingDeclaration
 
-data class CompiledLayout(
+public data class CompiledLayout(
     val blueprint: ViewBlueprint,
     val dataVariables: Map<String, String> = emptyMap(),
     val bindings: Map<String, List<BindingDeclaration>> = emptyMap()
 )
 
-class BlueprintCompiler {
+public class BlueprintCompiler {
 
     /**
      * Compiles [node] to a [ViewBlueprint] without collecting binding declarations
@@ -19,7 +19,7 @@ class BlueprintCompiler {
      * Resolves each attribute name once and builds all three attribute stores from that.
      * Output equals `compileWithBindings(node).blueprint`; a test enforces it.
      */
-    fun compile(node: LayoutNode): ViewBlueprint {
+    public fun compile(node: LayoutNode): ViewBlueprint {
         var n = node
         while (canFlatten(n)) n = n.children!![0]
         val attributes = n.attributes
@@ -93,7 +93,7 @@ class BlueprintCompiler {
         return PackedAttributeArray.fromSortedPairs(finalPairs)
     }
 
-    fun compileWithBindings(
+    public fun compileWithBindings(
         node: LayoutNode,
         dataVariables: Map<String, String> = emptyMap(),
         path: String = "root"

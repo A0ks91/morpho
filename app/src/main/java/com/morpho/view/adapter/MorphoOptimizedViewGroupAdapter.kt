@@ -4,7 +4,7 @@ import android.content.Context
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.view.MorphoOptimizedViewGroup
 
-class MorphoOptimizedViewGroupAdapter : ViewAdapter<MorphoOptimizedViewGroup> {
+internal class MorphoOptimizedViewGroupAdapter : ViewAdapter<MorphoOptimizedViewGroup> {
     override fun createView(context: Context): MorphoOptimizedViewGroup = MorphoOptimizedViewGroup(context)
     
     override fun applyAttributes(view: MorphoOptimizedViewGroup, blueprint: ViewBlueprint) {

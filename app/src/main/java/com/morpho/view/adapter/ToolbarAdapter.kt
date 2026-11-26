@@ -6,7 +6,7 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import com.morpho.view.adapter.ViewPropertyApplier
 
-class ToolbarAdapter : ViewAdapter<Toolbar> {
+internal class ToolbarAdapter : ViewAdapter<Toolbar> {
     override fun createView(context: Context): Toolbar {
         return Toolbar(context)
     }

@@ -4,28 +4,28 @@ import android.view.View
 import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
 
-object ViewFactoryRegistry {
+public object ViewFactoryRegistry {
     // Built-in adapter types - all registered adapters get fast O(1) array lookup
     // Add new types here AND register them in Morpho.initialize() for best performance
     private val builtin = arrayOfNulls<ViewAdapter<out View>>(35)
     private val dynamic = ConcurrentHashMap<String, ViewAdapter<out View>>()
     private val classAdapters = ConcurrentHashMap<Class<*>, ViewAdapter<out View>>()
 
-    fun register(type: String, adapter: ViewAdapter<out View>) {
+    public fun register(type: String, adapter: ViewAdapter<out View>) {
         val idx = builtinIndex(type)
         if (idx >= 0) builtin[idx] = adapter
         else dynamic[type] = adapter
     }
 
-    fun batchRegister(entries: Array<Pair<String, ViewAdapter<out View>>>) {
+    public fun batchRegister(entries: Array<Pair<String, ViewAdapter<out View>>>) {
         for ((type, adapter) in entries) register(type, adapter)
     }
 
-    fun batchRegister(map: Map<String, ViewAdapter<out View>>) {
+    public fun batchRegister(map: Map<String, ViewAdapter<out View>>) {
         for ((type, adapter) in map) register(type, adapter)
     }
 
-    fun getAdapter(type: String): ViewAdapter<out View>? {
+    public fun getAdapter(type: String): ViewAdapter<out View>? {
         val idx = builtinIndex(type)
         if (idx >= 0) return builtin[idx]
         return dynamic[type]
@@ -34,7 +34,7 @@ object ViewFactoryRegistry {
     // Resolved superclass-chain results cached per concrete class (#21).
     private val classLookupCache = java.util.concurrent.ConcurrentHashMap<Class<*>, ViewAdapter<out View>?>()
 
-    fun getAdapterByView(view: View): ViewAdapter<out View>? {
+    public fun getAdapterByView(view: View): ViewAdapter<out View>? {
         val concrete = view.javaClass
         if (classLookupCache.containsKey(concrete)) return classLookupCache[concrete]
         var cls: Class<*>? = concrete
@@ -51,12 +51,12 @@ object ViewFactoryRegistry {
         return resolved
     }
 
-    fun isRegistered(type: String): Boolean {
+    public fun isRegistered(type: String): Boolean {
         val idx = builtinIndex(type)
         return if (idx >= 0) builtin[idx] != null else dynamic.containsKey(type)
     }
 
-    fun clear() {
+    public fun clear() {
         builtin.fill(null)
         dynamic.clear()
         classAdapters.clear()

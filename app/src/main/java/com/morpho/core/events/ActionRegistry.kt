@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Registry for whitelisted action handlers.
  * Security: Only actions registered here can be executed from a layout.
  */
-object ActionRegistry {
+internal object ActionRegistry {
     private val handlers = ConcurrentHashMap<String, ActionHandler>()
 
     fun register(name: String, handler: ActionHandler) {

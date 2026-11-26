@@ -19,7 +19,7 @@ import com.morpho.core.parser.ViewBlueprint
  * @see ViewAdapter
  * @see ViewPropertyApplier
  */
-class WebViewAdapter : ViewAdapter<WebView> {
+internal class WebViewAdapter : ViewAdapter<WebView> {
     /**
      * Creates a new [WebView] instance with the given context.
      *

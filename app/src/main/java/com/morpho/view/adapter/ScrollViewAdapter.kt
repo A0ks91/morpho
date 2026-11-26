@@ -5,7 +5,7 @@ import android.widget.ScrollView
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class ScrollViewAdapter : ViewAdapter<ScrollView> {
+internal class ScrollViewAdapter : ViewAdapter<ScrollView> {
     override fun createView(context: Context): ScrollView {
         return ScrollView(context)
     }

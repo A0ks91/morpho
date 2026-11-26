@@ -20,7 +20,7 @@ import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.view.adapter.ViewAdapter
 
-class ViewInflator(private val context: Context) {
+internal class ViewInflator(private val context: Context) {
     private val interactionController = InteractionController()
     private var useRenderNodeFastPath = Build.VERSION.SDK_INT >= 29
 

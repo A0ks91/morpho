@@ -6,7 +6,7 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import com.morpho.view.adapter.ViewPropertyApplier
 
-class NestedScrollViewAdapter : ViewAdapter<NestedScrollView> {
+internal class NestedScrollViewAdapter : ViewAdapter<NestedScrollView> {
     override fun createView(context: Context): NestedScrollView {
         return NestedScrollView(context)
     }

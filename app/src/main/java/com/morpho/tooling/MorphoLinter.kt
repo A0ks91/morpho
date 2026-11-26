@@ -10,8 +10,8 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /** One problem found in a layout. [path] points at the node, e.g. `$.children[1]`. */
-data class LintIssue(val severity: Severity, val path: String, val message: String) {
-    enum class Severity { ERROR, WARNING }
+public data class LintIssue(val severity: Severity, val path: String, val message: String) {
+    public enum class Severity { ERROR, WARNING }
 }
 
 /**
@@ -20,14 +20,14 @@ data class LintIssue(val severity: Severity, val path: String, val message: Stri
  * layout. Register view adapters first (BuiltinAdapters.registerAll) so type
  * names resolve.
  */
-object MorphoLinter {
+public object MorphoLinter {
     private val nodeKeys = setOf(
         "type", "id", "persistence", "children", "attributes", "layoutParams",
         "interaction", "accessibility", "focusable", "touchMode", "bindings"
     )
 
     /** Lints JSON (starts with `{`) or MorphoML source. */
-    fun lint(source: String): List<LintIssue> {
+    public fun lint(source: String): List<LintIssue> {
         if (source.trimStart().startsWith("{")) return lintJson(source)
         val node = try {
             MorphoMlParser().parse(source)

@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class ChipGroupAdapter : ViewAdapter<ChipGroup> {
+internal class ChipGroupAdapter : ViewAdapter<ChipGroup> {
     override fun createView(context: Context): ChipGroup = ChipGroup(context)
 
     override fun applyAttributes(view: ChipGroup, blueprint: ViewBlueprint) {

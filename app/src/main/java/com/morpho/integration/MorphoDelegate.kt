@@ -14,7 +14,7 @@ import java.io.InputStream
  * Morpho Style: Tiered API.
  * Handles lifecycle, state saving, and inflation automatically.
  */
-class MorphoDelegate(
+public class MorphoDelegate(
     private val context: Context,
     private val container: ViewGroup,
     private val layoutSource: InputStream,
@@ -24,7 +24,7 @@ class MorphoDelegate(
     private var rootView: View? = null
     private val scopeName = context.javaClass.simpleName
 
-    fun bind(lifecycleOwner: LifecycleOwner) {
+    public fun bind(lifecycleOwner: LifecycleOwner) {
         lifecycleOwner.lifecycle.addObserver(this)
     }
 
@@ -51,13 +51,13 @@ class MorphoDelegate(
         }
     }
 
-    companion object {
-        fun inflateBlueprint(context: Context, blueprint: ViewBlueprint): View {
+    public companion object {
+        public fun inflateBlueprint(context: Context, blueprint: ViewBlueprint): View {
             val inflater = com.morpho.core.inflate.ViewInflator(context)
             return inflater.inflate(blueprint)
         }
 
-        fun cleanup(container: ViewGroup) {
+        public fun cleanup(container: ViewGroup) {
             container.removeAllViews()
         }
     }

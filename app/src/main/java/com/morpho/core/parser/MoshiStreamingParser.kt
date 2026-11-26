@@ -5,7 +5,7 @@ import java.io.InputStream
 import com.morpho.core.lifecycle.PersistenceMode
 import java.util.HashMap
 
-class MoshiStreamingParser : LayoutParser {
+public class MoshiStreamingParser : LayoutParser {
     // No instance-level parse buffers: readViewNode recurses, so shared
     // buffers corrupt every tree deeper than two levels and make the parser
     // unsafe for the parallel prefetch path (review round 1 #1). Every node
@@ -13,12 +13,12 @@ class MoshiStreamingParser : LayoutParser {
     @Volatile
     private var dataBlock: DataBlock? = null
 
-    data class DataBlock(
+    public data class DataBlock(
         val imports: List<String> = emptyList(),
         val variables: Map<String, String> = emptyMap()
     )
 
-    fun getDataBlock(): DataBlock? = dataBlock
+    public fun getDataBlock(): DataBlock? = dataBlock
 
     override fun parse(inputStream: InputStream): LayoutNode {
         // Format detection: MRPH binary by its magic, JSON documents start with '{', anything else is MorphoML.

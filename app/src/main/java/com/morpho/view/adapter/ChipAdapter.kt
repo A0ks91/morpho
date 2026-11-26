@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class ChipAdapter : ViewAdapter<Chip> {
+internal class ChipAdapter : ViewAdapter<Chip> {
     override fun createView(context: Context): Chip = Chip(context)
 
     @Suppress("DEPRECATION") // no non-deprecated Material equivalent for these two setters

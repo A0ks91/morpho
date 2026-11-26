@@ -19,7 +19,7 @@ import com.morpho.core.parser.ViewBlueprint
  * @see ViewAdapter
  * @see ViewPropertyApplier
  */
-class FrameLayoutAdapter : ViewAdapter<FrameLayout> {
+internal class FrameLayoutAdapter : ViewAdapter<FrameLayout> {
     /**
      * Creates a new [FrameLayout] instance with the given context.
      *

@@ -17,11 +17,11 @@ import java.io.InputStream
  * Existing `Morpho.xxx` call sites keep working. New code and tests can create
  * their own [MorphoEngine] instead of sharing this global one.
  */
-object Morpho {
+public object Morpho {
 
     /** The default engine behind the static API. */
     @JvmStatic
-    val engine: MorphoEngine = MorphoEngine()
+    public val engine: MorphoEngine = MorphoEngine()
 
     @PublishedApi
     internal val parser: MoshiStreamingParser get() = engine.parser
@@ -29,37 +29,37 @@ object Morpho {
     @PublishedApi
     internal val compiler: BlueprintCompiler get() = engine.compiler
 
-    @JvmStatic var enableBinaryCache: Boolean
+    @JvmStatic public var enableBinaryCache: Boolean
         get() = engine.enableBinaryCache
         set(value) { engine.enableBinaryCache = value }
 
-    @JvmStatic var enablePrecompiled: Boolean
+    @JvmStatic public var enablePrecompiled: Boolean
         get() = engine.enablePrecompiled
         set(value) { engine.enablePrecompiled = value }
 
-    @JvmStatic var enableMirAssets: Boolean
+    @JvmStatic public var enableMirAssets: Boolean
         get() = engine.enableMirAssets
         set(value) { engine.enableMirAssets = value }
 
-    @JvmStatic var enableRenderNodeFastPath: Boolean
+    @JvmStatic public var enableRenderNodeFastPath: Boolean
         get() = engine.enableRenderNodeFastPath
         set(value) { engine.enableRenderNodeFastPath = value }
 
-    @JvmStatic fun initialize(context: Context) = engine.initialize(context)
+    @JvmStatic public fun initialize(context: Context): Unit = engine.initialize(context)
 
     @JvmStatic
     @JvmOverloads
-    fun inflateAsync(
+    public fun inflateAsync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
         onComplete: (View) -> Unit = {}
-    ) = engine.inflateAsync(container, inputStream, cacheKey, onError, onComplete)
+    ): Unit = engine.inflateAsync(container, inputStream, cacheKey, onError, onComplete)
 
     @JvmStatic
     @JvmOverloads
-    fun inflateSync(
+    public fun inflateSync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null
@@ -67,7 +67,7 @@ object Morpho {
 
     @JvmStatic
     @JvmOverloads
-    fun inflateWithBindings(
+    public fun inflateWithBindings(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
@@ -80,41 +80,41 @@ object Morpho {
      */
     @JvmStatic
     @JvmOverloads
-    fun inflateSync(container: ViewGroup, bytes: ByteArray, cacheKey: String? = null): Result<View> =
+    public fun inflateSync(container: ViewGroup, bytes: ByteArray, cacheKey: String? = null): Result<View> =
         engine.inflateSync(container, java.io.ByteArrayInputStream(bytes), cacheKey)
 
     @JvmStatic
     @JvmOverloads
-    fun inflateAsync(
+    public fun inflateAsync(
         container: ViewGroup,
         bytes: ByteArray,
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
         onComplete: (View) -> Unit = {}
-    ) = engine.inflateAsync(container, java.io.ByteArrayInputStream(bytes), cacheKey, onError, onComplete)
+    ): Unit = engine.inflateAsync(container, java.io.ByteArrayInputStream(bytes), cacheKey, onError, onComplete)
 
-    fun parseBlueprint(bytes: ByteArray): Result<ViewBlueprint> =
+    public fun parseBlueprint(bytes: ByteArray): Result<ViewBlueprint> =
         engine.parseBlueprint(java.io.ByteArrayInputStream(bytes))
 
-    @JvmStatic fun setViewModel(cacheKey: String, viewModel: Any) = engine.setViewModel(cacheKey, viewModel)
-    @JvmStatic fun getBinder(cacheKey: String): ViewDataBinder? = engine.getBinder(cacheKey)
-    @JvmStatic fun rebind(cacheKey: String) = engine.rebind(cacheKey)
-    @JvmStatic fun setBindingVariable(cacheKey: String, name: String, value: Any?) =
+    @JvmStatic public fun setViewModel(cacheKey: String, viewModel: Any): Unit = engine.setViewModel(cacheKey, viewModel)
+    @JvmStatic public fun getBinder(cacheKey: String): ViewDataBinder? = engine.getBinder(cacheKey)
+    @JvmStatic public fun rebind(cacheKey: String): Unit = engine.rebind(cacheKey)
+    @JvmStatic public fun setBindingVariable(cacheKey: String, name: String, value: Any?): Unit =
         engine.setBindingVariable(cacheKey, name, value)
 
-    fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> = engine.parseBlueprint(inputStream)
-    fun parseBlueprint(json: String): Result<ViewBlueprint> = engine.parseBlueprint(json)
+    public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> = engine.parseBlueprint(inputStream)
+    public fun parseBlueprint(json: String): Result<ViewBlueprint> = engine.parseBlueprint(json)
 
-    @JvmStatic fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) =
+    @JvmStatic public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String): Unit =
         engine.prefetch(context, inputStream, cacheKey)
 
-    @JvmStatic fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) =
+    @JvmStatic public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>): Unit =
         engine.prefetchAll(context, inputs)
 
-    @JvmStatic fun getCachedBlueprint(key: String): ViewBlueprint? = engine.getCachedBlueprint(key)
-    @JvmStatic fun getPackedAttrs(cacheKey: String): PackedAttributeArray? = engine.getPackedAttrs(cacheKey)
+    @JvmStatic public fun getCachedBlueprint(key: String): ViewBlueprint? = engine.getCachedBlueprint(key)
+    @JvmStatic public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? = engine.getPackedAttrs(cacheKey)
 
-    @JvmStatic fun setBinaryCacheEnabled(enabled: Boolean) = engine.setBinaryCacheEnabled(enabled)
-    @JvmStatic fun setFallbackEnabled(enabled: Boolean) = engine.setFallbackEnabled(enabled)
-    @JvmStatic fun clearCache() = engine.clearCache()
+    @JvmStatic public fun setBinaryCacheEnabled(enabled: Boolean): Unit = engine.setBinaryCacheEnabled(enabled)
+    @JvmStatic public fun setFallbackEnabled(enabled: Boolean): Unit = engine.setFallbackEnabled(enabled)
+    @JvmStatic public fun clearCache(): Unit = engine.clearCache()
 }

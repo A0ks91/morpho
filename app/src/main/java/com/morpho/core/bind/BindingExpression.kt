@@ -3,12 +3,12 @@ package com.morpho.core.bind
 import com.morpho.core.render.Attr
 import java.util.LinkedHashMap
 
-interface Bindable {
+internal interface Bindable {
     fun get(propId: Int): Any?
     fun set(propId: Int, value: Any?)
 }
 
-data class BindingDeclaration(
+public data class BindingDeclaration(
     val attrId: Int,
     val expression: IntArray,
     val isTwoWay: Boolean = false
@@ -58,7 +58,7 @@ private const val VAL_INT = 105
 private const val VAL_PROP = 110
 private const val VAL_METHOD = 120
 
-object ExpressionParser {
+internal object ExpressionParser {
     /** Id for a variable name: a built-in attribute id, or a registered custom id. Never 0. */
     fun idFor(name: String): Int = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
 

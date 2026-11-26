@@ -9,7 +9,7 @@ import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.view.adapter.ViewAdapter
 
-class NumberPickerAdapter : ViewAdapter<NumberPicker> {
+internal class NumberPickerAdapter : ViewAdapter<NumberPicker> {
     override fun createView(context: Context): NumberPicker = NumberPicker(context)
 
     companion object {
@@ -23,7 +23,7 @@ class NumberPickerAdapter : ViewAdapter<NumberPicker> {
     }
 }
 
-class TimePickerAdapter : ViewAdapter<TimePicker> {
+internal class TimePickerAdapter : ViewAdapter<TimePicker> {
     override fun createView(context: Context): TimePicker {
         return TimePicker(context).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -38,7 +38,7 @@ class TimePickerAdapter : ViewAdapter<TimePicker> {
     }
 }
 
-class DatePickerAdapter : ViewAdapter<DatePicker> {
+internal class DatePickerAdapter : ViewAdapter<DatePicker> {
     override fun createView(context: Context): DatePicker {
         return DatePicker(context).apply {
             layoutParams = ViewGroup.LayoutParams(

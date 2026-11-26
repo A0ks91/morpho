@@ -12,7 +12,7 @@ import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
 
 /** Variable scope that stores real typed values (Int, Float, Boolean, String, objects). */
-class SimpleBindable : Bindable {
+internal class SimpleBindable : Bindable {
     private val values = HashMap<Int, Any?>()
 
     @Synchronized
@@ -31,22 +31,22 @@ class SimpleBindable : Bindable {
     fun clear() = values.clear()
 }
 
-class ViewDataBinder {
+public class ViewDataBinder {
     private val binder = ViewDataBinderImpl()
-    fun bindViewModel(vm: Any) = binder.bindViewModel(vm)
-    fun bind(view: View, expressions: IntArray, attrIds: IntArray) = binder.bind(view, expressions, attrIds)
-    fun bind(view: View, declarations: List<BindingDeclaration>) {
+    public fun bindViewModel(vm: Any): Unit = binder.bindViewModel(vm)
+    public fun bind(view: View, expressions: IntArray, attrIds: IntArray): Unit = binder.bind(view, expressions, attrIds)
+    public fun bind(view: View, declarations: List<BindingDeclaration>) {
         if (declarations.isEmpty()) return
         binder.bindWithTwoWay(view, declarations)
     }
-    fun bindRecursive(view: View, boundViews: Map<View, BindingSet>) = binder.bindRecursive(view, boundViews)
-    fun rebindAll() = binder.rebindAll()
-    fun applyTwoWay(view: View, attrId: Int, value: Any?) = binder.applyTwoWay(view, attrId, value)
-    fun clear() = binder.clear()
-    fun setVariable(name: String, value: Any?) = binder.setVariable(name, value)
+    public fun bindRecursive(view: View, boundViews: Map<View, BindingSet>): Unit = binder.bindRecursive(view, boundViews)
+    public fun rebindAll(): Unit = binder.rebindAll()
+    public fun applyTwoWay(view: View, attrId: Int, value: Any?): Unit = binder.applyTwoWay(view, attrId, value)
+    public fun clear(): Unit = binder.clear()
+    public fun setVariable(name: String, value: Any?): Unit = binder.setVariable(name, value)
 }
 
-data class BindingSet(
+public data class BindingSet(
     val expressions: IntArray,
     val attrIds: IntArray
 )

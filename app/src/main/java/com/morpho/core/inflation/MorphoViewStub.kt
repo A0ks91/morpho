@@ -10,7 +10,7 @@ import com.morpho.api.Morpho
 import java.io.InputStream
 import java.io.ByteArrayInputStream
 
-class MorphoViewStub @JvmOverloads constructor(
+internal class MorphoViewStub @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0

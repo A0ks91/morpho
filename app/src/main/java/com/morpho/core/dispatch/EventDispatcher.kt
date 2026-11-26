@@ -8,7 +8,7 @@ import com.morpho.core.parser.ActionBinding
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 
-object EventDispatcher {
+internal object EventDispatcher {
     private val lastExecutionMap = ConcurrentHashMap<ViewKey, Long>()
 
     /**

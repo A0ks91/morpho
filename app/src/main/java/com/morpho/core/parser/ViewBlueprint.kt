@@ -5,7 +5,7 @@ import com.morpho.core.lifecycle.PersistenceMode
 
 private val MISSING_SENTINEL = Any()
 
-data class ViewBlueprint(
+public data class ViewBlueprint(
     val type: String,
     val id: String?,
     val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
@@ -21,7 +21,7 @@ data class ViewBlueprint(
     val flags: Int = 0,
     val preloadTargets: IntArray? = null
 ) {
-    fun deepCopy(): ViewBlueprint {
+    public fun deepCopy(): ViewBlueprint {
         val newAttrs = attrs.clone()
         return copy(
             attrs = newAttrs,
@@ -30,17 +30,17 @@ data class ViewBlueprint(
         )
     }
 
-    fun isFocusable(): Boolean = (flags and 1) != 0
-    fun isClickable(): Boolean = (flags and 2) != 0
-    fun getVisibility(): Int = (flags shr 2) and 0x3
-    fun isOpaque(): Boolean = (flags and (1 shl 4)) != 0
+    public fun isFocusable(): Boolean = (flags and 1) != 0
+    public fun isClickable(): Boolean = (flags and 2) != 0
+    public fun getVisibility(): Int = (flags shr 2) and 0x3
+    public fun isOpaque(): Boolean = (flags and (1 shl 4)) != 0
 
-    fun getAttr(keyId: Int): Any? {
+    public fun getAttr(keyId: Int): Any? {
         val value = attrs.get(keyId, MISSING_SENTINEL)
         return if (value === MISSING_SENTINEL) null else value
     }
 
-    fun getIntAttr(keyId: Int, default: Int = 0): Int {
+    public fun getIntAttr(keyId: Int, default: Int = 0): Int {
         packedAttrs?.let { return it.getInt(keyId, default) }
         typedAttrs?.let { return it.getInt(keyId, default) }
         val v = getAttr(keyId)
@@ -50,7 +50,7 @@ data class ViewBlueprint(
         }
     }
 
-    fun getFloatAttr(keyId: Int, default: Float = 0f): Float {
+    public fun getFloatAttr(keyId: Int, default: Float = 0f): Float {
         packedAttrs?.let { return it.getFloat(keyId, default) }
         typedAttrs?.let { return it.getFloat(keyId, default) }
         val v = getAttr(keyId)
@@ -60,7 +60,7 @@ data class ViewBlueprint(
         }
     }
 
-    fun getBooleanAttr(keyId: Int, default: Boolean = false): Boolean {
+    public fun getBooleanAttr(keyId: Int, default: Boolean = false): Boolean {
         packedAttrs?.let { return it.getBoolean(keyId, default) }
         typedAttrs?.let { return it.getBoolean(keyId, default) }
         val v = getAttr(keyId)
@@ -72,16 +72,16 @@ data class ViewBlueprint(
     }
 
     /** Typed store first (where string attributes live), then the sparse store. */
-    fun getStringAttr(keyId: Int): String? {
+    public fun getStringAttr(keyId: Int): String? {
         typedAttrs?.getString(keyId)?.let { return it }
         val v = getAttr(keyId)
         return v?.toString()
     }
 
-    fun setAttr(keyId: Int, value: Any?) { attrs.put(keyId, value) }
+    public fun setAttr(keyId: Int, value: Any?) { attrs.put(keyId, value) }
 
     /** True when any store (packed, typed or sparse) holds [keyId]. */
-    fun hasAttr(keyId: Int): Boolean {
+    public fun hasAttr(keyId: Int): Boolean {
         if (packedAttrs?.hasKey(keyId) == true) return true
         typedAttrs?.let {
             if (it.intKeys.binarySearch(keyId) >= 0 || it.floatKeys.binarySearch(keyId) >= 0 ||
@@ -90,7 +90,7 @@ data class ViewBlueprint(
         return attrs.indexOfKey(keyId) >= 0
     }
 
-    fun removeAttr(keyId: Int): Any? {
+    public fun removeAttr(keyId: Int): Any? {
         val idx = attrs.indexOfKey(keyId)
         if (idx < 0) return null
         val value = attrs.valueAt(idx)
@@ -98,18 +98,18 @@ data class ViewBlueprint(
         return value
     }
 
-    fun getAttrCount(): Int = packedAttrs?.size
+    public fun getAttrCount(): Int = packedAttrs?.size
             ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
             ?: attrs.size()
 
-    fun getInteraction(eventId: Int): ActionBinding? {
+    public fun getInteraction(eventId: Int): ActionBinding? {
         for (i in interactKeys.indices) {
             if (interactKeys[i] == eventId) return interactActions[i]
         }
         return null
     }
 
-    fun getAccess(keyId: Int): String? {
+    public fun getAccess(keyId: Int): String? {
         for (i in accessKeys.indices) {
             if (accessKeys[i] == keyId) return accessValues[i]
         }
@@ -191,7 +191,7 @@ data class ViewBlueprint(
     }
 }
 
-data class LayoutParamsBlueprint(
+public data class LayoutParamsBlueprint(
     val width: Int,
     val height: Int,
     val margins: Margins = Margins(),
@@ -200,17 +200,17 @@ data class LayoutParamsBlueprint(
     /** Parent-specific values (constraints, relative rules, grid cells), see LayoutParamsFactory. */
     val extras: Map<String, Any>? = null
 ) {
-    companion object {
-        const val MATCH_PARENT = -1
-        const val WRAP_CONTENT = -2
+    public companion object {
+        public const val MATCH_PARENT: Int = -1
+        public const val WRAP_CONTENT: Int = -2
 
-        val DEFAULT = LayoutParamsBlueprint(WRAP_CONTENT, WRAP_CONTENT, Margins(), 0f, -1)
+        public val DEFAULT: LayoutParamsBlueprint = LayoutParamsBlueprint(WRAP_CONTENT, WRAP_CONTENT, Margins(), 0f, -1)
     }
 
-    fun isDefault(): Boolean = this === DEFAULT
+    public fun isDefault(): Boolean = this === DEFAULT
 }
 
-data class Margins(
+public data class Margins(
     val left: Int = 0,
     val top: Int = 0,
     val right: Int = 0,

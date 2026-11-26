@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Interface for third-party developers to register their own view adapters.
  */
-object CustomViewRegistry {
+internal object CustomViewRegistry {
     
     fun register(type: String, adapter: ViewAdapter<out View>) {
         ViewFactoryRegistry.register(type, adapter)

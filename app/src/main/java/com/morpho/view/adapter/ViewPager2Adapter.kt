@@ -6,7 +6,7 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import com.morpho.view.adapter.ViewPropertyApplier
 
-class ViewPager2Adapter : ViewAdapter<ViewPager2> {
+internal class ViewPager2Adapter : ViewAdapter<ViewPager2> {
     override fun createView(context: Context): ViewPager2 {
         return ViewPager2(context)
     }

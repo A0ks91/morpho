@@ -4,11 +4,11 @@ import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.atomic.AtomicInteger
 
-interface PropertyObserver {
+internal interface PropertyObserver {
     fun onChanged(sender: Int, propertyId: Int)
 }
 
-interface ObservableValue {
+internal interface ObservableValue {
     val id: Int
     fun getInt(): Int
     fun getFloat(): Float
@@ -17,7 +17,7 @@ interface ObservableValue {
     fun removeObserver(observer: PropertyObserver)
 }
 
-class IntProperty(
+internal class IntProperty(
     override val id: Int,
     initialValue: Int = 0
 ) : ObservableValue {
@@ -76,7 +76,7 @@ class IntProperty(
     }
 }
 
-class FloatProperty(
+internal class FloatProperty(
     override val id: Int,
     initialValue: Float = 0f
 ) : ObservableValue {
@@ -125,4 +125,4 @@ class FloatProperty(
 }
 
 private val ID_GEN = AtomicInteger(1)
-fun nextPropertyId(): Int = ID_GEN.incrementAndGet()
+internal fun nextPropertyId(): Int = ID_GEN.incrementAndGet()

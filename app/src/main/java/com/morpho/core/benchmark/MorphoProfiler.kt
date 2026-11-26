@@ -6,7 +6,7 @@ import android.util.Log
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicLong
 
-object MorphoProfiler {
+internal object MorphoProfiler {
     @Volatile private var enabled = false
     private val markers = ConcurrentLinkedQueue<Marker>()
     private val frameTimes = ConcurrentLinkedQueue<Long>()
@@ -92,7 +92,7 @@ object MorphoProfiler {
     }
 }
 
-data class ProfilingMetrics(
+internal data class ProfilingMetrics(
     val totalFrames: Int,
     val averageFrameTimeNs: Long,
     val maxFrameTimeNs: Long,

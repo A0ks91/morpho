@@ -13,10 +13,10 @@ import java.io.InputStream
 /**
  * Simplest Tier: Just extend this activity.
  */
-abstract class MorphoActivity : AppCompatActivity() {
+public abstract class MorphoActivity : AppCompatActivity() {
 
-    abstract fun getLayoutSource(): InputStream
-    abstract fun getCacheKey(): String
+    public abstract fun getLayoutSource(): InputStream
+    public abstract fun getCacheKey(): String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

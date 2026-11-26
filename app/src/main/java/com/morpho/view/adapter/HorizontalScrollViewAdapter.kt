@@ -19,7 +19,7 @@ import com.morpho.core.parser.ViewBlueprint
  * @see ViewAdapter
  * @see ViewPropertyApplier
  */
-class HorizontalScrollViewAdapter : ViewAdapter<HorizontalScrollView> {
+internal class HorizontalScrollViewAdapter : ViewAdapter<HorizontalScrollView> {
     /**
      * Creates a new [HorizontalScrollView] instance with the given context.
      *

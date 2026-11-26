@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class ExtendedFloatingActionButtonAdapter : ViewAdapter<ExtendedFloatingActionButton> {
+internal class ExtendedFloatingActionButtonAdapter : ViewAdapter<ExtendedFloatingActionButton> {
     override fun createView(context: Context): ExtendedFloatingActionButton = ExtendedFloatingActionButton(context)
 
     override fun applyAttributes(view: ExtendedFloatingActionButton, blueprint: ViewBlueprint) {

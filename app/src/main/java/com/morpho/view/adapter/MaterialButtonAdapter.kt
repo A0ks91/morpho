@@ -8,7 +8,7 @@ import com.morpho.core.render.Attr
 import com.morpho.core.parser.PackedAttributeArray
 import com.morpho.core.parser.ViewBlueprint
 
-class MaterialButtonAdapter : ViewAdapter<MaterialButton> {
+internal class MaterialButtonAdapter : ViewAdapter<MaterialButton> {
     override fun createView(context: Context): MaterialButton = MaterialButton(context)
 
     override fun applyAttributes(view: MaterialButton, blueprint: ViewBlueprint) {

@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 import com.morpho.core.render.Attr
 
 /** Immutable snapshot of everything the UI reads from [MorphoViewModel]. */
-data class MorphoUiState(
+public data class MorphoUiState(
     val isLoading: Boolean = false,
     val error: String? = null
 )
@@ -22,10 +22,10 @@ data class MorphoUiState(
  * [StateFlow]. Callers change it only through the methods below (unidirectional
  * data flow). The [Bindable] view reads the same snapshot for layout bindings.
  */
-class MorphoViewModel : ViewModel(), Bindable {
+public class MorphoViewModel : ViewModel(), Bindable {
 
     private val _state = MutableStateFlow(MorphoUiState())
-    val state: StateFlow<MorphoUiState> = _state.asStateFlow()
+    public val state: StateFlow<MorphoUiState> = _state.asStateFlow()
 
     override fun get(propId: Int): Any? {
         val current = _state.value
@@ -40,23 +40,23 @@ class MorphoViewModel : ViewModel(), Bindable {
         // ViewModel properties are read-only from bindings
     }
 
-    fun setLoading(loading: Boolean) = _state.update { it.copy(isLoading = loading) }
+    public fun setLoading(loading: Boolean): Unit = _state.update { it.copy(isLoading = loading) }
 
-    fun setError(error: String?) = _state.update { it.copy(error = error) }
+    public fun setError(error: String?): Unit = _state.update { it.copy(error = error) }
 
-    fun getError(): String? = _state.value.error
+    public fun getError(): String? = _state.value.error
 
-    companion object {
+    public companion object {
         private val IS_LOADING_ID = Attr.registerCustomAttr("isLoading")
         private val ERROR_ID = Attr.registerCustomAttr("error")
     }
 }
 
-class MorphoViewModelStore : ViewModelStoreOwner {
-    override val viewModelStore = ViewModelStore()
+public class MorphoViewModelStore : ViewModelStoreOwner {
+    override val viewModelStore: ViewModelStore = ViewModelStore()
     private val provider = ViewModelProvider(this)
 
-    fun <T : ViewModel> get(clazz: Class<T>): T = provider[clazz]
+    public fun <T : ViewModel> get(clazz: Class<T>): T = provider[clazz]
 
-    fun clear() = viewModelStore.clear()
+    public fun clear(): Unit = viewModelStore.clear()
 }

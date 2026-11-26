@@ -20,7 +20,7 @@ import com.morpho.core.pool.MemoryPressureManager
  * rounds 1-3 (one parser, one format), so no cache clearing happens here:
  * caches are only cleared in response to real memory pressure.
  */
-object MorphoInitializer {
+internal object MorphoInitializer {
 
     private const val TAG = "MorphoInitializer"
 

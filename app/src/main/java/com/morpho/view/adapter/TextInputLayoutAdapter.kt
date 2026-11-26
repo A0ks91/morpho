@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class TextInputLayoutAdapter : ViewAdapter<TextInputLayout> {
+internal class TextInputLayoutAdapter : ViewAdapter<TextInputLayout> {
     override fun createView(context: Context): TextInputLayout = TextInputLayout(context)
 
     override fun applyAttributes(view: TextInputLayout, blueprint: ViewBlueprint) {

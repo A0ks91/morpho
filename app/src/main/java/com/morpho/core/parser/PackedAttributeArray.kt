@@ -8,28 +8,28 @@ package com.morpho.core.parser
  * Layout of each pair: upper 32 bits = (key shl 2) or tag, lower 32 = value.
  * Tags: 0 = int, 1 = float bits, 2 = boolean (1/0).
  */
-class PackedAttributeArray private constructor(
+public class PackedAttributeArray private constructor(
     internal val pairs: LongArray
 ) {
-    val size: Int get() = pairs.size
+    public val size: Int get() = pairs.size
 
     // Structural equality (ViewBlueprint.equals relies on it; it used to compare references).
     override fun equals(other: Any?): Boolean = other is PackedAttributeArray && pairs.contentEquals(other.pairs)
     override fun hashCode(): Int = pairs.contentHashCode()
 
-    fun copy(): PackedAttributeArray = PackedAttributeArray(pairs.copyOf())
+    public fun copy(): PackedAttributeArray = PackedAttributeArray(pairs.copyOf())
 
     private fun tagAt(i: Int): Int = ((pairs[i] ushr 32).toInt()) and 0x3
 
     /** Decoded attribute key at index [i] (tag stripped). */
-    fun keyAt(i: Int): Int = (pairs[i] ushr 32).toInt() ushr 2
+    public fun keyAt(i: Int): Int = (pairs[i] ushr 32).toInt() ushr 2
 
     /** Raw stored bits at index [i] - no type conversion. Callers that apply
      *  Float.fromBits (alpha, elevation) must use this, not [intValueAt]. */
-    fun rawValueAt(i: Int): Int = pairs[i].toInt()
+    public fun rawValueAt(i: Int): Int = pairs[i].toInt()
 
     /** Value at index [i] as Int: float bits are converted, booleans are 1/0. */
-    fun intValueAt(i: Int): Int {
+    public fun intValueAt(i: Int): Int {
         val raw = pairs[i].toInt()
         return when (tagAt(i)) {
             TAG_FLOAT -> Float.fromBits(raw).toInt()
@@ -38,7 +38,7 @@ class PackedAttributeArray private constructor(
     }
 
     /** Value at index [i] as Float: ints are widened. */
-    fun floatValueAt(i: Int): Float {
+    public fun floatValueAt(i: Int): Float {
         val raw = pairs[i].toInt()
         return when (tagAt(i)) {
             TAG_FLOAT -> Float.fromBits(raw)
@@ -47,13 +47,13 @@ class PackedAttributeArray private constructor(
         }
     }
 
-    val keys: IntArray get() {
+    public val keys: IntArray get() {
         val k = IntArray(pairs.size)
         for (i in pairs.indices) k[i] = keyAt(i)
         return k
     }
 
-    val values: IntArray get() {
+    public val values: IntArray get() {
         // Raw stored bits (historic contract: apply sites Float.fromBits them).
         val v = IntArray(pairs.size)
         for (i in pairs.indices) v[i] = pairs[i].toInt()
@@ -83,26 +83,26 @@ class PackedAttributeArray private constructor(
         return -1
     }
 
-    fun getInt(key: Int, default: Int = 0): Int {
+    public fun getInt(key: Int, default: Int = 0): Int {
         val i = findIndex(key)
         return if (i >= 0) intValueAt(i) else default
     }
 
-    fun getFloat(key: Int, default: Float = 0f): Float {
+    public fun getFloat(key: Int, default: Float = 0f): Float {
         val i = findIndex(key)
         return if (i >= 0) floatValueAt(i) else default
     }
 
-    fun getBoolean(key: Int, default: Boolean = false): Boolean {
+    public fun getBoolean(key: Int, default: Boolean = false): Boolean {
         val i = findIndex(key)
         return if (i >= 0) pairs[i].toInt() != 0 else default
     }
 
-    fun getString(key: Int): String? = null
+    public fun getString(key: Int): String? = null
 
-    fun hasKey(key: Int): Boolean = findIndex(key) >= 0
+    public fun hasKey(key: Int): Boolean = findIndex(key) >= 0
 
-    fun toSparseArray(): android.util.SparseArray<Any?> {
+    public fun toSparseArray(): android.util.SparseArray<Any?> {
         val arr = android.util.SparseArray<Any?>(pairs.size)
         for (i in pairs.indices) {
             arr.put(keyAt(i), intValueAt(i))
@@ -110,7 +110,7 @@ class PackedAttributeArray private constructor(
         return arr
     }
 
-    companion object {
+    public companion object {
         private const val TAG_INT = 0
         private const val TAG_FLOAT = 1
         private const val TAG_BOOL = 2
@@ -118,7 +118,7 @@ class PackedAttributeArray private constructor(
         internal fun packPair(key: Int, tag: Int, value: Int): Long =
             (((key shl 2) or tag).toLong() shl 32) or (value.toLong() and 0xFFFFFFFFL)
 
-        fun from(keys: IntArray, values: IntArray): PackedAttributeArray {
+        public fun from(keys: IntArray, values: IntArray): PackedAttributeArray {
             val n = keys.size
             val sorted = Array(n) { i -> packPair(keys[i], TAG_INT, values[i]) }
             sortPairs(sorted)
@@ -130,7 +130,7 @@ class PackedAttributeArray private constructor(
             return PackedAttributeArray(pairs)
         }
 
-        fun fromSparseArray(sparse: android.util.SparseArray<Any?>): PackedAttributeArray? {
+        public fun fromSparseArray(sparse: android.util.SparseArray<Any?>): PackedAttributeArray? {
             if (sparse.size() == 0) return null
             val arr = LongArray(sparse.size())
             for (i in 0 until sparse.size()) {

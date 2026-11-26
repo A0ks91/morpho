@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class BottomNavigationViewAdapter : ViewAdapter<BottomNavigationView> {
+internal class BottomNavigationViewAdapter : ViewAdapter<BottomNavigationView> {
     override fun createView(context: Context): BottomNavigationView = BottomNavigationView(context)
     override fun applyAttributes(view: BottomNavigationView, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->

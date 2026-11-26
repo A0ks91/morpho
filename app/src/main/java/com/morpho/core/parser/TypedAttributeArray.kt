@@ -2,15 +2,15 @@ package com.morpho.core.parser
 
 import com.morpho.core.render.Attr
 
-class TypedAttributeArray(
-    val intKeys: IntArray,
-    val intValues: IntArray,
-    val floatKeys: IntArray,
-    val floatValues: FloatArray,
-    val stringKeys: IntArray,
-    val stringValues: Array<String?>,
-    val boolKeys: IntArray,
-    val boolValues: BooleanArray
+public class TypedAttributeArray(
+    public val intKeys: IntArray,
+    public val intValues: IntArray,
+    public val floatKeys: IntArray,
+    public val floatValues: FloatArray,
+    public val stringKeys: IntArray,
+    public val stringValues: Array<String?>,
+    public val boolKeys: IntArray,
+    public val boolValues: BooleanArray
 ) {
     // Structural equality: BlueprintDiffer relies on it. Without it every comparison of two
     // separately compiled blueprints reported "changed" and incremental reload never skipped work.
@@ -30,40 +30,40 @@ class TypedAttributeArray(
         return h
     }
 
-    fun copy(): TypedAttributeArray = TypedAttributeArray(
+    public fun copy(): TypedAttributeArray = TypedAttributeArray(
         intKeys.copyOf(), intValues.copyOf(),
         floatKeys.copyOf(), floatValues.copyOf(),
         stringKeys.copyOf(), stringValues.copyOf(),
         boolKeys.copyOf(), boolValues.copyOf()
     )
 
-    fun getInt(key: Int, default: Int = 0): Int {
+    public fun getInt(key: Int, default: Int = 0): Int {
         val idx = intKeys.binarySearch(key)
         return if (idx >= 0) intValues[idx] else default
     }
 
-    fun getFloat(key: Int, default: Float = 0f): Float {
+    public fun getFloat(key: Int, default: Float = 0f): Float {
         val idx = floatKeys.binarySearch(key)
         return if (idx >= 0) floatValues[idx] else default
     }
 
-    fun getBoolean(key: Int, default: Boolean = false): Boolean {
+    public fun getBoolean(key: Int, default: Boolean = false): Boolean {
         val idx = boolKeys.binarySearch(key)
         return if (idx >= 0) boolValues[idx] else default
     }
 
-    fun getString(key: Int): String? {
+    public fun getString(key: Int): String? {
         val idx = stringKeys.binarySearch(key)
         return if (idx >= 0) stringValues[idx] else null
     }
 
-    companion object {
+    public companion object {
         /**
          * Allocation-light variant used by the compiler: [ids] and [values] are parallel
          * (same order as the source map), so names are resolved once and no boxed lists
          * or Pair objects are created. Result is identical to [fromAttributes].
          */
-        fun fromIdsAndValues(ids: IntArray, values: Array<Any?>, n: Int): TypedAttributeArray {
+        public fun fromIdsAndValues(ids: IntArray, values: Array<Any?>, n: Int): TypedAttributeArray {
             var ni = 0; var nf = 0; var ns = 0; var nb = 0
             for (i in 0 until n) when (values[i]) {
                 is Int -> ni++
@@ -101,7 +101,7 @@ class TypedAttributeArray(
             return TypedAttributeArray(intK, intV, floatK, floatV, stringK, stringV as Array<String?>, boolK, boolV)
         }
 
-        fun fromAttributes(attrs: Map<String, Any>): TypedAttributeArray {
+        public fun fromAttributes(attrs: Map<String, Any>): TypedAttributeArray {
             val intK = mutableListOf<Int>()
             val intV = mutableListOf<Int>()
             val floatK = mutableListOf<Int>()
@@ -129,7 +129,7 @@ class TypedAttributeArray(
             )
         }
 
-        fun fromSparseArray(
+        public fun fromSparseArray(
             sparse: android.util.SparseArray<Any?>
         ): TypedAttributeArray? {
             val n = sparse.size()

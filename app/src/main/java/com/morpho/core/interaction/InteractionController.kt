@@ -7,7 +7,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ActionBinding
 import com.morpho.core.parser.ViewBlueprint
 
-class InteractionController {
+internal class InteractionController {
 
     fun bind(view: View, blueprint: ViewBlueprint) {
         val context = view.context
@@ -60,7 +60,7 @@ class InteractionController {
     }
 }
 
-data class InteractionTag(
+internal data class InteractionTag(
     val onClick: ActionBinding?,
     val onLongClick: ActionBinding?,
     val onFocusChange: ActionBinding?

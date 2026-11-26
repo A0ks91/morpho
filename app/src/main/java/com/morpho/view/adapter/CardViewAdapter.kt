@@ -6,7 +6,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
-class CardViewAdapter : ViewAdapter<CardView> {
+internal class CardViewAdapter : ViewAdapter<CardView> {
     override fun createView(context: Context): CardView = CardView(context)
 
     override fun applyAttributes(view: CardView, blueprint: ViewBlueprint) {
