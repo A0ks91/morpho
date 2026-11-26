@@ -66,6 +66,7 @@ object Attr {
     const val TRANSITION_NAME = 25
     const val FITS_SYSTEM_WINDOWS = 26
     const val CLIP_TO_PADDING = 27
+    const val TAG = 28
 
     // Text attributes (100-199)
     const val TEXT = 100
@@ -343,6 +344,7 @@ object Attr {
             IMPORTANT_FOR_ACCESSIBILITY to "importantForAccessibility",
             LAYER_TYPE to "layerType",
             TRANSITION_NAME to "transitionName",
+            TAG to "tag",
             FITS_SYSTEM_WINDOWS to "fitsSystemWindows",
             CLIP_TO_PADDING to "clipToPadding",
 

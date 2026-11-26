@@ -124,7 +124,7 @@ class BlueprintCompiler {
 
         node.bindings?.forEach { (attrName, exprSource) ->
             val attrId = Attr.fromString(attrName)
-            if (attrId != 0 || attrName == "tag") {
+            if (attrId != 0) {
                 val isTwoWay = ExpressionParser.isTwoWay(exprSource)
                 val cleanSource = ExpressionParser.stripTwoWay(exprSource)
                 val expressions = ExpressionParser.extractExpressions(cleanSource)
@@ -217,11 +217,11 @@ class BlueprintCompiler {
 
     // Unknown attribute names used to collapse to ID 0 and silently
     // overwrite each other (deep review D15); register them as custom attrs
-    // so they keep their own IDs and stay readable by adapters. "tag" keeps
-    // its historical ID 0.
+    // so they keep their own IDs and stay readable by adapters. "tag" is a
+    // real attribute (Attr.TAG) applied to View.tag.
     private fun attrIdFor(name: String): Int {
         val id = Attr.fromString(name)
-        return if (id != 0 || name == "tag") id else Attr.registerCustomAttr(name)
+        return if (id != 0) id else Attr.registerCustomAttr(name)
     }
 
     private fun compileAttributes(attrs: Map<String, Any>): SparseArray<Any?> {

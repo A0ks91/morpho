@@ -211,6 +211,7 @@ object ViewPropertyApplier {
         blueprint.typedAttrs?.let { typed ->
             if (typed.stringKeys.isNotEmpty()) {
                 typed.getString(Attr.TRANSITION_NAME)?.let { view.transitionName = it }
+                typed.getString(Attr.TAG)?.let { view.tag = it }
                 typed.getString(Attr.CONTENT_DESCRIPTION)?.let { view.contentDescription = it }
             }
         }
