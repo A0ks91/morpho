@@ -50,6 +50,15 @@ class MorphoModulesTest {
 
     @After fun cleanup() { MorphoModules.unload("m"); ViewFactoryRegistry.unregister("RtWidget") }
 
+    @Test fun tamperedStoredCopyIsReplacedNotTrusted() {
+        val (f, sha) = file("v1-tamper")
+        MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, sha, sameLoader)
+        val stored = File(ctx.codeCacheDir, "morpho-modules").listFiles()!!.single { it.name.startsWith("m-$sha") }
+        stored.setWritable(true); stored.writeText("tampered")
+        MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, sha, sameLoader)
+        assertEquals("v1-tamper", stored.readText())
+    }
+
     @Test fun loadRegistersAndUnloadRemoves() {
         val (f, sha) = file("v1")
         MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, sha, sameLoader)
