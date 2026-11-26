@@ -1,0 +1,99 @@
+package com.morpho.runtime
+
+import android.content.Context
+import android.view.View
+import android.widget.TextView
+import com.morpho.core.view.ViewFactoryRegistry
+import com.morpho.view.adapter.ViewAdapter
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.File
+import java.security.MessageDigest
+
+class AdapterV1 : ViewAdapter<TextView> { override fun createView(context: Context) = TextView(context) }
+class AdapterV2 : ViewAdapter<TextView> { override fun createView(context: Context) = TextView(context) }
+
+class ModuleV1 : MorphoModule {
+    override fun install(scope: ModuleScope) { scope.registerAdapter("RtWidget", AdapterV1()) }
+}
+class ModuleV2 : MorphoModule {
+    override fun install(scope: ModuleScope) { scope.registerAdapter("RtWidget", AdapterV2()) }
+}
+class ModuleBroken : MorphoModule {
+    override fun install(scope: ModuleScope) {
+        scope.registerAdapter("RtWidget", AdapterV2())
+        error("boom")
+    }
+}
+class NotAModule
+
+@RunWith(RobolectricTestRunner::class)
+class MorphoModulesTest {
+    private val ctx get() = RuntimeEnvironment.getApplication()
+    private val sameLoader = ModuleClassLoaderFactory { _, _, parent -> parent }
+
+    private fun file(content: String): Pair<File, String> {
+        val f = File.createTempFile("mod", ".jar").apply { writeText(content); deleteOnExit() }
+        val sha = MessageDigest.getInstance("SHA-256").digest(content.toByteArray()).joinToString("") { "%02x".format(it) }
+        return f to sha
+    }
+
+    @After fun cleanup() { MorphoModules.unload("m"); ViewFactoryRegistry.unregister("RtWidget") }
+
+    @Test fun loadRegistersAndUnloadRemoves() {
+        val (f, sha) = file("v1")
+        MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, sha, sameLoader)
+        assertTrue(ViewFactoryRegistry.getAdapter("RtWidget") is AdapterV1)
+        assertTrue(MorphoModules.unload("m"))
+        assertNull(ViewFactoryRegistry.getAdapter("RtWidget"))
+        assertFalse(MorphoModules.unload("m"))
+    }
+
+    @Test fun reloadReplacesCode() {
+        val (f1, s1) = file("v1"); val (f2, s2) = file("v2")
+        MorphoModules.load(ctx, "m", f1, ModuleV1::class.java.name, s1, sameLoader)
+        MorphoModules.load(ctx, "m", f2, ModuleV2::class.java.name, s2, sameLoader)
+        assertTrue(ViewFactoryRegistry.getAdapter("RtWidget") is AdapterV2)
+        assertEquals(setOf("m"), MorphoModules.loadedNames())
+        MorphoModules.unload("m")
+        assertNull(ViewFactoryRegistry.getAdapter("RtWidget"))
+    }
+
+    @Test fun failedReloadKeepsPreviousVersion() {
+        val (f1, s1) = file("v1"); val (f2, s2) = file("bad")
+        MorphoModules.load(ctx, "m", f1, ModuleV1::class.java.name, s1, sameLoader)
+        try { MorphoModules.load(ctx, "m", f2, ModuleBroken::class.java.name, s2, sameLoader); fail() } catch (e: IllegalStateException) {}
+        assertTrue(ViewFactoryRegistry.getAdapter("RtWidget") is AdapterV1)
+        assertNotNull(MorphoModules.get("m"))
+    }
+
+    @Test fun wrongHashIsRejected() {
+        val (f, _) = file("v1")
+        try { MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, "00".repeat(32), sameLoader); fail() } catch (e: IllegalArgumentException) {}
+        assertNull(MorphoModules.get("m"))
+        assertNull(ViewFactoryRegistry.getAdapter("RtWidget"))
+    }
+
+    @Test fun entryMustBeAModuleAndNamesAreChecked() {
+        val (f, sha) = file("v1")
+        try { MorphoModules.load(ctx, "m", f, NotAModule::class.java.name, sha, sameLoader); fail() } catch (e: IllegalStateException) {}
+        try { MorphoModules.load(ctx, "../x", f, ModuleV1::class.java.name, sha, sameLoader); fail() } catch (e: IllegalArgumentException) {}
+    }
+
+    @Test fun newInstanceCreatesModuleClasses() {
+        val (f, sha) = file("v1")
+        val m = MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, sha, sameLoader)
+        assertTrue(m.newInstance(AdapterV2::class.java.name) is AdapterV2)
+        assertSame(m, MorphoModules.get("m"))
+    }
+}
