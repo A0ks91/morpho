@@ -50,6 +50,10 @@ internal class ChipAdapter : ViewAdapter<Chip> {
             view.checkedIcon = androidx.core.content.ContextCompat.getDrawable(view.context, checkedIconRes)
             view.isCheckedIconVisible = checkedIconVisible != 0
         }
+        blueprint.colorStateList(Attr.CHECKED_ICON_TINT)?.let { view.checkedIconTint = it }
+        blueprint.colorStateList(Attr.CHIP_BACKGROUND_COLOR)?.let { view.chipBackgroundColor = it }
+        blueprint.colorStateList(Attr.CHIP_STROKE_COLOR)?.let { view.chipStrokeColor = it }
+        blueprint.flag(Attr.ENSURE_MIN_TOUCH_TARGET_SIZE)?.let { view.setEnsureMinTouchTargetSize(it) }
         blueprint.typedAttrs?.let { it.getString(Attr.CHIP_TEXT)?.let { t -> view.text = t } }
     }
     override fun reset(view: Chip) {
