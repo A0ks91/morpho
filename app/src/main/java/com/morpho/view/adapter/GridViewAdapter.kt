@@ -9,16 +9,12 @@ import com.morpho.core.parser.ViewBlueprint
 internal class GridViewAdapter : ViewAdapter<GridView> {
     override fun createView(context: Context): GridView = GridView(context)
     override fun applyAttributes(view: GridView, blueprint: ViewBlueprint) {
-        ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->
-            val gv = v as GridView
-            when (attrId) {
-                Attr.NUM_COLUMNS -> gv.numColumns = value
-                Attr.HORIZONTAL_SPACING -> gv.horizontalSpacing = value
-                Attr.VERTICAL_SPACING -> gv.verticalSpacing = value
-                Attr.STRETCH_MODE -> gv.stretchMode = value
-                Attr.COLUMN_WIDTH -> gv.columnWidth = value
-            }
-        })
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        blueprint.intOrNull(Attr.NUM_COLUMNS)?.let { view.numColumns = it }
+        blueprint.intOrNull(Attr.HORIZONTAL_SPACING)?.let { view.horizontalSpacing = it }
+        blueprint.intOrNull(Attr.VERTICAL_SPACING)?.let { view.verticalSpacing = it }
+        blueprint.intOrNull(Attr.STRETCH_MODE)?.let { view.stretchMode = it }
+        blueprint.intOrNull(Attr.COLUMN_WIDTH)?.let { view.columnWidth = it }
     }
     override fun reset(view: GridView) {
         MorphoTags.setBlueprintId(view, null); MorphoTags.setInteractionData(view, null)
