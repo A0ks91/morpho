@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import com.google.android.material.textfield.TextInputLayout
 import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
+import com.morpho.core.render.MorphoResources
 import com.morpho.core.parser.ViewBlueprint
 
 internal class TextInputLayoutAdapter : ViewAdapter<TextInputLayout> {
@@ -31,6 +32,8 @@ internal class TextInputLayoutAdapter : ViewAdapter<TextInputLayout> {
             }
         })
         if (hasBoxRadii) view.setBoxCornerRadii(boxCTS.toFloat(), boxCTE.toFloat(), boxCBS.toFloat(), boxCBE.toFloat())
+        blueprint.string(Attr.START_ICON_DRAWABLE)?.let { ref -> MorphoResources.drawable(view.context, ref)?.let { view.startIconDrawable = it } }
+        blueprint.string(Attr.END_ICON_DRAWABLE)?.let { ref -> MorphoResources.drawable(view.context, ref)?.let { view.endIconDrawable = it } }
         blueprint.typedAttrs?.let { typed ->
             typed.getString(Attr.HINT)?.let { view.hint = it }
             typed.getString(Attr.ERROR_TEXT)?.let { view.error = it }
