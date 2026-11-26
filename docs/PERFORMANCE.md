@@ -58,3 +58,10 @@ Also fixed: `PackedAttributeArray` compared by reference, so two equal blueprint
 | JSON parse, `selectName` keys and integer fast path | 631.5 us | 600.0 us (about 5%, within noise) |
 
 Run-to-run noise on this machine is up to 2x, so only the ratios inside one run are reliable. The JSON path is dominated by map and object construction, not key matching.
+
+## Round 4: XML to MRPH route (JVM, 602 nodes, same run)
+
+Route used by `AndroidXmlImporter.toBinary`: XML to LayoutNode to MRPH.
+Total about 620-640 us, of which import is about 430-440 us and encode about 156 us.
+
+A direct XML to MRPH writer would skip the LayoutNode objects and attribute maps, so it can save at most part of the 156 us encode (about 25% of the route). It would also copy the importer's attribute typing and layoutParams routing into the writer, which breaks the single source of truth. I tried cheaper encoder tweaks first (header join without a second body copy, larger initial buffer, HashMap string table, one-byte varint fast path): no measurable change, so they were dropped. Decision: keep the node route until a device profile shows encode matters. Binary files should be produced at build time (the tooling API) and loaded as bytes, which is the 50-70 us path.
