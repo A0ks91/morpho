@@ -32,30 +32,41 @@ object StateSyncEngine {
     }
 
     fun flushToDisk(context: Context, scopeName: String, state: Map<String, ViewState>) {
+        // Snapshot now: callers reuse and clear their map right after this returns, and the write
+        // below runs later on another thread (it used to see an emptied map).
+        val snapshot = HashMap(state)
+        val filesDir = context.filesDir
         scope.launch {
-            val dir = File(context.filesDir, STATE_DIR)
+            val dir = File(filesDir, STATE_DIR)
             if (!dir.exists()) dir.mkdirs()
-            
-            val file = File(dir, "$scopeName.state")
-            DataOutputStream(file.outputStream().buffered()).use { dos ->
-                if (COMPRESSION_ENABLED) {
-                    val compressed = compressState(state)
-                    dos.writeInt(-1)
-                    dos.writeInt(compressed.size)
-                    dos.write(compressed)
-                } else {
-                    dos.writeInt(state.size)
-                    state.forEach { (id, viewState) ->
-                        dos.writeUTF(id)
-                        BinaryStatePersistence.write(dos, viewState)
-                    }
-                }
-            }
+            writeAtomically(File(dir, "$scopeName.state"), snapshot)
         }
     }
 
-    fun readFromDisk(context: Context, scopeName: String): MutableMap<String, ViewState>? {
-        val file = File(context.filesDir, "$STATE_DIR/$scopeName.state")
+    /** Writes to a temp file and renames, so a crash mid-write never leaves a truncated state file. */
+    internal fun writeAtomically(file: File, state: Map<String, ViewState>) {
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        DataOutputStream(tmp.outputStream().buffered()).use { dos ->
+            if (COMPRESSION_ENABLED) {
+                val compressed = compressState(state)
+                dos.writeInt(-1)
+                dos.writeInt(compressed.size)
+                dos.write(compressed)
+            } else {
+                dos.writeInt(state.size)
+                state.forEach { (id, viewState) ->
+                    dos.writeUTF(id)
+                    BinaryStatePersistence.write(dos, viewState)
+                }
+            }
+        }
+        if (!tmp.renameTo(file)) { file.delete(); if (!tmp.renameTo(file)) tmp.delete() }
+    }
+
+    fun readFromDisk(context: Context, scopeName: String): MutableMap<String, ViewState>? =
+        readFile(File(context.filesDir, "$STATE_DIR/$scopeName.state"))
+
+    internal fun readFile(file: File): MutableMap<String, ViewState>? {
         if (!file.exists()) return null
 
         return try {
@@ -80,7 +91,7 @@ object StateSyncEngine {
                 }
             }
         } catch (e: Exception) {
-            Log.w("StateSyncEngine", "Failed to read state from disk: $scopeName", e)
+            Log.w("StateSyncEngine", "Failed to read state from disk: ${file.name}", e)
             null
         }
     }
@@ -96,12 +107,19 @@ object StateSyncEngine {
             }
         }
         val raw = buffer.toByteArray()
+        // Loop until finished: incompressible data can deflate to more bytes than the input, and a
+        // single deflate() call into a raw.size buffer then silently truncated the state.
         val deflater = Deflater()
-        deflater.setInput(raw)
-        deflater.finish()
-        val compressed = ByteArray(raw.size)
-        val compressedSize = deflater.deflate(compressed)
-        return compressed.copyOf(compressedSize)
+        try {
+            deflater.setInput(raw)
+            deflater.finish()
+            val out = ByteArrayOutputStream(raw.size / 2 + 32)
+            val chunk = ByteArray(4096)
+            while (!deflater.finished()) out.write(chunk, 0, deflater.deflate(chunk))
+            return out.toByteArray()
+        } finally {
+            deflater.end()
+        }
     }
 
     private fun decompressState(compressed: ByteArray): MutableMap<String, ViewState> {
