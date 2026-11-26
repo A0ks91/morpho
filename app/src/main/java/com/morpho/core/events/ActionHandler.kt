@@ -7,8 +7,8 @@ import com.morpho.core.parser.ActionBinding
 /**
  * Interface for executable logic triggered by an event.
  */
-internal interface ActionHandler {
-    fun handle(context: Context, view: View, binding: ActionBinding)
+public interface ActionHandler {
+    public fun handle(context: Context, view: View, binding: ActionBinding)
 }
 
 internal class ToastAction : ActionHandler {

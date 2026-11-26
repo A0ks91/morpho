@@ -1,0 +1,165 @@
+package com.morpho.runtime
+
+import android.content.Context
+import android.view.View
+import com.morpho.core.events.ActionHandler
+import com.morpho.core.events.ActionRegistry
+import com.morpho.core.view.ViewFactoryRegistry
+import com.morpho.view.adapter.ViewAdapter
+import java.io.File
+import java.security.MessageDigest
+
+/** Creates the class loader for a module file. Replace it to change how code is loaded (tests, other runtimes). */
+public fun interface ModuleClassLoaderFactory {
+    public fun create(file: File, optimizedDir: File, parent: ClassLoader): ClassLoader
+}
+
+/** A module that is currently installed. */
+public class LoadedModule internal constructor(
+    public val name: String,
+    public val entryClass: String,
+    public val sha256: String,
+    public val classLoader: ClassLoader,
+    internal val module: MorphoModule,
+    internal val scope: Scope,
+) {
+    /** Loads another class from the module, for example a view model or a custom view. */
+    public fun loadClass(className: String): Class<*> = Class.forName(className, true, classLoader)
+
+    /** Creates an instance of [className] using its public no-argument constructor. */
+    public fun newInstance(className: String): Any = loadClass(className).getDeclaredConstructor().newInstance()
+}
+
+internal class Scope(
+    override val context: Context,
+    override val classLoader: ClassLoader,
+) : ModuleScope {
+    private val disposers = ArrayList<() -> Unit>()
+
+    override fun registerAdapter(type: String, adapter: ViewAdapter<out View>) {
+        val previous = ViewFactoryRegistry.getAdapter(type)
+        ViewFactoryRegistry.register(type, adapter)
+        disposers += {
+            if (ViewFactoryRegistry.getAdapter(type) === adapter) {
+                if (previous != null) ViewFactoryRegistry.register(type, previous) else ViewFactoryRegistry.unregister(type)
+            }
+        }
+    }
+
+    override fun registerAction(name: String, handler: ActionHandler) {
+        val previous = ActionRegistry.getHandler(name)
+        ActionRegistry.register(name, handler)
+        disposers += {
+            if (ActionRegistry.getHandler(name) === handler) {
+                if (previous != null) ActionRegistry.register(name, previous) else ActionRegistry.unregister(name)
+            }
+        }
+    }
+
+    override fun onDispose(block: () -> Unit) {
+        disposers += block
+    }
+
+    fun dispose() {
+        for (d in disposers.asReversed()) runCatching(d)
+        disposers.clear()
+    }
+}
+
+/**
+ * Loads, replaces and unloads code while the app is running: new classes, changed classes, new
+ * view adapters and actions.
+ *
+ * A module file is a dex-containing `.jar`/`.apk`/`.dex` built with d8 against the app's classes.
+ * Loading code is a trust decision, so every load needs the file's expected SHA-256; a file that
+ * does not match is never opened. Files are copied into the app's private code cache and made
+ * read-only (required by Android 14+). Replacing a module is atomic: the new version is created
+ * first, and if its [MorphoModule.install] fails the previous version is put back.
+ *
+ * Views that were already inflated keep using the old classes until they are inflated again.
+ */
+public object MorphoModules {
+    private val modules = java.util.concurrent.ConcurrentHashMap<String, LoadedModule>()
+
+    /** Default factory: Android's DexClassLoader. */
+    public val dexClassLoaderFactory: ModuleClassLoaderFactory = ModuleClassLoaderFactory { file, dir, parent ->
+        dalvik.system.DexClassLoader(file.absolutePath, dir.absolutePath, null, parent)
+    }
+
+    @Synchronized
+    @JvmOverloads
+    public fun load(
+        context: Context,
+        name: String,
+        file: File,
+        entryClass: String,
+        expectedSha256: String,
+        factory: ModuleClassLoaderFactory = dexClassLoaderFactory,
+    ): LoadedModule {
+        require(name.matches(NAME)) { "Module name must match [A-Za-z0-9_.-]+: $name" }
+        val app = context.applicationContext
+        val actual = sha256(file)
+        require(MessageDigest.isEqual(actual.toByteArray(), expectedSha256.lowercase().toByteArray())) {
+            "Module file hash does not match the expected SHA-256"
+        }
+
+        val dir = File(app.codeCacheDir, "morpho-modules").apply { mkdirs() }
+        val copy = File(dir, "$name-$actual.${file.extension.ifEmpty { "jar" }}")
+        if (!copy.exists()) {
+            val tmp = File(dir, "${copy.name}.tmp")
+            file.copyTo(tmp, overwrite = true)
+            check(sha256(tmp) == actual) { "Module file changed while copying" }
+            tmp.setReadOnly()
+            check(tmp.renameTo(copy)) { "Could not store module file" }
+        }
+        val optimized = File(dir, "odex").apply { mkdirs() }
+        val loader = factory.create(copy, optimized, MorphoModules::class.java.classLoader ?: ClassLoader.getSystemClassLoader())
+        val instance = Class.forName(entryClass, true, loader).getDeclaredConstructor().newInstance()
+        val module = instance as? MorphoModule ?: error("$entryClass does not implement MorphoModule")
+
+        val old = modules[name]
+        old?.scope?.dispose()
+        val scope = Scope(app, loader)
+        try {
+            module.install(scope)
+        } catch (t: Throwable) {
+            scope.dispose()
+            old?.let { restore(app, it) }
+            throw t
+        }
+        return LoadedModule(name, entryClass, actual, loader, module, scope).also { modules[name] = it }
+    }
+
+    /** Removes the module and everything it registered. Returns false if it was not loaded. */
+    @Synchronized
+    public fun unload(name: String): Boolean {
+        val m = modules.remove(name) ?: return false
+        m.scope.dispose()
+        return true
+    }
+
+    public fun get(name: String): LoadedModule? = modules[name]
+
+    public fun loadedNames(): Set<String> = modules.keys.toSet()
+
+    private fun restore(app: Context, old: LoadedModule) {
+        val scope = Scope(app, old.classLoader)
+        runCatching { old.module.install(scope) }
+        modules[old.name] = LoadedModule(old.name, old.entryClass, old.sha256, old.classLoader, old.module, scope)
+    }
+
+    private fun sha256(file: File): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(8192)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private val NAME = Regex("[A-Za-z0-9_.-]+")
+}

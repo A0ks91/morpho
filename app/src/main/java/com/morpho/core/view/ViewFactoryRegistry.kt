@@ -51,6 +51,13 @@ public object ViewFactoryRegistry {
         return resolved
     }
 
+    /** Removes the adapter for [type] and drops cached lookups so views resolve again. */
+    public fun unregister(type: String) {
+        val idx = builtinIndex(type)
+        if (idx >= 0) builtin[idx] = null else dynamic.remove(type)
+        classLookupCache.clear()
+    }
+
     public fun isRegistered(type: String): Boolean {
         val idx = builtinIndex(type)
         return if (idx >= 0) builtin[idx] != null else dynamic.containsKey(type)
