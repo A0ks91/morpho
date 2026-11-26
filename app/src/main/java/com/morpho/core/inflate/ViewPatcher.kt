@@ -121,16 +121,56 @@ internal class ViewPatcher(private val context: Context) {
         if (type != null) ViewPool.release(type, view)
     }
 
-    private fun sameAttributeKeys(a: ViewBlueprint, b: ViewBlueprint): Boolean = keys(a) == keys(b)
-
-    private fun keys(bp: ViewBlueprint): Set<Int> {
-        val set = HashSet<Int>()
-        for (i in 0 until bp.attrs.size()) set.add(bp.attrs.keyAt(i))
-        bp.typedAttrs?.let { t ->
-            t.intKeys.forEach { set.add(it) }; t.floatKeys.forEach { set.add(it) }
-            t.stringKeys.forEach { set.add(it) }; t.boolKeys.forEach { set.add(it) }
+    private fun sameAttributeKeys(a: ViewBlueprint, b: ViewBlueprint): Boolean {
+        // Set equality over the union of all attribute stores, without the
+        // boxed HashSet pair the old keys() built per node per patch: both
+        // key multisets go into one thread-local IntArray, get sorted in
+        // place, and are compared with duplicates skipped. Safe against
+        // recursion: the comparison finishes before patchChildren recurses.
+        val buf = com.morpho.core.pool.ThreadLocalBuffers.intArray(keyCapacity(a) + keyCapacity(b))
+        val na = collectKeys(a, buf, 0)
+        val nb = collectKeys(b, buf, na)
+        insertionSort(buf, 0, na)
+        insertionSort(buf, na, na + nb)
+        var i = 0
+        var j = na
+        val endB = na + nb
+        while (true) {
+            while (i + 1 < na && buf[i] == buf[i + 1]) i++
+            while (j + 1 < endB && buf[j] == buf[j + 1]) j++
+            val hasA = i < na
+            val hasB = j < endB
+            if (!hasA || !hasB) return hasA == hasB
+            if (buf[i] != buf[j]) return false
+            i++; j++
         }
-        bp.packedAttrs?.let { p -> for (i in 0 until p.size) set.add(p.keyAt(i)) }
-        return set
+    }
+
+    private fun keyCapacity(bp: ViewBlueprint): Int {
+        var total = bp.attrs.size()
+        bp.typedAttrs?.let { t ->
+            total += t.intKeys.size + t.floatKeys.size + t.stringKeys.size + t.boolKeys.size
+        }
+        bp.packedAttrs?.let { total += it.size }
+        return total
+    }
+
+    private fun collectKeys(bp: ViewBlueprint, buf: IntArray, offset: Int): Int {
+        var n = offset
+        for (i in 0 until bp.attrs.size()) buf[n++] = bp.attrs.keyAt(i)
+        bp.typedAttrs?.let { t ->
+            t.intKeys.forEach { buf[n++] = it }; t.floatKeys.forEach { buf[n++] = it }
+            t.stringKeys.forEach { buf[n++] = it }; t.boolKeys.forEach { buf[n++] = it }
+        }
+        bp.packedAttrs?.let { p -> for (i in 0 until p.size) buf[n++] = p.keyAt(i) }
+        return n - offset
+    }
+
+    private fun insertionSort(a: IntArray, from: Int, to: Int) {
+        for (i in from + 1 until to) {
+            val k = a[i]; var j = i - 1
+            while (j >= from && a[j] > k) { a[j + 1] = a[j]; j-- }
+            a[j + 1] = k
+        }
     }
 }

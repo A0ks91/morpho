@@ -131,4 +131,38 @@ class ViewPatcherTest {
         assertEquals(false, BlueprintDiffer.diff(a.children[0], b.children[0]).attrsChanged)
         assertEquals(true, BlueprintDiffer.diff(a.children[0], bp(layout("other")).children[0]).attrsChanged)
     }
+
+    @Test fun sameKeySetAcrossDifferentStoresStillPatches() {
+        val (container, _) = show(layout("one"))
+        val root = container.getChildAt(0) as LinearLayout
+        val old = com.morpho.core.inflate.MorphoTags.getAppliedBlueprint(root)!!
+        // Same attribute keys, but carried only in packedAttrs instead of attrs/typedAttrs.
+        val n = old.attrs.size()
+        val keys = IntArray(n) { old.attrs.keyAt(it) }
+        val vals = IntArray(n) { i ->
+            when (val v = old.attrs.valueAt(i)) {
+                is Int -> v
+                is Boolean -> if (v) 1 else 0
+                is Float -> java.lang.Float.floatToRawIntBits(v)
+                else -> 0
+            }
+        }
+        val packedOnly = old.copy(
+            attrs = android.util.SparseArray(),
+            typedAttrs = null,
+            packedAttrs = com.morpho.core.parser.PackedAttributeArray.from(keys, vals),
+        )
+        val stats = ViewPatcher.Stats()
+        assertSame(root, ViewPatcher(context).patch(root, packedOnly, stats))
+    }
+
+    @Test fun changedAttributeKeySetReturnsNullForRebuild() {
+        val (container, _) = show(layout("one"))
+        val root = container.getChildAt(0)
+        val changed = bp(layout("one").replace(
+            """"orientation":"vertical"""",
+            """"orientation":"vertical","padding":8"""
+        ))
+        assertNull(ViewPatcher(context).patch(root, changed))
+    }
 }
