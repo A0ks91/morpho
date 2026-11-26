@@ -1,0 +1,57 @@
+package com.morpho.devtools
+
+import android.content.pm.ApplicationInfo
+import com.morpho.sdui.LayoutHttpClient
+import com.morpho.sdui.LayoutHttpResponse
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.IOException
+
+@RunWith(RobolectricTestRunner::class)
+class HotReloadTest {
+    private var body = "v1"
+    private var offline = false
+    private val client = LayoutHttpClient { _, _ ->
+        if (offline) throw IOException("down")
+        LayoutHttpResponse(200, "OK", body)
+    }
+    private val seen = mutableListOf<String>()
+
+    private fun reload(debuggable: Boolean): HotReload {
+        val app = RuntimeEnvironment.getApplication()
+        if (debuggable) app.applicationInfo.flags = app.applicationInfo.flags or ApplicationInfo.FLAG_DEBUGGABLE
+        else app.applicationInfo.flags = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE.inv()
+        return HotReload(app, "http://x/a.json", client = client) { seen += it }
+    }
+
+    @Test fun firstFetchIsBaselineThenChangesFire() {
+        val r = reload(true)
+        assertFalse(r.checkOnce())
+        assertFalse(r.checkOnce())
+        body = "v2"
+        assertTrue(r.checkOnce())
+        assertFalse(r.checkOnce())
+        assertEquals(listOf("v2"), seen)
+    }
+
+    @Test fun offlineIsNoChange() {
+        val r = reload(true)
+        r.checkOnce()
+        offline = true
+        body = "v2"
+        assertFalse(r.checkOnce())
+        assertTrue(seen.isEmpty())
+    }
+
+    @Test fun neverRunsInNonDebuggableApps() {
+        val r = reload(false)
+        r.checkOnce(); body = "v2"
+        assertFalse(r.checkOnce())
+        assertTrue(seen.isEmpty())
+    }
+}
