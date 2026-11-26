@@ -2,29 +2,33 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import android.widget.TextView
-import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
 
-class TextViewAdapter : ViewAdapter<TextView> {
-    override fun createView(context: Context): TextView {
-        return TextView(context)
-    }
+/** Adapter for plain TextView; the text handling is shared with every TextView subclass. */
+open class TextViewAdapter : ViewAdapter<TextView> {
+    override fun createView(context: Context): TextView = TextView(context)
 
     override fun applyAttributes(view: TextView, blueprint: ViewBlueprint) {
-        ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
-
-        view.text = blueprint.getStringAttr(Attr.TEXT) ?: ""
-
-        val textSize = blueprint.getFloatAttr(Attr.TEXT_SIZE)
-        if (textSize != 0f) view.textSize = textSize
-
-        val textColor = blueprint.getIntAttr(Attr.TEXT_COLOR)
-        if (textColor != 0) view.setTextColor(textColor)
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        applyText(view, blueprint)
     }
 
     override fun reset(view: TextView) {
         view.text = ""
         view.textSize = 14f
         view.setTextColor(0xFF000000.toInt())
+    }
+
+    companion object {
+        /** Text, size, color and the extended text attributes. */
+        internal fun applyText(view: TextView, bp: ViewBlueprint) {
+            view.text = bp.string(Attr.TEXT) ?: ""
+            val textSize = bp.getFloatAttr(Attr.TEXT_SIZE)
+            if (textSize != 0f) view.textSize = textSize
+            val textColor = bp.getIntAttr(Attr.TEXT_COLOR)
+            if (textColor != 0) view.setTextColor(textColor)
+            TextAttributes.apply(view, bp)
+        }
     }
 }
