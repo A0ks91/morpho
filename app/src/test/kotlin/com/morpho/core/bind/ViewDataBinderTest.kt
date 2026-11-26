@@ -1,0 +1,67 @@
+package com.morpho.core.bind
+
+import android.content.Context
+import android.view.View
+import android.widget.TextView
+import org.robolectric.RuntimeEnvironment
+import com.morpho.core.render.Attr
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class ViewDataBinderTest {
+
+    private lateinit var context: Context
+
+    @Before fun setUp() {
+        context = RuntimeEnvironment.getApplication()
+    }
+
+    private fun decl(attr: Int, source: String) =
+        BindingDeclaration(attr, ExpressionParser.parse(source))
+
+    @Test fun textBindsAndUpdatesWhenVariableChanges() {
+        val binder = ViewDataBinder()
+        val view = TextView(context)
+        binder.setVariable("title", "Hello")
+        binder.bind(view, listOf(decl(Attr.TEXT, "title")))
+        assertEquals("Hello", view.text.toString())
+
+        binder.setVariable("title", "Bye")
+        assertEquals("Bye", view.text.toString())
+    }
+
+    @Test fun eachViewKeepsItsOwnBinding() {
+        val binder = ViewDataBinder()
+        val a = TextView(context)
+        val b = TextView(context)
+        binder.setVariable("x", "A")
+        binder.setVariable("y", "B")
+        binder.bind(a, listOf(decl(Attr.TEXT, "x")))
+        binder.bind(b, listOf(decl(Attr.TEXT, "y")))
+        binder.rebindAll()
+        assertEquals("A", a.text.toString())
+        assertEquals("B", b.text.toString())
+    }
+
+    @Test fun visibilityFromBooleanAndTernary() {
+        val binder = ViewDataBinder()
+        val view = TextView(context)
+        binder.setVariable("loading", true)
+        binder.bind(view, listOf(decl(Attr.VISIBILITY, "loading ? 0 : 2")))
+        assertEquals(View.VISIBLE, view.visibility)
+        binder.setVariable("loading", false)
+        assertEquals(View.GONE, view.visibility)
+    }
+
+    @Test fun numbersShowWithoutTrailingZero() {
+        val binder = ViewDataBinder()
+        val view = TextView(context)
+        binder.setVariable("n", 3)
+        binder.bind(view, listOf(decl(Attr.TEXT, "n + 1")))
+        assertEquals("4", view.text.toString())
+    }
+}
