@@ -39,3 +39,13 @@ Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 40.2
 - Compile to `ViewBlueprint` costs more than parsing the binary form, so the in-memory blueprint cache (reopen without parsing at all) and the incremental patch matter more than shaving more off parsing.
 - Diff: walking a 601-node tree with `BlueprintDiffer` takes about 40 us, so deciding what changed is cheap next to rebuilding views.
 - A bug found while measuring: `TypedAttributeArray` had no structural equality, so the differ reported every node as changed. Fixed in this PR.
+
+## Round 2: faster compile (same method, same run, 601 nodes)
+
+| step | before | after |
+|---|---|---|
+| Compile LayoutNode to ViewBlueprint | 1150.6 us (binding-aware path, what `compile` used to do) | 280.9 us |
+
+What changed: `compile` no longer collects binding declarations (they were thrown away anyway), resolves each attribute name once instead of three times, and builds the typed attribute arrays without boxed lists and Pair objects. `compileWithBindings` is unchanged and a test checks both paths give equal blueprints.
+
+Also fixed: `PackedAttributeArray` compared by reference, so two equal blueprints were never `equals`. The machine was noisier in this run than in the first table (parse numbers are about 1.5x higher there), so only compare rows measured in the same run.
