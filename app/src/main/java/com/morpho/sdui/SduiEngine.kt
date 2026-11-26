@@ -63,8 +63,25 @@ class SduiEngine(
         val version: Int,
         val etag: String? = null,
         val lastModified: String? = null,
-        val cachedAt: Long = System.currentTimeMillis()
-    )
+        val cachedAt: Long = System.currentTimeMillis(),
+        /** The same layout as MRPH binary (data block included), or null when it could not be parsed. */
+        val binary: ByteArray? = null
+    ) {
+        override fun equals(other: Any?): Boolean = other is CachedLayout && json == other.json && version == other.version &&
+            etag == other.etag && lastModified == other.lastModified && cachedAt == other.cachedAt &&
+            (binary?.contentEquals(other.binary ?: return false) ?: (other.binary == null))
+
+        override fun hashCode(): Int = json.hashCode() * 31 + cachedAt.hashCode()
+    }
+
+    /** Parses [json] once and returns it as MRPH bytes, or null if it is not a parseable layout. */
+    private fun toBinaryOrNull(json: String): ByteArray? = try {
+        val parser = com.morpho.core.parser.MoshiStreamingParser()
+        val node = parser.parse(ByteArrayInputStream(json.toByteArray()))
+        com.morpho.core.parser.MorphoBinary.encode(node, parser.getDataBlock())
+    } catch (e: Exception) {
+        null
+    }
 
     data class SduiConfig(
         val connectTimeoutMs: Int = 5000,
@@ -200,7 +217,7 @@ class SduiEngine(
 
         val etag = if (config.enableEtagSupport) response.header("ETag") else null
         val lastModified = if (config.enableLastModifiedSupport) response.header("Last-Modified") else null
-        store(cacheKey, CachedLayout(json, 1, etag, lastModified))
+        store(cacheKey, CachedLayout(json, 1, etag, lastModified, binary = toBinaryOrNull(json)))
         return json
     }
 
@@ -219,7 +236,8 @@ class SduiEngine(
                 val cacheKeyStr = buildCacheKey(path, variant)
                 val cached = cachedEntry(cacheKeyStr)
                 val json = cached?.json ?: fetchSync(path, variant, cacheKeyStr)
-                val stream = ByteArrayInputStream(json.toByteArray())
+                // Warm path: the pre-compiled MRPH binary when the cache has one, else the text.
+                val stream = ByteArrayInputStream((cachedEntry(cacheKeyStr)?.takeIf { it.json == json }?.binary) ?: json.toByteArray())
 
                 val holder = android.widget.FrameLayout(context)
                 Morpho.inflateAsync(

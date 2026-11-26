@@ -7,6 +7,10 @@ class MorphoBufferReader(private val b: ByteArray) {
     private var p = 0
     private lateinit var strings: Array<String>
 
+    /** Data block of a version 3 document, set by [readRoot]. */
+    var dataBlock: MoshiStreamingParser.DataBlock? = null
+        private set
+
     fun readRoot(): LayoutNode {
         try {
             if (!MorphoBinary.isBinary(b, b.size)) throw MorphoBinaryException("Not a Morpho binary (bad magic or version)")
@@ -17,6 +21,13 @@ class MorphoBufferReader(private val b: ByteArray) {
                 val n = varint()
                 if (n < 0 || p + n > b.size) throw MorphoBinaryException("Corrupt string table")
                 String(b, p, n, Charsets.UTF_8).also { p += n }
+            }
+            if (b[4].toInt() >= MorphoBinary.VERSION_WITH_DATA) {
+                val ic = count()
+                val imports = ArrayList<String>(ic).also { for (i in 0 until ic) it.add(str()) }
+                val vc = count()
+                val vars = LinkedHashMap<String, String>(vc * 2).also { for (i in 0 until vc) { val k = str(); it[k] = str() } }
+                dataBlock = MoshiStreamingParser.DataBlock(imports, vars)
             }
             val root = node()
             if (p != b.size) throw MorphoBinaryException("Trailing bytes after the root node")

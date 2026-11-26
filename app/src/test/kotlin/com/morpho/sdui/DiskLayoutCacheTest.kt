@@ -30,4 +30,11 @@ class DiskLayoutCacheTest {
         dir.listFiles()!!.first().writeBytes(byteArrayOf(1, 2, 3))
         assertNull(c.read("k"))
     }
+
+    @Test fun binaryPayloadRoundTrips() {
+        val c = cache()
+        val v = SduiEngine.CachedLayout("x", 1, null, null, 9L, byteArrayOf(1, 2, 3, 4))
+        c.write("k", v)
+        assertEquals(v, c.read("k"))
+    }
 }

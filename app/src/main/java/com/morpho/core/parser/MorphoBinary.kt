@@ -16,6 +16,8 @@ import java.io.InputStream
  */
 object MorphoBinary {
     const val VERSION = 2
+    /** Version written when the document carries a data block (imports and variables). */
+    const val VERSION_WITH_DATA = 3
     private val MAGIC = byteArrayOf('M'.code.toByte(), 'R'.code.toByte(), 'P'.code.toByte(), 'H'.code.toByte())
 
     /** True when [head] (at least 5 bytes) starts a MRPH document. */
@@ -24,7 +26,17 @@ object MorphoBinary {
 
     fun encode(root: LayoutNode): ByteArray = MorphoBufferWriter().write(root)
 
+    /** Encodes [root] together with its data block (version 3) so the layout round-trips losslessly. */
+    fun encode(root: LayoutNode, data: MoshiStreamingParser.DataBlock?): ByteArray = MorphoBufferWriter().write(root, data)
+
     fun decode(bytes: ByteArray): LayoutNode = MorphoBufferReader(bytes).readRoot()
+
+    /** Decodes [bytes] and returns the tree with its data block (null for version 2 documents or empty blocks). */
+    fun decodeWithData(bytes: ByteArray): Pair<LayoutNode, MoshiStreamingParser.DataBlock?> {
+        val r = MorphoBufferReader(bytes)
+        val root = r.readRoot()
+        return root to r.dataBlock
+    }
 
     // Node flag bits
     internal const val F_ID = 1
@@ -66,14 +78,21 @@ class MorphoBufferWriter {
     private val strings = LinkedHashMap<String, Int>()
     private val stringBytes = ArrayList<ByteArray>()
 
-    fun write(root: LayoutNode): ByteArray {
+    fun write(root: LayoutNode, data: MoshiStreamingParser.DataBlock? = null): ByteArray {
         len = 0; strings.clear(); stringBytes.clear()
+        val withData = data != null && (data.imports.isNotEmpty() || data.variables.isNotEmpty())
+        if (withData) {
+            varint(data!!.imports.size)
+            for (i in data.imports) varint(str(i))
+            varint(data.variables.size)
+            for ((k, v) in data.variables) { varint(str(k)); varint(str(v)) }
+        }
         node(root)
         val body = buf.copyOf(len)
         // Header and string table are written after the body so each string is stored once.
         len = 0
         for (b in MorphoBinary.MAGIC_BYTES) byte(b.toInt())
-        byte(MorphoBinary.VERSION)
+        byte(if (withData) MorphoBinary.VERSION_WITH_DATA else MorphoBinary.VERSION)
         varint(stringBytes.size)
         for (b in stringBytes) { varint(b.size); bytes(b) }
         bytes(body)
