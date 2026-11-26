@@ -5,23 +5,25 @@ import android.util.SparseArray
 import com.morpho.core.parser.ViewBlueprint
 
 object DirectAttributeSetters {
-    private var setters = arrayOfNulls<(View, Any) -> Unit>(64)
-    private var setterMaxId = 0
+    // Copy-on-write: readers (render path) take one volatile read and never lock.
+    @Volatile private var setters = arrayOfNulls<(View, Any) -> Unit>(64)
+    private val lock = Any()
 
     @JvmStatic
     fun register(attrId: Int, setter: (View, Any) -> Unit) {
-        if (attrId >= setters.size) {
-            setters = setters.copyOf(attrId + 64)
+        require(attrId >= 0) { "attrId must be >= 0" }
+        synchronized(lock) {
+            val next = setters.copyOf(maxOf(setters.size, attrId + 64))
+            next[attrId] = setter
+            setters = next
         }
-        setters[attrId] = setter
-        if (attrId > setterMaxId) setterMaxId = attrId
     }
 
     @JvmStatic
-    @Suppress("UNUSED_PARAMETER")
     fun apply(view: View, attrId: Int, value: Any): Boolean {
-        if (attrId >= setters.size) return false
-        val setter = setters[attrId] ?: return false
+        val table = setters
+        if (attrId < 0 || attrId >= table.size) return false
+        val setter = table[attrId] ?: return false
         setter(view, value)
         return true
     }
@@ -57,6 +59,9 @@ object DirectAttributeSetters {
             for (i in it.boolKeys.indices) {
                 apply(view, it.boolKeys[i], it.boolValues[i])
             }
+            for (i in it.stringKeys.indices) {
+                it.stringValues[i]?.let { v -> apply(view, it.stringKeys[i], v) }
+            }
             return
         }
         // Fall back to SparseArray
@@ -64,11 +69,10 @@ object DirectAttributeSetters {
     }
 
     @JvmStatic
-    fun hasSetter(attrId: Int): Boolean = attrId < setters.size && setters[attrId] != null
+    fun hasSetter(attrId: Int): Boolean = setters.let { attrId >= 0 && attrId < it.size && it[attrId] != null }
 
     @JvmStatic
     fun clear() {
-        setters = arrayOfNulls(64)
-        setterMaxId = 0
+        synchronized(lock) { setters = arrayOfNulls(64) }
     }
 }
