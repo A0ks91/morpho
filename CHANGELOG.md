@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Slider and RangeSlider attributes (`valueFrom`, `valueTo`, `stepSize`, `value`, `values`) with clamping and step snapping; `animateLayoutChanges` on any ViewGroup; Chip `checkedIconTint`, state-list colors and `ensureMinTouchTargetSize`; BottomNavigationView `itemBackground` and typed-store readers.
 - Developer control (`MorphoView`): find views by layout id, read and set attributes by name through the same adapters as layouts, attach click, text-change and refresh listeners.
 - Lists: RecyclerView `layoutManager` (linear, grid, staggered), `spanCount`, `orientation`, `reverseLayout`, `hasFixedSize`, `itemAnimator`; `MorphoListAdapter` (background DiffUtil, view types, headers/footers, item click, load-more); `Morpho.inflate(context, blueprint)` for item templates. ListView `dividerHeight`, `choiceMode`, `fastScrollEnabled`, `stackFromBottom`; GridView reads typed values.
 - FlexboxLayout (container attrs and child `order`, `flexGrow`, `flexShrink`, `flexBasisPercent`, `alignSelf`) and SwipeRefreshLayout (`refreshing`, `colorScheme`, `progressBackgroundColor`, `distanceToTrigger`). New dependencies `androidx.swiperefreshlayout:swiperefreshlayout:1.2.0` and `com.google.android.flexbox:flexbox:3.0.0`, which apps receive transitively.
