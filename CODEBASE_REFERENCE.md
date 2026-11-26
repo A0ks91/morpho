@@ -340,9 +340,7 @@ data class LayoutNode(
 | **`AttrHashIndex.kt`** | Hash-based index for fast multi-attribute lookup | None |
 | **`LayoutParser.kt`** | Higher-level parser wrapping `MoshiStreamingParser` with error recovery | `MoshiStreamingParser`, `LayoutErrorRecovery` |
 | **`LayoutErrorRecovery.kt`** | Tolerant JSON parsing, recovers from malformed input | `LayoutNode` |
-| **`MorphoBufferReader.kt`** | Binary buffer reader for MRPH format. Varint decoding. | `ViewBlueprint`, `PackedAttributeArray` |
-| **`MrphBlueprintReader.kt`** | Reads MRPH binary format → `ViewBlueprint` tree | `MorphoBufferReader`, `ViewBlueprint` |
-| **`MrphEncoder.kt`** | Encodes `ViewBlueprint` → MRPH binary. String pool dedup (`HashSet`), `HashMap` pool index, `ThreadLocal` int buffer. | `ViewBlueprint` |
+| **`MorphoBinary.kt`, `MorphoBufferReader.kt`** | MRPH v2 binary format: writer (`MorphoBufferWriter`), reader (`MorphoBufferReader`), `MorphoBinaryParser`. See docs/BINARY.md. | `LayoutNode` |
 | **`ViewBlueprintCloner.kt`** | Deep-clones `ViewBlueprint` trees | `ViewBlueprint` |
 | **`BuiltMirLoader.kt`** | Loads pre-built MIR layout assets from APK assets. `LruCache(32)` bounded. | `ViewBlueprint`, `BlueprintCompiler` |
 | **`HotLayoutTracker.kt`** | Tracks access frequency. Sliding window + `ConcurrentHashMap`. Single-pass `getHotKeys()`. | `IRCacheManager`, `BlueprintCompiler`, `ViewTemplateCache` |

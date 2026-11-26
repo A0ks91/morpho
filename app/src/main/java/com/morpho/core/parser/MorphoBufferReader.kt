@@ -1,88 +1,131 @@
 package com.morpho.core.parser
 
-import com.morpho.core.pool.ThreadLocalBuffers
-import java.nio.ByteBuffer
-import java.nio.charset.StandardCharsets
-import java.util.concurrent.atomic.AtomicInteger
+import com.morpho.core.lifecycle.PersistenceMode
 
-object MorphoBufferReaderPool {
-    private val pool = java.util.ArrayDeque<ByteBuffer>(4)
-    private val counter = AtomicInteger(0)
-    private const val MAX_POOL_SIZE = 4
-    
-    fun acquire(size: Int = 1024 * 128): ByteBuffer {
-        synchronized(pool) {
-            return pool.pollFirst()?.apply { rewind() } 
-                ?: ByteBuffer.allocateDirect(size.coerceAtLeast(1024))
-        }
-    }
-    
-    fun release(buffer: ByteBuffer) {
-        buffer.clear()
-        if (counter.incrementAndGet() <= MAX_POOL_SIZE) {
-            synchronized(pool) {
-                if (pool.size < MAX_POOL_SIZE) pool.add(buffer)
+/** Decodes MRPH bytes (see [MorphoBinary]) into a [LayoutNode] tree in one forward pass. */
+class MorphoBufferReader(private val b: ByteArray) {
+    private var p = 0
+    private lateinit var strings: Array<String>
+
+    fun readRoot(): LayoutNode {
+        try {
+            if (!MorphoBinary.isBinary(b, b.size)) throw MorphoBinaryException("Not a Morpho binary (bad magic or version)")
+            p = 5
+            val count = varint()
+            if (count < 0 || count > b.size) throw MorphoBinaryException("Corrupt string table")
+            strings = Array(count) {
+                val n = varint()
+                if (n < 0 || p + n > b.size) throw MorphoBinaryException("Corrupt string table")
+                String(b, p, n, Charsets.UTF_8).also { p += n }
             }
+            val root = node()
+            if (p != b.size) throw MorphoBinaryException("Trailing bytes after the root node")
+            return root
+        } catch (e: IndexOutOfBoundsException) {
+            throw MorphoBinaryException("Truncated Morpho binary")
         }
     }
-}
 
-class MorphoBufferReader(private val buf: ByteBuffer) {
-    @PublishedApi
-    internal val stringPool = arrayOfNulls<String>(256)
-    private var poolSize = 0
-    private var treeStartOffset = 0
-    
-    init {
-        buf.position(0)
-        val magic = ByteArray(4)
-        buf.get(magic)
-        if (String(magic, StandardCharsets.US_ASCII) != "MRPH") {
-            throw IllegalArgumentException("Invalid Morpho Binary")
-        }
-        buf.getInt()
-        
-        val currentPos = buf.position()
-        val poolOffset = buf.getInt()
-        
-        buf.position(poolOffset)
-        val size = buf.getInt()
-        poolSize = size
-        for (i in 0 until size) {
-            val length = buf.getInt()
-            val poolBytes = ThreadLocalBuffers.byteArray(length)
-            buf.get(poolBytes, 0, length)
-            val str = String(poolBytes, 0, length, StandardCharsets.UTF_8)
-            stringPool[i] = str.intern()
-        }
-        
-        treeStartOffset = currentPos + 4
-        buf.position(treeStartOffset)
+    private fun node(): LayoutNode {
+        val type = str()
+        val f = varint()
+        val id = if (f and MorphoBinary.F_ID != 0) str() else null
+        val attrs = if (f and MorphoBinary.F_ATTRS != 0) map() else null
+        val params = if (f and MorphoBinary.F_PARAMS != 0) map() else null
+        val kids = if (f and MorphoBinary.F_CHILDREN != 0) {
+            val n = count()
+            ArrayList<LayoutNode>(n).also { for (i in 0 until n) it.add(node()) }
+        } else null
+        val interaction = if (f and MorphoBinary.F_INTERACTION != 0) {
+            val n = count()
+            LinkedHashMap<String, ActionBinding>(n * 2).also { for (i in 0 until n) { val k = str(); it[k] = action() } }
+        } else null
+        val access = if (f and MorphoBinary.F_ACCESS != 0) access() else null
+        val bindings = if (f and MorphoBinary.F_BINDINGS != 0) {
+            val n = count()
+            LinkedHashMap<String, String>(n * 2).also { for (i in 0 until n) { val k = str(); it[k] = str() } }
+        } else null
+        val persistence = if (f and MorphoBinary.F_PERSIST != 0) PersistenceMode.entries[b[p++].toInt()] else PersistenceMode.TRANSIENT
+        val focusable = if (f and MorphoBinary.F_FOCUSABLE != 0) b[p++].toInt() != 0 else null
+        val touch = if (f and MorphoBinary.F_TOUCH != 0) TouchMode.entries[b[p++].toInt()] else null
+        return LayoutNode(type, id, persistence, attrs, params, kids, interaction, access, focusable, touch, bindings)
     }
 
-    fun getString(id: Int): String? = stringPool[id]
+    private fun action(): ActionBinding {
+        val f = b[p++].toInt()
+        val action = str()
+        val target = if (f and 1 != 0) str() else null
+        val debounce = if (f and 2 != 0) svarint().toInt() else null
+        val prevent = if (f and 4 != 0) b[p++].toInt() != 0 else null
+        val window = if (f and 8 != 0) svarint().toInt() else null
+        val validator = if (f and 16 != 0) str() else null
+        return ActionBinding(action, target, debounce, prevent, window, validator)
+    }
 
-    fun moveToRoot() = buf.position(treeStartOffset)
+    private fun access(): AccessibilityMetadata {
+        val f = b[p++].toInt()
+        fun s(bit: Int): String? = if (f and (1 shl bit) != 0) str() else null
+        val cd = s(0); val down = s(1); val up = s(2); val left = s(3); val right = s(4); val fwd = s(5)
+        return AccessibilityMetadata(cd, down, up, left, right, fwd)
+    }
 
-    fun readPackedAttr(out: AttrResult) {
-        out.key = buf.int
-        out.type = buf.get().toInt()
-        when (out.type) {
-            1 -> out.longValue = java.lang.Double.doubleToRawLongBits(buf.double)
-            2 -> out.longValue = if (buf.get().toInt() == 1) 1L else 0L
-            else -> out.longValue = buf.int.toLong()
+    private fun map(): Map<String, Any> {
+        val n = count()
+        val m = LinkedHashMap<String, Any>(n * 2)
+        for (i in 0 until n) { val k = str(); m[k] = value() }
+        return m
+    }
+
+    private fun value(): Any = when (val tag = b[p++].toInt()) {
+        MorphoBinary.T_INT -> svarint().toInt()
+        MorphoBinary.T_LONG -> svarint()
+        MorphoBinary.T_FLOAT -> java.lang.Float.intBitsToFloat(fixed32())
+        MorphoBinary.T_DOUBLE -> java.lang.Double.longBitsToDouble(fixed64())
+        MorphoBinary.T_TRUE -> true
+        MorphoBinary.T_FALSE -> false
+        MorphoBinary.T_STRING -> str()
+        MorphoBinary.T_LIST -> { val n = count(); ArrayList<Any>(n).also { for (i in 0 until n) it.add(value()) } }
+        MorphoBinary.T_MAP -> map()
+        else -> throw MorphoBinaryException("Unknown value tag $tag")
+    }
+
+    private fun str(): String {
+        val i = varint()
+        if (i < 0 || i >= strings.size) throw MorphoBinaryException("String index $i out of range")
+        return strings[i]
+    }
+
+    /** A collection size, bounded by the bytes left so corrupt input cannot allocate huge lists. */
+    private fun count(): Int {
+        val n = varint()
+        if (n < 0 || n > b.size - p) throw MorphoBinaryException("Corrupt count $n")
+        return n
+    }
+
+    private fun varint(): Int {
+        var shift = 0
+        var r = 0
+        while (true) {
+            val x = b[p++].toInt()
+            r = r or ((x and 0x7F) shl shift)
+            if (x and 0x80 == 0) return r
+            shift += 7
+            if (shift > 28) throw MorphoBinaryException("Bad varint")
         }
     }
-}
 
-class AttrResult {
-    @JvmField var key: Int = 0
-    @JvmField var type: Int = 0
-    @JvmField var longValue: Long = 0
-    
-    fun asDouble(): Double = java.lang.Double.longBitsToDouble(longValue)
-    fun asBoolean(): Boolean = longValue == 1L
-    fun asStringId(): Int = longValue.toInt()
-    
-    fun reset() { key = 0; type = 0; longValue = 0 }
+    private fun svarint(): Long {
+        var shift = 0
+        var r = 0L
+        while (true) {
+            val x = b[p++].toInt()
+            r = r or ((x and 0x7F).toLong() shl shift)
+            if (x and 0x80 == 0) return (r ushr 1) xor -(r and 1)
+            shift += 7
+            if (shift > 63) throw MorphoBinaryException("Bad varint")
+        }
+    }
+
+    private fun fixed32(): Int { var v = 0; for (i in 0..3) v = v or ((b[p++].toInt() and 0xFF) shl (8 * i)); return v }
+    private fun fixed64(): Long { var v = 0L; for (i in 0..7) v = v or ((b[p++].toLong() and 0xFF) shl (8 * i)); return v }
 }

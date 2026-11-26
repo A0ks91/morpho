@@ -27,8 +27,16 @@ class MoshiStreamingParser : LayoutParser {
     fun getDataBlock(): DataBlock? = dataBlock
 
     override fun parse(inputStream: InputStream): LayoutNode {
-        // Format detection: JSON documents start with '{', anything else is MorphoML.
+        // Format detection: MRPH binary by its magic, JSON documents start with '{', anything else is MorphoML.
         val input = if (inputStream.markSupported()) inputStream else java.io.BufferedInputStream(inputStream)
+        input.mark(8192)
+        val head = ByteArray(5)
+        val got = input.read(head)
+        input.reset()
+        if (MorphoBinary.isBinary(head, got)) {
+            dataBlock = null
+            return MorphoBinary.decode(input.readBytes())
+        }
         input.mark(8192)
         var first = input.read()
         while (first == ' '.code || first == '\n'.code || first == '\r'.code || first == '\t'.code) first = input.read()
