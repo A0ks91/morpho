@@ -86,10 +86,4 @@ class MorphoMlTest {
         val json = viaJsonParser.parse("""{"version":1,"root":{"type":"TextView"}}""".byteInputStream())
         assertEquals("TextView", json.type)
     }
-
-    @Test fun androidXmlLayoutIsNotAFormatAndFailsLoudly() {
-        val xml = """<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"><TextView/></LinearLayout>"""
-        val e = runCatching { MoshiStreamingParser().parse(xml.byteInputStream()) }.exceptionOrNull()
-        assertTrue("expected MorphoMlException but got $e", e is MorphoMlException)
-    }
 }

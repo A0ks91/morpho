@@ -326,12 +326,12 @@ class BlueprintCompiler {
         val width = parseDimension(params["width"]) ?: LayoutParamsBlueprint.WRAP_CONTENT
         val height = parseDimension(params["height"]) ?: LayoutParamsBlueprint.WRAP_CONTENT
 
-        val margin = (params["margin"] as? Number)?.toInt() ?: 0
+        val margin = px(params["margin"]) ?: 0
         val margins = Margins(
-            left = (params["marginLeft"] as? Number)?.toInt() ?: margin,
-            top = (params["marginTop"] as? Number)?.toInt() ?: margin,
-            right = (params["marginRight"] as? Number)?.toInt() ?: margin,
-            bottom = (params["marginBottom"] as? Number)?.toInt() ?: margin
+            left = px(params["marginLeft"]) ?: margin,
+            top = px(params["marginTop"]) ?: margin,
+            right = px(params["marginRight"]) ?: margin,
+            bottom = px(params["marginBottom"]) ?: margin
         )
 
         return LayoutParamsBlueprint(
@@ -348,7 +348,15 @@ class BlueprintCompiler {
             "match_parent" -> LayoutParamsBlueprint.MATCH_PARENT
             "wrap_content" -> LayoutParamsBlueprint.WRAP_CONTENT
             is Number -> value.toInt()
+            is String -> com.morpho.core.render.ResourceResolver.resolveDimensionPx(value) ?: value.toIntOrNull()
             else -> null
         }
+    }
+
+    /** Pixels from a number or a dimension string such as "16dp" (needed by MorphoML and XML imports). */
+    private fun px(value: Any?): Int? = when (value) {
+        is Number -> value.toInt()
+        is String -> com.morpho.core.render.ResourceResolver.resolveDimensionPx(value) ?: value.toIntOrNull()
+        else -> null
     }
 }

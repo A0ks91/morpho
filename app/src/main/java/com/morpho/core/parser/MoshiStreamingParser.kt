@@ -41,6 +41,11 @@ class MoshiStreamingParser : LayoutParser {
         var first = input.read()
         while (first == ' '.code || first == '\n'.code || first == '\r'.code || first == '\t'.code) first = input.read()
         input.reset()
+        if (first == '<'.code) {
+            // Android layout XML: imported on the fly (one streaming pass).
+            dataBlock = null
+            return com.morpho.tooling.AndroidXmlImporter.import(input).root
+        }
         if (first != '{'.code) {
             dataBlock = null
             return MorphoMlParser().parse(input)
