@@ -1,0 +1,338 @@
+package com.morpho.ksp
+
+/**
+ * Pure source generation for the Morpho KSP processor.
+ *
+ * This object has no KSP dependencies so the generated output can be unit
+ * tested directly. It carries NO copy of the attribute-id table: every
+ * built-in attribute is emitted as a reference to its [com.morpho.core.render.Attr]
+ * constant (derived mechanically from the attribute name), and every custom
+ * attribute is resolved at runtime through `Attr.registerCustomAttr`. The
+ * runtime `Attr` object stays the single source of truth, so the "shifted
+ * attribute ids" bug class (a stale hard-coded copy drifting from `Attr`)
+ * cannot reoccur: a renamed or removed attribute fails compilation here
+ * instead of silently mis-resolving at runtime.
+ */
+object MorphoCodegen {
+
+    data class AdapterInfo(val className: String, val type: String, val priority: Int)
+
+    data class DirectSetterInfo(
+        val attrName: String,
+        val enclosingClass: String,
+        val isMethod: Boolean,
+        val targetName: String,
+        val propertyType: String
+    )
+
+    data class LayoutNode(
+        val type: String,
+        val id: String?,
+        val attributes: Map<String, Any?>?,
+        val layoutParams: Map<String, Any?>?,
+        val children: List<LayoutNode>?,
+        val interactions: Map<String, Map<String, Any?>>? = null
+    )
+
+    private val IDENTIFIER = Regex("[A-Za-z_][A-Za-z0-9_]*")
+
+    private val KOTLIN_HARD_KEYWORDS = setOf(
+        "as", "break", "class", "continue", "do", "else", "false", "for", "fun",
+        "if", "in", "interface", "is", "null", "object", "package", "return",
+        "super", "this", "throw", "true", "try", "typealias", "typeof", "val",
+        "var", "when", "while"
+    )
+
+    fun isValidIdentifier(s: String): Boolean =
+        IDENTIFIER.matches(s) && s !in KOTLIN_HARD_KEYWORDS
+
+    /** camelCase / mixed names to the UPPER_SNAKE constant name used by `Attr`. */
+    fun toConstName(name: String): String =
+        name.replace(Regex("([a-z0-9])([A-Z])")) { "${it.groupValues[1]}_${it.groupValues[2]}" }
+            .uppercase()
+
+    /**
+     * Reference to the integer id of an attribute. Built-ins resolve to the
+     * `Attr` constant; custom attributes (declared via annotations) resolve at
+     * runtime so their id always matches the runtime registry.
+     */
+    fun attrRef(name: String, customAttrNames: Set<String>, builtins: Map<String, String> = emptyMap()): String =
+        builtins[name]?.let { "Attr.$it" }
+            ?: if (name in customAttrNames) "Attr.registerCustomAttr(${stringLiteral(name)})"
+            else "Attr.${toConstName(name)}"
+
+    /** Escapes a string as a valid Kotlin string literal (quotes, slashes, $, controls). */
+    fun stringLiteral(s: String): String = buildString(s.length + 2) {
+        append('"')
+        for (c in s) {
+            when (c) {
+                '\\' -> append("\\\\")
+                '"' -> append("\\\"")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                '$' -> append("\\$")
+                else -> if (c.code < 0x20 || c.code == 0x7F) {
+                    append("\\u").append(c.code.toString(16).padStart(4, '0'))
+                } else append(c)
+            }
+        }
+        append('"')
+    }
+
+    // ── CompiledAdapters ────────────────────────────────────────────────────
+
+    fun compiledAdaptersSource(adapters: List<AdapterInfo>): String {
+        val sorted = adapters.sortedByDescending { it.priority }
+        return buildString {
+            appendLine("package com.morpho.generated")
+            appendLine()
+            appendLine("import com.morpho.core.view.ViewFactoryRegistry")
+            appendLine("import com.morpho.view.adapter.ViewAdapter")
+            appendLine("import android.view.View")
+            for (a in sorted) appendLine("import ${a.className}")
+            appendLine()
+            appendLine("/** Adapter registrations generated from @MorphoView annotations. Do not edit. */")
+            appendLine("@Suppress(\"unused\")")
+            appendLine("object CompiledAdapters {")
+            appendLine("    @JvmStatic")
+            appendLine("    fun registerAll() {")
+            if (sorted.isNotEmpty()) {
+                appendLine("        val adapters: Map<String, ViewAdapter<out View>> = mapOf(")
+                for ((i, a) in sorted.withIndex()) {
+                    val comma = if (i < sorted.size - 1) "," else ""
+                    appendLine("            ${stringLiteral(a.type)} to ${a.className.substringAfterLast('.')}()$comma")
+                }
+                appendLine("        )")
+                appendLine("        ViewFactoryRegistry.batchRegister(adapters)")
+            }
+            appendLine("    }")
+            appendLine("}")
+        }
+    }
+
+    // ── CompiledAttributeSetters ────────────────────────────────────────────
+
+    fun compiledSettersSource(
+        setters: List<DirectSetterInfo>,
+        customAttrNames: Set<String>,
+        builtins: Map<String, String> = emptyMap()
+    ): String {
+        return buildString {
+            appendLine("package com.morpho.generated")
+            appendLine()
+            appendLine("import com.morpho.core.render.Attr")
+            appendLine("import com.morpho.core.render.DirectAttributeSetters")
+            appendLine()
+            appendLine("/** Direct setters generated from @MorphoAttr members. Do not edit. */")
+            appendLine("@Suppress(\"unused\")")
+            appendLine("object CompiledAttributeSetters {")
+            appendLine("    @JvmStatic")
+            appendLine("    fun registerAll() {")
+            for (s in setters) {
+                val ref = attrRef(s.attrName, customAttrNames, builtins)
+                if (s.isMethod) {
+                    appendLine("        DirectAttributeSetters.register($ref) { view, value ->")
+                    appendLine("            (view as ${s.enclosingClass}).${s.targetName}(value as ${s.propertyType})")
+                    appendLine("        }")
+                } else {
+                    appendLine("        DirectAttributeSetters.register($ref) { view, value ->")
+                    appendLine("            (view as ${s.enclosingClass}).${s.targetName} = value as ${s.propertyType}")
+                    appendLine("        }")
+                }
+            }
+            appendLine("    }")
+            appendLine("}")
+        }
+    }
+
+    // ── PrecompiledBlueprints ───────────────────────────────────────────────
+
+    /**
+     * @param layouts layout name (file name without extension) to parsed tree
+     * @param resourcesClass qualified name of the Gradle-plugin generated
+     *   MorphoResources class; only imported when a layout uses @style/@color/@string refs
+     */
+    fun precompiledBlueprintsSource(
+        layouts: Map<String, LayoutNode>,
+        customAttrNames: Set<String>,
+        resourcesClass: String? = null,
+        builtins: Map<String, String> = emptyMap()
+    ): String {
+        for (name in layouts.keys) {
+            require(isValidIdentifier(name)) {
+                "Layout file name '$name' is not a valid Kotlin identifier; rename the file"
+            }
+        }
+        val usesResources = layouts.values.any { usesResourceRef(it) }
+        return buildString {
+            appendLine("package com.morpho.generated")
+            appendLine()
+            appendLine("import android.util.SparseArray")
+            appendLine("import com.morpho.core.parser.ActionBinding")
+            appendLine("import com.morpho.core.parser.LayoutParamsBlueprint")
+            appendLine("import com.morpho.core.parser.Margins")
+            appendLine("import com.morpho.core.parser.PackedAttributeArray")
+            appendLine("import com.morpho.core.parser.ViewBlueprint")
+            appendLine("import com.morpho.core.render.Attr")
+            if (usesResources) {
+                require(!resourcesClass.isNullOrBlank()) {
+                    "Layouts use @style/@color/@string references but no morpho.resourcesClass KSP arg was given"
+                }
+                appendLine("import $resourcesClass")
+                appendLine("import com.morpho.core.resource.ResourcesTypes")
+            }
+            appendLine()
+            appendLine("/** Build-time compiled layout blueprints. Do not edit. */")
+            appendLine("@Suppress(\"unused\")")
+            appendLine("object PrecompiledBlueprints {")
+            appendLine("    private val blueprints: Map<String, ViewBlueprint> = run {")
+            appendLine("        val m = LinkedHashMap<String, ViewBlueprint>(${layouts.size})")
+            for ((name, node) in layouts) {
+                appendLine("        m[${stringLiteral(name)}] = ${blueprintExpr(node, customAttrNames, usesResources, builtins)}")
+            }
+            appendLine("        m")
+            appendLine("    }")
+            appendLine()
+            appendLine("    @JvmStatic")
+            appendLine("    fun getBlueprint(name: String): ViewBlueprint? = blueprints[name]")
+            appendLine()
+            appendLine("    @JvmStatic")
+            appendLine("    fun getPackedAttrs(name: String): PackedAttributeArray? = blueprints[name]?.packedAttrs")
+            appendLine()
+            appendLine("    @JvmStatic")
+            appendLine("    fun getAllBlueprints(): Map<String, ViewBlueprint> = blueprints")
+            appendLine("}")
+        }
+    }
+
+    private fun usesResourceRef(node: LayoutNode): Boolean {
+        if (node.attributes?.values?.any { it is String && (it.startsWith("@style/") || it.startsWith("@color/") || it.startsWith("@string/")) } == true) return true
+        return node.children.orEmpty().any { usesResourceRef(it) }
+    }
+
+    private val FLATTENABLE = setOf("FrameLayout", "LinearLayout")
+
+    /**
+     * Matches BlueprintCompiler.canFlatten: a bare FrameLayout/LinearLayout
+     * wrapper with a single child and no data of its own collapses into that
+     * child at compile time. Keeping parity here is what makes a precompiled
+     * blueprint equal to the parsed one.
+     */
+    private fun flatten(node: LayoutNode): LayoutNode {
+        var n = node
+        while (n.type in FLATTENABLE && n.children?.size == 1 && n.id == null &&
+            n.attributes.isNullOrEmpty() && n.layoutParams.isNullOrEmpty() &&
+            n.interactions.isNullOrEmpty()
+        ) {
+            n = n.children!![0]
+        }
+        return n
+    }
+
+    private fun blueprintExpr(
+        node: LayoutNode,
+        customAttrNames: Set<String>,
+        usesResources: Boolean,
+        builtins: Map<String, String> = emptyMap()
+    ): String {
+        val node = flatten(node)
+        val attrs = node.attributes
+        val attrExpr = if (attrs.isNullOrEmpty()) {
+            "SparseArray<Any?>(0)"
+        } else {
+            val entries = attrs.entries.joinToString(" ") { (k, v) ->
+                "put(${attrRef(k, customAttrNames, builtins)}, ${valueExpr(v, usesResources)});"
+            }
+            "SparseArray<Any?>(${attrs.size}).apply { $entries }"
+        }
+        val interactions = node.interactions.orEmpty()
+        val keysExpr = if (interactions.isEmpty()) "intArrayOf()"
+        else "intArrayOf(${interactions.keys.joinToString(", ") { attrRef(it, emptySet(), builtins) }})"
+        val actionsExpr = if (interactions.isEmpty()) "emptyArray()"
+        else "arrayOf(${interactions.values.joinToString(", ") { actionExpr(it) }})"
+        val childrenExpr = if (node.children.isNullOrEmpty()) "emptyList()"
+        else "listOf(${node.children.joinToString(", ") { blueprintExpr(it, customAttrNames, usesResources, builtins) }})"
+
+        return "ViewBlueprint(" +
+            "type = ${stringLiteral(node.type)}, " +
+            "id = ${node.id?.let { stringLiteral(it) } ?: "null"}, " +
+            "attrs = $attrExpr, " +
+            "interactKeys = $keysExpr, " +
+            "interactActions = $actionsExpr, " +
+            "layoutParams = ${layoutParamsExpr(node.layoutParams)}, " +
+            "children = $childrenExpr, " +
+            "flags = ${flags(node.attributes, node.interactions)})"
+    }
+
+    private fun actionExpr(action: Map<String, Any?>): String {
+        val name = (action["action"] as? String).orEmpty()
+        val target = action["target"] as? String
+        return if (target != null) "ActionBinding(${stringLiteral(name)}, target = ${stringLiteral(target)})"
+        else "ActionBinding(${stringLiteral(name)})"
+    }
+
+    /**
+     * Generated blueprints carry no packedAttrs: PackedAttributeArray lookups
+     * return the default for missing keys without falling back to the SparseArray,
+     * so a partial packed table would silently change reads (e.g. a boolean not
+     * in the pack would read as false). The SparseArray is the complete, correct
+     * store; precompilation already removes the JSON parse, which is the win.
+     */
+    private fun layoutParamsExpr(lp: Map<String, Any?>?): String {
+        val w = dim(lp?.get("width"))
+        val h = dim(lp?.get("height"))
+        val weight = (lp?.get("weight") as? Number)?.toFloat() ?: 0f
+        val margin = (lp?.get("margin") as? Number)?.toInt() ?: 0
+        val ml = (lp?.get("marginLeft") as? Number)?.toInt() ?: margin
+        val mt = (lp?.get("marginTop") as? Number)?.toInt() ?: margin
+        val mr = (lp?.get("marginRight") as? Number)?.toInt() ?: margin
+        val mb = (lp?.get("marginBottom") as? Number)?.toInt() ?: margin
+        return "LayoutParamsBlueprint($w, $h, Margins($ml, $mt, $mr, $mb), ${weight}f, -1)"
+    }
+
+    private fun dim(v: Any?): Int = when (v) {
+        "match_parent" -> LayoutParamsBlueprintConst.MATCH_PARENT
+        "wrap_content" -> LayoutParamsBlueprintConst.WRAP_CONTENT
+        is Number -> v.toInt()
+        else -> LayoutParamsBlueprintConst.WRAP_CONTENT
+    }
+
+    private object LayoutParamsBlueprintConst {
+        const val MATCH_PARENT = -1
+        const val WRAP_CONTENT = -2
+    }
+
+    private fun flags(attrs: Map<String, Any?>?, interactions: Map<String, Map<String, Any?>>?): Int {
+        var flags = 0
+        if (attrs?.get("focusable") == true) flags = flags or 1
+        // Matches BlueprintCompiler: any interaction makes the node clickable.
+        if (!interactions.isNullOrEmpty()) flags = flags or 2
+        else if (attrs?.get("clickable") == true) flags = flags or 2
+        val visibility = when (attrs?.get("visibility")) {
+            "invisible" -> 1
+            "gone" -> 2
+            else -> 0
+        }
+        return flags or (visibility shl 2)
+    }
+
+    private fun valueExpr(v: Any?, usesResources: Boolean): String = when (v) {
+        null -> "null"
+        is String -> {
+            if (usesResources && v.startsWith("@style/")) {
+                "MorphoResources.getResId(ResourcesTypes.STYLE, ${stringLiteral(v.removePrefix("@style/"))})"
+            } else if (usesResources && v.startsWith("@color/")) {
+                "MorphoResources.getResId(ResourcesTypes.COLOR, ${stringLiteral(v.removePrefix("@color/"))})"
+            } else if (usesResources && v.startsWith("@string/")) {
+                "MorphoResources.getResId(ResourcesTypes.STRING, ${stringLiteral(v.removePrefix("@string/"))})"
+            } else stringLiteral(v)
+        }
+        is Boolean -> v.toString()
+        is Int -> v.toString()
+        is Long -> "${v}L"
+        is Float -> "${v}f"
+        is Double -> "${v}f"
+        else -> "null"
+    }
+}
