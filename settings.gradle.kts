@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("morpho-gradle-plugin")
     repositories {
         google {
             content {
@@ -30,4 +31,3 @@ include(":sample")
 // review file. They are kept in the repo but not wired into the build until
 // the KSP attr table is generated from MorphoAttributes.kt (ACB-138 fix).
 // include(":ksp-processor")
-// includeBuild("morpho-gradle-plugin")

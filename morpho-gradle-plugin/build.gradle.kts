@@ -7,15 +7,16 @@ group = "com.morpho.gradle"
 version = "1.0.0"
 
 repositories {
-    mavenCentral()
     google()
+    mavenCentral()
 }
 
 dependencies {
-    compileOnly("com.android.tools.build:gradle:8.1.0")
-    compileOnly("org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.0")
-    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.0")
+    compileOnly("com.android.tools.build:gradle-api:9.5.3")
+    testImplementation(kotlin("test"))
 }
+
+tasks.test { useJUnitPlatform() }
 
 gradlePlugin {
     plugins {
@@ -23,7 +24,7 @@ gradlePlugin {
             id = "com.morpho"
             implementationClass = "com.morpho.gradle.MorphoGradlePlugin"
             displayName = "Morpho UI Plugin"
-            description = "Gradle plugin for Morpho JSON UI framework optimization"
+            description = "Generates the Morpho resource table from res/values"
         }
     }
 }
