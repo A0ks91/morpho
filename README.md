@@ -61,7 +61,7 @@ Binding expressions use `@{...}` (one way) and `@={...}` (two way). Values are t
 | Point | API |
 |-------|-----|
 | Custom view type | `ViewFactoryRegistry.register("MyView", MyViewAdapter())` |
-| Custom action | `ActionRegistry.register("share", ActionHandler { ... })` |
+| Custom action | `ActionRegistry.register("share", object : ActionHandler { override fun handle(context, view, binding) { ... } })` |
 | Server-driven layouts | `SduiEngine(context, baseUrl)` with ETag caching, retry and request dedup |
 | Threads and tests | pass a `MorphoDispatchers` to `MorphoEngine` |
 
