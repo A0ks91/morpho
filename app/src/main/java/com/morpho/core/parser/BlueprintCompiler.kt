@@ -185,9 +185,24 @@ public class BlueprintCompiler {
     private fun packStringValue(id: Int, v: String): Long? {
         val t = v.trim()
         if (t.isEmpty()) return null
-        if (t.startsWith("#")) {
-            val color = com.morpho.core.render.ResourceResolver.resolveColorLiteral(t) ?: return null
-            return PackedAttributeArray.packPair(id, 0, color)
+        val c = t[0]
+        // Fast gate: only colors, dimensions and plain numbers can pack.
+        // Names, text, enum values and @refs skipped every parse attempt
+        // below; this was the top compile cost (measured ~8us of ~15us per
+        // 8-node layout).
+        if (c != '#' && !c.isDigit() && c != '-' && c != '+' && c != '.') return null
+        if (c == '#') {
+            // Colors are density-independent, so their resolution is cached.
+            // (Dimensions are NOT cached: they depend on the system display
+            // metrics, which can change.)
+            val encoded = colorCache[t] ?: run {
+                val color = com.morpho.core.render.ResourceResolver.resolveColorLiteral(t)
+                val e = if (color == null) UNRESOLVABLE else (1L shl 32) or (color.toLong() and 0xFFFFFFFFL)
+                if (colorCache.size < MAX_COLOR_CACHE) colorCache[t] = e
+                e
+            }
+            if (encoded == UNRESOLVABLE) return null
+            return PackedAttributeArray.packPair(id, 0, encoded.toInt())
         }
         com.morpho.core.render.ResourceResolver.resolveDimensionPx(t)?.let { px ->
             return PackedAttributeArray.packPair(id, 0, px)
@@ -373,5 +388,9 @@ public class BlueprintCompiler {
             "width", "height", "margin", "marginHorizontal", "marginVertical", "marginLeft", "marginTop",
             "marginRight", "marginBottom", "marginStart", "marginEnd", "weight", "gravity", "layoutGravity", "layout_gravity"
         )
+        // Bounded cache of resolved color literals: (1L shl 32) | argb, or UNRESOLVABLE.
+        const val MAX_COLOR_CACHE = 512
+        const val UNRESOLVABLE = 0L
+        val colorCache = java.util.concurrent.ConcurrentHashMap<String, Long>(64)
     }
 }
