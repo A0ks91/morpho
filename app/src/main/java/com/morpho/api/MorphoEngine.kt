@@ -218,7 +218,7 @@ class MorphoEngine(
             if (viewModel != null || compiled.bindings.isNotEmpty()) {
                 val binder = ViewDataBinder()
                 compiled.dataVariables.forEach { (varName, varType) ->
-                    binder.setVariable(varName, com.morpho.core.render.Attr.fromString(varType))
+                    binder.setVariable(varName, defaultFor(varType))
                 }
                 if (viewModel != null) binder.bindViewModel(viewModel)
                 compiled.bindings.forEach { (_, decls) ->
@@ -233,6 +233,14 @@ class MorphoEngine(
             Log.e(TAG, "Binding inflation failed", e)
             Result.failure(e)
         }
+    }
+
+    private fun defaultFor(type: String): Any? = when (type.lowercase()) {
+        "int", "integer", "long" -> 0
+        "float", "double", "number" -> 0f
+        "bool", "boolean" -> false
+        "string", "text" -> ""
+        else -> null
     }
 
     private fun compileWithData(inputStream: InputStream): CompiledLayout {

@@ -54,10 +54,14 @@ private const val VAL_STR = 101
 private const val VAL_TRUE = 102
 private const val VAL_FALSE = 103
 private const val VAL_NULL = 104
+private const val VAL_INT = 105
 private const val VAL_PROP = 110
 private const val VAL_METHOD = 120
 
 object ExpressionParser {
+    /** Id for a variable name: a built-in attribute id, or a registered custom id. Never 0. */
+    fun idFor(name: String): Int = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+
     // Pre-compiled patterns - Regex is compiled lazily on first use
     private val exprPattern = Regex("""@\{(.+?)\}""")
     private val twoWayPattern = Regex("""@=\{(.+?)\}""")
@@ -121,68 +125,56 @@ object ExpressionParser {
             while (p < s.length) {
                 val start = p
                 while (p < s.length && s[p] != '.') p++
-                if (p > start) ids.add(Attr.fromString(s.substring(start, p)))
+                if (p > start) ids.add(idFor(s.substring(start, p)))
                 if (p < s.length && s[p] == '.') p++
             }
-            return intArrayOf(VAL_METHOD, ids.size) + ids + Attr.fromString(method)
+            return intArrayOf(VAL_METHOD, ids.size) + ids + idFor(method)
         }
         val out = ExprOutput()
         compile(SourceCursor(trimmed), out)
         return out.toArray()
     }
 
-    fun evaluate(expr: IntArray, start: Int, len: Int, scope: Bindable, stack: IntArray, sp: Int = 0): Int {
+    /**
+     * Evaluates a compiled expression on a typed stack. Values keep their real
+     * types (Int, Float, Boolean, String, null) from the scope to the result.
+     * Returns the number of values left on the stack above [sp].
+     */
+    fun evaluate(expr: IntArray, start: Int, len: Int, scope: Bindable, stack: Array<Any?>, sp: Int = 0): Int {
         val end = start + len
         var p = start
         var s = sp
         while (p < end) {
-            val op = expr[p]
-            when (op) {
-                VAL_NUM -> { stack[s++] = expr[++p]; p++ }
-                VAL_STR -> { stack[s++] = expr[++p]; p++ }
-                VAL_TRUE -> { stack[s++] = 1; p++ }
-                VAL_FALSE -> { stack[s++] = 0; p++ }
-                VAL_NULL -> { stack[s++] = 0; p++ }
+            when (val op = expr[p]) {
+                VAL_NUM -> { stack[s++] = bitsToFloat(expr[++p]); p++ }
+                VAL_INT -> { stack[s++] = expr[++p]; p++ }
+                VAL_STR -> { stack[s++] = ExpressionStrings.get(expr[++p]); p++ }
+                VAL_TRUE -> { stack[s++] = true; p++ }
+                VAL_FALSE -> { stack[s++] = false; p++ }
+                VAL_NULL -> { stack[s++] = null; p++ }
                 VAL_PROP -> {
                     val propId = expr[++p]; p++
-                    val v = scope.get(propId)
-                    stack[s++] = when (v) {
-                        is Boolean -> if (v) 1 else 0
-                        is Number -> floatToBits(v.toFloat())
-                        is String -> Attr.fromString(v)
-                        else -> 0
-                    }
+                    stack[s++] = scope.get(propId)
                 }
                 VAL_METHOD -> {
                     val count = expr[++p]; p++
                     val objId = expr[p]; p += count
                     val methodId = expr[p]; p++
                     val method = Attr.nameFor(methodId) ?: ""
-                    val targets = scope.get(objId)
-                    stack[s++] = hashTarget(targets, method)
+                    stack[s++] = hashTarget(scope.get(objId), method)
                 }
-                OP_NEG -> { stack[s - 1] = floatToBits(-bitsToFloat(stack[s - 1])); p++ }
-                OP_NOT -> { stack[s - 1] = if (stack[s - 1] == 0) 1 else 0; p++ }
-                OP_ADD -> { s--; stack[s - 1] = floatToBits(bitsToFloat(stack[s - 1]) + bitsToFloat(stack[s])); p++ }
-                OP_SUB -> { s--; stack[s - 1] = floatToBits(bitsToFloat(stack[s - 1]) - bitsToFloat(stack[s])); p++ }
-                OP_MUL -> { s--; stack[s - 1] = floatToBits(bitsToFloat(stack[s - 1]) * bitsToFloat(stack[s])); p++ }
-                OP_DIV -> { 
-                    s--
-                    val b = bitsToFloat(stack[s])
-                    stack[s - 1] = floatToBits(if (b != 0f) bitsToFloat(stack[s - 1]) / b else 0f)
-                    p++ 
-                }
-                OP_EQ -> { s--; stack[s - 1] = if (stack[s - 1] == stack[s]) 1 else 0; p++ }
-                OP_NEQ -> { s--; stack[s - 1] = if (stack[s - 1] != stack[s]) 1 else 0; p++ }
-                OP_GT -> { s--; stack[s - 1] = if (bitsToFloat(stack[s - 1]) > bitsToFloat(stack[s])) 1 else 0; p++ }
-                OP_LT -> { s--; stack[s - 1] = if (bitsToFloat(stack[s - 1]) < bitsToFloat(stack[s])) 1 else 0; p++ }
-                OP_GTE -> { s--; stack[s - 1] = if (bitsToFloat(stack[s - 1]) >= bitsToFloat(stack[s])) 1 else 0; p++ }
-                OP_LTE -> { s--; stack[s - 1] = if (bitsToFloat(stack[s - 1]) <= bitsToFloat(stack[s])) 1 else 0; p++ }
-                OP_AND -> { s--; stack[s - 1] = if (stack[s - 1] != 0 && stack[s] != 0) 1 else 0; p++ }
-                OP_OR -> { s--; stack[s - 1] = if (stack[s - 1] != 0 || stack[s] != 0) 1 else 0; p++ }
+                OP_NEG -> { stack[s - 1] = arith(0, stack[s - 1], OP_NEG); p++ }
+                OP_NOT -> { stack[s - 1] = !truthy(stack[s - 1]); p++ }
+                OP_ADD, OP_SUB, OP_MUL, OP_DIV -> { s--; stack[s - 1] = arith(stack[s - 1], stack[s], op); p++ }
+                OP_EQ -> { s--; stack[s - 1] = valuesEqual(stack[s - 1], stack[s]); p++ }
+                OP_NEQ -> { s--; stack[s - 1] = !valuesEqual(stack[s - 1], stack[s]); p++ }
+                OP_GT, OP_LT, OP_GTE, OP_LTE -> { s--; stack[s - 1] = compare(stack[s - 1], stack[s], op); p++ }
+                OP_AND -> { s--; stack[s - 1] = truthy(stack[s - 1]) && truthy(stack[s]); p++ }
+                OP_OR -> { s--; stack[s - 1] = truthy(stack[s - 1]) || truthy(stack[s]); p++ }
                 OP_TERNARY -> {
-                    val falseVal = expr[++p]; val trueVal = expr[++p]; p++
-                    stack[s++] = if (stack[--s] != 0) trueVal else falseVal
+                    s -= 2
+                    stack[s - 1] = if (truthy(stack[s - 1])) stack[s] else stack[s + 1]
+                    p++
                 }
                 else -> p++
             }
@@ -190,33 +182,79 @@ object ExpressionParser {
         return s - sp
     }
 
-    fun evaluate(expr: IntArray, scope: Bindable, stack: IntArray, sp: Int = 0): Int {
-        return evaluate(expr, 0, expr.size, scope, stack, sp)
+    /** Evaluates [expr] and returns its single result value, or null. */
+    fun evaluateValue(expr: IntArray, scope: Bindable): Any? {
+        val stack = arrayOfNulls<Any?>(64)
+        val n = evaluate(expr, 0, expr.size, scope, stack, 0)
+        return if (n > 0) stack[n - 1] else null
     }
+
+    fun truthy(v: Any?): Boolean = when (v) {
+        null -> false
+        is Boolean -> v
+        is Number -> v.toDouble() != 0.0
+        is CharSequence -> v.isNotEmpty()
+        else -> true
+    }
+
+    private fun isIntegral(v: Any?) = v is Int || v is Short || v is Byte || v is Long
+
+    private fun arith(a: Any?, b: Any?, op: Int): Any? {
+        if (op == OP_ADD && (a is CharSequence || b is CharSequence)) return "${a ?: ""}${b ?: ""}"
+        val x = (a as? Number) ?: 0
+        val y = (b as? Number) ?: 0
+        if (op == OP_NEG) return if (isIntegral(y)) -y.toInt() else -y.toFloat()
+        if (isIntegral(x) && isIntegral(y)) {
+            val i = x.toInt(); val j = y.toInt()
+            return when (op) {
+                OP_ADD -> i + j
+                OP_SUB -> i - j
+                OP_MUL -> i * j
+                else -> if (j != 0) i / j else 0
+            }
+        }
+        val f = x.toFloat(); val g = y.toFloat()
+        return when (op) {
+            OP_ADD -> f + g
+            OP_SUB -> f - g
+            OP_MUL -> f * g
+            else -> if (g != 0f) f / g else 0f
+        }
+    }
+
+    private fun valuesEqual(a: Any?, b: Any?): Boolean =
+        if (a is Number && b is Number) a.toDouble() == b.toDouble() else a == b
+
+    private fun compare(a: Any?, b: Any?, op: Int): Boolean {
+        val c = when {
+            a is Number && b is Number -> a.toDouble().compareTo(b.toDouble())
+            a is CharSequence && b is CharSequence -> a.toString().compareTo(b.toString())
+            else -> return false
+        }
+        return when (op) {
+            OP_GT -> c > 0
+            OP_LT -> c < 0
+            OP_GTE -> c >= 0
+            else -> c <= 0
+        }
+    }
+
 
     private fun compile(cur: SourceCursor, out: ExprOutput) {
         compileTernary(cur, out)
     }
 
     private fun compileTernary(cur: SourceCursor, out: ExprOutput) {
-        val cp1 = out.size
         compileOr(cur, out)
         cur.skipWs()
         if (cur.match("?")) {
             cur.advance()
-            val falseMarker = out.size
-            out.write(0)
             compileTernary(cur, out)
-            val trueMarker = out.size
-            out.write(0)
             cur.skipWs()
             if (cur.match(":")) {
                 cur.advance()
                 compileTernary(cur, out)
-                out.writeAt(falseMarker, out.size)
                 out.write(OP_TERNARY)
-                out.writeAt(trueMarker, out.size)
-                return
             }
         }
     }
@@ -328,15 +366,21 @@ object ExpressionParser {
                 }
                 if (cur.match(c.toString())) cur.advance()
                 out.write(VAL_STR)
-                out.write(Attr.fromString(sb.toString()))
+                out.write(ExpressionStrings.intern(sb.toString()))
             }
             c.isDigit() || (c == '.' && cur.peek(1).isDigit()) -> {
                 val start = cur.pos
                 if (c == '.') cur.advance()
                 while (cur.hasMore && (cur.peek().isDigit() || cur.peek() == '.' || cur.peek() == 'e' || cur.peek() == 'E')) cur.advance()
                 val numStr = cur.source.substring(start, cur.pos)
-                out.write(VAL_NUM)
-                out.write(floatToBits(numStr.toFloatOrNull() ?: 0f))
+                val asInt = if (numStr.any { it == '.' || it == 'e' || it == 'E' }) null else numStr.toIntOrNull()
+                if (asInt != null) {
+                    out.write(VAL_INT)
+                    out.write(asInt)
+                } else {
+                    out.write(VAL_NUM)
+                    out.write(floatToBits(numStr.toFloatOrNull() ?: 0f))
+                }
             }
             c.isLetter() || c == '_' -> {
                 val start = cur.pos
@@ -353,7 +397,7 @@ object ExpressionParser {
                     }
                     else -> {
                         out.write(VAL_PROP)
-                        var propId = Attr.fromString(word)
+                        var propId = idFor(word)
                         while (true) {
                             cur.skipWs()
                             if (!cur.match(".")) break
@@ -361,7 +405,7 @@ object ExpressionParser {
                             cur.skipWs()
                             val s2 = cur.pos
                             while (cur.hasMore && (cur.peek().isLetterOrDigit() || cur.peek() == '_')) cur.advance()
-                            if (cur.pos > s2) propId = Attr.fromString(cur.source.substring(s2, cur.pos))
+                            if (cur.pos > s2) propId = idFor(cur.source.substring(s2, cur.pos))
                         }
                         out.write(propId)
                     }
@@ -401,4 +445,16 @@ object ExpressionParser {
         fun writeAt(index: Int, v: Int) { buf[index] = v }
         fun toArray(): IntArray = buf.copyOf(size)
     }
+}
+
+/** String literals used in expressions. The program holds an index, never an attribute id. */
+internal object ExpressionStrings {
+    private val list = ArrayList<String>()
+    private val index = HashMap<String, Int>()
+
+    @Synchronized
+    fun intern(value: String): Int = index.getOrPut(value) { list.add(value); list.size - 1 }
+
+    @Synchronized
+    fun get(id: Int): String = list.getOrElse(id) { "" }
 }

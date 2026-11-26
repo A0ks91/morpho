@@ -8,55 +8,27 @@ import android.widget.TextView
 import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.core.parser.ViewBlueprint
-import com.morpho.core.pool.ThreadLocalBuffers
 import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
 
+/** Variable scope that stores real typed values (Int, Float, Boolean, String, objects). */
 class SimpleBindable : Bindable {
-    private val values = IntArray(128)
-    private val hasValue = LongArray(2)
-    private val strings = StringStore()
+    private val values = HashMap<Int, Any?>()
 
-    override fun get(propId: Int): Any? {
-        if (propId < 0 || propId >= 128) return null
-        val bit = 1L shl propId
-        if ((hasValue[propId ushr 6] and bit) == 0L) return null
-        strings.get(propId)?.let { return it }
-        return values[propId]
-    }
+    @Synchronized
+    override fun get(propId: Int): Any? = values[propId]
 
+    @Synchronized
     override fun set(propId: Int, value: Any?) {
-        if (propId < 0 || propId >= 128) return
-        val bit = 1L shl propId
-        hasValue[propId ushr 6] = hasValue[propId ushr 6] or bit
-        if (value is String) {
-            values[propId] = Attr.fromString(value)
-            strings.put(propId, value)
-        } else {
-            values[propId] = value.hashCode()
-        }
+        if (value == null) values.remove(propId) else values[propId] = value
     }
 
-    fun setInt(propId: Int, value: Int) {
-        val bit = 1L shl propId
-        hasValue[propId ushr 6] = hasValue[propId ushr 6] or bit
-        values[propId] = value
-    }
+    fun setInt(propId: Int, value: Int) = set(propId, value)
+    fun setString(propId: Int, value: String) = set(propId, value)
+    fun getString(propId: Int): String? = get(propId) as? String
 
-    fun setString(propId: Int, value: String) {
-        val bit = 1L shl propId
-        hasValue[propId ushr 6] = hasValue[propId ushr 6] or bit
-        values[propId] = Attr.fromString(value)
-        strings.put(propId, value)
-    }
-
-    fun getString(propId: Int): String? = strings.get(propId)
-
-    fun clear() {
-        hasValue[0] = 0L; hasValue[1] = 0L
-        strings.clear()
-    }
+    @Synchronized
+    fun clear() = values.clear()
 }
 
 class ViewDataBinder {
@@ -79,36 +51,39 @@ data class BindingSet(
     val attrIds: IntArray
 )
 
+private const val STACK_SIZE = 64
+
 private class ViewDataBinderImpl : PropertyObserver {
     private val active = ConcurrentHashMap<View, BindingSet>()
     private val twoWayAttrs = ConcurrentHashMap<View, IntArray>()  // view -> [attrId, propId] pairs
     private var viewModel: Bindable? = null
     private var simpleScope = SimpleBindable()
-    private val bindings = CopyOnWriteArrayList<Pair<IntArray, IntArray>>()
+
+    /** View model values win over plain variables. */
+    private val scope = object : Bindable {
+        override fun get(propId: Int): Any? = viewModel?.get(propId) ?: simpleScope.get(propId)
+        override fun set(propId: Int, value: Any?) {
+            val vm = viewModel
+            if (vm != null) vm.set(propId, value) else simpleScope.set(propId, value)
+        }
+    }
 
     fun bindViewModel(vm: Any) {
         viewModel = if (vm is Bindable) vm else null
-        simpleScope.setInt(
-            Attr.fromString("viewModel"),
-            vm.hashCode()
-        )
         rebindAll()
     }
 
     fun bind(view: View, expressions: IntArray, attrIds: IntArray) {
-        active[view] = BindingSet(expressions, attrIds)
-        bindings.add(expressions to attrIds)
+        val set = BindingSet(expressions, attrIds)
+        active[view] = set
+        applyBindings(view, set, arrayOfNulls(STACK_SIZE))
+    }
 
-        val stack = ThreadLocalBuffers.intArray(64)
-
-        for (i in attrIds.indices) {
-            val exprStart = expressions[i * 2]
-            val exprLen = expressions[i * 2 + 1]
-            val resultCount = ExpressionParser.evaluate(expressions, exprStart, exprLen, simpleScope, stack, 0)
-            if (resultCount > 0) {
-                val result = stack[resultCount - 1]
-                applyToView(view, attrIds[i], result)
-            }
+    private fun applyBindings(view: View, set: BindingSet, stack: Array<Any?>) {
+        val expressions = set.expressions
+        for (i in set.attrIds.indices) {
+            val n = ExpressionParser.evaluate(expressions, expressions[i * 2], expressions[i * 2 + 1], scope, stack, 0)
+            if (n > 0) applyToView(view, set.attrIds[i], stack[n - 1])
         }
     }
 
@@ -154,20 +129,8 @@ private class ViewDataBinderImpl : PropertyObserver {
     }
 
     fun rebindAll() {
-        val stack = ThreadLocalBuffers.intArray(64)
-        for ((expressions, attrIds) in bindings) {
-            for ((view, bs) in active) {
-                for (i in attrIds.indices) {
-                    val exprStart = expressions[i * 2]
-                    val exprLen = expressions[i * 2 + 1]
-                    val resultCount = ExpressionParser.evaluate(expressions, exprStart, exprLen, simpleScope, stack, 0)
-                    if (resultCount > 0) {
-                        val result = stack[resultCount - 1]
-                        applyToView(view, attrIds[i], result)
-                    }
-                }
-            }
-        }
+        val stack = arrayOfNulls<Any?>(STACK_SIZE)
+        for ((view, set) in active) applyBindings(view, set, stack)
     }
 
     private fun registerInverseListener(view: View, attrId: Int, propId: Int) {
@@ -190,57 +153,64 @@ private class ViewDataBinderImpl : PropertyObserver {
             Attr.CLICKABLE, Attr.ENABLED -> {
                 view.setOnClickListener {
                     val vm = viewModel ?: return@setOnClickListener
-                    vm.set(propId, if (view.isEnabled) 1 else 0)
+                    vm.set(propId, view.isEnabled)
                 }
             }
         }
     }
 
     fun applyTwoWay(view: View, attrId: Int, value: Any?) {
-        val vm = viewModel ?: return
-        if (value is Int) {
-            vm.set(attrId, value)
-        } else if (value is String) {
-            if (vm is SimpleBindable) {
-                vm.setString(attrId, value)
-            } else {
-                vm.set(attrId, Attr.fromString(value))
+        if (value != null) scope.set(attrId, value)
+    }
+
+    private fun applyToView(view: View, attrId: Int, value: Any?) {
+        when (attrId) {
+            Attr.TEXT -> (view as? TextView)?.text = value?.let(::textOf) ?: ""
+            Attr.VISIBILITY -> view.visibility = visibilityOf(value)
+            Attr.ALPHA -> view.alpha = (value as? Number)?.toFloat() ?: 1f
+            Attr.BACKGROUND -> (value as? Number)?.let { view.setBackgroundColor(it.toInt()) }
+            Attr.ENABLED -> view.isEnabled = ExpressionParser.truthy(value)
+            Attr.CLICKABLE -> view.isClickable = ExpressionParser.truthy(value)
+            Attr.TEXT_SIZE -> (value as? Number)?.let { (view as? TextView)?.textSize = it.toFloat() }
+            else -> {
+                val adapter = ViewFactoryRegistry.getAdapterByView(view) ?: return
+                @Suppress("UNCHECKED_CAST")
+                (adapter as ViewAdapter<View>).applyAttribute(view, attrId, rawOf(value))
             }
         }
     }
 
-    private fun applyToView(view: View, attrId: Int, value: Int) {
-        when (attrId) {
-            Attr.TEXT -> (view as? android.widget.TextView)?.text = Attr.nameFor(value) ?: return
-            Attr.VISIBILITY -> {
-                view.visibility = when (value) { 0 -> View.VISIBLE; 1 -> View.INVISIBLE; else -> View.GONE }
-            }
-            Attr.ALPHA -> view.alpha = java.lang.Float.intBitsToFloat(value)
-            Attr.BACKGROUND -> view.setBackgroundColor(value)
-            Attr.ENABLED -> view.isEnabled = value != 0
-            Attr.CLICKABLE -> view.isClickable = value != 0
-            Attr.TEXT_SIZE -> (view as? android.widget.TextView)?.textSize = java.lang.Float.intBitsToFloat(value)
-            else -> {
-                val adapter = ViewFactoryRegistry.getAdapterByView(view)
-                if (adapter != null) {
-                    @Suppress("UNCHECKED_CAST")
-                    val va = adapter as ViewAdapter<View>
-                    va.applyAttribute(view, attrId, value)
-                }
-            }
-        }
+    private fun textOf(v: Any): String = when (v) {
+        is Float -> if (v % 1f == 0f && kotlin.math.abs(v) < 1e9f) v.toInt().toString() else v.toString()
+        is Double -> if (v % 1.0 == 0.0 && kotlin.math.abs(v) < 1e9) v.toInt().toString() else v.toString()
+        else -> v.toString()
+    }
+
+    private fun visibilityOf(v: Any?): Int = when (v) {
+        is Boolean -> if (v) View.VISIBLE else View.GONE
+        is Number -> when (v.toInt()) { 0 -> View.VISIBLE; 1 -> View.INVISIBLE; else -> View.GONE }
+        "visible" -> View.VISIBLE
+        "invisible" -> View.INVISIBLE
+        else -> View.GONE
+    }
+
+    /** Adapters take raw ints: floats as bits, booleans as 0/1, strings as their name id. */
+    private fun rawOf(v: Any?): Int = when (v) {
+        is Boolean -> if (v) 1 else 0
+        is Int -> v
+        is Number -> java.lang.Float.floatToRawIntBits(v.toFloat())
+        is String -> Attr.fromString(v)
+        else -> 0
     }
 
     fun clear() {
         active.clear()
-        bindings.clear()
         simpleScope.clear()
         viewModel = null
     }
 
     fun setVariable(name: String, value: Any?) {
-        val id = Attr.fromString(name)
-        if (value is Int) simpleScope.setInt(id, value)
+        simpleScope.set(ExpressionParser.idFor(name), value)
         rebindAll()
     }
 
