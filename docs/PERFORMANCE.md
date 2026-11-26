@@ -49,3 +49,12 @@ Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 40.2
 What changed: `compile` no longer collects binding declarations (they were thrown away anyway), resolves each attribute name once instead of three times, and builds the typed attribute arrays without boxed lists and Pair objects. `compileWithBindings` is unchanged and a test checks both paths give equal blueprints.
 
 Also fixed: `PackedAttributeArray` compared by reference, so two equal blueprints were never `equals`. The machine was noisier in this run than in the first table (parse numbers are about 1.5x higher there), so only compare rows measured in the same run.
+
+## Round 3: XML import and JSON keys (JVM, 601 nodes)
+
+| step | before | after |
+|---|---|---|
+| Android XML import (602 nodes, 114 KB), android.util.Xml pull parser vs hand-written scanner | 3899.7 us (same run JSON 580.1 us, about 6.7x JSON) | 455.1 us (same run JSON 356.1 us, about 1.3x JSON) |
+| JSON parse, `selectName` keys and integer fast path | 631.5 us | 600.0 us (about 5%, within noise) |
+
+Run-to-run noise on this machine is up to 2x, so only the ratios inside one run are reliable. The JSON path is dominated by map and object construction, not key matching.
