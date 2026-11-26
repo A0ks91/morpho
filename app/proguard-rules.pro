@@ -16,15 +16,6 @@
 -dontwarn retrofit2.KotlinExtensions
 -dontwarn retrofit2.KotlinExtensions$*
 
--if interface * { @com.squareup.moshi.* <methods>; }
--keep,allowobfuscation interface <1>
-
-# Keep data classes used by Moshi
--keepclassmembers class * {
-    @com.squareup.moshi.* <methods>;
-    @com.squareup.moshi.* <fields>;
-}
-
 # Keep enum classes
 -keepclassmembers enum * {
     public static **[] values();

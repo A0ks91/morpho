@@ -24,8 +24,3 @@
 # Remove unused reflection metadata
 -dontwarn com.morpho.**
 
-# Keep Moshi adapters
--keep class com.squareup.moshi.** { *; }
--keepclassmembers class ** {
-    @com.squareup.moshi.Json <fields>;
-}
