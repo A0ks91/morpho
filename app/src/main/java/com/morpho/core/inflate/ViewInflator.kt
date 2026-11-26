@@ -135,52 +135,18 @@ class ViewInflator(private val context: Context) {
     @Volatile private var themeId = 0
 
     internal fun createLayoutParams(parent: ViewGroup, blueprint: LayoutParamsBlueprint): ViewGroup.LayoutParams {
-        val width = blueprint.width
-        val height = blueprint.height
-
         // Default params case: fresh instance every time (review round 1 #12:
         // the old shared/cached LayoutParams were mutated in place by parents).
-        if (width == LayoutParamsBlueprint.WRAP_CONTENT && height == LayoutParamsBlueprint.WRAP_CONTENT
-            && blueprint.margins.left == 0 && blueprint.margins.top == 0
-            && blueprint.margins.right == 0 && blueprint.margins.bottom == 0
-            && blueprint.weight == 0f && blueprint.gravity == -1) {
+        if (blueprint.isDefaultShape()) {
             return ViewGroup.MarginLayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
-
-        // Create params based on parent type
-        val params = when (parent) {
-            is LinearLayout -> {
-                val lp = LinearLayout.LayoutParams(width, height)
-                lp.weight = blueprint.weight
-                lp.gravity = blueprint.gravity
-                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
-                    blueprint.margins.right, blueprint.margins.bottom)
-                lp
-            }
-            is FrameLayout -> {
-                val lp = FrameLayout.LayoutParams(width, height)
-                lp.gravity = blueprint.gravity
-                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
-                    blueprint.margins.right, blueprint.margins.bottom)
-                lp
-            }
-            is RelativeLayout -> {
-                val lp = RelativeLayout.LayoutParams(width, height)
-                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
-                    blueprint.margins.right, blueprint.margins.bottom)
-                lp
-            }
-            else -> {
-                val lp = ViewGroup.MarginLayoutParams(width, height)
-                lp.setMargins(blueprint.margins.left, blueprint.margins.top,
-                    blueprint.margins.right, blueprint.margins.bottom)
-                lp
-            }
-        }
-
-        return params
+        return LayoutParamsFactory.create(parent, blueprint, ::stableViewId)
     }
+
+    private fun LayoutParamsBlueprint.isDefaultShape(): Boolean =
+        width == LayoutParamsBlueprint.WRAP_CONTENT && height == LayoutParamsBlueprint.WRAP_CONTENT &&
+            margins == com.morpho.core.parser.Margins() && weight == 0f && gravity == -1 && extras == null
 }

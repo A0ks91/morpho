@@ -191,13 +191,20 @@ object AndroidXmlImporter {
                 "layout_height" -> lp()["height"] = dimension(value)
                 "layout_weight" -> value.toFloatOrNull()?.let { lp()["weight"] = it }
                 "layout_margin" -> lp()["margin"] = value
-                "layout_marginLeft", "layout_marginStart" -> lp()["marginLeft"] = value
-                "layout_marginRight", "layout_marginEnd" -> lp()["marginRight"] = value
+                "layout_marginLeft" -> lp()["marginLeft"] = value
+                "layout_marginRight" -> lp()["marginRight"] = value
+                "layout_marginStart" -> lp()["marginStart"] = value
+                "layout_marginEnd" -> lp()["marginEnd"] = value
+                "layout_marginHorizontal" -> lp()["marginHorizontal"] = value
+                "layout_marginVertical" -> lp()["marginVertical"] = value
+                "layout_gravity" -> lp()["layoutGravity"] = value
                 "layout_marginTop" -> lp()["marginTop"] = value
                 "layout_marginBottom" -> lp()["marginBottom"] = value
                 "onClick" -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })["onClick"] = ActionBinding(value)
                 else ->
-                    if (name.startsWith("layout_")) warnings.add("line ${lineOf(src, pos)}: $rawName has no Morpho equivalent and was skipped")
+                    // Other layout_* attributes (constraints, relative rules, grid cells) go to the
+                    // parent-specific layout params; LayoutParamsFactory ignores the ones its parent does not use.
+                    if (name.startsWith("layout_")) lp()[name.removePrefix("layout_")] = typed(value)
                     else if (value.contains("@{")) (bindings ?: HashMap<String, String>().also { bindings = it })[name] = value
                     else attributes[name] = typed(value)
             }

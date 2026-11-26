@@ -327,19 +327,27 @@ class BlueprintCompiler {
         val height = parseDimension(params["height"]) ?: LayoutParamsBlueprint.WRAP_CONTENT
 
         val margin = px(params["margin"]) ?: 0
+        val horizontal = px(params["marginHorizontal"]) ?: margin
+        val vertical = px(params["marginVertical"]) ?: margin
         val margins = Margins(
-            left = px(params["marginLeft"]) ?: margin,
-            top = px(params["marginTop"]) ?: margin,
-            right = px(params["marginRight"]) ?: margin,
-            bottom = px(params["marginBottom"]) ?: margin
+            left = px(params["marginLeft"]) ?: horizontal,
+            top = px(params["marginTop"]) ?: vertical,
+            right = px(params["marginRight"]) ?: horizontal,
+            bottom = px(params["marginBottom"]) ?: vertical,
+            start = px(params["marginStart"]) ?: Margins().start,
+            end = px(params["marginEnd"]) ?: Margins().end
         )
+        val gravityValue = params["layoutGravity"] ?: params["layout_gravity"] ?: params["gravity"]
+        var extras: HashMap<String, Any>? = null
+        for ((k, v) in params) if (k !in CORE_PARAMS) (extras ?: HashMap<String, Any>().also { extras = it })[k] = v
 
         return LayoutParamsBlueprint(
             width = width,
             height = height,
             margins = margins,
             weight = (params["weight"] as? Number)?.toFloat() ?: 0f,
-            gravity = -1
+            gravity = if (gravityValue == null) -1 else com.morpho.core.render.GravityParser.parse(gravityValue),
+            extras = extras
         )
     }
 
@@ -358,5 +366,12 @@ class BlueprintCompiler {
         is Number -> value.toInt()
         is String -> com.morpho.core.render.ResourceResolver.resolveDimensionPx(value) ?: value.toIntOrNull()
         else -> null
+    }
+
+    private companion object {
+        val CORE_PARAMS = setOf(
+            "width", "height", "margin", "marginHorizontal", "marginVertical", "marginLeft", "marginTop",
+            "marginRight", "marginBottom", "marginStart", "marginEnd", "weight", "gravity", "layoutGravity", "layout_gravity"
+        )
     }
 }

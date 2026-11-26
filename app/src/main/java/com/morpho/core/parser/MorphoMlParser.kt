@@ -190,7 +190,7 @@ class MorphoMlParser : LayoutParser {
             when {
                 name == "id" -> id = v.toString()
                 name == "contentDescription" -> accessibilityDescription = v.toString()
-                name in MorphoMlVocabulary.LAYOUT_PARAMS -> (layoutParams ?: HashMap<String, Any>().also { layoutParams = it })[name] = v
+                name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) -> (layoutParams ?: HashMap<String, Any>().also { layoutParams = it })[name] = v
                 name in MorphoMlVocabulary.EVENTS -> {
                     val text = v.toString()
                     val colon = text.indexOf(':')
@@ -225,8 +225,18 @@ internal object MorphoMlVocabulary {
     )
     private val ATTR_ALIASES = mapOf("size" to "textSize", "color" to "textColor")
 
-    val LAYOUT_PARAMS = setOf("width", "height", "margin", "marginLeft", "marginTop", "marginRight", "marginBottom", "weight")
+    val LAYOUT_PARAMS = setOf("width", "height", "margin", "marginLeft", "marginTop", "marginRight", "marginBottom", "weight",
+        "marginStart", "marginEnd", "marginHorizontal", "marginVertical", "layoutGravity")
     val EVENTS = setOf("onClick", "onLongClick", "onFocusChange", "onTextChanged")
+
+    private val PARENT_PARAM_PREFIXES = listOf("constraint", "constrain", "layout_")
+    private val PARENT_PARAMS = setOf("below", "above", "toLeftOf", "toRightOf", "toStartOf", "toEndOf", "alignParentTop",
+        "alignParentBottom", "alignParentLeft", "alignParentRight", "alignParentStart", "alignParentEnd",
+        "centerInParent", "centerHorizontal", "centerVertical", "alignTop", "alignBottom", "alignLeft", "alignRight",
+        "alignBaseline", "row", "column", "rowSpan", "columnSpan")
+
+    /** Parent-specific layout params: constraints, relative rules, grid cells. */
+    fun isParentParam(name: String): Boolean = name in PARENT_PARAMS || PARENT_PARAM_PREFIXES.any { name.startsWith(it) }
 
     fun typeFor(name: String): String = TYPES[name] ?: name
     fun attrFor(name: String): String = ATTR_ALIASES[name] ?: name
