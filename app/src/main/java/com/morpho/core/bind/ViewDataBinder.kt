@@ -156,6 +156,11 @@ private class ViewDataBinderImpl : PropertyObserver {
                     vm.set(propId, view.isEnabled)
                 }
             }
+            Attr.CHECKED -> {
+                (view as? android.widget.CompoundButton)?.setOnCheckedChangeListener { _, isChecked ->
+                    scope.set(propId, isChecked)
+                }
+            }
         }
     }
 
@@ -171,6 +176,7 @@ private class ViewDataBinderImpl : PropertyObserver {
             Attr.BACKGROUND -> (value as? Number)?.let { view.setBackgroundColor(it.toInt()) }
             Attr.ENABLED -> view.isEnabled = ExpressionParser.truthy(value)
             Attr.CLICKABLE -> view.isClickable = ExpressionParser.truthy(value)
+            Attr.CHECKED -> (view as? android.widget.Checkable)?.isChecked = ExpressionParser.truthy(value)
             Attr.TEXT_SIZE -> (value as? Number)?.let { (view as? TextView)?.textSize = it.toFloat() }
             else -> {
                 val adapter = ViewFactoryRegistry.getAdapterByView(view) ?: return
