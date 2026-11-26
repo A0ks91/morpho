@@ -33,9 +33,6 @@ internal object MorphoInitializer {
      */
     fun initialize(
         context: Context,
-        enableBinaryCache: Boolean = true,  // ignored: binary cache deleted (review round 1)
-        enablePrecompiled: Boolean = true,  // ignored: precompiled assets deleted (review round 1)
-        enableMirAssets: Boolean = true,    // ignored: MIR assets deleted (review round 1)
         enableRenderNodeFastPath: Boolean = false
     ): InitializationStatus {
         var renderNodeEnabled = false

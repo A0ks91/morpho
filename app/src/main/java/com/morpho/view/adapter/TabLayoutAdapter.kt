@@ -10,22 +10,29 @@ import com.morpho.core.parser.ViewBlueprint
 internal class TabLayoutAdapter : ViewAdapter<TabLayout> {
     override fun createView(context: Context): TabLayout = TabLayout(context)
 
-    @Suppress("DEPRECATION") // no non-deprecated Material equivalent for these two setters
     override fun applyAttributes(view: TabLayout, blueprint: ViewBlueprint) {
-        var tabTextColor = 0; var tabSelectedTextColor = 0
+        var tabTextColor = 0; var tabSelectedTextColor = 0; var indicatorHeight = -1
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->
             val tl = v as TabLayout
             when (attrId) {
                 Attr.TAB_GRAVITY -> tl.tabGravity = value
                 Attr.TAB_MODE -> tl.tabMode = value
                 Attr.TAB_INDICATOR_COLOR -> tl.setSelectedTabIndicatorColor(value)
-                Attr.TAB_INDICATOR_HEIGHT -> tl.setSelectedTabIndicatorHeight(value)
+                Attr.TAB_INDICATOR_HEIGHT -> indicatorHeight = value
                 Attr.TAB_TEXT_COLOR -> { tabTextColor = value; tl.tabTextColors = ColorStateList.valueOf(value) }
                 Attr.TAB_SELECTED_TEXT_COLOR -> tabSelectedTextColor = value
                 Attr.TAB_RIPPLE_COLOR -> tl.tabRippleColor = ColorStateList.valueOf(value)
                 Attr.TAB_INDICATOR_FULL_WIDTH -> tl.isTabIndicatorFullWidth = value == 1
             }
         })
+        // setSelectedTabIndicatorHeight is deprecated: the indicator drawable's intrinsic height is
+        // what TabLayout uses now. The indicator colour is applied as a tint, so set it after.
+        blueprint.intOrNull(Attr.TAB_INDICATOR_HEIGHT)?.let { indicatorHeight = it }
+        if (indicatorHeight >= 0) {
+            val indicator = android.graphics.drawable.GradientDrawable().apply { setSize(-1, indicatorHeight) }
+            view.setSelectedTabIndicator(indicator)
+            blueprint.intOrNull(Attr.TAB_INDICATOR_COLOR)?.let { view.setSelectedTabIndicatorColor(it) }
+        }
         blueprint.flag(Attr.TAB_INLINE_LABEL)?.let { view.isInlineLabel = it }
         blueprint.flag(Attr.TAB_UNBOUNDED_RIPPLE)?.let { view.setUnboundedRipple(it) }
         blueprint.intOrNull(Attr.TAB_BACKGROUND)?.let { view.setBackgroundColor(it) }

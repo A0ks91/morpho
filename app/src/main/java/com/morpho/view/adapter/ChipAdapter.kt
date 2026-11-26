@@ -7,10 +7,15 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 
+/** chipCornerRadius is deprecated; the shape model is the supported way to round a Chip. */
+private fun Chip.setCornerRadius(radius: Float) {
+    shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+        .setAllCorners(com.google.android.material.shape.CornerFamily.ROUNDED, radius).build()
+}
+
 internal class ChipAdapter : ViewAdapter<Chip> {
     override fun createView(context: Context): Chip = Chip(context)
 
-    @Suppress("DEPRECATION") // no non-deprecated Material equivalent for these two setters
     override fun applyAttributes(view: Chip, blueprint: ViewBlueprint) {
         var hasChipIcon = false; var chipIconRes = 0; var chipIconEnabled = -1
         var hasCloseIcon = false; var closeIconRes = 0; var closeIconEnabled = -1
@@ -25,7 +30,7 @@ internal class ChipAdapter : ViewAdapter<Chip> {
                 Attr.CHIP_BACKGROUND_COLOR -> c.chipBackgroundColor = ColorStateList.valueOf(value)
                 Attr.CHIP_STROKE_COLOR -> c.chipStrokeColor = ColorStateList.valueOf(value)
                 Attr.CHIP_STROKE_WIDTH -> c.chipStrokeWidth = Float.fromBits(value)
-                Attr.CHIP_CORNER_RADIUS -> c.chipCornerRadius = Float.fromBits(value)
+                Attr.CHIP_CORNER_RADIUS -> c.setCornerRadius(Float.fromBits(value))
                 Attr.CHIP_MIN_HEIGHT -> c.chipMinHeight = Float.fromBits(value)
                 Attr.CHIP_ICON -> { hasChipIcon = true; chipIconRes = value }
                 Attr.CHIP_ICON_ENABLED -> chipIconEnabled = value

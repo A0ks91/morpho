@@ -82,7 +82,7 @@ public class MorphoBufferWriter {
         len = 0; strings.clear(); stringBytes.clear()
         val withData = data != null && (data.imports.isNotEmpty() || data.variables.isNotEmpty())
         if (withData) {
-            varint(data!!.imports.size)
+            varint(data.imports.size)
             for (i in data.imports) varint(str(i))
             varint(data.variables.size)
             for ((k, v) in data.variables) { varint(str(k)); varint(str(v)) }

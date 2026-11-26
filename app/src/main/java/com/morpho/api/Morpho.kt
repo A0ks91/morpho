@@ -29,18 +29,6 @@ public object Morpho {
     @PublishedApi
     internal val compiler: BlueprintCompiler get() = engine.compiler
 
-    @JvmStatic public var enableBinaryCache: Boolean
-        get() = engine.enableBinaryCache
-        set(value) { engine.enableBinaryCache = value }
-
-    @JvmStatic public var enablePrecompiled: Boolean
-        get() = engine.enablePrecompiled
-        set(value) { engine.enablePrecompiled = value }
-
-    @JvmStatic public var enableMirAssets: Boolean
-        get() = engine.enableMirAssets
-        set(value) { engine.enableMirAssets = value }
-
     @JvmStatic public var enableRenderNodeFastPath: Boolean
         get() = engine.enableRenderNodeFastPath
         set(value) { engine.enableRenderNodeFastPath = value }
@@ -114,7 +102,6 @@ public object Morpho {
     @JvmStatic public fun getCachedBlueprint(key: String): ViewBlueprint? = engine.getCachedBlueprint(key)
     @JvmStatic public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? = engine.getPackedAttrs(cacheKey)
 
-    @JvmStatic public fun setBinaryCacheEnabled(enabled: Boolean): Unit = engine.setBinaryCacheEnabled(enabled)
     @JvmStatic public fun setFallbackEnabled(enabled: Boolean): Unit = engine.setFallbackEnabled(enabled)
     @JvmStatic public fun clearCache(): Unit = engine.clearCache()
 
