@@ -67,6 +67,7 @@ class ViewInflator(private val context: Context) {
             adapter?.applyAttributes(view, blueprint)
             interactionController.bind(view, blueprint)
             AccessibilityInjector.inject(view, blueprint)
+            MorphoTags.setAppliedBlueprint(view, blueprint)
             return view
         }
 
@@ -106,6 +107,7 @@ class ViewInflator(private val context: Context) {
             }
         }
 
+        MorphoTags.setAppliedBlueprint(view, blueprint)
         return view
     }
 
@@ -123,7 +125,7 @@ class ViewInflator(private val context: Context) {
         return context
     }
 
-    private fun createLayoutParams(parent: ViewGroup, blueprint: LayoutParamsBlueprint): ViewGroup.LayoutParams {
+    internal fun createLayoutParams(parent: ViewGroup, blueprint: LayoutParamsBlueprint): ViewGroup.LayoutParams {
         val width = blueprint.width
         val height = blueprint.height
 

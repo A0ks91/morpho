@@ -80,6 +80,16 @@ object MorphoTags {
         return view?.getTag(KEY_STATE_CHECKSUM) as? Int ?: 0
     }
 
+    /** Key used for the blueprint currently applied to the view (incremental reload). */
+    private const val KEY_APPLIED_BLUEPRINT = 0x2468ACE0
+
+    fun setAppliedBlueprint(view: View?, blueprint: Any?) {
+        view?.setTag(KEY_APPLIED_BLUEPRINT, blueprint)
+    }
+
+    fun getAppliedBlueprint(view: View?): com.morpho.core.parser.ViewBlueprint? =
+        view?.getTag(KEY_APPLIED_BLUEPRINT) as? com.morpho.core.parser.ViewBlueprint
+
     fun setViewType(view: View?, type: String?) {
         view?.setTag(KEY_VIEW_TYPE, type)
     }
@@ -99,6 +109,7 @@ object MorphoTags {
             it.setTag(KEY_INTERACTION_DATA, null)
             it.setTag(KEY_STATE_CHECKSUM, 0)
             it.setTag(KEY_VIEW_TYPE, null)
+            it.setTag(KEY_APPLIED_BLUEPRINT, null)
         }
     }
 }

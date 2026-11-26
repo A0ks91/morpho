@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Incremental reload: re-inflating into a container that already shows a Morpho tree now patches it in place with `ViewPatcher` and `BlueprintDiffer` (same view instances, only changed attributes and children touched; changed types or removed attributes rebuild just that node).
 - MorphoML, Morpho's own layout language: `MorphoMlParser`, `MorphoMlWriter`, format auto-detection, linter support, docs/LANGUAGE.md.
 - Theme tokens: `"@token/name"` values resolved from `MorphoTheme` with light and dark variants (follows system night mode).
 - `MorphoLinter`: validates layout JSON (syntax, types, attributes, duplicate ids) without inflating.

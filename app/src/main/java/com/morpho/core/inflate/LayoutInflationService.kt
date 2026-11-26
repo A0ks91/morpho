@@ -64,10 +64,7 @@ class LayoutInflationService(
                     inputStream.use { compiler.compile(parser.parse(it)) }
                 }
                 withContext(dispatchers.main) {
-                    val view = ViewInflator(context).inflate(blueprint)
-                    releaseChildren(container)
-                    container.addView(view)
-                    onComplete(view)
+                    onComplete(show(container, blueprint))
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Inflation failed", e)
@@ -87,6 +84,26 @@ class LayoutInflationService(
      * Intended for tests and background precompute; never call on the main
      * thread for user-facing layouts.
      */
+    /**
+     * Shows [blueprint] in [container]. When the container already holds a tree that
+     * Morpho inflated, the tree is patched in place with only the changes (incremental
+     * reload: same view instances, no flicker, no state loss). Otherwise it is inflated
+     * from scratch. Must run on the main thread.
+     */
+    private fun show(container: ViewGroup, blueprint: ViewBlueprint): View {
+        if (container.childCount == 1) {
+            val existing = container.getChildAt(0)
+            val patched = runCatching { ViewPatcher(container.context).patch(existing, blueprint) }
+                .onFailure { Log.w(TAG, "Incremental patch failed, rebuilding", it) }
+                .getOrNull()
+            if (patched != null) return patched
+        }
+        val view = ViewInflator(container.context).inflate(blueprint)
+        releaseChildren(container)
+        container.addView(view)
+        return view
+    }
+
     /** Returns a container's current children to the pool, deepest first (#11). */
     private fun releaseChildren(container: ViewGroup) {
         for (i in container.childCount - 1 downTo 0) {
@@ -116,10 +133,7 @@ class LayoutInflationService(
             } else {
                 inputStream.use { compiler.compile(parser.parse(it)) }
             }
-            val view = ViewInflator(container.context).inflate(blueprint)
-            releaseChildren(container)
-            container.addView(view)
-            InflationResult.success(view)
+            InflationResult.success(show(container, blueprint))
         } catch (e: Exception) {
             Log.e(TAG, "Inflation failed", e)
             InflationResult.failure(e)
