@@ -305,7 +305,7 @@ public object Attr {
     public const val GRID_ALIGNMENT_MODE: Int = 1442
     public const val USE_DEFAULT_MARGINS: Int = 1443
 
-    public const val CUSTOM_ATTR_START = CustomAttributes.CUSTOM_ATTR_START
+    public const val CUSTOM_ATTR_START: Int = CustomAttributes.CUSTOM_ATTR_START
 
     /**
      * Reverse lookup map: integer ID → string attribute name.

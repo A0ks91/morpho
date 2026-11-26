@@ -63,8 +63,7 @@ android {
     kotlin {
         compilerOptions {
             freeCompilerArgs.addAll(
-                "-jvm-default=no-compatibility",
-                "-Xexplicit-api=strict"
+                "-jvm-default=no-compatibility"
             )
         }
     }
@@ -190,5 +189,14 @@ afterEvaluate {
             useInMemoryPgpKeys(signingKey, signingPassword)
             sign(publishing.publications["release"])
         }
+    }
+}
+
+// Explicit API mode for the shipped library code only (not tests or fixtures).
+tasks.configureEach {
+    if (this is org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*> &&
+        (name == "compileDebugKotlin" || name == "compileReleaseKotlin")
+    ) {
+        compilerOptions.freeCompilerArgs.add("-Xexplicit-api=strict")
     }
 }

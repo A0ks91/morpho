@@ -63,10 +63,10 @@ public class MorphoEngine(
     // Configuration (Thread-safe via @Volatile)
     // =========================================================================
 
-    @Volatile public var enableBinaryCache = true
-    @Volatile public var enablePrecompiled = true
-    @Volatile public var enableMirAssets = true
-    @Volatile public var enableRenderNodeFastPath = true
+    @Volatile public var enableBinaryCache: Boolean = true
+    @Volatile public var enablePrecompiled: Boolean = true
+    @Volatile public var enableMirAssets: Boolean = true
+    @Volatile public var enableRenderNodeFastPath: Boolean = true
     @Volatile private var fallbackEnabled = true
 
 

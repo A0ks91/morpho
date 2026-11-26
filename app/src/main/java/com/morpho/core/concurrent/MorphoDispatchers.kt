@@ -8,9 +8,9 @@ import kotlinx.coroutines.Dispatchers
  * the main thread in one spot and tests can swap in a test dispatcher.
  */
 public interface MorphoDispatchers {
-    val main: CoroutineDispatcher
-    val default: CoroutineDispatcher
-    val io: CoroutineDispatcher
+    public val main: CoroutineDispatcher
+    public val default: CoroutineDispatcher
+    public val io: CoroutineDispatcher
 }
 
 internal object DefaultMorphoDispatchers : MorphoDispatchers {

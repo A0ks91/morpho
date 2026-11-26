@@ -40,9 +40,9 @@ public class MorphoViewModel : ViewModel(), Bindable {
         // ViewModel properties are read-only from bindings
     }
 
-    public fun setLoading(loading: Boolean) = _state.update { it.copy(isLoading = loading) }
+    public fun setLoading(loading: Boolean): Unit = _state.update { it.copy(isLoading = loading) }
 
-    public fun setError(error: String?) = _state.update { it.copy(error = error) }
+    public fun setError(error: String?): Unit = _state.update { it.copy(error = error) }
 
     public fun getError(): String? = _state.value.error
 
@@ -53,10 +53,10 @@ public class MorphoViewModel : ViewModel(), Bindable {
 }
 
 public class MorphoViewModelStore : ViewModelStoreOwner {
-    override val viewModelStore = ViewModelStore()
+    override val viewModelStore: ViewModelStore = ViewModelStore()
     private val provider = ViewModelProvider(this)
 
     public fun <T : ViewModel> get(clazz: Class<T>): T = provider[clazz]
 
-    public fun clear() = viewModelStore.clear()
+    public fun clear(): Unit = viewModelStore.clear()
 }

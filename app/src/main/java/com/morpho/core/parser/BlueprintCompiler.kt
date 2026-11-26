@@ -19,7 +19,7 @@ public class BlueprintCompiler {
      * Resolves each attribute name once and builds all three attribute stores from that.
      * Output equals `compileWithBindings(node).blueprint`; a test enforces it.
      */
-    fun compile(node: LayoutNode): ViewBlueprint {
+    public fun compile(node: LayoutNode): ViewBlueprint {
         var n = node
         while (canFlatten(n)) n = n.children!![0]
         val attributes = n.attributes
@@ -93,7 +93,7 @@ public class BlueprintCompiler {
         return PackedAttributeArray.fromSortedPairs(finalPairs)
     }
 
-    fun compileWithBindings(
+    public fun compileWithBindings(
         node: LayoutNode,
         dataVariables: Map<String, String> = emptyMap(),
         path: String = "root"

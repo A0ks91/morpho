@@ -13,12 +13,12 @@ public class MoshiStreamingParser : LayoutParser {
     @Volatile
     private var dataBlock: DataBlock? = null
 
-    data class DataBlock(
+    public data class DataBlock(
         val imports: List<String> = emptyList(),
         val variables: Map<String, String> = emptyMap()
     )
 
-    fun getDataBlock(): DataBlock? = dataBlock
+    public fun getDataBlock(): DataBlock? = dataBlock
 
     override fun parse(inputStream: InputStream): LayoutNode {
         // Format detection: MRPH binary by its magic, JSON documents start with '{', anything else is MorphoML.

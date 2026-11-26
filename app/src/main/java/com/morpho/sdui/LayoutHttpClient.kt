@@ -5,13 +5,13 @@ import java.net.URL
 
 /** Response of a layout GET. Header names are looked up case-insensitively. */
 public class LayoutHttpResponse(
-    val code: Int,
-    val message: String?,
-    val body: String?,
+    public val code: Int,
+    public val message: String?,
+    public val body: String?,
     headers: Map<String, String> = emptyMap()
 ) {
     private val headers: Map<String, String> = headers.mapKeys { it.key.lowercase() }
-    fun header(name: String): String? = headers[name.lowercase()]
+    public fun header(name: String): String? = headers[name.lowercase()]
 }
 
 /**
@@ -20,7 +20,7 @@ public class LayoutHttpResponse(
  * engine can fall back to the cached layout.
  */
 public fun interface LayoutHttpClient {
-    fun get(url: String, headers: Map<String, String>): LayoutHttpResponse
+    public fun get(url: String, headers: Map<String, String>): LayoutHttpResponse
 }
 
 /** Default transport based on HttpURLConnection (no extra dependencies). */

@@ -45,7 +45,7 @@ public object Morpho {
         get() = engine.enableRenderNodeFastPath
         set(value) { engine.enableRenderNodeFastPath = value }
 
-    @JvmStatic public fun initialize(context: Context) = engine.initialize(context)
+    @JvmStatic public fun initialize(context: Context): Unit = engine.initialize(context)
 
     @JvmStatic
     @JvmOverloads
@@ -55,7 +55,7 @@ public object Morpho {
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
         onComplete: (View) -> Unit = {}
-    ) = engine.inflateAsync(container, inputStream, cacheKey, onError, onComplete)
+    ): Unit = engine.inflateAsync(container, inputStream, cacheKey, onError, onComplete)
 
     @JvmStatic
     @JvmOverloads
@@ -91,30 +91,30 @@ public object Morpho {
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
         onComplete: (View) -> Unit = {}
-    ) = engine.inflateAsync(container, java.io.ByteArrayInputStream(bytes), cacheKey, onError, onComplete)
+    ): Unit = engine.inflateAsync(container, java.io.ByteArrayInputStream(bytes), cacheKey, onError, onComplete)
 
     public fun parseBlueprint(bytes: ByteArray): Result<ViewBlueprint> =
         engine.parseBlueprint(java.io.ByteArrayInputStream(bytes))
 
-    @JvmStatic public fun setViewModel(cacheKey: String, viewModel: Any) = engine.setViewModel(cacheKey, viewModel)
+    @JvmStatic public fun setViewModel(cacheKey: String, viewModel: Any): Unit = engine.setViewModel(cacheKey, viewModel)
     @JvmStatic public fun getBinder(cacheKey: String): ViewDataBinder? = engine.getBinder(cacheKey)
-    @JvmStatic public fun rebind(cacheKey: String) = engine.rebind(cacheKey)
-    @JvmStatic public fun setBindingVariable(cacheKey: String, name: String, value: Any?) =
+    @JvmStatic public fun rebind(cacheKey: String): Unit = engine.rebind(cacheKey)
+    @JvmStatic public fun setBindingVariable(cacheKey: String, name: String, value: Any?): Unit =
         engine.setBindingVariable(cacheKey, name, value)
 
     public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> = engine.parseBlueprint(inputStream)
     public fun parseBlueprint(json: String): Result<ViewBlueprint> = engine.parseBlueprint(json)
 
-    @JvmStatic public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) =
+    @JvmStatic public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String): Unit =
         engine.prefetch(context, inputStream, cacheKey)
 
-    @JvmStatic public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) =
+    @JvmStatic public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>): Unit =
         engine.prefetchAll(context, inputs)
 
     @JvmStatic public fun getCachedBlueprint(key: String): ViewBlueprint? = engine.getCachedBlueprint(key)
     @JvmStatic public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? = engine.getPackedAttrs(cacheKey)
 
-    @JvmStatic public fun setBinaryCacheEnabled(enabled: Boolean) = engine.setBinaryCacheEnabled(enabled)
-    @JvmStatic public fun setFallbackEnabled(enabled: Boolean) = engine.setFallbackEnabled(enabled)
-    @JvmStatic public fun clearCache() = engine.clearCache()
+    @JvmStatic public fun setBinaryCacheEnabled(enabled: Boolean): Unit = engine.setBinaryCacheEnabled(enabled)
+    @JvmStatic public fun setFallbackEnabled(enabled: Boolean): Unit = engine.setFallbackEnabled(enabled)
+    @JvmStatic public fun clearCache(): Unit = engine.clearCache()
 }
