@@ -196,7 +196,9 @@ data class LayoutParamsBlueprint(
     val height: Int,
     val margins: Margins = Margins(),
     val weight: Float = 0f,
-    val gravity: Int = -1
+    val gravity: Int = -1,
+    /** Parent-specific values (constraints, relative rules, grid cells), see LayoutParamsFactory. */
+    val extras: Map<String, Any>? = null
 ) {
     companion object {
         const val MATCH_PARENT = -1
@@ -212,5 +214,8 @@ data class Margins(
     val left: Int = 0,
     val top: Int = 0,
     val right: Int = 0,
-    val bottom: Int = 0
+    val bottom: Int = 0,
+    /** Relative start/end margins; Int.MIN_VALUE means not set. */
+    val start: Int = Int.MIN_VALUE,
+    val end: Int = Int.MIN_VALUE
 )
