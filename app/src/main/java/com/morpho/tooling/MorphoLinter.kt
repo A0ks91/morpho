@@ -2,6 +2,9 @@ package com.morpho.tooling
 
 import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
+import com.morpho.core.parser.LayoutNode
+import com.morpho.core.parser.MorphoMlException
+import com.morpho.core.parser.MorphoMlParser
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -23,7 +26,28 @@ object MorphoLinter {
         "interaction", "accessibility", "focusable", "touchMode", "bindings"
     )
 
-    fun lint(json: String): List<LintIssue> {
+    /** Lints JSON (starts with `{`) or MorphoML source. */
+    fun lint(source: String): List<LintIssue> {
+        if (source.trimStart().startsWith("{")) return lintJson(source)
+        val node = try {
+            MorphoMlParser().parse(source)
+        } catch (e: MorphoMlException) {
+            return listOf(LintIssue(LintIssue.Severity.ERROR, "line ${e.line}, column ${e.column}", e.message ?: "Syntax error"))
+        }
+        return lintJson(JSONObject().put("version", 1).put("root", toJson(node)).toString())
+    }
+
+    private fun toJson(n: LayoutNode): JSONObject {
+        val o = JSONObject().put("type", n.type)
+        n.id?.let { o.put("id", it) }
+        n.attributes?.let { o.put("attributes", JSONObject(it)) }
+        n.layoutParams?.let { o.put("layoutParams", JSONObject(it)) }
+        n.bindings?.let { o.put("bindings", JSONObject(it)) }
+        n.children?.let { c -> o.put("children", JSONArray().also { a -> c.forEach { k -> a.put(toJson(k)) } }) }
+        return o
+    }
+
+    private fun lintJson(json: String): List<LintIssue> {
         val root = try {
             JSONObject(json)
         } catch (e: JSONException) {

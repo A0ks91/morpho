@@ -36,4 +36,10 @@ class MorphoLinterTest {
         val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","id":"a"},{"type":"TextView","id":"a"}]}}"""
         assertTrue(MorphoLinter.lint(json).single().message.contains("Duplicate id"))
     }
+
+    @Test fun lintsMorphoMlWithPositions() {
+        assertTrue(MorphoLinter.lint("Column { Text(\"hi\") }").isEmpty())
+        assertTrue(MorphoLinter.lint("Column { Nope }").single().message.contains("Unknown view type"))
+        assertTrue(MorphoLinter.lint("Column {\n Text(").single().path.startsWith("line 2"))
+    }
 }

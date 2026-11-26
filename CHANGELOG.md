@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- MorphoML, Morpho's own layout language: `MorphoMlParser`, `MorphoMlWriter`, format auto-detection, linter support, docs/LANGUAGE.md.
 - Theme tokens: `"@token/name"` values resolved from `MorphoTheme` with light and dark variants (follows system night mode).
 - `MorphoLinter`: validates layout JSON (syntax, types, attributes, duplicate ids) without inflating.
 - `SduiEngine`: pluggable `LayoutHttpClient`, optional disk cache, offline fallback to the last cached layout.

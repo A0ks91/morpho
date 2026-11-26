@@ -383,7 +383,6 @@ data class LayoutNode(
 | **`BindingExtractor.kt`** | Parses `"${viewModel.name}"`. Mutable list backtracking O(n). Extracts variable references. | `BindingExpression` |
 | **`BindingScope.kt`** | Named variable store. `IntArray(128)` + `LongArray(2)` bitmask. `StringStore` for strings. Implements `Bindable`. | `Attr`, `StringStore`, `Bindable` |
 | **`FlowBinding.kt`** | Kotlin `Flow` → Android view property with lifecycle management. `bindText()`, `bindVisibility()`, `bindAlpha()`, `bindState()`. `synchronized(jobLock)`. | `LifecycleOwner`, `Job`, `Flow`, `StateFlow` |
-| **`StringStore.kt`** | O(1) direct-indexed `Array<String?>(128)`. Keys bounded 0..127. | None |
 | **`ObservableProperty.kt`** | Observable property delegate notifying listeners on change | `Bindable` |
 | **`ObservableArrayList.kt`** | Observable `ArrayList` with change notifications | `Bindable` |
 | **`ObservableArrayMap.kt`** | Observable `ArrayMap` with change notifications | `Bindable` |
@@ -395,7 +394,6 @@ data class LayoutNode(
 | **`EventDispatcher.kt`** | Full-featured event system. Action binding resolution, debounce tracking. `WeakReference` keyed by `Long` (identityHashCode). | `ActionRegistry`, `ActionBinding`, `ActionHandler` |
 | **`ZeroAllocEventDispatcher.kt`** | Lightweight dispatch. Direct `view.performClick()`/`performLongClick()`. Zero allocation. `EventPool` for `FastEvent` recycling. `EventRouter` for view-scoped routing. `FastEventBus` for topic pub/sub. Local val for `event.type` (prevents stale read). | `View`, `FastEvent`, `EventPool` |
 | **`BatchPropertyApplicator.kt`** | Batches view property updates. Reusable collections. | `View` |
-| **`RenderThreadDispatcher.kt`** | Dispatches work to Android render thread | `View` |
 
 ### Package: `core/events/` — Action System
 

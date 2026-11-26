@@ -57,7 +57,9 @@ Dependency injection: `Morpho` is a static facade over a `MorphoEngine`. Create 
 }
 ```
 
-A layout file has a `root` node. Each node has a `type`, optional `id`, `attributes` (static values), `layoutParams`, `bindings` (attribute name to expression), `interaction`, `accessibility` and `children`.
+Morpho also has its own, shorter language, MorphoML (see `docs/LANGUAGE.md`); the engine detects it automatically.
+
+A JSON layout file has a `root` node. Each node has a `type`, optional `id`, `attributes` (static values), `layoutParams`, `bindings` (attribute name to expression), `interaction`, `accessibility` and `children`.
 
 Binding expressions use `@{...}` (one way) and `@={...}` (two way). Values are typed (Int, Float, Boolean, String, null). Supported: `+ - * /`, comparisons, `== !=`, `&& || !` (and `and or not`), `cond ? a : b`, and string literals.
 
