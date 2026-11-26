@@ -26,6 +26,9 @@ internal class TabLayoutAdapter : ViewAdapter<TabLayout> {
                 Attr.TAB_INDICATOR_FULL_WIDTH -> tl.isTabIndicatorFullWidth = value == 1
             }
         })
+        blueprint.flag(Attr.TAB_INLINE_LABEL)?.let { view.isInlineLabel = it }
+        blueprint.flag(Attr.TAB_UNBOUNDED_RIPPLE)?.let { view.setUnboundedRipple(it) }
+        blueprint.intOrNull(Attr.TAB_BACKGROUND)?.let { view.setBackgroundColor(it) }
         if (tabSelectedTextColor != 0 && tabTextColor != 0) {
             view.tabTextColors = ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
