@@ -31,7 +31,19 @@ object MorphoLinter {
         }
         val issues = mutableListOf<LintIssue>()
         val ids = HashMap<String, String>()
-        visit(root, "$", issues, ids)
+        val rootNode = root.optJSONObject("root")
+        if (rootNode == null) {
+            issues += LintIssue(LintIssue.Severity.ERROR, "$", "Missing \"root\" object (layout files look like {\"version\":1,\"root\":{...}})")
+        } else {
+            val envelope = root.keys()
+            while (envelope.hasNext()) {
+                val k = envelope.next()
+                if (k != "root" && k != "version" && k != "data") {
+                    issues += LintIssue(LintIssue.Severity.WARNING, "$", "Unknown top-level key \"$k\"")
+                }
+            }
+            visit(rootNode, "$.root", issues, ids)
+        }
         return issues
     }
 

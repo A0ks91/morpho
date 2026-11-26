@@ -14,25 +14,26 @@ class MorphoLinterTest {
     @Before fun setUp() { BuiltinAdapters.registerAll(RuntimeEnvironment.getApplication()) }
 
     @Test fun validLayoutHasNoIssues() {
-        val json = """{"type":"LinearLayout","children":[{"type":"TextView","id":"a","attributes":{"text":"hi"}}]}"""
+        val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","id":"a","attributes":{"text":"hi"}}]}}"""
         assertTrue(MorphoLinter.lint(json).isEmpty())
     }
 
     @Test fun reportsBrokenJson() {
         assertEquals("$", MorphoLinter.lint("{oops").single().path)
+        assertTrue(MorphoLinter.lint("{}").single().message.contains("Missing"))
     }
 
     @Test fun reportsUnknownTypeMissingTypeAndBadAttribute() {
-        val json = """{"type":"LinearLayout","children":[{"type":"Nope"},{"attributes":{"text":"x"}},{"type":"TextView","attributes":{"bogusAttr":1}}]}"""
+        val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"Nope"},{"attributes":{"text":"x"}},{"type":"TextView","attributes":{"bogusAttr":1}}]}}"""
         val issues = MorphoLinter.lint(json)
         assertEquals(3, issues.size)
-        assertTrue(issues.any { it.path == "$.children[0]" && it.message.contains("Unknown view type") })
-        assertTrue(issues.any { it.path == "$.children[1]" && it.message.contains("Missing") })
-        assertTrue(issues.any { it.path == "$.children[2].attributes" && it.severity == LintIssue.Severity.WARNING })
+        assertTrue(issues.any { it.path == "$.root.children[0]" && it.message.contains("Unknown view type") })
+        assertTrue(issues.any { it.path == "$.root.children[1]" && it.message.contains("Missing") })
+        assertTrue(issues.any { it.path == "$.root.children[2].attributes" && it.severity == LintIssue.Severity.WARNING })
     }
 
     @Test fun reportsDuplicateIds() {
-        val json = """{"type":"LinearLayout","children":[{"type":"TextView","id":"a"},{"type":"TextView","id":"a"}]}"""
+        val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","id":"a"},{"type":"TextView","id":"a"}]}}"""
         assertTrue(MorphoLinter.lint(json).single().message.contains("Duplicate id"))
     }
 }

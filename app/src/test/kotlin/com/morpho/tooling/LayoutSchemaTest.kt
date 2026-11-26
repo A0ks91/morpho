@@ -34,7 +34,14 @@ class LayoutSchemaTest {
         return """{
   "${'$'}schema": "http://json-schema.org/draft-07/schema#",
   "title": "Morpho layout",
-  "${'$'}ref": "#/definitions/node",
+  "type": "object",
+  "required": ["root"],
+  "properties": {
+    "version": { "type": "integer" },
+    "data": { "type": "object" },
+    "root": { "${'$'}ref": "#/definitions/node" }
+  },
+  "additionalProperties": false,
   "definitions": {
     "node": {
       "type": "object",
