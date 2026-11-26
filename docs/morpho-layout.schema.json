@@ -44,6 +44,8 @@
         "ScrollView",
         "SeekBar",
         "Space",
+        "Spinner",
+        "Switch",
         "SwitchCompat",
         "TabLayout",
         "TextView",
