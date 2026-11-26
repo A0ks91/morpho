@@ -5,20 +5,33 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import com.morpho.core.bind.Bindable
-import com.morpho.core.bind.IntProperty
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import com.morpho.core.render.Attr
 
+/** Immutable snapshot of everything the UI reads from [MorphoViewModel]. */
+data class MorphoUiState(
+    val isLoading: Boolean = false,
+    val error: String? = null
+)
+
+/**
+ * Single source of truth for UI state: one immutable [MorphoUiState] exposed as a
+ * [StateFlow]. Callers change it only through the methods below (unidirectional
+ * data flow). The [Bindable] view reads the same snapshot for layout bindings.
+ */
 class MorphoViewModel : ViewModel(), Bindable {
 
-    private val loadingProp = IntProperty(IS_LOADING_ID, 0)
-
-    @Volatile
-    private var errorMessage: String? = null
+    private val _state = MutableStateFlow(MorphoUiState())
+    val state: StateFlow<MorphoUiState> = _state.asStateFlow()
 
     override fun get(propId: Int): Any? {
+        val current = _state.value
         return when (propId) {
-            IS_LOADING_ID -> loadingProp.getInt()
-            ERROR_ID -> errorMessage
+            IS_LOADING_ID -> current.isLoading
+            ERROR_ID -> current.error
             else -> null
         }
     }
@@ -27,15 +40,11 @@ class MorphoViewModel : ViewModel(), Bindable {
         // ViewModel properties are read-only from bindings
     }
 
-    fun setLoading(loading: Boolean) {
-        loadingProp.set(if (loading) 1 else 0)
-    }
+    fun setLoading(loading: Boolean) = _state.update { it.copy(isLoading = loading) }
 
-    fun setError(error: String?) {
-        errorMessage = error
-    }
+    fun setError(error: String?) = _state.update { it.copy(error = error) }
 
-    fun getError(): String? = errorMessage
+    fun getError(): String? = _state.value.error
 
     companion object {
         private val IS_LOADING_ID = Attr.registerCustomAttr("isLoading")
