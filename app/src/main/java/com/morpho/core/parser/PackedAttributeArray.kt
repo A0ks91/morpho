@@ -13,6 +13,10 @@ class PackedAttributeArray private constructor(
 ) {
     val size: Int get() = pairs.size
 
+    // Structural equality (ViewBlueprint.equals relies on it; it used to compare references).
+    override fun equals(other: Any?): Boolean = other is PackedAttributeArray && pairs.contentEquals(other.pairs)
+    override fun hashCode(): Int = pairs.contentHashCode()
+
     fun copy(): PackedAttributeArray = PackedAttributeArray(pairs.copyOf())
 
     private fun tagAt(i: Int): Int = ((pairs[i] ushr 32).toInt()) and 0x3

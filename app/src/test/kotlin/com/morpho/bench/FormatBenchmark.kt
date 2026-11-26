@@ -113,6 +113,7 @@ class FormatBenchmark {
             t.copy(children = t.children!!.mapIndexed { i, c -> if (i == 50) c.copy(children = c.children!!.map { it.copy(attributes = it.attributes?.plus("maxLines" to 3)) }) else c })
         })
         val compileUs = measure { compiler.compile(tree) }
+        val compileOldUs = measure { compiler.compileWithBindings(tree).blueprint }
         fun diffAll(a: com.morpho.core.parser.ViewBlueprint, b: com.morpho.core.parser.ViewBlueprint): Int {
             var changed = if (com.morpho.core.inflate.BlueprintDiffer.diff(a, b).attrsChanged) 1 else 0
             for (i in a.children.indices) changed += diffAll(a.children[i], b.children[i])
@@ -120,7 +121,7 @@ class FormatBenchmark {
         }
         assertEquals(5, diffAll(bp, bp2))
         val diffUs = measure { diffAll(bp, bp2) }
-        out.append("\nCompile (LayoutNode to ViewBlueprint, ${count(tree)} nodes): %.1f us\n".format(compileUs))
+        out.append("\nCompile (LayoutNode to ViewBlueprint, ${count(tree)} nodes): %.1f us (binding-aware path, the old compile: %.1f us)\n".format(compileUs, compileOldUs))
         out.append("Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): %.1f us\n".format(diffUs))
         val text = out.toString()
         println(text)

@@ -13,8 +13,84 @@ data class CompiledLayout(
 
 class BlueprintCompiler {
 
+    /**
+     * Compiles [node] to a [ViewBlueprint] without collecting binding declarations
+     * (they are not part of the blueprint; use [compileWithBindings] when you need them).
+     * Resolves each attribute name once and builds all three attribute stores from that.
+     * Output equals `compileWithBindings(node).blueprint`; a test enforces it.
+     */
     fun compile(node: LayoutNode): ViewBlueprint {
-        return compileWithBindings(node).blueprint
+        var n = node
+        while (canFlatten(n)) n = n.children!![0]
+        val attributes = n.attributes
+        val sparse: SparseArray<Any?>
+        var typed: TypedAttributeArray? = null
+        var packed: PackedAttributeArray? = null
+        if (attributes == null || attributes.isEmpty()) {
+            sparse = SparseArray()
+            if (attributes != null) typed = TypedAttributeArray.fromIdsAndValues(IntArray(0), arrayOfNulls(0), 0)
+        } else {
+            val size = attributes.size
+            val ids = IntArray(size)
+            val vals = arrayOfNulls<Any?>(size)
+            sparse = SparseArray(size)
+            var i = 0
+            for ((k, v) in attributes) {
+                val id = attrIdFor(k)
+                ids[i] = id; vals[i] = v
+                sparse.put(id, v)
+                i++
+            }
+            typed = TypedAttributeArray.fromIdsAndValues(ids, vals, size)
+            packed = packFrom(ids, vals, size)
+        }
+        val (iKeys, iActions) = compileInteractions(n.interaction ?: emptyMap())
+        val (aKeys, aValues) = compileAccessibility(n.accessibility)
+        var flags = 0
+        if (n.focusable == true) flags = flags or 1
+        if (n.interaction != null && n.interaction.isNotEmpty()) flags = flags or 2
+        val visibility = when (attributes?.get("visibility")) {
+            "invisible" -> 1
+            "gone" -> 2
+            else -> 0
+        }
+        flags = flags or (visibility shl 2)
+        val kids = n.children
+        val children = if (kids == null) emptyList() else {
+            val out = ArrayList<ViewBlueprint>(kids.size)
+            for (c in kids) out.add(compile(c))
+            out
+        }
+        return ViewBlueprint(
+            type = n.type, id = n.id, persistence = n.persistence,
+            attrs = sparse, typedAttrs = typed, packedAttrs = packed,
+            interactKeys = iKeys, interactActions = iActions,
+            accessKeys = aKeys, accessValues = aValues,
+            layoutParams = compileLayoutParams(n.layoutParams ?: emptyMap()),
+            children = children, flags = flags
+        )
+    }
+
+    private fun packFrom(ids: IntArray, vals: Array<Any?>, size: Int): PackedAttributeArray? {
+        val pairs = LongArray(size)
+        var count = 0
+        for (i in 0 until size) {
+            val id = ids[i]
+            val packed: Long? = when (val v = vals[i]) {
+                is Int -> PackedAttributeArray.packPair(id, 0, v)
+                is Float -> PackedAttributeArray.packPair(id, 1, v.toRawBits())
+                is Boolean -> PackedAttributeArray.packPair(id, 2, if (v) 1 else 0)
+                is Double -> PackedAttributeArray.packPair(id, 1, v.toFloat().toRawBits())
+                is Long -> PackedAttributeArray.packPair(id, 0, v.toInt())
+                is String -> packStringValue(id, v)
+                else -> null
+            }
+            if (packed != null) pairs[count++] = packed
+        }
+        if (count == 0) return null
+        val finalPairs = if (count < size) pairs.copyOf(count) else pairs
+        sortPairsByKey(finalPairs)
+        return PackedAttributeArray.fromSortedPairs(finalPairs)
     }
 
     fun compileWithBindings(
