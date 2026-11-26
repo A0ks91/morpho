@@ -54,8 +54,27 @@ public data class BindingSet(
 private const val STACK_SIZE = 64
 
 private class ViewDataBinderImpl : PropertyObserver {
-    private val active = ConcurrentHashMap<View, BindingSet>()
-    private val twoWayAttrs = ConcurrentHashMap<View, IntArray>()  // view -> [attrId, propId] pairs
+    /**
+     * Weak identity key: the binder must never keep a bound view alive after
+     * the screen that owned it is gone (review: strong keys in [active]
+     * retained every bound view of up to 64 cached screens). Identity-based
+     * because a view may override equals/hashCode; null referents compare
+     * unequal so dead keys never match live ones.
+     */
+    private class WeakViewKey(view: View) {
+        private val identity = System.identityHashCode(view)
+        private val ref = java.lang.ref.WeakReference(view)
+        val view: View? get() = ref.get()
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (other !is WeakViewKey) return false
+            val v = ref.get()
+            return v != null && v === other.ref.get()
+        }
+        override fun hashCode(): Int = identity
+    }
+
+    private val active = ConcurrentHashMap<WeakViewKey, BindingSet>()
     private var viewModel: Bindable? = null
     private var simpleScope = SimpleBindable()
 
@@ -75,7 +94,7 @@ private class ViewDataBinderImpl : PropertyObserver {
 
     fun bind(view: View, expressions: IntArray, attrIds: IntArray) {
         val set = BindingSet(expressions, attrIds)
-        active[view] = set
+        active[WeakViewKey(view)] = set
         applyBindings(view, set, arrayOfNulls(STACK_SIZE))
     }
 
@@ -88,19 +107,13 @@ private class ViewDataBinderImpl : PropertyObserver {
     }
 
     fun bindWithTwoWay(view: View, declarations: List<BindingDeclaration>) {
-        val twoWayList = mutableListOf<Int>()
         val (oneWayDecls, twoWayDecls) = declarations.partition { !it.isTwoWay }
         twoWayDecls.forEach { decl ->
             val attrId = decl.attrId
             val propId = ExpressionParser.extractPropertyId(decl.expression)
             if (propId >= 0) {
-                twoWayList.add(attrId)
-                twoWayList.add(propId)
                 registerInverseListener(view, attrId, propId)
             }
-        }
-        if (twoWayList.isNotEmpty()) {
-            twoWayAttrs[view] = twoWayList.toIntArray()
         }
         // Apply one-way bindings (including two-way declarations as one-way)
         bindImpl(view, declarations)
@@ -130,7 +143,13 @@ private class ViewDataBinderImpl : PropertyObserver {
 
     fun rebindAll() {
         val stack = arrayOfNulls<Any?>(STACK_SIZE)
-        for ((view, set) in active) applyBindings(view, set, stack)
+        // One pass: apply live bindings, sweep keys whose views were collected.
+        val iter = active.entries.iterator()
+        while (iter.hasNext()) {
+            val entry = iter.next()
+            val view = entry.key.view
+            if (view == null) iter.remove() else applyBindings(view, entry.value, stack)
+        }
     }
 
     private fun registerInverseListener(view: View, attrId: Int, propId: Int) {
