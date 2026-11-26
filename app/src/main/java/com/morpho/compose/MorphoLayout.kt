@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.morpho.api.Morpho
+import com.morpho.core.state.StateManager
 import com.morpho.integration.MorphoDelegate
 import java.io.ByteArrayInputStream
 
@@ -27,7 +28,9 @@ sealed interface MorphoLayoutState {
 /**
  * Loads [json] off the main thread and returns its [MorphoLayoutState].
  * The layout is rebuilt when [json] or [cacheKey] changes and cleaned up when
- * this call leaves the composition.
+ * this call leaves the composition. View state (text, checked, scroll and so on, for views that
+ * have an id) is saved when the call leaves the composition and restored once the layout is
+ * inflated again with the same [cacheKey], so it survives navigation and configuration changes.
  */
 @Composable
 fun rememberMorphoLayoutState(
@@ -38,6 +41,7 @@ fun rememberMorphoLayoutState(
     var state by remember(json, cacheKey) { mutableStateOf<MorphoLayoutState>(MorphoLayoutState.Loading) }
     val container = remember(json, cacheKey) { FrameLayout(context) }
 
+    val scope = "compose:$cacheKey"
     DisposableEffect(json, cacheKey) {
         // A fresh stream per load: a stream is single-use.
         Morpho.inflateAsync(
@@ -45,9 +49,15 @@ fun rememberMorphoLayoutState(
             inputStream = ByteArrayInputStream(json.toByteArray()),
             cacheKey = cacheKey,
             onError = { state = MorphoLayoutState.Failed(it) },
-            onComplete = { state = MorphoLayoutState.Ready(container) }
+            onComplete = {
+                StateManager.restoreState(context, scope, container)
+                state = MorphoLayoutState.Ready(container)
+            }
         )
-        onDispose { MorphoDelegate.cleanup(container) }
+        onDispose {
+            if (state is MorphoLayoutState.Ready) StateManager.saveState(context, scope, container)
+            MorphoDelegate.cleanup(container)
+        }
     }
     return state
 }
