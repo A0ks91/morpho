@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.FrameLayout
 import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
 
 /**
  * View adapter for [android.widget.FrameLayout] that maps server-driven blueprint attributes
@@ -43,6 +44,7 @@ internal class FrameLayoutAdapter : ViewAdapter<FrameLayout> {
     override fun applyAttributes(view: FrameLayout, blueprint: ViewBlueprint) {
         /** Apply shared view properties: visibility, alpha, background, padding. */
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        blueprint.flag(Attr.MEASURE_ALL_CHILDREN)?.let { view.measureAllChildren = it }
     }
 
     /**

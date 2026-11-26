@@ -16,6 +16,7 @@ internal class GridViewAdapter : ViewAdapter<GridView> {
                 Attr.HORIZONTAL_SPACING -> gv.horizontalSpacing = value
                 Attr.VERTICAL_SPACING -> gv.verticalSpacing = value
                 Attr.STRETCH_MODE -> gv.stretchMode = value
+                Attr.COLUMN_WIDTH -> gv.columnWidth = value
             }
         })
     }
