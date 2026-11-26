@@ -126,6 +126,12 @@ class FormatBenchmark {
         assertEquals(count(xmlTree) + 1, count(com.morpho.tooling.AndroidXmlImporter.import(x.inputStream()).root))
         val px = measure { parser.parse(x.inputStream()) }
         out.append("\nAndroid layout XML import (${count(xmlTree) + 1} nodes, ${x.size} bytes): %.1f us parse to LayoutNode\n".format(px))
+        val xmlText = String(x, Charsets.UTF_8)
+        val viaNode = measure { com.morpho.tooling.AndroidXmlImporter.toBinary(xmlText) }
+        val importOnly = measure { com.morpho.tooling.AndroidXmlImporter.import(xmlText) }
+        val node = com.morpho.tooling.AndroidXmlImporter.import(xmlText).root
+        val encodeOnly = measure { MorphoBinary.encode(node) }
+        out.append("XML to MRPH, route XML to LayoutNode to binary: %.1f us total (import %.1f us, encode %.1f us)\n".format(viaNode, importOnly, encodeOnly))
         val tree = sample(100)
         val compiler = BlueprintCompiler()
         val bp = compiler.compile(tree)
