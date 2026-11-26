@@ -66,6 +66,9 @@ jobs:
       - name: Build Debug
         run: ./gradlew :app:assembleDebug --warning-mode all --stacktrace
 
+      - name: Build Sample App (debug)
+        run: ./gradlew :sample:assembleDebug --warning-mode all --stacktrace
+
       - name: Build Release
         run: ./gradlew :app:assembleRelease --warning-mode all --stacktrace
 
