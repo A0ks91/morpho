@@ -74,6 +74,28 @@ object Morpho {
         viewModel: Any? = null
     ): Result<View> = engine.inflateWithBindings(container, inputStream, cacheKey, viewModel)
 
+    /**
+     * Raw-bytes overloads. [bytes] may be MRPH binary (fastest, no text parsing),
+     * JSON, MorphoML or Android layout XML; the format is detected from the content.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun inflateSync(container: ViewGroup, bytes: ByteArray, cacheKey: String? = null): Result<View> =
+        engine.inflateSync(container, java.io.ByteArrayInputStream(bytes), cacheKey)
+
+    @JvmStatic
+    @JvmOverloads
+    fun inflateAsync(
+        container: ViewGroup,
+        bytes: ByteArray,
+        cacheKey: String? = null,
+        onError: (Exception) -> Unit = {},
+        onComplete: (View) -> Unit = {}
+    ) = engine.inflateAsync(container, java.io.ByteArrayInputStream(bytes), cacheKey, onError, onComplete)
+
+    fun parseBlueprint(bytes: ByteArray): Result<ViewBlueprint> =
+        engine.parseBlueprint(java.io.ByteArrayInputStream(bytes))
+
     @JvmStatic fun setViewModel(cacheKey: String, viewModel: Any) = engine.setViewModel(cacheKey, viewModel)
     @JvmStatic fun getBinder(cacheKey: String): ViewDataBinder? = engine.getBinder(cacheKey)
     @JvmStatic fun rebind(cacheKey: String) = engine.rebind(cacheKey)
