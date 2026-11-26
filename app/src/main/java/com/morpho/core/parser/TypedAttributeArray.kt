@@ -12,6 +12,24 @@ class TypedAttributeArray(
     val boolKeys: IntArray,
     val boolValues: BooleanArray
 ) {
+    // Structural equality: BlueprintDiffer relies on it. Without it every comparison of two
+    // separately compiled blueprints reported "changed" and incremental reload never skipped work.
+    override fun equals(other: Any?): Boolean =
+        other is TypedAttributeArray &&
+            intKeys.contentEquals(other.intKeys) && intValues.contentEquals(other.intValues) &&
+            floatKeys.contentEquals(other.floatKeys) && floatValues.contentEquals(other.floatValues) &&
+            stringKeys.contentEquals(other.stringKeys) && stringValues.contentEquals(other.stringValues) &&
+            boolKeys.contentEquals(other.boolKeys) && boolValues.contentEquals(other.boolValues)
+
+    override fun hashCode(): Int {
+        var h = intKeys.contentHashCode()
+        h = 31 * h + intValues.contentHashCode()
+        h = 31 * h + floatValues.contentHashCode()
+        h = 31 * h + stringValues.contentHashCode()
+        h = 31 * h + boolValues.contentHashCode()
+        return h
+    }
+
     fun copy(): TypedAttributeArray = TypedAttributeArray(
         intKeys.copyOf(), intValues.copyOf(),
         floatKeys.copyOf(), floatValues.copyOf(),

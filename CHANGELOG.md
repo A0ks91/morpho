@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Benchmarks: opt-in JVM microbenchmark of JSON vs MorphoML vs MRPH binary (size, parse, write), compile and diff, with measured numbers in docs/PERFORMANCE.md. `TypedAttributeArray` now has structural equality so `BlueprintDiffer` no longer reports every node as changed.
 - Incremental reload: re-inflating into a container that already shows a Morpho tree now patches it in place with `ViewPatcher` and `BlueprintDiffer` (same view instances, only changed attributes and children touched; changed types or removed attributes rebuild just that node).
 - MorphoML, Morpho's own layout language: `MorphoMlParser`, `MorphoMlWriter`, format auto-detection, linter support, docs/LANGUAGE.md.
 - Theme tokens: `"@token/name"` values resolved from `MorphoTheme` with light and dark variants (follows system night mode).

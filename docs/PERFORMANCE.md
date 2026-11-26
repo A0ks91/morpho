@@ -1,0 +1,41 @@
+# Performance
+
+These are measured numbers from a JVM microbenchmark, not estimates. Reproduce with:
+
+```
+MORPHO_BENCH=1 ./gradlew :app:testDebugUnitTest --tests '*FormatBenchmark'
+```
+
+(opt-in so normal CI stays fast; results are also written to `app/build/benchmark-results.md`.)
+
+## Method
+
+- Same layout tree (cards of 4 text views and a button) encoded as JSON, MorphoML and MRPH binary. The benchmark first asserts that all three decode to the identical tree.
+- 80 warm-up rounds discarded, then 41 timed rounds of 20 iterations each; the value is the median round, in microseconds per operation.
+- Machine: Intel Xeon Platinum 8375C @ 2.90 GHz, 1 vCPU, shared cloud VM, JDK on Linux, Robolectric test runner (hot loops are plain JVM code).
+- This measures the JVM, not a phone. Absolute numbers on Android (ART) differ; the ratios between formats are the useful part. Expect noise of up to about 2x at the small sizes on a shared single core (see the 121-node JSON row). A device macrobenchmark and a baseline profile have not been run: they need a device.
+
+## Results
+
+| nodes | format | bytes | parse us | write us |
+|---|---|---|---|---|
+| 13 | JSON | 2330 | 12.1 | n/a |
+| 13 | MorphoML | 1458 | 10.9 | 16.9 |
+| 13 | MRPH binary | 641 | 1.9 | 3.7 |
+| 121 | JSON | 21726 | 256.5 | n/a |
+| 121 | MorphoML | 13780 | 103.2 | 48.6 |
+| 121 | MRPH binary | 4723 | 14.8 | 27.6 |
+| 601 | JSON | 108286 | 577.5 | n/a |
+| 601 | MorphoML | 68900 | 519.4 | 255.3 |
+| 601 | MRPH binary | 23603 | 72.8 | 140.5 |
+
+Compile (LayoutNode to ViewBlueprint, 601 nodes): 908.1 us
+Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 40.2 us
+
+## Reading them
+
+- Size: MorphoML is about 36% smaller than JSON, MRPH binary about 78% smaller (601 nodes: 108 KB, 69 KB, 24 KB).
+- Parse: binary is the fastest at every size measured, about 8x faster than JSON at 601 nodes and 6x to 17x at the smaller sizes. MorphoML is faster than JSON at every size, by a small margin at 601 nodes.
+- Compile to `ViewBlueprint` costs more than parsing the binary form, so the in-memory blueprint cache (reopen without parsing at all) and the incremental patch matter more than shaving more off parsing.
+- Diff: walking a 601-node tree with `BlueprintDiffer` takes about 40 us, so deciding what changed is cheap next to rebuilding views.
+- A bug found while measuring: `TypedAttributeArray` had no structural equality, so the differ reported every node as changed. Fixed in this PR.

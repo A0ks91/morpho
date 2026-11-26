@@ -123,4 +123,12 @@ class ViewPatcherTest {
     @Test fun viewWithoutAppliedBlueprintIsNotPatched() {
         assertNull(ViewPatcher(context).patch(TextView(context), bp(layout("x"))))
     }
+
+    @Test fun differReportsNoChangeForSeparatelyCompiledIdenticalLayouts() {
+        val a = bp(layout("same"))
+        val b = bp(layout("same"))
+        assertEquals(false, BlueprintDiffer.diff(a, b).attrsChanged)
+        assertEquals(false, BlueprintDiffer.diff(a.children[0], b.children[0]).attrsChanged)
+        assertEquals(true, BlueprintDiffer.diff(a.children[0], bp(layout("other")).children[0]).attrsChanged)
+    }
 }
