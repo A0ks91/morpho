@@ -105,6 +105,14 @@ class MorphoMlParser : LayoutParser {
 
         private fun quoted(): String {
             i++ // opening quote
+            // Fast path: no escapes, so the value is one slice of the source (no StringBuilder).
+            var j = i
+            while (j < s.length) {
+                val ch = s[j]
+                if (ch == '"') { val out = s.substring(i, j); i = j + 1; return out }
+                if (ch == '\\') break
+                j++
+            }
             val sb = StringBuilder()
             while (i < s.length) {
                 val ch = s[i++]
@@ -222,9 +230,11 @@ internal object MorphoMlVocabulary {
 
     fun typeFor(name: String): String = TYPES[name] ?: name
     fun attrFor(name: String): String = ATTR_ALIASES[name] ?: name
+    private val COLUMN_DEFAULT = "orientation" to "vertical"
+    private val ROW_DEFAULT = "orientation" to "horizontal"
     fun defaultsFor(name: String): Pair<String, Any>? = when (name) {
-        "Column" -> "orientation" to "vertical"
-        "Row" -> "orientation" to "horizontal"
+        "Column" -> COLUMN_DEFAULT
+        "Row" -> ROW_DEFAULT
         else -> null
     }
 }
