@@ -40,10 +40,10 @@ object EventDispatcher {
     fun dispatch(context: Context, view: View, eventType: String, binding: ActionBinding) {
         val debounceMs = binding.debounceMs?.toLong() ?: DEFAULT_DEBOUNCE_MS
         if (debounceMs > 0) {
-            val now = System.currentTimeMillis()
+            val now = android.os.SystemClock.elapsedRealtime() // monotonic: wall-clock changes cannot break debounce
             val key = ViewKey(view, binding.action)
-            val lastTime = lastExecutionMap[key] ?: 0L
-            if (now - lastTime < debounceMs) return
+            val lastTime = lastExecutionMap[key]
+            if (lastTime != null && now - lastTime < debounceMs) return
             lastExecutionMap[key] = now
             // Dead keys never leave a ConcurrentHashMap on their own; sweep
             // occasionally so long sessions do not leak entries (#24).

@@ -197,7 +197,7 @@ object AnimationRunner {
             val state = runningAnimations.getOrPut(view) {
                 statePool.pollLast() ?: AnimationState()
             }
-            state.startTime = System.currentTimeMillis()
+            state.startTime = android.os.SystemClock.elapsedRealtime()
             state.duration = durationMs
             state.from.copyFrom(from)
             state.to.copyFrom(to)
@@ -207,7 +207,7 @@ object AnimationRunner {
     fun update(view: View): Boolean {
         val state = synchronized(this) { runningAnimations[view] } ?: return false
 
-        val elapsed = System.currentTimeMillis() - state.startTime
+        val elapsed = android.os.SystemClock.elapsedRealtime() - state.startTime
 
         if (elapsed >= state.duration) {
             TransformExecutor.execute(view, state.to)
