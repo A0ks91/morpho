@@ -56,6 +56,8 @@ Dependency injection: `Morpho` is a static facade over a `MorphoEngine`. Create 
 
 Binding expressions use `@{...}` (one way) and `@={...}` (two way). Values are typed (Int, Float, Boolean, String, null). Supported: `+ - * /`, comparisons, `== !=`, `&& || !` (and `and or not`), `cond ? a : b`, and string literals.
 
+Editor support: point your editor at `docs/morpho-layout.schema.json` for completion and validation of `type` and attribute names. A unit test keeps it in step with the code.
+
 ## Extension points
 
 | Point | API |
