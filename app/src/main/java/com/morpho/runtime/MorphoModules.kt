@@ -99,12 +99,17 @@ public object MorphoModules {
         require(name.matches(NAME)) { "Module name must match [A-Za-z0-9_.-]+: $name" }
         val app = context.applicationContext
         val actual = sha256(file)
-        require(MessageDigest.isEqual(actual.toByteArray(), expectedSha256.lowercase().toByteArray())) {
+        require(MessageDigest.isEqual(actual.toByteArray(), expectedSha256.trim().lowercase().toByteArray())) {
             "Module file hash does not match the expected SHA-256"
         }
 
         val dir = File(app.codeCacheDir, "morpho-modules").apply { mkdirs() }
         val copy = File(dir, "$name-$actual.${file.extension.ifEmpty { "jar" }}")
+        // A copy from an earlier load is trusted only if it still hashes to the expected value.
+        if (copy.exists() && sha256(copy) != actual) {
+            copy.setWritable(true)
+            check(copy.delete()) { "Could not replace a stored module file that no longer matches its hash" }
+        }
         if (!copy.exists()) {
             val tmp = File(dir, "${copy.name}.tmp")
             file.copyTo(tmp, overwrite = true)
