@@ -6,7 +6,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ### Added
 - Android layout XML importer (`AndroidXmlImporter`, hand-written single-pass scanner): XML to LayoutNode, MorphoML or MRPH binary; `MoshiStreamingParser` auto-detects XML. See docs/XML_IMPORT.md.
-- Disk layout cache uses a binary container (`MRPC`) instead of a JSON wrapper.
+- Disk layout cache uses a binary container (`MRPC`) instead of a JSON wrapper, and stores the layout pre-compiled to MRPH (with its data block) so warm starts skip text parsing. MRPH version 3 carries the data block (imports and variables); version 2 files still decode.
 - Benchmarks: opt-in JVM microbenchmark of JSON vs MorphoML vs MRPH binary (size, parse, write), compile and diff, with measured numbers in docs/PERFORMANCE.md. `TypedAttributeArray` now has structural equality so `BlueprintDiffer` no longer reports every node as changed.
 - Incremental reload: re-inflating into a container that already shows a Morpho tree now patches it in place with `ViewPatcher` and `BlueprintDiffer` (same view instances, only changed attributes and children touched; changed types or removed attributes rebuild just that node).
 - MorphoML, Morpho's own layout language: `MorphoMlParser`, `MorphoMlWriter`, format auto-detection, linter support, docs/LANGUAGE.md.

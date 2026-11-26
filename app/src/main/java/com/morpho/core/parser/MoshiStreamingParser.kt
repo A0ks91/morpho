@@ -41,8 +41,9 @@ class MoshiStreamingParser : LayoutParser {
         val got = input.read(head)
         input.reset()
         if (MorphoBinary.isBinary(head, got)) {
-            dataBlock = null
-            return MorphoBinary.decode(input.readBytes())
+            val (node, data) = MorphoBinary.decodeWithData(input.readBytes())
+            dataBlock = data
+            return node
         }
         input.mark(8192)
         var first = input.read()
