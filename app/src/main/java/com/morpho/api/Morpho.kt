@@ -118,6 +118,11 @@ public object Morpho {
     @JvmStatic public fun setFallbackEnabled(enabled: Boolean): Unit = engine.setFallbackEnabled(enabled)
     @JvmStatic public fun clearCache(): Unit = engine.clearCache()
 
+    /** Replaces how `@drawable/x`, `@anim/x`, `@style/x`, `@string/x` and other references become ids. */
+    @JvmStatic public fun setResourceLookup(lookup: com.morpho.core.render.ResourceLookup) {
+        com.morpho.core.render.MorphoResources.lookup = lookup
+    }
+
     /** Builds a detached view tree from [blueprint], for example one list item per row. */
     @JvmStatic public fun inflate(context: Context, blueprint: ViewBlueprint): View =
         com.morpho.core.inflate.ViewInflator(context).inflate(blueprint)

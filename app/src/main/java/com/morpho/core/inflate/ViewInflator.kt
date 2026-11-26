@@ -122,7 +122,7 @@ internal class ViewInflator(private val context: Context) {
         // Resolve @style/Name through the context's own resources
         // (review round 1: MorphoResources was KSP-generated, now gone).
         val name = themeRef.removePrefix("@style/")
-        val id = context.resources.getIdentifier(name, "style", context.packageName)
+        val id = com.morpho.core.render.MorphoResources.idOf(context, "@style/$name")
         return if (id != 0) ContextThemeWrapper(context, id) else context
     }
 

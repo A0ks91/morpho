@@ -45,7 +45,25 @@ internal object ViewPropertyApplier {
     fun applyCommonAttributes(view: View, blueprint: ViewBlueprint): Boolean {
         val changed = applyAll(view, blueprint, null)
         applyLayoutTransition(view, blueprint)
+        applyResourceBackedAttrs(view, blueprint)
         return changed
+    }
+
+    /** `layoutAnimation` (`@anim/name`) on ViewGroups and `shapeAppearance` (`@style/name`) on Material shapeable views. */
+    private fun applyResourceBackedAttrs(view: View, blueprint: ViewBlueprint) {
+        val ctx = view.context
+        if (view is android.view.ViewGroup) {
+            blueprint.string(Attr.LAYOUT_ANIMATION)?.let { ref ->
+                val id = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "anim")
+                if (id != 0) view.layoutAnimation = android.view.animation.AnimationUtils.loadLayoutAnimation(ctx, id)
+            }
+        }
+        if (view is com.google.android.material.shape.Shapeable) {
+            blueprint.string(Attr.SHAPE_APPEARANCE)?.let { ref ->
+                val id = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "style")
+                if (id != 0) view.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder(ctx, id, 0).build()
+            }
+        }
     }
 
     /** `animateLayoutChanges`: child add, remove and resize animate with the default LayoutTransition. */

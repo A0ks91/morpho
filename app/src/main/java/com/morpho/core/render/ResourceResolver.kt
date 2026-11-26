@@ -1,7 +1,6 @@
 package com.morpho.core.render
 
 import android.content.Context
-import android.content.res.Resources
 import android.graphics.Color
 import android.util.Log
 import android.util.TypedValue
@@ -27,18 +26,16 @@ internal object ResourceResolver {
 
         // Check for resource reference: @type/name
         if (trimmed.startsWith("@")) {
-            val slashIndex = trimmed.indexOf('/', 1)
-            if (slashIndex > 1) {
-                val type = trimmed.substring(1, slashIndex)
-                val name = trimmed.substring(slashIndex + 1)
+            val ref = MorphoResources.parse(trimmed)
+            if (ref != null) {
+                val id = MorphoResources.idOf(context, trimmed)
                 val res = context.resources
-                val pkg = context.packageName
-                return when (type) {
-                    "string" -> resolveString(res, pkg, name)
-                    "dimen" -> resolveDimen(res, pkg, name)
-                    "color" -> resolveColorRes(res, pkg, name)
-                    "integer" -> resolveInteger(res, pkg, name)
-                    "bool" -> resolveBool(res, pkg, name)
+                return when (ref.type) {
+                    "string" -> if (id != 0) res.getString(id) else null
+                    "dimen" -> if (id != 0) res.getDimension(id) else null
+                    "color" -> if (id != 0) res.getColor(id, null) else null
+                    "integer" -> if (id != 0) res.getInteger(id) else null
+                    "bool" -> if (id != 0) res.getBoolean(id) else null
                     else -> value
                 }
             }
@@ -100,33 +97,6 @@ internal object ResourceResolver {
         val unit = value.substring(i + 1).lowercase()
         val num = numStr.toFloatOrNull() ?: return null
         return Pair(num, unit)
-    }
-
-    private fun resolveString(res: Resources, pkg: String, name: String): String? {
-        val id = res.getIdentifier(name, "string", pkg)
-        return if (id != 0) res.getString(id) else null
-    }
-
-    private fun resolveDimen(res: Resources, pkg: String, name: String): Float? {
-        val id = res.getIdentifier(name, "dimen", pkg)
-        return if (id != 0) res.getDimension(id) else null
-    }
-
-    private fun resolveColorRes(res: Resources, pkg: String, name: String): Int? {
-        val id = res.getIdentifier(name, "color", pkg)
-        return if (id != 0) {
-            res.getColor(id, null)
-        } else null
-    }
-
-    private fun resolveInteger(res: Resources, pkg: String, name: String): Int? {
-        val id = res.getIdentifier(name, "integer", pkg)
-        return if (id != 0) res.getInteger(id) else null
-    }
-
-    private fun resolveBool(res: Resources, pkg: String, name: String): Boolean? {
-        val id = res.getIdentifier(name, "bool", pkg)
-        return if (id != 0) res.getBoolean(id) else null
     }
 
     fun clearCache() { resolvedCache.clear() }
