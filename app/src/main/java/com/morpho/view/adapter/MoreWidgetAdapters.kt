@@ -70,3 +70,13 @@ internal class SeekBarAdapter : ViewAdapter<SeekBar> {
         blueprint.intOrNull(Attr.PROGRESS)?.let { view.progress = it }
     }
 }
+
+/** Reuses the adapter of a base class for a subclass that only needs a different factory. */
+internal class SubclassAdapter<B : View, T : B>(
+    private val create: (Context) -> T,
+    private val base: ViewAdapter<B>
+) : ViewAdapter<T> {
+    override fun createView(context: Context): T = create(context)
+    override fun applyAttributes(view: T, blueprint: ViewBlueprint) = base.applyAttributes(view, blueprint)
+    override fun reset(view: T) = base.reset(view)
+}

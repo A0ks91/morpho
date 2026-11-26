@@ -23,13 +23,17 @@ import org.junit.Test
 class MoreWidgetsTest {
     private val context: Application get() = RuntimeEnvironment.getApplication()
 
+    private val themed by lazy {
+        android.view.ContextThemeWrapper(context, com.google.android.material.R.style.Theme_MaterialComponents_Light_NoActionBar)
+    }
+
     @Before fun setUp() {
         ViewFactoryRegistry.clear()
         BuiltinAdapters.registerAll(context)
     }
 
     private fun inflate(type: String, attrs: Map<String, Any>) =
-        ViewInflator(context).inflate(BlueprintCompiler().compile(LayoutNode(type = type, attributes = attrs)))
+        ViewInflator(themed).inflate(BlueprintCompiler().compile(LayoutNode(type = type, attributes = attrs)))
 
     @Test fun editTextTakesHintInputTypeAndMaxLines() {
         val v = inflate("EditText", mapOf("hint" to "Email", "inputType" to "textEmailAddress", "maxLines" to 2)) as EditText
@@ -58,6 +62,25 @@ class MoreWidgetsTest {
     @Test fun everyNewTypeIsRegistered() {
         for (t in listOf("EditText", "TextInputEditText", "CheckBox", "RadioButton", "RadioGroup",
             "ToggleButton", "SeekBar", "ImageButton", "View", "Space")) {
+            assertTrue(t, ViewFactoryRegistry.isRegistered(t))
+        }
+    }
+
+    @Test fun frameworkWidgetsInflateAsTheirOwnClass() {
+        val expect = mapOf(
+            "Switch" to android.widget.Switch::class.java,
+            "TextClock" to android.widget.TextClock::class.java,
+            "Chronometer" to android.widget.Chronometer::class.java,
+            "Spinner" to android.widget.Spinner::class.java,
+            "ViewFlipper" to android.widget.ViewFlipper::class.java
+        )
+        for ((t, cls) in expect) assertEquals(t, cls, inflate(t, emptyMap()).javaClass)
+    }
+
+    // Material widgets need a Material theme, which the plain JVM test context lacks,
+    // so only the registration is checked here; instantiation needs a device test.
+    @Test fun materialWidgetsAreRegistered() {
+        for (t in listOf("FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout", "MaterialDivider")) {
             assertTrue(t, ViewFactoryRegistry.isRegistered(t))
         }
     }

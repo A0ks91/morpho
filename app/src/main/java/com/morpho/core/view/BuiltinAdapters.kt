@@ -1,6 +1,16 @@
 package com.morpho.core.view
 
 import android.content.Context
+import android.widget.Chronometer
+import android.widget.Spinner
+import android.widget.Switch
+import android.widget.TextClock
+import android.widget.ViewFlipper
+import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.morpho.adapters.DatePickerAdapter
 import com.morpho.adapters.NumberPickerAdapter
 import com.morpho.adapters.TimePickerAdapter
@@ -192,6 +202,16 @@ object BuiltinAdapters {
         ViewFactoryRegistry.register("ImageButton", ImageButtonAdapter())
         ViewFactoryRegistry.register("View", plainViewAdapter())
         ViewFactoryRegistry.register("Space", spaceAdapter())
+        ViewFactoryRegistry.register("Switch", TextWidgetAdapter(::Switch))
+        ViewFactoryRegistry.register("TextClock", TextWidgetAdapter(::TextClock))
+        ViewFactoryRegistry.register("Chronometer", TextWidgetAdapter(::Chronometer))
+        ViewFactoryRegistry.register("Spinner", SimpleViewAdapter(::Spinner))
+        ViewFactoryRegistry.register("ViewFlipper", SimpleViewAdapter(::ViewFlipper))
+        ViewFactoryRegistry.register("MaterialDivider", SimpleViewAdapter(::MaterialDivider))
+        ViewFactoryRegistry.register("FloatingActionButton", SubclassAdapter(::FloatingActionButton, ImageViewAdapter()))
+        ViewFactoryRegistry.register("MaterialCardView", SubclassAdapter(::MaterialCardView, CardViewAdapter()))
+        ViewFactoryRegistry.register("MaterialToolbar", SubclassAdapter(::MaterialToolbar, ToolbarAdapter()))
+        ViewFactoryRegistry.register("AppBarLayout", SubclassAdapter(::AppBarLayout, LinearLayoutAdapter()))
     }
 
     /**
@@ -216,7 +236,8 @@ object BuiltinAdapters {
         "NumberPicker", "TimePicker", "DatePicker",
         // Shared-adapter widgets
         "EditText", "AppCompatEditText", "TextInputEditText", "CheckBox", "RadioButton", "RadioGroup",
-        "ToggleButton", "SeekBar", "ImageButton", "View", "Space"
+        "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Switch", "TextClock", "Chronometer",
+        "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout"
     )
 
     /**
@@ -228,6 +249,6 @@ object BuiltinAdapters {
         LAYOUT_CONTAINERS to 8,
         MATERIAL_WIDGETS to 8,
         LEGACY_VIEWS to 7,
-        ADDITIONAL_WIDGETS to 14
+        ADDITIONAL_WIDGETS to 24
     )
 }
