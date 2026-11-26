@@ -4,6 +4,7 @@ import android.content.Context
 import com.morpho.adapters.DatePickerAdapter
 import com.morpho.adapters.NumberPickerAdapter
 import com.morpho.adapters.TimePickerAdapter
+import com.morpho.view.adapter.*
 import com.morpho.view.adapter.BottomNavigationViewAdapter
 import com.morpho.view.adapter.ButtonAdapter
 import com.morpho.view.adapter.CardViewAdapter
@@ -174,6 +175,23 @@ object BuiltinAdapters {
         ViewFactoryRegistry.register("NumberPicker", NumberPickerAdapter())
         ViewFactoryRegistry.register("TimePicker", TimePickerAdapter())
         ViewFactoryRegistry.register("DatePicker", DatePickerAdapter())
+        registerMoreWidgets()
+    }
+
+    /** Widgets backed by the shared text/simple adapters (dynamic registry, no fixed index). */
+    private fun registerMoreWidgets() {
+        val text = editTextAdapter()
+        ViewFactoryRegistry.register("EditText", text)
+        ViewFactoryRegistry.register("AppCompatEditText", text)
+        ViewFactoryRegistry.register("TextInputEditText", text)
+        ViewFactoryRegistry.register("CheckBox", checkBoxAdapter())
+        ViewFactoryRegistry.register("RadioButton", radioButtonAdapter())
+        ViewFactoryRegistry.register("RadioGroup", RadioGroupAdapter())
+        ViewFactoryRegistry.register("ToggleButton", toggleButtonAdapter())
+        ViewFactoryRegistry.register("SeekBar", SeekBarAdapter())
+        ViewFactoryRegistry.register("ImageButton", ImageButtonAdapter())
+        ViewFactoryRegistry.register("View", plainViewAdapter())
+        ViewFactoryRegistry.register("Space", spaceAdapter())
     }
 
     /**
@@ -195,7 +213,10 @@ object BuiltinAdapters {
         "ListView", "GridView", "RatingBar", "WebView",
         "TextInputLayout", "ComposeView", "MorphoOptimizedViewGroup",
         // Additional widgets
-        "NumberPicker", "TimePicker", "DatePicker"
+        "NumberPicker", "TimePicker", "DatePicker",
+        // Shared-adapter widgets
+        "EditText", "AppCompatEditText", "TextInputEditText", "CheckBox", "RadioButton", "RadioGroup",
+        "ToggleButton", "SeekBar", "ImageButton", "View", "Space"
     )
 
     /**
@@ -207,6 +228,6 @@ object BuiltinAdapters {
         LAYOUT_CONTAINERS to 8,
         MATERIAL_WIDGETS to 8,
         LEGACY_VIEWS to 7,
-        ADDITIONAL_WIDGETS to 3
+        ADDITIONAL_WIDGETS to 14
     )
 }

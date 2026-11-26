@@ -78,14 +78,12 @@ data class ViewBlueprint(
 
     fun setAttr(keyId: Int, value: Any?) { attrs.put(keyId, value) }
 
+    /** True when any store (packed, typed or sparse) holds [keyId]. */
     fun hasAttr(keyId: Int): Boolean {
-        packedAttrs?.let { return it.hasKey(keyId) }
+        if (packedAttrs?.hasKey(keyId) == true) return true
         typedAttrs?.let {
-            if (it.intKeys.binarySearch(keyId) >= 0) return true
-            if (it.floatKeys.binarySearch(keyId) >= 0) return true
-            if (it.boolKeys.binarySearch(keyId) >= 0) return true
-            if (it.stringKeys.binarySearch(keyId) >= 0) return true
-            return false
+            if (it.intKeys.binarySearch(keyId) >= 0 || it.floatKeys.binarySearch(keyId) >= 0 ||
+                it.boolKeys.binarySearch(keyId) >= 0 || it.stringKeys.binarySearch(keyId) >= 0) return true
         }
         return attrs.indexOfKey(keyId) >= 0
     }

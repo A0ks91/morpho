@@ -1,0 +1,86 @@
+package com.morpho.view.adapter
+
+import android.graphics.Typeface
+import android.text.InputFilter
+import android.text.InputType
+import android.widget.TextView
+import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
+
+/**
+ * Text attributes shared by TextView, Button, EditText, CheckBox, Switch and the
+ * other TextView subclasses. Only attributes present in the blueprint are applied.
+ */
+internal object TextAttributes {
+    fun apply(view: TextView, bp: ViewBlueprint) {
+        // First: setInputType resets single-line state, so maxLines/singleLine must come after it.
+        if (bp.hasAttr(Attr.INPUT_TYPE)) {
+            val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
+            view.inputType = type
+        }
+        bp.string(Attr.HINT)?.let { view.hint = it }
+        bp.intOrNull(Attr.TEXT_COLOR_HINT)?.let { view.setHintTextColor(it) }
+        bp.intOrNull(Attr.MAX_LINES)?.let { view.maxLines = it }
+        bp.flag(Attr.SINGLE_LINE)?.let { view.isSingleLine = it }
+        bp.flag(Attr.TEXT_ALL_CAPS)?.let { view.isAllCaps = it }
+        bp.floatOrNull(Attr.LETTER_SPACING)?.let { view.letterSpacing = it }
+        bp.floatOrNull(Attr.TEXT_SCALE_X)?.let { view.textScaleX = it }
+        if (bp.hasAttr(Attr.LINE_SPACING_EXTRA) || bp.hasAttr(Attr.LINE_SPACING_MULTIPLIER)) {
+            view.setLineSpacing(
+                bp.floatOrNull(Attr.LINE_SPACING_EXTRA) ?: view.lineSpacingExtra,
+                bp.floatOrNull(Attr.LINE_SPACING_MULTIPLIER) ?: view.lineSpacingMultiplier
+            )
+        }
+        bp.string(Attr.TEXT_STYLE)?.let { view.setTypeface(view.typeface, parseStyle(it)) }
+        bp.string(Attr.FONT_FAMILY)?.let { view.typeface = Typeface.create(it, view.typeface?.style ?: Typeface.NORMAL) }
+        if (bp.hasAttr(Attr.SHADOW_RADIUS) || bp.hasAttr(Attr.SHADOW_COLOR)) {
+            view.setShadowLayer(
+                bp.floatOrNull(Attr.SHADOW_RADIUS) ?: 0f,
+                bp.floatOrNull(Attr.SHADOW_DX) ?: 0f,
+                bp.floatOrNull(Attr.SHADOW_DY) ?: 0f,
+                bp.intOrNull(Attr.SHADOW_COLOR) ?: 0
+            )
+        }
+        bp.intOrNull(Attr.MAX_LENGTH)?.let { max ->
+            view.filters = view.filters.filterNot { it is InputFilter.LengthFilter }.toTypedArray() +
+                InputFilter.LengthFilter(max)
+        }
+        bp.flag(Attr.CURSOR_VISIBLE)?.let { view.isCursorVisible = it }
+    }
+
+    fun parseStyle(s: String): Int {
+        var style = Typeface.NORMAL
+        for (part in s.split('|')) when (part.trim().lowercase()) {
+            "bold" -> style = style or Typeface.BOLD
+            "italic" -> style = style or Typeface.ITALIC
+        }
+        return style
+    }
+
+    /** Accepts XML names joined by `|`, for example `textEmailAddress` or `number|numberDecimal`. */
+    fun parseInputType(s: String): Int? {
+        var type = 0
+        var known = false
+        for (part in s.split('|')) {
+            val v = when (part.trim()) {
+                "text" -> InputType.TYPE_CLASS_TEXT
+                "textEmailAddress" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                "textPassword" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                "textMultiLine" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                "textPersonName" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+                "textUri" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                "number" -> InputType.TYPE_CLASS_NUMBER
+                "numberDecimal" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                "numberSigned" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
+                "numberPassword" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                "phone" -> InputType.TYPE_CLASS_PHONE
+                "datetime" -> InputType.TYPE_CLASS_DATETIME
+                "none" -> InputType.TYPE_NULL
+                else -> continue
+            }
+            known = true
+            type = type or v
+        }
+        return if (known) type else null
+    }
+}
