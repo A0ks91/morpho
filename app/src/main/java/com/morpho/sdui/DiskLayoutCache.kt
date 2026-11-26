@@ -26,9 +26,10 @@ internal class DiskLayoutCache(private val dir: File) {
     fun write(key: String, v: SduiEngine.CachedLayout) {
         try {
             dir.mkdirs()
-            val tmp = File(dir, file(key).name + ".tmp")
+            val target = file(key)
+            val tmp = File(dir, target.name + ".tmp")
             DataOutputStream(FileOutputStream(tmp).buffered()).use { encode(it, v) }
-            if (!tmp.renameTo(file(key))) tmp.delete()
+            if (!tmp.renameTo(target)) tmp.delete()
         } catch (e: Exception) {
             // best effort: the in-memory cache still works
         }
@@ -36,8 +37,13 @@ internal class DiskLayoutCache(private val dir: File) {
 
     fun clear() { dir.listFiles()?.forEach { it.delete() } }
 
+    // getInstance does a provider lookup every call; the digest is not
+    // thread-safe, so it lives in a ThreadLocal. (write() also hashed the
+    // key twice - once for the temp file, once for the rename target.)
+    private val sha256 = ThreadLocal.withInitial { MessageDigest.getInstance("SHA-256") }
+
     private fun file(key: String): File {
-        val d = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
+        val d = sha256.get()!!.digest(key.toByteArray())
         val sb = StringBuilder(d.size * 2)
         for (b in d) { val i = b.toInt() and 0xff; sb.append(HEX[i ushr 4]).append(HEX[i and 15]) }
         return File(dir, sb.append(".mrpc").toString())
