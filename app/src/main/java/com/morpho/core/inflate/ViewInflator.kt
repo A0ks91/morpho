@@ -111,7 +111,8 @@ internal class ViewInflator(private val context: Context) {
             2 -> View.GONE
             else -> View.VISIBLE
         }
-        if (view.visibility != vis) view.visibility = vis
+        // A ViewStub inflates when made visible and throws without a ViewGroup parent; it stays GONE until attached.
+        if (view.visibility != vis && !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)) view.visibility = vis
         if (view.isFocusable != blueprint.isFocusable()) view.isFocusable = blueprint.isFocusable()
         if (view.isClickable != blueprint.isClickable()) view.isClickable = blueprint.isClickable()
     }

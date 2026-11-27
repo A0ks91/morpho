@@ -491,6 +491,7 @@
         "strokeColor",
         "strokeTint",
         "strokeWidth",
+        "stubLayout",
         "submitButtonEnabled",
         "subtitle",
         "subtitleTextColor",

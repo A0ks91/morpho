@@ -156,6 +156,7 @@ internal object FamilyAttrs {
         row<NavigationBarView, Boolean>(id, flag, { false }, { v, x -> InsetPadding.set(v, side, x) })
 
     private val table: List<FamilyAttr<*, *>> = listOf(
+        row<android.view.ViewStub, String>(Attr.STUB_LAYOUT, { bp, id -> bp.string(id) }, { null }, { v, x -> com.morpho.core.render.MorphoResources.idOf(v.context, x, "layout").takeIf { it != 0 }?.let { v.layoutResource = it } }, { it.layoutResource = 0 }),
         row<NavigationView, (NavigationView) -> Unit>(Attr.ITEM_SHAPE_APPEARANCE, itemShape, itemShapeSnapshot, { v, f -> f(v) }),
         row<com.google.android.material.slider.Slider, Boolean>(Attr.SW_CENTERED, flag, { it.isCentered }, { v, x -> v.setCentered(x) }),
         row<com.google.android.material.slider.Slider, Int>(Attr.SW_CONTINUOUS_MODE_TICK_COUNT, int, { it.continuousModeTickCount }, { v, x -> v.continuousModeTickCount = x }),

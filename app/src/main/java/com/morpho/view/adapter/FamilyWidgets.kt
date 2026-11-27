@@ -151,6 +151,34 @@ private fun registerFrameworkContainers(reg: (String, ViewAdapter<out View>) -> 
     reg("Flow", SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Flow(c) })
     reg("Layer", SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Layer(c) })
     reg("Placeholder", SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Placeholder(c) })
+    reg("ViewStub", SimpleViewAdapter { c: Context -> android.view.ViewStub(c) })
+    reg("MediaController", sub({ c: Context -> android.widget.MediaController(c, false) }, frame))
+    reg("TabHost", sub({ c: Context -> android.widget.TabHost(c) }, frame))
+    @Suppress("DEPRECATION")
+    reg("AnalogClock", SimpleViewAdapter { c: Context -> android.widget.AnalogClock(c) })
+    reg("MotionLayout", sub({ c: Context -> androidx.constraintlayout.motion.widget.MotionLayout(c) }, ConstraintLayoutAdapter()))
+    registerOptionalViews(reg)
+}
+
+/**
+ * Views from androidx libraries the host app may or may not ship. Morpho adds no dependency: when the class is on the
+ * classpath (host app uses it) the type is registered, otherwise it is simply absent. Looked up once, by name.
+ */
+private val OPTIONAL_VIEWS = listOf(
+    "SlidingPaneLayout" to "androidx.slidingpanelayout.widget.SlidingPaneLayout",
+    "ViewPager" to "androidx.viewpager.widget.ViewPager",
+    "PagerTabStrip" to "androidx.viewpager.widget.PagerTabStrip",
+    "PagerTitleStrip" to "androidx.viewpager.widget.PagerTitleStrip",
+    "CircularProgressDrawableView" to "androidx.swiperefreshlayout.widget.CircularProgressDrawable"
+)
+
+private fun registerOptionalViews(reg: (String, ViewAdapter<out View>) -> Unit) {
+    for ((name, cls) in OPTIONAL_VIEWS) {
+        val ctor = try {
+            Class.forName(cls).takeIf { View::class.java.isAssignableFrom(it) }?.getConstructor(Context::class.java)
+        } catch (e: ReflectiveOperationException) { null } catch (e: LinkageError) { null } ?: continue
+        reg(name, SimpleViewAdapter { c: Context -> ctor.newInstance(c) as View })
+    }
 }
 
 /** RelativeLayout: common attrs plus `gravity`. Child rules (alignParent*, toLeftOf...) live in the layout-params factory. */

@@ -130,7 +130,7 @@ internal object ViewPropertyApplier {
             if (padding.accept(key, v)) continue
             when (key) {
                 // ── Common (1-27) ──────────────────────────
-                Attr.VISIBILITY -> { if (view.visibility != v) { view.visibility = v; changed = true } }
+                Attr.VISIBILITY -> { if (view.visibility != v && !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)) { view.visibility = v; changed = true } }
                 Attr.ALPHA -> { val f = packed.floatValueAt(i); if (view.alpha != f) { view.alpha = f; changed = true } }
                 Attr.BACKGROUND -> {
                     val bg = view.background

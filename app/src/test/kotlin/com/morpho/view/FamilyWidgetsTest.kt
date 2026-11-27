@@ -94,6 +94,11 @@ class FamilyWidgetsTest {
         "Flow" to "androidx.constraintlayout.helper.widget.Flow",
         "Layer" to "androidx.constraintlayout.helper.widget.Layer",
         "Placeholder" to "androidx.constraintlayout.widget.Placeholder",
+        "ViewStub" to "android.view.ViewStub",
+        "MediaController" to "android.widget.MediaController",
+        "TabHost" to "android.widget.TabHost",
+        "AnalogClock" to "android.widget.AnalogClock",
+        "MotionLayout" to "androidx.constraintlayout.motion.widget.MotionLayout",
     )
 
     @Test fun everyFamilyTypeInflatesToItsOwnClass() {
