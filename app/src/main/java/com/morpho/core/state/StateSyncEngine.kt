@@ -17,7 +17,7 @@ import java.util.zip.Inflater
 import java.util.HashMap
 
 /**
- * Handles persistence of state to disk using memory-mapped I/O and LZ4 compression.
+ * Persists state to disk as a Deflate-compressed stream, written to a temp file and renamed so a crash never leaves a truncated file.
  */
 internal object StateSyncEngine {
     private val scope = CoroutineScope(DefaultMorphoDispatchers.io + SupervisorJob())
