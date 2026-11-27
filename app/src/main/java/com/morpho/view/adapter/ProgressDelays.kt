@@ -35,11 +35,12 @@ internal class ProgressDelayer(
     private var shown = false
     private var bypass = false
     private var visShowPending = false
+    private var visHidePending = false
     private var pendingHide = View.INVISIBLE
     private val showTask = Runnable { shownAt = SystemClock.uptimeMillis(); shown = true; run(doShow) }
     private val hideTask = Runnable { shown = false; run(doHide) }
     private val visShow = Runnable { visShowPending = false; shownAt = SystemClock.uptimeMillis(); shown = true; applyVisibility(View.VISIBLE) }
-    private val visHide = Runnable { shown = false; applyVisibility(pendingHide) }
+    private val visHide = Runnable { visHidePending = false; shown = false; applyVisibility(pendingHide) }
 
     // show() and hide() call Material, which calls setVisibility itself; those inner calls must not be delayed again.
     private fun run(block: () -> Unit) {
@@ -48,12 +49,22 @@ internal class ProgressDelayer(
         try { block() } finally { bypass = was }
     }
 
+    /** Detach or screen close during a wait: drop the timers but land the view in the state it was heading to, so a re-attach never finds it stuck invisible. */
+    fun detach() {
+        val wasShowing = visShowPending
+        val hiding = visHidePending
+        cancel()
+        if (wasShowing) { shown = true; shownAt = SystemClock.uptimeMillis(); applyVisibility(View.VISIBLE) }
+        else if (hiding) { shown = false; applyVisibility(pendingHide) }
+    }
+
     fun cancel() {
         handler.removeCallbacks(showTask)
         handler.removeCallbacks(hideTask)
         handler.removeCallbacks(visShow)
         visShowPending = false
         handler.removeCallbacks(visHide)
+        visHidePending = false
     }
 
     /** Plain visibility changes (setVisibility, layout attrs) get the same delays as show() and hide(). */
@@ -62,7 +73,8 @@ internal class ProgressDelayer(
         if (showDelay == 0 && minHideDelay == 0) {
             handler.removeCallbacks(visShow); visShowPending = false
             handler.removeCallbacks(visHide)
-            if (target == View.VISIBLE) { if (!shown) shownAt = SystemClock.uptimeMillis(); shown = true } else shown = false
+            // Not marked shown here: a visibility set before the delay attrs are read must still be delayed, whatever the attr order.
+            if (target != View.VISIBLE) shown = false
             applyVisibility(target)
             return
         }
@@ -74,6 +86,7 @@ internal class ProgressDelayer(
             val wait = if (shown) minHideDelay - (SystemClock.uptimeMillis() - shownAt) else 0L
             if (wait > 0) {
                 pendingHide = target
+                visHidePending = true
                 handler.removeCallbacks(visHide)
                 handler.postDelayed(visHide, wait)
             } else { shown = false; applyVisibility(target) }
@@ -103,7 +116,7 @@ internal class DelayedCircularProgress(context: Context) : CircularProgressIndic
     override fun show() = delayer.show()
     override fun hide() = delayer.hide()
     override fun setVisibility(visibility: Int) = delayer.setVisibility(visibility)
-    override fun onDetachedFromWindow() { delayer.cancel(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { delayer.detach(); super.onDetachedFromWindow() }
 }
 
 internal class DelayedLinearProgress(context: Context) : LinearProgressIndicator(context) {
@@ -111,5 +124,5 @@ internal class DelayedLinearProgress(context: Context) : LinearProgressIndicator
     override fun show() = delayer.show()
     override fun hide() = delayer.hide()
     override fun setVisibility(visibility: Int) = delayer.setVisibility(visibility)
-    override fun onDetachedFromWindow() { delayer.cancel(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { delayer.detach(); super.onDetachedFromWindow() }
 }

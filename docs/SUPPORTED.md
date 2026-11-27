@@ -73,7 +73,7 @@ CollapsingToolbarLayout: `titleEnabled`, `titleCollapseMode`, expanded/collapsed
 
 ## Progress delays
 
-`CircularProgressIndicator` and `LinearProgressIndicator` support `showDelay` and `minHideDelay` (ms). Material keeps both private, so Morpho times them itself: `show()` waits `showDelay` (a `hide()` before that means it never appears) and `hide()` waits until the indicator was up for `minHideDelay`. They apply to `show()`/`hide()` and also to plain `setVisibility` changes, including the visibility a layout sets: a layout that is visible from the start stays invisible for `showDelay` first. Material's own internal visibility calls during `show()`/`hide()` are not delayed twice. One limit: a visibility set before the `showDelay` attr is read counts as the starting state, so it is delayed once and not re-timed.
+`CircularProgressIndicator` and `LinearProgressIndicator` support `showDelay` and `minHideDelay` (ms). Material keeps both private, so Morpho times them itself: `show()` waits `showDelay` (a `hide()` before that means it never appears) and `hide()` waits until the indicator was up for `minHideDelay`. They apply to `show()`/`hide()` and also to plain `setVisibility` changes, including the visibility a layout sets: a layout that is visible from the start stays invisible for `showDelay` first. Material's own internal visibility calls during `show()`/`hide()` are not delayed twice. The result does not depend on attr order: a visibility set before or after `showDelay` is delayed the same way.
 
 ## Attrs batch D
 
@@ -86,3 +86,5 @@ TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextT
 ## SideSheet and navigation bars
 
 `SideSheet` (new layout type, inside a CoordinatorLayout, installs `SideSheetBehavior`): `sheetState` (expanded, hidden), `draggable`, `hideFriction`. `BottomNavigationView` and `NavigationRailView` are the concrete `NavigationBarView` types and take `itemGravity` (top_center, center, start_center) and `menu` (a menu resource reference) on top of the earlier nav attrs. Still not supported: the `paddingTop/Bottom/StartSystemWindowInsets` flags of the rail and the style-resource attrs.
+
+Progress delay edge cases: a view detached during a show wait is made visible and one detached during a hide wait finishes hiding, so a re-attach never finds it stuck; timers are dropped on detach, and a pool reset clears delays and shows the view.

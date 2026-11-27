@@ -94,4 +94,37 @@ class ProgressDelaysTest {
         assertEquals(0, v.delayer.showDelay); assertEquals(android.view.View.VISIBLE, v.visibility)
         advance(600); assertEquals(android.view.View.VISIBLE, v.visibility)
     }
+
+    private fun inflateWith(attrs: String) = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(
+        """{"version":1,"root":{"type":"CircularProgressIndicator","attributes":{$attrs},"layoutParams":{"width":"wrap_content","height":"wrap_content"}}}""".byteInputStream())))
+
+    @Test fun attrOrderDoesNotMatter() {
+        BuiltinAdapters.registerAll(ctx)
+        for (attrs in listOf("\"visibility\":\"visible\",\"showDelay\":120", "\"showDelay\":120,\"visibility\":\"visible\"")) {
+            val v = inflateWith(attrs)
+            assertEquals(attrs, android.view.View.INVISIBLE, v.visibility)
+            advance(150); assertEquals(attrs, android.view.View.VISIBLE, v.visibility)
+        }
+    }
+
+    @Test fun setVisibilityBeforeDelayAttrIsStillDelayed() {
+        val v = DelayedCircularProgress(ctx)
+        v.visibility = android.view.View.VISIBLE
+        v.delayer.showDelay = 100
+        assertEquals(android.view.View.INVISIBLE, v.visibility); advance(120); assertEquals(android.view.View.VISIBLE, v.visibility)
+    }
+
+    @Test fun detachDuringShowWaitDoesNotLeaveItInvisible() {
+        val v = DelayedCircularProgress(ctx); v.delayer.showDelay = 200
+        v.visibility = android.view.View.GONE; v.visibility = android.view.View.VISIBLE
+        v.delayer.detach(); advance(500)
+        assertEquals(android.view.View.VISIBLE, v.visibility)
+    }
+
+    @Test fun detachDuringHideWaitFinishesTheHide() {
+        val v = DelayedCircularProgress(ctx); v.delayer.minHideDelay = 300
+        v.visibility = android.view.View.VISIBLE; v.delayer.detach()
+        v.visibility = android.view.View.GONE; v.delayer.detach(); advance(600)
+        assertEquals(android.view.View.GONE, v.visibility)
+    }
 }
