@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -76,7 +77,11 @@ public fun MorphoLayout(
     when (state) {
         MorphoLayoutState.Loading -> loading()
         is MorphoLayoutState.Failed -> failed(state.error)
-        is MorphoLayoutState.Ready -> AndroidView(modifier = modifier, factory = { state.view })
+        // Key on the view: AndroidView's factory runs once per position, so without
+        // this a state swap would keep drawing the OLD view (full review #3).
+        is MorphoLayoutState.Ready -> key(state.view) {
+            AndroidView(modifier = modifier, factory = { state.view })
+        }
     }
 }
 
