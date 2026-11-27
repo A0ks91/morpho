@@ -225,6 +225,8 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val SHAPE_APPEARANCE_OVERLAY: Int = 1769
+    public const val TEXT_APPEARANCE: Int = 1770
     public const val ELEVATION_OVERLAY_ENABLED: Int = 1311
     public const val ENSURE_MIN_TOUCH_TARGET_SIZE: Int = 1312
     public const val BACKGROUND_TINT_LIST: Int = 1313
@@ -990,6 +992,8 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            SHAPE_APPEARANCE_OVERLAY to "shapeAppearanceOverlay",
+            TEXT_APPEARANCE to "textAppearance",
             ELEVATION_OVERLAY_ENABLED to "elevationOverlayEnabled",
             ENSURE_MIN_TOUCH_TARGET_SIZE to "ensureMinTouchTargetSize",
             BACKGROUND_TINT_LIST to "backgroundTintList",

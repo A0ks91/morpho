@@ -78,12 +78,6 @@ internal object ViewPropertyApplier {
                 if (id != 0) view.layoutAnimation = android.view.animation.AnimationUtils.loadLayoutAnimation(ctx, id)
             }
         }
-        if (view is com.google.android.material.shape.Shapeable) {
-            blueprint.string(Attr.SHAPE_APPEARANCE)?.let { ref ->
-                val id = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "style")
-                if (id != 0) view.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder(ctx, id, 0).build()
-            }
-        }
     }
 
     /**

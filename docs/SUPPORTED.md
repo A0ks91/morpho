@@ -77,7 +77,7 @@ CollapsingToolbarLayout: `titleEnabled`, `titleCollapseMode`, expanded/collapsed
 
 ## Attrs batch D
 
-TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextTextColor, counterTextColor, counterOverflowTextColor, placeholderTextColor, cursorColor, cursorErrorColor, prefixTextColor, suffixTextColor, expandedHintEnabled, error/start/end icon tint, tintMode, scaleType, checkable and content descriptions, passwordToggleTint and mode. AppBarLayout `liftOnScrollColor`. NavigationView `headerLayout` (a layout resource reference; pool reset removes the header). Where Material has no getter, Morpho restores a known default on pool reset. Not supported: style-resource attrs (`shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `itemShapeAppearance`), which need a style resource, not a value.
+TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextTextColor, counterTextColor, counterOverflowTextColor, placeholderTextColor, cursorColor, cursorErrorColor, prefixTextColor, suffixTextColor, expandedHintEnabled, error/start/end icon tint, tintMode, scaleType, checkable and content descriptions, passwordToggleTint and mode. AppBarLayout `liftOnScrollColor`. NavigationView `headerLayout` (a layout resource reference; pool reset removes the header). Where Material has no getter, Morpho restores a known default on pool reset. Style-resource attrs: see the next section. Still not supported: `itemShapeAppearance` (Material only reads it from XML and builds an item background drawable; there is no public setter).
 
 ## Views batch 2
 
@@ -88,3 +88,8 @@ TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextT
 `SideSheet` (new layout type, inside a CoordinatorLayout, installs `SideSheetBehavior`): `sheetState` (expanded, hidden), `draggable`, `hideFriction`. `BottomNavigationView` and `NavigationRailView` are the concrete `NavigationBarView` types and take `itemGravity` (top_center, center, start_center) and `menu` (a menu resource reference) on top of the earlier nav attrs. Still not supported: the `paddingTop/Bottom/StartSystemWindowInsets` flags of the rail and the style-resource attrs.
 
 Progress delay edge cases: a view detached during a show wait is made visible and one detached during a hide wait finishes hiding, so a re-attach never finds it stuck; timers are dropped on detach, and a pool reset clears delays and shows the view.
+
+
+## Style-resource attrs
+
+`shapeAppearance` and `shapeAppearanceOverlay` (`@style/...`) on every Shapeable view (cards, buttons, image views, FAB, chips): the style is resolved through MorphoResources and applied with `ShapeAppearanceModel.builder`. `textAppearance` (`@style/...`) on every TextView via `setTextAppearance`. A bad reference is ignored. A pooled view gets its original shape, text size, colors, typeface, letter spacing, shadow and all-caps back on reset. Tested.

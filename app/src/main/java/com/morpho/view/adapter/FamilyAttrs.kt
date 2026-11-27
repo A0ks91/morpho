@@ -1,5 +1,6 @@
 package com.morpho.view.adapter
 
+import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.view.View
@@ -94,10 +95,46 @@ internal object FamilyAttrs {
     private val animationMode = mapOf("scale" to 0, "slide" to 1, "fade" to 2)
     private val behavior = mapOf("none" to 0, "outward" to 1, "inward" to 2, "escape" to 3)
 
+    private fun styleId(ctx: Context, ref: String): Int = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "style")
+
+    private val shapeStyle: (ViewBlueprint, Int) -> ((View) -> Unit)? = { bp, id ->
+        bp.string(id)?.let { ref ->
+            val overlay = id == Attr.SHAPE_APPEARANCE_OVERLAY
+            val apply: (View) -> Unit = { v ->
+                val sid = styleId(v.context, ref)
+                if (sid != 0 && v is com.google.android.material.shape.Shapeable) {
+                    v.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder(v.context, if (overlay) 0 else sid, if (overlay) sid else 0).build()
+                }
+            }
+            apply
+        }
+    }
+    private val shapeSnapshot: (View) -> ((View) -> Unit)? = { v ->
+        (v as? com.google.android.material.shape.Shapeable)?.shapeAppearanceModel?.let { m -> { t: View -> (t as? com.google.android.material.shape.Shapeable)?.shapeAppearanceModel = m } }
+    }
+    private val textStyle: (ViewBlueprint, Int) -> ((TextView) -> Unit)? = { bp, id ->
+        bp.string(id)?.let { ref ->
+            val apply: (TextView) -> Unit = { v -> styleId(v.context, ref).takeIf { it != 0 }?.let { v.setTextAppearance(it) } }
+            apply
+        }
+    }
+    private val textSnapshot: (TextView) -> ((TextView) -> Unit)? = { v ->
+        val size = v.textSize; val colors = v.textColors; val face = v.typeface; val spacing = v.letterSpacing
+        val link = v.linkTextColors; val shadow = floatArrayOf(v.shadowRadius, v.shadowDx, v.shadowDy); val shadowColor = v.shadowColor
+        val caps = v.isAllCaps
+        { t: TextView ->
+            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size); t.setTextColor(colors); t.typeface = face
+            t.letterSpacing = spacing; t.setLinkTextColor(link); t.setShadowLayer(shadow[0], shadow[1], shadow[2], shadowColor); t.isAllCaps = caps
+        }
+    }
+
     private inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit, noinline clear: ((V) -> Unit)? = null) =
         FamilyAttr(id, V::class.java, parse, get, set, clear)
 
     private val table: List<FamilyAttr<*, *>> = listOf(
+        row<View, (View) -> Unit>(Attr.SHAPE_APPEARANCE, shapeStyle, shapeSnapshot, { v, f -> f(v) }),
+        row<View, (View) -> Unit>(Attr.SHAPE_APPEARANCE_OVERLAY, shapeStyle, shapeSnapshot, { v, f -> f(v) }),
+        row<TextView, (TextView) -> Unit>(Attr.TEXT_APPEARANCE, textStyle, textSnapshot, { v, f -> f(v) }),
         row<MaterialButton, Boolean>(Attr.FAMILY_CHECKABLE, flag, { it.isCheckable }, { v, x -> v.isCheckable = x }),
         row<MaterialButton, Int>(Attr.INSET_TOP, int, { it.insetTop }, { v, x -> v.insetTop = x }),
         row<MaterialButton, Int>(Attr.INSET_BOTTOM, int, { it.insetBottom }, { v, x -> v.insetBottom = x }),
