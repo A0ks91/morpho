@@ -74,31 +74,40 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             )
         }
         is NativeSpec.CheckBox -> Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            // The spec value is the initial state; the user owns it after the first toggle.
+            var checked by remember(spec) { mutableStateOf(spec.checked) }
             androidx.compose.material3.Checkbox(
-                checked = spec.checked,
-                onCheckedChange = { spec.action?.let { a -> onAction("$a:$it") } }
+                checked = checked,
+                onCheckedChange = { checked = it; spec.action?.let { a -> onAction("$a:$it") } }
             )
             if (spec.text.isNotEmpty()) Text(spec.text)
         }
         is NativeSpec.Switch -> Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            var checked by remember(spec) { mutableStateOf(spec.checked) }
             androidx.compose.material3.Switch(
-                checked = spec.checked,
-                onCheckedChange = { spec.action?.let { a -> onAction("$a:$it") } }
+                checked = checked,
+                onCheckedChange = { checked = it; spec.action?.let { a -> onAction("$a:$it") } }
             )
             if (spec.text.isNotEmpty()) Text(spec.text)
         }
-        is NativeSpec.Slider -> androidx.compose.material3.Slider(
-            value = spec.value.coerceIn(spec.valueFrom, spec.valueTo),
-            onValueChange = { spec.action?.let { a -> onAction("$a:$it") } },
-            valueRange = spec.valueFrom..spec.valueTo,
-            modifier = m
-        )
+        is NativeSpec.Slider -> run {
+            var value by remember(spec) { mutableStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
+            androidx.compose.material3.Slider(
+                value = value,
+                onValueChange = { value = it; spec.action?.let { a -> onAction("$a:$it") } },
+                valueRange = spec.valueFrom..spec.valueTo,
+                modifier = m
+            )
+        }
         is NativeSpec.Spacer -> androidx.compose.foundation.layout.Spacer(
             modifier.size(spec.widthDp.dp, spec.heightDp.dp)
         )
         is NativeSpec.Image -> {
             val ctx = androidx.compose.ui.platform.LocalContext.current
-            val resId = ctx.resources.getIdentifier(spec.drawableName, "drawable", ctx.packageName)
+            // getIdentifier is a Resources lookup; do it once per spec, not per recomposition.
+            val resId = remember(spec.drawableName) {
+                ctx.resources.getIdentifier(spec.drawableName, "drawable", ctx.packageName)
+            }
             if (resId != 0) {
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(resId),

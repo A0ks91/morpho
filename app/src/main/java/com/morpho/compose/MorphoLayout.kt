@@ -83,9 +83,7 @@ public fun MorphoLayout(
 /**
  * [MorphoLayout] bound to a [MorphoViewModel]: `@{prop}` reads and `@={prop}` writes
  * [MorphoViewModel.setValue], and later [MorphoViewModel] changes re-render the views.
- * Inflates synchronously on the composition's first layout pass (inflateWithBindings is the
- * only path that registers a binder today); prefer [rememberMorphoLayoutState] for large
- * layouts and call [com.morpho.api.Morpho.setViewModel] once it is ready.
+ * Inflation runs off the main thread; bindings attach when inflation completes.
  */
 @Composable
 public fun MorphoLayout(
@@ -100,14 +98,16 @@ public fun MorphoLayout(
     var state by remember(json, cacheKey, viewModel) { mutableStateOf<MorphoLayoutState>(MorphoLayoutState.Loading) }
     val container = remember(json, cacheKey) { FrameLayout(context) }
     DisposableEffect(json, cacheKey, viewModel) {
-        val result = com.morpho.api.MorphoEngine().inflateWithBindings(
-            container, ByteArrayInputStream(json.toByteArray()), cacheKey, viewModel)
-        result.fold(
-            onSuccess = {
+        com.morpho.api.Morpho.inflateAsync(
+            container = container,
+            inputStream = ByteArrayInputStream(json.toByteArray()),
+            cacheKey = cacheKey,
+            viewModel = viewModel,
+            onError = { state = MorphoLayoutState.Failed(it) },
+            onComplete = {
                 StateManager.restoreState(context, "compose:$cacheKey", container)
                 state = MorphoLayoutState.Ready(container)
-            },
-            onFailure = { state = MorphoLayoutState.Failed(it as? Exception ?: Exception(it)) }
+            }
         )
         onDispose {
             if (state is MorphoLayoutState.Ready) StateManager.saveState(context, "compose:$cacheKey", container)

@@ -45,6 +45,17 @@ public object Morpho {
         onComplete: (View) -> Unit = {}
     ): Unit = engine.inflateAsync(container, inputStream, cacheKey, onError, onComplete)
 
+    /** Async inflate with data bindings; see [MorphoEngine.inflateAsync]. */
+    @JvmStatic
+    public fun inflateAsync(
+        container: ViewGroup,
+        inputStream: InputStream,
+        cacheKey: String?,
+        viewModel: Any?,
+        onError: (Exception) -> Unit = {},
+        onComplete: (View) -> Unit = {}
+    ): Unit = engine.inflateAsync(container, inputStream, cacheKey, viewModel, onError, onComplete)
+
     @JvmStatic
     @JvmOverloads
     public fun inflateSync(

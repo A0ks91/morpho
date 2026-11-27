@@ -55,19 +55,37 @@ internal class LayoutInflationService(
         cacheKey: String? = null,
         onComplete: (View) -> Unit,
         onError: (Exception) -> Unit = {}
+    ) = inflateAsync(container, inputStream, cacheKey, null, onComplete, onError)
+
+    /**
+     * Asynchronously inflates and, when the layout declares bindings (or a [viewModel]
+     * is given), applies them. [onBound] receives the inflated view and its compiled
+     * layout on the main thread so the caller can register a binder.
+     */
+    fun inflateAsync(
+        container: ViewGroup,
+        inputStream: InputStream,
+        cacheKey: String? = null,
+        viewModel: Any?,
+        onComplete: (View) -> Unit,
+        onError: (Exception) -> Unit = {},
+        onBound: ((View, com.morpho.core.parser.CompiledLayout, String?) -> Unit)? = null
     ) {
         val context = container.context
         scope.launch {
             try {
-                val blueprint: ViewBlueprint = if (cacheKey != null) {
-                    blueprintCache.get(cacheKey)
+                val compiled: com.morpho.core.parser.CompiledLayout = if (cacheKey != null) {
+                    compiledCache[cacheKey]
                         ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
-                        ?: parseAndCache(inputStream, cacheKey)
+                            ?.let { com.morpho.core.parser.CompiledLayout(it) }
+                        ?: parseAndCacheCompiled(inputStream, cacheKey)
                 } else {
-                    inputStream.use { compiler.compile(parser.parse(it)) }
+                    inputStream.use { compiler.compileWithBindings(parser.parse(it)) }
                 }
                 withContext(dispatchers.main) {
-                    onComplete(show(container, blueprint))
+                    val view = show(container, compiled.blueprint)
+                    onBound?.invoke(view, compiled, cacheKey)
+                    onComplete(view)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Inflation failed", e)
@@ -76,11 +94,20 @@ internal class LayoutInflationService(
         }
     }
 
-    private fun parseAndCache(inputStream: InputStream, cacheKey: String): ViewBlueprint {
-        val blueprint = inputStream.use { compiler.compile(parser.parse(it)) }
-        blueprintCache.put(cacheKey, blueprint)
-        return blueprint
+    // Bindings are part of the compiled layout, so both are cached together.
+    private val compiledCache = object : LinkedHashMap<String, com.morpho.core.parser.CompiledLayout>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, com.morpho.core.parser.CompiledLayout>?): Boolean = size > 64
     }
+
+    private fun parseAndCacheCompiled(inputStream: InputStream, cacheKey: String): com.morpho.core.parser.CompiledLayout {
+        val compiled = inputStream.use { compiler.compileWithBindings(parser.parse(it)) }
+        blueprintCache.put(cacheKey, compiled.blueprint)
+        compiledCache[cacheKey] = compiled
+        return compiled
+    }
+
+    private fun parseAndCache(inputStream: InputStream, cacheKey: String): ViewBlueprint =
+        parseAndCacheCompiled(inputStream, cacheKey).blueprint
 
     /**
      * Synchronously inflates a layout on the calling thread.

@@ -168,8 +168,31 @@ public class MorphoEngine(
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
         onComplete: (View) -> Unit = {}
+    ): Unit = inflateAsync(container, inputStream, cacheKey, null, onError, onComplete)
+
+    /**
+     * Asynchronously inflates a layout and applies its bindings. When [viewModel] is
+     * given, `@{prop}` expressions read it and `@={prop}` write back; later
+     * [com.morpho.core.vm.MorphoViewModel] changes re-apply on the main thread.
+     */
+    @JvmOverloads
+    public fun inflateAsync(
+        container: ViewGroup,
+        inputStream: InputStream,
+        cacheKey: String? = null,
+        viewModel: Any?,
+        onError: (Exception) -> Unit = {},
+        onComplete: (View) -> Unit = {}
     ) {
-        inflationService.inflateAsync(container, inputStream, cacheKey, onComplete, onError)
+        inflationService.inflateAsync(container, inputStream, cacheKey, viewModel, onComplete, onError) { view, compiled, key ->
+            if (viewModel != null || compiled.bindings.isNotEmpty()) {
+                val binder = ViewDataBinder()
+                compiled.dataVariables.forEach { (varName, varType) -> binder.setVariable(varName, defaultFor(varType)) }
+                if (viewModel != null) binder.bindViewModel(viewModel)
+                compiled.bindings.forEach { (_, decls) -> binder.bind(view, decls) }
+                key?.let { k -> synchronized(bindersLock) { binders[k] = binder } }
+            }
+        }
     }
 
     /**
