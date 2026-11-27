@@ -24,6 +24,7 @@ import com.google.android.material.slider.Slider
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import android.widget.ImageView
+import com.google.android.material.appbar.CollapsingToolbarLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.CheckedTextView
@@ -163,6 +164,16 @@ internal object FamilyAttrs {
         row<Spinner, Int>(Attr.DROP_DOWN_VERTICAL_OFFSET, int, { it.dropDownVerticalOffset }, { v, x -> v.dropDownVerticalOffset = x }),
         row<Spinner, Int>(Attr.DROP_DOWN_HORIZONTAL_OFFSET, int, { it.dropDownHorizontalOffset }, { v, x -> v.dropDownHorizontalOffset = x }),
         row<Spinner, List<String>>(Attr.SPINNER_ENTRIES, entries, { null }, { v, x -> v.adapter = android.widget.ArrayAdapter(v.context, android.R.layout.simple_spinner_item, x).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) } }, { it.adapter = null }),
+        row<CollapsingToolbarLayout, Boolean>(Attr.CTL_TITLE_ENABLED, flag, { it.isTitleEnabled }, { v, x -> v.isTitleEnabled = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_TITLE_COLLAPSE_MODE, int, { it.titleCollapseMode }, { v, x -> v.titleCollapseMode = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_EXPANDED_TITLE_GRAVITY, int, { it.expandedTitleGravity }, { v, x -> v.expandedTitleGravity = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_COLLAPSED_TITLE_GRAVITY, int, { it.collapsedTitleGravity }, { v, x -> v.collapsedTitleGravity = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_EXPANDED_TITLE_TEXT_SIZE, int, { it.expandedTitleTextSize.toInt() }, { v, x -> v.expandedTitleTextSize = x.toFloat() }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_COLLAPSED_TITLE_TEXT_SIZE, int, { it.collapsedTitleTextSize.toInt() }, { v, x -> v.collapsedTitleTextSize = x.toFloat() }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_CONTENT_SCRIM, color, { 0 }, { v, x -> v.setContentScrimColor(x) }, { it.contentScrim = null }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_STATUS_BAR_SCRIM, color, { 0 }, { v, x -> v.setStatusBarScrimColor(x) }, { it.statusBarScrim = null }),
+        row<CollapsingToolbarLayout, ColorStateList>(Attr.CTL_EXPANDED_TITLE_COLOR, csl, { null }, { v, x -> v.setExpandedTitleTextColor(x) }),
+        row<CollapsingToolbarLayout, ColorStateList>(Attr.CTL_COLLAPSED_TITLE_COLOR, csl, { null }, { v, x -> v.setCollapsedTitleTextColor(x) }),
     )
 
     private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()

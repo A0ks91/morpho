@@ -66,3 +66,7 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 ## Attrs batch B
 
 SwitchCompat `thumbTintMode`/`trackTintMode`/`textOn`/`textOff`; ImageView `tintMode`; TextView `drawableTintMode`; SeekBar `tickMarkTintMode`; CheckedTextView `checkMarkTintMode`; Chip `checkable`; Toolbar content insets (left, right, startWithNavigation, endWithActions); MaterialToolbar `navigationIconTint`, `logoScaleType`; Spinner `prompt`, `dropDownWidth`, offsets, `entries`. Not covered: TextInputLayout's remaining style attrs, NavigationView `headerLayout`, CollapsingToolbarLayout title attrs (next batch).
+
+## Attrs batch C
+
+CollapsingToolbarLayout: `titleEnabled`, `titleCollapseMode`, expanded/collapsed title gravity, text size and text color, `contentScrim`, `statusBarScrim` (colors). Still open: TextInputLayout style attrs, NavigationView `headerLayout`, AppBarLayout `liftOnScrollColor`.

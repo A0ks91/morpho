@@ -518,6 +518,16 @@ public object Attr {
     public const val DROP_DOWN_WIDTH: Int = 1711
     public const val DROP_DOWN_VERTICAL_OFFSET: Int = 1712
     public const val DROP_DOWN_HORIZONTAL_OFFSET: Int = 1713
+    public const val CTL_TITLE_ENABLED: Int = 1715
+    public const val CTL_TITLE_COLLAPSE_MODE: Int = 1716
+    public const val CTL_EXPANDED_TITLE_GRAVITY: Int = 1717
+    public const val CTL_COLLAPSED_TITLE_GRAVITY: Int = 1718
+    public const val CTL_EXPANDED_TITLE_TEXT_SIZE: Int = 1719
+    public const val CTL_COLLAPSED_TITLE_TEXT_SIZE: Int = 1720
+    public const val CTL_CONTENT_SCRIM: Int = 1721
+    public const val CTL_STATUS_BAR_SCRIM: Int = 1722
+    public const val CTL_EXPANDED_TITLE_COLOR: Int = 1723
+    public const val CTL_COLLAPSED_TITLE_COLOR: Int = 1724
     public const val SPINNER_ENTRIES: Int = 1714
 
     // ProgressBar extras (1570-1579)
@@ -781,6 +791,16 @@ public object Attr {
             DROP_DOWN_WIDTH to "dropDownWidth",
             DROP_DOWN_VERTICAL_OFFSET to "dropDownVerticalOffset",
             DROP_DOWN_HORIZONTAL_OFFSET to "dropDownHorizontalOffset",
+            CTL_TITLE_ENABLED to "titleEnabled",
+            CTL_TITLE_COLLAPSE_MODE to "titleCollapseMode",
+            CTL_EXPANDED_TITLE_GRAVITY to "expandedTitleGravity",
+            CTL_COLLAPSED_TITLE_GRAVITY to "collapsedTitleGravity",
+            CTL_EXPANDED_TITLE_TEXT_SIZE to "expandedTitleTextSize",
+            CTL_COLLAPSED_TITLE_TEXT_SIZE to "collapsedTitleTextSize",
+            CTL_CONTENT_SCRIM to "contentScrim",
+            CTL_STATUS_BAR_SCRIM to "statusBarScrim",
+            CTL_EXPANDED_TITLE_COLOR to "expandedTitleTextColor",
+            CTL_COLLAPSED_TITLE_COLOR to "collapsedTitleTextColor",
             SPINNER_ENTRIES to "entries",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",

@@ -110,4 +110,11 @@ class FamilyAttrsTest {
         val ch = inflate("Chip", "\"checkable\":true") as com.google.android.material.chip.Chip
         assertEquals(true, ch.isCheckable)
     }
+
+    @Test fun collapsingToolbar() {
+        val c = inflate("CollapsingToolbarLayout", "\"titleEnabled\":false,\"titleCollapseMode\":1,\"expandedTitleGravity\":17,\"collapsedTitleGravity\":5,\"expandedTitleTextSize\":30,\"collapsedTitleTextSize\":18,\"contentScrim\":\"#FF0000\",\"statusBarScrim\":\"#00FF00\"") as com.google.android.material.appbar.CollapsingToolbarLayout
+        assertEquals(false, c.isTitleEnabled); assertEquals(1, c.titleCollapseMode); assertEquals(17, c.expandedTitleGravity); assertEquals(5, c.collapsedTitleGravity)
+        assertEquals(30, c.expandedTitleTextSize.toInt()); assertEquals(18, c.collapsedTitleTextSize.toInt())
+        assertNotNull(c.contentScrim); assertNotNull(c.statusBarScrim)
+    }
 }
