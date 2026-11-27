@@ -86,4 +86,22 @@ class BarsTest {
     }
 
     @Test fun bottomSheetOutsideCoordinatorDoesNotCrash() { inflate("BottomSheet", "\"peekHeight\":\"64px\"") }
+
+    @Test fun sideSheetBecomesABehaviorInCoordinator() {
+        val json = """{"version":1,"root":{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+          {"type":"SideSheet","attributes":{"sheetState":"expanded","draggable":false,"hideFriction":0.5},"layoutParams":{"width":"300px","height":"match_parent"}}]}}"""
+        val root = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as androidx.coordinatorlayout.widget.CoordinatorLayout
+        val b = (root.getChildAt(0).layoutParams as androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams).behavior as com.google.android.material.sidesheet.SideSheetBehavior<*>
+        assertEquals(false, b.isDraggable); assertEquals(0.5f, b.hideFriction, 0.001f)
+        assertEquals(com.google.android.material.sidesheet.SideSheetBehavior.STATE_EXPANDED, b.state)
+    }
+
+    @Test fun sideSheetOutsideCoordinatorDoesNotCrash() { inflate("SideSheet", "\"sheetState\":\"expanded\"") }
+
+    @Test fun navigationBarsRegisteredWithGravity() {
+        val b = inflate("BottomNavigationView", "\"itemGravity\":\"center\"") as com.google.android.material.bottomnavigation.BottomNavigationView
+        assertEquals(com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_CENTER, b.itemGravity)
+        val r = inflate("NavigationRailView", "\"itemGravity\":\"top_center\",\"menuGravity\":\"center\"") as com.google.android.material.navigationrail.NavigationRailView
+        assertEquals(com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_TOP_CENTER, r.itemGravity)
+    }
 }

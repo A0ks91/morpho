@@ -68,3 +68,47 @@ internal class BottomSheetAdapter : ViewAdapter<MorphoBottomSheet> {
     }
     override fun reset(view: MorphoBottomSheet) { base.reset(view); view.peekHeight = -1; view.hideable = false }
 }
+
+/** A container that becomes a Material side sheet once it sits inside a CoordinatorLayout. `sheetState` (expanded, hidden), `draggable`, `hideFriction`. */
+internal class MorphoSideSheet(context: Context) : FrameLayout(context) {
+    var initialState: Int = com.google.android.material.sidesheet.SideSheetBehavior.STATE_HIDDEN
+    var draggable: Boolean = true
+    var hideFriction: Float = 0.1f
+
+    override fun setLayoutParams(params: android.view.ViewGroup.LayoutParams?) {
+        super.setLayoutParams(params)
+        install()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        install()
+    }
+
+    fun install() {
+        val lp = layoutParams as? CoordinatorLayout.LayoutParams ?: return
+        val b = (lp.behavior as? com.google.android.material.sidesheet.SideSheetBehavior<*>)
+            ?: com.google.android.material.sidesheet.SideSheetBehavior<MorphoSideSheet>().also { lp.behavior = it }
+        b.isDraggable = draggable
+        b.hideFriction = hideFriction
+        b.state = initialState
+    }
+}
+
+internal class SideSheetAdapter : ViewAdapter<MorphoSideSheet> {
+    private val base = FrameLayoutAdapter()
+    override fun createView(context: Context) = MorphoSideSheet(context)
+    override fun applyAttributes(view: MorphoSideSheet, blueprint: ViewBlueprint) {
+        base.applyAttributes(view, blueprint)
+        view.initialState = when (blueprint.string(Attr.SHEET_STATE)?.trim()?.lowercase()) {
+            "expanded" -> com.google.android.material.sidesheet.SideSheetBehavior.STATE_EXPANDED
+            else -> com.google.android.material.sidesheet.SideSheetBehavior.STATE_HIDDEN
+        }
+        view.draggable = blueprint.flag(Attr.SIDE_DRAGGABLE) ?: true
+        view.hideFriction = blueprint.floatOrNull(Attr.SIDE_HIDE_FRICTION)?.coerceIn(0f, 1f) ?: 0.1f
+        view.install()
+    }
+    override fun reset(view: MorphoSideSheet) {
+        base.reset(view); view.initialState = com.google.android.material.sidesheet.SideSheetBehavior.STATE_HIDDEN; view.draggable = true; view.hideFriction = 0.1f
+    }
+}

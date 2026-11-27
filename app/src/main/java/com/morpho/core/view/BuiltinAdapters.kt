@@ -237,6 +237,7 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("RangeSlider", com.morpho.view.adapter.RangeSliderAdapter())
         ViewFactoryRegistry.register("DrawerLayout", com.morpho.view.adapter.DrawerLayoutAdapter())
         ViewFactoryRegistry.register("Snackbar", com.morpho.view.adapter.SnackbarAdapter())
+        ViewFactoryRegistry.register("SideSheet", com.morpho.view.adapter.SideSheetAdapter())
         ViewFactoryRegistry.register("BottomSheet", com.morpho.view.adapter.BottomSheetAdapter())
         ViewFactoryRegistry.register("NavigationView", com.morpho.view.adapter.NavigationViewAdapter())
         ViewFactoryRegistry.register("NavigationRailView", com.morpho.view.adapter.NavigationRailViewAdapter())

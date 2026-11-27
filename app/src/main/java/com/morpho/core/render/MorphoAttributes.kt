@@ -568,6 +568,10 @@ public object Attr {
     public const val SV_AUTO_SHOW_KEYBOARD: Int = 1762
     public const val SV_USE_WINDOW_INSETS: Int = 1763
     public const val SV_STATUS_BAR_SPACER: Int = 1764
+    public const val SIDE_DRAGGABLE: Int = 1765
+    public const val SIDE_HIDE_FRICTION: Int = 1766
+    public const val NAVBAR_ITEM_GRAVITY: Int = 1767
+    public const val NAVBAR_MENU: Int = 1768
     public const val SPINNER_ENTRIES: Int = 1714
 
     // ProgressBar extras (1570-1579)
@@ -881,6 +885,10 @@ public object Attr {
             SV_AUTO_SHOW_KEYBOARD to "autoShowKeyboard",
             SV_USE_WINDOW_INSETS to "useWindowInsetsController",
             SV_STATUS_BAR_SPACER to "statusBarSpacerEnabled",
+            SIDE_DRAGGABLE to "draggable",
+            SIDE_HIDE_FRICTION to "hideFriction",
+            NAVBAR_ITEM_GRAVITY to "itemGravity",
+            NAVBAR_MENU to "menu",
             SPINNER_ENTRIES to "entries",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",

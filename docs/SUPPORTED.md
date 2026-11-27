@@ -82,3 +82,7 @@ TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextT
 ## Views batch 2
 
 `SearchBar` (text, hint, textCentered, liftOnScroll, strokeColor, strokeWidth, maxWidth, defaultScrollFlagsEnabled, onLoadAnimationFadeInEnabled), `MaterialSearchView` (Material SearchView; plain `SearchView` stays the framework one) (text, hint, searchPrefixText, animatedNavigationIcon, menuItemsAnimated, autoShowKeyboard, useWindowInsetsController, statusBarSpacerEnabled), `MaterialSplitButton`, `TabItem`. SearchBar `strokeColor` falls back to its background shape because Material throws when the theme gives no stroke colour. Not views: `SideSheet` is a behavior (`SideSheetBehavior`, `SideSheetDialog`), and `NavigationBarView` is abstract (use `BottomNavigationView` or `NavigationRailView`).
+
+## SideSheet and navigation bars
+
+`SideSheet` (new layout type, inside a CoordinatorLayout, installs `SideSheetBehavior`): `sheetState` (expanded, hidden), `draggable`, `hideFriction`. `BottomNavigationView` and `NavigationRailView` are the concrete `NavigationBarView` types and take `itemGravity` (top_center, center, start_center) and `menu` (a menu resource reference) on top of the earlier nav attrs. Still not supported: the `paddingTop/Bottom/StartSystemWindowInsets` flags of the rail and the style-resource attrs.

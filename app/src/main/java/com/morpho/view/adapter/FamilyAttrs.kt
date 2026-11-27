@@ -225,6 +225,8 @@ internal object FamilyAttrs {
         row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_AUTO_SHOW_KEYBOARD, flag, { it.isAutoShowKeyboard }, { v, x -> v.setAutoShowKeyboard(x) }),
         row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_USE_WINDOW_INSETS, flag, { it.isUseWindowInsetsController }, { v, x -> v.setUseWindowInsetsController(x) }),
         row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_STATUS_BAR_SPACER, flag, { true }, { v, x -> v.setStatusBarSpacerEnabled(x) }),
+        row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.NAVBAR_ITEM_GRAVITY, { bp, id -> when (bp.string(id)?.trim()?.lowercase()?.replace("-", "_")) { "top_center" -> com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_TOP_CENTER; "center" -> com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_CENTER; "start_center" -> com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_START_CENTER; else -> null } }, { it.itemGravity }, { v, x -> v.itemGravity = x }),
+        row<com.google.android.material.navigation.NavigationBarView, String>(Attr.NAVBAR_MENU, { bp, id -> bp.string(id) }, { null }, { v, x -> com.morpho.core.render.MorphoResources.idOf(v.context, x, "menu").takeIf { it != 0 }?.let { v.inflateMenu(it) } }, { it.menu.clear() }),
     )
 
     private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()
