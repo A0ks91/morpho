@@ -39,4 +39,30 @@ class NativeMapperTest {
         assertTrue((spec as NativeSpec.Box).children.single() is NativeSpec.Unsupported)
         assertEquals(listOf("WebView"), seen)
     }
+
+    @Test fun editTextCheckBoxSwitchSliderMap() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"EditText","attributes":{"text":"x","hint":"Name"},"interaction":{"onTextChanged":{"action":"typed"}}},
+            {"type":"CheckBox","attributes":{"text":"Agree","checked":true},"interaction":{"onCheckedChanged":{"action":"toggled"}}},
+            {"type":"Switch","attributes":{"checked":false}},
+            {"type":"SeekBar","attributes":{"progress":30,"max":50},"interaction":{"onProgressChanged":{"action":"vol"}}}]}""") as NativeSpec.Column
+        val tf = spec.children[0] as NativeSpec.TextField
+        assertEquals("x", tf.text); assertEquals("Name", tf.hint); assertEquals("typed", tf.action)
+        val cb = spec.children[1] as NativeSpec.CheckBox
+        assertEquals(true, cb.checked); assertEquals("toggled", cb.action)
+        val sw = spec.children[2] as NativeSpec.Switch
+        assertEquals(false, sw.checked)
+        val sl = spec.children[3] as NativeSpec.Slider
+        assertEquals(30f, sl.value); assertEquals(50f, sl.valueTo); assertEquals("vol", sl.action)
+    }
+
+    @Test fun imageAndSpacerMap() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"ImageView","attributes":{"src":"@drawable/logo","contentDescription":"Logo","width":"48dp","height":"48dp"}},
+            {"type":"Space","attributes":{"width":"8dp","height":"16dp"}}]}""") as NativeSpec.Column
+        val img = spec.children[0] as NativeSpec.Image
+        assertEquals("logo", img.drawableName); assertEquals("Logo", img.contentDescription); assertEquals(48f, img.widthDp)
+        val sp = spec.children[1] as NativeSpec.Spacer
+        assertEquals(8f, sp.widthDp); assertEquals(16f, sp.heightDp)
+    }
 }

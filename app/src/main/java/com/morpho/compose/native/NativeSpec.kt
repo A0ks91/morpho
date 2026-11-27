@@ -22,6 +22,48 @@ public sealed interface NativeSpec {
     public data class Button(
         val text: String,
         val action: String? = null,
+        val enabled: Boolean = true,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
+    public data class TextField(
+        val text: String,
+        val hint: String? = null,
+        val action: String? = null,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
+    public data class CheckBox(
+        val text: String,
+        val checked: Boolean = false,
+        val action: String? = null,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
+    public data class Switch(
+        val text: String,
+        val checked: Boolean = false,
+        val action: String? = null,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
+    public data class Slider(
+        val value: Float,
+        val valueFrom: Float = 0f,
+        val valueTo: Float = 100f,
+        val action: String? = null,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
+    public data class Spacer(val widthDp: Float = 0f, val heightDp: Float = 0f) : NativeSpec {
+        override val paddingDp: Float = 0f
+    }
+
+    public data class Image(
+        val drawableName: String,
+        val contentDescription: String? = null,
+        val widthDp: Float = 0f,
+        val heightDp: Float = 0f,
         override val paddingDp: Float = 0f
     ) : NativeSpec
 
@@ -49,6 +91,38 @@ public object NativeMapper {
             "Button", "MaterialButton" -> NativeSpec.Button(
                 text = a["text"]?.toString().orEmpty(),
                 action = node.interaction?.get("onClick")?.action,
+                paddingDp = pad
+            )
+            "EditText", "TextInputEditText", "AppCompatEditText" -> NativeSpec.TextField(
+                text = a["text"]?.toString().orEmpty(),
+                hint = a["hint"]?.toString(),
+                action = node.interaction?.get("onTextChanged")?.action,
+                paddingDp = pad
+            )
+            "CheckBox" -> NativeSpec.CheckBox(
+                text = a["text"]?.toString().orEmpty(),
+                checked = a["checked"] == true || a["checked"] == "true",
+                action = node.interaction?.get("onCheckedChanged")?.action,
+                paddingDp = pad
+            )
+            "Switch", "SwitchCompat", "MaterialSwitch" -> NativeSpec.Switch(
+                text = a["text"]?.toString().orEmpty(),
+                checked = a["checked"] == true || a["checked"] == "true",
+                action = node.interaction?.get("onCheckedChanged")?.action,
+                paddingDp = pad
+            )
+            "SeekBar", "Slider" -> NativeSpec.Slider(
+                value = dp(a["progress"]).takeIf { it > 0f } ?: dp(a["value"]),
+                valueFrom = dp(a["valueFrom"]),
+                valueTo = dp(a["valueTo"]).takeIf { it > 0f } ?: dp(a["max"]).takeIf { it > 0f } ?: 100f,
+                action = node.interaction?.get("onProgressChanged")?.action,
+                paddingDp = pad
+            )
+            "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
+            "ImageView", "ImageButton" -> NativeSpec.Image(
+                drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),
+                contentDescription = a["contentDescription"]?.toString(),
+                widthDp = dp(a["width"]), heightDp = dp(a["height"]),
                 paddingDp = pad
             )
             else -> { onUnsupported(node.type); NativeSpec.Unsupported(node.type) }
