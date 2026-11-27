@@ -131,7 +131,14 @@ internal object FamilyAttrs {
     private inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit, noinline clear: ((V) -> Unit)? = null) =
         FamilyAttr(id, V::class.java, parse, get, set, clear)
 
+    private fun inset(id: Int, side: Int) =
+        row<NavigationBarView, Boolean>(id, flag, { false }, { v, x -> InsetPadding.set(v, side, x) })
+
     private val table: List<FamilyAttr<*, *>> = listOf(
+        inset(Attr.PADDING_TOP_SYSTEM_INSETS, InsetPadding.TOP),
+        inset(Attr.PADDING_BOTTOM_SYSTEM_INSETS, InsetPadding.BOTTOM),
+        inset(Attr.PADDING_START_SYSTEM_INSETS, InsetPadding.START),
+        inset(Attr.PADDING_END_SYSTEM_INSETS, InsetPadding.END),
         row<View, (View) -> Unit>(Attr.SHAPE_APPEARANCE, shapeStyle, shapeSnapshot, { v, f -> f(v) }),
         row<View, (View) -> Unit>(Attr.SHAPE_APPEARANCE_OVERLAY, shapeStyle, shapeSnapshot, { v, f -> f(v) }),
         row<TextView, (TextView) -> Unit>(Attr.TEXT_APPEARANCE, textStyle, textSnapshot, { v, f -> f(v) }),

@@ -227,6 +227,10 @@ public object Attr {
     public const val SHAPE_APPEARANCE: Int = 1310
     public const val SHAPE_APPEARANCE_OVERLAY: Int = 1769
     public const val TEXT_APPEARANCE: Int = 1770
+    public const val PADDING_TOP_SYSTEM_INSETS: Int = 1771
+    public const val PADDING_BOTTOM_SYSTEM_INSETS: Int = 1772
+    public const val PADDING_START_SYSTEM_INSETS: Int = 1773
+    public const val PADDING_END_SYSTEM_INSETS: Int = 1774
     public const val ELEVATION_OVERLAY_ENABLED: Int = 1311
     public const val ENSURE_MIN_TOUCH_TARGET_SIZE: Int = 1312
     public const val BACKGROUND_TINT_LIST: Int = 1313
@@ -994,6 +998,10 @@ public object Attr {
             SHAPE_APPEARANCE to "shapeAppearance",
             SHAPE_APPEARANCE_OVERLAY to "shapeAppearanceOverlay",
             TEXT_APPEARANCE to "textAppearance",
+            PADDING_TOP_SYSTEM_INSETS to "paddingTopSystemWindowInsets",
+            PADDING_BOTTOM_SYSTEM_INSETS to "paddingBottomSystemWindowInsets",
+            PADDING_START_SYSTEM_INSETS to "paddingStartSystemWindowInsets",
+            PADDING_END_SYSTEM_INSETS to "paddingEndSystemWindowInsets",
             ELEVATION_OVERLAY_ENABLED to "elevationOverlayEnabled",
             ENSURE_MIN_TOUCH_TARGET_SIZE to "ensureMinTouchTargetSize",
             BACKGROUND_TINT_LIST to "backgroundTintList",

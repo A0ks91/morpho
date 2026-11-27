@@ -93,3 +93,8 @@ Progress delay edge cases: a view detached during a show wait is made visible an
 ## Style-resource attrs
 
 `shapeAppearance` and `shapeAppearanceOverlay` (`@style/...`) on every Shapeable view (cards, buttons, image views, FAB, chips): the style is resolved through MorphoResources and applied with `ShapeAppearanceModel.builder`. `textAppearance` (`@style/...`) on every TextView via `setTextAppearance`. A bad reference is ignored. A pooled view gets its original shape, text size, colors, typeface, letter spacing, shadow and all-caps back on reset. Tested.
+
+
+## System window insets
+
+`paddingTopSystemWindowInsets`, `paddingBottomSystemWindowInsets`, `paddingStartSystemWindowInsets`, `paddingEndSystemWindowInsets` on NavigationRailView, BottomNavigationView and every NavigationBarView (`InsetPadding.kt`). The view's own padding is captured once, so repeated inset passes never stack; the start and end sides follow the layout direction. A pooled view gets its padding back and stops listening on reset. Tested.
