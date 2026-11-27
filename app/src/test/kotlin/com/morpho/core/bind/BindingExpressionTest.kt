@@ -56,3 +56,18 @@ class BindingExpressionTest {
         assertEquals(0, eval("4 / 0"))
     }
 }
+
+/** Full review #9: a method reference is dead syntax, never a silent hash. */
+class MethodReferenceSyntaxTest {
+
+    @Test fun methodReferenceFailsClearly() {
+        val ex = runCatching { com.morpho.core.bind.ExpressionParser.parse("vm::onTap") }.exceptionOrNull()
+        assert(ex is IllegalArgumentException) { "expected IllegalArgumentException, got $ex" }
+        assert(ex!!.message!!.contains("::")) { "message should name the syntax: ${ex.message}" }
+    }
+
+    @Test fun methodReferenceDeepPathFailsClearly() {
+        val ex = runCatching { com.morpho.core.bind.ExpressionParser.parse("a.b.c::run") }.exceptionOrNull()
+        assert(ex is IllegalArgumentException) { "expected IllegalArgumentException, got $ex" }
+    }
+}

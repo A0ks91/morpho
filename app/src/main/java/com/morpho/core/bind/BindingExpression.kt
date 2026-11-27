@@ -127,18 +127,13 @@ internal object ExpressionParser {
         val trimmed = source.trim()
         val methodIdx = trimmed.indexOf("::")
         if (methodIdx > 0 && methodIdx < trimmed.length - 2) {
-            val path = trimmed.substring(0, methodIdx)
-            val method = trimmed.substring(methodIdx + 2).trim()
-            val ids = mutableListOf<Int>()
-            var p = 0
-            val s = path.trim()
-            while (p < s.length) {
-                val start = p
-                while (p < s.length && s[p] != '.') p++
-                if (p > start) ids.add(idFor(s.substring(start, p)))
-                if (p < s.length && s[p] == '.') p++
-            }
-            return intArrayOf(VAL_METHOD, ids.size) + ids + idFor(method)
+            // Full review #9: `foo::bar` used to compile to VAL_METHOD, which evaluated to an
+            // opaque hash - never an invocation, never an error. There is no documented use of
+            // method references in value bindings, so reject them clearly instead. The VAL_METHOD
+            // opcode and its evaluator stay so older compiled layouts keep loading.
+            throw IllegalArgumentException(
+                "Method references ('::') are not supported in binding expressions: $trimmed"
+            )
         }
         val out = ExprOutput()
         compile(SourceCursor(trimmed), out)
