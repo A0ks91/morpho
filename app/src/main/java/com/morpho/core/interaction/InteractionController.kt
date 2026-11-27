@@ -25,7 +25,7 @@ internal class InteractionController {
 
     fun bind(view: View, blueprint: ViewBlueprint) {
         val keys = blueprint.interactKeys
-        if (keys.isEmpty()) return
+        if (keys.isEmpty()) { clearEvents(view); return }
         // Fresh blueprint: start from its events only (a patched view drops events it no longer has).
         var tag: InteractionTag? = null
         for (i in keys.indices) {
@@ -33,9 +33,21 @@ internal class InteractionController {
             if (id !in EVENT_IDS) continue
             tag = (tag ?: InteractionTag.EMPTY).with(id, blueprint.interactActions[i])
         }
-        if (tag == null) return
+        if (tag == null) { clearEvents(view); return }
         MorphoTags.setInteractionData(view, tag)
         install(view, tag)
+    }
+
+    /**
+     * A blueprint with no (valid) events removes what a previous blueprint
+     * installed: without this a patched or recycled view kept firing stale
+     * actions (full review F5).
+     */
+    private fun clearEvents(view: View) {
+        if (MorphoTags.getInteractionData(view) == null &&
+            view.getTag(MorphoTags.KEY_INSTALLED_EVENTS) == null) return
+        MorphoTags.setInteractionData(view, null)
+        scrub(view)
     }
 
     companion object {
