@@ -69,3 +69,19 @@ A direct XML to MRPH writer would skip the LayoutNode objects and attribute maps
 ## Round 5: hand-written JSON scanner (JVM, 601 nodes, back-to-back runs)
 
 JSON parse 365.8 us to 298.1 us (about 18% faster). The Moshi JsonReader and okio buffer are replaced by a single-pass scanner over the decoded String (`JsonLayoutScanner`): no token objects, substring for strings without escapes, a digit loop for small integers. Same tree as before. Whole numbers too big for Int now stay Long instead of becoming Float. MorphoML (320 to 331 us) and MRPH (50 us) are unchanged in the same runs. Machine noise is up to 2x, so read the ratio only.
+
+## Round 6: allocation per op and an inflate profile (JVM, Robolectric, one JVM per row group)
+
+Method: `ThreadMXBean.getThreadAllocatedBytes` around 300 iterations after 300 warmup runs (100 and 100 for inflate). A synthetic tree of N cards (LinearLayout with TextView, ImageView, Button), 41 and 161 nodes. A throwaway test did the measuring; it is not committed. Times vary up to 2x between runs, so read the bytes first.
+
+| step | 41 nodes | 161 nodes |
+|---|---|---|
+| JSON parse to LayoutNode | 78.8 KB/op | 275.7 KB/op |
+| compile to ViewBlueprint | 41.7 KB/op | 126-134 KB/op |
+| inflate to real views | 544 KB/op | 2.14 MB/op |
+| floor: build the same views by hand with plain Android calls | 528 KB/op | 2.09 MB/op |
+
+- Inflate allocates about 2.5% more than building the same views by hand, so memory is at the floor for this tree. Parse and compile together are under 20% of inflate's bytes.
+- A sampling profile of 161-node inflate (about 2400 samples): 81% of the time is inside `ViewPool.acquire`, which is the Android view constructor (the Button alone is 52%, mostly theme attribute resolution under Robolectric). Morpho's own `applyAttributes` work is about 15%, and no single Morpho function is above 3%.
+- So there is no cheap hotspot left on this path. What helps is not constructing views at all: pooling, the blueprint cache and the incremental patch, which already exist.
+- Not measured: a real device, where view construction costs differ from Robolectric.
