@@ -50,7 +50,7 @@ internal class ViewInflator(private val context: Context) {
         // focusable and clickable (full review F7).
         if (blueprint.id != null && MorphoTags.getBlueprintId(view) == blueprint.id && ((view as? ViewGroup)?.childCount ?: 0) > 0) {
             @Suppress("UNCHECKED_CAST")
-            val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>
+            val adapter = ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
             adapter?.applyAttributes(view, blueprint)
             applyStateFlags(view, blueprint)
             interactionController.bind(view, blueprint)
@@ -68,7 +68,7 @@ internal class ViewInflator(private val context: Context) {
         view.id = blueprint.id?.let { stableViewId(it) } ?: View.NO_ID
 
         @Suppress("UNCHECKED_CAST")
-        val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>
+        val adapter = ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
             ?: throw IllegalArgumentException("No adapter registered for type: ${blueprint.type}")
 
         // Simplified - both branches did the same thing

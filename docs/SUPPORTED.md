@@ -1,0 +1,46 @@
+# Supported views and attributes
+
+This is the explicit list. Anything not on it never crashes: an unknown view type inflates as a plain container
+(View path) or an empty placeholder (Compose path), and unknown or malformed attributes are ignored. Both are covered
+by `NeverCrashTest`.
+
+## Views, View path (every one is created by `BuiltinAdapters`)
+
+Layouts: LinearLayout, FrameLayout, ConstraintLayout (with Guideline, Barrier), CoordinatorLayout, GridLayout,
+FlexboxLayout, DrawerLayout, ScrollView, NestedScrollView, HorizontalScrollView, SwipeRefreshLayout, RadioGroup,
+ViewFlipper, AppBarLayout, CollapsingToolbarLayout, ChipGroup.
+
+Text and input: TextView, EditText, AppCompatEditText, TextInputEditText, TextInputLayout, AutoCompleteTextView,
+SearchView, Button, MaterialButton, CheckBox, RadioButton, ToggleButton, Switch, SwitchCompat, MaterialSwitch,
+Chip, TextClock, Chronometer.
+
+Range and progress: SeekBar, Slider, RangeSlider, RatingBar, ProgressBar, LinearProgressIndicator,
+CircularProgressIndicator, NumberPicker, DatePicker, TimePicker, CalendarView.
+
+Lists and navigation: RecyclerView, ListView, GridView, Spinner, TabLayout, Toolbar, MaterialToolbar, BottomAppBar,
+BottomNavigationView, NavigationView.
+
+Other: View, Space, ImageView, ImageButton, CardView, MaterialCardView, MaterialDivider, FloatingActionButton,
+ExtendedFloatingActionButton, WebView, VideoView, ComposeView.
+
+## Views, native Compose path
+
+LinearLayout (Row/Column), ConstraintLayout (chains, ratio, percent, guidelines, barriers, baseline), FrameLayout,
+CardView, ScrollView, NestedScrollView, HorizontalScrollView, TextView, Button, MaterialButton, EditText,
+TextInputEditText, AppCompatEditText, CheckBox, Switch, SwitchCompat, MaterialSwitch, SeekBar, Slider, ProgressBar,
+LinearProgressIndicator, CircularProgressIndicator, RadioButton, View, Space, Guideline, Barrier, RecyclerView,
+ListView, GridView, WebView, Chip, FloatingActionButton, ExtendedFloatingActionButton, ImageView, ImageButton.
+Types not listed here are reported as unsupported and skipped.
+
+## Attributes
+
+The full attribute table, with ids, names and types, is `docs/morpho-layout.schema.json` (generated from the
+`MorphoAttributes` table and pinned by `LayoutSchemaTest`). Shape and state attributes that work on every view on
+both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradient` (`linear(#c1, #c2, angle)`),
+`backgroundDisabled`, `backgroundPressed`, `backgroundFocused`, `backgroundSelected`, `backgroundChecked`,
+`elevation`, `alpha`, `layoutDirection`.
+
+## Known limits
+
+- Shadow pixels are not covered by tests (Robolectric draws no shadow in a software Bitmap).
+- Compose focused-state backgrounds depend on the view being focusable.

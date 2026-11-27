@@ -33,6 +33,9 @@ public object ViewFactoryRegistry {
         return dynamic[type]
     }
 
+    /** Adapter for [type], or the FrameLayout adapter when the type is unknown, so an unknown view never crashes inflation. */
+    public fun getAdapterOrFallback(type: String): ViewAdapter<out View>? = getAdapter(type) ?: getAdapter("FrameLayout")
+
     // Resolved superclass-chain results cached per concrete class (#21).
     private val classLookupCache = java.util.concurrent.ConcurrentHashMap<Class<*>, ViewAdapter<out View>?>()
 

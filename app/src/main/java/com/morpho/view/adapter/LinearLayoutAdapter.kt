@@ -20,10 +20,12 @@ internal class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
     override fun applyAttributes(view: LinearLayout, blueprint: ViewBlueprint) {
         ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
 
-        view.orientation = blueprint.getIntAttr(Attr.ORIENTATION, -1).let {
+        val orientation = blueprint.getIntAttr(Attr.ORIENTATION, -1).let {
             if (it != -1) it
             else parseOrientation(blueprint.getStringAttr(Attr.ORIENTATION) ?: "")
         }
+        // AppBarLayout is always vertical and throws on a horizontal orientation (the default here).
+        if (view !is com.google.android.material.appbar.AppBarLayout) view.orientation = orientation
 
         view.gravity = blueprint.getIntAttr(Attr.GRAVITY, -1).let {
             if (it != -1) it
