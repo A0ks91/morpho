@@ -260,7 +260,7 @@ object MorphoCodegen {
             "attrs = $attrExpr, " +
             "interactKeys = $keysExpr, " +
             "interactActions = $actionsExpr, " +
-            "layoutParams = ${layoutParamsExpr(node.layoutParams)}, " +
+            "layoutParams = ${layoutParamsExpr(node.layoutParams, usesResources)}, " +
             "children = $childrenExpr, " +
             "flags = ${flags(node.attributes, node.interactions)})"
     }
@@ -279,23 +279,48 @@ object MorphoCodegen {
      * in the pack would read as false). The SparseArray is the complete, correct
      * store; precompilation already removes the JSON parse, which is the win.
      */
-    private fun layoutParamsExpr(lp: Map<String, Any?>?): String {
+    private val CORE_LP_PARAMS = setOf(
+        "width", "height", "margin", "marginHorizontal", "marginVertical", "marginLeft", "marginTop",
+        "marginRight", "marginBottom", "marginStart", "marginEnd", "weight", "gravity", "layoutGravity", "layout_gravity"
+    )
+
+    /** Mirrors BlueprintCompiler.parseLayoutParams exactly: same precedence, same sentinels. */
+    private fun layoutParamsExpr(lp: Map<String, Any?>?, usesResources: Boolean): String {
         val w = dim(lp?.get("width"))
         val h = dim(lp?.get("height"))
         val weight = (lp?.get("weight") as? Number)?.toFloat() ?: 0f
-        val margin = (lp?.get("margin") as? Number)?.toInt() ?: 0
-        val ml = (lp?.get("marginLeft") as? Number)?.toInt() ?: margin
-        val mt = (lp?.get("marginTop") as? Number)?.toInt() ?: margin
-        val mr = (lp?.get("marginRight") as? Number)?.toInt() ?: margin
-        val mb = (lp?.get("marginBottom") as? Number)?.toInt() ?: margin
-        return "LayoutParamsBlueprint($w, $h, Margins($ml, $mt, $mr, $mb), ${weight}f, -1)"
+        val margin = num(lp?.get("margin")) ?: 0
+        val horizontal = num(lp?.get("marginHorizontal")) ?: margin
+        val vertical = num(lp?.get("marginVertical")) ?: margin
+        val ml = num(lp?.get("marginLeft")) ?: horizontal
+        val mt = num(lp?.get("marginTop")) ?: vertical
+        val mr = num(lp?.get("marginRight")) ?: horizontal
+        val mb = num(lp?.get("marginBottom")) ?: vertical
+        val ms = num(lp?.get("marginStart")) ?: Int.MIN_VALUE
+        val me = num(lp?.get("marginEnd")) ?: Int.MIN_VALUE
+        val marginsExpr =
+            if (ml == 0 && mt == 0 && mr == 0 && mb == 0 && ms == Int.MIN_VALUE && me == Int.MIN_VALUE) "Margins.ZERO"
+            else "Margins($ml, $mt, $mr, $mb, $ms, $me)"
+        val gravityValue = lp?.get("layoutGravity") ?: lp?.get("layout_gravity") ?: lp?.get("gravity")
+        val gravityExpr = when (gravityValue) {
+            null -> "-1"
+            is Number -> gravityValue.toInt().toString()
+            else -> "com.morpho.core.parser.PrecompiledSupport.gravity(${stringLiteral(gravityValue.toString())})"
+        }
+        val extras = lp.orEmpty().filterKeys { it !in CORE_LP_PARAMS }.filterValues { it != null }
+        val extrasExpr = if (extras.isEmpty()) "null"
+        else "mapOf(${extras.entries.joinToString(", ") { (k, v) -> "${stringLiteral(k)} to ${valueExpr(v, usesResources)}" }})"
+        return "LayoutParamsBlueprint(width = $w, height = $h, margins = $marginsExpr, weight = ${weight}f, gravity = $gravityExpr, extras = $extrasExpr)"
     }
 
-    private fun dim(v: Any?): Int = when (v) {
-        "match_parent" -> LayoutParamsBlueprintConst.MATCH_PARENT
-        "wrap_content" -> LayoutParamsBlueprintConst.WRAP_CONTENT
-        is Number -> v.toInt()
-        else -> LayoutParamsBlueprintConst.WRAP_CONTENT
+    private fun num(v: Any?): Int? = (v as? Number)?.toInt()
+
+    private fun dim(v: Any?): String = when (v) {
+        "match_parent" -> "-1"
+        "wrap_content" -> "-2"
+        is Number -> v.toInt().toString()
+        is String -> "com.morpho.core.parser.PrecompiledSupport.dimensionPx(${stringLiteral(v)})"
+        else -> "-2"
     }
 
     private object LayoutParamsBlueprintConst {

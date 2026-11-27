@@ -150,7 +150,7 @@ class MorphoCodegenTest {
         assertTrue(src.contains("m[\"sample_login\"]"))
         assertTrue(src.contains("type = \"LinearLayout\""))
         assertTrue(src.contains("put(Attr.ORIENTATION, \"vertical\")"))
-        assertTrue(src.contains("LayoutParamsBlueprint(-1, -2, Margins(0, 80, 0, 0), 0.0f, -1)"))
+        assertTrue(src.contains("LayoutParamsBlueprint(width = -1, height = -2, margins = Margins(0, 80, 0, 0, -2147483648, -2147483648), weight = 0.0f, gravity = -1, extras = null)"))
         assertTrue(src.contains("ActionBinding(\"toast\", target = \"Hi\")"))
         assertTrue(src.contains("Attr.ON_CLICK"))
     }
@@ -189,5 +189,44 @@ class MorphoCodegenTest {
         assertFalse(MorphoCodegen.isValidIdentifier("2bad"))
         assertFalse(MorphoCodegen.isValidIdentifier("with space"))
         assertFalse(MorphoCodegen.isValidIdentifier("class"))
+    }
+}
+
+/** Full review #10: generated layout params must match the runtime compiler. */
+class KspLayoutParamsParityTest {
+
+    private fun src(lp: Map<String, Any?>): String = MorphoCodegen.precompiledBlueprintsSource(
+        mapOf("l" to MorphoCodegen.LayoutNode(type = "TextView", id = null, attributes = null, layoutParams = lp, children = null)),
+        emptySet()
+    )
+
+    @Test fun `start end margins and horizontal vertical are carried`() {
+        val s = src(mapOf(
+            "width" to "match_parent", "height" to "wrap_content",
+            "marginHorizontal" to 8, "marginTop" to 2, "marginStart" to 4
+        ))
+        assertTrue(s, s.contains("Margins(8, 2, 8, 0, 4, -2147483648)"))
+    }
+
+    @Test fun `gravity names go through the runtime parser`() {
+        val s = src(mapOf("gravity" to "center|start"))
+        assertTrue(s, s.contains("gravity = com.morpho.core.parser.PrecompiledSupport.gravity(\"center|start\")"))
+        val numeric = src(mapOf("layoutGravity" to 17))
+        assertTrue(numeric, numeric.contains("gravity = 17"))
+    }
+
+    @Test fun `parent specific params land in extras`() {
+        val s = src(mapOf("layout_constraintTop_toTopOf" to "parent", "width" to "wrap_content", "height" to "wrap_content"))
+        assertTrue(s, s.contains("extras = mapOf(\"layout_constraintTop_toTopOf\" to \"parent\")"))
+    }
+
+    @Test fun `string dimensions resolve at runtime like the compiler does`() {
+        val s = src(mapOf("width" to "16dp", "height" to "wrap_content"))
+        assertTrue(s, s.contains("com.morpho.core.parser.PrecompiledSupport.dimensionPx(\"16dp\")"))
+    }
+
+    @Test fun `all zero margins collapse to the shared Margins ZERO`() {
+        val s = src(mapOf("width" to "wrap_content", "height" to "wrap_content"))
+        assertTrue(s, s.contains("Margins.ZERO"))
     }
 }
