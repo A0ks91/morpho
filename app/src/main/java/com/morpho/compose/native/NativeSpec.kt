@@ -118,6 +118,9 @@ public sealed interface NativeSpec {
 
     public data class Insets(val left: Float = 0f, val top: Float = 0f, val right: Float = 0f, val bottom: Float = 0f)
 
+    /** A linear gradient: [colors] from first to last at [angle] degrees (0 = left to right, 90 = top to bottom). */
+    public data class Gradient(val colors: List<Int>, val angle: Float = 0f)
+
     public enum class Visibility { VISIBLE, INVISIBLE }
 
     /** Size, weight, margin, background, alpha and visibility shared by every view type. */
@@ -134,7 +137,14 @@ public sealed interface NativeSpec {
         /** Per-side margin; added on top of [marginDp]. Zero when no side is set. */
         val margin: Insets = Insets(),
         /** Per-side padding applied inside the background, before the view's own uniform padding. */
-        val padding: Insets = Insets()
+        val padding: Insets = Insets(),
+        val cornerDp: Float = 0f,
+        val strokeArgb: Int? = null,
+        val strokeDp: Float = 0f,
+        val elevationDp: Float = 0f,
+        val gradient: Gradient? = null,
+        /** Background while the view is pressed (a minimal state-list selector). */
+        val pressedBackgroundArgb: Int? = null
     ) {
         val isDefault: Boolean get() = this == Style()
     }
@@ -165,7 +175,13 @@ public object NativeMapper {
             weight = dp(p("weight")),
             marginDp = dp(p("margin")),
             margin = insets("margin", ::p),
-            padding = insets("padding", ::p)
+            padding = insets("padding", ::p),
+            cornerDp = dp(a["cornerRadius"]),
+            strokeArgb = color(a["strokeColor"]),
+            strokeDp = dp(a["strokeWidth"]),
+            elevationDp = dp(a["elevation"]),
+            gradient = gradient(a["gradient"]),
+            pressedBackgroundArgb = color(a["backgroundPressed"])
         )
         if (visibility == "gone") return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
@@ -182,6 +198,17 @@ public object NativeMapper {
             right = side("Right", "End").takeIf { it != 0f } ?: h,
             bottom = side("Bottom").takeIf { it != 0f } ?: v
         )
+    }
+
+    /** "linear(#RRGGBB,#RRGGBB[,angle])" with two or more colors. Anything else is ignored. */
+    internal fun gradient(v: Any?): NativeSpec.Gradient? {
+        val s = (v as? String)?.trim() ?: return null
+        if (!s.startsWith("linear(") || !s.endsWith(")")) return null
+        val parts = s.substring(7, s.length - 1).split(',').map { it.trim() }
+        val colors = parts.mapNotNull { color(it) }
+        if (colors.size < 2) return null
+        val angle = parts.drop(colors.size).firstOrNull()?.toFloatOrNull() ?: 0f
+        return NativeSpec.Gradient(colors, angle)
     }
 
     private fun mapBase(node: LayoutNode, onUnsupported: (String) -> Unit): NativeSpec {

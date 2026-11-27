@@ -9,6 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -123,7 +129,38 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             if (st.margin != NativeSpec.Insets()) sm = sm.padding(st.margin.left.dp, st.margin.top.dp, st.margin.right.dp, st.margin.bottom.dp)
             if (st.fillWidth) sm = sm.fillMaxWidth() else if (st.widthDp > 0f) sm = sm.width(st.widthDp.dp)
             if (st.fillHeight) sm = sm.fillMaxHeight() else if (st.heightDp > 0f) sm = sm.height(st.heightDp.dp)
-            if (st.backgroundArgb != null) sm = sm.background(Color(st.backgroundArgb))
+            val shape = if (st.cornerDp > 0f) androidx.compose.foundation.shape.RoundedCornerShape(st.cornerDp.dp)
+                else androidx.compose.ui.graphics.RectangleShape
+            if (st.elevationDp > 0f) sm = sm.shadow(st.elevationDp.dp, shape)
+            var pressed = false
+            if (st.pressedBackgroundArgb != null) {
+                val down = remember { androidx.compose.runtime.mutableStateOf(false) }
+                pressed = down.value
+                sm = sm.pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        down.value = true
+                        waitForUpOrCancellation()
+                        down.value = false
+                    }
+                }
+            }
+            val fill = if (pressed) st.pressedBackgroundArgb else st.backgroundArgb
+            if (st.gradient != null && !pressed) {
+                val rad = Math.toRadians(st.gradient.angle.toDouble())
+                val dx = Math.cos(rad).toFloat(); val dy = Math.sin(rad).toFloat()
+                sm = sm.background(
+                    object : androidx.compose.ui.graphics.ShaderBrush() {
+                        override fun createShader(size: androidx.compose.ui.geometry.Size) =
+                            androidx.compose.ui.graphics.LinearGradientShader(
+                                androidx.compose.ui.geometry.Offset(size.width / 2f * (1 - dx), size.height / 2f * (1 - dy)),
+                                androidx.compose.ui.geometry.Offset(size.width / 2f * (1 + dx), size.height / 2f * (1 + dy)),
+                                st.gradient.colors.map { Color(it) }
+                            )
+                    }, shape
+                )
+            } else if (fill != null) sm = sm.background(Color(fill), shape)
+            if (st.strokeArgb != null && st.strokeDp > 0f) sm = sm.border(st.strokeDp.dp, Color(st.strokeArgb), shape)
             if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
                 sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
             }
