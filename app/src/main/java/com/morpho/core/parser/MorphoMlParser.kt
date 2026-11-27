@@ -37,7 +37,12 @@ internal class MorphoMlParser : LayoutParser {
             return node
         }
 
+        private var depth = 0
+
         private fun node(): LayoutNode {
+            if (depth >= MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max $MAX_LAYOUT_DEPTH)")
+            depth++
+            try {
             val name = identifier() ?: fail("Expected a view type such as Column or Text")
             val b = NodeBuilder(MorphoMlVocabulary.typeFor(name))
             MorphoMlVocabulary.defaultsFor(name)?.let { (k, v) -> b.attributes[k] = v }
@@ -58,6 +63,7 @@ internal class MorphoMlParser : LayoutParser {
                 b.children = kids
             }
             return b.build()
+            } finally { depth-- }
         }
 
         private fun args(b: NodeBuilder) {

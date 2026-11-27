@@ -3,6 +3,13 @@ package com.morpho.core.parser
 import com.morpho.core.lifecycle.PersistenceMode
 
 /**
+ * Maximum node/value nesting any parser accepts. Deeper input fails with a clean
+ * parse error instead of a StackOverflowError (review round 4 F1); real layouts
+ * nest a few dozen levels at most.
+ */
+internal const val MAX_LAYOUT_DEPTH: Int = 200
+
+/**
  * Hand-written single-pass scanner for the layout JSON document
  * `{version, data, root}`. It reads a String directly (no okio buffer, no token
  * objects) and builds the same [LayoutNode] tree as the Moshi path did.
@@ -13,6 +20,12 @@ import com.morpho.core.lifecycle.PersistenceMode
 internal class JsonLayoutScanner(private val s: String) {
     private var p = 0
     private val n = s.length
+    private var depth = 0
+
+    private fun enter() {
+        if (depth >= MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max $MAX_LAYOUT_DEPTH)")
+        depth++
+    }
 
     var dataBlock: MoshiStreamingParser.DataBlock? = null
         private set
@@ -56,6 +69,8 @@ internal class JsonLayoutScanner(private val s: String) {
     }
 
     private fun readNode(): LayoutNode {
+        enter()
+        try {
         var type: String? = null
         var id: String? = null
         var persistence = PersistenceMode.TRANSIENT
@@ -98,6 +113,7 @@ internal class JsonLayoutScanner(private val s: String) {
             children = children, interaction = interaction, accessibility = accessibility,
             focusable = focusable, touchMode = touchMode, bindings = bindings
         )
+        } finally { depth-- }
     }
 
     private fun readStringMap(): Map<String, String> {
@@ -109,6 +125,8 @@ internal class JsonLayoutScanner(private val s: String) {
     }
 
     private fun readMap(): Map<String, Any> {
+        enter()
+        try {
         val map = HashMap<String, Any>()
         expect('{')
         if (!peekIs('}')) do {
@@ -117,6 +135,7 @@ internal class JsonLayoutScanner(private val s: String) {
         } while (next(','))
         expect('}')
         return map
+        } finally { depth-- }
     }
 
     private fun readValue(): Any? {
@@ -126,11 +145,14 @@ internal class JsonLayoutScanner(private val s: String) {
             '"' -> readString()
             '{' -> readMap()
             '[' -> {
-                val list = ArrayList<Any?>()
-                p++
-                if (!peekIs(']')) do { readValue()?.let { list.add(it) } } while (next(','))
-                expect(']')
-                list
+                enter()
+                try {
+                    val list = ArrayList<Any?>()
+                    p++
+                    if (!peekIs(']')) do { readValue()?.let { list.add(it) } } while (next(','))
+                    expect(']')
+                    list
+                } finally { depth-- }
             }
             't' -> { literal("true"); true }
             'f' -> { literal("false"); false }
@@ -285,8 +307,14 @@ internal class JsonLayoutScanner(private val s: String) {
         if (p >= n) fail("Unexpected end of input")
         when (s[p]) {
             '"' -> readString()
-            '{' -> { p++; if (!peekIs('}')) do { readKey(); skipValue() } while (next(',')); expect('}') }
-            '[' -> { p++; if (!peekIs(']')) do { skipValue() } while (next(',')); expect(']') }
+            '{' -> {
+                enter()
+                try { p++; if (!peekIs('}')) do { readKey(); skipValue() } while (next(',')); expect('}') } finally { depth-- }
+            }
+            '[' -> {
+                enter()
+                try { p++; if (!peekIs(']')) do { skipValue() } while (next(',')); expect(']') } finally { depth-- }
+            }
             else -> readValue()
         }
     }

@@ -37,7 +37,16 @@ internal class MorphoBufferReader(private val b: ByteArray) {
         }
     }
 
+    private var depth = 0
+
+    private fun enter() {
+        if (depth >= MAX_LAYOUT_DEPTH) throw MorphoBinaryException("Layout nesting too deep (max $MAX_LAYOUT_DEPTH)")
+        depth++
+    }
+
     private fun node(): LayoutNode {
+        enter()
+        try {
         val type = str()
         val f = varint()
         val id = if (f and MorphoBinary.F_ID != 0) str() else null
@@ -56,10 +65,19 @@ internal class MorphoBufferReader(private val b: ByteArray) {
             val n = count()
             LinkedHashMap<String, String>(n * 2).also { for (i in 0 until n) { val k = str(); it[k] = str() } }
         } else null
-        val persistence = if (f and MorphoBinary.F_PERSIST != 0) PersistenceMode.entries[b[p++].toInt()] else PersistenceMode.TRANSIENT
+        val persistence = if (f and MorphoBinary.F_PERSIST != 0) enumByte<PersistenceMode>() else PersistenceMode.TRANSIENT
         val focusable = if (f and MorphoBinary.F_FOCUSABLE != 0) b[p++].toInt() != 0 else null
-        val touch = if (f and MorphoBinary.F_TOUCH != 0) TouchMode.entries[b[p++].toInt()] else null
+        val touch = if (f and MorphoBinary.F_TOUCH != 0) enumByte<TouchMode>() else null
         return LayoutNode(type, id, persistence, attrs, params, kids, interaction, access, focusable, touch, bindings)
+        } finally { depth-- }
+    }
+
+    /** Reads one unsigned byte as an enum ordinal; out-of-range values fail cleanly (review round 4 F5). */
+    private inline fun <reified T : Enum<T>> enumByte(): T {
+        val v = b[p++].toInt() and 0xFF
+        val values = enumValues<T>()
+        if (v >= values.size) throw MorphoBinaryException("Invalid enum ordinal $v")
+        return values[v]
     }
 
     private fun action(): ActionBinding {
@@ -81,10 +99,13 @@ internal class MorphoBufferReader(private val b: ByteArray) {
     }
 
     private fun map(): Map<String, Any> {
+        enter()
+        try {
         val n = count()
         val m = LinkedHashMap<String, Any>(n * 2)
         for (i in 0 until n) { val k = str(); m[k] = value() }
         return m
+        } finally { depth-- }
     }
 
     private fun value(): Any = when (val tag = b[p++].toInt()) {
@@ -95,7 +116,10 @@ internal class MorphoBufferReader(private val b: ByteArray) {
         MorphoBinary.T_TRUE -> true
         MorphoBinary.T_FALSE -> false
         MorphoBinary.T_STRING -> str()
-        MorphoBinary.T_LIST -> { val n = count(); ArrayList<Any>(n).also { for (i in 0 until n) it.add(value()) } }
+        MorphoBinary.T_LIST -> {
+            enter()
+            try { val n = count(); ArrayList<Any>(n).also { for (i in 0 until n) it.add(value()) } } finally { depth-- }
+        }
         MorphoBinary.T_MAP -> map()
         else -> throw MorphoBinaryException("Unknown value tag $tag")
     }
