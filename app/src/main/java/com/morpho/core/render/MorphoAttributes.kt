@@ -395,6 +395,14 @@ public object Attr {
     public const val BARRIER_DIRECTION: Int = 1580
     public const val REFERENCED_IDS: Int = 1581
 
+    // Shape and state backgrounds on any view (1590-1599)
+    public const val GRADIENT: Int = 1590
+    public const val BACKGROUND_DISABLED: Int = 1591
+    public const val BACKGROUND_PRESSED: Int = 1592
+    public const val BACKGROUND_FOCUSED: Int = 1593
+    public const val BACKGROUND_SELECTED: Int = 1594
+    public const val BACKGROUND_CHECKED: Int = 1595
+
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
     public const val SECONDARY_PROGRESS: Int = 1571
@@ -535,6 +543,12 @@ public object Attr {
             LAYOUT_DIRECTION to "layoutDirection",
             BARRIER_DIRECTION to "barrierDirection",
             REFERENCED_IDS to "referencedIds",
+            GRADIENT to "gradient",
+            BACKGROUND_DISABLED to "backgroundDisabled",
+            BACKGROUND_PRESSED to "backgroundPressed",
+            BACKGROUND_FOCUSED to "backgroundFocused",
+            BACKGROUND_SELECTED to "backgroundSelected",
+            BACKGROUND_CHECKED to "backgroundChecked",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",
             DRAWABLE_LEFT to "drawableLeft",

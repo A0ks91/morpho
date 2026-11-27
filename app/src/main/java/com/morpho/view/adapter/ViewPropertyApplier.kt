@@ -107,6 +107,11 @@ internal object ViewPropertyApplier {
      * ONE loop over packed.keys[] — zero extra iterations.
      */
     fun applyAll(view: View, blueprint: ViewBlueprint, handler: AttrHandler?): Boolean {
+        val changed = applyAllAttrs(view, blueprint, handler)
+        return ShapeApplier.apply(view, blueprint) || changed
+    }
+
+    private fun applyAllAttrs(view: View, blueprint: ViewBlueprint, handler: AttrHandler?): Boolean {
         var changed = false
         // A node whose attributes are all strings (for example only `tag`) has no packed array;
         // its string attributes must still be applied.
@@ -122,7 +127,7 @@ internal object ViewPropertyApplier {
             when (key) {
                 // ── Common (1-27) ──────────────────────────
                 Attr.VISIBILITY -> { if (view.visibility != v) { view.visibility = v; changed = true } }
-                Attr.ALPHA -> { val f = Float.fromBits(v); if (view.alpha != f) { view.alpha = f; changed = true } }
+                Attr.ALPHA -> { val f = packed.floatValueAt(i); if (view.alpha != f) { view.alpha = f; changed = true } }
                 Attr.BACKGROUND -> {
                     val bg = view.background
                     if (bg !is ColorDrawable || bg.color != v) { view.setBackgroundColor(v); changed = true }
@@ -132,7 +137,7 @@ internal object ViewPropertyApplier {
                 Attr.LONG_CLICKABLE -> { val b = v == 1; if (view.isLongClickable != b) { view.isLongClickable = b; changed = true } }
                 Attr.FOCUSABLE -> { val b = v == 1; if (view.isFocusable != b) { view.isFocusable = b; changed = true } }
                 Attr.FOCUSABLE_IN_TOUCH_MODE -> { val b = v == 1; if (view.isFocusableInTouchMode != b) { view.isFocusableInTouchMode = b; changed = true } }
-                Attr.ELEVATION -> { val f = Float.fromBits(v); if (view.elevation != f) { view.elevation = f; changed = true } }
+                Attr.ELEVATION -> { val f = packed.floatValueAt(i); if (view.elevation != f) { view.elevation = f; changed = true } }
                 Attr.FOREGROUND -> {
                     if (v != 0) {
                         val fg = view.foreground
@@ -159,16 +164,16 @@ internal object ViewPropertyApplier {
                 Attr.DESCENDANT_FOCUSABILITY -> if (view is ViewGroup) { view.descendantFocusability = v; changed = true }
                 Attr.JUSTIFICATION_MODE -> if (view is android.widget.TextView && android.os.Build.VERSION.SDK_INT >= 26) { view.justificationMode = v; changed = true }
                 // ── Transform (600-609) ──────────────────────
-                Attr.TRANSLATION_X -> view.translationX = Float.fromBits(v)
-                Attr.TRANSLATION_Y -> view.translationY = Float.fromBits(v)
-                Attr.TRANSLATION_Z -> view.translationZ = Float.fromBits(v)
-                Attr.SCALE_X -> view.scaleX = Float.fromBits(v)
-                Attr.SCALE_Y -> view.scaleY = Float.fromBits(v)
-                Attr.ROTATION -> view.rotation = Float.fromBits(v)
-                Attr.ROTATION_X -> view.rotationX = Float.fromBits(v)
-                Attr.ROTATION_Y -> view.rotationY = Float.fromBits(v)
-                Attr.TRANSFORM_PIVOT_X -> view.pivotX = Float.fromBits(v)
-                Attr.TRANSFORM_PIVOT_Y -> view.pivotY = Float.fromBits(v)
+                Attr.TRANSLATION_X -> view.translationX = packed.floatValueAt(i)
+                Attr.TRANSLATION_Y -> view.translationY = packed.floatValueAt(i)
+                Attr.TRANSLATION_Z -> view.translationZ = packed.floatValueAt(i)
+                Attr.SCALE_X -> view.scaleX = packed.floatValueAt(i)
+                Attr.SCALE_Y -> view.scaleY = packed.floatValueAt(i)
+                Attr.ROTATION -> view.rotation = packed.floatValueAt(i)
+                Attr.ROTATION_X -> view.rotationX = packed.floatValueAt(i)
+                Attr.ROTATION_Y -> view.rotationY = packed.floatValueAt(i)
+                Attr.TRANSFORM_PIVOT_X -> view.pivotX = packed.floatValueAt(i)
+                Attr.TRANSFORM_PIVOT_Y -> view.pivotY = packed.floatValueAt(i)
                 // ── Accessibility (500-505) ──────────────────
                 Attr.NEXT_FOCUS_DOWN -> view.nextFocusDownId = v
                 Attr.NEXT_FOCUS_UP -> view.nextFocusUpId = v
