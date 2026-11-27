@@ -132,6 +132,9 @@ internal object StateSyncEngine {
                 val count = inflater.inflate(buffer)
                 if (count > 0) {
                     raw.write(buffer, 0, count)
+                } else if (inflater.needsInput() || inflater.needsDictionary()) {
+                    // Truncated or corrupt stream: no more output can ever arrive.
+                    throw java.util.zip.DataFormatException("Truncated compressed state")
                 }
             }
             val result = getBufferMap()
@@ -154,6 +157,4 @@ internal object StateSyncEngine {
             inflater.end()
         }
     }
-
-    fun useMemoryMappedIO(): Boolean = true
 }

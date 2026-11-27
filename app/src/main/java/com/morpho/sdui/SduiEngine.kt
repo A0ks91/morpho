@@ -53,9 +53,32 @@ public class SduiEngine(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedLayout>?): Boolean = size > 64
     }
     private val layoutCacheLock = Any()
-    // CopyOnWriteArrayList: callbacks are added from concurrent coroutines.
-    private val pendingRequests = ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>>()
-    private val errorCallbacks = ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<(Exception) -> Unit>>()
+    /**
+     * One in-flight fetch with the callbacks waiting on it. [tryJoin] and [close] share a lock,
+     * so a caller either gets in before the result is delivered or is told to start its own
+     * request. It can never be added after delivery and silently lost.
+     */
+    private class Pending {
+        private val ok = ArrayList<(String) -> Unit>()
+        private val err = ArrayList<(Exception) -> Unit>()
+        private var closed = false
+
+        @Synchronized
+        fun tryJoin(onSuccess: (String) -> Unit, onError: ((Exception) -> Unit)?): Boolean {
+            if (closed) return false
+            ok.add(onSuccess)
+            onError?.let { err.add(it) }
+            return true
+        }
+
+        @Synchronized
+        fun close(): Pair<List<(String) -> Unit>, List<(Exception) -> Unit>> {
+            closed = true
+            return ArrayList(ok) to ArrayList(err)
+        }
+    }
+
+    private val pendingRequests = ConcurrentHashMap<String, Pending>()
     private val metrics = SduiMetrics()
 
     public data class CachedLayout(
@@ -121,34 +144,32 @@ public class SduiEngine(
         cacheScope.launch {
             val cacheKey = buildCacheKey(path, variant)
 
-            // Atomic dedup (review round 1 #13): the old check-then-put let
-            // two concurrent fetches both miss and both hit the network.
-            val callbacks = java.util.concurrent.CopyOnWriteArrayList<(String) -> Unit>().apply { add(onSuccess) }
-            val errors = java.util.concurrent.CopyOnWriteArrayList<(Exception) -> Unit>()
-            onError?.let { errors.add(it) }
-
-            val existing = pendingRequests.putIfAbsent(cacheKey, callbacks)
-            if (existing != null) {
-                existing.add(onSuccess)
-                if (onError != null) errorCallbacks[cacheKey]?.add(onError)
-                return@launch
+            val pending = Pending()
+            pending.tryJoin(onSuccess, onError)
+            while (true) {
+                val existing = pendingRequests.putIfAbsent(cacheKey, pending) ?: break
+                if (existing.tryJoin(onSuccess, onError)) return@launch
+                // The in-flight request already delivered; clear it and take over.
+                pendingRequests.remove(cacheKey, existing)
             }
-            errorCallbacks[cacheKey] = errors
 
             try {
                 val json = fetchWithRetry(path, variant, cacheKey)
-
-                // Notify all waiting callbacks
+                val (callbacks, _) = finish(cacheKey, pending)
                 callbacks.forEach { it(json) }
             } catch (e: Exception) {
                 Log.e("SduiEngine", "Failed to fetch layout: $path", e)
                 metrics.networkErrors.incrementAndGet()
+                val (_, errors) = finish(cacheKey, pending)
                 errors.forEach { it(e) }
-            } finally {
-                pendingRequests.remove(cacheKey)
-                errorCallbacks.remove(cacheKey)
             }
         }
+    }
+
+    private fun finish(key: String, pending: Pending): Pair<List<(String) -> Unit>, List<(Exception) -> Unit>> {
+        val result = pending.close()
+        pendingRequests.remove(key, pending)
+        return result
     }
 
     /**
@@ -206,6 +227,8 @@ public class SduiEngine(
 
         if (response.code == HttpURLConnection.HTTP_NOT_MODIFIED && cached != null) {
             metrics.cacheHits.incrementAndGet()
+            // Server confirmed it is still current: restart its freshness window.
+            store(cacheKey, cached.copy(cachedAt = System.currentTimeMillis()))
             return cached.json
         }
         val json = response.body
@@ -235,7 +258,10 @@ public class SduiEngine(
             try {
                 val cacheKeyStr = buildCacheKey(path, variant)
                 val cached = cachedEntry(cacheKeyStr)
-                val json = cached?.json ?: fetchSync(path, variant, cacheKeyStr)
+                // maxCacheAgeMs is enforced here: an expired entry goes back to the server
+                // (which still falls back to the stale copy when offline).
+                val fresh = cached?.takeIf { System.currentTimeMillis() - it.cachedAt <= config.maxCacheAgeMs }
+                val json = fresh?.json ?: fetchSync(path, variant, cacheKeyStr)
                 // Warm path: the pre-compiled MRPH binary when the cache has one, else the text.
                 val stream = ByteArrayInputStream((cachedEntry(cacheKeyStr)?.takeIf { it.json == json }?.binary) ?: json.toByteArray())
 

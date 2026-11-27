@@ -3,6 +3,7 @@ package com.morpho.core.state
 import android.view.View
 import android.widget.CheckBox
 import android.widget.ScrollView
+import android.widget.ProgressBar
 import android.widget.ImageView
 import android.widget.TextView
 import java.util.concurrent.ConcurrentHashMap
@@ -26,7 +27,14 @@ internal object ViewStateRegistry {
                 }
             }
         }
-        return serializers[clazz] as? ViewStateSerializer<T>
+        // Exact match first, then walk superclasses so subclasses (AppCompatTextView,
+        // Button, EditText...) reuse their parent's serializer.
+        var c: Class<*>? = clazz
+        while (c != null && View::class.java.isAssignableFrom(c)) {
+            serializers[c]?.let { return it as? ViewStateSerializer<T> }
+            c = c.superclass
+        }
+        return null
     }
 
     @Synchronized
@@ -35,6 +43,7 @@ internal object ViewStateRegistry {
         register(CheckBox::class.java, CheckBoxSerializer())
         register(ScrollView::class.java, ScrollViewSerializer())
         register(ImageView::class.java, ImageViewSerializer())
+        register(ProgressBar::class.java, ProgressBarSerializer())
     }
 
     fun <T : View> register(clazz: Class<T>, serializer: ViewStateSerializer<T>) {
@@ -67,4 +76,11 @@ internal class ImageViewSerializer : ViewStateSerializer<ImageView> {
     // Note: Image resource serialization is complex (URI vs DrawableId); for now, dummy.
     override fun serialize(view: ImageView): ViewState? = null 
     override fun deserialize(view: ImageView, state: ViewState) {}
+}
+
+internal class ProgressBarSerializer : ViewStateSerializer<ProgressBar> {
+    override fun serialize(view: ProgressBar): ViewState = ProgressState(view.progress)
+    override fun deserialize(view: ProgressBar, state: ViewState) {
+        if (state is ProgressState && !view.isIndeterminate) view.progress = state.progress
+    }
 }
