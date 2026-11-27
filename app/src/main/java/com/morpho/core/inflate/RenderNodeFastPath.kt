@@ -23,7 +23,7 @@ internal object RenderNodeFastPath {
 
     private var enabled = true
 
-    fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 29
+    fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 11
 
     /** Applies the hardware layer when [blueprint] is marked with cacheLayer. */
     fun applyIfMarked(view: View, blueprint: ViewBlueprint) {
