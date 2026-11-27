@@ -35,6 +35,29 @@ public object Morpho {
 
     @JvmStatic public fun initialize(context: Context): Unit = engine.initialize(context)
 
+    /**
+     * Where `Include` and `ViewStub` layouts are read from, by name. Defaults to the app's assets
+     * (name, then name.json, .mml, .xml). Return null for an unknown name.
+     */
+    @JvmStatic public fun setLayoutSource(opener: ((String) -> InputStream?)?) {
+        com.morpho.core.inflate.LayoutSources.opener = opener
+    }
+
+    /**
+     * Inflates a ViewStub left in the tree (a hidden container tagged with its layout), shows it, and
+     * returns the inflated child. Fails if [stub] is not a stub or its layout cannot be opened.
+     */
+    @JvmStatic public fun inflateStub(stub: android.view.View): Result<View> {
+        val name = (stub.tag as? String)?.takeIf { it.startsWith(com.morpho.core.parser.IncludeResolver.STUB_TAG_PREFIX) }
+            ?.removePrefix(com.morpho.core.parser.IncludeResolver.STUB_TAG_PREFIX)
+            ?: return Result.failure(IllegalArgumentException("not a Morpho ViewStub"))
+        val group = stub as? ViewGroup ?: return Result.failure(IllegalArgumentException("stub is not a container"))
+        if (group.childCount > 0) return Result.success(group.getChildAt(0))
+        val stream = com.morpho.core.inflate.LayoutSources.opener?.invoke(name)
+            ?: return Result.failure(IllegalStateException("layout '$name' could not be opened"))
+        return inflateSync(group, stream).onSuccess { stub.visibility = View.VISIBLE }
+    }
+
     @JvmStatic
     @JvmOverloads
     public fun inflateAsync(

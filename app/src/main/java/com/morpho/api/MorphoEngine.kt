@@ -120,6 +120,7 @@ public class MorphoEngine(
             try {
                 // Register all 35 built-in view adapters
                 BuiltinAdapters.registerAll(context)
+                com.morpho.core.inflate.LayoutSources.installAssets(context)
 
                 // Register built-in actions
                 ActionRegistry.register("toast", ToastAction())

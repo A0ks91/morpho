@@ -115,7 +115,7 @@ internal class LayoutInflationService(
      */
     private fun parseFresh(inputStream: InputStream): com.morpho.core.parser.CompiledLayout {
         val p = MoshiStreamingParser()
-        val node = inputStream.use { p.parse(it) }
+        val node = LayoutSources.expand(inputStream.use { p.parse(it) })
         return compiler.compileWithBindings(node, p.getDataBlock()?.variables ?: emptyMap())
     }
 

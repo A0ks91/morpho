@@ -56,7 +56,7 @@ class AndroidXmlImporterTest {
         assertEquals("match_parent", root.layoutParams!!["width"])
         assertEquals("match_parent", root.layoutParams["height"])
         assertEquals(null, root.attributes["context"])
-        assertEquals(2, root.children!!.size)
+        assertEquals(3, root.children!!.size)
         val title = root.children[0]
         assertEquals("title", title.id)
         assertEquals("8dp", title.layoutParams!!["marginTop"])
@@ -69,15 +69,16 @@ class AndroidXmlImporterTest {
         assertEquals("Button", button.type)
         assertEquals("openDetail", button.interaction!!["onClick"]!!.action)
         assertEquals("Open", button.accessibility!!.contentDescription)
-        assertEquals(1, r.warnings.size)
-        assertTrue(r.warnings[0], r.warnings[0].contains("include"))
+        assertEquals(r.warnings.toString(), 0, r.warnings.size)
+        val inc = root.children[2]
+        assertEquals("Include", inc.type); assertEquals("@layout/other", inc.attributes!!["layout"])
     }
 
     @Test fun engineParserDetectsXmlAndCompiles() {
         val node = MoshiStreamingParser().parse(xml.byteInputStream())
         assertEquals("root", node.id)
         val bp = BlueprintCompiler().compile(node)
-        assertEquals(2, bp.children.size)
+        assertEquals(3, bp.children.size)
         // dp margins now resolve to pixels instead of being dropped
         assertTrue(bp.children[0].layoutParams.margins.top > 0)
     }

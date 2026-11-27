@@ -24,8 +24,8 @@ import java.io.InputStream
  * - every other `android:` or `app:` attribute becomes a view attribute of the same name;
  *   `true`/`false` and whole numbers become Boolean and Int, everything else stays a string
  * - `tools:` attributes and `xmlns` declarations are design-time only and are skipped
- * - `merge` becomes a FrameLayout; `include`, `fragment` and `ViewStub` cannot be inlined and are
- *   skipped with a warning
+ * - `merge` becomes a FrameLayout; `include`, `fragment` and `ViewStub` become `Include`, `Fragment` and
+ *   `ViewStub` nodes that the engine expands when it inflates (see IncludeResolver)
  *
  * Warnings are collected in [Result.warnings] instead of failing, so a mostly convertible file
  * still converts.
@@ -98,9 +98,8 @@ public object AndroidXmlImporter {
             if (i == nameStart) fail("bad tag name", s, i)
             val tag = s.substring(nameStart, i)
             val simple = simpleName(tag)
-            val skipThis = skipDepth > 0 || simple == "include" || simple == "fragment" || simple == "ViewStub" || simple == "requestFocus"
-            if (skipThis && skipDepth == 0 && simple != "requestFocus") warnings.add("line ${lineOf(s, nameStart)}: <$tag> cannot be inlined and was skipped")
-            val builder = if (skipThis) null else NodeBuilder(if (simple == "merge") "FrameLayout" else simple)
+            val skipThis = skipDepth > 0 || simple == "requestFocus"
+            val builder = if (skipThis) null else NodeBuilder(when (simple) { "merge" -> "FrameLayout"; "include" -> "Include"; "fragment" -> "Fragment"; else -> simple })
             var selfClose = false
             while (true) {
                 while (i < n && s[i].isWhitespace()) i++
