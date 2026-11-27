@@ -33,8 +33,23 @@ public class MoshiStreamingParser : LayoutParser {
             return node
         }
         input.mark(8192)
-        var first = input.read()
-        while (first == ' '.code || first == '\n'.code || first == '\r'.code || first == '\t'.code) first = input.read()
+        // A UTF-8 BOM must not poison format detection (it used to route a
+        // BOM'd JSON document into the MorphoML parser, which choked on it).
+        input.mark(3)
+        if (input.read() == 0xEF) {
+            if (input.read() != 0xBB || input.read() != 0xBF) input.reset()
+        } else {
+            input.reset()
+        }
+        // Skip whitespace one byte at a time, marking each step, then back up
+        // exactly one byte so the chosen parser sees its first real token.
+        var first: Int
+        while (true) {
+            input.mark(1)
+            first = input.read()
+            if (first == ' '.code || first == '\n'.code || first == '\r'.code || first == '\t'.code) continue
+            break
+        }
         input.reset()
         if (first == '<'.code) {
             // Android layout XML: imported on the fly (one streaming pass).
