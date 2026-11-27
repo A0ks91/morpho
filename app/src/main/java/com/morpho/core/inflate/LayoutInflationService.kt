@@ -40,8 +40,7 @@ internal class LayoutInflationService(
     private val compiler: BlueprintCompiler,
     private val blueprintCache: BlueprintCache,
     private val dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
-    private val scope: CoroutineScope = CoroutineScope(dispatchers.default),
-    private val config: InflationConfig = InflationConfig()
+    private val scope: CoroutineScope = CoroutineScope(dispatchers.default)
 ) {
 
     /**
@@ -75,7 +74,7 @@ internal class LayoutInflationService(
         scope.launch {
             try {
                 val compiled: com.morpho.core.parser.CompiledLayout = if (cacheKey != null) {
-                    compiledCache[cacheKey]
+                    synchronized(compiledCacheLock) { compiledCache[cacheKey] }
                         ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
                             ?.let { com.morpho.core.parser.CompiledLayout(it) }
                         ?: parseAndCacheCompiled(inputStream, cacheKey)
@@ -95,14 +94,17 @@ internal class LayoutInflationService(
     }
 
     // Bindings are part of the compiled layout, so both are cached together.
+    // Synchronized: the service is a shared engine-level instance and async
+    // inflates hit this map from background threads (full review F2).
     private val compiledCache = object : LinkedHashMap<String, com.morpho.core.parser.CompiledLayout>(32, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, com.morpho.core.parser.CompiledLayout>?): Boolean = size > 64
     }
+    private val compiledCacheLock = Any()
 
     private fun parseAndCacheCompiled(inputStream: InputStream, cacheKey: String): com.morpho.core.parser.CompiledLayout {
         val compiled = inputStream.use { compiler.compileWithBindings(parser.parse(it)) }
         blueprintCache.put(cacheKey, compiled.blueprint)
-        compiledCache[cacheKey] = compiled
+        synchronized(compiledCacheLock) { compiledCache[cacheKey] = compiled }
         return compiled
     }
 
@@ -234,6 +236,7 @@ internal class LayoutInflationService(
      */
     fun clearCache() {
         blueprintCache.clear()
+        synchronized(compiledCacheLock) { compiledCache.clear() }
     }
 
     private companion object {
@@ -249,26 +252,6 @@ internal interface BlueprintCache {
     fun put(key: String, blueprint: ViewBlueprint)
     fun contains(key: String): Boolean
     fun clear()
-}
-
-/**
- * Configuration for inflation behavior.
- */
-internal data class InflationConfig(
-    val enableRenderNodeFastPath: Boolean = false,
-    val fallbackEnabled: Boolean = true
-) {
-    companion object {
-        fun fromMorpho(
-            enableRenderNodeFastPath: Boolean = false,
-            fallbackEnabled: Boolean = true
-        ): InflationConfig {
-            return InflationConfig(
-                enableRenderNodeFastPath = enableRenderNodeFastPath,
-                fallbackEnabled = fallbackEnabled
-            )
-        }
-    }
 }
 
 /**

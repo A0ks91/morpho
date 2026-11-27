@@ -10,7 +10,6 @@ import com.morpho.core.bind.ViewDataBinder
 import com.morpho.core.init.MorphoInitializer
 import com.morpho.core.inflate.LayoutInflationService
 import com.morpho.core.inflate.BlueprintCache
-import com.morpho.core.inflate.InflationConfig
 import com.morpho.core.inflate.InflationResult
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
@@ -76,6 +75,7 @@ public class MorphoEngine(
     @Volatile private var fallbackEnabled = true
 
 
+
     // =========================================================================
     // Internal State
     // =========================================================================
@@ -87,19 +87,18 @@ public class MorphoEngine(
     private val bindersLock = Any()
     private val scope = CoroutineScope(dispatchers.default)
 
-    // Built per call so configuration flags set via the setters always take
-    // effect (review round 1 #16: the old single instance ignored every flag).
-    private val inflationService: LayoutInflationService
-        get() = LayoutInflationService(
-            parser, compiler, blueprintCache,
-            dispatchers = dispatchers,
-            scope = scope,
-            config = InflationConfig.fromMorpho(
-                enableRenderNodeFastPath = enableRenderNodeFastPath,
-                fallbackEnabled = fallbackEnabled
-            )
-        )
     private val blueprintCache = LruBlueprintCache()
+
+    // One stable instance so its compiled-layout cache survives across calls.
+    // It used to be built per call to keep config flags fresh, but both flags
+    // are applied elsewhere (RenderNodeFastPath via its setter) or unused, so
+    // the per-call rebuild only threw away the cache and every async inflate
+    // re-parsed the stream (full review F2).
+    private val inflationService = LayoutInflationService(
+        parser, compiler, blueprintCache,
+        dispatchers = dispatchers,
+        scope = scope
+    )
     @Volatile private var isInitialized = false
 
     // =========================================================================
