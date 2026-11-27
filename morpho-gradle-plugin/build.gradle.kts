@@ -11,12 +11,27 @@ repositories {
     mavenCentral()
 }
 
+// The layout parsers and the MRPH encoder are plain JVM Kotlin (no android.* imports), so the
+// plugin compiles those exact sources instead of depending on the Android library.
+val sharedFiles = listOf(
+    "core/parser/LayoutNode.kt", "core/parser/MoshiStreamingParser.kt",
+    "core/parser/JsonLayoutScanner.kt", "core/parser/MorphoMlParser.kt", "core/parser/MorphoMlWriter.kt",
+    "core/parser/MorphoBinary.kt", "core/parser/MorphoBufferReader.kt", "core/lifecycle/PersistenceMode.kt",
+    "tooling/AndroidXmlImporter.kt"
+)
+val syncShared = tasks.register<Sync>("syncSharedParserSources") {
+    from(file("../app/src/main/java/com/morpho")) { include(sharedFiles) }
+    into(layout.buildDirectory.dir("shared-src/com/morpho"))
+}
+kotlin.sourceSets.named("main") { kotlin.srcDir(layout.buildDirectory.dir("shared-src")) }
+tasks.named("compileKotlin") { dependsOn(syncShared) }
+
 dependencies {
     compileOnly("com.android.tools.build:gradle-api:9.5.3")
-    testImplementation(kotlin("test"))
+    testImplementation("junit:junit:4.13.2")
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test { useJUnit() }
 
 gradlePlugin {
     plugins {

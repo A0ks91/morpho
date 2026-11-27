@@ -23,6 +23,17 @@ class MorphoGradlePlugin : Plugin<Project> {
             com.android.build.api.variant.AndroidComponentsExtension::class.java
         )
 
+        // Opt-in precompile: runs only when called (./gradlew morphoPrecompileLayouts) and converts only
+        // the files listed in `morpho { precompileFiles = listOf(...) }`. Empty by default: nothing is converted.
+        project.tasks.register("morphoPrecompileLayouts", PrecompileLayoutsTask::class.java, org.gradle.api.Action<PrecompileLayoutsTask> {
+            group = "morpho"
+            description = "Converts the explicitly listed layout files to MRPH binary"
+            inputFiles.from(project.provider { extension.precompileFiles.map { project.file(it) } })
+            outputDir.set(project.layout.dir(project.provider {
+                File(extension.precompileOutputDir ?: "${project.layout.buildDirectory.get().asFile}/morpho/precompiled")
+            }))
+        })
+
         ace?.onVariants { variant ->
             val outputDir = project.layout.buildDirectory.dir("generated/morpho/${variant.name}")
             val genTask = project.tasks.register(
@@ -95,7 +106,30 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     }
 }
 
+abstract class PrecompileLayoutsTask : DefaultTask() {
+    @get:org.gradle.api.tasks.InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val inputFiles: org.gradle.api.file.ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val files = inputFiles.files.sortedBy { it.path }
+        if (files.isEmpty()) {
+            logger.lifecycle("Morpho: precompileFiles is empty, nothing converted")
+            return
+        }
+        val written = LayoutPrecompiler.convert(files, outputDir.asFile.get())
+        logger.lifecycle("Morpho: precompiled ${written.size} layout(s) to ${outputDir.asFile.get()}")
+    }
+}
+
 open class MorphoPluginExtension {
+    /** Layout files (paths relative to the project) that `morphoPrecompileLayouts` converts. Nothing else is touched. */
+    var precompileFiles: List<String> = emptyList()
+    var precompileOutputDir: String? = null
     var resDir: String? = null
     @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var outputDir: String? = null
