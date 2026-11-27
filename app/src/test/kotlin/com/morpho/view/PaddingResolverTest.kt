@@ -41,4 +41,22 @@ class PaddingResolverTest {
         assertTrue(r.applyTo(v)); assertEquals(7, v.paddingTop); assertEquals(7, v.paddingBottom)
         assertFalse(r.applyTo(v))
     }
+
+    @Test fun startAndEndFollowTheLayoutDirection() {
+        val v = TextView(RuntimeEnvironment.getApplication())
+        v.layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+        val r = PaddingResolver()
+        r.accept(Attr.PADDING_START, 3); r.accept(Attr.PADDING_END, 5)
+        assertTrue(r.applyTo(v))
+        assertEquals(3, v.paddingStart); assertEquals(5, v.paddingEnd)
+        // Robolectric does not resolve RTL without supportsRtl, so assert the relative setter ran.
+        assertTrue("start/end must use the relative setter", v.isPaddingRelative)
+        assertFalse(r.applyTo(v))
+    }
+
+    @Test fun explicitLeftStillWinsWhenOnlyStartIsMixedIn() {
+        val r = PaddingResolver()
+        r.accept(Attr.PADDING_LEFT, 2); r.accept(Attr.PADDING_START, 9)
+        assertEquals(2, r.resolvedLeft)
+    }
 }

@@ -16,6 +16,8 @@ internal class PaddingResolver {
     private var top = UNSET
     private var right = UNSET
     private var bottom = UNSET
+    private var start = UNSET
+    private var end = UNSET
 
     /** True when at least one padding attribute was seen. */
     var present: Boolean = false
@@ -27,9 +29,11 @@ internal class PaddingResolver {
             Attr.PADDING -> all = value
             Attr.PADDING_HORIZONTAL -> horizontal = value
             Attr.PADDING_VERTICAL -> vertical = value
-            Attr.PADDING_LEFT, Attr.PADDING_START -> left = value
+            Attr.PADDING_LEFT -> left = value
+            Attr.PADDING_START -> start = value
             Attr.PADDING_TOP -> top = value
-            Attr.PADDING_RIGHT, Attr.PADDING_END -> right = value
+            Attr.PADDING_RIGHT -> right = value
+            Attr.PADDING_END -> end = value
             Attr.PADDING_BOTTOM -> bottom = value
             else -> return false
         }
@@ -37,15 +41,27 @@ internal class PaddingResolver {
         return true
     }
 
-    val resolvedLeft: Int get() = pick(left, horizontal)
+    /** Left padding as seen in left-to-right layouts (start counts as left there). */
+    val resolvedLeft: Int get() = if (start != UNSET && left == UNSET) start else pick(left, horizontal)
     val resolvedTop: Int get() = pick(top, vertical)
-    val resolvedRight: Int get() = pick(right, horizontal)
+    /** Right padding as seen in left-to-right layouts (end counts as right there). */
+    val resolvedRight: Int get() = if (end != UNSET && right == UNSET) end else pick(right, horizontal)
     val resolvedBottom: Int get() = pick(bottom, vertical)
 
     /** Applies the resolved padding; returns true if the view's padding changed. */
     fun applyTo(view: View): Boolean {
         if (!present) return false
-        val l = resolvedLeft; val t = resolvedTop; val r = resolvedRight; val b = resolvedBottom
+        val t = resolvedTop; val b = resolvedBottom
+        if (start != UNSET || end != UNSET) {
+            // start/end follow the layout direction (right-to-left languages), so they must go
+            // through the relative setter instead of being pinned to left/right.
+            val s = if (start != UNSET) start else resolvedLeft
+            val e = if (end != UNSET) end else resolvedRight
+            if (s == view.paddingStart && t == view.paddingTop && e == view.paddingEnd && b == view.paddingBottom) return false
+            view.setPaddingRelative(s, t, e, b)
+            return true
+        }
+        val l = resolvedLeft; val r = resolvedRight
         if (l == view.paddingLeft && t == view.paddingTop && r == view.paddingRight && b == view.paddingBottom) return false
         view.setPadding(l, t, r, b)
         return true
