@@ -92,13 +92,37 @@ internal object ExpressionParser {
     }
 
     fun extractExpressions(value: String): List<IntArray> {
+        concatenation(value)?.let { return listOf(it) }
         return exprPattern.findAll(value).map {
             getOrParse(it.groupValues[1])
         }.toList()
     }
 
+    /**
+     * Text that mixes literals with expressions ("Hi @{name}", "@{a} of @{b}") becomes one concatenation program,
+     * so the literal parts are kept. A value that is exactly one `@{...}` returns null and keeps its plain form,
+     * so its type is preserved (a number stays a number).
+     */
+    fun concatenation(value: String): IntArray? {
+        val matches = exprPattern.findAll(value).toList()
+        if (matches.isEmpty()) return null
+        if (matches.size == 1 && matches[0].range.first == 0 && matches[0].range.last == value.length - 1) return null
+        val sb = StringBuilder()
+        var last = 0
+        fun lit(t: String) { if (t.isNotEmpty()) { if (sb.isNotEmpty()) sb.append(" + "); sb.append('\'').append(t.replace("\\", "\\\\").replace("'", "\\'")).append('\'') } }
+        if (matches[0].range.first != 0) { /* starts with a literal, so + concatenates */ } else sb.append("'' + ")
+        for (m in matches) {
+            lit(value.substring(last, m.range.first))
+            if (sb.isNotEmpty() && !sb.endsWith("+ ")) sb.append(" + ")
+            sb.append('(').append(m.groupValues[1]).append(')')
+            last = m.range.last + 1
+        }
+        lit(value.substring(last))
+        return try { getOrParse(sb.toString()) } catch (e: Exception) { null }
+    }
+
     fun extractDeclarations(value: String): List<Pair<IntArray, Boolean>> {
-        val oneWay = exprPattern.findAll(value).map {
+        val oneWay = concatenation(value)?.let { sequenceOf(it to false) } ?: exprPattern.findAll(value).map {
             getOrParse(it.groupValues[1]) to false
         }
         val twoWay = twoWayPattern.findAll(value).map {
