@@ -377,11 +377,13 @@ public object NativeMapper {
         }
     }
 
-    /** "16", "16dp", "16sp", 16 -> 16f. Anything else -> 0f. */
+    /** "16", "16dp", "16sp", 16 -> 16f. Anything else, including NaN and Infinity, -> 0f. */
     internal fun dp(v: Any?): Float {
-        if (v is Number) return v.toFloat()
-        val s = (v as? String)?.trim()?.lowercase() ?: return 0f
-        return s.removeSuffix("dp").removeSuffix("sp").removeSuffix("dip").toFloatOrNull() ?: 0f
+        val raw = if (v is Number) v.toFloat() else {
+            val s = (v as? String)?.trim()?.lowercase() ?: return 0f
+            s.removeSuffix("dp").removeSuffix("sp").removeSuffix("dip").toFloatOrNull() ?: 0f
+        }
+        return if (raw.isFinite()) raw else 0f
     }
 
     internal fun color(v: Any?): Int? {
