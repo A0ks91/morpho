@@ -19,10 +19,6 @@ import java.io.File
 class MorphoGradlePlugin : Plugin<Project> {
     override fun apply(project: Project) {
         val extension = project.extensions.create("morpho", MorphoPluginExtension::class.java)
-        val ace = project.extensions.findByType(
-            com.android.build.api.variant.AndroidComponentsExtension::class.java
-        )
-
         // Opt-in precompile: runs only when called (./gradlew morphoPrecompileLayouts) and converts only
         // the files listed in `morpho { precompileFiles = listOf(...) }`. Empty by default: nothing is converted.
         project.tasks.register("morphoPrecompileLayouts", PrecompileLayoutsTask::class.java, org.gradle.api.Action<PrecompileLayoutsTask> {
@@ -34,41 +30,13 @@ class MorphoGradlePlugin : Plugin<Project> {
             }))
         })
 
-        ace?.onVariants { variant ->
-            val outputDir = project.layout.buildDirectory.dir("generated/morpho/${variant.name}")
-            val genTask = project.tasks.register(
-                "morphoGenerate${variant.name.replaceFirstChar { it.uppercase() }}Resources",
-                GenerateMorphoResourcesTask::class.java,
-                object : org.gradle.api.Action<GenerateMorphoResourcesTask> {
-                    override fun execute(task: GenerateMorphoResourcesTask) {
-                        task.packageName.set(
-                            project.providers.provider {
-                                extension.packageName ?: "com.morpho.generated"
-                            }
-                        )
-                        task.rPackageName.set(
-                            project.providers.provider {
-                                extension.rPackageName ?: variant.namespace.orNull ?: "com.morpho"
-                            }
-                        )
-                        task.resDir.set(
-                            project.layout.dir(project.providers.provider {
-                                File(extension.resDir ?: "${project.projectDir}/src/main/res/values")
-                            })
-                        )
-                        task.outputDir.set(outputDir)
-                    }
-                }
-            )
-
-            // Register generated source directory (IDE-visible after sync)
-            variant.sources.java?.let { src ->
-                src.addGeneratedSourceDirectory(genTask) { it.outputDir }
-            }
-            variant.sources.kotlin?.let { src ->
-                src.addGeneratedSourceDirectory(genTask) { it.outputDir }
-            }
+        // Android wiring lives in its own method so projects without AGP never load its classes.
+        var wired = false
+        val wire = org.gradle.api.Action<org.gradle.api.Plugin<*>> {
+            if (!wired) { wired = true; AndroidWiring.wire(project, extension) }
         }
+        project.plugins.withId("com.android.application", wire)
+        project.plugins.withId("com.android.library", wire)
     }
 }
 

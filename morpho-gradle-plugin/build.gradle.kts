@@ -29,9 +29,13 @@ tasks.named("compileKotlin") { dependsOn(syncShared) }
 dependencies {
     compileOnly("com.android.tools.build:gradle-api:9.5.3")
     testImplementation("junit:junit:4.13.2")
+    testImplementation(gradleTestKit())
 }
 
-tasks.test { useJUnit() }
+tasks.test {
+    useJUnit()
+    systemProperty("gradleHome", gradle.gradleHomeDir!!.absolutePath)
+}
 
 gradlePlugin {
     plugins {
