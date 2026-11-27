@@ -73,7 +73,7 @@ CollapsingToolbarLayout: `titleEnabled`, `titleCollapseMode`, expanded/collapsed
 
 ## Progress delays
 
-`CircularProgressIndicator` and `LinearProgressIndicator` support `showDelay` and `minHideDelay` (ms). Material keeps both private, so Morpho times them itself: `show()` waits `showDelay` (a `hide()` before that means it never appears) and `hide()` waits until the indicator was up for `minHideDelay`. They apply to explicit `show()`/`hide()` calls, not plain `visibility` changes.
+`CircularProgressIndicator` and `LinearProgressIndicator` support `showDelay` and `minHideDelay` (ms). Material keeps both private, so Morpho times them itself: `show()` waits `showDelay` (a `hide()` before that means it never appears) and `hide()` waits until the indicator was up for `minHideDelay`. They apply to `show()`/`hide()` and also to plain `setVisibility` changes, including the visibility a layout sets: a layout that is visible from the start stays invisible for `showDelay` first. Material's own internal visibility calls during `show()`/`hide()` are not delayed twice. One limit: a visibility set before the `showDelay` attr is read counts as the starting state, so it is delayed once and not re-timed.
 
 ## Attrs batch D
 

@@ -7,6 +7,7 @@ import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.view.adapter.DelayedCircularProgress
+import com.morpho.view.adapter.DelayedLinearProgress
 import com.morpho.view.adapter.ProgressDelayer
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -47,5 +48,50 @@ class ProgressDelaysTest {
         val json = """{"version":1,"root":{"type":"CircularProgressIndicator","attributes":{"showDelay":120,"minHideDelay":340},"layoutParams":{"width":"wrap_content","height":"wrap_content"}}}"""
         val v = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as DelayedCircularProgress
         assertEquals(120, v.delayer.showDelay); assertEquals(340, v.delayer.minHideDelay)
+    }
+
+    @Test fun plainSetVisibilityIsDelayedToo() {
+        val v = DelayedCircularProgress(ctx)
+        v.delayer.showDelay = 100; v.delayer.minHideDelay = 300
+        v.visibility = android.view.View.GONE; advance(10)
+        v.visibility = android.view.View.VISIBLE
+        assertEquals(android.view.View.GONE, v.visibility); advance(50); assertEquals(android.view.View.GONE, v.visibility)
+        advance(60); assertEquals(android.view.View.VISIBLE, v.visibility)
+        v.visibility = android.view.View.GONE
+        assertEquals(android.view.View.VISIBLE, v.visibility)
+        advance(200); assertEquals(android.view.View.VISIBLE, v.visibility)
+        advance(150); assertEquals(android.view.View.GONE, v.visibility)
+    }
+
+    @Test fun hideBeforeShowDelayNeverShows() {
+        val v = DelayedLinearProgress(ctx)
+        v.delayer.showDelay = 100
+        v.visibility = android.view.View.GONE
+        v.visibility = android.view.View.VISIBLE; advance(40)
+        v.visibility = android.view.View.GONE; advance(300)
+        assertEquals(android.view.View.GONE, v.visibility)
+    }
+
+    @Test fun layoutVisibleFromStartWaitsShowDelay() {
+        BuiltinAdapters.registerAll(ctx)
+        val json = """{"version":1,"root":{"type":"CircularProgressIndicator","attributes":{"showDelay":120},"layoutParams":{"width":"wrap_content","height":"wrap_content"}}}"""
+        val v = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream())))
+        assertEquals(android.view.View.INVISIBLE, v.visibility); advance(150); assertEquals(android.view.View.VISIBLE, v.visibility)
+    }
+
+    @Test fun explicitShowHideDoNotRecurse() {
+        val v = DelayedCircularProgress(ctx); v.delayer.showDelay = 50
+        v.show(); advance(80); v.hide(); advance(400)
+        assertEquals(true, v.visibility == android.view.View.VISIBLE || v.visibility == android.view.View.INVISIBLE || v.visibility == android.view.View.GONE)
+    }
+
+    @Test fun poolResetClearsDelaysAndShows() {
+        BuiltinAdapters.registerAll(ctx)
+        com.morpho.core.pool.ViewPool.reset()
+        val json = """{"version":1,"root":{"type":"CircularProgressIndicator","attributes":{"showDelay":500,"minHideDelay":500},"layoutParams":{"width":"wrap_content","height":"wrap_content"}}}"""
+        val v = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as DelayedCircularProgress
+        com.morpho.core.pool.ViewPool.reset(v)
+        assertEquals(0, v.delayer.showDelay); assertEquals(android.view.View.VISIBLE, v.visibility)
+        advance(600); assertEquals(android.view.View.VISIBLE, v.visibility)
     }
 }

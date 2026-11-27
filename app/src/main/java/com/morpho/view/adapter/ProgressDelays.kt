@@ -9,22 +9,75 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 /**
  * showDelay / minHideDelay for progress indicators. Material keeps both as private final fields with no setter,
  * so Morpho does the timing itself: [show] waits [showDelay] ms (a [hide] before that means it never appears),
- * and [hide] waits until the indicator has been up for [minHideDelay] ms. Applies to explicit show()/hide() calls.
+ * and [hide] waits until the indicator has been up for [minHideDelay] ms. Applies to show()/hide() and to plain setVisibility changes, including the visibility a layout sets.
  */
-internal class ProgressDelayer(view: View, private val doShow: () -> Unit, private val doHide: () -> Unit) {
+internal class ProgressDelayer(
+    private val view: View,
+    private val doShow: () -> Unit,
+    private val doHide: () -> Unit,
+    private val applyVisibility: (Int) -> Unit = { }
+) {
     var showDelay: Int = 0
-        set(value) { field = value.coerceAtLeast(0); cancel() }
+        set(value) {
+            val old = field
+            field = value.coerceAtLeast(0)
+            cancel()
+            // A layout that is visible from the start waits showDelay before it first appears, like Material's own attach path.
+            if (field > 0 && old == 0 && !shown && view.visibility == View.VISIBLE) {
+                applyVisibility(View.INVISIBLE)
+                visShowPending = true; handler.postDelayed(visShow, field.toLong())
+            }
+        }
     var minHideDelay: Int = 0
         set(value) { field = value.coerceAtLeast(0); cancel() }
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var shownAt = 0L
     private var shown = false
-    private val showTask = Runnable { shownAt = SystemClock.uptimeMillis(); shown = true; doShow() }
-    private val hideTask = Runnable { shown = false; doHide() }
+    private var bypass = false
+    private var visShowPending = false
+    private var pendingHide = View.INVISIBLE
+    private val showTask = Runnable { shownAt = SystemClock.uptimeMillis(); shown = true; run(doShow) }
+    private val hideTask = Runnable { shown = false; run(doHide) }
+    private val visShow = Runnable { visShowPending = false; shownAt = SystemClock.uptimeMillis(); shown = true; applyVisibility(View.VISIBLE) }
+    private val visHide = Runnable { shown = false; applyVisibility(pendingHide) }
+
+    // show() and hide() call Material, which calls setVisibility itself; those inner calls must not be delayed again.
+    private fun run(block: () -> Unit) {
+        val was = bypass
+        bypass = true
+        try { block() } finally { bypass = was }
+    }
 
     fun cancel() {
         handler.removeCallbacks(showTask)
         handler.removeCallbacks(hideTask)
+        handler.removeCallbacks(visShow)
+        visShowPending = false
+        handler.removeCallbacks(visHide)
+    }
+
+    /** Plain visibility changes (setVisibility, layout attrs) get the same delays as show() and hide(). */
+    fun setVisibility(target: Int) {
+        if (bypass) { applyVisibility(target); return }
+        if (showDelay == 0 && minHideDelay == 0) {
+            handler.removeCallbacks(visShow); visShowPending = false
+            handler.removeCallbacks(visHide)
+            if (target == View.VISIBLE) { if (!shown) shownAt = SystemClock.uptimeMillis(); shown = true } else shown = false
+            applyVisibility(target)
+            return
+        }
+        if (target == View.VISIBLE) {
+            handler.removeCallbacks(visHide)
+            if (shown) applyVisibility(View.VISIBLE) else if (!visShowPending) { visShowPending = true; handler.postDelayed(visShow, showDelay.toLong()) }
+        } else {
+            handler.removeCallbacks(visShow); visShowPending = false
+            val wait = if (shown) minHideDelay - (SystemClock.uptimeMillis() - shownAt) else 0L
+            if (wait > 0) {
+                pendingHide = target
+                handler.removeCallbacks(visHide)
+                handler.postDelayed(visHide, wait)
+            } else { shown = false; applyVisibility(target) }
+        }
     }
 
     fun show() {
@@ -46,15 +99,17 @@ internal class ProgressDelayer(view: View, private val doShow: () -> Unit, priva
 }
 
 internal class DelayedCircularProgress(context: Context) : CircularProgressIndicator(context) {
-    val delayer = ProgressDelayer(this, { super.show() }, { super.hide() })
+    val delayer = ProgressDelayer(this, { super.show() }, { super.hide() }, { super.setVisibility(it) })
     override fun show() = delayer.show()
     override fun hide() = delayer.hide()
+    override fun setVisibility(visibility: Int) = delayer.setVisibility(visibility)
     override fun onDetachedFromWindow() { delayer.cancel(); super.onDetachedFromWindow() }
 }
 
 internal class DelayedLinearProgress(context: Context) : LinearProgressIndicator(context) {
-    val delayer = ProgressDelayer(this, { super.show() }, { super.hide() })
+    val delayer = ProgressDelayer(this, { super.show() }, { super.hide() }, { super.setVisibility(it) })
     override fun show() = delayer.show()
     override fun hide() = delayer.hide()
+    override fun setVisibility(visibility: Int) = delayer.setVisibility(visibility)
     override fun onDetachedFromWindow() { delayer.cancel(); super.onDetachedFromWindow() }
 }
