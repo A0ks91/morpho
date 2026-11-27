@@ -4,7 +4,9 @@ import com.morpho.compose.nativeui.Anchor
 import com.morpho.compose.nativeui.ConstraintRule
 import com.morpho.compose.nativeui.ConstraintRules
 import com.morpho.compose.nativeui.ConstraintSolver
+import com.morpho.compose.nativeui.BarrierSpec
 import com.morpho.compose.nativeui.Edge
+import com.morpho.compose.nativeui.Guide
 import com.morpho.compose.nativeui.PARENT
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -58,5 +60,91 @@ class ConstraintSolverTest {
         assertEquals(Anchor(PARENT, Edge.RIGHT), r.right)
         assertEquals(Anchor("x", Edge.RIGHT), r.left) // endToStart: end is left in RTL, start edge of x is its right
         assertEquals(0.75f, r.hBias)
+    }
+
+    private val P = PARENT
+    private fun lr(id: String, l: Anchor, r: Anchor, vararg more: Pair<String, Any>) = ConstraintRule(id, left = l, right = r, top = Anchor(P, Edge.TOP))
+
+    @Test fun percentWidthIsAFractionOfTheParent() {
+        val r = ConstraintRule("a", left = Anchor(P, Edge.LEFT), right = Anchor(P, Edge.RIGHT), top = Anchor(P, Edge.TOP), matchWidth = true, widthPercent = 0.25f)
+        assertEquals(50, solve(listOf(r))[0].w)
+    }
+
+    @Test fun ratioDerivesHeightFromWidth() {
+        val r = ConstraintRule("a", left = Anchor(P, Edge.LEFT), right = Anchor(P, Edge.RIGHT), top = Anchor(P, Edge.TOP),
+            matchWidth = true, matchHeight = true, ratio = 2f)
+        val p = solve(listOf(r))[0]
+        assertEquals(200, p.w); assertEquals(100, p.h)
+        val byHeight = solve(listOf(r.copy(matchWidth = false, ratioBy = 'W', bottom = Anchor(P, Edge.BOTTOM))))[0]
+        assertEquals(200, byHeight.w)
+    }
+
+    @Test fun verticalGuidelineAtPercentAndFromEnd() {
+        val g = ConstraintRule("g", guide = Guide(vertical = true, percent = 0.25f))
+        val a = ConstraintRule("a", left = Anchor("g", Edge.RIGHT), top = Anchor(P, Edge.TOP))
+        assertEquals(50, solve(listOf(g, a))[1].x)
+        val ge = ConstraintRule("g", guide = Guide(vertical = true, end = 30))
+        assertEquals(170, solve(listOf(ge, a))[1].x)
+        val gh = ConstraintRule("g", guide = Guide(vertical = false, begin = 60))
+        val b = ConstraintRule("b", top = Anchor("g", Edge.BOTTOM), left = Anchor(P, Edge.LEFT))
+        assertEquals(60, solve(listOf(gh, b))[1].y)
+    }
+
+    @Test fun barrierSitsAtTheFarthestReferencedEdge() {
+        val a = ConstraintRule("a", left = Anchor(P, Edge.LEFT), top = Anchor(P, Edge.TOP)) // 40 wide
+        val b = ConstraintRule("b", left = Anchor(P, Edge.LEFT), top = Anchor("a", Edge.BOTTOM)) // 30 wide
+        val bar = ConstraintRule("bar", barrier = BarrierSpec(Edge.RIGHT, listOf("a", "b")))
+        val c = ConstraintRule("c", left = Anchor("bar", Edge.RIGHT), top = Anchor(P, Edge.TOP))
+        val r = solve(listOf(c, bar, b, a))
+        assertEquals(40, r[0].x)
+    }
+
+    private fun chain(style: Int, vararg extra: ConstraintRule): List<ConstraintRule> {
+        val a = ConstraintRule("a", left = Anchor(P, Edge.LEFT), right = Anchor("b", Edge.LEFT), top = Anchor(P, Edge.TOP), hStyle = style)
+        val b = ConstraintRule("b", left = Anchor("a", Edge.RIGHT), right = Anchor(P, Edge.RIGHT), top = Anchor(P, Edge.TOP))
+        return listOf(a, b) + extra
+    }
+
+    @Test fun spreadChainSharesTheFreeSpace() {
+        val r = solve(chain(0)) // a=40, b=30, free=130, 3 gaps
+        assertEquals(43, r[0].x); assertEquals(43 + 40 + 43, r[1].x)
+    }
+
+    @Test fun spreadInsidePinsTheEnds() {
+        val r = solve(chain(1))
+        assertEquals(0, r[0].x); assertEquals(170, r[1].x)
+    }
+
+    @Test fun packedChainIsCenteredAsAGroup() {
+        val r = solve(chain(2))
+        assertEquals(65, r[0].x); assertEquals(105, r[1].x)
+    }
+
+    @Test fun weightedMatchConstraintMembersSplitTheSpace() {
+        val a = ConstraintRule("a", left = Anchor(P, Edge.LEFT), right = Anchor("b", Edge.LEFT), top = Anchor(P, Edge.TOP), matchWidth = true, hWeight = 1f)
+        val b = ConstraintRule("b", left = Anchor("a", Edge.RIGHT), right = Anchor(P, Edge.RIGHT), top = Anchor(P, Edge.TOP), matchWidth = true, hWeight = 3f)
+        val r = solve(listOf(a, b))
+        assertEquals(50, r[0].w); assertEquals(150, r[1].w); assertEquals(50, r[1].x)
+    }
+
+    @Test fun verticalChainWorksOnTheYAxis() {
+        val a = ConstraintRule("a", top = Anchor(P, Edge.TOP), bottom = Anchor("b", Edge.TOP), left = Anchor(P, Edge.LEFT), vStyle = 1)
+        val b = ConstraintRule("b", top = Anchor("a", Edge.BOTTOM), bottom = Anchor(P, Edge.BOTTOM), left = Anchor(P, Edge.LEFT))
+        val r = solve(listOf(a, b)) // a h=20, b h=10, parent 100, spread inside
+        assertEquals(0, r[0].y); assertEquals(90, r[1].y)
+    }
+
+    @Test fun resolveReadsPercentRatioChainAndWeights() {
+        val c = mapOf<String, Any?>("widthpercent" to 0.5, "dimensionratio" to "H,16:9", "horizontalchainstyle" to "packed", "horizontalweight" to 2, "verticalchainstyle" to "spread_inside")
+        val r = ConstraintRules.resolve("a", c, rtl = false, matchWidth = true, matchHeight = true)
+        assertEquals(0.5f, r.widthPercent); assertEquals(16f / 9f, r.ratio, 0.001f); assertEquals('H', r.ratioBy)
+        assertEquals(2, r.hStyle); assertEquals(1, r.vStyle); assertEquals(2f, r.hWeight)
+    }
+
+    @Test fun resolveReadsGuidelineAndBarrier() {
+        val g = ConstraintRules.resolve("g", mapOf("orientation" to "vertical", "guidebegin" to "20dp"), rtl = false, matchWidth = false, matchHeight = false, kind = "Guideline", density = 2f)
+        assertEquals(Guide(vertical = true, begin = 40), g.guide)
+        val b = ConstraintRules.resolve("b", mapOf("barrierdirection" to "end", "referencedids" to "a, b"), rtl = true, matchWidth = false, matchHeight = false, kind = "Barrier")
+        assertEquals(BarrierSpec(Edge.LEFT, listOf("a", "b")), b.barrier)
     }
 }

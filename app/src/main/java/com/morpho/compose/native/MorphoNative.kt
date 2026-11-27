@@ -192,8 +192,9 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
         }
         is NativeSpec.ConstraintBox -> {
             val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-            val rules = remember(spec, rtl) {
-                spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight) }
+            val density = androidx.compose.ui.platform.LocalDensity.current.density
+            val rules = remember(spec, rtl, density) {
+                spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight, it.kind, density) }
             }
             androidx.compose.ui.layout.Layout(
                 content = { spec.children.forEach { MorphoNative(it.spec, Modifier, onAction) } },

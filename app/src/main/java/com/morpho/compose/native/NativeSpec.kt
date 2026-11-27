@@ -77,10 +77,12 @@ public sealed interface NativeSpec {
         val spec: NativeSpec,
         val constraints: Map<String, Any?>,
         val matchWidth: Boolean,
-        val matchHeight: Boolean
+        val matchHeight: Boolean,
+        /** The view type of the node ("Guideline" and "Barrier" are layout helpers, not drawn). */
+        val kind: String = ""
     )
 
-    /** ConstraintLayout: children are placed by [ConstraintSolver]; chains, ratios and percent sizes are not handled. */
+    /** ConstraintLayout: children are placed by [ConstraintSolver] (chains, ratio, percent, guidelines, barriers; baseline is not handled). */
     public data class ConstraintBox(val children: List<ConstraintChild>, override val paddingDp: Float = 0f) : NativeSpec
 
     public enum class ListKind { LINEAR, GRID }
@@ -252,7 +254,8 @@ public object NativeMapper {
                         spec = spec,
                         constraints = norm,
                         matchWidth = (child.layoutParams?.get("width") ?: child.attributes?.get("width"))?.toString()?.trim()?.removeSuffix("dp") == "0",
-                        matchHeight = (child.layoutParams?.get("height") ?: child.attributes?.get("height"))?.toString()?.trim()?.removeSuffix("dp") == "0"
+                        matchHeight = (child.layoutParams?.get("height") ?: child.attributes?.get("height"))?.toString()?.trim()?.removeSuffix("dp") == "0",
+                        kind = child.type
                     )
                 },
                 pad
@@ -332,6 +335,7 @@ public object NativeMapper {
             "FloatingActionButton", "ExtendedFloatingActionButton" ->
                 NativeSpec.Fab(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
+            "Guideline", "Barrier" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton" -> NativeSpec.Image(
                 drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),
