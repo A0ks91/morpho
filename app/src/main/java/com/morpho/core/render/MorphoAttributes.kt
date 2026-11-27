@@ -456,6 +456,8 @@ public object Attr {
     public const val CARD_RIPPLE_COLOR: Int = 1647
     public const val CARD_STROKE_COLOR: Int = 1648
     public const val CARD_STROKE_WIDTH: Int = 1649
+    public const val SNACK_ANIMATED: Int = 1650
+    public const val SNACK_DURATION: Int = 1651
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -656,6 +658,8 @@ public object Attr {
             CARD_RIPPLE_COLOR to "cardRippleColor",
             CARD_STROKE_COLOR to "cardStrokeColor",
             CARD_STROKE_WIDTH to "cardStrokeWidth",
+            SNACK_ANIMATED to "animated",
+            SNACK_DURATION to "duration",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

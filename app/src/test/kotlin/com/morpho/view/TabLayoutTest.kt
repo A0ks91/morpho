@@ -61,7 +61,7 @@ class TabLayoutTest {
         val tl = root.getChildAt(0) as TabLayout
         val pager = root.getChildAt(1) as androidx.viewpager2.widget.ViewPager2
         pager.adapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<androidx.recyclerview.widget.RecyclerView.ViewHolder>() {
-            override fun onCreateViewHolder(p: android.view.ViewGroup, t: Int) = object : androidx.recyclerview.widget.RecyclerView.ViewHolder(android.view.View(p.context)) {}
+            override fun onCreateViewHolder(p: android.view.ViewGroup, t: Int) = object : androidx.recyclerview.widget.RecyclerView.ViewHolder(android.view.View(p.context).apply { layoutParams = android.view.ViewGroup.LayoutParams(-1, -1) }) {}
             override fun onBindViewHolder(h: androidx.recyclerview.widget.RecyclerView.ViewHolder, i: Int) {}
             override fun getItemCount() = 3
         }
@@ -75,5 +75,23 @@ class TabLayoutTest {
     @Test fun missingPagerTargetIsIgnored() {
         val tl = tabs("\"tabs\":\"A,B\",\"viewPager\":\"nope\"")
         assertEquals(2, tl.tabCount)
+    }
+
+    @Test fun tabsFollowThePagerAdapterCount() {
+        val json = """{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+          {"type":"TabLayout","attributes":{"tabs":"One","viewPager":"pg"},"layoutParams":{"width":"match_parent","height":"wrap_content"}},
+          {"type":"ViewPager2","id":"pg","layoutParams":{"width":"match_parent","height":"100px"}}]}}"""
+        val root = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as android.view.ViewGroup
+        val tl = root.getChildAt(0) as TabLayout; val pager = root.getChildAt(1) as androidx.viewpager2.widget.ViewPager2
+        assertEquals(1, tl.tabCount)
+        class A(var n: Int) : androidx.recyclerview.widget.RecyclerView.Adapter<androidx.recyclerview.widget.RecyclerView.ViewHolder>() {
+            override fun onCreateViewHolder(p: android.view.ViewGroup, t: Int) = object : androidx.recyclerview.widget.RecyclerView.ViewHolder(android.view.View(p.context).apply { layoutParams = android.view.ViewGroup.LayoutParams(-1, -1) }) {}
+            override fun onBindViewHolder(h: androidx.recyclerview.widget.RecyclerView.ViewHolder, i: Int) {}
+            override fun getItemCount() = n
+        }
+        pager.adapter = A(4)
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(300, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(400, android.view.View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, 300, 400)
+        assertEquals(4, tl.tabCount); assertEquals("One", tl.getTabAt(0)!!.text.toString()); assertEquals("Tab 4", tl.getTabAt(3)!!.text.toString())
     }
 }

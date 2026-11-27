@@ -117,4 +117,18 @@ class AttrGapsTest {
     }
 
     @Test fun videoViewOptionsDoNotCrash() { inflate("VideoView", "\"loop\":true,\"autoplay\":true,\"mediaController\":true") }
+
+    @Test fun snackbarAutoDismissAndAnimatedFlag() {
+        val s = inflate("Snackbar", "\"text\":\"Hi\",\"animated\":true,\"duration\":1500") as com.morpho.view.adapter.MorphoSnackbar
+        assertTrue(s.animated); assertEquals(1500L, s.durationMs)
+        s.show()
+        assertEquals(View.VISIBLE, s.visibility)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(2000, java.util.concurrent.TimeUnit.MILLISECONDS)
+        // the dismiss runs after the duration (the fade end action may need another frame)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+        assertTrue(s.visibility == View.GONE || s.alpha < 1f)
+        val still = inflate("Snackbar", "\"text\":\"Stay\"") as com.morpho.view.adapter.MorphoSnackbar
+        still.show(); org.robolectric.shadows.ShadowLooper.idleMainLooper(5000, java.util.concurrent.TimeUnit.MILLISECONDS)
+        assertEquals(View.VISIBLE, still.visibility)
+    }
 }

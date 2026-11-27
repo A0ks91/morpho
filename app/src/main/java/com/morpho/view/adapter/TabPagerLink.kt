@@ -32,9 +32,29 @@ internal object TabPagerLink {
                 override fun onTabUnselected(tab: TabLayout.Tab) {}
                 override fun onTabReselected(tab: TabLayout.Tab) {}
             })
+            populate(tl, pager)
+            // The app usually sets the pager adapter after inflate: follow it on every layout pass and data change.
+            pager.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> populate(tl, pager) }
+            pager.adapter?.registerAdapterDataObserver(object : androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
+                override fun onChanged() = populate(tl, pager)
+                override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = populate(tl, pager)
+                override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = populate(tl, pager)
+            })
             pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) { if (position < tl.tabCount && tl.selectedTabPosition != position) tl.selectTab(tl.getTabAt(position)) }
             })
+        }
+    }
+
+    /** Makes the tab count follow the pager adapter's item count ("Tab N" titles for the extra tabs). Never throws. */
+    private fun populate(tl: TabLayout, pager: ViewPager2) {
+        val count = pager.adapter?.itemCount ?: return
+        if (count == tl.tabCount) return
+        runCatching {
+            while (tl.tabCount > count) tl.removeTabAt(tl.tabCount - 1)
+            while (tl.tabCount < count) tl.addTab(tl.newTab().setText("Tab ${tl.tabCount + 1}"), false)
+            val cur = pager.currentItem
+            if (cur < tl.tabCount && tl.selectedTabPosition != cur) tl.selectTab(tl.getTabAt(cur))
         }
     }
 
