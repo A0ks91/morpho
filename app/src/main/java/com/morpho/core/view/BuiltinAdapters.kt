@@ -42,6 +42,8 @@ import com.morpho.view.adapter.ImageViewAdapter
 import com.morpho.view.adapter.LinearLayoutAdapter
 import com.morpho.view.adapter.ListViewAdapter
 import com.morpho.view.adapter.MaterialButtonAdapter
+import com.morpho.view.adapter.DelayedCircularProgress
+import com.morpho.view.adapter.DelayedLinearProgress
 import com.morpho.view.adapter.MorphoOptimizedViewGroupAdapter
 import com.morpho.view.adapter.NestedScrollViewAdapter
 import com.morpho.view.adapter.ProgressBarAdapter
@@ -241,8 +243,8 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("CollapsingToolbarLayout", SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()))
         ViewFactoryRegistry.register("BottomAppBar", SubclassAdapter(::BottomAppBar, ToolbarAdapter()))
         ViewFactoryRegistry.register("MaterialSwitch", SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()))
-        ViewFactoryRegistry.register("LinearProgressIndicator", SubclassAdapter(::LinearProgressIndicator, ProgressBarAdapter()))
-        ViewFactoryRegistry.register("CircularProgressIndicator", SubclassAdapter(::CircularProgressIndicator, ProgressBarAdapter()))
+        ViewFactoryRegistry.register("LinearProgressIndicator", SubclassAdapter(::DelayedLinearProgress, ProgressBarAdapter()))
+        ViewFactoryRegistry.register("CircularProgressIndicator", SubclassAdapter(::DelayedCircularProgress, ProgressBarAdapter()))
     }
 
     /**

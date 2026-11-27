@@ -174,6 +174,10 @@ internal object FamilyAttrs {
         row<CollapsingToolbarLayout, Int>(Attr.CTL_STATUS_BAR_SCRIM, color, { 0 }, { v, x -> v.setStatusBarScrimColor(x) }, { it.statusBarScrim = null }),
         row<CollapsingToolbarLayout, ColorStateList>(Attr.CTL_EXPANDED_TITLE_COLOR, csl, { null }, { v, x -> v.setExpandedTitleTextColor(x) }),
         row<CollapsingToolbarLayout, ColorStateList>(Attr.CTL_COLLAPSED_TITLE_COLOR, csl, { null }, { v, x -> v.setCollapsedTitleTextColor(x) }),
+        row<DelayedCircularProgress, Int>(Attr.SHOW_DELAY, int, { 0 }, { v, x -> v.delayer.showDelay = x }),
+        row<DelayedCircularProgress, Int>(Attr.MIN_HIDE_DELAY, int, { 0 }, { v, x -> v.delayer.minHideDelay = x }),
+        row<DelayedLinearProgress, Int>(Attr.SHOW_DELAY, int, { 0 }, { v, x -> v.delayer.showDelay = x }),
+        row<DelayedLinearProgress, Int>(Attr.MIN_HIDE_DELAY, int, { 0 }, { v, x -> v.delayer.minHideDelay = x }),
     )
 
     private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()

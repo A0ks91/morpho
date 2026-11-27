@@ -528,6 +528,8 @@ public object Attr {
     public const val CTL_STATUS_BAR_SCRIM: Int = 1722
     public const val CTL_EXPANDED_TITLE_COLOR: Int = 1723
     public const val CTL_COLLAPSED_TITLE_COLOR: Int = 1724
+    public const val SHOW_DELAY: Int = 1725
+    public const val MIN_HIDE_DELAY: Int = 1726
     public const val SPINNER_ENTRIES: Int = 1714
 
     // ProgressBar extras (1570-1579)
@@ -801,6 +803,8 @@ public object Attr {
             CTL_STATUS_BAR_SCRIM to "statusBarScrim",
             CTL_EXPANDED_TITLE_COLOR to "expandedTitleTextColor",
             CTL_COLLAPSED_TITLE_COLOR to "collapsedTitleTextColor",
+            SHOW_DELAY to "showDelay",
+            MIN_HIDE_DELAY to "minHideDelay",
             SPINNER_ENTRIES to "entries",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
