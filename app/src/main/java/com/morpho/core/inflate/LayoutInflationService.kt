@@ -84,6 +84,8 @@ internal class LayoutInflationService(
                     onBound?.invoke(view, compiled, cacheKey)
                     onComplete(view)
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e // cancelled: not a failure to report
             } catch (e: Exception) {
                 Log.e(TAG, "Inflation failed", e)
                 withContext(dispatchers.main) { onError(e) }

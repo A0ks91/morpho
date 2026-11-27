@@ -238,17 +238,18 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
                 }
             }
             val data = if (spec.reverse) items.asReversed() else items
+            val keyOf = remember(data) { stableItemKeys(data) }
             when {
                 spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
                     androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                         columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(spec.spans), modifier = m
-                    ) { items(data.size) { itemContent(data[it]) } }
+                    ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
                 spec.kind == NativeSpec.ListKind.GRID ->
                     androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
                         rows = androidx.compose.foundation.lazy.grid.GridCells.Fixed(spec.spans), modifier = m
-                    ) { items(data.size) { itemContent(data[it]) } }
-                spec.vertical -> androidx.compose.foundation.lazy.LazyColumn(m) { items(data.size) { itemContent(data[it]) } }
-                else -> androidx.compose.foundation.lazy.LazyRow(m) { items(data.size) { itemContent(data[it]) } }
+                    ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+                spec.vertical -> androidx.compose.foundation.lazy.LazyColumn(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+                else -> androidx.compose.foundation.lazy.LazyRow(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
             }
         }
         is NativeSpec.WebView -> {
@@ -378,3 +379,20 @@ internal fun textAlignFor(g: String): androidx.compose.ui.text.style.TextAlign? 
 /** Absolute left/right plus logical start/end padding; start/end flip in RTL. */
 private fun Modifier.insets(i: NativeSpec.Insets): Modifier =
     this.absolutePadding(i.left.dp, i.top.dp, i.right.dp, i.bottom.dp).padding(start = i.start.dp, end = i.end.dp)
+
+
+/**
+ * Stable keys for lazy list items: an item's `id` field, so reordering or inserting keeps each row's state.
+ * Returns null (index keys) unless every item has a distinct, non-blank id, because a duplicate key crashes Compose.
+ */
+internal fun stableItemKeys(data: List<Map<String, Any?>>): ((Int) -> Any)? {
+    if (data.isEmpty()) return null
+    val ids = ArrayList<String>(data.size)
+    val seen = HashSet<String>(data.size * 2)
+    for (item in data) {
+        val id = item["id"]?.toString()?.takeIf { it.isNotBlank() } ?: return null
+        if (!seen.add(id)) return null
+        ids.add(id)
+    }
+    return { index -> ids[index] }
+}

@@ -96,3 +96,9 @@ or `PoolConfig` keeps exactly that size. JVM numbers, not device numbers.
 Measured and left alone (round 7): resetting a recycled view costs about 3 ms for 161 views on the JVM; the profile is dominated by
 `TextView.setText` inside Robolectric, not by Morpho code, so guarding the setters did not change the number. Startup
 (`MorphoInitializer`) only registers callbacks and hooks, nothing to remove.
+
+Pool cap A/B (JVM only, same JVM, close then reopen the same screen, median of 150; heap numbers are GC-noisy, about +-1 MB, so
+treat them as order of magnitude): uniform 161-node screen: cap 5 = 13.7 ms, cap 20 = 3.8 ms, cap 64 = 2.1 ms, cap 128 = 0.4 ms.
+Mixed 40-view screen of 10 view types: cap 5 = 4.0 ms, cap 20 = 2.5 ms, cap 64 = 1.3 ms, cap 128 = 0.5 ms.
+The pool only keeps views that were actually released, so what it retains is bounded by the biggest screen that was closed
+(roughly 1 to 1.5 MB on the JVM for the 161-node screen) and `MemoryPressureManager` trims it. No device numbers yet.
