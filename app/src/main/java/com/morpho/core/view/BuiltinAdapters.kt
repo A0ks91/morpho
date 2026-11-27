@@ -196,6 +196,7 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("TimePicker", TimePickerAdapter())
         ViewFactoryRegistry.register("DatePicker", DatePickerAdapter())
         registerMoreWidgets()
+        com.morpho.view.adapter.registerFamilyWidgets()
     }
 
     /** Widgets backed by the shared text/simple adapters (dynamic registry, no fixed index). */
