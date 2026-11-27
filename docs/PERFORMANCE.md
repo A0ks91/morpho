@@ -92,3 +92,7 @@ Released views are now kept up to 128 per type (was 5 unless the app sets a size
 reuses every view. JVM A/B on a 161-node layout, same JVM, median of 120 runs: inflate with an empty pool about 10 to 12 ms,
 inflate with a warm pool about 0.3 ms (release/reset of the old tree costs about 3 ms). An app that sets `ViewPool.poolSize`
 or `PoolConfig` keeps exactly that size. JVM numbers, not device numbers.
+
+Measured and left alone (round 7): resetting a recycled view costs about 3 ms for 161 views on the JVM; the profile is dominated by
+`TextView.setText` inside Robolectric, not by Morpho code, so guarding the setters did not change the number. Startup
+(`MorphoInitializer`) only registers callbacks and hooks, nothing to remove.

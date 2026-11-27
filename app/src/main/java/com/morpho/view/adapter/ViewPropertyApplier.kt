@@ -52,6 +52,15 @@ internal object ViewPropertyApplier {
     /** `layoutAnimation` (`@anim/name`) on ViewGroups and `shapeAppearance` (`@style/name`) on Material shapeable views. */
     private fun applyResourceBackedAttrs(view: View, blueprint: ViewBlueprint) {
         val ctx = view.context
+        if (view is android.widget.AbsListView) blueprint.string(Attr.LIST_TRANSCRIPT_MODE)?.let { m ->
+            view.transcriptMode = when (m.trim().lowercase().replace("_", "")) {
+                "normal" -> android.widget.AbsListView.TRANSCRIPT_MODE_NORMAL
+                "alwaysscroll" -> android.widget.AbsListView.TRANSCRIPT_MODE_ALWAYS_SCROLL
+                else -> android.widget.AbsListView.TRANSCRIPT_MODE_DISABLED
+            }
+        }
+        if (view is com.google.android.material.floatingactionbutton.FloatingActionButton) blueprint.floatOrNull(Attr.FAB_MAX_IMAGE_SIZE)?.let { view.setMaxImageSize(it.toInt()) }
+        if (view is com.google.android.material.appbar.AppBarLayout) blueprint.flag(Attr.APPBAR_LIFT_ON_SCROLL)?.let { view.isLiftOnScroll = it }
         blueprint.string(Attr.LAYOUT_DIRECTION)?.let { name ->
             val dir = when (name.trim().lowercase()) {
                 "rtl" -> View.LAYOUT_DIRECTION_RTL

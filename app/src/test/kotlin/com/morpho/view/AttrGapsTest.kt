@@ -11,6 +11,7 @@ import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.view.BuiltinAdapters
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -130,5 +131,16 @@ class AttrGapsTest {
         val still = inflate("Snackbar", "\"text\":\"Stay\"") as com.morpho.view.adapter.MorphoSnackbar
         still.show(); org.robolectric.shadows.ShadowLooper.idleMainLooper(5000, java.util.concurrent.TimeUnit.MILLISECONDS)
         assertEquals(View.VISIBLE, still.visibility)
+    }
+
+    @Test fun listTranscriptFabMaxImageAppBarLift() {
+        val l = inflate("ListView", "\"transcriptMode\":\"alwaysScroll\"") as android.widget.ListView
+        assertEquals(android.widget.AbsListView.TRANSCRIPT_MODE_ALWAYS_SCROLL, l.transcriptMode)
+        val bad = inflate("ListView", "\"transcriptMode\":\"nonsense\"") as android.widget.ListView
+        assertEquals(android.widget.AbsListView.TRANSCRIPT_MODE_DISABLED, bad.transcriptMode)
+        val fab = inflate("FloatingActionButton", "\"maxImageSize\":\"40\"") as com.google.android.material.floatingactionbutton.FloatingActionButton
+        assertNotNull(fab) // no public getter for maxImageSize: only checks that the attr applies without throwing
+        val ab = inflate("AppBarLayout", "\"liftOnScroll\":true") as com.google.android.material.appbar.AppBarLayout
+        assertTrue(ab.isLiftOnScroll)
     }
 }

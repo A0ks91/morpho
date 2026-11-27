@@ -458,6 +458,9 @@ public object Attr {
     public const val CARD_STROKE_WIDTH: Int = 1649
     public const val SNACK_ANIMATED: Int = 1650
     public const val SNACK_DURATION: Int = 1651
+    public const val LIST_TRANSCRIPT_MODE: Int = 1652
+    public const val FAB_MAX_IMAGE_SIZE: Int = 1653
+    public const val APPBAR_LIFT_ON_SCROLL: Int = 1654
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -660,6 +663,9 @@ public object Attr {
             CARD_STROKE_WIDTH to "cardStrokeWidth",
             SNACK_ANIMATED to "animated",
             SNACK_DURATION to "duration",
+            LIST_TRANSCRIPT_MODE to "transcriptMode",
+            FAB_MAX_IMAGE_SIZE to "maxImageSize",
+            APPBAR_LIFT_ON_SCROLL to "liftOnScroll",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",
