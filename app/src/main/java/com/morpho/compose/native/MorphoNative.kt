@@ -142,6 +142,10 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
         is NativeSpec.Styled -> {
             val st = spec.style
             var sm = modifier
+            // Alpha must come first: a modifier only affects what is drawn after it in the chain.
+            if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
+                sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
+            }
             if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
             if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
             if (st.fillWidth) sm = sm.fillMaxWidth() else if (st.widthDp > 0f) sm = sm.width(st.widthDp.dp)
@@ -178,9 +182,6 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
                 )
             } else if (fill != null) sm = sm.background(Color(fill), shape)
             if (st.strokeArgb != null && st.strokeDp > 0f) sm = sm.border(st.strokeDp.dp, Color(st.strokeArgb), shape)
-            if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
-                sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
-            }
             if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
             if (st.direction == NativeSpec.Direction.INHERIT) MorphoNative(spec.child, sm, onAction)
             else androidx.compose.runtime.CompositionLocalProvider(
