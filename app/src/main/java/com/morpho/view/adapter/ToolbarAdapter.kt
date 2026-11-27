@@ -29,6 +29,8 @@ internal class ToolbarAdapter : ViewAdapter<Toolbar> {
         val navigationIcon = blueprint.getIntAttr(Attr.NAVIGATION_ICON)
         if (navigationIcon != 0) view.setNavigationIcon(navigationIcon)
 
+        MenuItems.populate(view.menu, blueprint, showAsAction = true)
+
         val logo = blueprint.getIntAttr(Attr.LOGO)
         if (logo != 0) view.setLogo(logo)
     }

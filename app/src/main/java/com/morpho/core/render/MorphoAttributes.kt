@@ -404,6 +404,8 @@ public object Attr {
     public const val BACKGROUND_CHECKED: Int = 1595
     public const val TAB_TITLES: Int = 1596
     public const val SELECTED_TAB: Int = 1597
+    public const val MENU_ITEMS: Int = 1598
+    public const val SELECTED_ITEM: Int = 1599
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -552,6 +554,8 @@ public object Attr {
             BACKGROUND_SELECTED to "backgroundSelected",
             BACKGROUND_CHECKED to "backgroundChecked",
             TAB_TITLES to "tabs",
+            MENU_ITEMS to "menuItems",
+            SELECTED_ITEM to "selectedItem",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

@@ -44,3 +44,9 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 
 - Shadow pixels are not covered by tests (Robolectric draws no shadow in a software Bitmap).
 - Compose focused-state backgrounds depend on the view being focusable.
+
+## Bars and menus
+- `menuItems` ("Home,Search,Me") builds menu entries on Toolbar/MaterialToolbar (shown as action when room) and BottomNavigationView (max 5, extras ignored). `selectedItem` picks the checked bottom-nav item. Bad values are ignored, never thrown.
+- Toolbar: title, subtitle, titleTextColor, subtitleTextColor, navigationIcon, logo.
+- TabLayout: TabItem children, `tabs`, `selectedTab`, tabMode, tabGravity.
+- Known gaps (not done yet): TabLayout/ViewPager2 link, NavigationRailView, NavigationView menu, DrawerLayout, BottomSheet, Snackbar-like containers, Compose TopAppBar.
