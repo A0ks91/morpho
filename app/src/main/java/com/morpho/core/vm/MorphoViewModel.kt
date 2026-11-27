@@ -29,7 +29,7 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
     public val state: StateFlow<MorphoUiState> = _state.asStateFlow()
 
     /** Arbitrary layout properties, keyed by attribute id (see [setValue]). */
-    private val props = java.util.concurrent.ConcurrentHashMap<Int, Any?>()
+    private val props = java.util.concurrent.ConcurrentHashMap<Int, Any>()
     private val observers = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     override fun get(propId: Int): Any? {
@@ -51,7 +51,8 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
                 _state.update { it.copy(isLoading = loading) }
             }
             ERROR_ID -> _state.update { it.copy(error = value?.toString()) }
-            else -> props[propId] = value
+            // ConcurrentHashMap rejects null values: null means "no value".
+            else -> if (value == null) props.remove(propId) else props[propId] = value
         }
         notifyChanged()
     }
@@ -67,7 +68,10 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
         return { observers.remove(listener) }
     }
 
-    private fun notifyChanged(): Unit = observers.forEach { it() }
+    private fun notifyChanged() {
+        // One failing observer must not stop the others or undo the write that triggered the notification.
+        for (observer in observers) runCatching(observer).onFailure { android.util.Log.w("MorphoViewModel", "Observer failed", it) }
+    }
 
     public fun setLoading(loading: Boolean) { _state.update { it.copy(isLoading = loading) }; notifyChanged() }
 
