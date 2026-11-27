@@ -463,6 +463,43 @@ public object Attr {
     public const val APPBAR_LIFT_ON_SCROLL: Int = 1654
     public const val TAB_AUTO_REFRESH: Int = 1655
     public const val TAB_SMOOTH_SCROLL: Int = 1656
+    public const val FAMILY_CHECKABLE: Int = 1657
+    public const val INSET_TOP: Int = 1658
+    public const val INSET_BOTTOM: Int = 1659
+    public const val INSET_LEFT: Int = 1660
+    public const val INSET_RIGHT: Int = 1661
+    public const val ICON_TINT_MODE: Int = 1662
+    public const val BACKGROUND_TINT_MODE: Int = 1663
+    public const val SECONDARY_ICON_GRAVITY: Int = 1664
+    public const val SECONDARY_ICON_TINT_MODE: Int = 1665
+    public const val GROUP_SPACING: Int = 1666
+    public const val CHECKED_ICON_GRAVITY: Int = 1667
+    public const val USE_MATERIAL_THEME_COLORS: Int = 1668
+    public const val CHECKED_STATE: Int = 1669
+    public const val BUTTON_ICON_TINT_MODE: Int = 1670
+    public const val BUTTON_TINT: Int = 1671
+    public const val BUTTON_TINT_MODE: Int = 1672
+    public const val DIVIDER_INSET_START: Int = 1673
+    public const val DIVIDER_INSET_END: Int = 1674
+    public const val THUMB_ICON_TINT_MODE: Int = 1675
+    public const val TRACK_DECORATION_TINT_MODE: Int = 1676
+    public const val INDICATOR_COLOR: Int = 1677
+    public const val TRACK_COLOR: Int = 1678
+    public const val SHOW_ANIMATION_BEHAVIOR: Int = 1679
+    public const val HIDE_ANIMATION_BEHAVIOR: Int = 1680
+    public const val INDICATOR_SIZE: Int = 1683
+    public const val INDICATOR_DIRECTION: Int = 1684
+    public const val TRACK_STOP_INDICATOR_SIZE: Int = 1685
+    public const val LABEL_BEHAVIOR: Int = 1686
+    public const val ITEM_ICON_SIZE: Int = 1687
+    public const val ITEM_ACTIVE_BOLD: Int = 1688
+    public const val ITEM_ICON_GRAVITY: Int = 1689
+    public const val MENU_GRAVITY: Int = 1690
+    public const val RAIL_EXPANDED: Int = 1691
+    public const val FAB_ALIGNMENT_MODE: Int = 1692
+    public const val FAB_ANCHOR_MODE: Int = 1693
+    public const val FAB_ANIMATION_MODE: Int = 1694
+    public const val MENU_ALIGNMENT_MODE: Int = 1695
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -670,6 +707,43 @@ public object Attr {
             APPBAR_LIFT_ON_SCROLL to "liftOnScroll",
             TAB_AUTO_REFRESH to "tabsAutoRefresh",
             TAB_SMOOTH_SCROLL to "tabsSmoothScroll",
+            FAMILY_CHECKABLE to "checkable",
+            INSET_TOP to "insetTop",
+            INSET_BOTTOM to "insetBottom",
+            INSET_LEFT to "insetLeft",
+            INSET_RIGHT to "insetRight",
+            ICON_TINT_MODE to "iconTintMode",
+            BACKGROUND_TINT_MODE to "backgroundTintMode",
+            SECONDARY_ICON_GRAVITY to "secondaryIconGravity",
+            SECONDARY_ICON_TINT_MODE to "secondaryIconTintMode",
+            GROUP_SPACING to "spacing",
+            CHECKED_ICON_GRAVITY to "checkedIconGravity",
+            USE_MATERIAL_THEME_COLORS to "useMaterialThemeColors",
+            CHECKED_STATE to "checkedState",
+            BUTTON_ICON_TINT_MODE to "buttonIconTintMode",
+            BUTTON_TINT to "buttonTint",
+            BUTTON_TINT_MODE to "buttonTintMode",
+            DIVIDER_INSET_START to "dividerInsetStart",
+            DIVIDER_INSET_END to "dividerInsetEnd",
+            THUMB_ICON_TINT_MODE to "thumbIconTintMode",
+            TRACK_DECORATION_TINT_MODE to "trackDecorationTintMode",
+            INDICATOR_COLOR to "indicatorColor",
+            TRACK_COLOR to "trackColor",
+            SHOW_ANIMATION_BEHAVIOR to "showAnimationBehavior",
+            HIDE_ANIMATION_BEHAVIOR to "hideAnimationBehavior",
+            INDICATOR_SIZE to "indicatorSize",
+            INDICATOR_DIRECTION to "indicatorDirection",
+            TRACK_STOP_INDICATOR_SIZE to "trackStopIndicatorSize",
+            LABEL_BEHAVIOR to "labelBehavior",
+            ITEM_ICON_SIZE to "itemIconSize",
+            ITEM_ACTIVE_BOLD to "itemTextAppearanceActiveBoldEnabled",
+            ITEM_ICON_GRAVITY to "itemIconGravity",
+            MENU_GRAVITY to "menuGravity",
+            RAIL_EXPANDED to "expanded",
+            FAB_ALIGNMENT_MODE to "fabAlignmentMode",
+            FAB_ANCHOR_MODE to "fabAnchorMode",
+            FAB_ANIMATION_MODE to "fabAnimationMode",
+            MENU_ALIGNMENT_MODE to "menuAlignmentMode",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

@@ -117,6 +117,7 @@ internal object ViewPropertyApplier {
      */
     fun applyAll(view: View, blueprint: ViewBlueprint, handler: AttrHandler?): Boolean {
         val changed = applyAllAttrs(view, blueprint, handler)
+        FamilyAttrs.apply(view, blueprint)
         return ShapeApplier.apply(view, blueprint) || changed
     }
 

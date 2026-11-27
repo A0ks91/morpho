@@ -224,6 +224,8 @@ internal object ViewPool {
         // the layout it came from.
         view.tag = null
         com.morpho.core.inflate.MorphoTags.clear(view)
+        // First: some Material setters (MaterialButton.setCheckable) do nothing once the background is cleared below.
+        com.morpho.view.adapter.FamilyAttrs.restore(view)
         view.setOnClickListener(null)
         view.isClickable = false
         view.setOnLongClickListener(null)

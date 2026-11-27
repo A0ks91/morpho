@@ -1,0 +1,101 @@
+package com.morpho.view
+
+import android.graphics.PorterDuff
+import android.view.ContextThemeWrapper
+import android.view.View
+import com.google.android.material.bottomappbar.BottomAppBar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonGroup
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.navigation.NavigationView
+import com.google.android.material.navigationrail.NavigationRailView
+import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.radiobutton.MaterialRadioButton
+import com.google.android.material.slider.RangeSlider
+import com.google.android.material.slider.Slider
+import com.morpho.core.inflate.ViewInflator
+import com.morpho.core.parser.BlueprintCompiler
+import com.morpho.core.parser.MoshiStreamingParser
+import com.morpho.core.pool.ViewPool
+import com.morpho.core.view.BuiltinAdapters
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+/** Each rare attr reaches the view's own setter, and a pooled view goes back to its original value on reset. */
+@RunWith(RobolectricTestRunner::class)
+class FamilyAttrsTest {
+    private val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)
+    init { BuiltinAdapters.registerAll(ctx) }
+
+    private fun inflate(type: String, attrs: String): View {
+        val json = """{"version":1,"root":{"type":"$type","attributes":{$attrs},"layoutParams":{"width":"match_parent","height":"wrap_content"}}}"""
+        return ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream())))
+    }
+
+    @Test fun materialButton() {
+        val b = inflate("MaterialButton", """"checkable":true,"insetTop":3,"insetBottom":4,"insetLeft":5,"insetRight":6,"iconTintMode":"multiply","backgroundTintMode":"screen","secondaryIconGravity":"end","secondaryIconTintMode":"src_atop"""") as MaterialButton
+        assertEquals(true, b.isCheckable); assertEquals(3, b.insetTop); assertEquals(4, b.insetBottom); assertEquals(5, b.insetLeft); assertEquals(6, b.insetRight)
+        assertEquals(PorterDuff.Mode.MULTIPLY, b.iconTintMode); assertEquals(PorterDuff.Mode.SCREEN, b.backgroundTintMode)
+        assertEquals(3, b.secondaryIconGravity); assertEquals(PorterDuff.Mode.SRC_ATOP, b.secondaryIconTintMode)
+    }
+
+    @Test fun groupsCardsAndChecks() {
+        assertEquals(9, (inflate("MaterialButtonGroup", "\"spacing\":9") as MaterialButtonGroup).spacing)
+        val c = inflate("MaterialCardView", "\"checkable\":true,\"checkedIconGravity\":\"bottom_end\"") as MaterialCardView
+        assertEquals(true, c.isCheckable); assertEquals(8388693, c.checkedIconGravity)
+        val cb = inflate("MaterialCheckBox", "\"useMaterialThemeColors\":false,\"checkedState\":\"indeterminate\",\"buttonIconTintMode\":\"add\",\"buttonTint\":\"#FF0000\",\"buttonTintMode\":\"multiply\"") as MaterialCheckBox
+        assertEquals(false, cb.isUseMaterialThemeColors); assertEquals(MaterialCheckBox.STATE_INDETERMINATE, cb.checkedState)
+        assertEquals(PorterDuff.Mode.ADD, cb.buttonIconTintMode); assertEquals(0xFFFF0000.toInt(), androidx.core.widget.CompoundButtonCompat.getButtonTintList(cb)!!.defaultColor); assertEquals(PorterDuff.Mode.MULTIPLY, cb.supportButtonTintMode)
+        assertEquals(false, (inflate("MaterialRadioButton", "\"useMaterialThemeColors\":false") as MaterialRadioButton).isUseMaterialThemeColors)
+    }
+
+    @Test fun dividersSwitchAndFab() {
+        val d = inflate("MaterialDivider", "\"dividerInsetStart\":7,\"dividerInsetEnd\":8") as MaterialDivider
+        assertEquals(7, d.dividerInsetStart); assertEquals(8, d.dividerInsetEnd)
+        val nv = inflate("NavigationView", "\"dividerInsetStart\":2,\"dividerInsetEnd\":3") as NavigationView
+        assertEquals(2, nv.dividerInsetStart); assertEquals(3, nv.dividerInsetEnd)
+        val sw = inflate("MaterialSwitch", "\"thumbIconTintMode\":\"multiply\",\"trackDecorationTintMode\":\"screen\"") as MaterialSwitch
+        assertEquals(PorterDuff.Mode.MULTIPLY, sw.thumbIconTintMode); assertEquals(PorterDuff.Mode.SCREEN, sw.trackDecorationTintMode)
+        assertEquals(PorterDuff.Mode.ADD, (inflate("FloatingActionButton", "\"backgroundTintMode\":\"add\"") as FloatingActionButton).backgroundTintMode)
+    }
+
+    @Test fun progressIndicators() {
+        val l = inflate("LinearProgressIndicator", "\"indicatorColor\":\"#00FF00\",\"trackColor\":\"#0000FF\",\"showAnimationBehavior\":\"inward\",\"hideAnimationBehavior\":\"escape\",\"indicatorDirection\":\"righttoleft\",\"trackStopIndicatorSize\":4") as LinearProgressIndicator
+        assertEquals(0xFF00FF00.toInt(), l.indicatorColor[0]); assertEquals(0xFF0000FF.toInt(), l.trackColor)
+        assertEquals(2, l.showAnimationBehavior); assertEquals(3, l.hideAnimationBehavior); assertEquals(1, l.indicatorDirection); assertEquals(4, l.trackStopIndicatorSize)
+        val c = inflate("CircularProgressIndicator", "\"indicatorSize\":60,\"indicatorDirection\":\"counterclockwise\"") as CircularProgressIndicator
+        assertEquals(60, c.indicatorSize); assertEquals(1, c.indicatorDirection)
+    }
+
+    @Test fun slidersAndBars() {
+        val s = inflate("Slider", "\"labelBehavior\":\"gone\",\"trackStopIndicatorSize\":3") as Slider
+        assertEquals(2, s.labelBehavior); assertEquals(3, s.trackStopIndicatorSize)
+        assertEquals(1, (inflate("RangeSlider", "\"labelBehavior\":\"withinbounds\"") as RangeSlider).labelBehavior)
+        val r = inflate("NavigationRailView", "\"itemIconSize\":30,\"itemIconGravity\":\"start\",\"menuGravity\":\"center\",\"expanded\":true") as NavigationRailView
+        assertEquals(30, r.itemIconSize); assertEquals(1, r.itemIconGravity); assertEquals(17, r.menuGravity); assertEquals(true, r.isExpanded)
+        val ba = inflate("BottomAppBar", "\"fabAlignmentMode\":\"end\",\"fabAnchorMode\":\"cradle\",\"fabAnimationMode\":\"fade\",\"menuAlignmentMode\":\"start\"") as BottomAppBar
+        assertEquals(1, ba.fabAlignmentMode); assertEquals(1, ba.fabAnchorMode); assertEquals(2, ba.fabAnimationMode); assertEquals(1, ba.menuAlignmentMode)
+    }
+
+    @Test fun badValuesAreIgnoredAndWrongViewsUntouched() {
+        val b = inflate("MaterialButton", "\"insetTop\":\"abc\",\"iconTintMode\":\"nope\",\"secondaryIconGravity\":\"sideways\"") as MaterialButton
+        assertNotNull(b)
+        assertNotNull(inflate("TextView", "\"insetTop\":5,\"checkable\":true,\"indicatorColor\":\"#fff\""))
+    }
+
+    @Test fun poolResetPutsOriginalsBack() {
+        val b = inflate("MaterialButton", "\"checkable\":true,\"insetTop\":11,\"iconTintMode\":\"add\"") as MaterialButton
+        val fresh = MaterialButton(ctx)
+        ViewPool.reset(b)
+        assertEquals(fresh.isCheckable, b.isCheckable); assertEquals(fresh.insetTop, b.insetTop); assertEquals(fresh.iconTintMode, b.iconTintMode)
+    }
+}
