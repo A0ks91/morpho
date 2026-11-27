@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
     `maven-publish`
     signing
 }
@@ -205,4 +207,17 @@ tasks.configureEach {
     ) {
         compilerOptions.freeCompilerArgs.add("-Xexplicit-api=strict")
     }
+}
+
+// Static analysis. Run on demand: `gradle :app:detekt :app:ktlintCheck`. Not part of `test`, so it never slows the build loop.
+// Existing findings live in the baselines; new code is held to the rules.
+detekt {
+    buildUponDefaultConfig = true
+    baseline = file("detekt-baseline.xml")
+    parallel = false
+}
+ktlint {
+    android.set(true)
+    baseline.set(file("ktlint-baseline.xml"))
+    ignoreFailures.set(false)
 }

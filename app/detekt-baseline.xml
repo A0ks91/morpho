@@ -1,0 +1,916 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:BindingExpression.kt:ExpressionParser$cur.hasMore &amp;&amp; (cur.peek().isDigit() || cur.peek() == '.' || cur.peek() == 'e' || cur.peek() == 'E')</ID>
+    <ID>ComplexCondition:BindingExpression.kt:ExpressionParser$m.name == "get$suffix" || m.name == "is$suffix" || (isRecord &amp;&amp; m.name == name)</ID>
+    <ID>ComplexCondition:BlueprintCompiler.kt:BlueprintCompiler$c != '#' &amp;&amp; !c.isDigit() &amp;&amp; c != '-' &amp;&amp; c != '+' &amp;&amp; c != '.'</ID>
+    <ID>ComplexCondition:BlueprintCompiler.kt:BlueprintCompiler$left == 0 &amp;&amp; top == 0 &amp;&amp; right == 0 &amp;&amp; bottom == 0 &amp;&amp; start == Int.MIN_VALUE &amp;&amp; end == Int.MIN_VALUE</ID>
+    <ID>ComplexCondition:ConstraintSolver.kt:ConstraintSolver$j != i &amp;&amp; h.edge == wantLo &amp;&amp; l.target == r.id &amp;&amp; l.edge == wantHi &amp;&amp; chainNext[ax][i] == -1 &amp;&amp; chainPrev[ax][j] == -1</ID>
+    <ID>ComplexCondition:JsonLayoutScanner.kt:JsonLayoutScanner$c == ' ' || c == '\n' || c == '\r' || c == '\t'</ID>
+    <ID>ComplexCondition:MorphoMlParser.kt:MorphoMlParser.Cursor$depth == 0 &amp;&amp; (ch == ',' || ch == ')' || ch == '(' || ch == '"' || ch.isWhitespace())</ID>
+    <ID>ComplexCondition:MorphoMlParser.kt:MorphoMlParser.Cursor$i &lt; s.length &amp;&amp; (s[i].isLetterOrDigit() || s[i] == '_' || s[i] == '.')</ID>
+    <ID>ComplexCondition:MorphoMlWriter.kt:MorphoMlWriter$!(c.isLetterOrDigit() || c == '_' || c == '#' || c == '.' || c == '%' || c == '/' || c == '+' || c == '-' || c == ':' || c == '@')</ID>
+    <ID>ComplexCondition:MorphoMlWriter.kt:MorphoMlWriter$(c.isDigit() || c == '-' || c == '.') &amp;&amp; (s.toIntOrNull() != null || (s.contains('.') &amp;&amp; s.toFloatOrNull() != null))</ID>
+    <ID>ComplexCondition:MorphoMlWriter.kt:MorphoMlWriter$s.isEmpty() || s == "true" || s == "false" || s == "null" || s.contains("@{")</ID>
+    <ID>ComplexCondition:MorphoViewStub.kt:MorphoViewStub$inflateOnInit &amp;&amp; !inflated &amp;&amp; (layoutResource != null || layoutStream != null)</ID>
+    <ID>ComplexCondition:MoshiStreamingParser.kt:MoshiStreamingParser$first == ' '.code || first == '\n'.code || first == '\r'.code || first == '\t'.code</ID>
+    <ID>ComplexCondition:PaddingResolver.kt:PaddingResolver$l == view.paddingLeft &amp;&amp; t == view.paddingTop &amp;&amp; r == view.paddingRight &amp;&amp; b == view.paddingBottom</ID>
+    <ID>ComplexCondition:PaddingResolver.kt:PaddingResolver$s == view.paddingStart &amp;&amp; t == view.paddingTop &amp;&amp; e == view.paddingEnd &amp;&amp; b == view.paddingBottom</ID>
+    <ID>ComplexCondition:RecyclerViewAdapter.kt:RecyclerViewAdapter$kind != null || blueprint.hasAttr(Attr.ORIENTATION) || blueprint.hasAttr(Attr.RV_REVERSE_LAYOUT) || blueprint.hasAttr(Attr.RV_SPAN_COUNT)</ID>
+    <ID>ComplexCondition:SduiEngine.kt:SduiEngine$e is SduiException &amp;&amp; e.responseCode in 400..499 &amp;&amp; e.responseCode != 408 &amp;&amp; e.responseCode != 429</ID>
+    <ID>ComplexCondition:ViewBlueprint.kt:ViewBlueprint$it.intKeys.binarySearch(keyId) &gt;= 0 || it.floatKeys.binarySearch(keyId) &gt;= 0 || it.boolKeys.binarySearch(keyId) &gt;= 0 || it.stringKeys.binarySearch(keyId) &gt;= 0</ID>
+    <ID>ComplexCondition:ViewPropertyApplier.kt:ViewPropertyApplier$fml != lp.leftMargin || fmt != lp.topMargin || fmr != lp.rightMargin || fmb != lp.bottomMargin</ID>
+    <ID>CyclomaticComplexMethod:AndroidXmlImporter.kt:AndroidXmlImporter$private fun run: Result</ID>
+    <ID>CyclomaticComplexMethod:AndroidXmlImporter.kt:AndroidXmlImporter$private fun unescape: String</ID>
+    <ID>CyclomaticComplexMethod:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$fun put</ID>
+    <ID>CyclomaticComplexMethod:BindingExpression.kt:ExpressionParser$fun evaluate: Int</ID>
+    <ID>CyclomaticComplexMethod:BindingExpression.kt:ExpressionParser$private fun arith: Any?</ID>
+    <ID>CyclomaticComplexMethod:BindingExpression.kt:ExpressionParser$private fun compilePrimary</ID>
+    <ID>CyclomaticComplexMethod:BlueprintCompiler.kt:BlueprintCompiler$private fun compileLayoutParams: LayoutParamsBlueprint</ID>
+    <ID>CyclomaticComplexMethod:BlueprintCompiler.kt:BlueprintCompiler$private fun packStringValue: Long?</ID>
+    <ID>CyclomaticComplexMethod:BlueprintCompiler.kt:BlueprintCompiler$public fun compileWithBindings: CompiledLayout</ID>
+    <ID>CyclomaticComplexMethod:BlueprintDiffer.kt:BlueprintDiffer$private fun hasAttrsChanged: Boolean</ID>
+    <ID>CyclomaticComplexMethod:CardViewAdapter.kt:CardViewAdapter$override fun applyAttributes</ID>
+    <ID>CyclomaticComplexMethod:ChipAdapter.kt:ChipAdapter$override fun applyAttributes</ID>
+    <ID>CyclomaticComplexMethod:ConstraintSolver.kt:ConstraintRules$public fun resolve: ConstraintRule</ID>
+    <ID>CyclomaticComplexMethod:ConstraintSolver.kt:ConstraintSolver$public fun solve: List&lt;Placed&gt;</ID>
+    <ID>CyclomaticComplexMethod:IncludeResolver.kt:IncludeResolver$private fun walk: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:InteractionController.kt:InteractionController.Companion$private fun install</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readEscaped: String</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNode: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNumber: Any</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun ws</ID>
+    <ID>CyclomaticComplexMethod:LayoutParamsFactory.kt:LayoutParamsFactory$fun create: ViewGroup.LayoutParams</ID>
+    <ID>CyclomaticComplexMethod:LayoutParamsFactory.kt:LayoutParamsFactory$private fun applyConstraints</ID>
+    <ID>CyclomaticComplexMethod:MaterialButtonAdapter.kt:MaterialButtonAdapter$override fun applyAttributes</ID>
+    <ID>CyclomaticComplexMethod:MorphoBinary.kt:MorphoBufferWriter$private fun node</ID>
+    <ID>CyclomaticComplexMethod:MorphoBufferReader.kt:MorphoBufferReader$private fun node: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:MorphoLinter.kt:MorphoLinter$private fun visit</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun literal: Any</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun quoted: String</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun value: Any</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$fun put</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlWriter.kt:MorphoMlWriter$private fun append</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlWriter.kt:MorphoMlWriter$private fun text: String</ID>
+    <ID>CyclomaticComplexMethod:MorphoNative.kt:@Composable public fun MorphoNative</ID>
+    <ID>CyclomaticComplexMethod:MorphoNative.kt:internal fun boxAlign: androidx.compose.ui.Alignment</ID>
+    <ID>CyclomaticComplexMethod:MoshiStreamingParser.kt:MoshiStreamingParser$override fun parse: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:NativeSpec.kt:NativeMapper$private fun mapBase: NativeSpec</ID>
+    <ID>CyclomaticComplexMethod:NativeSpec.kt:NativeMapper$public fun map: NativeSpec</ID>
+    <ID>CyclomaticComplexMethod:ResourceResolver.kt:ResourceResolver$private fun resolveImpl: Any?</ID>
+    <ID>CyclomaticComplexMethod:SduiEngine.kt:SduiEngine$private fun fetchSync: String</ID>
+    <ID>CyclomaticComplexMethod:ShapeApplier.kt:ShapeApplier$fun apply: Boolean</ID>
+    <ID>CyclomaticComplexMethod:TabLayoutAdapter.kt:TabLayoutAdapter$override fun applyAttributes</ID>
+    <ID>CyclomaticComplexMethod:TextAttributes.kt:TextAttributes$fun apply</ID>
+    <ID>CyclomaticComplexMethod:TextAttributes.kt:TextAttributes$fun parseInputType: Int?</ID>
+    <ID>CyclomaticComplexMethod:TextInputLayoutAdapter.kt:TextInputLayoutAdapter$override fun applyAttributes</ID>
+    <ID>CyclomaticComplexMethod:TypedAttributeArray.kt:TypedAttributeArray.Companion$public fun fromIdsAndValues: TypedAttributeArray</ID>
+    <ID>CyclomaticComplexMethod:ViewDataBinder.kt:ViewDataBinderImpl$private fun applyToView</ID>
+    <ID>CyclomaticComplexMethod:ViewFactoryRegistry.kt:ViewFactoryRegistry$private fun builtinIndex: Int</ID>
+    <ID>CyclomaticComplexMethod:ViewPropertyApplier.kt:ViewPropertyApplier$private fun applyAllAttrs: Boolean</ID>
+    <ID>CyclomaticComplexMethod:ViewPropertyApplier.kt:ViewPropertyApplier$private fun applyResourceBackedAttrs</ID>
+    <ID>EmptyCatchBlock:MorphoBinaryTest.kt:MorphoBinaryTest${ }</ID>
+    <ID>EmptyCatchBlock:MorphoModuleServicesTest.kt:MorphoModuleServicesTest${}</ID>
+    <ID>EmptyCatchBlock:MorphoModulesTest.kt:MorphoModulesTest${}</ID>
+    <ID>EmptyElseBlock:AndroidXmlImporter.kt:AndroidXmlImporter$if (e &lt; 0) fail("unterminated &lt;? ?&gt;", s, i)</ID>
+    <ID>EmptyElseBlock:AndroidXmlImporter.kt:AndroidXmlImporter$if (e &lt; 0) fail("unterminated CDATA", s, i)</ID>
+    <ID>EmptyElseBlock:AndroidXmlImporter.kt:AndroidXmlImporter$if (e &lt; 0) fail("unterminated comment", s, i)</ID>
+    <ID>EmptyElseBlock:BindingExpression.kt:ExpressionParser$if (sb.isNotEmpty()) sb.append(" + ")</ID>
+    <ID>EmptyElseBlock:FormatBenchmark.kt:FormatBenchmark$if (i &gt; 0) sb.append(',')</ID>
+    <ID>EmptyElseBlock:JsonLayoutScanner.kt:JsonLayoutScanner$if (!peekIs(']')) do { skipValue() } while (next(','))</ID>
+    <ID>EmptyElseBlock:JsonLayoutScanner.kt:JsonLayoutScanner$if (!peekIs('}')) do { readKey(); skipValue() } while (next(','))</ID>
+    <ID>EmptyElseBlock:MorphoNative.kt:if (pressed) add("pressed")</ID>
+    <ID>EmptyFunctionBlock:AllEventsTest.kt:AllEventsTest.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:DottedPathBindingTest.kt:DottedPathBindingTest.MapScope${}</ID>
+    <ID>EmptyFunctionBlock:InteractionController.kt:InteractionController.Companion.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:MemberAccessSafetyTest.kt:MemberAccessSafetyTest.MapScope${}</ID>
+    <ID>EmptyFunctionBlock:MorphoModuleServicesTest.kt:EmptyModule${}</ID>
+    <ID>EmptyFunctionBlock:TabLayoutTest.kt:TabLayoutTest.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:TabLayoutTest.kt:TabLayoutTest.A${}</ID>
+    <ID>EmptyFunctionBlock:TabPagerLink.kt:TabPagerLink.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:ViewDataBinder.kt:ViewDataBinderImpl.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:ViewPoolRecycleTest.kt:ViewPoolRecycleTest.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:ViewStateRegistry.kt:ImageViewSerializer${}</ID>
+    <ID>ExplicitGarbageCollectionCall:ScratchBenchTest.kt:ScratchBenchTest$gc()</ID>
+    <ID>ExplicitGarbageCollectionCall:ViewDataBinderTest.kt:ViewDataBinderTest$gc()</ID>
+    <ID>FunctionNaming:MorphoComposable.kt:@Composable private fun MorphoComposableInternal</ID>
+    <ID>FunctionNaming:MorphoComposable.kt:@Composable public fun MorphoComposable</ID>
+    <ID>FunctionNaming:MorphoComposable.kt:@Composable public fun MorphoComposableLazy</ID>
+    <ID>FunctionNaming:MorphoComposeView.kt:@Composable public fun MorphoComposeView</ID>
+    <ID>FunctionNaming:MorphoLayout.kt:@Composable public fun MorphoLayout</ID>
+    <ID>FunctionNaming:MorphoNative.kt:@Composable public fun MorphoNative</ID>
+    <ID>FunctionOnlyReturningConstant:MemberAccessSafetyTest.kt:MemberAccessSafetyTest.Vm$fun size: Int</ID>
+    <ID>FunctionOnlyReturningConstant:PackedAttributeArray.kt:PackedAttributeArray$public fun getString: String?</ID>
+    <ID>InvalidPackageDeclaration:ConstraintSolver.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:MorphoNative.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:NativeSpec.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:StableItemKeysTest.kt:package com.morpho.compose.nativeui</ID>
+    <ID>LargeClass:MorphoAttributes.kt:Attr</ID>
+    <ID>LongMethod:AndroidXmlImporter.kt:AndroidXmlImporter$private fun run: Result</ID>
+    <ID>LongMethod:BindingExpression.kt:ExpressionParser$private fun compilePrimary</ID>
+    <ID>LongMethod:BlueprintCompiler.kt:BlueprintCompiler$public fun compileWithBindings: CompiledLayout</ID>
+    <ID>LongMethod:ConstraintSolver.kt:ConstraintSolver$public fun solve: List&lt;Placed&gt;</ID>
+    <ID>LongMethod:MorphoNative.kt:@Composable public fun MorphoNative</ID>
+    <ID>LongMethod:NativeSpec.kt:NativeMapper$private fun mapBase: NativeSpec</ID>
+    <ID>LongMethod:TextAttributes.kt:TextAttributes$fun apply</ID>
+    <ID>LongMethod:ViewPropertyApplier.kt:ViewPropertyApplier$private fun applyAllAttrs: Boolean</ID>
+    <ID>LoopWithTooManyJumpStatements:AndroidXmlImporter.kt:AndroidXmlImporter$while</ID>
+    <ID>LoopWithTooManyJumpStatements:BindingExpression.kt:ExpressionParser$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ColorStateLists.kt:ColorStateLists$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ConstraintSolver.kt:ConstraintRules$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ConstraintSolver.kt:ConstraintSolver$for</ID>
+    <ID>LoopWithTooManyJumpStatements:MoshiStreamingParser.kt:MoshiStreamingParser$while</ID>
+    <ID>LoopWithTooManyJumpStatements:PrecompiledSupport.kt:PrecompiledSupport$for</ID>
+    <ID>LoopWithTooManyJumpStatements:TabPagerLink.kt:TabPagerLink$for</ID>
+    <ID>MagicNumber:AndroidXmlImporter.kt:AndroidXmlImporter$3</ID>
+    <ID>MagicNumber:AndroidXmlImporter.kt:AndroidXmlImporter$6</ID>
+    <ID>MagicNumber:BindingExpression.kt:ExpressionParser$3</ID>
+    <ID>MagicNumber:BindingExpression.kt:ExpressionParser$31</ID>
+    <ID>MagicNumber:BlueprintCompiler.kt:BlueprintCompiler$32</ID>
+    <ID>MagicNumber:BuiltinAdapters.kt:BuiltinAdapters$24</ID>
+    <ID>MagicNumber:BuiltinAdapters.kt:BuiltinAdapters$7</ID>
+    <ID>MagicNumber:BuiltinAdapters.kt:BuiltinAdapters$8</ID>
+    <ID>MagicNumber:ButtonAdapter.kt:ButtonAdapter$14f</ID>
+    <ID>MagicNumber:ConstraintSolver.kt:ConstraintRules$0.5f</ID>
+    <ID>MagicNumber:DirectAttributeSetters.kt:DirectAttributeSetters$64</ID>
+    <ID>MagicNumber:DiskLayoutCache.kt:DiskLayoutCache$15</ID>
+    <ID>MagicNumber:DiskLayoutCache.kt:DiskLayoutCache$4</ID>
+    <ID>MagicNumber:EventDispatcher.kt:EventDispatcher$256</ID>
+    <ID>MagicNumber:InputMediaAdapters.kt:CalendarViewAdapter$7</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$10</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$16</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$4</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$9</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$3</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$4</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$5</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$8</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$0x7F</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$0x80</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$0xFF</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$16</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$3</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$4</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$7</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$8</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$0x7F</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$0x80</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$0xFF</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$28</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$3</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$4</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$5</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$63</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$7</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$8</ID>
+    <ID>MagicNumber:MorphoMlParser.kt:MorphoMlParser.Cursor$3</ID>
+    <ID>MagicNumber:MorphoMlParser.kt:MorphoMlParser.Cursor$5</ID>
+    <ID>MagicNumber:MorphoMlWriter.kt:MorphoMlWriter$256</ID>
+    <ID>MagicNumber:MorphoNative.kt:3</ID>
+    <ID>MagicNumber:MorphoNative.kt:4</ID>
+    <ID>MagicNumber:MorphoNative.kt:5</ID>
+    <ID>MagicNumber:MorphoNative.kt:6</ID>
+    <ID>MagicNumber:MorphoNative.kt:7</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$0.95</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$1000</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$1024</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$120</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$16_666_666</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$1_000_000</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$36</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$0xBB</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$0xBF</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$0xEF</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$3</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$8192</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray$0x3</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray$32</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray.Companion$0xFFFFFFFFL</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray.Companion$32</ID>
+    <ID>MagicNumber:PrecompiledSupport.kt:PrecompiledSupport$3</ID>
+    <ID>MagicNumber:RenderNodeFastPath.kt:RenderNodeFastPath$11</ID>
+    <ID>MagicNumber:ResourceResolver.kt:ResourceResolver$256</ID>
+    <ID>MagicNumber:ResourceResolver.kt:ResourceResolver$3</ID>
+    <ID>MagicNumber:ResourceResolver.kt:ResourceResolver$7</ID>
+    <ID>MagicNumber:SduiEngine.kt:SduiEngine$400</ID>
+    <ID>MagicNumber:SduiEngine.kt:SduiEngine$408</ID>
+    <ID>MagicNumber:SduiEngine.kt:SduiEngine$429</ID>
+    <ID>MagicNumber:SduiEngine.kt:SduiEngine$499</ID>
+    <ID>MagicNumber:SduiEngine.kt:SduiEngine.SduiConfig$1000</ID>
+    <ID>MagicNumber:SduiEngine.kt:SduiEngine.SduiConfig$24</ID>
+    <ID>MagicNumber:SduiEngine.kt:SduiEngine.SduiConfig$60</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$135</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$180</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$225</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$270</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$3</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$4</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$45</ID>
+    <ID>MagicNumber:ShapeApplier.kt:ShapeApplier$90</ID>
+    <ID>MagicNumber:SnackbarAdapter.kt:MorphoSnackbar$12f</ID>
+    <ID>MagicNumber:SnackbarAdapter.kt:MorphoSnackbar$200</ID>
+    <ID>MagicNumber:SnackbarAdapter.kt:MorphoSnackbar$48f</ID>
+    <ID>MagicNumber:StateManager.kt:StateManager$128</ID>
+    <ID>MagicNumber:StateSyncEngine.kt:StateSyncEngine$64</ID>
+    <ID>MagicNumber:TextAttributes.kt:TextAttributes$28</ID>
+    <ID>MagicNumber:TextViewAdapter.kt:TextViewAdapter$14f</ID>
+    <ID>MagicNumber:ViewBlueprint.kt:ViewBlueprint$0x3</ID>
+    <ID>MagicNumber:ViewBlueprint.kt:ViewBlueprint$4</ID>
+    <ID>MagicNumber:ViewDataBinder.kt:ViewDataBinderImpl$1e9</ID>
+    <ID>MagicNumber:ViewDataBinder.kt:ViewDataBinderImpl$1e9f</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$10</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$11</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$12</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$13</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$14</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$15</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$16</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$17</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$18</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$19</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$20</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$21</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$22</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$23</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$24</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$25</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$26</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$27</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$28</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$29</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$3</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$30</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$32</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$33</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$34</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$4</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$5</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$6</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$7</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$8</ID>
+    <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$9</ID>
+    <ID>MagicNumber:ViewPropertyApplier.kt:ViewPropertyApplier$26</ID>
+    <ID>MatchingDeclarationName:MorphoAttributes.kt:Attr</ID>
+    <ID>MatchingDeclarationName:MorphoLayout.kt:MorphoLayoutState</ID>
+    <ID>MaxLineLength:AllEventsTest.kt:AllEventsTest.&lt;no name provided&gt;$override fun handle</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$else</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$if</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$if (c == '?') { val e = s.indexOf("?&gt;", i); if (e &lt; 0) fail("unterminated &lt;? ?&gt;", s, i); i = e + 2; continue }</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$if (ch == '/') { if (i + 1 &lt; n &amp;&amp; s[i + 1] == '&gt;') { selfClose = true; i += 2; break } else fail("bad tag &lt;$tag&gt;", s, i) }</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$val builder = if (skipThis) null else NodeBuilder(when (simple) { "merge" -&gt; "FrameLayout"; "include" -&gt; "Include"; "fragment" -&gt; "Fragment"; else -&gt; simple })</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$val cp = if (ent.startsWith("#x")) ent.substring(2).toIntOrNull(16) else if (ent.startsWith("#")) ent.substring(1).toIntOrNull() else null</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$"onClick" -&gt; (interaction ?: HashMap&lt;String, ActionBinding&gt;().also { interaction = it })["onClick"] = ActionBinding(value)</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$else</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$fun</ID>
+    <ID>MaxLineLength:AndroidXmlImporterTest.kt:AndroidXmlImporterTest$catch (e: IllegalArgumentException) { assertNotNull(e.message); assertTrue(e.message!!.startsWith("Invalid layout XML")) }</ID>
+    <ID>MaxLineLength:AndroidXmlImporterTest.kt:AndroidXmlImporterTest$val n = AndroidXmlImporter.import("""&lt;merge xmlns:android="http://schemas.android.com/apk/res/android"&gt;&lt;View/&gt;&lt;/merge&gt;""").root</ID>
+    <ID>MaxLineLength:AnimateLayoutChangesTest.kt:AnimateLayoutChangesTest$return ViewInflator(ctx).inflate(BlueprintCompiler().compile(LayoutNode(type = type, attributes = attrs))) as ViewGroup</ID>
+    <ID>MaxLineLength:AsyncBindingsTest.kt:AsyncBindingsTest$Morpho.inflateAsync(container, json.byteInputStream(), "k1", vm, onError = { error = it; done.countDown() }) { done.countDown() }</ID>
+    <ID>MaxLineLength:AsyncInflateCacheTest.kt:AsyncInflateCacheTest$engine.inflateAsync(container, stream, "async-cache-key", onError = { error = it; done.countDown() }) { done.countDown() }</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$@Test fun videoViewOptionsDoNotCrash</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertEquals("Saved", s.message.text.toString())</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertEquals(3f, c.chipStartPadding)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertEquals(4, r.numStars)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertEquals(android.graphics.Color.GREEN, s.thumbTintList!!.defaultColor)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertEquals(android.graphics.Color.RED, p.progressTintList!!.defaultColor)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertEquals(android.graphics.Color.RED, s.trackActiveTintList.defaultColor)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertEquals(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH, e.imeOptions and android.view.inputmethod.EditorInfo.IME_MASK_ACTION)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$assertTrue(w.settings.javaScriptEnabled)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$private val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$return ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream())))</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$still.show()</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val c = inflate("Chip", "\"text\":\"x\",\"chipIconTint\":\"#FF0000\",\"chipStartPadding\":\"3px\",\"chipEndPadding\":\"4px\",\"textStartPadding\":\"5px\",\"textEndPadding\":\"6px\"") as com.google.android.material.chip.Chip</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val c = inflate("MaterialCardView", "\"cardCheckable\":true,\"checked\":true") as com.google.android.material.card.MaterialCardView</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val c = inflate("MaterialCardView", "\"cardRippleColor\":\"#FF00FF00\",\"cardStrokeColor\":\"#FF0000FF\",\"cardStrokeWidth\":\"3px\"") as com.google.android.material.card.MaterialCardView</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val fab = inflate("FloatingActionButton", "\"maxImageSize\":\"40\"") as com.google.android.material.floatingactionbutton.FloatingActionButton</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val json = """{"version":1,"root":{"type":"$type","attributes":{$attrs},"layoutParams":{"width":"match_parent","height":"wrap_content"}}}"""</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val p = inflate("ProgressBar", "\"progressTint\":\"#FF0000\",\"indeterminateTint\":\"#00FF00\"") as android.widget.ProgressBar</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val s = inflate("Slider", "\"valueFrom\":0,\"valueTo\":10,\"trackHeight\":\"12px\",\"thumbRadius\":\"9px\",\"trackColorActive\":\"#FF0000\",\"trackColorInactive\":\"#0000FF\",\"thumbColor\":\"#00FF00\"") as com.google.android.material.slider.Slider</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val s = inflate("Snackbar", "\"text\":\"Hi\",\"animated\":true,\"duration\":1500") as com.morpho.view.adapter.MorphoSnackbar</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val s = inflate("Snackbar", "\"text\":\"Saved\",\"actionText\":\"UNDO\"") as com.morpho.view.adapter.MorphoSnackbar</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val s = inflate("SwitchCompat", "\"thumbTint\":\"#00FF00\",\"trackTint\":\"#0000FF\"") as androidx.appcompat.widget.SwitchCompat</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val t = inflate("MaterialToolbar", "\"contentInsetStart\":\"20px\",\"contentInsetEnd\":\"8px\",\"navigationContentDescription\":\"back\",\"titleCentered\":true") as com.google.android.material.appbar.MaterialToolbar</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val t = inflate("TextInputLayout", "\"endIconMode\":\"password_toggle\"") as com.google.android.material.textfield.TextInputLayout</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val t = inflate("TextView", "\"text\":\"hi\",\"ellipsize\":\"end\",\"minLines\":2,\"autoLink\":\"web|email\",\"textIsSelectable\":true") as TextView</ID>
+    <ID>MaxLineLength:AttrGapsTest.kt:AttrGapsTest$val w = inflate("WebView", "\"javaScriptEnabled\":true,\"domStorageEnabled\":true,\"userAgent\":\"MorphoTest\",\"url\":\"https://example.com/a\"") as android.webkit.WebView</ID>
+    <ID>MaxLineLength:AttrIdConsistencyTest.kt:AttrIdConsistencyTest$.</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$assertEquals(3, nv.menu.size())</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$assertEquals(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED, d.getDrawerLockMode(android.view.Gravity.START))</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$private val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$return ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream())))</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val b = (sheet.layoutParams as androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams).behavior as com.google.android.material.bottomsheet.BottomSheetBehavior&lt;*&gt;</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val bn = inflate("BottomNavigationView", "\"menuItems\":\"Home,Search,Me\",\"selectedItem\":2") as BottomNavigationView</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val bn = inflate("BottomNavigationView", "\"menuItems\":\"a,b,c,d,e,f,g\",\"selectedItem\":99") as BottomNavigationView</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val d = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as androidx.drawerlayout.widget.DrawerLayout</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val d = inflate("DrawerLayout", "\"drawerElevation\":\"12px\",\"scrimColor\":\"#80FF0000\",\"drawerLockMode\":\"locked_closed\"") as androidx.drawerlayout.widget.DrawerLayout</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val json = """{"version":1,"root":{"type":"$type","attributes":{$attrs},"layoutParams":{"width":"match_parent","height":"wrap_content"}}}"""</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val many = inflate("NavigationRailView", "\"menuItems\":\"a,b,c,d,e,f,g,h,i\",\"selectedItem\":-4") as com.google.android.material.navigationrail.NavigationRailView</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val nr = inflate("NavigationRailView", "\"menuItems\":\"A,B,C,D\",\"selectedItem\":3") as com.google.android.material.navigationrail.NavigationRailView</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val nv = inflate("NavigationView", "\"menuItems\":\"Inbox,Sent,Trash\",\"selectedItem\":1") as com.google.android.material.navigation.NavigationView</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val root = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as androidx.coordinatorlayout.widget.CoordinatorLayout</ID>
+    <ID>MaxLineLength:BarsTest.kt:BarsTest$val tb = inflate("Toolbar", "\"title\":\"T\",\"subtitle\":\"S\",\"menuItems\":\"Search, Share\"") as androidx.appcompat.widget.Toolbar</ID>
+    <ID>MaxLineLength:BindingExpression.kt:ExpressionParser$fun lit</ID>
+    <ID>MaxLineLength:BindingExpression.kt:ExpressionParser$while (cur.hasMore &amp;&amp; (cur.peek().isDigit() || cur.peek() == '.' || cur.peek() == 'e' || cur.peek() == 'E')) cur.advance()</ID>
+    <ID>MaxLineLength:BindingParserLowsTest.kt:BindingParserLowsTest$val n = JsonLayoutScanner("""{"version":1,"root":{"type":"TextView","attributes":{"alpha":1e-1}}}""").parseDocument()</ID>
+    <ID>MaxLineLength:BlueprintCompiler.kt:BlueprintCompiler.Companion$"marginRight"</ID>
+    <ID>MaxLineLength:BottomNavigationViewAdapter.kt:BottomNavigationViewAdapter$blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -&gt; if (i &gt;= 0 &amp;&amp; i &lt; view.menu.size()) view.selectedItemId = i }</ID>
+    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$"Slider"</ID>
+    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$"Spinner"</ID>
+    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$"ToggleButton"</ID>
+    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$ViewFactoryRegistry.register("CircularProgressIndicator", SubclassAdapter(::CircularProgressIndicator, ProgressBarAdapter()))</ID>
+    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$ViewFactoryRegistry.register("CollapsingToolbarLayout", SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()))</ID>
+    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$ViewFactoryRegistry.register("FloatingActionButton", SubclassAdapter(::FloatingActionButton, ImageViewAdapter()))</ID>
+    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$ViewFactoryRegistry.register("LinearProgressIndicator", SubclassAdapter(::LinearProgressIndicator, ProgressBarAdapter()))</ID>
+    <ID>MaxLineLength:ChildViewBindingsTest.kt:ChildViewBindingsTest$val view = engine().inflateWithBindings(container, json.byteInputStream(), "child-k3", vm).getOrThrow() as LinearLayout</ID>
+    <ID>MaxLineLength:ColorStateListsTest.kt:ColorStateListsTest$assertEquals(Color.GREEN, csl.getColorForState(intArrayOf(android.R.attr.state_checked, android.R.attr.state_enabled), 0))</ID>
+    <ID>MaxLineLength:ColorStateListsTest.kt:ColorStateListsTest$val csl = ColorStateLists.from(linkedMapOf("checked" to "#00FF00", "disabled" to "#888888", "default" to "#000000"))!!</ID>
+    <ID>MaxLineLength:CommonAttrsTest.kt:CommonAttrsTest$"verticalScrollbarEnabled" to true</ID>
+    <ID>MaxLineLength:CompilerEquivalenceTest.kt:CompilerEquivalenceTest$assertEquals(TypedAttributeArray.fromAttributes(attrs), TypedAttributeArray.fromIdsAndValues(ids, vals, attrs.size))</ID>
+    <ID>MaxLineLength:CompilerEquivalenceTest.kt:CompilerEquivalenceTest$val attrs = linkedMapOf&lt;String, Any&gt;("padding" to 4, "alpha" to 0.5f, "enabled" to true, "text" to "a", "textSize" to 12, "id2" to "z")</ID>
+    <ID>MaxLineLength:ComposeBarsTest.kt:ComposeBarsTest$val json = """{"version":1,"root":{"type":"TopAppBar","attributes":{"title":"Inbox","subtitle":"3 new","menuItems":"Search,Share"},"interaction":{"onMenuItemClick":{"action":"menu"}}}}"""</ID>
+    <ID>MaxLineLength:ComposePixelTest.kt:ComposePixelTest$assertNotEquals(AColor.RED, c)</ID>
+    <ID>MaxLineLength:ComposePixelTest.kt:ComposePixelTest$children</ID>
+    <ID>MaxLineLength:ComposePixelTest.kt:ComposePixelTest$private fun box</ID>
+    <ID>MaxLineLength:ComposePixelTest.kt:ComposePixelTest$styled("\"background\":\"#FF0000\",\"enabled\":\"false\",\"backgroundDisabled\":\"#0000FF\",\"backgroundPressed\":\"#00FF00\"")</ID>
+    <ID>MaxLineLength:ComposeRenderTest.kt:ComposeRenderTest$/** Real composition on the JVM: layout bounds, directions, lists, constraints and visibility. Pixel capture times out under Robolectric, so colors are not asserted. */</ID>
+    <ID>MaxLineLength:ComposeRenderTest.kt:ComposeRenderTest$assertTrue(rule.onNodeWithText("one").getBoundsInRoot().top.value &lt; rule.onNodeWithText("two").getBoundsInRoot().top.value)</ID>
+    <ID>MaxLineLength:ComposeRenderTest.kt:ComposeRenderTest$lists = mapOf("feed" to listOf(mapOf("title" to "one"), mapOf("title" to "two"), mapOf("title" to "three")))</ID>
+    <ID>MaxLineLength:ComposeRenderTest.kt:ComposeRenderTest$private</ID>
+    <ID>MaxLineLength:ComposeRenderTest.kt:ComposeRenderTest$show</ID>
+    <ID>MaxLineLength:ComposeRenderTest.kt:ComposeRenderTest$show(row.replaceFirst("\"attributes\":{\"orientation\"", "\"attributes\":{\"layoutDirection\":\"rtl\",\"orientation\""), LayoutDirection.Ltr)</ID>
+    <ID>MaxLineLength:ComposeShadowPixelTest.kt:ComposeShadowPixelTest$for (i in 1 until p.size) if (p[i] &lt; 255) assertTrue("fades monotonically away from the view at $i: ${p.toList()}", p[i] &gt;= p[i - 1] - 1)</ID>
+    <ID>MaxLineLength:ComposeShadowPixelTest.kt:ComposeShadowPixelTest$val json = """{"type":"FrameLayout","attributes":{$a},"layoutParams":{"width":"80dp","height":"80dp"},"children":[{"type":"Space","layoutParams":{"width":"80dp","height":"80dp"}}]}"""</ID>
+    <ID>MaxLineLength:ComposeShadowPixelTest.kt:ComposeShadowPixelTest$val node = androidx.compose.runtime.remember(a) { MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream()) }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintRule$/** width / height. [ratioBy] 'H' derives the height from the width, 'W' the width from the height, ' ' picks by which side is match-constraint. */</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintRules$BarrierSpec(side, c["referencedids"]?.toString().orEmpty().split(',').map { it.trim().substringAfterLast('/') }.filter { it.isNotEmpty() })</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintRules$if (body.length &gt; 1 &amp;&amp; body[1] == ',' &amp;&amp; body[0].uppercaseChar() in "WH") { ratioBy = body[0].uppercaseChar(); body = body.substring(2) }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintRules$ratio = if (parts.size == 2) (parts[0].toFloatOrNull() ?: 0f) / (parts[1].toFloatOrNull()?.takeIf { it != 0f } ?: 1f) else body.toFloatOrNull() ?: 0f</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintRules$val m = Regex("""^(left|right|start|end|top|bottom)to(left|right|start|end|top|bottom)$""").find(key) ?: continue</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintRules$widthPercent = f("widthpercent", 0f)</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$*</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$// Baseline alignment: shift the view so its baseline matches the target's. Repeat so baseline-of-baseline chains settle.</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$1 -&gt; { gap = if (m.size &gt; 1) free.toFloat() / (m.size - 1) else 0f; cursor = if (m.size &gt; 1) a.toFloat() else a + free * bias(head, ax) }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$else</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$for (ax in 0..1) { val ci = memberOf[ax][i]; if (ci &gt;= 0) chains[ax][ci].forEach { chainPos[ax][it] = chainPos[ax][it] ?: (0 to 0) } }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$for (k in sizes.indices) if (sizes[k] == -1) sizes[k] = (((avail - fixed).coerceAtLeast(0)) * weights[k] / wsum).toInt()</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$if</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$if (match) a to (b - a).coerceAtLeast(0) else (a + (((b - a) - wrapSize) * bias(r, ax)).toInt()) to null</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$out[i] = if (b.side == Edge.LEFT || b.side == Edge.RIGHT) Placed(pos, 0, 0, parentH) else Placed(0, pos, parentW, 0)</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$return when (a.edge) { Edge.LEFT -&gt; p.x; Edge.RIGHT -&gt; p.x + p.w; Edge.TOP -&gt; p.y; Edge.BOTTOM -&gt; p.y + p.h }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$val weights = FloatArray(m.size) { k -&gt; if (sizes[k] == -1) rules[m[k]].let { r -&gt; weight(r, ax).takeIf { it &gt; 0f } ?: 1f } else 0f }</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$private fun lr</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val a = ConstraintRule("a", left = Anchor(P, Edge.LEFT), right = Anchor("b", Edge.LEFT), top = Anchor(P, Edge.TOP), hStyle = style)</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val a = ConstraintRule("a", left = Anchor(P, Edge.LEFT), right = Anchor("b", Edge.LEFT), top = Anchor(P, Edge.TOP), matchWidth = true, hWeight = 1f)</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val a = ConstraintRule("a", top = Anchor(P, Edge.TOP), bottom = Anchor("b", Edge.TOP), left = Anchor(P, Edge.LEFT), vStyle = 1)</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val b = ConstraintRule("b", left = Anchor("a", Edge.RIGHT), right = Anchor(P, Edge.RIGHT), top = Anchor(P, Edge.TOP))</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val b = ConstraintRule("b", left = Anchor("a", Edge.RIGHT), right = Anchor(P, Edge.RIGHT), top = Anchor(P, Edge.TOP), matchWidth = true, hWeight = 3f)</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val b = ConstraintRule("b", top = Anchor("a", Edge.BOTTOM), bottom = Anchor(P, Edge.BOTTOM), left = Anchor(P, Edge.LEFT))</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val b = ConstraintRules.resolve("b", mapOf("barrierdirection" to "end", "referencedids" to "a, b"), rtl = true, matchWidth = false, matchHeight = false, kind = "Barrier")</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val c = mapOf&lt;String, Any?&gt;("widthpercent" to 0.5, "dimensionratio" to "H,16:9", "horizontalchainstyle" to "packed", "horizontalweight" to 2, "verticalchainstyle" to "spread_inside")</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val g = ConstraintRules.resolve("g", mapOf("orientation" to "vertical", "guidebegin" to "20dp"), rtl = false, matchWidth = false, matchHeight = false, kind = "Guideline", density = 2f)</ID>
+    <ID>MaxLineLength:ConstraintSolverTest.kt:ConstraintSolverTest$val r = ConstraintRule("a", left = Anchor(P, Edge.LEFT), right = Anchor(P, Edge.RIGHT), top = Anchor(P, Edge.TOP), matchWidth = true, widthPercent = 0.25f)</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$box("a", """"width":"20px","height":"20px","layout_constraintStart_toEndOf":"g","layout_constraintTop_toTopOf":"parent"""")</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$box("a", """"width":"20px","height":"20px","layout_constraintTop_toBottomOf":"g","layout_constraintStart_toStartOf":"parent"""")</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$private val ends = """"layout_constraintStart_toStartOf":"parent","layout_constraintEnd_toEndOf":"parent","layout_constraintTop_toTopOf":"parent""""</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val a = box("a", """"width":"50px","height":"50px","layout_constraintStart_toStartOf":"parent","layout_constraintEnd_toStartOf":"@id/b","layout_constraintHorizontal_chainStyle":"packed","layout_constraintTop_toTopOf":"parent"""")</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val a = box("a", """"width":"60px","height":"20px","layout_constraintStart_toStartOf":"parent","layout_constraintTop_toTopOf":"parent"""")</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val b = box("b", """"width":"100px","height":"20px","layout_constraintStart_toStartOf":"parent","layout_constraintTop_toBottomOf":"@id/a"""")</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val b = box("b", """"width":"50px","height":"50px","layout_constraintStart_toEndOf":"@id/a","layout_constraintEnd_toEndOf":"parent","layout_constraintTop_toTopOf":"parent"""")</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val bar = """{"type":"Barrier","id":"bar","attributes":{"barrierDirection":"end","referencedIds":"a,b"},"layoutParams":{"width":"wrap_content","height":"wrap_content"}}"""</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val c = box("c", """"width":"10px","height":"10px","layout_constraintStart_toEndOf":"@id/bar","layout_constraintTop_toTopOf":"parent"""")</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ConstraintLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[$children]}}""".byteInputStream())</ID>
+    <ID>MaxLineLength:ConstraintViewTest.kt:ConstraintViewTest$val r = build(box("a", """"width":"10px","height":"10px","layout_constraintBogus_toNowhere":"@id/zzz","layout_constraintStart_toEndOf":"@id/missing""""))</ID>
+    <ID>MaxLineLength:ControlAndListTest.kt:ControlAndListTest$rv.measure(View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.EXACTLY))</ID>
+    <ID>MaxLineLength:ControlAndListTest.kt:ControlAndListTest$val g = rv(mapOf("layoutManager" to "grid", "spanCount" to 3, "orientation" to "horizontal")).layoutManager as GridLayoutManager</ID>
+    <ID>MaxLineLength:DiskLayoutCache.kt:DiskLayoutCache$*</ID>
+    <ID>MaxLineLength:DiskLayoutCacheTest.kt:DiskLayoutCacheTest$val v = SduiEngine.CachedLayout("{\"root\":\"\u0645\u0631\u062d\u0628\u0627 \\\" end\"}", 3, "W/\"abc\"", "Wed, 21 Oct", 12345L)</ID>
+    <ID>MaxLineLength:DrawerSheetAdapters.kt:MorphoBottomSheet$sb.state = if (!hideable &amp;&amp; initialState == BottomSheetBehavior.STATE_HIDDEN) BottomSheetBehavior.STATE_COLLAPSED else initialState</ID>
+    <ID>MaxLineLength:DrawerSheetAdapters.kt:MorphoBottomSheet$val b = (lp.behavior as? BottomSheetBehavior&lt;*&gt;) ?: BottomSheetBehavior&lt;MorphoBottomSheet&gt;().also { lp.behavior = it }</ID>
+    <ID>MaxLineLength:EditableAttrTest.kt:EditableAttrTest$return ViewInflator(ctx).inflate(BlueprintCompiler().compile(LayoutNode(type = "EditText", attributes = attrs))) as EditText</ID>
+    <ID>MaxLineLength:FamilyWidgets.kt:ButtonGroupAdapter$/** `MaterialButtonGroup` and `MaterialButtonToggleGroup`: orientation, plus singleSelection and selectionRequired on the toggle group. */</ID>
+    <ID>MaxLineLength:FamilyWidgets.kt:ButtonGroupAdapter$if (view is MaterialButtonToggleGroup) { view.isSingleSelection = false; view.isSelectionRequired = false; view.clearChecked() }</ID>
+    <ID>MaxLineLength:FamilyWidgets.kt:reg("AppCompatMultiAutoCompleteTextView", sub({ c: Context -&gt; AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))</ID>
+    <ID>MaxLineLength:FamilyWidgets.kt:reg("CircularRevealCoordinatorLayout", sub({ c: Context -&gt; CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()))</ID>
+    <ID>MaxLineLength:FamilyWidgetsTest.kt:FamilyWidgetsTest$"CircularRevealCoordinatorLayout" to "com.google.android.material.circularreveal.coordinatorlayout.CircularRevealCoordinatorLayout"</ID>
+    <ID>MaxLineLength:FamilyWidgetsTest.kt:FamilyWidgetsTest$/** Every AppCompat and Material widget in the family list must inflate to its own class, not the FrameLayout fallback. */</ID>
+    <ID>MaxLineLength:FamilyWidgetsTest.kt:FamilyWidgetsTest$for</ID>
+    <ID>MaxLineLength:FamilyWidgetsTest.kt:FamilyWidgetsTest$private val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)</ID>
+    <ID>MaxLineLength:FamilyWidgetsTest.kt:FamilyWidgetsTest$return ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream())))</ID>
+    <ID>MaxLineLength:FamilyWidgetsTest.kt:FamilyWidgetsTest$val g = inflate("MaterialButtonToggleGroup", "\"singleSelection\":true,\"selectionRequired\":true") as com.google.android.material.button.MaterialButtonToggleGroup</ID>
+    <ID>MaxLineLength:FamilyWidgetsTest.kt:FamilyWidgetsTest$val json = """{"version":1,"root":{"type":"$type","attributes":{$attrs},"layoutParams":{"width":"match_parent","height":"wrap_content"}}}"""</ID>
+    <ID>MaxLineLength:FlexSwipeTest.kt:FlexSwipeTest$"flexDirection" to "column_reverse"</ID>
+    <ID>MaxLineLength:FlexSwipeTest.kt:FlexSwipeTest$"refreshing" to true</ID>
+    <ID>MaxLineLength:FlexSwipeTest.kt:FlexSwipeTest$val child = LayoutNode(type = "View", layoutParams = mapOf("width" to 10, "height" to 10, "flexGrow" to 2, "order" to 3, "alignSelf" to "center"))</ID>
+    <ID>MaxLineLength:FlexboxLayoutAdapter.kt:FlexboxLayoutAdapter$FlexNames.resolve(blueprint.getAttr(Attr.ALIGN_CONTENT), FlexNames.ALIGN_CONTENT)?.let { view.alignContent = it }</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$if (ch == null) sb.append("/&gt;") else { sb.append('&gt;'); ch.forEach { node(it) }; sb.append("&lt;/").append(n.type).append('&gt;') }</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$n.children?.let { ch -&gt; sb.append(",\"children\":["); ch.forEachIndexed { i, c -&gt; if (i &gt; 0) sb.append(','); node(c) }; sb.append(']') }</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$out.append("Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): %.1f us\n".format(diffUs))</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$out.append("XML to MRPH, route XML to LayoutNode to binary: %.1f us total (import %.1f us, encode %.1f us)\n".format(viaNode, importOnly, encodeOnly))</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$out.append("\nAndroid layout XML import (${count(xmlTree) + 1} nodes, ${x.size} bytes): %.1f us parse to LayoutNode\n".format(px))</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$out.append("\nCompile (LayoutNode to ViewBlueprint, ${count(tree)} nodes): %.1f us (binding-aware path, the old compile: %.1f us)\n".format(compileUs, compileOldUs))</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$repeat(300) { parser.parse(j0.inputStream()); ml.parse(m0); MorphoBinary.decode(b0); MorphoBinary.encode(t) }</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$sample(100)</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$t.copy(children = t.children!!.mapIndexed { i, c -&gt; if (i == 50) c.copy(children = c.children!!.map { it.copy(attributes = it.attributes?.plus("maxLines" to 3)) }) else c })</ID>
+    <ID>MaxLineLength:FormatBenchmark.kt:FormatBenchmark$val sb = StringBuilder("&lt;LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:layout_width=\"match_parent\" android:layout_height=\"match_parent\"&gt;")</ID>
+    <ID>MaxLineLength:FormatFuzzTest.kt:FormatFuzzTest$private val json = """{"root":{"type":"LinearLayout","children":[{"type":"TextView","text":"a"},{"type":"Button","text":"b"}]}}"""</ID>
+    <ID>MaxLineLength:FormatFuzzTest.kt:FormatFuzzTest$val xml = """&lt;LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical"&gt;&lt;TextView android:text="a"/&gt;&lt;Button android:text="b"/&gt;&lt;/LinearLayout&gt;""".toByteArray()</ID>
+    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$// After a configuration change the restored fragment had no container yet: recreate its view inside this one.</ID>
+    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$fm.beginTransaction().replace(container.id, fragment, IncludeResolver.FRAGMENT_TAG_PREFIX + cls).commitNowAllowingStateLoss()</ID>
+    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$if (container.id == View.NO_ID) container.id = ViewInflator.stableViewId("morpho.fragment.slot:$index:$cls")</ID>
+    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$private</ID>
+    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$slots.map { Result.failure(IllegalStateException("fragments are not available: ${t.javaClass.simpleName}", t)) }</ID>
+    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$}</ID>
+    <ID>MaxLineLength:FragmentHostTest.kt:FragmentHostTest$ {</ID>
+    <ID>MaxLineLength:FragmentHostTest.kt:HostedFragment$override fun onCreateView: View</ID>
+    <ID>MaxLineLength:HotReload.kt:HotReload$/** One poll. Returns true when the layout changed and [onChange] ran. Network errors count as "no change"; so does an [onChange] that throws (logged). */</ID>
+    <ID>MaxLineLength:IncludeBindingsTest.kt:IncludeBindingsTest$"loopA" to """{"version":1,"root":{"type":"FrameLayout","children":[{"type":"Include","attributes":{"layout":"loopB"}}]}}"""</ID>
+    <ID>MaxLineLength:IncludeBindingsTest.kt:IncludeBindingsTest$"loopB" to """{"version":1,"root":{"type":"FrameLayout","children":[{"type":"Include","attributes":{"layout":"loopA"}},{"type":"TextView","attributes":{"text":"end"}}]}}"""</ID>
+    <ID>MaxLineLength:IncludeBindingsTest.kt:IncludeBindingsTest$"outer" to """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"Include","attributes":{"layout":"inner"}},{"type":"TextView","id":"o","attributes":{"text":"@{name}"}}]}}"""</ID>
+    <ID>MaxLineLength:IncludeBindingsTest.kt:IncludeBindingsTest$val json = """{"version":1,"data":{"variables":{"name":"String"}},"root":{"type":"LinearLayout","children":[{"type":"Include","attributes":{"layout":"outer"}}]}}"""</ID>
+    <ID>MaxLineLength:IncludeBindingsTest.kt:IncludeBindingsTest$val r = Morpho.inflateSync(c, """{"version":1,"root":{"type":"Include","attributes":{"layout":"loopA"}}}""".byteInputStream())</ID>
+    <ID>MaxLineLength:IncludeBindingsTest.kt:IncludeBindingsTest$val r = Morpho.inflateSync(c, """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"Include"},{"type":"Include","attributes":{"layout":""}},{"type":"ViewStub"},{"type":"TextView","attributes":{"text":"ok"}}]}}""".byteInputStream())</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$attributes = if (vis != null) inner.attributes.orEmpty() + ("visibility" to vis) else inner.attributes</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$if (loaded == null) { warnings.add("Include '$name' could not be loaded"); return placeholder(node, null, false) }</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$if (name in stack) { warnings.add("Include cycle: ${(stack + name).joinToString(" -&gt; ")}"); return placeholder(node, null, false) }</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$if (stack.size &gt;= MAX_DEPTH) { warnings.add("Include nesting deeper than $MAX_DEPTH at '$name'"); return placeholder(node, null, false) }</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$layoutParams = if (node.layoutParams.isNullOrEmpty()) inner.layoutParams else (inner.layoutParams.orEmpty() + node.layoutParams)</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$private</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$return LayoutNode(type = "FrameLayout", id = from.id, attributes = attrs.ifEmpty { null }, layoutParams = from.layoutParams)</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$return placeholder(node, cls?.takeIf { it.isNotBlank() }?.let { FRAGMENT_TAG_PREFIX + it }, hidden = false)</ID>
+    <ID>MaxLineLength:IncludeResolverTest.kt:IncludeResolverTest$"row" to n("LinearLayout", "innerRoot", lp = mapOf("width" to "match_parent", "height" to "wrap_content"), kids = listOf(n("TextView", "t")))</ID>
+    <ID>MaxLineLength:IncludeResolverTest.kt:IncludeResolverTest$n("Include", id = "mine", attrs = mapOf("layout" to "@layout/row", "visibility" to "invisible"), lp = mapOf("height" to "40dp"))</ID>
+    <ID>MaxLineLength:IncludeResolverTest.kt:IncludeResolverTest$n("ViewStub", id = "stub", attrs = mapOf("layout" to "@layout/row"), lp = mapOf("width" to "match_parent"))</ID>
+    <ID>MaxLineLength:IncludeResolverTest.kt:IncludeResolverTest$private</ID>
+    <ID>MaxLineLength:IncludeResolverTest.kt:IncludeResolverTest$val chain = (0..40).associate { "l$it" to n("FrameLayout", kids = listOf(n("Include", attrs = mapOf("layout" to "l${it + 1}")))) }</ID>
+    <ID>MaxLineLength:IncludeResolverTest.kt:IncludeResolverTest$val r = IncludeResolver.expand(n("Fragment", id = "host", attrs = mapOf("name" to "com.app.HomeFragment")), load)</ID>
+    <ID>MaxLineLength:IncludeResolverTest.kt:IncludeResolverTest$val r = IncludeResolver.expand(n("FrameLayout", kids = listOf(n("Include", attrs = mapOf("layout" to "row")))), load)</ID>
+    <ID>MaxLineLength:InputMediaAdapters.kt:VideoViewAdapter$if (blueprint.flag(Attr.MEDIA_CONTROLLER) == true) view.setMediaController(android.widget.MediaController(view.context).also { it.setAnchorView(view) })</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(r, Attr.ON_PROGRESS_CHANGED, MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0))</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_GENERIC_MOTION, MorphoEvent("onGenericMotion", action = ev.action, x = ev.x, y = ev.y, motionEvent = ev)); false</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_HOVER, MorphoEvent("onHover", action = ev.action, x = ev.x, y = ev.y, motionEvent = ev)); false</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_SCROLL_CHANGED, MorphoEvent("onScrollChanged", value = ox to oy, x = sx.toFloat(), y = sy.toFloat()))</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion.&lt;no name provided&gt;$fire(s, Attr.ON_PROGRESS_CHANGED, MorphoEvent("onProgressChanged", value = p, action = if (fromUser) 1 else 0))</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion.TouchHub$fire(v, Attr.ON_TOUCH, MorphoEvent("onTouch", action = ev.actionMasked, x = ev.x, y = ev.y, motionEvent = ev))</ID>
+    <ID>MaxLineLength:InteractionStaleEventsTest.kt:InteractionStaleEventsTest.&lt;no name provided&gt;$override fun handle</ID>
+    <ID>MaxLineLength:JsonLayoutScanner.kt:JsonLayoutScanner$try { p++; if (!peekIs('}')) do { readKey(); skipValue() } while (next(',')); expect('}') } finally { depth-- }</ID>
+    <ID>MaxLineLength:JsonLayoutScannerTest.kt:JsonLayoutScannerTest$for</ID>
+    <ID>MaxLineLength:JsonLayoutScannerTest.kt:JsonLayoutScannerTest$try { parse(bad); fail("accepted: $bad") } catch (e: IllegalArgumentException) { assertTrue(e.message!!.isNotEmpty()) }</ID>
+    <ID>MaxLineLength:JsonLayoutScannerTest.kt:JsonLayoutScannerTest$val n = parse("""{"root":{"type":"View","attributes":{"i":16,"neg":-3,"big":3000000000,"f":1.5,"whole":2.0,"exp":1e2,"b":true,"s":"x"}}}""")</ID>
+    <ID>MaxLineLength:JsonLayoutScannerTest.kt:JsonLayoutScannerTest$val n = parse("""{"version":2,"extra":{"a":[1,{"b":null}]},"root":{"type":"V","zzz":[1,2],"attributes":{"a":null,"l":[1,null,"x"],"m":{"k":1}}}}""")</ID>
+    <ID>MaxLineLength:JsonLayoutScannerTest.kt:JsonLayoutScannerTest$val n = parse("{\"root\":{\"type\":\"TextView\",\"attributes\":{\"text\":\"a\\n\\\"q\\\" \\u00e9 \\\\ \u0627\"}}}")</ID>
+    <ID>MaxLineLength:LayoutInflationService.kt:LayoutInflationService$private</ID>
+    <ID>MaxLineLength:LayoutInflationService.kt:LayoutInflationService.&lt;no name provided&gt;$override fun removeEldestEntry: Boolean</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$"alignparentleft" to RelativeLayout.ALIGN_PARENT_LEFT</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$"alignparentstart" to RelativeLayout.ALIGN_PARENT_START</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$"alignparenttop" to RelativeLayout.ALIGN_PARENT_TOP</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$fun dflt: Int?</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$fun px: Int?</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$is ConstraintLayout -&gt; ConstraintLayout.LayoutParams(bp.width, bp.height).also { applyConstraints(it, extras, idOf) }</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$is GridLayout</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$is RelativeLayout -&gt; RelativeLayout.LayoutParams(bp.width, bp.height).also { applyRelative(it, extras, idOf) }</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$lp.orientation</ID>
+    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$px("gonemargin")?.let { lp.goneLeftMargin = it; lp.goneTopMargin = it; lp.goneRightMargin = it; lp.goneBottomMargin = it }</ID>
+    <ID>MaxLineLength:LayoutParamsFactoryTest.kt:LayoutParamsFactoryTest$"constraintHorizontal_bias" to 0.25f</ID>
+    <ID>MaxLineLength:LayoutParamsFactoryTest.kt:LayoutParamsFactoryTest$val fl = LayoutParamsFactory.create(FrameLayout(ctx), compile("layoutGravity" to "bottom|end"), id) as FrameLayout.LayoutParams</ID>
+    <ID>MaxLineLength:LayoutParamsFactoryTest.kt:LayoutParamsFactoryTest$val lp = LayoutParamsFactory.create(GridLayout(ctx), compile("row" to 1, "column" to 2, "columnSpan" to 2), id) as GridLayout.LayoutParams</ID>
+    <ID>MaxLineLength:LayoutParamsFactoryTest.kt:LayoutParamsFactoryTest$val lp = LayoutParamsFactory.create(LinearLayout(ctx), compile("marginHorizontal" to 8, "marginVertical" to 4, "marginStart" to 20), id) as ViewGroup.MarginLayoutParams</ID>
+    <ID>MaxLineLength:LayoutParamsFactoryTest.kt:LayoutParamsFactoryTest$val lp = LayoutParamsFactory.create(LinearLayout(ctx), compile("width" to "match_parent", "weight" to 2, "layoutGravity" to "center_horizontal"), id) as LinearLayout.LayoutParams</ID>
+    <ID>MaxLineLength:LayoutParamsFactoryTest.kt:LayoutParamsFactoryTest$val lp = LayoutParamsFactory.create(RelativeLayout(ctx), compile("alignParentTop" to true, "below" to "header"), id) as RelativeLayout.LayoutParams</ID>
+    <ID>MaxLineLength:LayoutSourcesTest.kt:LayoutSourcesTest$val c = root("""{"type":"LinearLayout","children":[{"type":"Fragment","id":"f","attributes":{"name":"com.app.Home"}},{"type":"TextView"}]}""")</ID>
+    <ID>MaxLineLength:LayoutSourcesTest.kt:LayoutSourcesTest$val c = root("""{"type":"LinearLayout","children":[{"type":"Include","attributes":{"layout":"@layout/row"}},{"type":"TextView","attributes":{"text":"after"}}]}""")</ID>
+    <ID>MaxLineLength:LayoutSourcesTest.kt:LayoutSourcesTest$val c = root("""{"type":"LinearLayout","children":[{"type":"Include","attributes":{"layout":"missing"}},{"type":"TextView","attributes":{"text":"still here"}}]}""")</ID>
+    <ID>MaxLineLength:LayoutSourcesTest.kt:LayoutSourcesTest$val c = root("""{"type":"LinearLayout","children":[{"type":"ViewStub","id":"s","attributes":{"layout":"stubbed"}},{"type":"TextView"}]}""")</ID>
+    <ID>MaxLineLength:ListGridAttrsTest.kt:ListGridAttrsTest$"dividerHeight" to 5</ID>
+    <ID>MaxLineLength:MemberAccessSafetyTest.kt:MemberAccessSafetyTest$assertEquals("Hello", eval("vm.title", vm))</ID>
+    <ID>MaxLineLength:MenuItems.kt:MenuItems$fun</ID>
+    <ID>MaxLineLength:MixedTextBindingTest.kt:MixedTextBindingTest$@Test fun literalPrefixIsKept</ID>
+    <ID>MaxLineLength:MixedTextBindingTest.kt:MixedTextBindingTest$@Test fun literalSuffixIsKept</ID>
+    <ID>MaxLineLength:MixedTextBindingTest.kt:MixedTextBindingTest$@Test fun pureExpressionIsUnchanged</ID>
+    <ID>MaxLineLength:MixedTextBindingTest.kt:MixedTextBindingTest$@Test fun quotesAndBackslashesInLiteralsSurvive</ID>
+    <ID>MaxLineLength:MixedTextBindingTest.kt:MixedTextBindingTest$@Test fun twoExpressionsWithTextBetween</ID>
+    <ID>MaxLineLength:MixedTextBindingTest.kt:MixedTextBindingTest$val json = """{"version":1,"data":{"variables":{$vars}},"root":{"type":"LinearLayout","children":[{"type":"TextView","id":"t","attributes":{"text":"$template"}}]}}"""</ID>
+    <ID>MaxLineLength:MoreWidgetAdapters.kt:BarrierAdapter$"left" -&gt; androidx.constraintlayout.widget.Barrier.LEFT</ID>
+    <ID>MaxLineLength:MoreWidgetAdapters.kt:BarrierAdapter$"start" -&gt; androidx.constraintlayout.widget.Barrier.START</ID>
+    <ID>MaxLineLength:MoreWidgetAdapters.kt:BarrierAdapter$"top" -&gt; androidx.constraintlayout.widget.Barrier.TOP</ID>
+    <ID>MaxLineLength:MoreWidgetAdapters.kt:BarrierAdapter$/** `Barrier`: `barrierDirection` (start, end, left, right, top, bottom) and `referencedIds` (comma-separated node ids). */</ID>
+    <ID>MaxLineLength:MoreWidgetAdapters.kt:BarrierAdapter$val ids = list.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { com.morpho.core.inflate.ViewInflator.stableViewId(it) }</ID>
+    <ID>MaxLineLength:MoreWidgetsTest.kt:MoreWidgetsTest$android.view.ContextThemeWrapper(context, com.google.android.material.R.style.Theme_MaterialComponents_Light_NoActionBar)</ID>
+    <ID>MaxLineLength:MoreWidgetsTest.kt:MoreWidgetsTest$for</ID>
+    <ID>MaxLineLength:MoreWidgetsTest.kt:MoreWidgetsTest$val v = inflate("EditText", mapOf("hint" to "Email", "inputType" to "textEmailAddress", "maxLines" to 2)) as EditText</ID>
+    <ID>MaxLineLength:Morpho.kt:Morpho$@JvmStatic public fun setViewModel: Unit</ID>
+    <ID>MaxLineLength:Morpho.kt:Morpho$val</ID>
+    <ID>MaxLineLength:MorphoAttributes.kt:Attr$*</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBinary$length &gt;= 5 &amp;&amp; head[0] == MAGIC[0] &amp;&amp; head[1] == MAGIC[1] &amp;&amp; head[2] == MAGIC[2] &amp;&amp; head[3] == MAGIC[3] &amp;&amp; head[4] in 1..8</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBinary$public</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBufferWriter$private fun str: Int</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBufferWriter$private fun varint</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBufferWriter$val vals = arrayOf(a.contentDescription, a.nextFocusDown, a.nextFocusUp, a.nextFocusLeft, a.nextFocusRight, a.nextFocusForward)</ID>
+    <ID>MaxLineLength:MorphoBinaryDataBlockTest.kt:MorphoBinaryDataBlockTest$val data = MoshiStreamingParser.DataBlock(listOf("com.example.Vm"), mapOf("count" to "int", "title" to "string"))</ID>
+    <ID>MaxLineLength:MorphoBinaryTest.kt:MorphoBinaryTest$"on" to true</ID>
+    <ID>MaxLineLength:MorphoBinaryTest.kt:MorphoBinaryTest$try { MorphoBinary.decode(good.copyOf(cut)); fail("cut $cut should fail") } catch (e: MorphoBinaryException) { }</ID>
+    <ID>MaxLineLength:MorphoBinaryTest.kt:MorphoBinaryTest$val junk = good.copyOf().also { for (k in 0 until 3) it[5 + rnd.nextInt(it.size - 5)] = rnd.nextInt().toByte() }</ID>
+    <ID>MaxLineLength:MorphoBinaryTest.kt:MorphoBinaryTest$val kids = (0 until 30).map { LayoutNode("TextView", attributes = mapOf("text" to "Item $it", "textSize" to "14sp", "padding" to 8)) }</ID>
+    <ID>MaxLineLength:MorphoBinaryTest.kt:MorphoBinaryTest$val src = "Column(padding=16) { Text(\"Hello @{user.name}\", size=18sp) Button(\"Go\", onClick=navigate:detail) }"</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$LinkedHashMap&lt;String, ActionBinding&gt;(n * 2).also { for (i in 0 until n) { val k = str(); it[k] = action() } }</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$if (!MorphoBinary.isBinary(b, b.size)) throw MorphoBinaryException("Not a Morpho binary (bad magic or version)")</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$private fun fixed64: Long</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$val persistence = if (f and MorphoBinary.F_PERSIST != 0) enumByte&lt;PersistenceMode&gt;() else PersistenceMode.TRANSIENT</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$val vars = LinkedHashMap&lt;String, String&gt;(vc * 2).also { for (i in 0 until vc) { val k = str(); it[k] = str() } }</ID>
+    <ID>MaxLineLength:MorphoEngine.kt:InflateException$public</ID>
+    <ID>MaxLineLength:MorphoEngine.kt:MorphoEngine$compiled.dataVariables.forEach { (varName, varType) -&gt; binder.setVariable(varName, defaultFor(varType)) }</ID>
+    <ID>MaxLineLength:MorphoEngine.kt:MorphoEngine$inflationService</ID>
+    <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$if (first != null) out += LintIssue(LintIssue.Severity.ERROR, path, "Duplicate id \"$id\" (first used at $first)")</ID>
+    <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$issues += LintIssue(LintIssue.Severity.ERROR, "$", "Missing \"root\" object (layout files look like {\"version\":1,\"root\":{...}})")</ID>
+    <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$out += LintIssue(LintIssue.Severity.WARNING, path, "Unknown node key \"$key\" (attributes go inside \"attributes\")")</ID>
+    <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$return listOf(LintIssue(LintIssue.Severity.ERROR, "line ${e.line}, column ${e.column}", e.message ?: "Syntax error"))</ID>
+    <ID>MaxLineLength:MorphoLinterTest.kt:MorphoLinterTest$assertTrue(issues.any { it.path == "$.root.children[2].attributes" &amp;&amp; it.severity == LintIssue.Severity.WARNING })</ID>
+    <ID>MaxLineLength:MorphoLinterTest.kt:MorphoLinterTest$val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"Nope"},{"attributes":{"text":"x"}},{"type":"TextView","attributes":{"bogusAttr":1}}]}}"""</ID>
+    <ID>MaxLineLength:MorphoLinterTest.kt:MorphoLinterTest$val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","id":"a","attributes":{"text":"hi"}}]}}"""</ID>
+    <ID>MaxLineLength:MorphoLinterTest.kt:MorphoLinterTest$val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","id":"a"},{"type":"TextView","id":"a"}]}}"""</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$else -&gt; viewTypeOf(items[position - headers.size]).also { require(it &gt;= 0 &amp;&amp; it &lt; HEADER_BASE) { "view type out of range" } }</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$public fun addFooter</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$public fun addHeader</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$val i = headers.indexOf(view)</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$viewType &gt;= FOOTER_BASE -&gt; Holder(footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { check(it &gt;= 0) { "Footer was removed" } }])</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$viewType &gt;= HEADER_BASE -&gt; Holder(headers[headerTypes.indexOf(viewType - HEADER_BASE).also { check(it &gt;= 0) { "Header was removed" } }])</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.Cursor$"bool" -&gt; return when (body) { "true" -&gt; true; "false" -&gt; false; else -&gt; fail("'$body' is not a valid bool") }</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) -&gt; (layoutParams ?: HashMap&lt;String, Any&gt;().also { layoutParams = it })[name] = v</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$v is String &amp;&amp; v.contains("@{") -&gt; (bindings ?: HashMap&lt;String, String&gt;().also { bindings = it })[name] = v</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$val binding = if (colon &lt; 0) ActionBinding(text) else ActionBinding(text.substring(0, colon), text.substring(colon + 1))</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlVocabulary$fun</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlVocabulary$private</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlVocabulary$val</ID>
+    <ID>MaxLineLength:MorphoMlWriter.kt:MorphoMlWriter$if (!(c.isLetterOrDigit() || c == '_' || c == '#' || c == '.' || c == '%' || c == '/' || c == '+' || c == '-' || c == ':' || c == '@')) return quote(s)</ID>
+    <ID>MaxLineLength:MorphoMlWriter.kt:MorphoMlWriter$if ((c.isDigit() || c == '-' || c == '.') &amp;&amp; (s.toIntOrNull() != null || (s.contains('.') &amp;&amp; s.toFloatOrNull() != null))) return quote(s)</ID>
+    <ID>MaxLineLength:MorphoModuleServicesTest.kt:MorphoModuleServicesTest$val sha = MessageDigest.getInstance("SHA-256").digest(content.toByteArray()).joinToString("") { "%02x".format(it) }</ID>
+    <ID>MaxLineLength:MorphoModules.kt:MorphoModules$for (l in listeners) runCatching { l.onEvent(event, name) }.onFailure { android.util.Log.w("MorphoModules", "A module listener threw for $event $name", it) }</ID>
+    <ID>MaxLineLength:MorphoModules.kt:MorphoModules$internal</ID>
+    <ID>MaxLineLength:MorphoModules.kt:MorphoModules$runCatching { old.module.install(scope) }.onFailure { android.util.Log.e("MorphoModules", "Rollback of module ${old.name} failed", it) }</ID>
+    <ID>MaxLineLength:MorphoModules.kt:MorphoModules$val loader = factory.create(copy, optimized, MorphoModules::class.java.classLoader ?: ClassLoader.getSystemClassLoader())</ID>
+    <ID>MaxLineLength:MorphoModules.kt:Scope$for (d in disposers.asReversed()) runCatching(d).onFailure { android.util.Log.w("MorphoModules", "A module disposer failed; continuing with the rest", it) }</ID>
+    <ID>MaxLineLength:MorphoModules.kt:Scope$if (hadPrevious &amp;&amp; previous != null) MorphoModules.services[key] = previous else MorphoModules.services.remove(key)</ID>
+    <ID>MaxLineLength:MorphoModules.kt:Scope$if (previous != null) ViewFactoryRegistry.register(type, previous) else ViewFactoryRegistry.unregister(type)</ID>
+    <ID>MaxLineLength:MorphoModulesTest.kt:MorphoModulesTest$try { MorphoModules.load(ctx, "../x", f, ModuleV1::class.java.name, sha, sameLoader); fail() } catch (e: IllegalArgumentException) {}</ID>
+    <ID>MaxLineLength:MorphoModulesTest.kt:MorphoModulesTest$try { MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, "00".repeat(32), sameLoader); fail() } catch (e: IllegalArgumentException) {}</ID>
+    <ID>MaxLineLength:MorphoModulesTest.kt:MorphoModulesTest$try { MorphoModules.load(ctx, "m", f, NotAModule::class.java.name, sha, sameLoader); fail() } catch (e: IllegalStateException) {}</ID>
+    <ID>MaxLineLength:MorphoModulesTest.kt:MorphoModulesTest$try { MorphoModules.load(ctx, "m", f2, ModuleBroken::class.java.name, s2, sameLoader); fail() } catch (e: IllegalStateException) {}</ID>
+    <ID>MaxLineLength:MorphoModulesTest.kt:MorphoModulesTest$val sha = MessageDigest.getInstance("SHA-256").digest(content.toByteArray()).joinToString("") { "%02x".format(it) }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:*</ID>
+    <ID>MaxLineLength:MorphoNative.kt:&lt;no name provided&gt;$androidx.compose.ui.geometry.Offset(size.width / 2f * (1 + dx), size.height / 2f * (1 + dy))</ID>
+    <ID>MaxLineLength:MorphoNative.kt:&lt;no name provided&gt;$androidx.compose.ui.geometry.Offset(size.width / 2f * (1 - dx), size.height / 2f * (1 - dy))</ID>
+    <ID>MaxLineLength:MorphoNative.kt:Row</ID>
+    <ID>MaxLineLength:MorphoNative.kt:androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -&gt; onAction("$a:$item") } }) { Text(item) }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:cache[i]?.get(androidx.compose.ui.layout.FirstBaseline)?.takeIf { it != androidx.compose.ui.layout.AlignmentLine.Unspecified } ?: -1</ID>
+    <ID>MaxLineLength:MorphoNative.kt:else -&gt; androidx.compose.foundation.lazy.LazyRow(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:if</ID>
+    <ID>MaxLineLength:MorphoNative.kt:if (spec.title.isNotEmpty()) Text(spec.title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)</ID>
+    <ID>MaxLineLength:MorphoNative.kt:is NativeSpec.AppBar</ID>
+    <ID>MaxLineLength:MorphoNative.kt:is NativeSpec.Box -&gt; Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { MorphoNative(it, Modifier, onAction) } }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:is NativeSpec.HScroll -&gt; Box(m.horizontalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:is NativeSpec.Scroll -&gt; Box(m.verticalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:modifier = if (spec.widthDp &gt; 0f || spec.heightDp &gt; 0f) m.size(spec.widthDp.dp, spec.heightDp.dp) else m</ID>
+    <ID>MaxLineLength:MorphoNative.kt:spec.children.forEach { c -&gt; MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight, it.kind, density) }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:spec.subtitle?.let { Text(it, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:spec.vertical -&gt; androidx.compose.foundation.lazy.LazyColumn(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }</ID>
+    <ID>MaxLineLength:MorphoNative.kt:val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl</ID>
+    <ID>MaxLineLength:MorphoNative.kt:val spec = remember(json) { NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()) /* expects {"root":{...}} */) }</ID>
+    <ID>MaxLineLength:MorphoNavigation.kt:MorphoNavigation$onBack: (Context) -&gt; Unit = { ctx -&gt; (ctx as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed() }</ID>
+    <ID>MaxLineLength:MorphoProfiler.kt:MorphoProfiler$Log.d(tag, "Frames: ${m.totalFrames} | Avg: ${m.averageFrameTimeNs / 1_000_000}ms | Max: ${m.maxFrameTimeNs / 1_000_000}ms")</ID>
+    <ID>MaxLineLength:MorphoProfiler.kt:MorphoProfiler$avgMarkersPerFrame = if (frameDurations.isNotEmpty()) markersList.size.toDouble() / frameDurations.size else 0.0</ID>
+    <ID>MaxLineLength:MorphoResourcesTest.kt:MorphoResourcesTest$assertNull(MorphoResources.parse("#fff"))</ID>
+    <ID>MaxLineLength:MorphoViewModel.kt:MorphoViewModel$for (observer in observers) runCatching(observer).onFailure { android.util.Log.w("MorphoViewModel", "Observer failed", it) }</ID>
+    <ID>MaxLineLength:MoshiStreamingParser.kt:MoshiStreamingParser$else</ID>
+    <ID>MaxLineLength:NativeDirectionTest.kt:NativeDirectionTest$assertEquals(0, boxAlign("start").align(size, space, ltr).x)</ID>
+    <ID>MaxLineLength:NativeDirectionTest.kt:NativeDirectionTest$assertEquals(90, boxAlign("end").align(size, space, ltr).x)</ID>
+    <ID>MaxLineLength:NativeDirectionTest.kt:NativeDirectionTest$fun</ID>
+    <ID>MaxLineLength:NativeDirectionTest.kt:NativeDirectionTest$private fun map</ID>
+    <ID>MaxLineLength:NativeDpSafetyTest.kt:NativeDpSafetyTest$assertEquals(16f, NativeMapper.dp("16dp"), 0f)</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$ {</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())) { unsupported += it }</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$assertEquals("Inbox", top.title)</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$assertEquals("logo", img.drawableName)</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$assertTrue(st.fillWidth)</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$children</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$children = listOf(com.morpho.core.parser.LayoutNode(type = "TextView", attributes = mapOf("text" to "@{item.n}")))</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$layoutParams</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$val h = map("""{"type":"RecyclerView","id":"h","attributes":{"orientation":"horizontal"}}""") as NativeSpec.ItemList</ID>
+    <ID>MaxLineLength:NativeMapperTest.kt:NativeMapperTest$val top = map("""{"type":"TopAppBar","attributes":{"title":"Inbox","subtitle":"3 new","menuItems":"Search, Share"},"interaction":{"onMenuItemClick":{"action":"menu"}}}""") as NativeSpec.AppBar</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeItemBinder$return node.copy(attributes = merged, bindings = filledBindings, children = node.children?.map { bind(it, item) })</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$/** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$heightDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("height"))</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$matchHeight = (child.layoutParams?.get("height") ?: child.attributes?.get("height"))?.toString()?.trim()?.removeSuffix("dp") == "0"</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$matchWidth = (child.layoutParams?.get("width") ?: child.attributes?.get("width"))?.toString()?.trim()?.removeSuffix("dp") == "0"</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$spans = if (grid) (if (node.type == "GridView") dp(a["numColumns"]).toInt().coerceAtLeast(1).takeIf { a.containsKey("numColumns") } ?: spans else spans) else 1</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$staticStates</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$val norm = raw.entries.associate { (k, v) -&gt; com.morpho.core.inflate.LayoutParamsFactory.normalize(k) to v }</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeMapper$widthDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("width"))</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Box : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Chip : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Column : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Row : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec.ConstraintBox$/** ConstraintLayout: children are placed by [ConstraintSolver] (chains, ratio, percent, guidelines, barriers; baseline is not handled). */</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec.ConstraintBox$public data</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec.Style$/** Backgrounds per state: keys "disabled", "pressed", "focused", "selected", "checked" (see [StateSelector]). */</ID>
+    <ID>MaxLineLength:NativeSpec.kt:StateSelector$/** Picks a background from per-state colors, like an Android state-list: the first matching state in priority order wins. */</ID>
+    <ID>MaxLineLength:NavigationAdapters.kt:NavigationRailViewAdapter$blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -&gt; if (i &gt;= 0 &amp;&amp; i &lt; view.menu.size()) view.selectedItemId = i }</ID>
+    <ID>MaxLineLength:NeverCrashTest.kt:NeverCrashTest$children</ID>
+    <ID>MaxLineLength:NeverCrashTest.kt:NeverCrashTest$inflate("""{"version":1,"root":{"type":"$t","attributes":{$garbage},"layoutParams":{"width":"banana","height":"10dp","margin":"x"}}}""")</ID>
+    <ID>MaxLineLength:NeverCrashTest.kt:NeverCrashTest$private val ctx: android.content.Context = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)</ID>
+    <ID>MaxLineLength:NeverCrashTest.kt:NeverCrashTest$private val garbage = """"background":"notacolor","alpha":"x","elevation":"qq","cornerRadius":"-5dp","padding":"lots","visibility":"sideways","enabled":"maybe","totallyUnknownAttr":"1","another_one":{"a":1}"""</ID>
+    <ID>MaxLineLength:NeverCrashTest.kt:NeverCrashTest$val types = listOf("AppBarLayout", "AppCompatEditText", "AutoCompleteTextView", "Barrier", "BottomAppBar", "BottomNavigationView", "Button", "CalendarView", "CardView", "CheckBox", "Chip", "ChipGroup", "Chronometer", "CircularProgressIndicator", "CollapsingToolbarLayout", "ConstraintLayout", "CoordinatorLayout", "DatePicker", "DrawerLayout", "EditText", "ExtendedFloatingActionButton", "FlexboxLayout", "FloatingActionButton", "FrameLayout", "GridLayout", "GridView", "Guideline", "HorizontalScrollView", "ImageButton", "ImageView", "LinearLayout", "LinearProgressIndicator", "ListView", "MaterialButton", "MaterialCardView", "MaterialDivider", "MaterialSwitch", "MaterialToolbar", "NavigationView", "NestedScrollView", "NumberPicker", "ProgressBar", "RadioButton", "RadioGroup", "RangeSlider", "RatingBar", "RecyclerView", "ScrollView", "SearchView", "SeekBar", "Slider", "Space", "Spinner", "SwipeRefreshLayout", "Switch", "SwitchCompat", "TabLayout", "TextClock", "TextInputEditText", "TextInputLayout", "TextView", "TimePicker", "ToggleButton", "Toolbar", "View", "ViewFlipper")</ID>
+    <ID>MaxLineLength:NewViewsTest.kt:NewViewsTest$val v = inflate("AutoCompleteTextView", mapOf("completionHint" to "Pick a city", "completionThreshold" to 2, "text" to "Tan")) as AutoCompleteTextView</ID>
+    <ID>MaxLineLength:NewViewsTest.kt:NewViewsTest$val v = inflate("CalendarView", mapOf("date" to "2026-11-27", "minDate" to "2020-01-01", "maxDate" to "2030-12-31", "firstDayOfWeek" to 6)) as CalendarView</ID>
+    <ID>MaxLineLength:NewViewsTest.kt:NewViewsTest$val v = inflate("SearchView", mapOf("queryHint" to "Find...", "query" to "morpho", "iconified" to false, "submitButtonEnabled" to true)) as SearchView</ID>
+    <ID>MaxLineLength:PaddingResolver.kt:PaddingResolver$if (l == view.paddingLeft &amp;&amp; t == view.paddingTop &amp;&amp; r == view.paddingRight &amp;&amp; b == view.paddingBottom) return false</ID>
+    <ID>MaxLineLength:PaddingResolver.kt:PaddingResolver$if (s == view.paddingStart &amp;&amp; t == view.paddingTop &amp;&amp; e == view.paddingEnd &amp;&amp; b == view.paddingBottom) return false</ID>
+    <ID>MaxLineLength:ParserRobustnessTest.kt:ParserRobustnessTest$assertEquals(text, com.morpho.sdui.UrlConnectionLayoutClient.readBodyLimited(ByteArrayInputStream(text.toByteArray())))</ID>
+    <ID>MaxLineLength:PickerAdaptersTest.kt:PickerAdaptersTest$val otherJson = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","attributes":{"text":"t"}}]}}"""</ID>
+    <ID>MaxLineLength:PrecompiledBindingsTest.kt:PrecompiledBindingsTest$val c = PrecompiledSupport.compiled(bp, mapOf("root" to listOf(arrayOf("text"), arrayOf("nope", "@{x}", "b"))), null)</ID>
+    <ID>MaxLineLength:RecyclerViewAdapter.kt:RecyclerViewAdapter$context: Context</ID>
+    <ID>MaxLineLength:RecyclerViewAdapter.kt:RecyclerViewAdapter$it.javaClass == LinearLayoutManager::class.java &amp;&amp; it.orientation == orientation &amp;&amp; it.reverseLayout == reverse</ID>
+    <ID>MaxLineLength:RecyclerViewAdapter.kt:RecyclerViewAdapter$view.layoutManager = createManager(view.context, kind ?: ListLayout.LINEAR, orientation, reverse, spans, view.layoutManager)</ID>
+    <ID>MaxLineLength:ResourceResolver.kt:ResourceResolver$return TypedValue.applyDimension(unitEnum, num, android.content.res.Resources.getSystem().displayMetrics).toInt()</ID>
+    <ID>MaxLineLength:RtlViewTest.kt:RtlViewTest$assertEquals(6, tv("ltr", mapOf("drawableEnd" to "@android:drawable/ic_menu_add", "drawablePadding" to "6px")).compoundDrawablePadding)</ID>
+    <ID>MaxLineLength:RtlViewTest.kt:RtlViewTest$inflate(LayoutNode(type = "TextView", attributes = mapOf&lt;String, Any&gt;("text" to "x", "layoutDirection" to dir) + attrs)) as TextView</ID>
+    <ID>MaxLineLength:RtlViewTest.kt:RtlViewTest$layoutParams = mapOf("width" to "match_parent")</ID>
+    <ID>MaxLineLength:RtlViewTest.kt:RtlViewTest$v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.AT_MOST))</ID>
+    <ID>MaxLineLength:RtlViewTest.kt:RtlViewTest$val</ID>
+    <ID>MaxLineLength:ScratchBenchTest.kt:ScratchBenchTest$println("ALLOC parse=${allocPerOp(2000) { JsonLayoutScanner(json).parseDocument() }} compile=${allocPerOp(2000) { compiler.compile(r) }} compileWB=${allocPerOp(2000) { compiler.compileWithBindings(r) }} (bytes/op)")</ID>
+    <ID>MaxLineLength:SduiDedupTtlTest.kt:SduiDedupTtlTest$e.fetchLayout("home", onSuccess = { got.incrementAndGet(); done.countDown() }, onError = { done.countDown() })</ID>
+    <ID>MaxLineLength:SduiEngine.kt:SduiEngine$if (config.enableLastModifiedSupport &amp;&amp; cached.lastModified != null) headers["If-Modified-Since"] = cached.lastModified</ID>
+    <ID>MaxLineLength:SduiEngine.kt:SduiEngine$if (e is SduiException &amp;&amp; e.responseCode in 400..499 &amp;&amp; e.responseCode != 408 &amp;&amp; e.responseCode != 429) throw e</ID>
+    <ID>MaxLineLength:SduiEngine.kt:SduiEngine$store(cacheKey, CachedLayout(json, 1, etag, lastModified, binary = if (config.storeBinary) toBinaryOrNull(json) else null))</ID>
+    <ID>MaxLineLength:SduiEngine.kt:SduiEngine$val stream = ByteArrayInputStream((cachedEntry(cacheKeyStr)?.takeIf { it.json == json }?.binary) ?: json.toByteArray())</ID>
+    <ID>MaxLineLength:SduiEngine.kt:SduiEngine.CachedLayout$override</ID>
+    <ID>MaxLineLength:SduiOfflineCacheTest.kt:SduiBinaryOptInTest$private val client = LayoutHttpClient { _, _ -&gt; LayoutHttpResponse(200, "OK", """{"root":{"type":"TextView","text":"a"}}""") }</ID>
+    <ID>MaxLineLength:ShadowPixelTest.kt:ShadowPixelTest$Companion</ID>
+    <ID>MaxLineLength:ShadowPixelTest.kt:ShadowPixelTest$child.beginRecording(80, 80).also { cc -&gt; if (source != null) source.background.draw(cc) else cc.drawColor(Color.RED); child.endRecording() }</ID>
+    <ID>MaxLineLength:ShadowPixelTest.kt:ShadowPixelTest$com.morpho.core.parser.BlueprintCompiler().compile(com.morpho.core.parser.MoshiStreamingParser().parse(json.byteInputStream()))</ID>
+    <ID>MaxLineLength:ShadowPixelTest.kt:ShadowPixelTest$private</ID>
+    <ID>MaxLineLength:ShadowPixelTest.kt:ShadowPixelTest$v.measure(View.MeasureSpec.makeMeasureSpec(80, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(80, View.MeasureSpec.EXACTLY))</ID>
+    <ID>MaxLineLength:ShadowPixelTest.kt:ShadowPixelTest$val json = """{"version":1,"root":{"type":"View","attributes":{$attrs},"layoutParams":{"width":"80px","height":"80px"}}}"""</ID>
+    <ID>MaxLineLength:ShadowRenderer.kt:ShadowRenderer$/** Red channel down the column [x] from [fromY] to [toY] inclusive: the shadow profile below a white-background view. */</ID>
+    <ID>MaxLineLength:ShadowRenderer.kt:ShadowRenderer$fun</ID>
+    <ID>MaxLineLength:ShadowRenderer.kt:ShadowRenderer$val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 1, HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)</ID>
+    <ID>MaxLineLength:ShapeApplier.kt:ShapeApplier$if (g != null) { orientation = orientationFor(g.second); colors = g.first } else if (color != null) setColor(color)</ID>
+    <ID>MaxLineLength:ShapeApplier.kt:ShapeApplier$private val STATE_ATTRS = intArrayOf(Attr.BACKGROUND_DISABLED, Attr.BACKGROUND_PRESSED, Attr.BACKGROUND_FOCUSED, Attr.BACKGROUND_SELECTED, Attr.BACKGROUND_CHECKED)</ID>
+    <ID>MaxLineLength:ShapeApplier.kt:ShapeApplier$val hasShapeAttrs = owns &amp;&amp; (bp.hasAttr(Attr.CORNER_RADIUS) || bp.hasAttr(Attr.STROKE_COLOR) || bp.hasAttr(Attr.STROKE_WIDTH))</ID>
+    <ID>MaxLineLength:SliderAdapters.kt:private fun ops</ID>
+    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$if (animated) { alpha = 0f; translationY = 48f; animate().alpha(1f).translationY(0f).setDuration(200).start() } else { alpha = 1f; translationY = 0f }</ID>
+    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$override fun onDetachedFromWindow</ID>
+    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$private val dismiss = Runnable { if (animated) animate().alpha(0f).setDuration(150).withEndAction { visibility = GONE }.start() else visibility = GONE }</ID>
+    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$val action = TextView(context).apply { setTextColor(Color.parseColor("#BB86FC")); textSize = 14f; visibility = GONE; setPadding(32, 0, 0, 0) }</ID>
+    <ID>MaxLineLength:StateSyncEngine.kt:StateSyncEngine$* Persists state to disk as a Deflate-compressed stream, written to a temp file and renamed so a crash never leaves a truncated file.</ID>
+    <ID>MaxLineLength:StateSyncEngineTest.kt:StateSyncEngineTest$val state = mapOf&lt;String, ViewState&gt;("1" to TextState("héllo"), "2" to CheckState(true), "3" to ScrollState(4, 5), "4" to ProgressState(70))</ID>
+    <ID>MaxLineLength:SwipeRefreshLayoutAdapter.kt:SwipeRefreshLayoutAdapter$colorOf(blueprint.getAttr(Attr.SWIPE_PROGRESS_BACKGROUND))?.let { view.setProgressBackgroundColorSchemeColor(it) }</ID>
+    <ID>MaxLineLength:TabChildren.kt:TabChildren$runCatching { com.morpho.core.render.MorphoResources.drawable(tl.context, name) }.getOrNull()?.let { tab.setIcon(it) }</ID>
+    <ID>MaxLineLength:TabLayoutAdapter.kt:TabLayoutAdapter$when (it) { "fill" -&gt; view.tabGravity = TabLayout.GRAVITY_FILL; "center" -&gt; view.tabGravity = TabLayout.GRAVITY_CENTER; "start" -&gt; view.tabGravity = TabLayout.GRAVITY_START }</ID>
+    <ID>MaxLineLength:TabLayoutAdapter.kt:TabLayoutAdapter$when (it) { "scrollable" -&gt; view.tabMode = TabLayout.MODE_SCROLLABLE; "fixed" -&gt; view.tabMode = TabLayout.MODE_FIXED; "auto" -&gt; view.tabMode = TabLayout.MODE_AUTO }</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$assertEquals(4, tl.tabCount)</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$pager.adapter</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$private val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$return ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as TabLayout</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$root.measure(android.view.View.MeasureSpec.makeMeasureSpec(300, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(400, android.view.View.MeasureSpec.EXACTLY))</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$val json = """{"version":1,"root":{"type":"TabLayout","attributes":{$attrs},"layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[$children]}}"""</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$val root = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as android.view.ViewGroup</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$val tl = root.getChildAt(0) as TabLayout</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$val tl = tabs("", """{"type":"TabItem","attributes":{"text":"A"}},{"type":"TabItem","attributes":{"text":"B","selected":true}}""")</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$val tl = tabs("", """{"type":"TabItem","attributes":{"text":"Home"}},{"type":"TabItem","attributes":{"text":"Search"}},{"type":"TabItem","attributes":{"text":"Me","contentDescription":"profile"}}""")</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$val tl = tabs("\"selectedTab\":99,\"tabs\":\",,\"", """{"type":"TextView","attributes":{"text":"stray"}},{"type":"TabItem"},{"type":"Whatever"}""")</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest$val tl = tabs("\"tabMode\":\"scrollable\",\"tabGravity\":\"fill\"", """{"type":"TabItem","attributes":{"text":"A"}}""")</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest.&lt;no name provided&gt;$override fun onCreateViewHolder</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest.A$class</ID>
+    <ID>MaxLineLength:TabLayoutTest.kt:TabLayoutTest.A$override fun onCreateViewHolder</ID>
+    <ID>MaxLineLength:TabPagerLink.kt:TabPagerLink$pager.adapter</ID>
+    <ID>MaxLineLength:TabPagerLink.kt:TabPagerLink.&lt;no name provided&gt;$override fun onPageSelected</ID>
+    <ID>MaxLineLength:TabPagerLink.kt:TabPagerLink.&lt;no name provided&gt;$override fun onTabSelected</ID>
+    <ID>MaxLineLength:TagAttrTest.kt:TagAttrTest$val bp = BlueprintCompiler().compile(LayoutNode(type = "Toolbar", attributes = mapOf("title" to "Home", "orientation" to "vertical")))</ID>
+    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"actionNext" -&gt; android.view.inputmethod.EditorInfo.IME_ACTION_NEXT</ID>
+    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"actionNone" -&gt; android.view.inputmethod.EditorInfo.IME_ACTION_NONE</ID>
+    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"actionSearch" -&gt; android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH</ID>
+    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"flagNoExtractUi" -&gt; android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI</ID>
+    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$bp.floatOrNull(Attr.LINE_HEIGHT)?.let { if (android.os.Build.VERSION.SDK_INT &gt;= 28) view.lineHeight = it.toInt() }</ID>
+    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$bp.string(Attr.FONT_FAMILY)?.let { view.typeface = Typeface.create(it, view.typeface?.style ?: Typeface.NORMAL) }</ID>
+    <ID>MaxLineLength:TextInputLayoutAdapter.kt:TextInputLayoutAdapter$blueprint.string(Attr.END_ICON_DRAWABLE)?.let { ref -&gt; MorphoResources.drawable(view.context, ref)?.let { view.endIconDrawable = it } }</ID>
+    <ID>MaxLineLength:TextInputLayoutAdapter.kt:TextInputLayoutAdapter$blueprint.string(Attr.START_ICON_DRAWABLE)?.let { ref -&gt; MorphoResources.drawable(view.context, ref)?.let { view.startIconDrawable = it } }</ID>
+    <ID>MaxLineLength:ToolbarAdapter.kt:ToolbarAdapter$if (view is com.google.android.material.appbar.MaterialToolbar) blueprint.flag(Attr.TITLE_CENTERED)?.let { view.isTitleCentered = it }</ID>
+    <ID>MaxLineLength:ViewBlueprint.kt:LayoutParamsBlueprint.Companion$public val DEFAULT: LayoutParamsBlueprint = LayoutParamsBlueprint(WRAP_CONTENT, WRAP_CONTENT, Margins.ZERO, 0f, -1)</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinder$public fun bind: Unit</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinder$public fun bindRecursive: Unit</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$(view as? android.widget.SeekBar)</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CHECKED_CHANGED, com.morpho.core.events.MorphoEvent("onCheckedChanged", value = isChecked))</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CLICK, com.morpho.core.events.MorphoEvent("onClick"))</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0))</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl.&lt;no name provided&gt;$com.morpho.core.interaction.InteractionController.emit(seekBar, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = progress, action = if (fromUser) 1 else 0))</ID>
+    <ID>MaxLineLength:ViewDataBinderTest.kt:ViewDataBinderTest$binder.bind(et, listOf(com.morpho.core.bind.BindingDeclaration(com.morpho.core.render.Attr.TEXT, com.morpho.core.bind.ExpressionParser.getOrParse("note"), isTwoWay = true)))</ID>
+    <ID>MaxLineLength:ViewExtraAttrsTest.kt:ViewExtraAttrsTest$@Test fun cropToPadding</ID>
+    <ID>MaxLineLength:ViewExtraAttrsTest.kt:ViewExtraAttrsTest$@Test fun measureAllChildren</ID>
+    <ID>MaxLineLength:ViewFactoryRegistry.kt:ViewFactoryRegistry$/** Adapter for [type], or the FrameLayout adapter when the type is unknown, so an unknown view never crashes inflation. */</ID>
+    <ID>MaxLineLength:ViewFactoryRegistry.kt:ViewFactoryRegistry$public</ID>
+    <ID>MaxLineLength:ViewInflator.kt:ViewInflator$if</ID>
+    <ID>MaxLineLength:ViewPager2Adapter.kt:ViewPager2Adapter$else -&gt; blueprint.getIntAttr(Attr.ORIENTATION, ViewPager2.ORIENTATION_HORIZONTAL).let { if (it == ViewPager2.ORIENTATION_VERTICAL) it else ViewPager2.ORIENTATION_HORIZONTAL }</ID>
+    <ID>MaxLineLength:ViewPatcher.kt:ViewPatcher$group.addView(inflator.inflate(newChild), baseline + i, inflator.createLayoutParams(group, newChild.layoutParams))</ID>
+    <ID>MaxLineLength:ViewPool.kt:ViewPool$(view as? android.widget.TextView)?.let { it.setCompoundDrawables(null, null, null, null); it.compoundDrawablePadding = 0 }</ID>
+    <ID>MaxLineLength:ViewPool.kt:ViewPool$val entry = typePool.getOrPut(type) { maxOf(retainCapacity(), clampedSize).let { TypePoolEntry(it, Array(it) { null }) } }</ID>
+    <ID>MaxLineLength:ViewPool.kt:ViewPool$val entry = typePool.getOrPut(type) { maxOf(retainCapacity(), needed).let { TypePoolEntry(it, Array(it) { null }) } }</ID>
+    <ID>MaxLineLength:ViewPoolConcurrencyTest.kt:ViewPoolConcurrencyTest$/** Pool entries and the persistent map are shared by prefetch threads: concurrent use must neither throw nor lose or duplicate a view. */</ID>
+    <ID>MaxLineLength:ViewPoolConcurrencyTest.kt:ViewPoolConcurrencyTest$com.morpho.core.view.ViewFactoryRegistry</ID>
+    <ID>MaxLineLength:ViewPoolConcurrencyTest.kt:ViewPoolConcurrencyTest$val inUse = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap&lt;android.view.View, Boolean&gt;())</ID>
+    <ID>MaxLineLength:ViewPoolWarmupTest.kt:ViewPoolWarmupTest$com.morpho.core.view.ViewFactoryRegistry</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$*</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$/** `layoutAnimation` (`@anim/name`) on ViewGroups and `shapeAppearance` (`@style/name`) on Material shapeable views. */</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.ALPHA -&gt; { val f = packed.floatValueAt(i); if (view.alpha != f) { view.alpha = f; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.CLICKABLE -&gt; { val b = v == 1; if (view.isClickable != b) { view.isClickable = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.CLIP_CHILDREN -&gt; if (view is ViewGroup) { val b = v == 1; if (view.clipChildren != b) { view.clipChildren = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.CLIP_TO_PADDING -&gt; if (view is ViewGroup) { val b = v == 1; if (view.clipToPadding != b) { view.clipToPadding = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.DESCENDANT_FOCUSABILITY -&gt; if (view is ViewGroup) { view.descendantFocusability = v; changed = true }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.DRAWABLE_PADDING -&gt; { (view as? android.widget.TextView)?.let { if (it.compoundDrawablePadding != v) { it.compoundDrawablePadding = v; changed = true } } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.ELEVATION -&gt; { val f = packed.floatValueAt(i); if (view.elevation != f) { view.elevation = f; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.FITS_SYSTEM_WINDOWS -&gt; { val b = v == 1; if (view.fitsSystemWindows != b) { view.fitsSystemWindows = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.FOCUSABLE -&gt; { val b = v == 1; if (view.isFocusable != b) { view.isFocusable = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.FOCUSABLE_IN_TOUCH_MODE -&gt; { val b = v == 1; if (view.isFocusableInTouchMode != b) { view.isFocusableInTouchMode = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.HAPTIC_FEEDBACK_ENABLED -&gt; { val b = v == 1; if (view.isHapticFeedbackEnabled != b) { view.isHapticFeedbackEnabled = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.HORIZONTAL_SCROLLBAR_ENABLED -&gt; { val b = v == 1; if (view.isHorizontalScrollBarEnabled != b) { view.isHorizontalScrollBarEnabled = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.IMPORTANT_FOR_ACCESSIBILITY -&gt; { if (view.importantForAccessibility != v) { view.importantForAccessibility = v; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.JUSTIFICATION_MODE -&gt; if (view is android.widget.TextView &amp;&amp; android.os.Build.VERSION.SDK_INT &gt;= 26) { view.justificationMode = v; changed = true }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.KEEP_SCREEN_ON -&gt; { val b = v == 1; if (view.keepScreenOn != b) { view.keepScreenOn = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.LONG_CLICKABLE -&gt; { val b = v == 1; if (view.isLongClickable != b) { view.isLongClickable = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.SOUND_EFFECTS_ENABLED -&gt; { val b = v == 1; if (view.isSoundEffectsEnabled != b) { view.isSoundEffectsEnabled = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.SPLIT_MOTION_EVENTS -&gt; if (view is ViewGroup) { val b = v == 1; if (view.isMotionEventSplittingEnabled != b) { view.isMotionEventSplittingEnabled = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.VERTICAL_SCROLLBAR_ENABLED -&gt; { val b = v == 1; if (view.isVerticalScrollBarEnabled != b) { view.isVerticalScrollBarEnabled = b; changed = true } }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$if (fg !is ColorDrawable || fg.color != v) { view.foreground = ColorDrawable(v); changed = true }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$if (id != 0) view.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder(ctx, id, 0).build()</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$if (view is com.google.android.material.appbar.AppBarLayout) blueprint.flag(Attr.APPBAR_LIFT_ON_SCROLL)?.let { view.isLiftOnScroll = it }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$if (view is com.google.android.material.floatingactionbutton.FloatingActionButton) blueprint.floatOrNull(Attr.FAB_MAX_IMAGE_SIZE)?.let { view.setMaxImageSize(it.toInt()) }</ID>
+    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$val names = intArrayOf(Attr.DRAWABLE_START, Attr.DRAWABLE_END, Attr.DRAWABLE_LEFT, Attr.DRAWABLE_RIGHT, Attr.DRAWABLE_TOP, Attr.DRAWABLE_BOTTOM)</ID>
+    <ID>MaxLineLength:ViewShapePixelTest.kt:ViewShapePixelTest$private fun View.pixels: Bitmap</ID>
+    <ID>MaxLineLength:ViewShapePixelTest.kt:ViewShapePixelTest$v.measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY))</ID>
+    <ID>MaxLineLength:ViewShapePixelTest.kt:ViewShapePixelTest$val json = """{"version":1,"root":{"type":"View","attributes":{$attrs},"layoutParams":{"width":"${size}px","height":"${size}px"}}}"""</ID>
+    <ID>MaxLineLength:ViewShapePixelTest.kt:ViewShapePixelTest$val v = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream())))</ID>
+    <ID>MaxLineLength:ViewShapePixelTest.kt:ViewShapePixelTest$val v = inflate("\"background\":\"#FF0000\",\"backgroundPressed\":\"#00FF00\",\"backgroundDisabled\":\"#0000FF\"")</ID>
+    <ID>MaxLineLength:WebViewAdapter.kt:WebViewAdapter$blueprint.flag(Attr.SUPPORT_ZOOM)?.let { st.setSupportZoom(it); st.builtInZoomControls = it; st.displayZoomControls = false }</ID>
+    <ID>MaxLineLength:WebViewAdapter.kt:WebViewAdapter$val ok = listOf("https://", "http://", "about:", "file:///android_asset/", "file:///android_res/").any { url.startsWith(it, ignoreCase = true) }</ID>
+    <ID>NestedBlockDepth:AndroidXmlImporter.kt:AndroidXmlImporter$private fun run: Result</ID>
+    <ID>NestedBlockDepth:ConstraintSolver.kt:ConstraintSolver$public fun solve: List&lt;Placed&gt;</ID>
+    <ID>NestedBlockDepth:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readDataBlock: MoshiStreamingParser.DataBlock</ID>
+    <ID>NestedBlockDepth:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNode: LayoutNode</ID>
+    <ID>NestedBlockDepth:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readValue: Any?</ID>
+    <ID>NestedBlockDepth:MorphoOptimizedViewGroup.kt:MorphoOptimizedViewGroup$override fun drawChild: Boolean</ID>
+    <ID>NewLineAtEndOfFile:BuiltinAdapters.kt:com.morpho.core.view.BuiltinAdapters.kt</ID>
+    <ID>NewLineAtEndOfFile:ChipGroupAdapter.kt:com.morpho.view.adapter.ChipGroupAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:ComposeViewAdapter.kt:com.morpho.view.adapter.ComposeViewAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:CoordinatorLayoutAdapter.kt:com.morpho.view.adapter.CoordinatorLayoutAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:MorphoEngine.kt:com.morpho.api.MorphoEngine.kt</ID>
+    <ID>NewLineAtEndOfFile:MorphoTags.kt:com.morpho.core.inflate.MorphoTags.kt</ID>
+    <ID>NewLineAtEndOfFile:MorphoViewStub.kt:com.morpho.core.inflation.MorphoViewStub.kt</ID>
+    <ID>NewLineAtEndOfFile:NestedScrollViewAdapter.kt:com.morpho.view.adapter.NestedScrollViewAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:SduiEngine.kt:com.morpho.sdui.SduiEngine.kt</ID>
+    <ID>NewLineAtEndOfFile:ToolbarAdapter.kt:com.morpho.view.adapter.ToolbarAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:ViewBlueprint.kt:com.morpho.core.parser.ViewBlueprint.kt</ID>
+    <ID>NewLineAtEndOfFile:ViewBlueprintBenchmark.kt:com.morpho.core.benchmark.ViewBlueprintBenchmark.kt</ID>
+    <ID>NewLineAtEndOfFile:ViewPager2Adapter.kt:com.morpho.view.adapter.ViewPager2Adapter.kt</ID>
+    <ID>NewLineAtEndOfFile:ViewPool.kt:com.morpho.core.pool.ViewPool.kt</ID>
+    <ID>NewLineAtEndOfFile:ViewPropertyApplyer.kt:com.morpho.view.adapter.ViewPropertyApplyer.kt</ID>
+    <ID>ReturnCount:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$private fun typed: Any</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$fun concatenation: IntArray?</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$private fun arith: Any?</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$private fun findAccessor: ((Any) -&gt; Any?)?</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$private fun readMember: Any?</ID>
+    <ID>ReturnCount:BlueprintCompiler.kt:BlueprintCompiler$private fun canFlatten: Boolean</ID>
+    <ID>ReturnCount:BlueprintCompiler.kt:BlueprintCompiler$private fun compileAccessibility: Pair&lt;IntArray, Array&lt;String?&gt;&gt;</ID>
+    <ID>ReturnCount:BlueprintCompiler.kt:BlueprintCompiler$private fun packStringValue: Long?</ID>
+    <ID>ReturnCount:BlueprintDiffer.kt:BlueprintDiffer$fun diffChildren: ChildDiffResult</ID>
+    <ID>ReturnCount:BlueprintDiffer.kt:BlueprintDiffer$private fun hasAttrsChanged: Boolean</ID>
+    <ID>ReturnCount:BlueprintReaders.kt:internal fun ViewBlueprint.flag: Boolean?</ID>
+    <ID>ReturnCount:ColorStateLists.kt:ColorStateLists$fun from: ColorStateList?</ID>
+    <ID>ReturnCount:ColorStateLists.kt:internal fun ViewBlueprint.colorStateList: ColorStateList?</ID>
+    <ID>ReturnCount:ConstraintSolver.kt:ConstraintRules$fun px: Int?</ID>
+    <ID>ReturnCount:ConstraintSolver.kt:ConstraintSolver$fun axis: Pair&lt;Int, Int?&gt;?</ID>
+    <ID>ReturnCount:ConstraintSolver.kt:ConstraintSolver$fun edge: Int?</ID>
+    <ID>ReturnCount:ConstraintSolver.kt:ConstraintSolver$fun tryChain: Boolean</ID>
+    <ID>ReturnCount:DirectAttributeSetters.kt:DirectAttributeSetters$@JvmStatic public fun apply: Boolean</ID>
+    <ID>ReturnCount:GeneratedCodeHooks.kt:GeneratedCodeHooks$@Suppress("UNCHECKED_CAST") fun precompiledLayout: com.morpho.core.parser.CompiledLayout?</ID>
+    <ID>ReturnCount:HotReload.kt:HotReload$public fun checkOnce: Boolean</ID>
+    <ID>ReturnCount:IncludeResolver.kt:IncludeResolver$private fun walk: LayoutNode</ID>
+    <ID>ReturnCount:JsonLayoutScanner.kt:JsonLayoutScanner$private fun next: Boolean</ID>
+    <ID>ReturnCount:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNumber: Any</ID>
+    <ID>ReturnCount:LayoutSources.kt:LayoutSources$fun load: LayoutNode?</ID>
+    <ID>ReturnCount:Morpho.kt:Morpho$@JvmStatic public fun inflateStub: Result&lt;View&gt;</ID>
+    <ID>ReturnCount:MorphoEngine.kt:MorphoEngine$private fun resolveBindingTarget: View?</ID>
+    <ID>ReturnCount:MorphoLinter.kt:MorphoLinter$public fun lint: List&lt;LintIssue&gt;</ID>
+    <ID>ReturnCount:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun literal: Any</ID>
+    <ID>ReturnCount:MorphoMlWriter.kt:MorphoMlWriter$private fun text: String</ID>
+    <ID>ReturnCount:MorphoNative.kt:internal fun stableItemKeys: ((Int) -&gt; Any)?</ID>
+    <ID>ReturnCount:MorphoResources.kt:MorphoResources$internal fun idOf: Int</ID>
+    <ID>ReturnCount:MorphoResources.kt:MorphoResources$internal fun parse: Ref?</ID>
+    <ID>ReturnCount:MorphoTheme.kt:MorphoTheme$internal fun resolveToken: Any?</ID>
+    <ID>ReturnCount:MorphoView.kt:MorphoView$@JvmStatic public fun get: Any?</ID>
+    <ID>ReturnCount:MorphoView.kt:MorphoView$@JvmStatic public fun set: Boolean</ID>
+    <ID>ReturnCount:MoshiStreamingParser.kt:MoshiStreamingParser$override fun parse: LayoutNode</ID>
+    <ID>ReturnCount:NativeSpec.kt:NativeMapper$internal fun color: Int?</ID>
+    <ID>ReturnCount:NativeSpec.kt:NativeMapper$internal fun gradient: NativeSpec.Gradient?</ID>
+    <ID>ReturnCount:PackedAttributeArray.kt:PackedAttributeArray$private fun findIndex: Int</ID>
+    <ID>ReturnCount:PaddingResolver.kt:PaddingResolver$fun applyTo: Boolean</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$fun resolve: Any?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$fun resolveColorLiteral: Int?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$fun resolveDimensionPx: Int?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$private fun parseDimension: Pair&lt;Float, String&gt;?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$private fun resolveImpl: Any?</ID>
+    <ID>ReturnCount:SduiEngine.kt:SduiEngine$private fun fetchSync: String</ID>
+    <ID>ReturnCount:ShapeApplier.kt:ShapeApplier$fun apply: Boolean</ID>
+    <ID>ReturnCount:ShapeApplier.kt:ShapeApplier$fun parseGradient: Pair&lt;IntArray, Float&gt;?</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$private fun attrsAreEqual: Boolean</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun getBooleanAttr: Boolean</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun getFloatAttr: Float</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun getIntAttr: Int</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun hasAttr: Boolean</ID>
+    <ID>ReturnCount:ViewFactoryRegistry.kt:ViewFactoryRegistry$public fun getAdapterByView: ViewAdapter&lt;out View&gt;?</ID>
+    <ID>ReturnCount:ViewInflator.kt:ViewInflator$private fun resolveThemeContext: Context</ID>
+    <ID>ReturnCount:ViewPatcher.kt:ViewPatcher$private fun patchNode: View?</ID>
+    <ID>ReturnCount:ViewPool.kt:ViewPool$fun acquire: View</ID>
+    <ID>SafeCast:ViewDataBinder.kt:ViewDataBinderImpl$if (vm is Bindable) vm else null</ID>
+    <ID>SwallowedException:BindingExpression.kt:ExpressionParser$e: Exception</ID>
+    <ID>SwallowedException:BindingParserLowsTest.kt:BindingParserLowsTest$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:DiskLayoutCache.kt:DiskLayoutCache$e: Exception</ID>
+    <ID>SwallowedException:FormatFuzzTest.kt:FormatFuzzTest$e: Exception</ID>
+    <ID>SwallowedException:GeneratedCodeHooks.kt:GeneratedCodeHooks$e: ClassNotFoundException</ID>
+    <ID>SwallowedException:GeneratedCodeHooks.kt:GeneratedCodeHooks$e: Exception</ID>
+    <ID>SwallowedException:HotReload.kt:HotReload$e: java.io.IOException</ID>
+    <ID>SwallowedException:IncludeResolver.kt:IncludeResolver$e: Exception</ID>
+    <ID>SwallowedException:InputMediaAdapters.kt:CalendarViewAdapter$e: Exception</ID>
+    <ID>SwallowedException:LayoutSources.kt:LayoutSources$e: Exception</ID>
+    <ID>SwallowedException:LayoutSources.kt:LayoutSources$e: java.io.IOException</ID>
+    <ID>SwallowedException:MorphoBinaryTest.kt:MorphoBinaryTest$e: MorphoBinaryException</ID>
+    <ID>SwallowedException:MorphoBufferReader.kt:MorphoBufferReader$e: IndexOutOfBoundsException</ID>
+    <ID>SwallowedException:MorphoModuleServicesTest.kt:MorphoModuleServicesTest$e: IllegalStateException</ID>
+    <ID>SwallowedException:MorphoModulesTest.kt:MorphoModulesTest$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:MorphoModulesTest.kt:MorphoModulesTest$e: IllegalStateException</ID>
+    <ID>SwallowedException:NativeSpec.kt:NativeMapper$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:ResourceResolver.kt:ResourceResolver$e: Exception</ID>
+    <ID>SwallowedException:SduiEngine.kt:SduiEngine$e: Exception</ID>
+    <ID>SwallowedException:ViewPoolConcurrencyTest.kt:ViewPoolConcurrencyTest$e: Throwable</ID>
+    <ID>ThrowsCount:MorphoBufferReader.kt:MorphoBufferReader$fun readRoot: LayoutNode</ID>
+    <ID>ThrowsCount:MorphoViewStub.kt:MorphoViewStub$fun inflate: View</ID>
+    <ID>TooGenericExceptionCaught:BindingExpression.kt:ExpressionParser$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DiskLayoutCache.kt:DiskLayoutCache$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FragmentHost.kt:FragmentHost$t: Exception</ID>
+    <ID>TooGenericExceptionCaught:FragmentHost.kt:FragmentHost$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:GeneratedCodeHooks.kt:GeneratedCodeHooks$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HotReload.kt:HotReload$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:IncludeResolver.kt:IncludeResolver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:InputMediaAdapters.kt:CalendarViewAdapter$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LayoutInflationService.kt:LayoutInflationService$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LayoutSources.kt:LayoutSources$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MorphoBufferReader.kt:MorphoBufferReader$e: IndexOutOfBoundsException</ID>
+    <ID>TooGenericExceptionCaught:MorphoEngine.kt:MorphoEngine$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MorphoInitializer.kt:MorphoInitializer$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MorphoModules.kt:MorphoModules$t: Throwable</ID>
+    <ID>TooGenericExceptionCaught:MorphoViewStub.kt:MorphoViewStub$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ResourceResolver.kt:ResourceResolver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SduiEngine.kt:SduiEngine$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StateSyncEngine.kt:StateSyncEngine$e: Exception</ID>
+    <ID>TooManyFunctions:BindingExpression.kt:ExpressionParser</ID>
+    <ID>TooManyFunctions:BlueprintCompiler.kt:BlueprintCompiler</ID>
+    <ID>TooManyFunctions:BuiltinAdapters.kt:BuiltinAdapters</ID>
+    <ID>TooManyFunctions:JsonLayoutScanner.kt:JsonLayoutScanner</ID>
+    <ID>TooManyFunctions:LayoutInflationService.kt:LayoutInflationService</ID>
+    <ID>TooManyFunctions:Morpho.kt:Morpho</ID>
+    <ID>TooManyFunctions:MorphoBinary.kt:MorphoBufferWriter</ID>
+    <ID>TooManyFunctions:MorphoBufferReader.kt:MorphoBufferReader</ID>
+    <ID>TooManyFunctions:MorphoEngine.kt:MorphoEngine</ID>
+    <ID>TooManyFunctions:MorphoModules.kt:MorphoModules</ID>
+    <ID>TooManyFunctions:MorphoNative.kt:com.morpho.compose.nativeui.MorphoNative.kt</ID>
+    <ID>TooManyFunctions:MorphoTags.kt:MorphoTags</ID>
+    <ID>TooManyFunctions:MorphoView.kt:MorphoView</ID>
+    <ID>TooManyFunctions:PackedAttributeArray.kt:PackedAttributeArray</ID>
+    <ID>TooManyFunctions:SduiEngine.kt:SduiEngine</ID>
+    <ID>TooManyFunctions:ViewBlueprint.kt:ViewBlueprint</ID>
+    <ID>TooManyFunctions:ViewDataBinder.kt:ViewDataBinderImpl : PropertyObserver</ID>
+    <ID>TooManyFunctions:ViewPool.kt:ViewPool</ID>
+    <ID>UnusedParameter:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$pos: Int</ID>
+    <ID>UnusedParameter:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$src: String</ID>
+    <ID>UnusedParameter:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$warnings: MutableList&lt;String&gt;</ID>
+    <ID>UnusedParameter:BuiltinAdapters.kt:BuiltinAdapters$context: Context</ID>
+    <ID>UnusedParameter:ConstraintSolverTest.kt:ConstraintSolverTest$vararg more: Pair&lt;String, Any&gt;</ID>
+    <ID>UnusedParameter:LayoutInflationService.kt:LayoutInflationService$context: Context</ID>
+    <ID>UnusedParameter:LayoutInflationService.kt:LayoutInflationService$viewModel: Any?</ID>
+    <ID>UnusedParameter:PackedAttributeArray.kt:PackedAttributeArray$key: Int</ID>
+    <ID>UnusedParameter:ViewDataBinder.kt:ViewDataBinderImpl$view: View</ID>
+    <ID>VariableNaming:ConstraintSolverTest.kt:ConstraintSolverTest$private val P = PARENT</ID>
+    <ID>VariableNaming:ScratchBenchTest.kt:ScratchBenchTest$val B = 5</ID>
+    <ID>VariableNaming:ScratchBenchTest.kt:ScratchBenchTest$val R = 10000</ID>
+    <ID>WildcardImport:BuiltinAdapters.kt:import com.morpho.view.adapter.*</ID>
+    <ID>WildcardImport:ControlAndListTest.kt:import org.junit.Assert.*</ID>
+    <ID>WildcardImport:MorphoResourcesTest.kt:import org.junit.Assert.*</ID>
+    <ID>WildcardImport:PackedAttributeArrayTest.kt:import org.junit.Assert.*</ID>
+    <ID>WildcardImport:ThreadLocalBuffersTest.kt:import org.junit.Assert.*</ID>
+    <ID>WildcardImport:ViewBlueprintTest.kt:import org.junit.Assert.*</ID>
+    <ID>WildcardImport:ViewPoolTest.kt:import org.junit.Assert.*</ID>
+  </CurrentIssues>
+</SmellBaseline>
