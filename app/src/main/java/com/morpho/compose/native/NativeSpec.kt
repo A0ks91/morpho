@@ -71,6 +71,18 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     ) : NativeSpec
 
+    /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */
+    public data class ConstraintChild(
+        val id: String,
+        val spec: NativeSpec,
+        val constraints: Map<String, Any?>,
+        val matchWidth: Boolean,
+        val matchHeight: Boolean
+    )
+
+    /** ConstraintLayout: children are placed by [ConstraintSolver]; chains, ratios and percent sizes are not handled. */
+    public data class ConstraintBox(val children: List<ConstraintChild>, override val paddingDp: Float = 0f) : NativeSpec
+
     public enum class ListKind { LINEAR, GRID }
 
     /**
@@ -182,7 +194,23 @@ public object NativeMapper {
             "LinearLayout" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") NativeSpec.Row(kids(), pad, gravity)
                 else NativeSpec.Column(kids(), pad, gravity)
-            "FrameLayout", "ConstraintLayout", "CardView" -> NativeSpec.Box(kids(), pad, gravity)
+            "ConstraintLayout" -> NativeSpec.ConstraintBox(
+                node.children.orEmpty().mapIndexedNotNull { i, child ->
+                    val spec = map(child, onUnsupported)
+                    if (spec is NativeSpec.Unsupported && spec.type == "gone") return@mapIndexedNotNull null
+                    val raw = child.layoutParams.orEmpty() + child.attributes.orEmpty()
+                    val norm = raw.entries.associate { (k, v) -> com.morpho.core.inflate.LayoutParamsFactory.normalize(k) to v }
+                    NativeSpec.ConstraintChild(
+                        id = child.id ?: "#$i",
+                        spec = spec,
+                        constraints = norm,
+                        matchWidth = (child.layoutParams?.get("width") ?: child.attributes?.get("width"))?.toString()?.trim()?.removeSuffix("dp") == "0",
+                        matchHeight = (child.layoutParams?.get("height") ?: child.attributes?.get("height"))?.toString()?.trim()?.removeSuffix("dp") == "0"
+                    )
+                },
+                pad
+            )
+            "FrameLayout", "CardView" -> NativeSpec.Box(kids(), pad, gravity)
             "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad)
             "TextView" -> NativeSpec.Text(
                 text = a["text"]?.toString().orEmpty(),

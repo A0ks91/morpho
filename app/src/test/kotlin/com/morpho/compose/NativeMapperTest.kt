@@ -165,4 +165,17 @@ class NativeMapperTest {
         assertEquals("add", (spec.children[2] as NativeSpec.Fab).action)
         assertTrue(spec.children[3] is NativeSpec.HScroll)
     }
+
+    @Test fun constraintLayoutKeepsEachChildsConstraints() {
+        val spec = map("""{"type":"ConstraintLayout","children":[
+            {"type":"TextView","id":"title","attributes":{"text":"t"},"layoutParams":{"width":"wrap_content","layout_constraintStart_toStartOf":"parent","layout_constraintTop_toTopOf":"parent"}},
+            {"type":"Button","id":"go","attributes":{"text":"g"},"layoutParams":{"width":"0dp","layout_constraintStart_toEndOf":"@id/title","layout_constraintEnd_toEndOf":"parent","layout_constraintHorizontal_bias":0.3}}]}""") as NativeSpec.ConstraintBox
+        assertEquals(2, spec.children.size)
+        assertEquals("title", spec.children[0].id)
+        assertEquals("parent", spec.children[0].constraints["starttostart"])
+        val go = spec.children[1]
+        assertTrue(go.matchWidth)
+        assertEquals("@id/title", go.constraints["starttoend"])
+        assertTrue(go.spec is NativeSpec.Button)
+    }
 }

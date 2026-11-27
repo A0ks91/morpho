@@ -130,6 +130,32 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             if (st.padding != NativeSpec.Insets()) sm = sm.padding(st.padding.left.dp, st.padding.top.dp, st.padding.right.dp, st.padding.bottom.dp)
             MorphoNative(spec.child, sm, onAction)
         }
+        is NativeSpec.ConstraintBox -> {
+            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+            val rules = remember(spec, rtl) {
+                spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight) }
+            }
+            androidx.compose.ui.layout.Layout(
+                content = { spec.children.forEach { MorphoNative(it.spec, Modifier, onAction) } },
+                modifier = m
+            ) { measurables, constraints ->
+                val parentW = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+                val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
+                val cache = arrayOfNulls<androidx.compose.ui.layout.Placeable>(measurables.size)
+                val placed = ConstraintSolver.solve(rules, parentW, parentH) { i, ew, eh ->
+                    val c = androidx.compose.ui.unit.Constraints(
+                        minWidth = ew ?: 0, maxWidth = ew ?: parentW.coerceAtLeast(0),
+                        minHeight = eh ?: 0, maxHeight = eh ?: parentH.coerceAtLeast(0)
+                    )
+                    val pl = measurables[i].measure(c)
+                    cache[i] = pl
+                    pl.width to pl.height
+                }
+                layout(parentW, parentH) {
+                    placed.forEachIndexed { i, p -> cache[i]?.place(p.x, p.y) }
+                }
+            }
+        }
         is NativeSpec.ItemList -> {
             val items = LocalMorphoLists.current[spec.listId].orEmpty()
             val tpl = spec.template
