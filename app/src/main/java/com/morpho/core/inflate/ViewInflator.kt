@@ -88,7 +88,10 @@ internal class ViewInflator(private val context: Context) {
             }
             MorphoTags.removeMorphoChildren(view)
 
-            for (childBlueprint in blueprint.children) {
+            if (view is com.google.android.material.tabs.TabLayout) {
+                // TabLayout only accepts TabItem children, so tabs are built from the blueprint instead.
+                com.morpho.view.adapter.TabChildren.populate(view, blueprint)
+            } else for (childBlueprint in blueprint.children) {
                 val childView = inflateInternal(childBlueprint)
                 val layoutParams = createLayoutParams(view, childBlueprint.layoutParams)
                 view.addView(childView, layoutParams)

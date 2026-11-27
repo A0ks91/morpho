@@ -33,6 +33,13 @@ internal class TabLayoutAdapter : ViewAdapter<TabLayout> {
             view.setSelectedTabIndicator(indicator)
             blueprint.intOrNull(Attr.TAB_INDICATOR_COLOR)?.let { view.setSelectedTabIndicatorColor(it) }
         }
+        // Enum values arrive as strings ("scrollable", "fill"); numeric values are handled above.
+        blueprint.string(Attr.TAB_MODE)?.trim()?.lowercase()?.let {
+            when (it) { "scrollable" -> view.tabMode = TabLayout.MODE_SCROLLABLE; "fixed" -> view.tabMode = TabLayout.MODE_FIXED; "auto" -> view.tabMode = TabLayout.MODE_AUTO }
+        }
+        blueprint.string(Attr.TAB_GRAVITY)?.trim()?.lowercase()?.let {
+            when (it) { "fill" -> view.tabGravity = TabLayout.GRAVITY_FILL; "center" -> view.tabGravity = TabLayout.GRAVITY_CENTER; "start" -> view.tabGravity = TabLayout.GRAVITY_START }
+        }
         blueprint.flag(Attr.TAB_INLINE_LABEL)?.let { view.isInlineLabel = it }
         blueprint.flag(Attr.TAB_UNBOUNDED_RIPPLE)?.let { view.setUnboundedRipple(it) }
         blueprint.intOrNull(Attr.TAB_BACKGROUND)?.let { view.setBackgroundColor(it) }
