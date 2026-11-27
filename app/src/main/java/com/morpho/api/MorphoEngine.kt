@@ -189,7 +189,7 @@ public class MorphoEngine(
                 val binder = ViewDataBinder()
                 compiled.dataVariables.forEach { (varName, varType) -> binder.setVariable(varName, defaultFor(varType)) }
                 if (viewModel != null) binder.bindViewModel(viewModel)
-                compiled.bindings.forEach { (_, decls) -> binder.bind(view, decls) }
+                bindEachDeclaredView(view, compiled, binder)
                 key?.let { k -> synchronized(bindersLock) { binders[k] = binder } }
             }
         }
@@ -249,9 +249,7 @@ public class MorphoEngine(
                     binder.setVariable(varName, defaultFor(varType))
                 }
                 if (viewModel != null) binder.bindViewModel(viewModel)
-                compiled.bindings.forEach { (_, decls) ->
-                    binder.bind(view, decls)
-                }
+                bindEachDeclaredView(view, compiled, binder)
                 cacheKey?.let { key -> synchronized(bindersLock) { binders[key] = binder } }
             }
 
@@ -293,6 +291,54 @@ public class MorphoEngine(
 
     public fun setBindingVariable(cacheKey: String, name: String, value: Any?) {
         synchronized(bindersLock) { binders[cacheKey] }?.setVariable(name, value)
+    }
+
+    /**
+     * Binds every node's declarations to the view that node inflated into.
+     * The compiler keys bindings by view id, or by tree path ("root/TextView[1]")
+     * for nodes without an id (full review F1): binding everything to the root
+     * made child text bindings no-op and let a child's visibility/enabled
+     * binding change the whole layout.
+     */
+    private fun bindEachDeclaredView(root: View, compiled: CompiledLayout, binder: ViewDataBinder) {
+        compiled.bindings.forEach { (key, decls) ->
+            val target = resolveBindingTarget(root, compiled.blueprint, key)
+            if (target != null) {
+                binder.bind(target, decls)
+            } else {
+                Log.w(TAG, "Skipping bindings for '$key': no matching view in the inflated tree")
+            }
+        }
+    }
+
+    private fun resolveBindingTarget(root: View, rootBlueprint: ViewBlueprint, key: String): View? {
+        if (key == "root") return root
+        if (!key.contains('/')) {
+            val id = com.morpho.core.inflate.ViewInflator.stableViewId(key)
+            return if (root.id == id) root else root.findViewById(id)
+        }
+        // Path key: walk the blueprint tree and the view tree in lockstep.
+        // Segment types are checked so a container whose adapter adds internal
+        // children (misaligning indices) skips the binding instead of binding
+        // the wrong view.
+        var view = root
+        var blueprint = rootBlueprint
+        val segments = key.split('/')
+        for (i in 1 until segments.size) {
+            val segment = segments[i]
+            val open = segment.lastIndexOf('[')
+            if (open <= 0 || !segment.endsWith("]")) return null
+            val index = segment.substring(open + 1, segment.length - 1).toIntOrNull() ?: return null
+            val type = segment.substring(0, open)
+            val childBlueprints = blueprint.children
+            if (index !in childBlueprints.indices) return null
+            if (childBlueprints[index].type != type) return null
+            val group = view as? ViewGroup ?: return null
+            if (index >= group.childCount) return null
+            blueprint = childBlueprints[index]
+            view = group.getChildAt(index)
+        }
+        return view
     }
 
     // =========================================================================
