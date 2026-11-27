@@ -44,11 +44,15 @@ internal class ViewInflator(private val context: Context) {
         )
 
         // Pooled-view fast path: keyed by MorphoTags, never the default tag
-        // slot (review round 1 #10).
-        if (MorphoTags.getBlueprintId(view) == blueprint.id && ((view as? ViewGroup)?.childCount ?: 0) > 0) {
+        // slot (review round 1 #10). Requires a non-null id: with a null id the
+        // null==null match let ANY widget with internal children (the pickers)
+        // take this shortcut on its first inflate, skipping visibility,
+        // focusable and clickable (full review F7).
+        if (blueprint.id != null && MorphoTags.getBlueprintId(view) == blueprint.id && ((view as? ViewGroup)?.childCount ?: 0) > 0) {
             @Suppress("UNCHECKED_CAST")
             val adapter = ViewFactoryRegistry.getAdapter(blueprint.type) as? ViewAdapter<View>
             adapter?.applyAttributes(view, blueprint)
+            applyStateFlags(view, blueprint)
             interactionController.bind(view, blueprint)
             AccessibilityInjector.inject(view, blueprint)
             RenderNodeFastPath.applyIfMarked(view, blueprint)
@@ -70,21 +74,19 @@ internal class ViewInflator(private val context: Context) {
         // Simplified - both branches did the same thing
         adapter.applyAttributes(view, blueprint)
 
-        val vis = when ((blueprint.flags shr 2) and 0x3) {
-            1 -> View.INVISIBLE
-            2 -> View.GONE
-            else -> View.VISIBLE
-        }
-        if (view.visibility != vis) view.visibility = vis
-        if (view.isFocusable != blueprint.isFocusable()) view.isFocusable = blueprint.isFocusable()
-        if (view.isClickable != blueprint.isClickable()) view.isClickable = blueprint.isClickable()
+        applyStateFlags(view, blueprint)
 
         interactionController.bind(view, blueprint)
         AccessibilityInjector.inject(view, blueprint)
         RenderNodeFastPath.applyIfMarked(view, blueprint)
 
         if (view is ViewGroup) {
-            if (view.isNotEmpty()) view.removeAllViews()
+            // Children already present on a fresh view are its own internals
+            // (a picker's spinner); only children Morpho inflated may go.
+            if (MorphoTags.getChildBaseline(view) == null) {
+                MorphoTags.setChildBaseline(view, view.childCount)
+            }
+            MorphoTags.removeMorphoChildren(view)
 
             for (childBlueprint in blueprint.children) {
                 val childView = inflateInternal(childBlueprint)
@@ -95,6 +97,17 @@ internal class ViewInflator(private val context: Context) {
 
         MorphoTags.setAppliedBlueprint(view, blueprint)
         return view
+    }
+
+    private fun applyStateFlags(view: View, blueprint: ViewBlueprint) {
+        val vis = when ((blueprint.flags shr 2) and 0x3) {
+            1 -> View.INVISIBLE
+            2 -> View.GONE
+            else -> View.VISIBLE
+        }
+        if (view.visibility != vis) view.visibility = vis
+        if (view.isFocusable != blueprint.isFocusable()) view.isFocusable = blueprint.isFocusable()
+        if (view.isClickable != blueprint.isClickable()) view.isClickable = blueprint.isClickable()
     }
 
     private fun resolveThemeContext(blueprint: ViewBlueprint): Context {

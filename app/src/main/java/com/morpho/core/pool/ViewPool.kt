@@ -267,7 +267,9 @@ internal object ViewPool {
             view.setOnRatingBarChangeListener(null)
         }
         if (view is ViewGroup) {
-            view.removeAllViews()
+            // Only children Morpho inflated: a pooled picker must keep its
+            // internal spinner (full review F7).
+            com.morpho.core.inflate.MorphoTags.removeMorphoChildren(view)
         }
     }
 

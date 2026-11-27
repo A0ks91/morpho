@@ -1,6 +1,7 @@
 package com.morpho.core.inflate
 
 import android.view.View
+import android.view.ViewGroup
 
 /**
  * Utility class for storing metadata on Views using tags.
@@ -84,6 +85,27 @@ internal object MorphoTags {
 
     /** Key used for the blueprint currently applied to the view (incremental reload). */
     private const val KEY_APPLIED_BLUEPRINT = 0x2468ACE0
+
+    /** How many of a ViewGroup's children are its own (not inflated from a blueprint). */
+    private const val KEY_CHILD_BASELINE = 0x0F1E2D3C
+
+    /**
+     * Number of leading children a ViewGroup keeps that Morpho did not inflate
+     * (a picker's internal spinner, for example). Children past the baseline
+     * are Morpho's and may be removed on re-inflate or recycling; the baseline
+     * ones never are (full review F7: removeAllViews stripped pickers bare).
+     */
+    fun setChildBaseline(view: View?, baseline: Int) {
+        view?.setTag(KEY_CHILD_BASELINE, baseline)
+    }
+
+    fun getChildBaseline(view: View?): Int? = view?.getTag(KEY_CHILD_BASELINE) as? Int
+
+    /** Removes only the children Morpho inflated into [view], keeping its internal ones. */
+    fun removeMorphoChildren(view: ViewGroup) {
+        val baseline = getChildBaseline(view) ?: return
+        while (view.childCount > baseline) view.removeViewAt(view.childCount - 1)
+    }
 
     fun setAppliedBlueprint(view: View?, blueprint: Any?) {
         view?.setTag(KEY_APPLIED_BLUEPRINT, blueprint)

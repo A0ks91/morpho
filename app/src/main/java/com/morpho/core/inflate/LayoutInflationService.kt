@@ -146,8 +146,11 @@ internal class LayoutInflationService(
 
     private fun releaseRecursive(view: View) {
         if (view is ViewGroup) {
-            for (i in view.childCount - 1 downTo 0) releaseRecursive(view.getChildAt(i))
-            view.removeAllViews()
+            // Only children Morpho inflated (past the baseline); a view's own
+            // internal children, like a picker's spinner, stay (full review F7).
+            val baseline = com.morpho.core.inflate.MorphoTags.getChildBaseline(view) ?: view.childCount
+            for (i in view.childCount - 1 downTo baseline) releaseRecursive(view.getChildAt(i))
+            com.morpho.core.inflate.MorphoTags.removeMorphoChildren(view)
         }
         com.morpho.core.dispatch.EventDispatcher.evictView(view)
         val type = MorphoTags.getViewType(view)

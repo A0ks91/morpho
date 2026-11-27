@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.view.adapter.ViewAdapter
+import com.morpho.view.adapter.ViewPropertyApplier
 
 internal class NumberPickerAdapter : ViewAdapter<NumberPicker> {
     override fun createView(context: Context): NumberPicker = NumberPicker(context)
@@ -18,8 +19,13 @@ internal class NumberPickerAdapter : ViewAdapter<NumberPicker> {
     }
 
     override fun applyAttributes(view: NumberPicker, blueprint: ViewBlueprint) {
-        view.minValue = blueprint.getIntAttr(MIN_VALUE, 0)
-        view.maxValue = blueprint.getIntAttr(MAX_VALUE, 100)
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        val min = blueprint.getIntAttr(MIN_VALUE, view.minValue)
+        val max = blueprint.getIntAttr(MAX_VALUE, view.maxValue)
+        // Order the writes so the intermediate range is never inverted
+        // (same rule as SliderRules for Material sliders).
+        if (min > view.maxValue) { view.maxValue = max; view.minValue = min }
+        else { view.minValue = min; view.maxValue = max }
     }
 }
 
@@ -34,7 +40,7 @@ internal class TimePickerAdapter : ViewAdapter<TimePicker> {
     }
 
     override fun applyAttributes(view: TimePicker, blueprint: ViewBlueprint) {
-        // Basic attributes
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }
 }
 
@@ -49,7 +55,7 @@ internal class DatePickerAdapter : ViewAdapter<DatePicker> {
     }
 
     override fun applyAttributes(view: DatePicker, blueprint: ViewBlueprint) {
-        // Basic attributes
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }
 }
 

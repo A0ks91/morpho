@@ -75,18 +75,20 @@ internal class ViewPatcher(private val context: Context) {
 
     private fun patchChildren(group: ViewGroup, old: ViewBlueprint, new: ViewBlueprint, stats: Stats) {
         val actions = BlueprintDiffer.diffChildren(old.children, new.children).actions
+        // Children before the baseline are the view's own internals, never Morpho's.
+        val baseline = MorphoTags.getChildBaseline(group) ?: 0
         val oldCount = old.children.size
         for (i in new.children.indices) {
             val newChild = new.children[i]
             if (i < oldCount) {
-                val childView = group.getChildAt(i)
+                val childView = group.getChildAt(baseline + i)
                 val patched = if (actions[i] == BlueprintDiffer.ACTION_UPDATE)
                     patchNode(childView, old.children[i], newChild, stats, group) else null
                 if (patched == null) {
                     // Rebuild only this child, in place.
-                    group.removeViewAt(i)
+                    group.removeViewAt(baseline + i)
                     release(childView)
-                    group.addView(inflator.inflate(newChild), i, inflator.createLayoutParams(group, newChild.layoutParams))
+                    group.addView(inflator.inflate(newChild), baseline + i, inflator.createLayoutParams(group, newChild.layoutParams))
                 }
             } else {
                 stats.rebuilt++
@@ -94,8 +96,8 @@ internal class ViewPatcher(private val context: Context) {
             }
         }
         for (i in oldCount - 1 downTo new.children.size) {
-            val gone = group.getChildAt(i)
-            group.removeViewAt(i)
+            val gone = group.getChildAt(baseline + i)
+            group.removeViewAt(baseline + i)
             release(gone)
         }
     }
@@ -113,8 +115,9 @@ internal class ViewPatcher(private val context: Context) {
 
     private fun release(view: View) {
         if (view is ViewGroup) {
-            for (i in view.childCount - 1 downTo 0) release(view.getChildAt(i))
-            view.removeAllViews()
+            val baseline = MorphoTags.getChildBaseline(view) ?: view.childCount
+            for (i in view.childCount - 1 downTo baseline) release(view.getChildAt(i))
+            MorphoTags.removeMorphoChildren(view)
         }
         com.morpho.core.dispatch.EventDispatcher.evictView(view)
         val type = MorphoTags.getViewType(view)
