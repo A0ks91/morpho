@@ -33,14 +33,16 @@ class MorphoProcessor(
     private val options: Map<String, String>
 ) : SymbolProcessor {
 
-    private val adapters = mutableListOf<MorphoCodegen.AdapterInfo>()
-    private val directSetters = mutableListOf<MorphoCodegen.DirectSetterInfo>()
+    private val adapters = LinkedHashSet<MorphoCodegen.AdapterInfo>()
+    private val directSetters = LinkedHashSet<MorphoCodegen.DirectSetterInfo>()
     private val customAttrNames = mutableSetOf<String>()
     private val originatingFiles = mutableListOf<KSFile>()
-    private var processed = false
 
+    /**
+     * Collects annotated symbols on every round (classes another processor generates only
+     * appear in later rounds) and writes everything once, in [finish], after the last round.
+     */
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        if (processed) return emptyList()
 
         resolver.getSymbolsWithAnnotation("com.morpho.annot.MorphoView")
             .filterIsInstance<KSClassDeclaration>()
@@ -106,9 +108,11 @@ class MorphoProcessor(
                 }
             }
 
-        generateAll()
-        processed = true
         return emptyList()
+    }
+
+    override fun finish() {
+        generateAll()
     }
 
     private fun generateAll() {
@@ -124,8 +128,8 @@ class MorphoProcessor(
             *originatingFiles.distinct().toTypedArray()
         )
 
-        write(deps, "CompiledAdapters", MorphoCodegen.compiledAdaptersSource(adapters))
-        write(deps, "CompiledAttributeSetters", MorphoCodegen.compiledSettersSource(directSetters, customAttrNames, builtins))
+        write(deps, "CompiledAdapters", MorphoCodegen.compiledAdaptersSource(adapters.toList()))
+        write(deps, "CompiledAttributeSetters", MorphoCodegen.compiledSettersSource(directSetters.toList(), customAttrNames, builtins))
         if (layouts.isNotEmpty()) {
             try {
                 write(
@@ -207,12 +211,22 @@ class MorphoProcessor(
         val reader = JsonReader.of(Buffer().write(file.readBytes()))
         reader.isLenient = true
         var root: MorphoCodegen.LayoutNode? = null
+        var variables: Map<String, String>? = null
         reader.beginObject()
         while (reader.hasNext()) {
-            if (reader.nextName() == "root") root = readNode(reader) else reader.skipValue()
+            when (reader.nextName()) {
+                "root" -> root = readNode(reader)
+                "data" -> {
+                    val data = readMap(reader)
+                    @Suppress("UNCHECKED_CAST")
+                    val v = data["variables"] as? Map<String, Any?>
+                    variables = v?.mapValues { it.value?.toString() ?: "" }
+                }
+                else -> reader.skipValue()
+            }
         }
         reader.endObject()
-        return root
+        return if (variables.isNullOrEmpty()) root else root?.copy(dataVariables = variables)
     }
 
     private fun readNode(reader: JsonReader): MorphoCodegen.LayoutNode {
@@ -226,6 +240,7 @@ class MorphoProcessor(
         var focusable: Boolean? = null
         var accessibility: Map<String, Any?>? = null
         var bindings: Map<String, String>? = null
+        var touchMode: String? = null
 
         reader.beginObject()
         while (reader.hasNext()) {
@@ -234,6 +249,7 @@ class MorphoProcessor(
                 "id" -> id = if (reader.peek() == JsonReader.Token.NULL) reader.nextNull<String?>() else reader.nextString()
                 "persistence" -> persistence = reader.nextString()
                 "focusable" -> focusable = reader.nextBoolean()
+                "touchMode" -> touchMode = reader.nextString()
                 "accessibility" -> accessibility = readMap(reader)
                 "bindings" -> bindings = readMap(reader).mapValues { it.value?.toString() ?: "" }
                 "attributes" -> attributes = readMap(reader)
@@ -256,7 +272,7 @@ class MorphoProcessor(
             }
         }
         reader.endObject()
-        return MorphoCodegen.LayoutNode(type, id, attributes, layoutParams, children, interactions, persistence, focusable, accessibility, bindings)
+        return MorphoCodegen.LayoutNode(type, id, attributes, layoutParams, children, interactions, persistence, focusable, accessibility, bindings, touchMode)
     }
 
     private fun readMap(reader: JsonReader): Map<String, Any?> {

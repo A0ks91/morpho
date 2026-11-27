@@ -34,6 +34,28 @@ internal object GeneratedCodeHooks {
         }
     }
 
+    private val getBindingTable: Method? by lazy { staticMethod("$PKG.PrecompiledBlueprints", "getBindingTable") }
+    private val getDataVariables: Method? by lazy { staticMethod("$PKG.PrecompiledBlueprints", "getDataVariables") }
+    private val layouts = java.util.concurrent.ConcurrentHashMap<String, com.morpho.core.parser.CompiledLayout>()
+
+    /**
+     * The precompiled layout for [name] with its binding table and data-variable defaults,
+     * so precompiled layouts bind like runtime-compiled ones. Built once per name.
+     */
+    @Suppress("UNCHECKED_CAST")
+    fun precompiledLayout(name: String): com.morpho.core.parser.CompiledLayout? {
+        layouts[name]?.let { return it }
+        val blueprint = precompiledBlueprint(name) ?: return null
+        return try {
+            val table = getBindingTable?.invoke(null, name) as? Map<String, List<Array<String>>>
+            val vars = getDataVariables?.invoke(null, name) as? Map<String, String>
+            com.morpho.core.parser.PrecompiledSupport.compiled(blueprint, table, vars).also { layouts[name] = it }
+        } catch (e: Exception) {
+            Log.w(TAG, "Precompiled binding table failed for $name; using blueprint only", e)
+            com.morpho.core.parser.CompiledLayout(blueprint)
+        }
+    }
+
     /**
      * Runs generated registrations (adapters, direct attribute setters) when
      * the consuming module produced them. Called once from initialization.

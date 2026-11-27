@@ -74,8 +74,7 @@ internal class LayoutInflationService(
             try {
                 val compiled: com.morpho.core.parser.CompiledLayout = if (cacheKey != null) {
                     synchronized(compiledCacheLock) { compiledCache[cacheKey] }
-                        ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
-                            ?.let { com.morpho.core.parser.CompiledLayout(it) }
+                        ?: GeneratedCodeHooks.precompiledLayout(cacheKey)
                         ?: parseAndCacheCompiled(inputStream, cacheKey)
                 } else {
                     parseFresh(inputStream)

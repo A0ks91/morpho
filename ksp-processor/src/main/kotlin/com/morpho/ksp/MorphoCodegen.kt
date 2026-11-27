@@ -35,7 +35,10 @@ object MorphoCodegen {
         val persistence: String? = null,
         val focusable: Boolean? = null,
         val accessibility: Map<String, Any?>? = null,
-        val bindings: Map<String, String>? = null
+        val bindings: Map<String, String>? = null,
+        val touchMode: String? = null,
+        /** `data.variables` of a root node: name to type, the defaults source for bindings. */
+        val dataVariables: Map<String, String>? = null
     )
 
     private val IDENTIFIER = Regex("[A-Za-z_][A-Za-z0-9_]*")
@@ -198,6 +201,24 @@ object MorphoCodegen {
             appendLine("        m")
             appendLine("    }")
             appendLine()
+            appendLine("    private val bindingTables: Map<String, Map<String, List<Array<String>>>> = mapOf(")
+            val tables = layouts.mapValues { bindingTable(it.value) }.filterValues { it.isNotEmpty() }
+            appendLine(tables.entries.joinToString(",\n") { (name, t) -> "        ${stringLiteral(name)} to ${bindingTableExpr(t)}" })
+            appendLine("    )")
+            appendLine()
+            appendLine("    private val dataVariables: Map<String, Map<String, String>> = mapOf(")
+            val vars = layouts.mapValues { it.value.dataVariables.orEmpty() }.filterValues { it.isNotEmpty() }
+            appendLine(vars.entries.joinToString(",\n") { (name, v) ->
+                "        ${stringLiteral(name)} to mapOf(" + v.entries.joinToString(", ") { "${stringLiteral(it.key)} to ${stringLiteral(it.value)}" } + ")"
+            })
+            appendLine("    )")
+            appendLine()
+            appendLine("    @JvmStatic")
+            appendLine("    fun getBindingTable(name: String): Map<String, List<Array<String>>>? = bindingTables[name]")
+            appendLine()
+            appendLine("    @JvmStatic")
+            appendLine("    fun getDataVariables(name: String): Map<String, String>? = dataVariables[name]")
+            appendLine()
             appendLine("    @JvmStatic")
             appendLine("    fun getBlueprint(name: String): ViewBlueprint? = blueprints[name]")
             appendLine()
@@ -225,14 +246,47 @@ object MorphoCodegen {
      */
     private fun flatten(node: LayoutNode): LayoutNode {
         var n = node
-        while (n.type in FLATTENABLE && n.children?.size == 1 && n.id == null &&
-            n.attributes.isNullOrEmpty() && n.layoutParams.isNullOrEmpty() &&
-            n.interactions.isNullOrEmpty()
-        ) {
-            n = n.children!![0]
-        }
+        while (canFlatten(n)) n = n.children!![0]
         return n
     }
+
+    /** Same conditions as BlueprintCompiler.canFlatten: a wrapper that carries any data stays. */
+    private fun canFlatten(n: LayoutNode): Boolean =
+        n.type in FLATTENABLE && n.children?.size == 1 && n.id == null &&
+            n.attributes.isNullOrEmpty() && n.layoutParams.isNullOrEmpty() &&
+            n.interactions.isNullOrEmpty() && n.accessibility == null && n.bindings.isNullOrEmpty() &&
+            n.focusable == null && n.touchMode == null &&
+            (n.persistence == null || n.persistence.equals("transient", ignoreCase = true))
+
+    /**
+     * Mirrors BlueprintCompiler.compileWithBindings keying: the node id, else the tree path
+     * "root/Type[i]" (the type is the one written in the file, even when a wrapper is flattened
+     * away). Entries are [attrName, rawSource, kind]: "a" for an attribute value holding an
+     * expression, "b" for the node's top-level "bindings" map. Expressions are parsed at load
+     * because expression ids are interned per process.
+     */
+    internal fun bindingTable(root: LayoutNode): LinkedHashMap<String, MutableList<List<String>>> {
+        val out = LinkedHashMap<String, MutableList<List<String>>>()
+        fun walk(node: LayoutNode, path: String) {
+            val n = flatten(node)
+            val entries = ArrayList<List<String>>()
+            n.attributes?.forEach { (k, v) ->
+                if (v is String && (v.contains("@{") || v.contains("@={"))) entries.add(listOf(k, v, "a"))
+            }
+            n.bindings?.forEach { (k, v) -> entries.add(listOf(k, v, "b")) }
+            if (entries.isNotEmpty()) out.getOrPut(n.id ?: path) { ArrayList() }.addAll(entries)
+            n.children?.forEachIndexed { i, child -> walk(child, "$path/${child.type}[$i]") }
+        }
+        walk(root, "root")
+        return out
+    }
+
+    private fun bindingTableExpr(table: Map<String, List<List<String>>>): String =
+        "mapOf(" + table.entries.joinToString(", ") { (key, entries) ->
+            "${stringLiteral(key)} to listOf(" + entries.joinToString(", ") { e ->
+                "arrayOf(" + e.joinToString(", ") { stringLiteral(it) } + ")"
+            } + ")"
+        } + ")"
 
     private fun blueprintExpr(
         node: LayoutNode,

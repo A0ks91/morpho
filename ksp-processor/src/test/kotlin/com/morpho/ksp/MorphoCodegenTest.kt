@@ -278,3 +278,65 @@ class KspNodeKeysParityTest {
         assertTrue(s, s.contains("flags = 1"))
     }
 }
+
+/** Precompiled bindings: the generated table must key and order entries like BlueprintCompiler. */
+class KspBindingTableTest {
+
+    private fun tv(id: String?, attrs: Map<String, Any?>? = null, bindings: Map<String, String>? = null) =
+        MorphoCodegen.LayoutNode("TextView", id, attrs, null, null, bindings = bindings)
+
+    private fun src(node: MorphoCodegen.LayoutNode) =
+        MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to node), emptySet())
+
+    private val root = MorphoCodegen.LayoutNode(
+        "LinearLayout", "root", null, null,
+        listOf(
+            tv("title", mapOf("text" to "Hi @{name}")),
+            tv(null, mapOf("text" to "@{name}"), mapOf("visibility" to "@{name}")),
+            MorphoCodegen.LayoutNode("EditText", "edit", null, null, null, bindings = mapOf("text" to "@={name}"))
+        ),
+        dataVariables = mapOf("name" to "String")
+    )
+
+    @Test fun `table keys by id or tree path with inline entries before bindings entries`() {
+        val s = src(root)
+        assertTrue(s, s.contains("\"title\" to listOf(arrayOf(\"text\", \"Hi @{name}\", \"a\"))"))
+        assertTrue(s, s.contains("\"root/TextView[1]\" to listOf(arrayOf(\"text\", \"@{name}\", \"a\"), arrayOf(\"visibility\", \"@{name}\", \"b\"))"))
+        assertTrue(s, s.contains("\"edit\" to listOf(arrayOf(\"text\", \"@={name}\", \"b\"))"))
+        assertTrue(s, s.contains("fun getBindingTable(name: String)"))
+    }
+
+    @Test fun `data variables are emitted`() {
+        val s = src(root)
+        assertTrue(s, s.contains("mapOf(\"name\" to \"String\")"))
+        assertTrue(s, s.contains("fun getDataVariables(name: String)"))
+    }
+
+    @Test fun `layouts without bindings emit no table entries`() {
+        val s = src(tv(null, mapOf("text" to "plain")))
+        assertFalse(s, s.contains("arrayOf(\"text\", \"plain\""))
+    }
+
+    @Test fun `empty single child wrappers are flattened like the runtime compiler`() {
+        val wrapped = MorphoCodegen.LayoutNode(
+            "FrameLayout", null, null, null, listOf(tv("t", mapOf("text" to "@{x}")))
+        )
+        val s = src(wrapped)
+        assertTrue(s, s.contains("type = \"TextView\""))
+        assertFalse(s, s.contains("type = \"FrameLayout\""))
+    }
+
+    @Test fun `wrappers carrying data are not flattened`() {
+        val wrapped = MorphoCodegen.LayoutNode(
+            "FrameLayout", "keep", null, null, listOf(tv("t"))
+        )
+        assertTrue(src(wrapped).contains("type = \"FrameLayout\""))
+    }
+
+    @Test fun `child behind a flattened wrapper keeps the wrapper type in its path`() {
+        val inner = MorphoCodegen.LayoutNode("FrameLayout", null, null, null, listOf(tv(null, mapOf("text" to "@{x}"))))
+        val parent = MorphoCodegen.LayoutNode("LinearLayout", "p", null, null, listOf(inner))
+        val s = src(parent)
+        assertTrue(s, s.contains("\"root/FrameLayout[0]\" to listOf(arrayOf(\"text\", \"@{x}\", \"a\"))"))
+    }
+}
