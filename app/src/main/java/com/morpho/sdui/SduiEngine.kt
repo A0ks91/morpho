@@ -185,6 +185,8 @@ public class SduiEngine(
                 return fetchSync(path, variant, cacheKey)
             } catch (e: Exception) {
                 lastException = e
+                // A 4xx answer will not change on retry (bad path or request); 408 and 429 can.
+                if (e is SduiException && e.responseCode in 400..499 && e.responseCode != 408 && e.responseCode != 429) throw e
                 attempt++
                 metrics.retries.incrementAndGet()
 
