@@ -55,4 +55,5 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 - Audit batch 1 (gaps found by comparing every adapter with the Android attr set, now done): TextView ellipsize, minLines, lines, autoLink, textIsSelectable, lineHeight; ImageView tint; RatingBar numStars, stepSize, isIndicator (numStars was wrongly bound to progressMax); SwitchCompat thumbTint, trackTint.
 - Audit batch 2 (done): Toolbar contentInsetStart/End, navigationContentDescription, titleCentered (MaterialToolbar); ProgressBar progressTint/indeterminateTint; EditText imeOptions; Slider/RangeSlider trackHeight, thumbRadius, trackColorActive/Inactive, thumbColor.
 - Audit batch 3 (done): TextInputLayout endIconMode (password_toggle, clear_text, dropdown_menu, custom, none); MaterialCardView cardCheckable + checked; new Snackbar type (static bar with `text` and `actionText`).
-- Known gaps (not done yet): Compose TopAppBar/BottomAppBar, Chip extras, CardView ripple, WebView/VideoView details.
+- Compose path: Toolbar, MaterialToolbar, TopAppBar, BottomAppBar map to an app bar (title, subtitle, `menuItems` as text actions, `onMenuItemClick`).
+- Known gaps (not done yet): Chip extras, CardView ripple, WebView/VideoView details.

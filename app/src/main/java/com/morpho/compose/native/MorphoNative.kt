@@ -271,6 +271,17 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
         is NativeSpec.Progress ->
             if (spec.indeterminate) androidx.compose.material3.CircularProgressIndicator(modifier = m)
             else androidx.compose.material3.LinearProgressIndicator(progress = { spec.fraction }, modifier = m)
+        is NativeSpec.AppBar -> androidx.compose.material3.Surface(m, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    if (spec.title.isNotEmpty()) Text(spec.title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                    spec.subtitle?.let { Text(it, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
+                }
+                spec.items.forEach { item ->
+                    androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -> onAction("$a:$item") } }) { Text(item) }
+                }
+            }
+        }
         is NativeSpec.RadioButton -> Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             var selected by remember(spec) { mutableStateOf(spec.checked) }
             androidx.compose.material3.RadioButton(

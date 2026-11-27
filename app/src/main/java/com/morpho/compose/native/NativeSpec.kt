@@ -111,6 +111,16 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     }
 
+    /** TopAppBar / Toolbar / BottomAppBar: a title, optional subtitle and a row of text actions (`menuItems`). */
+    public data class AppBar(
+        val title: String,
+        val subtitle: String? = null,
+        val items: List<String> = emptyList(),
+        val bottom: Boolean = false,
+        val action: String? = null,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
     public data class RadioButton(
         val text: String,
         val checked: Boolean = false,
@@ -325,6 +335,14 @@ public object NativeMapper {
                 text = a["text"]?.toString().orEmpty(),
                 checked = a["checked"] == true || a["checked"] == "true",
                 action = node.interaction?.get("onCheckedChanged")?.action,
+                paddingDp = pad
+            )
+            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" -> NativeSpec.AppBar(
+                title = a["title"]?.toString().orEmpty(),
+                subtitle = a["subtitle"]?.toString(),
+                items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
+                bottom = node.type == "BottomAppBar",
+                action = node.interaction?.get("onMenuItemClick")?.action,
                 paddingDp = pad
             )
             "View" -> NativeSpec.Box(emptyList(), pad)

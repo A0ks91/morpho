@@ -205,4 +205,11 @@ class NativeMapperTest {
         assertEquals(0, StateSelector.pick(0, m, setOf("focused")))
         assertEquals(null, StateSelector.pick(null, emptyMap(), setOf("pressed")))
     }
+
+    @Test fun appBarsMapTitleSubtitleAndItems() {
+        val top = map("""{"type":"TopAppBar","attributes":{"title":"Inbox","subtitle":"3 new","menuItems":"Search, Share"},"interaction":{"onMenuItemClick":{"action":"menu"}}}""") as NativeSpec.AppBar
+        assertEquals("Inbox", top.title); assertEquals("3 new", top.subtitle); assertEquals(listOf("Search", "Share"), top.items)
+        assertEquals("menu", top.action); assertTrue(!top.bottom)
+        assertTrue((map("""{"type":"BottomAppBar"}""") as NativeSpec.AppBar).bottom)
+    }
 }
