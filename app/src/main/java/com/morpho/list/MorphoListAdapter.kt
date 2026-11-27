@@ -28,6 +28,10 @@ public class MorphoListAdapter<T : Any>(
 
     private val headers = ArrayList<View>()
     private val footers = ArrayList<View>()
+    // A header's or footer's view type follows the view, not its position: RecyclerView pools holders by type.
+    private val headerTypes = ArrayList<Int>()
+    private val footerTypes = ArrayList<Int>()
+    private var nextExtraType = 0
 
     private val differ = AsyncListDiffer(
         object : ListUpdateCallback {
@@ -63,28 +67,28 @@ public class MorphoListAdapter<T : Any>(
     /** Re-arms [onLoadMore] after a page finished loading. */
     public fun loadMoreDone() { loadMoreArmed = true }
 
-    public fun addHeader(view: View) { headers.add(view); notifyItemInserted(headers.size - 1) }
-    public fun addFooter(view: View) { footers.add(view); notifyItemInserted(itemCount - 1) }
+    public fun addHeader(view: View) { headers.add(view); headerTypes.add(nextExtraType++); notifyItemInserted(headers.size - 1) }
+    public fun addFooter(view: View) { footers.add(view); footerTypes.add(nextExtraType++); notifyItemInserted(itemCount - 1) }
     public fun removeHeader(view: View) {
-        val i = headers.indexOf(view); if (i >= 0) { headers.removeAt(i); notifyItemRemoved(i) }
+        val i = headers.indexOf(view); if (i >= 0) { headers.removeAt(i); headerTypes.removeAt(i); notifyItemRemoved(i) }
     }
     public fun removeFooter(view: View) {
         val i = footers.indexOf(view); if (i < 0) return
         val pos = headers.size + items.size + i
-        footers.removeAt(i); notifyItemRemoved(pos)
+        footers.removeAt(i); footerTypes.removeAt(i); notifyItemRemoved(pos)
     }
 
     override fun getItemCount(): Int = headers.size + items.size + footers.size
 
     override fun getItemViewType(position: Int): Int = when {
-        position < headers.size -> HEADER_BASE + position
-        position >= headers.size + items.size -> FOOTER_BASE + (position - headers.size - items.size)
+        position < headers.size -> HEADER_BASE + headerTypes[position]
+        position >= headers.size + items.size -> FOOTER_BASE + footerTypes[position - headers.size - items.size]
         else -> viewTypeOf(items[position - headers.size]).also { require(it >= 0 && it < HEADER_BASE) { "view type out of range" } }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder = when {
-        viewType >= FOOTER_BASE -> Holder(footers[viewType - FOOTER_BASE])
-        viewType >= HEADER_BASE -> Holder(headers[viewType - HEADER_BASE])
+        viewType >= FOOTER_BASE -> Holder(footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { check(it >= 0) { "Footer was removed" } }])
+        viewType >= HEADER_BASE -> Holder(headers[headerTypes.indexOf(viewType - HEADER_BASE).also { check(it >= 0) { "Header was removed" } }])
         else -> Holder(createItemView(parent, viewType))
     }
 
