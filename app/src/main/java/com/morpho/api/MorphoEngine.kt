@@ -80,7 +80,6 @@ public class MorphoEngine(
     // Internal State
     // =========================================================================
 
-    private val blueprints = LruMap<String, ViewBlueprint>(128)
     // Bounded (review memory notes): least-recently-used binder evicted at 64.
     private val binders = object : LinkedHashMap<String, ViewDataBinder>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ViewDataBinder>?): Boolean = size > 64
@@ -216,7 +215,7 @@ public class MorphoEngine(
             val inflater = com.morpho.core.inflate.ViewInflator(container.context)
             val view = inflater.inflate(blueprint)
 
-            cacheKey?.let { blueprints[it] = blueprint }
+            cacheKey?.let { blueprintCache.put(it, blueprint) }
 
             if (viewModel != null || compiled.bindings.isNotEmpty()) {
                 val binder = ViewDataBinder()
@@ -300,15 +299,17 @@ public class MorphoEngine(
     }
 
     /**
-     * Returns cached blueprint if available.
+     * Returns the cached blueprint for [key], including layouts cached by
+     * inflateAsync/inflateSync. One cache backs all reads (review round 4 F15:
+     * the engine used to keep a second map that inflate never wrote to).
      */
-    public fun getCachedBlueprint(key: String): ViewBlueprint? = blueprints[key]
+    public fun getCachedBlueprint(key: String): ViewBlueprint? = blueprintCache.get(key)
 
     /**
      * Returns packed attributes for a cached blueprint.
      */
     public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? {
-        return blueprints[cacheKey]?.packedAttrs
+        return blueprintCache.get(cacheKey)?.packedAttrs
     }
 
     // =========================================================================
@@ -322,7 +323,7 @@ public class MorphoEngine(
     // =========================================================================
 
     public fun clearCache() {
-        blueprints.clear()
+        blueprintCache.clear()
     }
 }
 
