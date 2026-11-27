@@ -86,11 +86,39 @@ internal object LayoutParamsFactory {
         id("endtostart")?.let { lp.endToStart = it }
         id("endtoend")?.let { lp.endToEnd = it }
         id("baselinetobaseline")?.let { lp.baselineToBaseline = it }
+        id("baselinetotop")?.let { lp.baselineToTop = it }
+        id("baselinetobottom")?.let { lp.baselineToBottom = it }
         (e["horizontalbias"] as? Number)?.let { lp.horizontalBias = it.toFloat() }
         (e["verticalbias"] as? Number)?.let { lp.verticalBias = it.toFloat() }
         (e["widthpercent"] as? Number)?.let { lp.matchConstraintPercentWidth = it.toFloat() }
         (e["heightpercent"] as? Number)?.let { lp.matchConstraintPercentHeight = it.toFloat() }
         e["dimensionratio"]?.let { lp.dimensionRatio = it.toString() }
+        fun px(key: String): Int? = e[key]?.let { v -> (v as? Number)?.toInt() ?: com.morpho.core.render.ResourceResolver.resolveDimensionPx(v.toString()) }
+        px("guidebegin")?.let { lp.guideBegin = it }
+        px("guideend")?.let { lp.guideEnd = it }
+        (e["guidepercent"] as? Number)?.let { lp.guidePercent = it.toFloat() }
+        (e["guidepercent"] as? String)?.toFloatOrNull()?.let { lp.guidePercent = it }
+        if ("guidebegin" in e || "guideend" in e || "guidepercent" in e) {
+            lp.orientation = if (e["orientation"]?.toString()?.lowercase() == "horizontal") ConstraintLayout.LayoutParams.HORIZONTAL
+                else ConstraintLayout.LayoutParams.VERTICAL
+        }
+        px("widthmin")?.let { lp.matchConstraintMinWidth = it }
+        px("widthmax")?.let { lp.matchConstraintMaxWidth = it }
+        px("heightmin")?.let { lp.matchConstraintMinHeight = it }
+        px("heightmax")?.let { lp.matchConstraintMaxHeight = it }
+        fun dflt(key: String): Int? = when (e[key]?.toString()) { "spread" -> 0; "wrap" -> 1; "percent" -> 2; else -> null }
+        dflt("widthdefault")?.let { lp.matchConstraintDefaultWidth = it }
+        dflt("heightdefault")?.let { lp.matchConstraintDefaultHeight = it }
+        (e["horizontalweight"] as? Number)?.let { lp.horizontalWeight = it.toFloat() }
+        (e["verticalweight"] as? Number)?.let { lp.verticalWeight = it.toFloat() }
+        id("circle")?.let { lp.circleConstraint = it }
+        px("circleradius")?.let { lp.circleRadius = it }
+        (e["circleangle"] as? Number)?.let { lp.circleAngle = it.toFloat() }
+        px("gonemargin")?.let { lp.goneLeftMargin = it; lp.goneTopMargin = it; lp.goneRightMargin = it; lp.goneBottomMargin = it }
+        px("gonemarginstart")?.let { lp.goneStartMargin = it }
+        px("gonemarginend")?.let { lp.goneEndMargin = it }
+        px("gonemargintop")?.let { lp.goneTopMargin = it }
+        px("gonemarginbottom")?.let { lp.goneBottomMargin = it }
         chain(e["horizontalchainstyle"])?.let { lp.horizontalChainStyle = it }
         chain(e["verticalchainstyle"])?.let { lp.verticalChainStyle = it }
     }

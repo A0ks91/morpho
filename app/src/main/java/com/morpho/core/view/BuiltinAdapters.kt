@@ -212,6 +212,8 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("ImageButton", ImageButtonAdapter())
         ViewFactoryRegistry.register("View", plainViewAdapter())
         ViewFactoryRegistry.register("Space", spaceAdapter())
+        ViewFactoryRegistry.register("Guideline", guidelineAdapter())
+        ViewFactoryRegistry.register("Barrier", BarrierAdapter())
         ViewFactoryRegistry.register("Switch", TextWidgetAdapter(::Switch))
         ViewFactoryRegistry.register("TextClock", TextWidgetAdapter(::TextClock))
         ViewFactoryRegistry.register("Chronometer", TextWidgetAdapter(::Chronometer))
@@ -261,7 +263,7 @@ internal object BuiltinAdapters {
         "NumberPicker", "TimePicker", "DatePicker",
         // Shared-adapter widgets
         "EditText", "AppCompatEditText", "TextInputEditText", "CheckBox", "RadioButton", "RadioGroup",
-        "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Switch", "TextClock", "Chronometer",
+        "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Guideline", "Barrier", "Switch", "TextClock", "Chronometer",
         "CalendarView", "SearchView", "AutoCompleteTextView", "VideoView",
         "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout",
         "Slider", "RangeSlider", "DrawerLayout", "NavigationView", "CollapsingToolbarLayout", "BottomAppBar",

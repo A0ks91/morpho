@@ -391,6 +391,10 @@ public object Attr {
     public const val DRAWABLE_BOTTOM: Int = 1567
     public const val DRAWABLE_PADDING: Int = 1568
 
+    // ConstraintLayout helpers (1580-1589)
+    public const val BARRIER_DIRECTION: Int = 1580
+    public const val REFERENCED_IDS: Int = 1581
+
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
     public const val SECONDARY_PROGRESS: Int = 1571
@@ -529,6 +533,8 @@ public object Attr {
             SCROLLBAR_STYLE to "scrollbarStyle",
             TEXT_DIRECTION to "textDirection",
             LAYOUT_DIRECTION to "layoutDirection",
+            BARRIER_DIRECTION to "barrierDirection",
+            REFERENCED_IDS to "referencedIds",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",
             DRAWABLE_LEFT to "drawableLeft",
