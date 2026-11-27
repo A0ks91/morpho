@@ -3,6 +3,7 @@ package com.morpho.core.dispatch
 import android.content.Context
 import android.view.View
 import com.morpho.core.events.ActionRegistry
+import com.morpho.core.events.MorphoEvent
 import com.morpho.core.parser.ActionBinding
 
 import java.lang.ref.WeakReference
@@ -37,8 +38,15 @@ internal object EventDispatcher {
         override fun hashCode(): Int = identity * 31 + action.hashCode()
     }
 
-    fun dispatch(context: Context, view: View, eventType: String, binding: ActionBinding) {
-        val debounceMs = binding.debounceMs?.toLong() ?: DEFAULT_DEBOUNCE_MS
+    /** Continuous events must not be debounced unless the layout asks for it. */
+    private val STREAMING = setOf(
+        "onTouch", "onKey", "onScrollChanged", "onDrag", "onHover", "onGenericMotion",
+        "onTextChanged", "onProgressChanged", "onLayoutChange", "onCheckedChanged", "onEditorAction",
+        "onItemSelected", "onAttach", "onDetach"
+    )
+
+    fun dispatch(context: Context, view: View, eventType: String, binding: ActionBinding, event: MorphoEvent? = null) {
+        val debounceMs = binding.debounceMs?.toLong() ?: if (eventType in STREAMING) 0L else DEFAULT_DEBOUNCE_MS
         if (debounceMs > 0) {
             val now = android.os.SystemClock.elapsedRealtime() // monotonic: wall-clock changes cannot break debounce
             val key = ViewKey(view, binding.action)
@@ -51,7 +59,7 @@ internal object EventDispatcher {
         }
 
         val handler = ActionRegistry.getHandler(binding.action)
-        handler?.handle(context, view, binding)
+        handler?.handle(context, view, binding, event ?: MorphoEvent(eventType))
     }
 
     private fun sweepDeadKeys() {

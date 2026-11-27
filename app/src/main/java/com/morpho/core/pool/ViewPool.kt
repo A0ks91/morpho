@@ -223,6 +223,7 @@ internal object ViewPool {
         view.isLongClickable = false
         view.setOnFocusChangeListener(null)
         view.setOnTouchListener(null)
+        com.morpho.core.interaction.InteractionController.scrub(view)
         view.background = null
         view.setPadding(0, 0, 0, 0)
         view.contentDescription = null

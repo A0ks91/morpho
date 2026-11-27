@@ -13,6 +13,8 @@ internal object MorphoTags {
 
     /** Key used for storing interaction data */
     private const val KEY_INTERACTION_DATA = 0x87654321.toInt()
+    /** Holds the additive event listeners InteractionController installed, so recycling can remove them. */
+    internal const val KEY_INSTALLED_EVENTS = 0x7A0B1C2E
 
     /** Key used for storing state checksum */
     private const val KEY_STATE_CHECKSUM = 0xABCDEF01.toInt()

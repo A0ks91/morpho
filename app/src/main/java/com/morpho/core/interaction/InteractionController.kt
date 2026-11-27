@@ -1,69 +1,264 @@
 package com.morpho.core.interaction
 
+import android.view.GestureDetector
+import android.view.MotionEvent
 import android.view.View
-import com.morpho.core.render.Attr
+import android.widget.AdapterView
+import android.widget.CompoundButton
+import android.widget.RatingBar
+import android.widget.SeekBar
+import android.widget.TextView
 import com.morpho.core.dispatch.EventDispatcher
+import com.morpho.core.events.MorphoEvent
 import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ActionBinding
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
 
+/**
+ * Binds every declarative event (Attr.ON_*) of a blueprint to the matching Android listener.
+ * Listeners read their [ActionBinding] from the view's [InteractionTag] at event time, so
+ * re-binding a recycled or patched view only swaps data. Whatever has to be removed later
+ * (additive listeners) is remembered in [Installed] so [scrub] can undo it.
+ */
 internal class InteractionController {
 
     fun bind(view: View, blueprint: ViewBlueprint) {
-        val context = view.context
-        val clickBinding = blueprint.getInteraction(Attr.ON_CLICK)
-        val longClickBinding = blueprint.getInteraction(Attr.ON_LONG_CLICK)
-        val focusBinding = blueprint.getInteraction(Attr.ON_FOCUS_CHANGE)
-
-        if (clickBinding == null && longClickBinding == null && focusBinding == null) return
-
-        MorphoTags.setInteractionData(view, InteractionTag(clickBinding, longClickBinding, focusBinding))
-
-        if (clickBinding != null) view.setOnClickListener(CLICK_HANDLER)
-        if (longClickBinding != null) view.setOnLongClickListener(LONG_CLICK_HANDLER)
-        if (focusBinding != null) view.setOnFocusChangeListener(FOCUS_HANDLER)
+        val keys = blueprint.interactKeys
+        if (keys.isEmpty()) return
+        // Fresh blueprint: start from its events only (a patched view drops events it no longer has).
+        var tag: InteractionTag? = null
+        for (i in keys.indices) {
+            val id = keys[i]
+            if (id !in EVENT_IDS) continue
+            tag = (tag ?: InteractionTag.EMPTY).with(id, blueprint.interactActions[i])
+        }
+        if (tag == null) return
+        MorphoTags.setInteractionData(view, tag)
+        install(view, tag)
     }
 
     companion object {
-        private val CLICK_HANDLER = View.OnClickListener { view ->
-            val tag = MorphoTags.getInteractionData(view) as? InteractionTag ?: return@OnClickListener
-            tag.onClick?.let { EventDispatcher.dispatch(view.context, view, "onClick", it) }
+        private val EVENT_IDS: Set<Int> = (Attr.ON_CLICK..Attr.ON_REFRESH).toHashSet()
+
+        /** Streaming-friendly: the id of the event, looked up at event time. */
+        private fun tagOf(view: View?): InteractionTag? = MorphoTags.getInteractionData(view) as? InteractionTag
+
+        /** Fires [id] on [view] if the layout declared it. Returns true when a binding existed. */
+        @JvmStatic
+        internal fun emit(view: View, id: Int, event: MorphoEvent): Boolean {
+            val b = tagOf(view)?.get(id) ?: return false
+            EventDispatcher.dispatch(view.context, view, event.type, b, event)
+            return true
         }
 
-        private val LONG_CLICK_HANDLER = View.OnLongClickListener { view ->
-            val tag = MorphoTags.getInteractionData(view) as? InteractionTag ?: return@OnLongClickListener false
+        private fun fire(view: View, id: Int, event: MorphoEvent) { emit(view, id, event) }
+
+        /** Installs listeners for every event in [tag]; idempotent per view. */
+        private fun install(view: View, tag: InteractionTag) {
+            val inst = installedOf(view)
+            if (tag.has(Attr.ON_CLICK)) view.setOnClickListener(CLICK)
+            if (tag.has(Attr.ON_LONG_CLICK)) view.setOnLongClickListener(LONG_CLICK)
+            if (tag.has(Attr.ON_FOCUS_CHANGE) || tag.has(Attr.ON_BLUR) || tag.has(Attr.ON_FOCUS_GAINED)) {
+                view.setOnFocusChangeListener(FOCUS)
+            }
+            if (tag.has(Attr.ON_TOUCH) || tag.has(Attr.ON_DOUBLE_CLICK)) {
+                if (inst.touch == null) inst.touch = TouchHub(view)
+                view.setOnTouchListener(inst.touch)
+            }
+            if (tag.has(Attr.ON_KEY)) view.setOnKeyListener(KEY)
+            if (tag.has(Attr.ON_SCROLL_CHANGED)) view.setOnScrollChangeListener(SCROLL)
+            if (tag.has(Attr.ON_DRAG)) view.setOnDragListener(DRAG)
+            if (tag.has(Attr.ON_HOVER)) view.setOnHoverListener(HOVER)
+            if (tag.has(Attr.ON_GENERIC_MOTION)) view.setOnGenericMotionListener(GENERIC)
+            if (tag.has(Attr.ON_CONTEXT_CLICK)) view.setOnContextClickListener(CONTEXT)
+            if (tag.has(Attr.ON_TEXT_CHANGED) && view is TextView && inst.text == null) {
+                inst.text = object : android.text.TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+                    override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {
+                        fire(view, Attr.ON_TEXT_CHANGED, MorphoEvent("onTextChanged", value = s?.toString() ?: ""))
+                    }
+                    override fun afterTextChanged(s: android.text.Editable?) {}
+                }.also { view.addTextChangedListener(it) }
+            }
+            if (tag.has(Attr.ON_EDITOR_ACTION) && view is TextView) view.setOnEditorActionListener(EDITOR)
+            if (tag.has(Attr.ON_CHECKED_CHANGED) && view is CompoundButton) view.setOnCheckedChangeListener(CHECKED)
+            if (tag.has(Attr.ON_PROGRESS_CHANGED)) {
+                if (view is SeekBar) view.setOnSeekBarChangeListener(SEEK)
+                else if (view is RatingBar) view.setOnRatingBarChangeListener(RATING)
+            }
+            if (tag.has(Attr.ON_ITEM_SELECTED) && view is AdapterView<*>) view.onItemSelectedListener = ITEM
+            if ((tag.has(Attr.ON_ATTACH) || tag.has(Attr.ON_DETACH)) && inst.attach == null) {
+                inst.attach = object : View.OnAttachStateChangeListener {
+                    override fun onViewAttachedToWindow(v: View) { fire(v, Attr.ON_ATTACH, MorphoEvent("onAttach")) }
+                    override fun onViewDetachedFromWindow(v: View) { fire(v, Attr.ON_DETACH, MorphoEvent("onDetach")) }
+                }.also { view.addOnAttachStateChangeListener(it) }
+            }
+            if (tag.has(Attr.ON_LAYOUT_CHANGE) && inst.layout == null) {
+                inst.layout = View.OnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
+                    fire(v, Attr.ON_LAYOUT_CHANGE, MorphoEvent("onLayoutChange", value = intArrayOf(l, t, r, b)))
+                }.also { view.addOnLayoutChangeListener(it) }
+            }
+            if (tag.has(Attr.ON_REFRESH) && view is androidx.swiperefreshlayout.widget.SwipeRefreshLayout) {
+                view.setOnRefreshListener { fire(view, Attr.ON_REFRESH, MorphoEvent("onRefresh")) }
+            }
+        }
+
+        /** Listeners that are additive (not replaced by a setter) and must be removed on recycle. */
+        private class Installed {
+            var touch: TouchHub? = null
+            var text: android.text.TextWatcher? = null
+            var attach: View.OnAttachStateChangeListener? = null
+            var layout: View.OnLayoutChangeListener? = null
+        }
+
+        private fun installedOf(view: View): Installed {
+            (view.getTag(MorphoTags.KEY_INSTALLED_EVENTS) as? Installed)?.let { return it }
+            return Installed().also { view.setTag(MorphoTags.KEY_INSTALLED_EVENTS, it) }
+        }
+
+        /** Removes every event listener this controller installed. Used when a view is recycled. */
+        @JvmStatic
+        internal fun scrub(view: View) {
+            val inst = view.getTag(MorphoTags.KEY_INSTALLED_EVENTS) as? Installed
+            view.setOnKeyListener(null)
+            view.setOnScrollChangeListener(null)
+            view.setOnDragListener(null)
+            view.setOnHoverListener(null)
+            view.setOnGenericMotionListener(null)
+            view.setOnContextClickListener(null)
+            if (inst != null) {
+                inst.text?.let { (view as? TextView)?.removeTextChangedListener(it) }
+                inst.attach?.let { view.removeOnAttachStateChangeListener(it) }
+                inst.layout?.let { view.removeOnLayoutChangeListener(it) }
+                view.setTag(MorphoTags.KEY_INSTALLED_EVENTS, null)
+            }
+            if (view is TextView) view.setOnEditorActionListener(null)
+            if (view is SeekBar) view.setOnSeekBarChangeListener(null)
+            if (view is RatingBar) view.setOnRatingBarChangeListener(null)
+            if (view is AdapterView<*>) view.onItemSelectedListener = null
+            if (view is androidx.swiperefreshlayout.widget.SwipeRefreshLayout) view.setOnRefreshListener(null)
+        }
+
+        private val CLICK = View.OnClickListener { v -> fire(v, Attr.ON_CLICK, MorphoEvent("onClick")) }
+
+        private val LONG_CLICK = View.OnLongClickListener { v ->
             // Only consume the event when we actually dispatched (review round 1 #10).
-            tag.onLongClick?.let { EventDispatcher.dispatch(view.context, view, "onLongClick", it); true } ?: false
+            emit(v, Attr.ON_LONG_CLICK, MorphoEvent("onLongClick"))
         }
 
-        private val FOCUS_HANDLER = View.OnFocusChangeListener { view, hasFocus ->
-            if (!hasFocus) return@OnFocusChangeListener
-            val tag = MorphoTags.getInteractionData(view) as? InteractionTag ?: return@OnFocusChangeListener
-            tag.onFocusChange?.let { EventDispatcher.dispatch(view.context, view, "onFocusChange", it) }
+        /**
+         * onFocusChange keeps its original meaning (fires when focus is gained);
+         * onFocusGained is the same moment under a clearer name, onBlur is focus lost.
+         */
+        private val FOCUS = View.OnFocusChangeListener { v, has ->
+            if (has) {
+                fire(v, Attr.ON_FOCUS_CHANGE, MorphoEvent("onFocusChange", value = true))
+                fire(v, Attr.ON_FOCUS_GAINED, MorphoEvent("onFocusGained", value = true))
+            } else {
+                fire(v, Attr.ON_BLUR, MorphoEvent("onBlur", value = false))
+            }
         }
 
+        private val KEY = View.OnKeyListener { v, code, ev ->
+            fire(v, Attr.ON_KEY, MorphoEvent("onKey", value = code, action = ev.action, keyEvent = ev)); false
+        }
+
+        private val SCROLL = View.OnScrollChangeListener { v, sx, sy, ox, oy ->
+            fire(v, Attr.ON_SCROLL_CHANGED, MorphoEvent("onScrollChanged", value = ox to oy, x = sx.toFloat(), y = sy.toFloat()))
+        }
+
+        private val DRAG = View.OnDragListener { v, ev ->
+            fire(v, Attr.ON_DRAG, MorphoEvent("onDrag", action = ev.action, x = ev.x, y = ev.y)); true
+        }
+
+        private val HOVER = View.OnHoverListener { v, ev ->
+            fire(v, Attr.ON_HOVER, MorphoEvent("onHover", action = ev.action, x = ev.x, y = ev.y, motionEvent = ev)); false
+        }
+
+        private val GENERIC = View.OnGenericMotionListener { v, ev ->
+            fire(v, Attr.ON_GENERIC_MOTION, MorphoEvent("onGenericMotion", action = ev.action, x = ev.x, y = ev.y, motionEvent = ev)); false
+        }
+
+        private val CONTEXT = View.OnContextClickListener { v ->
+            emit(v, Attr.ON_CONTEXT_CLICK, MorphoEvent("onContextClick"))
+        }
+
+        private val EDITOR = TextView.OnEditorActionListener { v, actionId, _ ->
+            fire(v, Attr.ON_EDITOR_ACTION, MorphoEvent("onEditorAction", value = actionId)); false
+        }
+
+        private val CHECKED = CompoundButton.OnCheckedChangeListener { v, checked ->
+            fire(v, Attr.ON_CHECKED_CHANGED, MorphoEvent("onCheckedChanged", value = checked))
+        }
+
+        private val SEEK = object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar, p: Int, fromUser: Boolean) {
+                fire(s, Attr.ON_PROGRESS_CHANGED, MorphoEvent("onProgressChanged", value = p, action = if (fromUser) 1 else 0))
+            }
+            override fun onStartTrackingTouch(s: SeekBar) {}
+            override fun onStopTrackingTouch(s: SeekBar) {}
+        }
+
+        private val RATING = RatingBar.OnRatingBarChangeListener { r, rating, fromUser ->
+            fire(r, Attr.ON_PROGRESS_CHANGED, MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0))
+        }
+
+        private val ITEM = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(p: AdapterView<*>, v: View?, position: Int, id: Long) {
+                fire(p, Attr.ON_ITEM_SELECTED, MorphoEvent("onItemSelected", value = position))
+            }
+            override fun onNothingSelected(p: AdapterView<*>) {
+                fire(p, Attr.ON_ITEM_SELECTED, MorphoEvent("onItemSelected", value = -1))
+            }
+        }
+
+        /** One touch listener serving both onTouch (raw stream) and onDoubleClick (gesture). */
+        private class TouchHub(view: View) : View.OnTouchListener {
+            private val gestures = GestureDetector(view.context, object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    fire(view, Attr.ON_DOUBLE_CLICK, MorphoEvent("onDoubleClick", action = e.action, x = e.x, y = e.y))
+                    return false
+                }
+            })
+            override fun onTouch(v: View, ev: MotionEvent): Boolean {
+                if (tagOf(v)?.has(Attr.ON_DOUBLE_CLICK) == true) gestures.onTouchEvent(ev)
+                fire(v, Attr.ON_TOUCH, MorphoEvent("onTouch", action = ev.actionMasked, x = ev.x, y = ev.y, motionEvent = ev))
+                return false // observe only: clicks, scrolls and long presses keep working
+            }
+        }
+
+        /** Wires one event programmatically, keeping every event already bound. */
         @JvmStatic
         fun bindDirect(view: View, eventAttrId: Int, actionName: String?) {
-            val context = view.context
-            val binding = ActionBinding(actionName ?: "")
-            // Merge with what is already bound, so wiring a second event keeps the first.
-            val old = MorphoTags.getInteractionData(view) as? InteractionTag
-            MorphoTags.setInteractionData(view, InteractionTag(
-                onClick = if (eventAttrId == Attr.ON_CLICK) binding else old?.onClick,
-                onLongClick = if (eventAttrId == Attr.ON_LONG_CLICK) binding else old?.onLongClick,
-                onFocusChange = if (eventAttrId == Attr.ON_FOCUS_CHANGE) binding else old?.onFocusChange
-            ))
-            when (eventAttrId) {
-                Attr.ON_CLICK -> view.setOnClickListener(CLICK_HANDLER)
-                Attr.ON_LONG_CLICK -> view.setOnLongClickListener(LONG_CLICK_HANDLER)
-                Attr.ON_FOCUS_CHANGE -> view.setOnFocusChangeListener(FOCUS_HANDLER)
-            }
+            if (eventAttrId !in EVENT_IDS) return
+            val old = tagOf(view) ?: InteractionTag.EMPTY
+            val tag = old.with(eventAttrId, ActionBinding(actionName ?: ""))
+            MorphoTags.setInteractionData(view, tag)
+            install(view, tag)
         }
     }
 }
 
-internal data class InteractionTag(
-    val onClick: ActionBinding?,
-    val onLongClick: ActionBinding?,
-    val onFocusChange: ActionBinding?
-)
+/** The events a view reacts to, keyed by Attr.ON_* id. Immutable; [with] returns a copy. */
+internal class InteractionTag private constructor(
+    private val ids: IntArray,
+    private val bindings: Array<ActionBinding>
+) {
+    fun get(id: Int): ActionBinding? {
+        for (i in ids.indices) if (ids[i] == id) return bindings[i]
+        return null
+    }
+
+    fun has(id: Int): Boolean = get(id) != null
+
+    fun with(id: Int, binding: ActionBinding): InteractionTag {
+        for (i in ids.indices) if (ids[i] == id) {
+            val b = bindings.copyOf(); b[i] = binding
+            return InteractionTag(ids, b)
+        }
+        return InteractionTag(ids + id, bindings + binding)
+    }
+
+    companion object { val EMPTY = InteractionTag(IntArray(0), emptyArray()) }
+}

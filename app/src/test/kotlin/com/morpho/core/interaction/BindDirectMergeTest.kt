@@ -17,7 +17,7 @@ class BindDirectMergeTest {
         InteractionController.Companion.bindDirect(v, Attr.ON_CLICK, "tap")
         InteractionController.Companion.bindDirect(v, Attr.ON_LONG_CLICK, "hold")
         val tag = MorphoTags.getInteractionData(v) as InteractionTag
-        assertEquals("tap", tag.onClick?.action)
-        assertEquals("hold", tag.onLongClick?.action)
+        assertEquals("tap", tag.get(Attr.ON_CLICK)?.action)
+        assertEquals("hold", tag.get(Attr.ON_LONG_CLICK)?.action)
     }
 }

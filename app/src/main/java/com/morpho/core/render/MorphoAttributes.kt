@@ -16,7 +16,7 @@ import com.morpho.core.render.attrs.CustomAttributes
  * - **100–199**: Text-related attributes (text, textSize, textColor, hint, etc.)
  * - **200–299**: Image attributes (scaleType, src)
  * - **300–399**: Layout-specific attributes (orientation, gravity, margins)
- * - **400–499**: Event attributes (onClick, onLongClick, onFocusChange, onTextChanged)
+ * - **400–499**: Event attributes (onClick, onLongClick, onFocusChange, onTextChanged, onTouch, onKey, onScrollChanged, ... see Attr.ON_*)
  * - **500–599**: Accessibility attributes (contentDescription, nextFocusDown, nextFocusUp, etc.)
  * - **600–699**: Transform attributes (translationX/Y/Z, scaleX/Y, rotationX/Y, pivot)
  * - **700–799**: ViewGroup attributes (clipChildren, animateLayoutChanges, etc.)
@@ -122,6 +122,24 @@ public object Attr {
     public const val ON_LONG_CLICK: Int = 401
     public const val ON_FOCUS_CHANGE: Int = 402
     public const val ON_TEXT_CHANGED: Int = 403
+    public const val ON_TOUCH: Int = 404
+    public const val ON_KEY: Int = 405
+    public const val ON_SCROLL_CHANGED: Int = 406
+    public const val ON_DOUBLE_CLICK: Int = 407
+    public const val ON_DRAG: Int = 408
+    public const val ON_HOVER: Int = 409
+    public const val ON_GENERIC_MOTION: Int = 410
+    public const val ON_CHECKED_CHANGED: Int = 411
+    public const val ON_EDITOR_ACTION: Int = 412
+    public const val ON_PROGRESS_CHANGED: Int = 413
+    public const val ON_ITEM_SELECTED: Int = 414
+    public const val ON_BLUR: Int = 415
+    public const val ON_FOCUS_GAINED: Int = 416
+    public const val ON_ATTACH: Int = 417
+    public const val ON_DETACH: Int = 418
+    public const val ON_LAYOUT_CHANGE: Int = 419
+    public const val ON_CONTEXT_CLICK: Int = 420
+    public const val ON_REFRESH: Int = 421
 
     // Accessibility attributes (500-599)
     public const val CONTENT_DESCRIPTION: Int = 500
@@ -429,6 +447,24 @@ public object Attr {
             ON_LONG_CLICK to "onLongClick",
             ON_FOCUS_CHANGE to "onFocusChange",
             ON_TEXT_CHANGED to "onTextChanged",
+            ON_TOUCH to "onTouch",
+            ON_KEY to "onKey",
+            ON_SCROLL_CHANGED to "onScrollChanged",
+            ON_DOUBLE_CLICK to "onDoubleClick",
+            ON_DRAG to "onDrag",
+            ON_HOVER to "onHover",
+            ON_GENERIC_MOTION to "onGenericMotion",
+            ON_CHECKED_CHANGED to "onCheckedChanged",
+            ON_EDITOR_ACTION to "onEditorAction",
+            ON_PROGRESS_CHANGED to "onProgressChanged",
+            ON_ITEM_SELECTED to "onItemSelected",
+            ON_BLUR to "onBlur",
+            ON_FOCUS_GAINED to "onFocusGained",
+            ON_ATTACH to "onAttach",
+            ON_DETACH to "onDetach",
+            ON_LAYOUT_CHANGE to "onLayoutChange",
+            ON_CONTEXT_CLICK to "onContextClick",
+            ON_REFRESH to "onRefresh",
 
             // Accessibility (500-505)
             CONTENT_DESCRIPTION to "contentDescription",

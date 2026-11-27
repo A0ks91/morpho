@@ -233,7 +233,12 @@ internal object MorphoMlVocabulary {
 
     val LAYOUT_PARAMS = setOf("width", "height", "margin", "marginLeft", "marginTop", "marginRight", "marginBottom", "weight",
         "marginStart", "marginEnd", "marginHorizontal", "marginVertical", "layoutGravity")
-    val EVENTS = setOf("onClick", "onLongClick", "onFocusChange", "onTextChanged")
+    val EVENTS = setOf(
+        "onClick", "onLongClick", "onFocusChange", "onTextChanged", "onTouch", "onKey", "onScrollChanged",
+        "onDoubleClick", "onDrag", "onHover", "onGenericMotion", "onCheckedChanged", "onEditorAction",
+        "onProgressChanged", "onItemSelected", "onBlur", "onFocusGained", "onAttach", "onDetach",
+        "onLayoutChange", "onContextClick", "onRefresh"
+    )
 
     private val PARENT_PARAM_PREFIXES = listOf("constraint", "constrain", "layout_")
     private val PARENT_PARAMS = setOf("below", "above", "toLeftOf", "toRightOf", "toStartOf", "toEndOf", "alignParentTop",

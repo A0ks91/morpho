@@ -183,12 +183,14 @@ private class ViewDataBinderImpl : PropertyObserver {
             }
             Attr.CLICKABLE, Attr.ENABLED -> {
                 view.setOnClickListener {
+                    com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CLICK, com.morpho.core.events.MorphoEvent("onClick"))
                     val vm = viewModel ?: return@setOnClickListener
                     vm.set(propId, view.isEnabled)
                 }
             }
             Attr.CHECKED -> {
                 (view as? android.widget.CompoundButton)?.setOnCheckedChangeListener { _, isChecked ->
+                    com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CHECKED_CHANGED, com.morpho.core.events.MorphoEvent("onCheckedChanged", value = isChecked))
                     scope.set(propId, isChecked)
                 }
             }
@@ -197,6 +199,7 @@ private class ViewDataBinderImpl : PropertyObserver {
                 // same-value write-back cannot loop.
                 (view as? android.widget.SeekBar)?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(seekBar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
+                        com.morpho.core.interaction.InteractionController.emit(seekBar, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = progress, action = if (fromUser) 1 else 0))
                         scope.set(propId, progress)
                     }
                     override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
@@ -204,7 +207,8 @@ private class ViewDataBinderImpl : PropertyObserver {
                 })
             }
             Attr.RATING -> {
-                (view as? android.widget.RatingBar)?.setOnRatingBarChangeListener { _, rating, _ ->
+                (view as? android.widget.RatingBar)?.setOnRatingBarChangeListener { _, rating, fromUser ->
+                    com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0))
                     scope.set(propId, rating)
                 }
             }
