@@ -34,6 +34,47 @@ import com.morpho.core.parser.MoshiStreamingParser
  *
  * @param onAction called with the action name of a Button's onClick binding.
  */
+private fun parts(g: String) = g.split('|').map { it.trim() }.toSet()
+private fun hAlign(g: String): androidx.compose.ui.Alignment.Horizontal = parts(g).let {
+    when {
+        "center_horizontal" in it || "center" in it -> androidx.compose.ui.Alignment.CenterHorizontally
+        "end" in it || "right" in it -> androidx.compose.ui.Alignment.End
+        else -> androidx.compose.ui.Alignment.Start
+    }
+}
+private fun vAlign(g: String): androidx.compose.ui.Alignment.Vertical = parts(g).let {
+    when {
+        "center_vertical" in it || "center" in it -> androidx.compose.ui.Alignment.CenterVertically
+        "bottom" in it -> androidx.compose.ui.Alignment.Bottom
+        else -> androidx.compose.ui.Alignment.Top
+    }
+}
+private fun vArrangement(g: String): androidx.compose.foundation.layout.Arrangement.Vertical = parts(g).let {
+    when {
+        "center_vertical" in it || "center" in it -> androidx.compose.foundation.layout.Arrangement.Center
+        "bottom" in it -> androidx.compose.foundation.layout.Arrangement.Bottom
+        else -> androidx.compose.foundation.layout.Arrangement.Top
+    }
+}
+private fun hArrangement(g: String): androidx.compose.foundation.layout.Arrangement.Horizontal = parts(g).let {
+    when {
+        "center_horizontal" in it || "center" in it -> androidx.compose.foundation.layout.Arrangement.Center
+        "end" in it || "right" in it -> androidx.compose.foundation.layout.Arrangement.End
+        else -> androidx.compose.foundation.layout.Arrangement.Start
+    }
+}
+private fun boxAlign(g: String): androidx.compose.ui.Alignment = parts(g).let {
+    val h = when { "center_horizontal" in it || "center" in it -> 1; "end" in it || "right" in it -> 2; else -> 0 }
+    val v = when { "center_vertical" in it || "center" in it -> 1; "bottom" in it -> 2; else -> 0 }
+    androidx.compose.ui.Alignment.Companion.let { a ->
+        when (v * 3 + h) {
+            0 -> a.TopStart; 1 -> a.TopCenter; 2 -> a.TopEnd
+            3 -> a.CenterStart; 4 -> a.Center; 5 -> a.CenterEnd
+            6 -> a.BottomStart; 7 -> a.BottomCenter; else -> a.BottomEnd
+        }
+    }
+}
+
 private fun weightOf(spec: NativeSpec): Float? = (spec as? NativeSpec.Styled)?.style?.weight?.takeIf { it > 0f }
 
 @Composable
@@ -56,22 +97,32 @@ public fun MorphoNative(node: LayoutNode, modifier: Modifier = Modifier, onActio
 public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onAction: (String) -> Unit = {}) {
     val m = modifier.padding(spec.paddingDp.dp)
     when (spec) {
-        is NativeSpec.Column -> Column(m) {
+        is NativeSpec.Column -> Column(
+            m,
+            verticalArrangement = vArrangement(spec.gravity),
+            horizontalAlignment = hAlign(spec.gravity)
+        ) {
             spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
         }
-        is NativeSpec.Row -> Row(m) {
+        is NativeSpec.Row -> Row(
+            m,
+            horizontalArrangement = hArrangement(spec.gravity),
+            verticalAlignment = vAlign(spec.gravity)
+        ) {
             spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
         }
         is NativeSpec.Styled -> {
             val st = spec.style
             var sm = modifier
             if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
+            if (st.margin != NativeSpec.Insets()) sm = sm.padding(st.margin.left.dp, st.margin.top.dp, st.margin.right.dp, st.margin.bottom.dp)
             if (st.fillWidth) sm = sm.fillMaxWidth() else if (st.widthDp > 0f) sm = sm.width(st.widthDp.dp)
             if (st.fillHeight) sm = sm.fillMaxHeight() else if (st.heightDp > 0f) sm = sm.height(st.heightDp.dp)
             if (st.backgroundArgb != null) sm = sm.background(Color(st.backgroundArgb))
             if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
                 sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
             }
+            if (st.padding != NativeSpec.Insets()) sm = sm.padding(st.padding.left.dp, st.padding.top.dp, st.padding.right.dp, st.padding.bottom.dp)
             MorphoNative(spec.child, sm, onAction)
         }
         is NativeSpec.Progress ->
@@ -85,7 +136,7 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             )
             if (spec.text.isNotEmpty()) Text(spec.text)
         }
-        is NativeSpec.Box -> Box(m) { spec.children.forEach { MorphoNative(it, Modifier, onAction) } }
+        is NativeSpec.Box -> Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { MorphoNative(it, Modifier, onAction) } }
         is NativeSpec.Scroll -> Box(m.verticalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
         is NativeSpec.Text -> Text(
             text = spec.text,
@@ -94,7 +145,12 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             fontSize = spec.sizeSp?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
             fontWeight = if (spec.bold) androidx.compose.ui.text.font.FontWeight.Bold else null,
             fontStyle = if (spec.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
-            maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE
+            maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
+            textAlign = when {
+                spec.gravity.contains("center_horizontal") || spec.gravity == "center" -> androidx.compose.ui.text.style.TextAlign.Center
+                spec.gravity.contains("end") || spec.gravity.contains("right") -> androidx.compose.ui.text.style.TextAlign.End
+                else -> null
+            }
         )
         is NativeSpec.Button -> Button(
             onClick = { spec.action?.let(onAction) },

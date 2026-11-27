@@ -102,4 +102,22 @@ class NativeMapperTest {
         assertEquals(true, r.checked); assertEquals("pick", r.action)
         assertTrue(spec.children[4] is NativeSpec.Styled)
     }
+
+    @Test fun gravityAndPerSideInsetsMap() {
+        val spec = map("""{"type":"LinearLayout","attributes":{"gravity":"center_horizontal|bottom"},"children":[
+            {"type":"TextView","attributes":{"text":"t","gravity":"center","paddingStart":"4dp","paddingTop":"2dp"},
+             "layoutParams":{"marginLeft":"6dp","marginBottom":"3dp"}}]}""") as NativeSpec.Column
+        assertEquals("center_horizontal|bottom", spec.gravity)
+        val styled = spec.children.single() as NativeSpec.Styled
+        assertEquals(NativeSpec.Insets(6f, 0f, 0f, 3f), styled.style.margin)
+        assertEquals(NativeSpec.Insets(4f, 2f, 0f, 0f), styled.style.padding)
+        assertEquals("center", (styled.child as NativeSpec.Text).gravity)
+    }
+
+    @Test fun horizontalAndVerticalInsetsShorthands() {
+        val spec = map("""{"type":"FrameLayout","children":[
+            {"type":"TextView","attributes":{"text":"t","paddingHorizontal":"5dp","paddingVertical":"7dp"}}]}""") as NativeSpec.Box
+        val st = (spec.children.single() as NativeSpec.Styled).style
+        assertEquals(NativeSpec.Insets(5f, 7f, 5f, 7f), st.padding)
+    }
 }

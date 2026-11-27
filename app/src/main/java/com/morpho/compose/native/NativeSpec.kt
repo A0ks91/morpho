@@ -9,9 +9,9 @@ import com.morpho.core.parser.LayoutNode
 public sealed interface NativeSpec {
     public val paddingDp: Float
 
-    public data class Column(val children: List<NativeSpec>, override val paddingDp: Float = 0f) : NativeSpec
-    public data class Row(val children: List<NativeSpec>, override val paddingDp: Float = 0f) : NativeSpec
-    public data class Box(val children: List<NativeSpec>, override val paddingDp: Float = 0f) : NativeSpec
+    public data class Column(val children: List<NativeSpec>, override val paddingDp: Float = 0f, val gravity: String = "") : NativeSpec
+    public data class Row(val children: List<NativeSpec>, override val paddingDp: Float = 0f, val gravity: String = "") : NativeSpec
+    public data class Box(val children: List<NativeSpec>, override val paddingDp: Float = 0f, val gravity: String = "") : NativeSpec
     public data class Scroll(val child: NativeSpec, override val paddingDp: Float = 0f) : NativeSpec
     public data class Text(
         val text: String,
@@ -20,7 +20,8 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
         val bold: Boolean = false,
         val italic: Boolean = false,
-        val maxLines: Int = 0
+        val maxLines: Int = 0,
+        val gravity: String = ""
     ) : NativeSpec
     public data class Button(
         val text: String,
@@ -82,6 +83,8 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     ) : NativeSpec
 
+    public data class Insets(val left: Float = 0f, val top: Float = 0f, val right: Float = 0f, val bottom: Float = 0f)
+
     public enum class Visibility { VISIBLE, INVISIBLE }
 
     /** Size, weight, margin, background, alpha and visibility shared by every view type. */
@@ -94,7 +97,11 @@ public sealed interface NativeSpec {
         val widthDp: Float = 0f,
         val heightDp: Float = 0f,
         val weight: Float = 0f,
-        val marginDp: Float = 0f
+        val marginDp: Float = 0f,
+        /** Per-side margin; added on top of [marginDp]. Zero when no side is set. */
+        val margin: Insets = Insets(),
+        /** Per-side padding applied inside the background, before the view's own uniform padding. */
+        val padding: Insets = Insets()
     ) {
         val isDefault: Boolean get() = this == Style()
     }
@@ -123,23 +130,38 @@ public object NativeMapper {
             widthDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("width")),
             heightDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("height")),
             weight = dp(p("weight")),
-            marginDp = dp(p("margin"))
+            marginDp = dp(p("margin")),
+            margin = insets("margin", ::p),
+            padding = insets("padding", ::p)
         )
         if (visibility == "gone") return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
         return if (style.isDefault || base is NativeSpec.Unsupported) base else NativeSpec.Styled(base, style)
     }
 
+    /** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */
+    private fun insets(prefix: String, p: (String) -> Any?): NativeSpec.Insets {
+        fun side(vararg keys: String): Float = keys.firstNotNullOfOrNull { k -> p(prefix + k)?.let(::dp) } ?: 0f
+        val h = side("Horizontal"); val v = side("Vertical")
+        return NativeSpec.Insets(
+            left = side("Left", "Start").takeIf { it != 0f } ?: h,
+            top = side("Top").takeIf { it != 0f } ?: v,
+            right = side("Right", "End").takeIf { it != 0f } ?: h,
+            bottom = side("Bottom").takeIf { it != 0f } ?: v
+        )
+    }
+
     private fun mapBase(node: LayoutNode, onUnsupported: (String) -> Unit): NativeSpec {
         val a = node.attributes.orEmpty()
         val pad = dp(a["padding"])
+        val gravity = a["gravity"]?.toString()?.lowercase().orEmpty()
         fun kids() = node.children.orEmpty().map { map(it, onUnsupported) }
             .filterNot { it is NativeSpec.Unsupported && it.type == "gone" }
         return when (node.type) {
             "LinearLayout" ->
-                if ((a["orientation"] as? String)?.lowercase() == "horizontal") NativeSpec.Row(kids(), pad)
-                else NativeSpec.Column(kids(), pad)
-            "FrameLayout", "ConstraintLayout", "CardView" -> NativeSpec.Box(kids(), pad)
+                if ((a["orientation"] as? String)?.lowercase() == "horizontal") NativeSpec.Row(kids(), pad, gravity)
+                else NativeSpec.Column(kids(), pad, gravity)
+            "FrameLayout", "ConstraintLayout", "CardView" -> NativeSpec.Box(kids(), pad, gravity)
             "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad)
             "TextView" -> NativeSpec.Text(
                 text = a["text"]?.toString().orEmpty(),
@@ -148,7 +170,8 @@ public object NativeMapper {
                 paddingDp = pad,
                 bold = a["textStyle"]?.toString()?.contains("bold") == true,
                 italic = a["textStyle"]?.toString()?.contains("italic") == true,
-                maxLines = dp(a["maxLines"]).toInt()
+                maxLines = dp(a["maxLines"]).toInt(),
+                gravity = gravity
             )
             "Button", "MaterialButton" -> NativeSpec.Button(
                 text = a["text"]?.toString().orEmpty(),
