@@ -33,6 +33,16 @@ internal class TextInputLayoutAdapter : ViewAdapter<TextInputLayout> {
         })
         if (hasBoxRadii) view.setBoxCornerRadii(boxCTS.toFloat(), boxCTE.toFloat(), boxCBS.toFloat(), boxCBE.toFloat())
         blueprint.string(Attr.START_ICON_DRAWABLE)?.let { ref -> MorphoResources.drawable(view.context, ref)?.let { view.startIconDrawable = it } }
+        blueprint.string(Attr.END_ICON_MODE)?.trim()?.lowercase()?.let { m ->
+            when (m) {
+                "password_toggle" -> com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
+                "clear_text" -> com.google.android.material.textfield.TextInputLayout.END_ICON_CLEAR_TEXT
+                "dropdown_menu" -> com.google.android.material.textfield.TextInputLayout.END_ICON_DROPDOWN_MENU
+                "custom" -> com.google.android.material.textfield.TextInputLayout.END_ICON_CUSTOM
+                "none" -> com.google.android.material.textfield.TextInputLayout.END_ICON_NONE
+                else -> null
+            }?.let { view.endIconMode = it }
+        }
         blueprint.string(Attr.END_ICON_DRAWABLE)?.let { ref -> MorphoResources.drawable(view.context, ref)?.let { view.endIconDrawable = it } }
         blueprint.typedAttrs?.let { typed ->
             typed.getString(Attr.HINT)?.let { view.hint = it }

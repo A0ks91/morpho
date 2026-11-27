@@ -65,6 +65,7 @@
         "attributes": {
           "type": "object",
           "propertyNames": { "enum": [
+        "actionText",
         "adjustViewBounds",
         "alignContent",
         "alignItems",
@@ -92,6 +93,7 @@
         "boxStrokeWidthFocused",
         "cacheLayer",
         "cardBackgroundColor",
+        "cardCheckable",
         "cardCornerRadius",
         "cardElevation",
         "cardMaxElevation",
@@ -183,6 +185,7 @@
         "ellipsize",
         "enabled",
         "endIconDrawable",
+        "endIconMode",
         "ensureMinTouchTargetSize",
         "errorText",
         "fabSize",

@@ -75,4 +75,24 @@ class AttrGapsTest {
         val r = inflate("RangeSlider", "\"trackHeight\":\"6px\"") as com.google.android.material.slider.RangeSlider
         assertEquals(6, r.trackHeight)
     }
+
+    @Test fun textInputEndIconMode() {
+        val t = inflate("TextInputLayout", "\"endIconMode\":\"password_toggle\"") as com.google.android.material.textfield.TextInputLayout
+        assertEquals(com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE, t.endIconMode)
+        inflate("TextInputLayout", "\"endIconMode\":\"bogus\"")
+    }
+
+    @Test fun materialCardCheckable() {
+        val c = inflate("MaterialCardView", "\"cardCheckable\":true,\"checked\":true") as com.google.android.material.card.MaterialCardView
+        assertTrue(c.isCheckable); assertTrue(c.isChecked)
+        val plain = inflate("MaterialCardView", "\"checked\":true") as com.google.android.material.card.MaterialCardView
+        assertTrue(!plain.isChecked)
+    }
+
+    @Test fun snackbarMessageAndAction() {
+        val s = inflate("Snackbar", "\"text\":\"Saved\",\"actionText\":\"UNDO\"") as com.morpho.view.adapter.MorphoSnackbar
+        assertEquals("Saved", s.message.text.toString()); assertEquals("UNDO", s.action.text.toString()); assertEquals(View.VISIBLE, s.action.visibility)
+        val n = inflate("Snackbar", "\"text\":\"Plain\"") as com.morpho.view.adapter.MorphoSnackbar
+        assertEquals(View.GONE, n.action.visibility)
+    }
 }

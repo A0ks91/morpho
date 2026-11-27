@@ -54,4 +54,5 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 - DrawerLayout: drawerElevation, scrimColor, drawerLockMode. BottomSheet (new type, inside a CoordinatorLayout): peekHeight, hideable, sheetState (collapsed, expanded, hidden).
 - Audit batch 1 (gaps found by comparing every adapter with the Android attr set, now done): TextView ellipsize, minLines, lines, autoLink, textIsSelectable, lineHeight; ImageView tint; RatingBar numStars, stepSize, isIndicator (numStars was wrongly bound to progressMax); SwitchCompat thumbTint, trackTint.
 - Audit batch 2 (done): Toolbar contentInsetStart/End, navigationContentDescription, titleCentered (MaterialToolbar); ProgressBar progressTint/indeterminateTint; EditText imeOptions; Slider/RangeSlider trackHeight, thumbRadius, trackColorActive/Inactive, thumbColor.
-- Known gaps (not done yet): Snackbar-like container, Compose TopAppBar/BottomAppBar, Chip extras, per-adapter audit of the remaining Material widgets (TextInputLayout end-icon modes, CardView ripple).
+- Audit batch 3 (done): TextInputLayout endIconMode (password_toggle, clear_text, dropdown_menu, custom, none); MaterialCardView cardCheckable + checked; new Snackbar type (static bar with `text` and `actionText`).
+- Known gaps (not done yet): Compose TopAppBar/BottomAppBar, Chip extras, CardView ripple, WebView/VideoView details.

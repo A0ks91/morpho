@@ -436,6 +436,9 @@ public object Attr {
     public const val TRACK_COLOR_ACTIVE: Int = 1627
     public const val TRACK_COLOR_INACTIVE: Int = 1628
     public const val THUMB_COLOR: Int = 1629
+    public const val END_ICON_MODE: Int = 1630
+    public const val CARD_CHECKABLE: Int = 1631
+    public const val ACTION_TEXT: Int = 1632
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -616,6 +619,9 @@ public object Attr {
             TRACK_COLOR_ACTIVE to "trackColorActive",
             TRACK_COLOR_INACTIVE to "trackColorInactive",
             THUMB_COLOR to "thumbColor",
+            END_ICON_MODE to "endIconMode",
+            CARD_CHECKABLE to "cardCheckable",
+            ACTION_TEXT to "actionText",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

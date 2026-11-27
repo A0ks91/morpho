@@ -10,6 +10,10 @@ internal class CardViewAdapter : ViewAdapter<CardView> {
     override fun createView(context: Context): CardView = CardView(context)
 
     override fun applyAttributes(view: CardView, blueprint: ViewBlueprint) {
+        if (view is com.google.android.material.card.MaterialCardView) {
+            blueprint.flag(Attr.CARD_CHECKABLE)?.let { view.isCheckable = it }
+            blueprint.flag(Attr.CHECKED)?.let { if (view.isCheckable) view.isChecked = it }
+        }
         var cp = 0; var cpL = 0; var cpT = 0; var cpR = 0; var cpB = 0; var hasCpSides = false
         ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->
             val cv = v as CardView
