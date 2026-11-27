@@ -115,6 +115,12 @@ public class SduiEngine(
         val enableEtagSupport: Boolean = true,
         val enableLastModifiedSupport: Boolean = true,
         val enableDiskCache: Boolean = false,
+        /**
+         * Also store each layout pre-compiled to MRPH binary beside its text. Off by default: nothing
+         * is converted unless the developer asks. On, warm starts decode binary instead of parsing text
+         * (about 8x faster) at the cost of extra work and storage when a layout is fetched.
+         */
+        val storeBinary: Boolean = false,
         val userAgent: String = "Morpho-SduiEngine/1.0"
     )
 
@@ -242,7 +248,7 @@ public class SduiEngine(
 
         val etag = if (config.enableEtagSupport) response.header("ETag") else null
         val lastModified = if (config.enableLastModifiedSupport) response.header("Last-Modified") else null
-        store(cacheKey, CachedLayout(json, 1, etag, lastModified, binary = toBinaryOrNull(json)))
+        store(cacheKey, CachedLayout(json, 1, etag, lastModified, binary = if (config.storeBinary) toBinaryOrNull(json) else null))
         return json
     }
 

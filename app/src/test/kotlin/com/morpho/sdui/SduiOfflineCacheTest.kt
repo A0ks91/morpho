@@ -59,3 +59,32 @@ class SduiOfflineCacheTest {
         assertEquals("offline", err?.message)
     }
 }
+
+@RunWith(RobolectricTestRunner::class)
+class SduiBinaryOptInTest {
+    private val client = LayoutHttpClient { _, _ -> LayoutHttpResponse(200, "OK", """{"root":{"type":"TextView","text":"a"}}""") }
+
+    private fun storedBinaries(storeBinary: Boolean): List<ByteArray?> {
+        val ctx = RuntimeEnvironment.getApplication()
+        val e = SduiEngine(ctx, "http://x", CoroutineScope(Dispatchers.Unconfined),
+            SduiEngine.SduiConfig(enableDiskCache = true, maxRetries = 0, storeBinary = storeBinary), client)
+        e.clearCache()
+        e.fetchLayout("home", onSuccess = {}, onError = {})
+        val dir = java.io.File(ctx.cacheDir, "morpho-sdui")
+        return dir.listFiles { f -> f.name.endsWith(".mrpc") }!!.map {
+            java.io.DataInputStream(it.inputStream().buffered()).use { s -> DiskLayoutCache.decode(s).binary }
+        }
+    }
+
+    @Test fun binaryIsNotStoredByDefault() {
+        val all = storedBinaries(false)
+        assertEquals(1, all.size)
+        assertNull(all[0])
+    }
+
+    @Test fun binaryIsStoredWhenOptedIn() {
+        val all = storedBinaries(true)
+        assertEquals(1, all.size)
+        org.junit.Assert.assertNotNull(all[0])
+    }
+}
