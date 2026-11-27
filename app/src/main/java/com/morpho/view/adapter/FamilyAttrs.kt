@@ -129,6 +129,26 @@ internal object FamilyAttrs {
         }
     }
 
+    /** NavigationView only reads itemShapeAppearance from XML; this builds the same item background (a shape drawable) itself. */
+    private val itemShape: (ViewBlueprint, Int) -> ((NavigationView) -> Unit)? = { bp, id ->
+        bp.string(id)?.let { ref ->
+            val apply: (NavigationView) -> Unit = { v ->
+                val sid = styleId(v.context, ref)
+                if (sid != 0) {
+                    val model = com.google.android.material.shape.ShapeAppearanceModel.builder(v.context, sid, 0).build()
+                    val d = com.google.android.material.shape.MaterialShapeDrawable(model)
+                    d.fillColor = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+                    v.itemBackground = android.graphics.drawable.InsetDrawable(d, 0)
+                }
+            }
+            apply
+        }
+    }
+    private val itemShapeSnapshot: (NavigationView) -> ((NavigationView) -> Unit)? = { v ->
+        val old = v.itemBackground
+        { t: NavigationView -> t.itemBackground = old }
+    }
+
     private inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit, noinline clear: ((V) -> Unit)? = null) =
         FamilyAttr(id, V::class.java, parse, get, set, clear)
 
@@ -136,6 +156,7 @@ internal object FamilyAttrs {
         row<NavigationBarView, Boolean>(id, flag, { false }, { v, x -> InsetPadding.set(v, side, x) })
 
     private val table: List<FamilyAttr<*, *>> = listOf(
+        row<NavigationView, (NavigationView) -> Unit>(Attr.ITEM_SHAPE_APPEARANCE, itemShape, itemShapeSnapshot, { v, f -> f(v) }),
         row<com.google.android.material.slider.Slider, Boolean>(Attr.SW_CENTERED, flag, { it.isCentered }, { v, x -> v.setCentered(x) }),
         row<com.google.android.material.slider.Slider, Int>(Attr.SW_CONTINUOUS_MODE_TICK_COUNT, int, { it.continuousModeTickCount }, { v, x -> v.continuousModeTickCount = x }),
         row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_HALO_COLOR, csl, { it.haloTintList }, { v, x -> v.haloTintList = x }),

@@ -55,4 +55,11 @@ class StyleResourceAttrsTest {
         val again = com.morpho.core.pool.ViewPool.acquire(ctx, "TextView") as TextView
         assertEquals(orig, again.textSize, 0.01f)
     }
+
+    @Test fun navigationViewItemShapeAppearanceBuildsItemBackground() {
+        val plain = inflate("NavigationView", "\"menuItems\":\"A,B\"") as com.google.android.material.navigation.NavigationView
+        val shaped = inflate("NavigationView", "\"itemShapeAppearance\":\"@style/ShapeAppearance.Material3.Corner.Large\"") as com.google.android.material.navigation.NavigationView
+        assertNotEquals(plain.itemBackground, shaped.itemBackground)
+        assertEquals(true, shaped.itemBackground != null)
+    }
 }

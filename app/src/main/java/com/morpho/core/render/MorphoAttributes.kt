@@ -225,6 +225,7 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val ITEM_SHAPE_APPEARANCE: Int = 1812
     public const val SW_CENTERED: Int = 1775
     public const val SW_CONTINUOUS_MODE_TICK_COUNT: Int = 1776
     public const val SW_HALO_COLOR: Int = 1777
@@ -1033,6 +1034,7 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            ITEM_SHAPE_APPEARANCE to "itemShapeAppearance",
             SW_CENTERED to "centered",
             SW_CONTINUOUS_MODE_TICK_COUNT to "continuousModeTickCount",
             SW_HALO_COLOR to "haloColor",

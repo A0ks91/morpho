@@ -77,7 +77,7 @@ CollapsingToolbarLayout: `titleEnabled`, `titleCollapseMode`, expanded/collapsed
 
 ## Attrs batch D
 
-TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextTextColor, counterTextColor, counterOverflowTextColor, placeholderTextColor, cursorColor, cursorErrorColor, prefixTextColor, suffixTextColor, expandedHintEnabled, error/start/end icon tint, tintMode, scaleType, checkable and content descriptions, passwordToggleTint and mode. AppBarLayout `liftOnScrollColor`. NavigationView `headerLayout` (a layout resource reference; pool reset removes the header). Where Material has no getter, Morpho restores a known default on pool reset. Style-resource attrs: see the next section. Still not supported: `itemShapeAppearance` (Material only reads it from XML and builds an item background drawable; there is no public setter).
+TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextTextColor, counterTextColor, counterOverflowTextColor, placeholderTextColor, cursorColor, cursorErrorColor, prefixTextColor, suffixTextColor, expandedHintEnabled, error/start/end icon tint, tintMode, scaleType, checkable and content descriptions, passwordToggleTint and mode. AppBarLayout `liftOnScrollColor`. NavigationView `headerLayout` (a layout resource reference; pool reset removes the header). Where Material has no getter, Morpho restores a known default on pool reset. Style-resource attrs: see the next section. `itemShapeAppearance` is supported on NavigationView (Material has no setter, so Morpho builds the same item background shape drawable itself; pool reset restores the original item background).
 
 ## Views batch 2
 

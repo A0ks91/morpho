@@ -323,6 +323,7 @@
         "itemIconSize",
         "itemIconTint",
         "itemRippleColor",
+        "itemShapeAppearance",
         "itemTextAppearanceActiveBoldEnabled",
         "itemTextColor",
         "javaScriptEnabled",
