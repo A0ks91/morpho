@@ -140,6 +140,17 @@ internal class MorphoMlParser : LayoutParser {
         }
 
         private fun literal(w: String): Any {
+            // Optional explicit types: str:12, int:7, float:2, bool:true. Untyped words keep the coercion below.
+            val colon = w.indexOf(':')
+            if (colon in 3..5) {
+                val body = w.substring(colon + 1)
+                when (w.substring(0, colon)) {
+                    "str" -> return body
+                    "int" -> return body.toIntOrNull() ?: fail("'$body' is not a valid int")
+                    "float" -> return body.toFloatOrNull() ?: fail("'$body' is not a valid float")
+                    "bool" -> return when (body) { "true" -> true; "false" -> false; else -> fail("'$body' is not a valid bool") }
+                }
+            }
             if (w == "true") return true
             if (w == "false") return false
             if (w == "null") return w

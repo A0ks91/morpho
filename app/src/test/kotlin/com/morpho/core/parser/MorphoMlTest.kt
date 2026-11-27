@@ -86,4 +86,22 @@ class MorphoMlTest {
         val json = viaJsonParser.parse("""{"version":1,"root":{"type":"TextView"}}""".byteInputStream())
         assertEquals("TextView", json.type)
     }
+
+    @Test fun typedLiteralsAreExplicitAndUntypedKeepsCoercion() {
+        val root = parser.parse("Text(a=str:12, b=int:7, c=float:2, d=bool:true, e=12, f=1.5, g=true, h=str:true)")
+        val a = root.attributes!!
+        assertEquals("12", a["a"])
+        assertEquals(7, a["b"])
+        assertEquals(2.0f, a["c"])
+        assertEquals(true, a["d"])
+        assertEquals(12, a["e"])
+        assertEquals(1.5f, a["f"])
+        assertEquals(true, a["g"])
+        assertEquals("true", a["h"])
+    }
+
+    @Test fun badTypedLiteralFailsWithAClearMessage() {
+        try { parser.parse("Text(a=int:abc)"); fail("expected failure") }
+        catch (e: Exception) { assertTrue(e.message!!.contains("int")) }
+    }
 }
