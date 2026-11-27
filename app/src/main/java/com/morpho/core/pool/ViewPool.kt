@@ -89,9 +89,9 @@ internal object ViewPool {
             val entry = typePool.getOrPut(type) { TypePoolEntry(clampedSize, Array(clampedSize) { null }) }
             val adapter = ViewFactoryRegistry.getAdapter(type)
             adapter?.let { a ->
-                val toCreate = clampedSize - entry.count
+                val toCreate = minOf(clampedSize, entry.maxSize) - entry.count
                 if (toCreate > 0) {
-                    repeat(toCreate) { entry.views[(entry.head + entry.count) % clampedSize] = a.createView(context); entry.count++ }
+                    repeat(toCreate) { if (!entry.offer(a.createView(context))) return@repeat }
                 }
             }
         }
@@ -112,9 +112,9 @@ internal object ViewPool {
             val entry = typePool.getOrPut(type) { TypePoolEntry(needed, Array(needed) { null }) }
             val adapter = ViewFactoryRegistry.getAdapter(type)
             adapter?.let { a ->
-                val toCreate = (needed - entry.count).coerceAtLeast(0)
+                val toCreate = (minOf(needed, entry.maxSize) - entry.count).coerceAtLeast(0)
                 if (toCreate > 0) {
-                    repeat(toCreate) { entry.views[(entry.head + entry.count) % needed] = a.createView(context); entry.count++ }
+                    repeat(toCreate) { if (!entry.offer(a.createView(context))) return@repeat }
                 }
             }
         }
