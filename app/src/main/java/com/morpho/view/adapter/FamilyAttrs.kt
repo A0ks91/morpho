@@ -208,6 +208,23 @@ internal object FamilyAttrs {
         row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_PASSWORD_TOGGLE_TINT_MODE, tintMode, { null }, { v, x -> v.setPasswordVisibilityToggleTintMode(x) }, { it.setPasswordVisibilityToggleTintMode(PorterDuff.Mode.SRC_IN) }),
         row<AppBarLayout, ColorStateList>(Attr.LIFT_ON_SCROLL_COLOR, csl, { null }, { v, x -> v.setLiftOnScrollColor(x) }, { it.setLiftOnScrollColor(null) }),
         row<NavigationView, String>(Attr.NAV_HEADER_LAYOUT, { bp, id -> bp.string(id) }, { null }, { v, x -> com.morpho.core.render.MorphoResources.idOf(v.context, x, "layout").takeIf { it != 0 }?.let { v.inflateHeaderView(it) } }, { v -> while (v.headerCount > 0) v.removeHeaderView(v.getHeaderView(0)) }),
+        row<com.google.android.material.search.SearchBar, CharSequence>(Attr.TEXT, text, { it.text }, { v, x -> v.setText(x) }),
+        row<com.google.android.material.search.SearchBar, CharSequence>(Attr.HINT, text, { it.hint }, { v, x -> v.setHint(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.SB_TEXT_CENTERED, flag, { it.textCentered }, { v, x -> v.setTextCentered(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.APPBAR_LIFT_ON_SCROLL, flag, { it.isLiftOnScroll }, { v, x -> v.setLiftOnScroll(x) }),
+        row<com.google.android.material.search.SearchBar, Int>(Attr.STROKE_COLOR, color, { try { it.strokeColor } catch (e: NullPointerException) { null } }, { v, x -> searchBarStroke(v, x) }, { it.setStrokeColor(0) }),
+        row<com.google.android.material.search.SearchBar, Int>(Attr.STROKE_WIDTH, int, { try { it.strokeWidth.toInt() } catch (e: NullPointerException) { null } }, { v, x -> v.setStrokeWidth(x.toFloat()) }, { it.setStrokeWidth(0f) }),
+        row<com.google.android.material.search.SearchBar, Int>(Attr.MAX_WIDTH, int, { it.maxWidth }, { v, x -> v.setMaxWidth(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.SB_DEFAULT_SCROLL_FLAGS, flag, { it.isDefaultScrollFlagsEnabled }, { v, x -> v.setDefaultScrollFlagsEnabled(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.SB_ONLOAD_FADE_IN, flag, { it.isOnLoadAnimationFadeInEnabled }, { v, x -> v.setOnLoadAnimationFadeInEnabled(x) }),
+        row<com.google.android.material.search.SearchView, CharSequence>(Attr.TEXT, text, { it.text?.toString() }, { v, x -> v.setText(x) }),
+        row<com.google.android.material.search.SearchView, CharSequence>(Attr.HINT, text, { it.hint }, { v, x -> v.setHint(x) }),
+        row<com.google.android.material.search.SearchView, CharSequence>(Attr.SV_SEARCH_PREFIX, text, { it.searchPrefixText }, { v, x -> v.setSearchPrefixText(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_ANIMATED_NAV_ICON, flag, { it.isAnimatedNavigationIcon }, { v, x -> v.setAnimatedNavigationIcon(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_MENU_ITEMS_ANIMATED, flag, { it.isMenuItemsAnimated }, { v, x -> v.setMenuItemsAnimated(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_AUTO_SHOW_KEYBOARD, flag, { it.isAutoShowKeyboard }, { v, x -> v.setAutoShowKeyboard(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_USE_WINDOW_INSETS, flag, { it.isUseWindowInsetsController }, { v, x -> v.setUseWindowInsetsController(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_STATUS_BAR_SPACER, flag, { true }, { v, x -> v.setStatusBarSpacerEnabled(x) }),
     )
 
     private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()
@@ -237,5 +254,15 @@ internal object FamilyAttrs {
         for (r in rowsFor(view.javaClass)) if (originals.containsKey(r.attrId)) {
             try { r.restore(view, originals[r.attrId]) } catch (e: RuntimeException) { android.util.Log.w("Morpho", "restore ${r.attrId} failed", e) }
         }
+    }
+}
+
+/** SearchBar.setStrokeColor reads the current stroke colour first and throws when the theme gave none, so fall back to its background shape. */
+private fun searchBarStroke(v: com.google.android.material.search.SearchBar, color: Int) {
+    try {
+        v.setStrokeColor(color)
+    } catch (e: NullPointerException) {
+        val f = com.google.android.material.search.SearchBar::class.java.getDeclaredField("backgroundShape").apply { isAccessible = true }
+        (f.get(v) as com.google.android.material.shape.MaterialShapeDrawable).strokeColor = android.content.res.ColorStateList.valueOf(color)
     }
 }

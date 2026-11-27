@@ -97,7 +97,12 @@ internal fun registerFamilyWidgets() {
     reg("AppCompatMultiAutoCompleteTextView", sub({ c: Context -> AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))
     reg("LoadingIndicator", SimpleViewAdapter { c: Context -> LoadingIndicator(c) })
     reg("MaterialButtonGroup", ButtonGroupAdapter { c: Context -> MaterialButtonGroup(c) })
+    reg("MaterialSplitButton", ButtonGroupAdapter { c: Context -> com.google.android.material.button.MaterialSplitButton(c) })
     reg("MaterialButtonToggleGroup", ButtonGroupAdapter { c: Context -> MaterialButtonToggleGroup(c) })
+
+    reg("SearchBar", sub({ c: Context -> com.google.android.material.search.SearchBar(c) }, ToolbarAdapter()))
+    reg("MaterialSearchView", sub({ c: Context -> com.google.android.material.search.SearchView(c) }, FrameLayoutAdapter()))
+    reg("TabItem", SimpleViewAdapter { c: Context -> com.google.android.material.tabs.TabItem(c) })
 
     val linear = LinearLayoutAdapter()
     reg("ButtonBarLayout", sub({ c: Context -> ButtonBarLayout(c, null) }, linear))

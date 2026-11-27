@@ -132,4 +132,14 @@ class FamilyAttrsTest {
         assertEquals(true, til.isExpandedHintEnabled); assertEquals(com.google.android.material.textfield.TextInputLayout(ctx).isStartIconCheckable, til.isStartIconCheckable)
         com.morpho.core.pool.ViewPool.reset(ab)
     }
+
+    @Test fun searchBarAndView() {
+        val sb = inflate("SearchBar", "\"text\":\"q\",\"hint\":\"h\",\"textCentered\":true,\"liftOnScroll\":false,\"strokeColor\":\"#FF0000\",\"strokeWidth\":3,\"maxWidth\":400,\"defaultScrollFlagsEnabled\":false,\"onLoadAnimationFadeInEnabled\":false") as com.google.android.material.search.SearchBar
+        assertEquals("q", sb.text.toString()); assertEquals("h", sb.hint.toString()); assertEquals(true, sb.textCentered); assertEquals(false, sb.isLiftOnScroll)
+        assertEquals(0xFFFF0000.toInt(), sb.strokeColor); assertEquals(3, sb.strokeWidth.toInt()); assertEquals(400, sb.maxWidth)
+        assertEquals(false, sb.isDefaultScrollFlagsEnabled); assertEquals(false, sb.isOnLoadAnimationFadeInEnabled)
+        val sv = inflate("MaterialSearchView", "\"hint\":\"hh\",\"text\":\"tt\",\"searchPrefixText\":\"p\",\"animatedNavigationIcon\":false,\"menuItemsAnimated\":false,\"autoShowKeyboard\":false,\"useWindowInsetsController\":false") as com.google.android.material.search.SearchView
+        assertEquals("hh", sv.hint.toString()); assertEquals("tt", sv.text.toString()); assertEquals("p", sv.searchPrefixText.toString())
+        assertEquals(false, sv.isAnimatedNavigationIcon); assertEquals(false, sv.isMenuItemsAnimated); assertEquals(false, sv.isAutoShowKeyboard); assertEquals(false, sv.isUseWindowInsetsController)
+    }
 }

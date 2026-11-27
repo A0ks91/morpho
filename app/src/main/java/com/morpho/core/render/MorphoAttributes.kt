@@ -559,6 +559,15 @@ public object Attr {
     public const val TIL_PASSWORD_TOGGLE_TINT_MODE: Int = 1753
     public const val LIFT_ON_SCROLL_COLOR: Int = 1754
     public const val NAV_HEADER_LAYOUT: Int = 1755
+    public const val SB_TEXT_CENTERED: Int = 1756
+    public const val SB_DEFAULT_SCROLL_FLAGS: Int = 1757
+    public const val SB_ONLOAD_FADE_IN: Int = 1758
+    public const val SV_SEARCH_PREFIX: Int = 1759
+    public const val SV_ANIMATED_NAV_ICON: Int = 1760
+    public const val SV_MENU_ITEMS_ANIMATED: Int = 1761
+    public const val SV_AUTO_SHOW_KEYBOARD: Int = 1762
+    public const val SV_USE_WINDOW_INSETS: Int = 1763
+    public const val SV_STATUS_BAR_SPACER: Int = 1764
     public const val SPINNER_ENTRIES: Int = 1714
 
     // ProgressBar extras (1570-1579)
@@ -863,6 +872,15 @@ public object Attr {
             TIL_PASSWORD_TOGGLE_TINT_MODE to "passwordToggleTintMode",
             LIFT_ON_SCROLL_COLOR to "liftOnScrollColor",
             NAV_HEADER_LAYOUT to "headerLayout",
+            SB_TEXT_CENTERED to "textCentered",
+            SB_DEFAULT_SCROLL_FLAGS to "defaultScrollFlagsEnabled",
+            SB_ONLOAD_FADE_IN to "onLoadAnimationFadeInEnabled",
+            SV_SEARCH_PREFIX to "searchPrefixText",
+            SV_ANIMATED_NAV_ICON to "animatedNavigationIcon",
+            SV_MENU_ITEMS_ANIMATED to "menuItemsAnimated",
+            SV_AUTO_SHOW_KEYBOARD to "autoShowKeyboard",
+            SV_USE_WINDOW_INSETS to "useWindowInsetsController",
+            SV_STATUS_BAR_SPACER to "statusBarSpacerEnabled",
             SPINNER_ENTRIES to "entries",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",

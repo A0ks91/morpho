@@ -78,3 +78,7 @@ CollapsingToolbarLayout: `titleEnabled`, `titleCollapseMode`, expanded/collapsed
 ## Attrs batch D
 
 TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextTextColor, counterTextColor, counterOverflowTextColor, placeholderTextColor, cursorColor, cursorErrorColor, prefixTextColor, suffixTextColor, expandedHintEnabled, error/start/end icon tint, tintMode, scaleType, checkable and content descriptions, passwordToggleTint and mode. AppBarLayout `liftOnScrollColor`. NavigationView `headerLayout` (a layout resource reference; pool reset removes the header). Where Material has no getter, Morpho restores a known default on pool reset. Not supported: style-resource attrs (`shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `itemShapeAppearance`), which need a style resource, not a value.
+
+## Views batch 2
+
+`SearchBar` (text, hint, textCentered, liftOnScroll, strokeColor, strokeWidth, maxWidth, defaultScrollFlagsEnabled, onLoadAnimationFadeInEnabled), `MaterialSearchView` (Material SearchView; plain `SearchView` stays the framework one) (text, hint, searchPrefixText, animatedNavigationIcon, menuItemsAnimated, autoShowKeyboard, useWindowInsetsController, statusBarSpacerEnabled), `MaterialSplitButton`, `TabItem`. SearchBar `strokeColor` falls back to its background shape because Material throws when the theme gives no stroke colour. Not views: `SideSheet` is a behavior (`SideSheetBehavior`, `SideSheetDialog`), and `NavigationBarView` is abstract (use `BottomNavigationView` or `NavigationRailView`).

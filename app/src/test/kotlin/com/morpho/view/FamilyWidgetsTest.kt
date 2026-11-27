@@ -26,6 +26,10 @@ class FamilyWidgetsTest {
     }
 
     private val classes = mapOf(
+        "SearchBar" to "com.google.android.material.search.SearchBar",
+        "MaterialSearchView" to "com.google.android.material.search.SearchView",
+        "MaterialSplitButton" to "com.google.android.material.button.MaterialSplitButton",
+        "TabItem" to "com.google.android.material.tabs.TabItem",
         "AppCompatTextView" to "androidx.appcompat.widget.AppCompatTextView",
         "MaterialTextView" to "com.google.android.material.textview.MaterialTextView",
         "AppCompatCheckBox" to "androidx.appcompat.widget.AppCompatCheckBox",
