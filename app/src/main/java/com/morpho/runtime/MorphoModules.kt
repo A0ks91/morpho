@@ -61,7 +61,7 @@ internal class Scope(
         val previous = MorphoModules.services.put(key, service)
         disposers += {
             if (MorphoModules.services[key] === service) {
-                if (hadPrevious) MorphoModules.services[key] = previous!! else MorphoModules.services.remove(key)
+                if (hadPrevious && previous != null) MorphoModules.services[key] = previous else MorphoModules.services.remove(key)
             }
         }
     }
@@ -71,7 +71,7 @@ internal class Scope(
     }
 
     fun dispose() {
-        for (d in disposers.asReversed()) runCatching(d)
+        for (d in disposers.asReversed()) runCatching(d).onFailure { android.util.Log.w("MorphoModules", "A module disposer failed; continuing with the rest", it) }
         disposers.clear()
     }
 }
@@ -224,7 +224,7 @@ public object MorphoModules {
     }
 
     private fun fire(event: ModuleEvent, name: String) {
-        for (l in listeners) runCatching { l.onEvent(event, name) }
+        for (l in listeners) runCatching { l.onEvent(event, name) }.onFailure { android.util.Log.w("MorphoModules", "A module listener threw for $event $name", it) }
     }
 
     public fun get(name: String): LoadedModule? = modules[name]
@@ -233,7 +233,7 @@ public object MorphoModules {
 
     private fun restore(app: Context, old: LoadedModule) {
         val scope = Scope(app, old.classLoader)
-        runCatching { old.module.install(scope) }
+        runCatching { old.module.install(scope) }.onFailure { android.util.Log.e("MorphoModules", "Rollback of module ${old.name} failed", it) }
         modules[old.name] = LoadedModule(old.name, old.entryClass, old.sha256, old.classLoader, old.module, scope)
     }
 
