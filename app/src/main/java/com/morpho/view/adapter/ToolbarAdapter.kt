@@ -31,6 +31,15 @@ internal class ToolbarAdapter : ViewAdapter<Toolbar> {
 
         MenuItems.populate(view.menu, blueprint, showAsAction = true)
 
+        if (blueprint.hasAttr(Attr.CONTENT_INSET_START) || blueprint.hasAttr(Attr.CONTENT_INSET_END)) {
+            view.setContentInsetsRelative(
+                blueprint.floatOrNull(Attr.CONTENT_INSET_START)?.toInt() ?: view.contentInsetStart,
+                blueprint.floatOrNull(Attr.CONTENT_INSET_END)?.toInt() ?: view.contentInsetEnd
+            )
+        }
+        blueprint.string(Attr.NAV_CONTENT_DESCRIPTION)?.let { view.navigationContentDescription = it }
+        if (view is com.google.android.material.appbar.MaterialToolbar) blueprint.flag(Attr.TITLE_CENTERED)?.let { view.isTitleCentered = it }
+
         val logo = blueprint.getIntAttr(Attr.LOGO)
         if (logo != 0) view.setLogo(logo)
     }

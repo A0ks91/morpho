@@ -49,4 +49,30 @@ class AttrGapsTest {
         val s = inflate("SwitchCompat", "\"thumbTint\":\"#00FF00\",\"trackTint\":\"#0000FF\"") as androidx.appcompat.widget.SwitchCompat
         assertEquals(android.graphics.Color.GREEN, s.thumbTintList!!.defaultColor); assertEquals(android.graphics.Color.BLUE, s.trackTintList!!.defaultColor)
     }
+
+    @Test fun toolbarInsetsDescriptionCentered() {
+        val t = inflate("MaterialToolbar", "\"contentInsetStart\":\"20px\",\"contentInsetEnd\":\"8px\",\"navigationContentDescription\":\"back\",\"titleCentered\":true") as com.google.android.material.appbar.MaterialToolbar
+        assertEquals(20, t.contentInsetStart); assertEquals(8, t.contentInsetEnd)
+        assertEquals("back", t.navigationContentDescription.toString()); assertTrue(t.isTitleCentered)
+        inflate("Toolbar", "\"titleCentered\":true")
+    }
+
+    @Test fun progressTints() {
+        val p = inflate("ProgressBar", "\"progressTint\":\"#FF0000\",\"indeterminateTint\":\"#00FF00\"") as android.widget.ProgressBar
+        assertEquals(android.graphics.Color.RED, p.progressTintList!!.defaultColor); assertEquals(android.graphics.Color.GREEN, p.indeterminateTintList!!.defaultColor)
+    }
+
+    @Test fun editTextImeOptions() {
+        val e = inflate("EditText", "\"imeOptions\":\"actionSearch\"") as android.widget.EditText
+        assertEquals(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH, e.imeOptions and android.view.inputmethod.EditorInfo.IME_MASK_ACTION)
+    }
+
+    @Test fun sliderStyling() {
+        val s = inflate("Slider", "\"valueFrom\":0,\"valueTo\":10,\"trackHeight\":\"12px\",\"thumbRadius\":\"9px\",\"trackColorActive\":\"#FF0000\",\"trackColorInactive\":\"#0000FF\",\"thumbColor\":\"#00FF00\"") as com.google.android.material.slider.Slider
+        assertEquals(12, s.trackHeight); assertEquals(9, s.thumbRadius)
+        assertEquals(android.graphics.Color.RED, s.trackActiveTintList.defaultColor); assertEquals(android.graphics.Color.BLUE, s.trackInactiveTintList.defaultColor)
+        assertEquals(android.graphics.Color.GREEN, s.thumbTintList!!.defaultColor)
+        val r = inflate("RangeSlider", "\"trackHeight\":\"6px\"") as com.google.android.material.slider.RangeSlider
+        assertEquals(6, r.trackHeight)
+    }
 }

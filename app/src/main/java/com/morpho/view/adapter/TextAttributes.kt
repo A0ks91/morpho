@@ -51,6 +51,17 @@ internal object TextAttributes {
                 InputFilter.LengthFilter(max)
         }
         bp.flag(Attr.CURSOR_VISIBLE)?.let { view.isCursorVisible = it }
+        bp.string(Attr.IME_OPTIONS)?.let { v ->
+            var o = 0
+            for (p in v.split('|')) o = o or when (p.trim()) {
+                "actionNone" -> android.view.inputmethod.EditorInfo.IME_ACTION_NONE; "actionGo" -> android.view.inputmethod.EditorInfo.IME_ACTION_GO
+                "actionSearch" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH; "actionSend" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+                "actionNext" -> android.view.inputmethod.EditorInfo.IME_ACTION_NEXT; "actionDone" -> android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                "flagNoExtractUi" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI; "flagNoFullscreen" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
+                else -> 0
+            }
+            if (o != 0) view.imeOptions = o
+        }
         bp.string(Attr.ELLIPSIZE)?.trim()?.lowercase()?.let { name ->
             when (name) {
                 "end" -> android.text.TextUtils.TruncateAt.END

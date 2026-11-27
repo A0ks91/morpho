@@ -52,6 +52,11 @@ internal class SliderAdapter : ViewAdapter<Slider> {
         val o = ops(view)
         SliderRules.applyRange(o, blueprint)
         blueprint.getFloatOrNull(Attr.SLIDER_VALUE)?.let { view.value = SliderRules.fit(o, it) }
+        blueprint.floatOrNull(Attr.TRACK_HEIGHT)?.let { if (it > 0f) view.trackHeight = it.toInt() }
+        blueprint.floatOrNull(Attr.THUMB_RADIUS)?.let { if (it >= 0f) view.thumbRadius = it.toInt() }
+        blueprint.colorStateList(Attr.TRACK_COLOR_ACTIVE)?.let { view.trackActiveTintList = it }
+        blueprint.colorStateList(Attr.TRACK_COLOR_INACTIVE)?.let { view.trackInactiveTintList = it }
+        blueprint.colorStateList(Attr.THUMB_COLOR)?.let { view.thumbTintList = it }
     }
 }
 
@@ -66,5 +71,10 @@ internal class RangeSliderAdapter : ViewAdapter<RangeSlider> {
             val fitted = raw.mapNotNull { (it as? Number)?.toFloat() }.map { SliderRules.fit(o, it) }
             if (fitted.isNotEmpty()) view.values = fitted
         }
+        blueprint.floatOrNull(Attr.TRACK_HEIGHT)?.let { if (it > 0f) view.trackHeight = it.toInt() }
+        blueprint.floatOrNull(Attr.THUMB_RADIUS)?.let { if (it >= 0f) view.thumbRadius = it.toInt() }
+        blueprint.colorStateList(Attr.TRACK_COLOR_ACTIVE)?.let { view.trackActiveTintList = it }
+        blueprint.colorStateList(Attr.TRACK_COLOR_INACTIVE)?.let { view.trackInactiveTintList = it }
+        blueprint.colorStateList(Attr.THUMB_COLOR)?.let { view.thumbTintList = it }
     }
 }

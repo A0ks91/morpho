@@ -424,6 +424,18 @@ public object Attr {
     public const val IS_INDICATOR: Int = 1615
     public const val THUMB_TINT: Int = 1616
     public const val TRACK_TINT: Int = 1617
+    public const val CONTENT_INSET_START: Int = 1618
+    public const val CONTENT_INSET_END: Int = 1619
+    public const val NAV_CONTENT_DESCRIPTION: Int = 1620
+    public const val TITLE_CENTERED: Int = 1621
+    public const val PROGRESS_TINT: Int = 1622
+    public const val INDETERMINATE_TINT: Int = 1623
+    public const val IME_OPTIONS: Int = 1624
+    public const val TRACK_HEIGHT: Int = 1625
+    public const val THUMB_RADIUS: Int = 1626
+    public const val TRACK_COLOR_ACTIVE: Int = 1627
+    public const val TRACK_COLOR_INACTIVE: Int = 1628
+    public const val THUMB_COLOR: Int = 1629
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -592,6 +604,18 @@ public object Attr {
             IS_INDICATOR to "isIndicator",
             THUMB_TINT to "thumbTint",
             TRACK_TINT to "trackTint",
+            CONTENT_INSET_START to "contentInsetStart",
+            CONTENT_INSET_END to "contentInsetEnd",
+            NAV_CONTENT_DESCRIPTION to "navigationContentDescription",
+            TITLE_CENTERED to "titleCentered",
+            PROGRESS_TINT to "progressTint",
+            INDETERMINATE_TINT to "indeterminateTint",
+            IME_OPTIONS to "imeOptions",
+            TRACK_HEIGHT to "trackHeight",
+            THUMB_RADIUS to "thumbRadius",
+            TRACK_COLOR_ACTIVE to "trackColorActive",
+            TRACK_COLOR_INACTIVE to "trackColorInactive",
+            THUMB_COLOR to "thumbColor",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

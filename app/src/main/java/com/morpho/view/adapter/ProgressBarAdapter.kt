@@ -18,6 +18,8 @@ internal class ProgressBarAdapter : ViewAdapter<ProgressBar> {
             }
         })
         // After max is applied: secondaryProgress clamps to max.
+        blueprint.colorStateList(Attr.PROGRESS_TINT)?.let { view.progressTintList = it }
+        blueprint.colorStateList(Attr.INDETERMINATE_TINT)?.let { view.indeterminateTintList = it }
         blueprint.flag(Attr.INDETERMINATE)?.let { view.isIndeterminate = it }
         blueprint.getIntAttr(Attr.SECONDARY_PROGRESS).takeIf { it > 0 }?.let { view.secondaryProgress = it }
     }
