@@ -98,7 +98,7 @@ internal object ViewPool {
             adapter?.let { a ->
                 val toCreate = minOf(clampedSize, entry.maxSize) - entry.count
                 if (toCreate > 0) {
-                    repeat(toCreate) { if (!entry.offer(a.createView(context))) return@repeat }
+                    repeat(toCreate) { if (!entry.offer(fresh(a.createView(context)))) return@repeat }
                 }
             }
         }
@@ -121,7 +121,7 @@ internal object ViewPool {
             adapter?.let { a ->
                 val toCreate = (minOf(needed, entry.maxSize) - entry.count).coerceAtLeast(0)
                 if (toCreate > 0) {
-                    repeat(toCreate) { if (!entry.offer(a.createView(context))) return@repeat }
+                    repeat(toCreate) { if (!entry.offer(fresh(a.createView(context)))) return@repeat }
                 }
             }
         }
@@ -156,7 +156,7 @@ internal object ViewPool {
         }
 
         metrics.misses.incrementAndGet()
-        val createdView = (ViewFactoryRegistry.getAdapterOrFallback(type))?.createView(context)
+        val createdView = (ViewFactoryRegistry.getAdapterOrFallback(type))?.createView(context)?.let { fresh(it) }
             ?: throw IllegalArgumentException("No adapter registered for type: $type")
 
         // If persistent, store in persistent pool
@@ -218,6 +218,30 @@ internal object ViewPool {
         metrics.evictions.set(0)
     }
 
+    /** What a fresh view came with (theme background and tint), so a reset can put it back instead of leaving the view bare. */
+    private class OriginalLook(val background: android.graphics.drawable.Drawable, val tint: android.content.res.ColorStateList?)
+
+    private fun fresh(view: View): View {
+        view.background?.let { view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(it, view.backgroundTintList)) }
+        return view
+    }
+
+    private fun restoreBackground(view: View) {
+        val look = view.getTag(ORIGINAL_LOOK_TAG) as? OriginalLook
+        if (look == null) {
+            view.background = null
+            return
+        }
+        if (view.background !== look.background) {
+            val copy = look.background.constantState?.newDrawable(view.resources)?.mutate()
+            view.background = copy ?: look.background
+            // setBackground on a Material view may carry the old tint; the fresh copy starts clean.
+            view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(view.background, look.tint))
+        }
+        if (view.backgroundTintList !== look.tint) view.backgroundTintList = look.tint
+        view.background?.jumpToCurrentState()
+    }
+
     fun reset(view: View) {
         // Full reset (review round 1 #11): a recycled view must not keep a
         // stale click listener (ghost taps), text, padding or background from
@@ -233,7 +257,7 @@ internal object ViewPool {
         view.setOnFocusChangeListener(null)
         view.setOnTouchListener(null)
         com.morpho.core.interaction.InteractionController.scrub(view)
-        view.background = null
+        restoreBackground(view)
         view.setPadding(0, 0, 0, 0)
         view.layoutDirection = View.LAYOUT_DIRECTION_INHERIT
         (view as? android.widget.TextView)?.let { it.setCompoundDrawables(null, null, null, null); it.compoundDrawablePadding = 0 }
@@ -324,3 +348,5 @@ internal data class PoolMetricsSnapshot(
     val poolTypes: Int,
     val hitRate: Float
 )
+
+private const val ORIGINAL_LOOK_TAG = 0x7A0B1C2E
