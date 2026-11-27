@@ -203,7 +203,9 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
                 val parentW = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
                 val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
                 val cache = arrayOfNulls<androidx.compose.ui.layout.Placeable>(measurables.size)
-                val placed = ConstraintSolver.solve(rules, parentW, parentH) { i, ew, eh ->
+                val placed = ConstraintSolver.solve(rules, parentW, parentH, baselineOf = { i ->
+                    cache[i]?.get(androidx.compose.ui.layout.FirstBaseline)?.takeIf { it != androidx.compose.ui.layout.AlignmentLine.Unspecified } ?: -1
+                }) { i, ew, eh ->
                     val c = androidx.compose.ui.unit.Constraints(
                         minWidth = ew ?: 0, maxWidth = ew ?: parentW.coerceAtLeast(0),
                         minHeight = eh ?: 0, maxHeight = eh ?: parentH.coerceAtLeast(0)

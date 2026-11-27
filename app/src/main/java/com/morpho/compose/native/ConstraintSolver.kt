@@ -25,7 +25,9 @@ public data class ConstraintRule(
     val hStyle: Int = 0, val vStyle: Int = 0,
     /** Weights for match-constraint members of a chain (0 = equal share). */
     val hWeight: Float = 0f, val vWeight: Float = 0f,
-    val guide: Guide? = null, val barrier: BarrierSpec? = null
+    val guide: Guide? = null, val barrier: BarrierSpec? = null,
+    /** Id of the view whose text baseline this one aligns to (baselineToBaseline). */
+    val baseline: String? = null
 )
 
 /** An invisible guideline. Positions are in px; exactly one of [begin], [end], [percent] is used, in that order. */
@@ -95,7 +97,8 @@ public object ConstraintRules {
             id, left, right, top, bottom, hb, f("verticalbias", 0.5f), matchWidth, matchHeight,
             widthPercent = f("widthpercent", 0f), heightPercent = f("heightpercent", 0f), ratio = ratio, ratioBy = ratioBy,
             hStyle = style("horizontalchainstyle"), vStyle = style("verticalchainstyle"),
-            hWeight = f("horizontalweight", 0f), vWeight = f("verticalweight", 0f), guide = guide, barrier = barrier
+            hWeight = f("horizontalweight", 0f), vWeight = f("verticalweight", 0f), guide = guide, barrier = barrier,
+            baseline = target("baselinetobaseline")
         )
     }
 }
@@ -104,13 +107,14 @@ public object ConstraintRules {
 public object ConstraintSolver {
     /**
      * Handles anchors, bias, match-constraint spans, percent sizes, dimension ratio, spread / spread_inside / packed
-     * chains with weights, guidelines and barriers. Baseline alignment is not handled. Unresolvable or cyclic targets
+     * chains with weights, guidelines and barriers. Baseline alignment aligns to a target's baseline when both report one. Unresolvable or cyclic targets
      * fall back to the parent, so bad input never hangs or throws.
      *
      * @param measure size of a child given an exact width/height (null means wrap), as (w, h).
      */
     public fun solve(
         rules: List<ConstraintRule>, parentW: Int, parentH: Int,
+        baselineOf: (index: Int) -> Int = { -1 },
         measure: (index: Int, exactW: Int?, exactH: Int?) -> Pair<Int, Int>
     ): List<Placed> {
         val byId = rules.withIndex().associate { it.value.id to it.index }
@@ -264,6 +268,17 @@ public object ConstraintSolver {
                 next.remove(i)
             }
             remaining = next
+        }
+        // Baseline alignment: shift the view so its baseline matches the target's. Repeat so baseline-of-baseline chains settle.
+        repeat(rules.size) {
+            for (i in rules.indices) {
+                val t = rules[i].baseline?.let { byId[it] } ?: continue
+                if (t == i) continue
+                val me = out[i] ?: continue; val other = out[t] ?: continue
+                val mb = baselineOf(i); val tb = baselineOf(t)
+                if (mb < 0 || tb < 0) continue
+                out[i] = me.copy(y = other.y + tb - mb)
+            }
         }
         return out.map { it ?: Placed(0, 0, 0, 0) }
     }

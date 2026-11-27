@@ -148,3 +148,30 @@ class ConstraintSolverTest {
         assertEquals(BarrierSpec(Edge.LEFT, listOf("a", "b")), b.barrier)
     }
 }
+
+class ConstraintSolverBaselineTest {
+    @org.junit.Test fun baselineAlignsToTarget() {
+        val rules = listOf(
+            ConstraintRule("a", left = Anchor(PARENT, Edge.LEFT), top = Anchor(PARENT, Edge.TOP)),
+            ConstraintRule("b", left = Anchor("a", Edge.RIGHT), baseline = "a")
+        )
+        val sizes = listOf(40 to 60, 30 to 20)
+        val bases = listOf(50, 15)
+        val p = ConstraintSolver.solve(rules, 400, 400, baselineOf = { bases[it] }) { i, _, _ -> sizes[i] }
+        // a at y=0, baseline 50; b baseline 15 -> y = 35
+        org.junit.Assert.assertEquals(35, p[1].y)
+        org.junit.Assert.assertEquals(40, p[1].x)
+    }
+    @org.junit.Test fun missingBaselineKeepsPosition() {
+        val rules = listOf(
+            ConstraintRule("a", left = Anchor(PARENT, Edge.LEFT), top = Anchor(PARENT, Edge.TOP)),
+            ConstraintRule("b", left = Anchor("a", Edge.RIGHT), baseline = "a")
+        )
+        val p = ConstraintSolver.solve(rules, 400, 400) { _, _, _ -> 10 to 10 }
+        org.junit.Assert.assertEquals(0, p[1].y)
+    }
+    @org.junit.Test fun resolveParsesBaseline() {
+        val r = ConstraintRules.resolve("b", mapOf("baselinetobaseline" to "@id/a"), false, false, false)
+        org.junit.Assert.assertEquals("a", r.baseline)
+    }
+}
