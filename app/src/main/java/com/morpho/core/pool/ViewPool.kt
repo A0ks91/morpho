@@ -14,6 +14,8 @@ internal object ViewPool {
     private val typePool = ConcurrentHashMap<String, TypePoolEntry>()
 
     // Persistent views - use simple HashMap since access is typically single-threaded (UI thread)
+    // Guarded by persistentLock: acquire/release can be called from background prefetch threads too.
+    private val persistentLock = Any()
     private val persistentPool = mutableMapOf<String, View>()
     // Track persistent view identities for O(1) lookup
     private val persistentViews = mutableSetOf<View>()
@@ -35,14 +37,14 @@ internal object ViewPool {
         var head = 0
         var count = 0
 
-        fun offer(view: View): Boolean {
+        @Synchronized fun offer(view: View): Boolean {
             if (count >= maxSize) return false
             views[(head + count) % maxSize] = view
             count++
             return true
         }
 
-        fun poll(): View? {
+        @Synchronized fun poll(): View? {
             if (count == 0) return null
             val view = views[head]
             views[head] = null
@@ -51,7 +53,7 @@ internal object ViewPool {
             return view
         }
 
-        fun size(): Int = count
+        @Synchronized fun size(): Int = count
     }
 
     data class PoolMetrics(
@@ -138,7 +140,7 @@ internal object ViewPool {
 
     fun acquire(context: Context, type: String, id: String? = null, isPersistent: Boolean = false): View {
         if (isPersistent && id != null) {
-            persistentPool[id]?.let {
+            synchronized(persistentLock) { persistentPool[id] }?.let {
                 (it.parent as? ViewGroup)?.removeView(it)
                 metrics.hits.incrementAndGet()
                 return it
@@ -159,15 +161,14 @@ internal object ViewPool {
 
         // If persistent, store in persistent pool
         if (isPersistent && id != null) {
-            persistentPool[id] = createdView
-            persistentViews.add(createdView)
+            synchronized(persistentLock) { persistentPool[id] = createdView; persistentViews.add(createdView) }
         }
 
         return createdView
     }
 
     fun release(type: String, view: View) {
-        if (persistentViews.contains(view)) return
+        if (synchronized(persistentLock) { persistentViews.contains(view) }) return
 
         // Detach first: a pooled view that still has a parent corrupts both
         // the old hierarchy and the next acquire (review round 1 #11).
@@ -183,14 +184,15 @@ internal object ViewPool {
     }
 
     fun putPersistent(id: String, view: View) {
-        persistentPool[id] = view
-        persistentViews.add(view)
+        synchronized(persistentLock) { persistentPool[id] = view; persistentViews.add(view) }
     }
 
     fun removePersistent(id: String): View? {
-        val view = persistentPool.remove(id)
-        view?.let { persistentViews.remove(it) }
-        return view
+        return synchronized(persistentLock) {
+            val view = persistentPool.remove(id)
+            view?.let { persistentViews.remove(it) }
+            view
+        }
     }
 
     fun getMetrics(): PoolMetricsSnapshot {
@@ -283,7 +285,7 @@ internal object ViewPool {
     fun getStats(): PoolStats {
         var totalViews = 0
         typePool.values.forEach { totalViews += it.count }
-        return PoolStats(totalViews, persistentPool.size, typePool.size)
+        return PoolStats(totalViews, synchronized(persistentLock) { persistentPool.size }, typePool.size)
     }
 
     fun clearTransient() {
@@ -291,12 +293,12 @@ internal object ViewPool {
     }
 
     fun clearPersistent(id: String) {
-        persistentPool.remove(id)
+        synchronized(persistentLock) { persistentPool.remove(id)?.let { persistentViews.remove(it) } }
     }
 
     fun reset() {
         clearTransient()
-        persistentPool.clear()
+        synchronized(persistentLock) { persistentPool.clear(); persistentViews.clear() }
     }
 }
 

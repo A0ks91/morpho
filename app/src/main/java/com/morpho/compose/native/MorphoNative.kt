@@ -312,7 +312,7 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             androidx.compose.material3.OutlinedTextField(
                 value = value,
                 onValueChange = { value = it; spec.action?.let { a -> onAction("$a:$it") } },
-                label = if (spec.hint == null) null else ({ Text(spec.hint!!) }),
+                label = spec.hint?.let { hint -> { Text(hint) } },
                 modifier = m
             )
         }

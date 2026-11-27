@@ -52,12 +52,12 @@ internal class MorphoViewStub @JvmOverloads constructor(
         }
         
         val view: View = try {
-            val stream = if (layoutResource != null) {
-                context.assets.open(layoutResource!!)
-            } else if (layoutStream != null) {
-                layoutStream!!
-            } else {
-                throw IllegalStateException("No layout set")
+            val resource = layoutResource
+            val provided = layoutStream
+            val stream = when {
+                resource != null -> context.assets.open(resource)
+                provided != null -> provided
+                else -> throw IllegalStateException("No layout set")
             }
             Morpho.inflateSync(this, stream, cacheKey).getOrThrow()
         } catch (e: Exception) {
