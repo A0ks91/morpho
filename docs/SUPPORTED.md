@@ -52,4 +52,5 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 - NavigationView: `menuItems` + `selectedItem` (checkable). NavigationRailView (new type): `menuItems`, `selectedItem`, itemIconTint, itemTextColor, labelVisibilityMode. DrawerLayout with a NavigationView child inflates.
 - TabLayout `viewPager` ("pagerNodeId") syncs tab selection and ViewPager2 page both ways (no adapter needed).
 - DrawerLayout: drawerElevation, scrimColor, drawerLockMode. BottomSheet (new type, inside a CoordinatorLayout): peekHeight, hideable, sheetState (collapsed, expanded, hidden).
-- Known gaps (not done yet): BottomSheet, Snackbar-like containers, Compose TopAppBar.
+- Audit batch 1 (gaps found by comparing every adapter with the Android attr set, now done): TextView ellipsize, minLines, lines, autoLink, textIsSelectable, lineHeight; ImageView tint; RatingBar numStars, stepSize, isIndicator (numStars was wrongly bound to progressMax); SwitchCompat thumbTint, trackTint.
+- Known gaps (not done yet): Snackbar-like containers, Compose TopAppBar/BottomAppBar, Toolbar contentInset/navigationContentDescription/titleCentered, Slider track/thumb styling, ProgressBar tints, EditText imeOptions/inputType extras, Chip checkable/entrance extras.

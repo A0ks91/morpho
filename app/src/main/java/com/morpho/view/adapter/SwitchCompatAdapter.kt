@@ -17,6 +17,8 @@ internal class SwitchCompatAdapter : ViewAdapter<SwitchCompat> {
                 Attr.CHECKED -> sw.isChecked = value == 1
             }
         })
+        blueprint.colorStateList(Attr.THUMB_TINT)?.let { view.thumbTintList = it }
+        blueprint.colorStateList(Attr.TRACK_TINT)?.let { view.trackTintList = it }
         blueprint.typedAttrs?.let { typed ->
             view.text = typed.getString(Attr.TEXT) ?: ""
             typed.getString(Attr.SWITCH_TEXT_ON)?.let { view.textOn = it }

@@ -413,6 +413,17 @@ public object Attr {
     public const val PEEK_HEIGHT: Int = 1604
     public const val HIDEABLE: Int = 1605
     public const val SHEET_STATE: Int = 1606
+    public const val ELLIPSIZE: Int = 1607
+    public const val MIN_LINES: Int = 1608
+    public const val LINES: Int = 1609
+    public const val AUTO_LINK: Int = 1610
+    public const val TEXT_IS_SELECTABLE: Int = 1611
+    public const val LINE_HEIGHT: Int = 1612
+    public const val TINT: Int = 1613
+    public const val NUM_STARS: Int = 1614
+    public const val IS_INDICATOR: Int = 1615
+    public const val THUMB_TINT: Int = 1616
+    public const val TRACK_TINT: Int = 1617
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -570,6 +581,17 @@ public object Attr {
             PEEK_HEIGHT to "peekHeight",
             HIDEABLE to "hideable",
             SHEET_STATE to "sheetState",
+            ELLIPSIZE to "ellipsize",
+            MIN_LINES to "minLines",
+            LINES to "lines",
+            AUTO_LINK to "autoLink",
+            TEXT_IS_SELECTABLE to "textIsSelectable",
+            LINE_HEIGHT to "lineHeight",
+            TINT to "tint",
+            NUM_STARS to "numStars",
+            IS_INDICATOR to "isIndicator",
+            THUMB_TINT to "thumbTint",
+            TRACK_TINT to "trackTint",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

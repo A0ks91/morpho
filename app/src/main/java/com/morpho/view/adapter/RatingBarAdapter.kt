@@ -13,9 +13,12 @@ internal class RatingBarAdapter : ViewAdapter<RatingBar> {
             val rb = v as RatingBar
             when (attrId) {
                 Attr.RATING -> rb.rating = Float.fromBits(value)
-                Attr.PROGRESS_MAX -> rb.numStars = value
             }
         })
+        blueprint.intOrNull(Attr.NUM_STARS)?.let { if (it > 0) view.numStars = it }
+        blueprint.floatOrNull(Attr.SLIDER_STEP_SIZE)?.let { if (it > 0f) view.stepSize = it }
+        blueprint.flag(Attr.IS_INDICATOR)?.let { view.setIsIndicator(it) }
+        blueprint.floatOrNull(Attr.RATING)?.let { view.rating = it }
     }
     override fun reset(view: RatingBar) {
         MorphoTags.setBlueprintId(view, null); MorphoTags.setInteractionData(view, null)

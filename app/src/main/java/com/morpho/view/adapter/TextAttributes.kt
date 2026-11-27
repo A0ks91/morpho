@@ -51,6 +51,28 @@ internal object TextAttributes {
                 InputFilter.LengthFilter(max)
         }
         bp.flag(Attr.CURSOR_VISIBLE)?.let { view.isCursorVisible = it }
+        bp.string(Attr.ELLIPSIZE)?.trim()?.lowercase()?.let { name ->
+            when (name) {
+                "end" -> android.text.TextUtils.TruncateAt.END
+                "start" -> android.text.TextUtils.TruncateAt.START
+                "middle" -> android.text.TextUtils.TruncateAt.MIDDLE
+                "marquee" -> android.text.TextUtils.TruncateAt.MARQUEE
+                else -> null
+            }?.let { view.ellipsize = it }
+        }
+        bp.intOrNull(Attr.MIN_LINES)?.let { view.minLines = it }
+        bp.intOrNull(Attr.LINES)?.let { view.setLines(it) }
+        bp.string(Attr.AUTO_LINK)?.let { v ->
+            var mask = 0
+            for (p in v.split('|')) mask = mask or when (p.trim().lowercase()) {
+                "web" -> android.text.util.Linkify.WEB_URLS; "email" -> android.text.util.Linkify.EMAIL_ADDRESSES
+                "phone" -> android.text.util.Linkify.PHONE_NUMBERS; "map" -> android.text.util.Linkify.MAP_ADDRESSES
+                "all" -> android.text.util.Linkify.ALL; else -> 0
+            }
+            if (mask != 0) view.autoLinkMask = mask
+        }
+        bp.flag(Attr.TEXT_IS_SELECTABLE)?.let { view.setTextIsSelectable(it) }
+        bp.floatOrNull(Attr.LINE_HEIGHT)?.let { if (android.os.Build.VERSION.SDK_INT >= 28) view.lineHeight = it.toInt() }
     }
 
     fun parseStyle(s: String): Int {

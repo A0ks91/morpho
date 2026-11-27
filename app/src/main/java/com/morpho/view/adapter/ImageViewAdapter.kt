@@ -27,6 +27,7 @@ internal class ImageViewAdapter : ViewAdapter<ImageView> {
         blueprint.string(Attr.SCALE_TYPE)?.let { name ->
             SCALE_TYPE_MAP[name.replace("_", "").lowercase()]?.let { view.scaleType = it }
         }
+        blueprint.colorStateList(Attr.TINT)?.let { view.imageTintList = it }
         blueprint.flag(Attr.CROP_TO_PADDING)?.let { view.cropToPadding = it }
         blueprint.intOrNull(Attr.MAX_WIDTH)?.let { view.maxWidth = it }
         blueprint.intOrNull(Attr.MAX_HEIGHT)?.let { view.maxHeight = it }
