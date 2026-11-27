@@ -30,6 +30,24 @@ public object MorphoView {
     /** Typed lookup. Returns null when the id is missing or the view has another type. */
     public inline fun <reified T : View> findAs(root: View, id: String): T? = find(root, id) as? T
 
+    /**
+     * Finds the first view under [root] (including [root] itself, depth first) whose layout `tag`
+     * attribute equals [tag]. Tags need not be unique, unlike ids.
+     */
+    @JvmStatic
+    public fun findByTag(root: View, tag: String): View? = root.findViewWithTag(tag)
+
+    /** Typed tag lookup. Returns null when no view has the tag or it has another type. */
+    public inline fun <reified T : View> findAsByTag(root: View, tag: String): T? = findByTag(root, tag) as? T
+
+    /** Every view under [root] (inclusive) whose layout `tag` equals [tag], in tree order. */
+    @JvmStatic
+    public fun findAllByTag(root: View, tag: String): List<View> {
+        val out = ArrayList<View>()
+        walk(root) { if (tag == it.tag) out.add(it) }
+        return out
+    }
+
     /** All views under [root] (inclusive) whose layout type is [type], in tree order. */
     @JvmStatic
     public fun findAllOfType(root: View, type: String): List<View> {

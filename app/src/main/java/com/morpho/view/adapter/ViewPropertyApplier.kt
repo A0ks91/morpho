@@ -123,7 +123,9 @@ internal object ViewPropertyApplier {
      */
     fun applyAll(view: View, blueprint: ViewBlueprint, handler: AttrHandler?): Boolean {
         var changed = false
-        val packed = blueprint.packedAttrs ?: return false
+        // A node whose attributes are all strings (for example only `tag`) has no packed array;
+        // its string attributes must still be applied.
+        val packed = blueprint.packedAttrs ?: run { applyStringAttrs(view, blueprint); return false }
 
         val padding = PaddingResolver()
         var margin = 0; var ml = 0; var mt = 0; var mr = 0; var mb = 0; var hasMarginSides = false
@@ -215,7 +217,13 @@ internal object ViewPropertyApplier {
             }
         }
 
-        // String attrs — only search if string attrs exist
+        applyStringAttrs(view, blueprint)
+
+        return changed
+    }
+
+    /** String attrs (tag, transitionName, contentDescription) live in the typed store only. */
+    private fun applyStringAttrs(view: View, blueprint: ViewBlueprint) {
         blueprint.typedAttrs?.let { typed ->
             if (typed.stringKeys.isNotEmpty()) {
                 typed.getString(Attr.TRANSITION_NAME)?.let { view.transitionName = it }
@@ -223,8 +231,6 @@ internal object ViewPropertyApplier {
                 typed.getString(Attr.CONTENT_DESCRIPTION)?.let { view.contentDescription = it }
             }
         }
-
-        return changed
     }
 
     /** Single-pass with tracking — same as applyAll but returns detailed counts. */
