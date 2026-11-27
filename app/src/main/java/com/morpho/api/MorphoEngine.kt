@@ -95,7 +95,7 @@ public class MorphoEngine(
     // the per-call rebuild only threw away the cache and every async inflate
     // re-parsed the stream (full review F2).
     private val inflationService = LayoutInflationService(
-        parser, compiler, blueprintCache,
+        compiler, blueprintCache,
         dispatchers = dispatchers,
         scope = scope
     )
@@ -269,8 +269,11 @@ public class MorphoEngine(
     }
 
     private fun compileWithData(inputStream: InputStream): CompiledLayout {
-        val node = parser.parse(inputStream)
-        val dataVars = parser.getDataBlock()?.variables ?: emptyMap()
+        // Fresh parser per call: the data block lives on the parser instance,
+        // so the shared engine parser races under parallel parses (full review F11).
+        val p = MoshiStreamingParser()
+        val node = p.parse(inputStream)
+        val dataVars = p.getDataBlock()?.variables ?: emptyMap()
         return compiler.compileWithBindings(node, dataVars)
     }
 

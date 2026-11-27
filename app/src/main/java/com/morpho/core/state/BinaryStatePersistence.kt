@@ -51,7 +51,10 @@ internal object BinaryStatePersistence {
         return when (dis.readByte().toInt()) {
             TYPE_TEXT -> TextState(dis.readUTF())
             TYPE_TEXT_LONG -> {
-                val bytes = ByteArray(dis.readInt())
+                // A corrupt length must not allocate blindly (full review F12).
+                val n = dis.readInt()
+                if (n < 0 || n > dis.available()) throw java.io.IOException("corrupt state entry")
+                val bytes = ByteArray(n)
                 dis.readFully(bytes)
                 TextState(String(bytes, Charsets.UTF_8))
             }

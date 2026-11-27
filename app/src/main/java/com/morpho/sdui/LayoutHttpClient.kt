@@ -36,13 +36,34 @@ internal class UrlConnectionLayoutClient(
             c.requestMethod = "GET"
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             val code = c.responseCode
-            val body = if (code == HttpURLConnection.HTTP_OK) c.inputStream.bufferedReader().use { it.readText() } else null
+            val body = if (code == HttpURLConnection.HTTP_OK) {
+                c.inputStream.use { readBodyLimited(it) }
+            } else null
             val h = HashMap<String, String>()
             c.getHeaderField("ETag")?.let { h["etag"] = it }
             c.getHeaderField("Last-Modified")?.let { h["last-modified"] = it }
             return LayoutHttpResponse(code, c.responseMessage, body, h)
         } finally {
             c.disconnect()
+        }
+    }
+
+    internal companion object {
+        /** Layouts are UI descriptions; anything past this is a server bug or attack (full review F12). */
+        internal const val MAX_LAYOUT_BYTES = 8 * 1024 * 1024
+
+        internal fun readBodyLimited(input: java.io.InputStream): String {
+            val out = java.io.ByteArrayOutputStream(64 * 1024)
+            val buf = ByteArray(16 * 1024)
+            var total = 0
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                total += n
+                if (total > MAX_LAYOUT_BYTES) throw java.io.IOException("layout larger than $MAX_LAYOUT_BYTES bytes")
+                out.write(buf, 0, n)
+            }
+            return out.toString(Charsets.UTF_8.name())
         }
     }
 }

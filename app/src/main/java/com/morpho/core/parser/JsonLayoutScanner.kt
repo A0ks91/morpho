@@ -44,6 +44,8 @@ internal class JsonLayoutScanner(private val s: String) {
             } while (next(','))
         }
         expect('}')
+        ws()
+        if (p < n) fail("Unexpected trailing content after the layout document")
         return root ?: throw IllegalArgumentException("Layout missing 'root' element")
     }
 

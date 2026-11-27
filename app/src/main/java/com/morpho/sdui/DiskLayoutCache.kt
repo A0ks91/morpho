@@ -68,10 +68,16 @@ internal class DiskLayoutCache(private val dir: File) {
             require(inp.readInt() == MAGIC && inp.readUnsignedByte() == FORMAT) { "not an MRPC entry" }
             val version = inp.readInt(); val at = inp.readLong()
             val etag = readOpt(inp); val lm = readOpt(inp)
-            val body = ByteArray(inp.readInt()).also { inp.readFully(it) }
+            val body = ByteArray(boundedSize(inp, inp.readInt())).also { inp.readFully(it) }
             val binLen = inp.readInt()
-            val bin = if (binLen < 0) null else ByteArray(binLen).also { inp.readFully(it) }
+            val bin = if (binLen < 0) null else ByteArray(boundedSize(inp, binLen)).also { inp.readFully(it) }
             return SduiEngine.CachedLayout(String(body, Charsets.UTF_8), version, etag, lm, at, bin)
+        }
+
+        /** A corrupt length must not allocate beyond what the entry actually holds (full review F12). */
+        private fun boundedSize(inp: DataInputStream, n: Int): Int {
+            require(n >= 0 && n <= inp.available()) { "corrupt length $n" }
+            return n
         }
 
         private fun writeOpt(out: DataOutputStream, s: String?) {

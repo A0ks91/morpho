@@ -32,11 +32,10 @@ import java.util.concurrent.ConcurrentHashMap
  * - onError is always called on failure (previously the caller hung forever).
  * - The fake fallback that returned container.getChildAt(0) as "success" is
  *   gone: a failure is a failure.
- * - prefetch parses on a background thread with a fresh parser per item
- *   (the shared parser has instance-level buffers and is not re-entrant).
+ * - every parse uses a fresh parser: the data block lives on the parser
+ *   instance, so a shared parser races under parallel parses (F11).
  */
 internal class LayoutInflationService(
-    private val parser: MoshiStreamingParser,
     private val compiler: BlueprintCompiler,
     private val blueprintCache: BlueprintCache,
     private val dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
@@ -79,7 +78,7 @@ internal class LayoutInflationService(
                             ?.let { com.morpho.core.parser.CompiledLayout(it) }
                         ?: parseAndCacheCompiled(inputStream, cacheKey)
                 } else {
-                    inputStream.use { compiler.compileWithBindings(parser.parse(it)) }
+                    parseFresh(inputStream)
                 }
                 withContext(dispatchers.main) {
                     val view = show(container, compiled.blueprint)
@@ -102,10 +101,23 @@ internal class LayoutInflationService(
     private val compiledCacheLock = Any()
 
     private fun parseAndCacheCompiled(inputStream: InputStream, cacheKey: String): com.morpho.core.parser.CompiledLayout {
-        val compiled = inputStream.use { compiler.compileWithBindings(parser.parse(it)) }
+        val compiled = parseFresh(inputStream)
         blueprintCache.put(cacheKey, compiled.blueprint)
         synchronized(compiledCacheLock) { compiledCache[cacheKey] = compiled }
         return compiled
+    }
+
+    /**
+     * Parses with a fresh parser and compiles with its data block. The data
+     * block lives on the parser instance, so sharing the engine parser raced
+     * under parallel parses (full review F11); a fresh parser per parse also
+     * lets the async path hand data-variable defaults to the compiler like
+     * the sync path does.
+     */
+    private fun parseFresh(inputStream: InputStream): com.morpho.core.parser.CompiledLayout {
+        val p = MoshiStreamingParser()
+        val node = inputStream.use { p.parse(it) }
+        return compiler.compileWithBindings(node, p.getDataBlock()?.variables ?: emptyMap())
     }
 
     private fun parseAndCache(inputStream: InputStream, cacheKey: String): ViewBlueprint =
@@ -168,7 +180,7 @@ internal class LayoutInflationService(
                     ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
                     ?: parseAndCache(inputStream, cacheKey)
             } else {
-                inputStream.use { compiler.compile(parser.parse(it)) }
+                parseFresh(inputStream).blueprint
             }
             InflationResult.success(show(container, blueprint))
         } catch (e: Exception) {
@@ -187,8 +199,8 @@ internal class LayoutInflationService(
                 if (blueprintCache.contains(cacheKey)) return@launch
                 // Precompiled blueprints are already in memory; no parse needed.
                 if (GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null) return@launch
-                inputStream.use { compiler.compile(parser.parse(it)) }
-                    .let { blueprintCache.put(cacheKey, it) }
+                parseFresh(inputStream)
+                    .blueprint.let { blueprintCache.put(cacheKey, it) }
             } catch (e: Exception) {
                 Log.w(TAG, "Prefetch failed for key: $cacheKey", e)
             }
@@ -220,7 +232,7 @@ internal class LayoutInflationService(
      */
     fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
         return try {
-            Result.success(inputStream.use { compiler.compile(parser.parse(it)) })
+            Result.success(parseFresh(inputStream).blueprint)
         } catch (e: Exception) {
             Result.failure(e)
         }
