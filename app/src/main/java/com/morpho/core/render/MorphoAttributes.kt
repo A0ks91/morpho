@@ -351,6 +351,25 @@ public object Attr {
     public const val SLIDER_VALUE: Int = 1503
     public const val SLIDER_VALUES: Int = 1504
 
+    // CalendarView attributes (1510-1519)
+    public const val CAL_DATE: Int = 1510
+    public const val CAL_MIN_DATE: Int = 1511
+    public const val CAL_MAX_DATE: Int = 1512
+    public const val CAL_FIRST_DAY_OF_WEEK: Int = 1513
+
+    // SearchView attributes (1520-1529)
+    public const val SEARCH_QUERY_HINT: Int = 1520
+    public const val SEARCH_QUERY: Int = 1521
+    public const val SEARCH_ICONIFIED: Int = 1522
+    public const val SEARCH_SUBMIT_ENABLED: Int = 1523
+
+    // AutoCompleteTextView attributes (1530-1539)
+    public const val AC_COMPLETION_HINT: Int = 1530
+    public const val AC_THRESHOLD: Int = 1531
+
+    // VideoView attributes (1540-1549)
+    public const val VIDEO_URI: Int = 1540
+
     public const val CUSTOM_ATTR_START: Int = CustomAttributes.CUSTOM_ATTR_START
 
     /**
@@ -465,6 +484,18 @@ public object Attr {
             ON_LAYOUT_CHANGE to "onLayoutChange",
             ON_CONTEXT_CLICK to "onContextClick",
             ON_REFRESH to "onRefresh",
+
+            CAL_DATE to "date",
+            CAL_MIN_DATE to "minDate",
+            CAL_MAX_DATE to "maxDate",
+            CAL_FIRST_DAY_OF_WEEK to "firstDayOfWeek",
+            SEARCH_QUERY_HINT to "queryHint",
+            SEARCH_QUERY to "query",
+            SEARCH_ICONIFIED to "iconified",
+            SEARCH_SUBMIT_ENABLED to "submitButtonEnabled",
+            AC_COMPLETION_HINT to "completionHint",
+            AC_THRESHOLD to "completionThreshold",
+            VIDEO_URI to "videoUri",
 
             // Accessibility (500-505)
             CONTENT_DESCRIPTION to "contentDescription",

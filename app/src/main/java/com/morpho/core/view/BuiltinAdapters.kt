@@ -217,6 +217,10 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("Chronometer", TextWidgetAdapter(::Chronometer))
         ViewFactoryRegistry.register("Spinner", SimpleViewAdapter(::Spinner))
         ViewFactoryRegistry.register("ViewFlipper", SimpleViewAdapter(::ViewFlipper))
+        ViewFactoryRegistry.register("CalendarView", CalendarViewAdapter())
+        ViewFactoryRegistry.register("SearchView", SearchViewAdapter())
+        ViewFactoryRegistry.register("AutoCompleteTextView", AutoCompleteAdapter())
+        ViewFactoryRegistry.register("VideoView", VideoViewAdapter())
         ViewFactoryRegistry.register("MaterialDivider", SimpleViewAdapter(::MaterialDivider))
         ViewFactoryRegistry.register("FloatingActionButton", SubclassAdapter(::FloatingActionButton, ImageViewAdapter()))
         ViewFactoryRegistry.register("MaterialCardView", SubclassAdapter(::MaterialCardView, CardViewAdapter()))
@@ -258,6 +262,7 @@ internal object BuiltinAdapters {
         // Shared-adapter widgets
         "EditText", "AppCompatEditText", "TextInputEditText", "CheckBox", "RadioButton", "RadioGroup",
         "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Switch", "TextClock", "Chronometer",
+        "CalendarView", "SearchView", "AutoCompleteTextView", "VideoView",
         "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout",
         "Slider", "RangeSlider", "DrawerLayout", "NavigationView", "CollapsingToolbarLayout", "BottomAppBar",
         "MaterialSwitch", "LinearProgressIndicator", "CircularProgressIndicator", "FlexboxLayout", "SwipeRefreshLayout"
