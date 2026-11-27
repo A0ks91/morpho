@@ -396,6 +396,8 @@
         "tabTextColor",
         "tabUnboundedRipple",
         "tabs",
+        "tabsAutoRefresh",
+        "tabsSmoothScroll",
         "tag",
         "text",
         "textAlignment",

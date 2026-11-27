@@ -1,5 +1,6 @@
 package com.morpho.core.inflate
 
+import com.morpho.view.adapter.flag
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -92,7 +93,7 @@ internal class ViewInflator(private val context: Context) {
             if (view is com.google.android.material.tabs.TabLayout) {
                 // TabLayout only accepts TabItem children, so tabs are built from the blueprint instead.
                 com.morpho.view.adapter.TabChildren.populate(view, blueprint)
-                com.morpho.view.adapter.TabPagerLink.remember(view, blueprint.getStringAttr(Attr.VIEW_PAGER))
+                com.morpho.view.adapter.TabPagerLink.remember(view, blueprint.getStringAttr(Attr.VIEW_PAGER), blueprint.flag(Attr.TAB_AUTO_REFRESH) ?: true, blueprint.flag(Attr.TAB_SMOOTH_SCROLL) ?: true)
             } else for (childBlueprint in blueprint.children) {
                 val childView = inflateInternal(childBlueprint)
                 val layoutParams = createLayoutParams(view, childBlueprint.layoutParams)

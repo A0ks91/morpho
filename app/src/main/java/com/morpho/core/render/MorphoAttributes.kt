@@ -461,6 +461,8 @@ public object Attr {
     public const val LIST_TRANSCRIPT_MODE: Int = 1652
     public const val FAB_MAX_IMAGE_SIZE: Int = 1653
     public const val APPBAR_LIFT_ON_SCROLL: Int = 1654
+    public const val TAB_AUTO_REFRESH: Int = 1655
+    public const val TAB_SMOOTH_SCROLL: Int = 1656
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -666,6 +668,8 @@ public object Attr {
             LIST_TRANSCRIPT_MODE to "transcriptMode",
             FAB_MAX_IMAGE_SIZE to "maxImageSize",
             APPBAR_LIFT_ON_SCROLL to "liftOnScroll",
+            TAB_AUTO_REFRESH to "tabsAutoRefresh",
+            TAB_SMOOTH_SCROLL to "tabsSmoothScroll",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",
