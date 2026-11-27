@@ -4,7 +4,7 @@
 [![Android](https://img.shields.io/badge/android-API%2024%2B-green.svg)]()
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)]()
 
-Morpho inflates native Android UI from JSON at runtime. No XML, no recompile. It works on API 24 and up.
+Morpho inflates native Android UI at runtime from JSON, MorphoML, Android XML or MRPH binary. No recompile, works on API 24 and up.
 
 ## Install
 
@@ -39,9 +39,17 @@ MorphoLayout(state, loading = { CircularProgressIndicator() }, failed = { Text(i
 // or in one call: MorphoLayout(json, loading = { ... }, failed = { ... })
 ```
 
+There is also a native Compose renderer for a growing subset (LinearLayout, FrameLayout, ScrollView, TextView, Button) that draws real composables instead of hosting Views:
+
+```kotlin
+MorphoNative(json, onAction = { action -> /* button clicks */ })
+```
+
 Dependency injection: `Morpho` is a static facade over a `MorphoEngine`. Create your own `MorphoEngine(dispatchers, parser, compiler)` for tests or when you want no global state.
 
-## Layout format
+## Layout formats
+
+JSON:
 
 ```json
 {
@@ -57,22 +65,27 @@ Dependency injection: `Morpho` is a static facade over a `MorphoEngine`. Create 
 }
 ```
 
-Morpho also has its own, shorter language, MorphoML (see `docs/LANGUAGE.md`); the engine detects it automatically.
+The same tree can be written three other ways, auto-detected on inflation:
+
+- **MorphoML**, Morpho's own shorter language: `docs/LANGUAGE.md`.
+- **Android XML** layouts, converted by `AndroidXmlImporter` (string resources resolve; `include`, `fragment` and `ViewStub` are skipped with a warning): `docs/XML_IMPORT.md`.
+- **MRPH binary**, a compact pre-compiled form: `docs/BINARY.md`.
 
 A JSON layout file has a `root` node. Each node has a `type`, optional `id`, `attributes` (static values), `layoutParams`, `bindings` (attribute name to expression), `interaction`, `accessibility` and `children`.
 
-Binding expressions use `@{...}` (one way) and `@={...}` (two way). Values are typed (Int, Float, Boolean, String, null). Supported: `+ - * /`, comparisons, `== !=`, `&& || !` (and `and or not`), `cond ? a : b`, and string literals.
+Binding expressions use `@{...}` (one way) and `@={...}` (two way: text, `checked` on Switch/CheckBox, `progress` on SeekBar, `rating` on RatingBar). Values are typed (Int, Float, Boolean, String, null). Supported: `+ - * /`, comparisons, `== !=`, `&& || !` (and `and or not`), `cond ? a : b`, and string literals.
 
 Editor support: point your editor at `docs/morpho-layout.schema.json` for completion and validation of `type` and attribute names. A unit test keeps it in step with the code.
 
 ## Extension points
 
-Code can also be added at runtime: see docs/RUNTIME_MODULES.md (`MorphoModules.load`, hash-checked, replace with rollback).
+Code can also be added at runtime: see `docs/RUNTIME_MODULES.md` (`MorphoModules.load`, hash-checked, replace with rollback).
 
 | Point | API |
 |-------|-----|
 | Custom view type | `ViewFactoryRegistry.register("MyView", MyViewAdapter())` |
 | Custom action | `ActionRegistry.register("share", object : ActionHandler { override fun handle(context, view, binding) { ... } })` |
+| Navigation actions | `MorphoNavigation.install(allowedRoutes) { ctx, route -> ... }` adds `navigate`/`back` with a route allow-list |
 | Server-driven layouts | `SduiEngine(context, baseUrl)` with ETag caching, retry and request dedup |
 | Threads and tests | pass a `MorphoDispatchers` to `MorphoEngine` |
 
@@ -89,6 +102,12 @@ RecyclerView takes `layoutManager` (`linear`, `grid`, `staggered`), `spanCount`,
 
 FlexboxLayout and SwipeRefreshLayout are built in. Apps using the library get `swiperefreshlayout` and `flexbox` as transitive dependencies.
 
+## Performance
+
+Compiled layouts are cached on disk (MRPC container) so warm starts skip text parsing. Static views can be marked `cacheLayer="true"` in any format to get a hardware layer; unmarked views are untouched and the default is off. Measured JVM numbers live in `docs/PERFORMANCE.md`.
+
+For development, `HotReload` (debuggable apps only) polls a layout URL on your dev machine and re-delivers changed JSON without a rebuild.
+
 ## State
 
 `MorphoViewModel` exposes one immutable `MorphoUiState` as a `StateFlow`. Change it through its methods only.
@@ -96,6 +115,8 @@ FlexboxLayout and SwipeRefreshLayout are built in. Apps using the library get `s
 ## Modules
 
 - `:app` is the library (`com.morpho`).
+- `:ksp-processor` generates view adapters from annotations at compile time.
+- `morpho-gradle-plugin` (included build) wires the processor and layout assets into app builds.
 - `:sample` is a demo application that depends on `:app`.
 
 ## Build and test
@@ -110,4 +131,4 @@ Publishing is configured in `app/build.gradle.kts` (`publishToMavenLocal` works 
 
 ## Status
 
-Compose support hosts Morpho Views inside Compose. A native Compose renderer is planned. See `IMPROVEMENT_PLAN.md` and the review File for known gaps.
+Current docs: `docs/API_REFERENCE.md`, `docs/LANGUAGE.md`, `docs/XML_IMPORT.md`, `docs/BINARY.md`, `docs/RUNTIME_MODULES.md`, `docs/PERFORMANCE.md`. Changes are in `CHANGELOG.md`.
