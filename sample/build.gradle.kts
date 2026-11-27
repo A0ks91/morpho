@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.material)
     ksp(project(":ksp-processor"))
+    ksp(project(":ksp-roundtwo-fixture"))
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

@@ -31,3 +31,4 @@ include(":ksp-processor")
 // are generated as Attr constant references read from MorphoAttributes.kt (the
 // single source of truth), and custom attributes resolve at runtime through
 // Attr.registerCustomAttr.
+include(":ksp-roundtwo-fixture")
