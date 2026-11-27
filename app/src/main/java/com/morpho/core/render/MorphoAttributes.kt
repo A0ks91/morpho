@@ -439,6 +439,23 @@ public object Attr {
     public const val END_ICON_MODE: Int = 1630
     public const val CARD_CHECKABLE: Int = 1631
     public const val ACTION_TEXT: Int = 1632
+    public const val JAVASCRIPT_ENABLED: Int = 1633
+    public const val DOM_STORAGE: Int = 1634
+    public const val USER_AGENT: Int = 1635
+    public const val WEB_URL: Int = 1636
+    public const val WEB_HTML: Int = 1637
+    public const val SUPPORT_ZOOM: Int = 1638
+    public const val VIDEO_LOOP: Int = 1639
+    public const val VIDEO_AUTOPLAY: Int = 1640
+    public const val MEDIA_CONTROLLER: Int = 1641
+    public const val CHIP_ICON_TINT: Int = 1642
+    public const val CHIP_START_PADDING: Int = 1643
+    public const val CHIP_END_PADDING: Int = 1644
+    public const val TEXT_START_PADDING: Int = 1645
+    public const val TEXT_END_PADDING: Int = 1646
+    public const val CARD_RIPPLE_COLOR: Int = 1647
+    public const val CARD_STROKE_COLOR: Int = 1648
+    public const val CARD_STROKE_WIDTH: Int = 1649
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -622,6 +639,23 @@ public object Attr {
             END_ICON_MODE to "endIconMode",
             CARD_CHECKABLE to "cardCheckable",
             ACTION_TEXT to "actionText",
+            JAVASCRIPT_ENABLED to "javaScriptEnabled",
+            DOM_STORAGE to "domStorageEnabled",
+            USER_AGENT to "userAgent",
+            WEB_URL to "url",
+            WEB_HTML to "html",
+            SUPPORT_ZOOM to "supportZoom",
+            VIDEO_LOOP to "loop",
+            VIDEO_AUTOPLAY to "autoplay",
+            MEDIA_CONTROLLER to "mediaController",
+            CHIP_ICON_TINT to "chipIconTint",
+            CHIP_START_PADDING to "chipStartPadding",
+            CHIP_END_PADDING to "chipEndPadding",
+            TEXT_START_PADDING to "textStartPadding",
+            TEXT_END_PADDING to "textEndPadding",
+            CARD_RIPPLE_COLOR to "cardRippleColor",
+            CARD_STROKE_COLOR to "cardStrokeColor",
+            CARD_STROKE_WIDTH to "cardStrokeWidth",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

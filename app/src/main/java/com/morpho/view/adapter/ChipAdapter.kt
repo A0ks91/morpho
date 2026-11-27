@@ -55,6 +55,11 @@ internal class ChipAdapter : ViewAdapter<Chip> {
             view.checkedIcon = androidx.core.content.ContextCompat.getDrawable(view.context, checkedIconRes)
             view.isCheckedIconVisible = checkedIconVisible != 0
         }
+        blueprint.colorStateList(Attr.CHIP_ICON_TINT)?.let { view.chipIconTint = it }
+        blueprint.floatOrNull(Attr.CHIP_START_PADDING)?.let { view.chipStartPadding = it }
+        blueprint.floatOrNull(Attr.CHIP_END_PADDING)?.let { view.chipEndPadding = it }
+        blueprint.floatOrNull(Attr.TEXT_START_PADDING)?.let { view.textStartPadding = it }
+        blueprint.floatOrNull(Attr.TEXT_END_PADDING)?.let { view.textEndPadding = it }
         blueprint.colorStateList(Attr.CHECKED_ICON_TINT)?.let { view.checkedIconTint = it }
         blueprint.colorStateList(Attr.CHIP_BACKGROUND_COLOR)?.let { view.chipBackgroundColor = it }
         blueprint.colorStateList(Attr.CHIP_STROKE_COLOR)?.let { view.chipStrokeColor = it }

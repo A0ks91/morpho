@@ -11,6 +11,9 @@ internal class CardViewAdapter : ViewAdapter<CardView> {
 
     override fun applyAttributes(view: CardView, blueprint: ViewBlueprint) {
         if (view is com.google.android.material.card.MaterialCardView) {
+            blueprint.colorStateList(Attr.CARD_RIPPLE_COLOR)?.let { view.rippleColor = it }
+            blueprint.colorStateList(Attr.CARD_STROKE_COLOR)?.let { view.setStrokeColor(it) }
+            blueprint.floatOrNull(Attr.CARD_STROKE_WIDTH)?.let { view.strokeWidth = it.toInt() }
             blueprint.flag(Attr.CARD_CHECKABLE)?.let { view.isCheckable = it }
             blueprint.flag(Attr.CHECKED)?.let { if (view.isCheckable) view.isChecked = it }
         }

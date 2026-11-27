@@ -61,5 +61,9 @@ internal class VideoViewAdapter : ViewAdapter<VideoView> {
     override fun applyAttributes(view: VideoView, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.getStringAttr(Attr.VIDEO_URI)?.let { view.setVideoURI(android.net.Uri.parse(it)) }
+        if (blueprint.flag(Attr.MEDIA_CONTROLLER) == true) view.setMediaController(android.widget.MediaController(view.context).also { it.setAnchorView(view) })
+        val loop = blueprint.flag(Attr.VIDEO_LOOP) == true
+        val auto = blueprint.flag(Attr.VIDEO_AUTOPLAY) == true
+        if (loop || auto) view.setOnPreparedListener { mp -> mp.isLooping = loop; if (auto) view.start() }
     }
 }

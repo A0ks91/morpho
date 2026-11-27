@@ -95,4 +95,26 @@ class AttrGapsTest {
         val n = inflate("Snackbar", "\"text\":\"Plain\"") as com.morpho.view.adapter.MorphoSnackbar
         assertEquals(View.GONE, n.action.visibility)
     }
+
+    @Test fun chipExtras() {
+        val c = inflate("Chip", "\"text\":\"x\",\"chipIconTint\":\"#FF0000\",\"chipStartPadding\":\"3px\",\"chipEndPadding\":\"4px\",\"textStartPadding\":\"5px\",\"textEndPadding\":\"6px\"") as com.google.android.material.chip.Chip
+        assertEquals(android.graphics.Color.RED, c.chipIconTint!!.defaultColor)
+        assertEquals(3f, c.chipStartPadding); assertEquals(4f, c.chipEndPadding); assertEquals(5f, c.textStartPadding); assertEquals(6f, c.textEndPadding)
+    }
+
+    @Test fun cardRippleAndStroke() {
+        val c = inflate("MaterialCardView", "\"cardRippleColor\":\"#FF00FF00\",\"cardStrokeColor\":\"#FF0000FF\",\"cardStrokeWidth\":\"3px\"") as com.google.android.material.card.MaterialCardView
+        assertEquals(3, c.strokeWidth); assertEquals(android.graphics.Color.BLUE, c.strokeColor)
+        assertEquals(android.graphics.Color.GREEN, c.rippleColor!!.defaultColor)
+    }
+
+    @Test fun webViewSettingsAndSafeUrls() {
+        val w = inflate("WebView", "\"javaScriptEnabled\":true,\"domStorageEnabled\":true,\"userAgent\":\"MorphoTest\",\"url\":\"https://example.com/a\"") as android.webkit.WebView
+        assertTrue(w.settings.javaScriptEnabled); assertTrue(w.settings.domStorageEnabled); assertEquals("MorphoTest", w.settings.userAgentString)
+        assertEquals("https://example.com/a", w.url)
+        val off = inflate("WebView", "\"url\":\"javascript:alert(1)\"") as android.webkit.WebView
+        assertTrue(!off.settings.javaScriptEnabled); assertTrue(off.url == null || !off.url!!.startsWith("javascript"))
+    }
+
+    @Test fun videoViewOptionsDoNotCrash() { inflate("VideoView", "\"loop\":true,\"autoplay\":true,\"mediaController\":true") }
 }
