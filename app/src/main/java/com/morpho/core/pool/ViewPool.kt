@@ -227,6 +227,7 @@ internal object ViewPool {
         view.background = null
         view.setPadding(0, 0, 0, 0)
         view.layoutDirection = View.LAYOUT_DIRECTION_INHERIT
+        (view as? android.widget.TextView)?.let { it.setCompoundDrawables(null, null, null, null); it.compoundDrawablePadding = 0 }
         view.contentDescription = null
         view.visibility = View.VISIBLE
         view.alpha = 1f

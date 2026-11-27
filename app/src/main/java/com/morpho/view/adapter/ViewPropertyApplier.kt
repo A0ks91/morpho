@@ -62,6 +62,7 @@ internal object ViewPropertyApplier {
             }
             if (dir != null) view.layoutDirection = dir
         }
+        if (view is android.widget.TextView) applyCompoundDrawables(view, blueprint)
         if (view is android.view.ViewGroup) {
             blueprint.string(Attr.LAYOUT_ANIMATION)?.let { ref ->
                 val id = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "anim")
@@ -73,6 +74,23 @@ internal object ViewPropertyApplier {
                 val id = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "style")
                 if (id != 0) view.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder(ctx, id, 0).build()
             }
+        }
+    }
+
+    /**
+     * `drawableStart/End` follow the layout direction (they use the relative setter); `drawableLeft/Right`
+     * are absolute. Start/End win when both a logical and an absolute drawable name the same side.
+     */
+    private fun applyCompoundDrawables(tv: android.widget.TextView, blueprint: ViewBlueprint) {
+        val names = intArrayOf(Attr.DRAWABLE_START, Attr.DRAWABLE_END, Attr.DRAWABLE_LEFT, Attr.DRAWABLE_RIGHT, Attr.DRAWABLE_TOP, Attr.DRAWABLE_BOTTOM)
+        if (names.none { blueprint.string(it) != null }) return
+        fun d(id: Int) = blueprint.string(id)?.let { com.morpho.core.render.MorphoResources.drawable(tv.context, it) }
+        val start = d(Attr.DRAWABLE_START); val end = d(Attr.DRAWABLE_END)
+        val top = d(Attr.DRAWABLE_TOP); val bottom = d(Attr.DRAWABLE_BOTTOM)
+        if (start != null || end != null) {
+            tv.setCompoundDrawablesRelativeWithIntrinsicBounds(start, top, end, bottom)
+        } else {
+            tv.setCompoundDrawablesWithIntrinsicBounds(d(Attr.DRAWABLE_LEFT), top, d(Attr.DRAWABLE_RIGHT), bottom)
         }
     }
 
@@ -133,6 +151,7 @@ internal object ViewPropertyApplier {
                 Attr.HAPTIC_FEEDBACK_ENABLED -> { val b = v == 1; if (view.isHapticFeedbackEnabled != b) { view.isHapticFeedbackEnabled = b; changed = true } }
                 Attr.SCROLLBAR_FADE_DURATION -> { view.scrollBarFadeDuration = v; changed = true }
                 Attr.SCROLLBAR_STYLE -> { view.scrollBarStyle = v; changed = true }
+                Attr.DRAWABLE_PADDING -> { (view as? android.widget.TextView)?.let { if (it.compoundDrawablePadding != v) { it.compoundDrawablePadding = v; changed = true } } }
                 Attr.TEXT_DIRECTION -> { if (view.textDirection != v) { view.textDirection = v; changed = true } }
                 Attr.TEXT_ALIGNMENT -> { if (view.textAlignment != v) { view.textAlignment = v; changed = true } }
                 Attr.VERTICAL_SCROLLBAR_ENABLED -> { val b = v == 1; if (view.isVerticalScrollBarEnabled != b) { view.isVerticalScrollBarEnabled = b; changed = true } }

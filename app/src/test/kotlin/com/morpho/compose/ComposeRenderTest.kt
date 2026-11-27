@@ -1,0 +1,124 @@
+package com.morpho.compose
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import com.morpho.compose.nativeui.LocalMorphoLists
+import com.morpho.compose.nativeui.MorphoNative
+import com.morpho.compose.nativeui.NativeMapper
+import com.morpho.core.parser.MoshiStreamingParser
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
+
+/** Real composition on the JVM: layout bounds, directions, lists, constraints and visibility. Pixel capture times out under Robolectric, so colors are not asserted. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ComposeRenderTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun show(json: String, dir: LayoutDirection = LayoutDirection.Ltr, lists: Map<String, List<Map<String, Any?>>> = emptyMap(),
+                     width: Int = 300) {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides dir, LocalMorphoLists provides lists) {
+                androidx.compose.foundation.layout.Box(Modifier.width(width.dp).testTag("root")) {
+                    MorphoNative(NativeMapper.map(node), Modifier) {}
+                }
+            }
+        }
+    }
+
+    private fun left(text: String) = rule.onNodeWithText(text).getBoundsInRoot().left.value
+    private fun right(text: String) = rule.onNodeWithText(text).getBoundsInRoot().right.value
+
+    private val row = """{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"layoutParams":{"width":"match_parent"},"children":[
+        {"type":"TextView","attributes":{"text":"first"}},{"type":"TextView","attributes":{"text":"second"}}]}"""
+
+    @Test fun rowOrderFollowsDirection() {
+        show(row, LayoutDirection.Ltr)
+        assertTrue(left("first") < left("second"))
+    }
+
+    @Test fun rowOrderMirrorsInRtl() {
+        show(row, LayoutDirection.Rtl)
+        assertTrue("first must sit right of second in RTL", left("first") > left("second"))
+    }
+
+    @Test fun layoutDirectionAttrForcesRtlInsideLtr() {
+        show(row.replaceFirst("\"attributes\":{\"orientation\"", "\"attributes\":{\"layoutDirection\":\"rtl\",\"orientation\""), LayoutDirection.Ltr)
+        assertTrue(left("first") > left("second"))
+    }
+
+    private fun aligned(g: String) = """{"type":"FrameLayout","layoutParams":{"width":"match_parent"},"children":[
+        {"type":"TextView","attributes":{"text":"x","gravity":"$g"},"layoutParams":{"width":"match_parent"}}]}"""
+
+    private fun wrapped(g: String) = """{"type":"FrameLayout","attributes":{"gravity":"$g"},"layoutParams":{"width":"match_parent"},"children":[
+        {"type":"TextView","attributes":{"text":"x"}}]}"""
+
+    @Test fun gravityStartAndEndMirrorInRtl() {
+        show(wrapped("start"), LayoutDirection.Ltr); assertTrue(left("x") < 5f)
+    }
+    @Test fun gravityStartIsRightInRtl() {
+        show(wrapped("start"), LayoutDirection.Rtl); assertTrue(right("x") > 295f)
+    }
+    @Test fun gravityLeftAndRightStayPutInRtl() {
+        show(wrapped("left"), LayoutDirection.Rtl); assertTrue("left stays left", left("x") < 5f)
+    }
+    @Test fun gravityRightStaysRightInLtr() {
+        show(wrapped("right"), LayoutDirection.Ltr); assertTrue(right("x") > 295f)
+    }
+
+    private val padded = """{"type":"FrameLayout","layoutParams":{"width":"match_parent"},"children":[
+        {"type":"TextView","attributes":{"text":"p","paddingStart":"40dp"}}]}"""
+
+    @Test fun paddingStartInLtrIsOnTheLeft() {
+        show(padded, LayoutDirection.Ltr); assertTrue(left("p") >= 39f)
+    }
+    @Test fun paddingStartInRtlIsOnTheRight() {
+        show(padded, LayoutDirection.Rtl)
+        assertEquals(260f, right("p"), 1f)
+    }
+
+    @Test fun goneViewsAreNotComposed() {
+        show("""{"type":"LinearLayout","children":[{"type":"TextView","attributes":{"text":"shown"}},
+            {"type":"TextView","attributes":{"text":"hidden","visibility":"gone"}}]}""")
+        rule.onNodeWithText("shown").assertIsDisplayed()
+        rule.onNodeWithText("hidden").assertDoesNotExist()
+    }
+
+    @Test fun listRendersEveryItemFromTheBoundData() {
+        show("""{"type":"RecyclerView","id":"feed","children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}""",
+            lists = mapOf("feed" to listOf(mapOf("title" to "one"), mapOf("title" to "two"), mapOf("title" to "three"))))
+        rule.onNodeWithText("one").assertIsDisplayed(); rule.onNodeWithText("two").assertIsDisplayed()
+        rule.onNodeWithText("three").assertIsDisplayed()
+        assertTrue(rule.onNodeWithText("one").getBoundsInRoot().top.value < rule.onNodeWithText("two").getBoundsInRoot().top.value)
+    }
+
+    private val constraint = """{"type":"ConstraintLayout","layoutParams":{"width":"match_parent","height":"100dp"},"children":[
+        {"type":"TextView","id":"a","attributes":{"text":"A"},"layoutParams":{"layout_constraintStart_toStartOf":"parent","layout_constraintTop_toTopOf":"parent"}},
+        {"type":"TextView","id":"b","attributes":{"text":"B"},"layoutParams":{"layout_constraintStart_toEndOf":"@id/a","layout_constraintTop_toTopOf":"parent"}}]}"""
+
+    @Test fun constraintStartToEndLaysOutLeftToRight() {
+        show(constraint, LayoutDirection.Ltr)
+        assertTrue(left("A") < 5f); assertTrue(left("B") >= right("A") - 0.5f)
+    }
+
+    @Test fun constraintStartToEndMirrorsInRtl() {
+        show(constraint, LayoutDirection.Rtl)
+        assertTrue("A pinned to the right edge", right("A") > 295f)
+        assertTrue("B sits left of A", right("B") <= left("A") + 0.5f)
+    }
+}

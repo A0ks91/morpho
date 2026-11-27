@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug and unit-test builds resolve RTL for real; apps choose their own setting in release. -->
+    <application android:supportsRtl="true" />
+</manifest>

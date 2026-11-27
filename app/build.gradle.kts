@@ -55,6 +55,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = false
     }
+    testOptions {
+        unitTests { isIncludeAndroidResources = true }
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -108,6 +111,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.core)
 
     testFixturesImplementation(libs.junit)

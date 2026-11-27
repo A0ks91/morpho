@@ -383,6 +383,13 @@ public object Attr {
     public const val DESCENDANT_FOCUSABILITY: Int = 1559
     public const val JUSTIFICATION_MODE: Int = 1560
     public const val LAYOUT_DIRECTION: Int = 1561
+    public const val DRAWABLE_START: Int = 1562
+    public const val DRAWABLE_END: Int = 1563
+    public const val DRAWABLE_LEFT: Int = 1564
+    public const val DRAWABLE_RIGHT: Int = 1565
+    public const val DRAWABLE_TOP: Int = 1566
+    public const val DRAWABLE_BOTTOM: Int = 1567
+    public const val DRAWABLE_PADDING: Int = 1568
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -522,6 +529,13 @@ public object Attr {
             SCROLLBAR_STYLE to "scrollbarStyle",
             TEXT_DIRECTION to "textDirection",
             LAYOUT_DIRECTION to "layoutDirection",
+            DRAWABLE_START to "drawableStart",
+            DRAWABLE_END to "drawableEnd",
+            DRAWABLE_LEFT to "drawableLeft",
+            DRAWABLE_RIGHT to "drawableRight",
+            DRAWABLE_TOP to "drawableTop",
+            DRAWABLE_BOTTOM to "drawableBottom",
+            DRAWABLE_PADDING to "drawablePadding",
             TEXT_ALIGNMENT to "textAlignment",
             VERTICAL_SCROLLBAR_ENABLED to "verticalScrollbarEnabled",
             HORIZONTAL_SCROLLBAR_ENABLED to "horizontalScrollbarEnabled",
