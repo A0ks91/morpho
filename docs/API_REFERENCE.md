@@ -1,206 +1,133 @@
-> **Status note (Nov 2026, review rounds 1-3):** this document describes the pre-cleanup design and may contain aspirational claims (binary IR, KSP codegen, native layer, arena pooling, layout security) that were removed as dead or broken code. See README.md for what the library actually does today.
-
 # Morpho UI Framework — API Reference
+
+Package root: `com.morpho`. The library module is `:app`. Everything listed here exists in current main; the source of truth for layout `type` and attribute names is `docs/morpho-layout.schema.json`, which a unit test keeps in step with the code.
 
 ## Core API
 
 ### `Morpho` (com.morpho.api.Morpho)
-Main entry point for the Morpho UI framework.
+Static facade over the default `MorphoEngine`. Main entry points:
 
 | Method | Description |
 |--------|-------------|
-| `initialize(context)` | Registers default view adapters and action handlers |
-| `inflateAsync(container, inputStream, cacheKey?, onComplete)` | Async layout inflation with skeleton/caching |
-| `inflateSync(container, inputStream, cacheKey?)` | Synchronous layout inflation |
-| `inflateWithBindings(container, inputStream, cacheKey?, viewModel?)` | Inflation with data binding |
-| `inflateWithScope(container, inputStream, scope, cacheKey?)` | Inflation with binding scope |
-| `prefetch(context, inputStream, cacheKey)` | Pre-cache a layout in background |
-| `prefetchAll(context, inputs)` | Pre-cache multiple layouts |
-| `getPackedAttrs(cacheKey)` | Get cached PackedAttributeArray |
-| `setViewModel(cacheKey, viewModel)` | Bind a view model |
-| `rebind(cacheKey)` | Re-evaluate all bindings |
-| `setBindingVariable(cacheKey, name, value)` | Set a binding variable |
-| `enableRenderNodeFastPath` | Global switch for the RenderNode fast path (default on; costs nothing until a view opts in) |
+| `initialize(context)` | One-time setup |
+| `inflateAsync(container, stream, cacheKey, onError, onComplete)` | Async inflate; format auto-detected (JSON, MorphoML, Android XML, MRPH) |
+| `inflateAsync(container, stream, cacheKey, viewModel, onError, onComplete)` | Same, with a `MorphoViewModel` wired to `@{}` bindings |
+| `inflateSync(container, stream, cacheKey): Result<View>` | Blocking inflate |
+| `inflateWithBindings(container, stream, cacheKey, viewModel): Result<View>` | Blocking inflate with bindings |
+| `inflate(context, blueprint)` | Build a view from an already-compiled `ViewBlueprint` (list items) |
+| `parseBlueprint(bytes / stream / json): Result<ViewBlueprint>` | Parse and compile without inflating |
+| `prefetch(context, stream, cacheKey)` / `prefetchAll(...)` | Warm the blueprint cache |
+| `setViewModel(cacheKey, viewModel)` / `rebind(cacheKey)` | Attach or re-run bindings on an already-inflated layout |
+| `setBindingVariable(cacheKey, name, value)` | Set one binding variable |
+| `getBinder(cacheKey)` / `getCachedBlueprint(key)` / `getPackedAttrs(cacheKey)` | Inspect cached state |
+| `setFallbackEnabled(enabled)` / `clearCache()` / `setResourceLookup(lookup)` | Runtime configuration |
 
-### Per-view render caching (`cacheLayer`)
+### `MorphoEngine`
+The engine behind `Morpho`. Construct your own (`dispatchers`, `parser`, `compiler`) for tests or when you want no global state. Throws/carries `InflateException`.
 
-Mark a view that stays visually static with `cacheLayer="true"` to give it a
-hardware layer (RenderNode fast path): faster redraws in exchange for one GPU
-layer per marked view. Works in every format (XML, JSON, MorphoML, binary),
-has to be set per view, and unmarked views are never touched, so the default
-is off. Put it on views that do not change; a frequently changing view would
-re-record its layer on every change. Recycled views have the layer cleared.
+### `MorphoDispatchers`
+Pluggable dispatchers so all threading (including parsing) is test-controlled.
 
-## Parsing & Compilation
+## State and binding
 
-### `MoshiStreamingParser`
-Streaming JSON parser that produces LayoutNode AST trees.
+### `MorphoViewModel` (core.vm)
+A `ViewModel` that plugs into the binding engine. `setValue(name, value)` / `getValue(name)` drive `@{}` bindings live: a write pushes to every bound view on screen. `setLoading(Boolean)` / `setError(String?)` maintain the exposed `StateFlow<MorphoUiState>` (`isLoading`, `error`). Two-way `@={}` bindings write edits back. `MorphoViewModelStore` owns ViewModels for hosts that are not ViewModelStores.
 
-### `BlueprintCompiler`
-Compiles LayoutNode AST into optimized ViewBlueprint + PackedAttributeArray.
+### `ViewDataBinder` (core.bind)
+Applies `@{}` / `@={}` binding expressions to views and re-applies them when the bound `ObservableBindable` changes. `BindingExpression` is the parser/evaluator for the expression language.
 
-### `BinaryCompiler` / `IREncoder` / `IRDecoder`
-Binary IR (MRPH format) for ultra-fast cached loading.
+## Controlling views
 
-### `PackedAttributeArray`
-Zero-boxing IntArray-based attribute store. Replaces SparseArray<Any?>.
-
-### `AttrHashIndex`
-Minimal perfect hash function for O(1) attribute lookup.
-
-### `LayoutAttributeMatrix`
-CSR (Compressed Sparse Row) storage for multi-node attributes.
-
-## View System
-
-### `ViewAdapter<T>`
-Interface for creating and applying attributes to views.
+### `MorphoView` (control)
+Programmatic control over an inflated tree:
 
 | Method | Description |
 |--------|-------------|
-| `createView(context)` | Create a new view instance |
-| `applyAttributes(view, blueprint)` | Apply all attributes from a blueprint |
-| `applyAttribute(view, attrId, value)` | Apply a single attribute |
-| `reset(view)` | Reset view state before pooling |
+| `find(root, id)` / `findAs<T>(root, id)` | Find a view by its layout `id` |
+| `findByTag(root, tag)` / `findAsByTag<T>(root, tag)` / `findAllByTag(root, tag)` | Find by the `tag` attribute |
+| `findAllOfType(root, type)` | All views of a layout type, e.g. `"Button"` |
+| `set(view, name, value)` / `get(view, name)` | Set/get any attribute with the same handling as a layout |
+| `onClick(root, id, action)` / `onTextChanged(root, id, action)` | Attach listeners by id |
+| `onRefresh(root, id, action)` / `setRefreshing(root, id, refreshing)` | SwipeRefreshLayout control |
 
-### Built-in Adapters
-- `TextViewAdapter`, `ButtonAdapter`, `ImageViewAdapter`
-- `LinearLayoutAdapter`, `ScrollViewAdapter`, `RecyclerViewAdapter`
-- `MorphoOptimizedViewGroupAdapter`, `MorphoTextureViewAdapter`
-- `ConstraintLayoutAdapter`
+## Events
 
-## Data Binding
+### `ActionRegistry` / `ActionHandler` / `MorphoEvent` (core.events)
+Layouts declare interactions (`interaction` in JSON, `onClick=action:target` in MorphoML). Register named handlers with `ActionRegistry.register("name", handler)`. The `handle(context, view, binding, event)` overload receives a `MorphoEvent` with the event `type`, the new `value` (text, checked state, progress, key code, position), pointer `x`/`y`/`action`, and the raw `motionEvent`/`keyEvent` for the duration of the call.
 
-### `ViewDataBinder`
-Two-way data binding engine with `@{...}` expression syntax.
+Supported events: `onClick`, `onLongClick`, `onDoubleClick`, `onContextClick`, `onTouch`, `onKey`, `onFocusChange`, `onFocusGained`, `onBlur`, `onTextChanged`, `onCheckedChanged`, `onProgressChanged`, `onItemSelected`, `onEditorAction`, `onScrollChanged`, `onDrag`, `onHover`, `onGenericMotion`, `onAttach`, `onDetach`, `onLayoutChange`, `onRefresh`.
 
-### `BindingExpression`
-Expression parser and evaluator for `@{...}` syntax.
+`InteractionController` (core.interaction) installs and scrubs listeners; it stores listener refs so pooled views reset cleanly.
 
-### `FlowBinding`
-Lifecycle-aware Flow/StateFlow to View binding.
+## View system
 
-## State Management
+### `ViewAdapter<T>` / `ViewFactoryRegistry` (view.adapter, core.view)
+`ViewAdapter` creates a view and applies attributes (`createView`, `applyAttributes`, `applyAttribute`, `reset`). `ViewFactoryRegistry.register("MyView", adapter)` adds custom types. `BuiltinAdapters.registerAll` registers the 70+ built-in types, including RecyclerView, ViewPager2, the Material widgets, FlexboxLayout, SwipeRefreshLayout, CalendarView, SearchView, AutoCompleteTextView and VideoView.
 
-### `StateManager`
-Central state orchestration with dirty-set diffing.
+### `CustomViewRegistry` (view.custom)
+Registry for app-provided custom views.
 
-### `StateDiffEngine`
-Optimized incremental view state application.
+### Attributes (core.render)
+`Attr` (`MorphoAttributes`) assigns stable integer ids to attribute names and events (`Attr.ON_CLICK` … `Attr.ON_REFRESH`) and registers custom names at runtime. `DirectAttributeSetters` applies the hot attributes without reflection. `MorphoTheme` resolves theme tokens; `MorphoResources` / `ResourceLookup` and `ResourcesBridge` resolve strings, colors and dimensions.
 
-### `IncrementalPatchEngine`
-Delta-only attribute patching for RecyclerView items.
+## Parsing and compilation
 
-### `StateMachine`
-Generic state machine with transition validation and listeners.
+### `LayoutParser` implementations (core.parser)
+`MoshiStreamingParser` (JSON), `MorphoMlParser`/`MorphoMlWriter` (MorphoML), `AndroidXmlImporter` (tooling, Android XML), `MorphoBinaryParser` (MRPH binary via `MorphoBinary`). All produce a `LayoutNode` tree that `BlueprintCompiler` turns into a `ViewBlueprint`. `PackedAttributeArray` / `TypedAttributeArray` store attributes without boxing. `JsonLayoutScanner` and `MorphoBufferReader` are the low-level scanners.
 
-## View Pooling
+## Inflation internals (core.inflate)
 
-### `ViewPool`
-Per-type view recycling with LRU eviction and metrics.
+`LayoutInflationService` and `ViewInflator` build views from blueprints; `RenderNodeFastPath` skips generic work for common shapes; `ViewPatcher` and `BlueprintDiffer` apply incremental blueprint changes; `LayoutParamsFactory` and `MorphoTags` handle LayoutParams and view tags. `MorphoViewStub` (core.inflation) supports deferred inflation.
 
-### `AdaptiveViewPool`
-Self-tuning pool with hit-rate-based optimal sizing.
+## View pooling (core.pool)
 
-### `MorphoArena`
-Bump-allocator for zero-GC inflation (64KB pre-allocated arena).
+`ViewPool` recycles views per type with LRU eviction and metrics; `ThreadLocalBuffers` keeps hot paths allocation-free; `MemoryPressureManager` shrinks pools under trim callbacks.
 
-### `ThreadLocalBuffers`
-Reusable thread-local buffer cache for hot-path allocations.
+## State persistence (core.state)
 
-## Rendering
+`StateManager` tracks view state across re-inflation; `ViewState` / `ViewStateRegistry` store per-view state; `StateSyncEngine` re-applies it; `BinaryStatePersistence` serializes it. `PersistenceMode` (core.lifecycle) selects the policy per layout node.
 
-### `DirectMappedBinary`
-Memory-mapped zero-parse binary format (mmap + cast).
+## Compose (compose)
 
-### `NativeEngineBridge`
-JNI bridge to C++ native scene graph renderer.
+| API | Description |
+|-----|-------------|
+| `MorphoLayout(state, loading, failed)` / `MorphoLayout(json, ...)` | Host an inflated View tree in Compose, stateless or with a remembered state |
+| `MorphoLayout(json, viewModel, ...)` | Same, bound to a `MorphoViewModel` |
+| `rememberMorphoLayoutState(json)` | Hoistable layout state |
+| `MorphoNative(json, onAction)` | Native Compose renderer: draws real composables for Column, Row, Box, Scroll, Text, Button, TextField, CheckBox, Switch, Slider, Spacer and Image. `NativeMapper` maps the layout tree to `NativeSpec` |
 
-### `HardwareBufferRenderer`
-Hardware-accelerated offscreen rendering.
+`MorphoComposeView` wraps Compose content inside a Morpho-inflated tree (`ComposeView` layout type).
 
-## Animation
+## Lists
 
-### `LayoutAnimations`
-JSON-defined property animations with transitions, staggering, and coroutine support.
+### `MorphoListAdapter<T>` (list)
+RecyclerView adapter with background DiffUtil, view types, headers/footers, item click and load-more. Item views are built from a layout blueprint with `Morpho.inflate(context, blueprint)`.
 
 ## Navigation
 
-### `NavigationGraph`
-Declarative navigation graph with deep linking, back stack, and route matching.
+### `MorphoNavigation` (navigation)
+`install(allowedRoutes, navigator)` adds the `navigate` and `back` actions with a route allow-list; `MorphoNavigator` is the host callback.
 
-## Server-Driven UI
+## Server-driven UI (sdui)
 
-### `SduiEngine`
-Remote layout fetching with caching, variant resolution, and preloading.
+`SduiEngine(context, baseUrl)` fetches layouts over `LayoutHttpClient` (pluggable) with ETag caching, retry and request dedup, cached on disk by `DiskLayoutCache`. Failures surface as `SduiException`.
 
-### `LayoutVariantResolver`
-Screen-size/dark-mode/orientation based layout variant resolution.
+## Runtime modules (runtime)
 
-## Security
-
-### `IntegrityChecker`
-SHA-256 / HMAC-SHA256 layout integrity verification.
-
-### `LayoutSignVerifier`
-Cryptographic signature verification for secure layout distribution.
-
-## Performance
-
-### `MorphoProfiler`
-Built-in frame timing, allocation tracking, and slow operation detection.
-
-### `MorphoBenchmark`
-JUnit benchmark harness for layout inflation and attribute lookup.
+`MorphoModules.load` loads code at runtime through `MorphoModule` / `ModuleScope`, hash-checked, with replace and rollback and a `ModuleListener` for lifecycle callbacks. See `docs/RUNTIME_MODULES.md`.
 
 ## Integration
 
-### `MorphoActivity`
-Base activity for simplest integration tier — override `getLayoutSource()` and `getCacheKey()`.
+| Class | Description |
+|-------|-------------|
+| `MorphoActivity` | Base activity; override `getLayoutSource()` / `getCacheKey()` |
+| `MorphoDelegate` | Lifecycle-aware delegate for any host |
+| `MorphoComposable` (integration) | Compose functions embedding Morpho layouts, incl. `MorphoComposableLazy` |
 
-### `MorphoDelegate`
-Lifecycle-aware delegate for Compose-ready integration.
+## Dev tools
 
-### `MorphoComposable`
-Compose `@Composable` function for embedding morpho layouts in Compose UI.
+`HotReload` (devtools, debuggable apps only) polls a layout URL and re-delivers changed JSON without a rebuild. `MorphoLinter` (tooling) validates layouts ahead of time. `MorphoProfiler` (core.benchmark) records frame timing, allocations and slow operations; `ViewBlueprintBenchmark` is the JUnit benchmark harness.
 
-## Testing
+## Generated code
 
-### `LayoutSnapshot`
-Headless bitmap capture and pixel-diff for layout snapshot testing.
-
-## Plugin System
-
-### `PluginSystem`
-Plugin registry with lifecycle management and view adapter auto-registration.
-
-### `MorphoPlugin`
-Plugin interface with `id`, `version`, `onInitialize`, `viewAdapters()`.
-
-## Internationalization
-
-### `MorphoLocalization`
-Locale-aware string bundle system with `String.localize()` extension.
-
-## Validation
-
-### `FormValidator`
-Declarative form validation (required, email, min/max length, regex, numeric).
-
-## Gradle Plugin
-
-### `com.morpho` Gradle Plugin
-Build-time layout validation, preprocessing, and KSP configuration.
-
-## Optimization Reference
-
-| Optimization | File | Effect |
-|---|---|---|
-| PackedAttributeArray | `core/parser/PackedAttributeArray.kt` | Zero-boxing, 8 bytes/attr |
-| Perfect Hashing (MPHF) | `core/parser/AttrHashIndex.kt` | O(1) ~3ns lookup |
-| CSR Storage | `core/parser/LayoutAttributeMatrix.kt` | Single-alloc multi-node |
-| Arena Allocator | `core/pool/MorphoArena.kt` | Zero-GC inflation |
-| ThreadLocalBuffers | `core/pool/ThreadLocalBuffers.kt` | Zero-alloc hot paths |
-| Direct-Map Binary IR | `core/ir/DirectMappedBinary.kt` | mmap + cast, zero parsing |
-| Template + Delta | `core/parser/ViewBlueprintCloner.kt` | RecyclerView perf |
-| Adaptive Pool | `core/pool/AdaptiveViewPool.kt` | Self-tuning pool |
+`MorphoInitializer` (core.init) runs generated hooks; `GeneratedCodeHooks` is the contract the KSP processor implements. The `:ksp-processor` module generates view adapters from `@MorphoAttr` annotations at compile time, wired into app builds by the `morpho-gradle-plugin` included build.

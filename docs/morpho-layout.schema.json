@@ -16,8 +16,10 @@
       "properties": {
         "type": {
           "enum": [
+        "AutoCompleteTextView",
         "BottomNavigationView",
         "Button",
+        "CalendarView",
         "CardView",
         "CheckBox",
         "Chip",
@@ -42,6 +44,7 @@
         "RatingBar",
         "RecyclerView",
         "ScrollView",
+        "SearchView",
         "SeekBar",
         "Space",
         "Spinner",

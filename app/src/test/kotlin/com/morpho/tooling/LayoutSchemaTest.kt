@@ -23,7 +23,8 @@ class LayoutSchemaTest {
         "ViewPager2", "Toolbar", "TabLayout", "CardView", "Chip", "ChipGroup", "MaterialButton",
         "ExtendedFloatingActionButton", "BottomNavigationView", "SwitchCompat", "ProgressBar", "ListView",
         "GridView", "RatingBar", "WebView", "EditText", "CheckBox", "RadioButton", "RadioGroup", "Switch",
-        "SeekBar", "Spinner", "View", "Space", "NumberPicker", "RelativeLayout", "TableLayout", "VideoView"
+        "SeekBar", "Spinner", "View", "Space", "NumberPicker", "RelativeLayout", "TableLayout", "VideoView",
+        "CalendarView", "SearchView", "AutoCompleteTextView"
     )
 
     private fun generate(): String {

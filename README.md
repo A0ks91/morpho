@@ -39,7 +39,16 @@ MorphoLayout(state, loading = { CircularProgressIndicator() }, failed = { Text(i
 // or in one call: MorphoLayout(json, loading = { ... }, failed = { ... })
 ```
 
-There is also a native Compose renderer for a growing subset (LinearLayout, FrameLayout, ScrollView, TextView, Button) that draws real composables instead of hosting Views:
+To drive a layout from a ViewModel, pass it along and Morpho binds `@{}` expressions to it, including on async inflates:
+
+```kotlin
+val vm = HomeViewModel() // a MorphoViewModel subclass
+Morpho.inflateAsync(container, stream, cacheKey = "home", viewModel = vm) { view -> /* ready */ }
+// Compose equivalent:
+MorphoLayout(json, viewModel = vm, loading = { ... }, failed = { ... })
+```
+
+There is also a native Compose renderer for a growing subset (Column, Row, Box, Scroll, Text, Button, TextField, CheckBox, Switch, Slider, Spacer, Image) that draws real composables instead of hosting Views:
 
 ```kotlin
 MorphoNative(json, onAction = { action -> /* button clicks */ })
@@ -75,6 +84,8 @@ A JSON layout file has a `root` node. Each node has a `type`, optional `id`, `at
 
 Binding expressions use `@{...}` (one way) and `@={...}` (two way: text, `checked` on Switch/CheckBox, `progress` on SeekBar, `rating` on RatingBar). Values are typed (Int, Float, Boolean, String, null). Supported: `+ - * /`, comparisons, `== !=`, `&& || !` (and `and or not`), `cond ? a : b`, and string literals.
 
+Over 70 view types work out of the box, including RecyclerView, ViewPager2, the Material widgets, FlexboxLayout, SwipeRefreshLayout, CalendarView, SearchView, AutoCompleteTextView and VideoView. The full list is registered in `BuiltinAdapters.registerAll`; anything missing can be added through `ViewFactoryRegistry.register`.
+
 Editor support: point your editor at `docs/morpho-layout.schema.json` for completion and validation of `type` and attribute names. A unit test keeps it in step with the code.
 
 ## Extension points
@@ -89,6 +100,18 @@ Code can also be added at runtime: see `docs/RUNTIME_MODULES.md` (`MorphoModules
 | Server-driven layouts | `SduiEngine(context, baseUrl)` with ETag caching, retry and request dedup |
 | Threads and tests | pass a `MorphoDispatchers` to `MorphoEngine` |
 
+## Events
+
+Layouts declare interactions inline: `interaction` in JSON, `onClick=action:target` in MorphoML. All 22 events are supported: `onClick onLongClick onDoubleClick onContextClick onTouch onKey onFocusChange onFocusGained onBlur onTextChanged onCheckedChanged onProgressChanged onItemSelected onEditorAction onScrollChanged onDrag onHover onGenericMotion onAttach onDetach onLayoutChange onRefresh`.
+
+```kotlin
+ActionRegistry.register("addToCart", object : ActionHandler {
+    override fun handle(context: Context, view: View, binding: ActionBinding, event: MorphoEvent) {
+        // event.value carries the new text, checked state, progress, key code, ...
+    }
+})
+```
+
 ## Controlling views and lists
 
 ```kotlin
@@ -96,6 +119,11 @@ val root = Morpho.inflateSync(container, stream).getOrThrow()
 MorphoView.set(MorphoView.find(root, "title")!!, "text", "Hello")     // same handling as a layout
 MorphoView.onRefresh(root, "swipe") { reload(); MorphoView.setRefreshing(root, "swipe", false) }
 MorphoView.onTextChanged(root, "search") { query -> filter(query) }
+
+// views can also be located by their tag attribute:
+MorphoView.findByTag(root, "cta")
+MorphoView.findAllByTag(root, "draggable")
+MorphoView.findAllOfType(root, "Button")
 ```
 
 RecyclerView takes `layoutManager` (`linear`, `grid`, `staggered`), `spanCount`, `orientation`, `reverseLayout`, `hasFixedSize`. `MorphoListAdapter` adds background DiffUtil, view types, headers and footers, item click and load-more; build item views from a layout with `Morpho.inflate(context, blueprint)`.
@@ -110,7 +138,15 @@ For development, `HotReload` (debuggable apps only) polls a layout URL on your d
 
 ## State
 
-`MorphoViewModel` exposes one immutable `MorphoUiState` as a `StateFlow`. Change it through its methods only.
+`MorphoViewModel` holds the values your `@{}` bindings read, and writing to it pushes the change to every bound view immediately:
+
+```kotlin
+class HomeViewModel : MorphoViewModel()
+vm.setValue("user.name", "Abdel")   // bound TextViews update now, on the views already on screen
+vm.setLoading(true); vm.setError(null)
+```
+
+Two-way `@={}` bindings (text, checked, progress, rating) write user edits back into the same ViewModel. `state` is also exposed as a `StateFlow<MorphoUiState>` (`isLoading`, `error`) for observers. After swapping data wholesale, call `Morpho.rebind(cacheKey)` to re-run every binding.
 
 ## Modules
 
