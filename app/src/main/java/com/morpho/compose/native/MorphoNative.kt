@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,10 @@ import com.morpho.core.parser.MoshiStreamingParser
  *
  * @param onAction called with the action name of a Button's onClick binding.
  */
+/** Items for list views, keyed by the list node's id. Provide it with CompositionLocalProvider around MorphoNative. */
+public val LocalMorphoLists: androidx.compose.runtime.ProvidableCompositionLocal<Map<String, List<Map<String, Any?>>>> =
+    androidx.compose.runtime.compositionLocalOf { emptyMap() }
+
 private fun parts(g: String) = g.split('|').map { it.trim() }.toSet()
 private fun hAlign(g: String): androidx.compose.ui.Alignment.Horizontal = parts(g).let {
     when {
@@ -125,6 +130,46 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             if (st.padding != NativeSpec.Insets()) sm = sm.padding(st.padding.left.dp, st.padding.top.dp, st.padding.right.dp, st.padding.bottom.dp)
             MorphoNative(spec.child, sm, onAction)
         }
+        is NativeSpec.ItemList -> {
+            val items = LocalMorphoLists.current[spec.listId].orEmpty()
+            val tpl = spec.template
+            val itemContent: @Composable (Map<String, Any?>) -> Unit = { item ->
+                if (tpl != null) {
+                    val itemSpec = remember(tpl, item) { NativeMapper.map(NativeItemBinder.bind(tpl, item)) }
+                    MorphoNative(itemSpec, Modifier, onAction)
+                }
+            }
+            val data = if (spec.reverse) items.asReversed() else items
+            when {
+                spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
+                    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(spec.spans), modifier = m
+                    ) { items(data.size) { itemContent(data[it]) } }
+                spec.kind == NativeSpec.ListKind.GRID ->
+                    androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
+                        rows = androidx.compose.foundation.lazy.grid.GridCells.Fixed(spec.spans), modifier = m
+                    ) { items(data.size) { itemContent(data[it]) } }
+                spec.vertical -> androidx.compose.foundation.lazy.LazyColumn(m) { items(data.size) { itemContent(data[it]) } }
+                else -> androidx.compose.foundation.lazy.LazyRow(m) { items(data.size) { itemContent(data[it]) } }
+            }
+        }
+        is NativeSpec.WebView -> {
+            androidx.compose.ui.viewinterop.AndroidView(
+                factory = { ctx -> android.webkit.WebView(ctx).apply { if (spec.url.isNotEmpty()) loadUrl(spec.url) } },
+                update = { w -> if (spec.url.isNotEmpty() && w.url != spec.url) w.loadUrl(spec.url) },
+                modifier = m
+            )
+        }
+        is NativeSpec.Chip -> androidx.compose.material3.AssistChip(
+            onClick = { spec.action?.let(onAction) }, label = { Text(spec.text) }, modifier = m
+        )
+        is NativeSpec.Fab ->
+            if (spec.text.isEmpty()) androidx.compose.material3.FloatingActionButton(onClick = { spec.action?.let(onAction) }, modifier = m) {
+                Text("+")
+            } else androidx.compose.material3.ExtendedFloatingActionButton(
+                onClick = { spec.action?.let(onAction) }, modifier = m
+            ) { Text(spec.text) }
+        is NativeSpec.HScroll -> Box(m.horizontalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
         is NativeSpec.Progress ->
             if (spec.indeterminate) androidx.compose.material3.CircularProgressIndicator(modifier = m)
             else androidx.compose.material3.LinearProgressIndicator(progress = { spec.fraction }, modifier = m)

@@ -71,6 +71,27 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     ) : NativeSpec
 
+    public enum class ListKind { LINEAR, GRID }
+
+    /**
+     * RecyclerView, ListView or GridView. Items come from the caller (by [listId]); each item is drawn from
+     * [template] (the node's first child) with `@{item.field}` bindings filled from that item.
+     */
+    public data class ItemList(
+        val listId: String,
+        val template: LayoutNode?,
+        val kind: ListKind = ListKind.LINEAR,
+        val spans: Int = 1,
+        val vertical: Boolean = true,
+        val reverse: Boolean = false,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
+    public data class WebView(val url: String, override val paddingDp: Float = 0f) : NativeSpec
+    public data class Chip(val text: String, val action: String? = null, override val paddingDp: Float = 0f) : NativeSpec
+    public data class Fab(val text: String, val action: String? = null, override val paddingDp: Float = 0f) : NativeSpec
+    public data class HScroll(val child: NativeSpec, override val paddingDp: Float = 0f) : NativeSpec
+
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */
     public data class Progress(val fraction: Float = 0f, val indeterminate: Boolean = false) : NativeSpec {
         override val paddingDp: Float = 0f
@@ -217,6 +238,25 @@ public object NativeMapper {
                 paddingDp = pad
             )
             "View" -> NativeSpec.Box(emptyList(), pad)
+            "RecyclerView", "ListView", "GridView" -> {
+                val manager = a["layoutManager"]?.toString()?.lowercase().orEmpty()
+                val spans = dp(a["spanCount"]).toInt().coerceAtLeast(1)
+                val grid = node.type == "GridView" || manager.contains("grid")
+                NativeSpec.ItemList(
+                    listId = node.id.orEmpty(),
+                    template = node.children?.firstOrNull(),
+                    kind = if (grid) NativeSpec.ListKind.GRID else NativeSpec.ListKind.LINEAR,
+                    spans = if (grid) (if (node.type == "GridView") dp(a["numColumns"]).toInt().coerceAtLeast(1).takeIf { a.containsKey("numColumns") } ?: spans else spans) else 1,
+                    vertical = (a["orientation"]?.toString()?.lowercase() ?: "vertical") != "horizontal",
+                    reverse = a["reverseLayout"] == true || a["reverseLayout"] == "true",
+                    paddingDp = pad
+                )
+            }
+            "WebView" -> NativeSpec.WebView(a["url"]?.toString().orEmpty(), pad)
+            "Chip" -> NativeSpec.Chip(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
+            "FloatingActionButton", "ExtendedFloatingActionButton" ->
+                NativeSpec.Fab(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
+            "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton" -> NativeSpec.Image(
                 drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),
@@ -239,5 +279,27 @@ public object NativeMapper {
         val s = (v as? String)?.trim() ?: return null
         if (!s.startsWith("#")) return null
         return try { android.graphics.Color.parseColor(s) } catch (e: IllegalArgumentException) { null }
+    }
+}
+
+/** Fills a list item template from one item: `@{item.field}` in attribute strings and bindings. */
+public object NativeItemBinder {
+    private val PLACEHOLDER = Regex("""@\{item\.([A-Za-z0-9_.]+)\}""")
+
+    public fun bind(node: LayoutNode, item: Map<String, Any?>): LayoutNode {
+        val filledBindings = node.bindings?.mapValues { (_, v) -> fill(v, item) }
+        val attrs = node.attributes?.mapValues { (_, v) -> if (v is String) fill(v, item) else v }
+        // A bound value (text="@{item.x}") is plain data here: fold it into the attributes the mapper reads.
+        val merged = if (filledBindings.isNullOrEmpty()) attrs else (attrs.orEmpty() + filledBindings)
+        return node.copy(attributes = merged, bindings = filledBindings, children = node.children?.map { bind(it, item) })
+    }
+
+    private fun fill(text: String, item: Map<String, Any?>): String {
+        if (!text.contains("@{item.")) return text
+        return PLACEHOLDER.replace(text) { m ->
+            var cur: Any? = item
+            for (part in m.groupValues[1].split('.')) cur = (cur as? Map<*, *>)?.get(part)
+            cur?.toString().orEmpty()
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.morpho.compose
 
 import com.morpho.compose.nativeui.NativeMapper
+import com.morpho.compose.nativeui.NativeItemBinder
 import com.morpho.compose.nativeui.NativeSpec
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertEquals
@@ -35,9 +36,9 @@ class NativeMapperTest {
 
     @Test fun unknownTypesAreReportedNotCrashed() {
         val seen = mutableListOf<String>()
-        val spec = map("""{"type":"FrameLayout","children":[{"type":"WebView"}]}""", seen)
+        val spec = map("""{"type":"FrameLayout","children":[{"type":"CalendarView"}]}""", seen)
         assertTrue((spec as NativeSpec.Box).children.single() is NativeSpec.Unsupported)
-        assertEquals(listOf("WebView"), seen)
+        assertEquals(listOf("CalendarView"), seen)
     }
 
     @Test fun editTextCheckBoxSwitchSliderMap() {
@@ -119,5 +120,49 @@ class NativeMapperTest {
             {"type":"TextView","attributes":{"text":"t","paddingHorizontal":"5dp","paddingVertical":"7dp"}}]}""") as NativeSpec.Box
         val st = (spec.children.single() as NativeSpec.Styled).style
         assertEquals(NativeSpec.Insets(5f, 7f, 5f, 7f), st.padding)
+    }
+
+    @Test fun recyclerViewBecomesAnItemListWithTemplateAndLayoutKind() {
+        val spec = map("""{"type":"RecyclerView","id":"feed","attributes":{"layoutManager":"grid","spanCount":3,"orientation":"vertical","reverseLayout":true},
+            "children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}""") as NativeSpec.ItemList
+        assertEquals("feed", spec.listId)
+        assertEquals(NativeSpec.ListKind.GRID, spec.kind)
+        assertEquals(3, spec.spans); assertTrue(spec.reverse); assertTrue(spec.vertical)
+        assertEquals("TextView", spec.template!!.type)
+    }
+
+    @Test fun listViewAndHorizontalRecyclerMap() {
+        val lv = map("""{"type":"ListView","id":"l"}""") as NativeSpec.ItemList
+        assertEquals(NativeSpec.ListKind.LINEAR, lv.kind); assertEquals(null, lv.template)
+        val h = map("""{"type":"RecyclerView","id":"h","attributes":{"orientation":"horizontal"}}""") as NativeSpec.ItemList
+        assertEquals(false, h.vertical)
+    }
+
+    @Test fun itemBindingFillsTemplateFromTheItem() {
+        val tpl = com.morpho.core.parser.LayoutNode(
+            type = "TextView",
+            attributes = mapOf("text" to "Hi @{item.name}!", "textColor" to "#FF0000"),
+            bindings = mapOf("contentDescription" to "@{item.name}"),
+            children = listOf(com.morpho.core.parser.LayoutNode(type = "TextView", attributes = mapOf("text" to "@{item.n}")))
+        )
+        val out = NativeItemBinder.bind(tpl, mapOf("name" to "Sam", "n" to 4))
+        assertEquals("Hi Sam!", out.attributes!!["text"])
+        assertEquals("#FF0000", out.attributes!!["textColor"])
+        assertEquals("Sam", out.bindings!!["contentDescription"])
+        assertEquals("4", out.children!![0].attributes!!["text"])
+        // Missing keys render as empty text, never as a crash or a leftover placeholder.
+        assertEquals("", NativeItemBinder.bind(tpl, emptyMap()).children!![0].attributes!!["text"])
+    }
+
+    @Test fun webViewChipFabAndHorizontalScrollMap() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"WebView","attributes":{"url":"https://example.com"}},
+            {"type":"Chip","attributes":{"text":"tag"}},
+            {"type":"FloatingActionButton","interaction":{"onClick":{"action":"add"}}},
+            {"type":"HorizontalScrollView","children":[{"type":"TextView","attributes":{"text":"x"}}]}]}""") as NativeSpec.Column
+        assertEquals("https://example.com", (spec.children[0] as NativeSpec.WebView).url)
+        assertEquals("tag", (spec.children[1] as NativeSpec.Chip).text)
+        assertEquals("add", (spec.children[2] as NativeSpec.Fab).action)
+        assertTrue(spec.children[3] is NativeSpec.HScroll)
     }
 }
