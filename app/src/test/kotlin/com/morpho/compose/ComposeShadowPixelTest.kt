@@ -59,24 +59,7 @@ class ComposeShadowPixelTest {
     private fun render(): Bitmap {
         rule.waitForIdle()
         val v = rule.activity.window.decorView
-        val w = v.width; val h = v.height
-        val root = RenderNode("root"); root.setPosition(0, 0, w, h); root.setClipToBounds(false)
-        val canvas = root.beginRecording(w, h)
-        v.draw(canvas)
-        root.endRecording()
-        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 1, HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)
-        val renderer = HardwareRenderer()
-        renderer.setSurface(reader.surface)
-        renderer.setContentRoot(root)
-        renderer.setLightSourceGeometry(w / 2f, -200f, 600f, 400f)
-        renderer.setLightSourceAlpha(0.039f, 0.19f)
-        renderer.createRenderRequest().setWaitForPresent(true).syncAndDraw()
-        val img = reader.acquireNextImage()
-        val plane = img.planes[0]
-        val bmp = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, Bitmap.Config.ARGB_8888)
-        bmp.copyPixelsFromBuffer(plane.buffer)
-        img.close()
-        return bmp
+        return com.morpho.testing.ShadowRenderer.render(v.width, v.height) { v.draw(it) }
     }
 
     // The element sits at (60,60)-(140,140) at density 1.
@@ -99,5 +82,41 @@ class ComposeShadowPixelTest {
         show("\"background\":\"#FF0000\",\"elevation\":\"30dp\"")
         val high = AColor.red(render().getPixel(100, 150))
         assertTrue("low=$low high=$high", high < low)
+    }
+
+    private fun viewRect(elev: Float): Bitmap = com.morpho.testing.ShadowRenderer.render(200, 200) { c ->
+        val child = RenderNode("child"); child.setPosition(60, 60, 140, 140); child.setElevation(elev)
+        val o = android.graphics.Outline(); o.setRect(0, 0, 80, 80); o.setAlpha(1f); child.setOutline(o)
+        child.beginRecording(80, 80).also { cc -> cc.drawColor(AColor.RED); child.endRecording() }
+        c.drawColor(AColor.WHITE); c.enableZ(); c.drawRenderNode(child); c.disableZ()
+    }
+
+    /** Same shape, same elevation, same light: Compose path and View path must paint the same shadow pixels. */
+    @Test fun composeShadowMatchesViewShadowPixelForPixel() {
+        for (elev in listOf(6, 12, 24)) {
+            show("\"background\":\"#FF0000\",\"elevation\":\"${elev}dp\"")
+            val c = render(); val v = viewRect(elev.toFloat())
+            var worst = 0
+            for (x in listOf(70, 100, 130)) {
+                val pc = com.morpho.testing.ShadowRenderer.profile(c, x, 141, 190)
+                val pv = com.morpho.testing.ShadowRenderer.profile(v, x, 141, 190)
+                for (i in pc.indices) worst = maxOf(worst, kotlin.math.abs(pc[i] - pv[i]))
+            }
+            assertTrue("elevation $elev: worst channel difference $worst", worst <= 2)
+        }
+    }
+
+    /** The shadow gets darker with elevation and reaches further; extent is the last row still darker than white. */
+    @Test fun shadowExtentAndIntensityGrowWithElevation() {
+        var prevExtent = -1; var prevDark = 256
+        for (elev in listOf(4, 8, 16, 32)) {
+            show("\"background\":\"#FF0000\",\"elevation\":\"${elev}dp\"")
+            val p = com.morpho.testing.ShadowRenderer.profile(render(), 100, 141, 199)
+            val extent = p.indexOfLast { it < 255 } + 1
+            assertTrue("elev $elev extent $extent <= previous $prevExtent", extent > prevExtent)
+            assertTrue("elev $elev must not be lighter right below the edge: ${p[2]} vs $prevDark", p[2] <= prevDark)
+            prevExtent = extent; prevDark = p[2]
+            for (i in 1 until p.size) if (p[i] < 255) assertTrue("fades monotonically away from the view at $i: ${p.toList()}", p[i] >= p[i - 1] - 1)
+        }
     }
 }

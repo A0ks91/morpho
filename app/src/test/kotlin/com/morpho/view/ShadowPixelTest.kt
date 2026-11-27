@@ -21,34 +21,16 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ShadowPixelTest {
-    private fun render(elevationPx: Float, radius: Float = 0f, source: View? = null): Bitmap {
-        val w = 200; val h = 200
-        val root = RenderNode("root"); root.setPosition(0, 0, w, h)
+    private fun render(elevationPx: Float, radius: Float = 0f, source: View? = null): Bitmap = com.morpho.testing.ShadowRenderer.render(200, 200) { c ->
         val child = RenderNode("child"); child.setPosition(60, 60, 140, 140)
         child.setElevation(elevationPx)
         val outline = android.graphics.Outline()
-        if (source != null) {
-            // The view's own background drawable provides the outline, exactly as the framework does for a View.
-            source.background.getOutline(outline)
-        } else if (radius > 0f) outline.setRoundRect(0, 0, 80, 80, radius) else outline.setRect(0, 0, 80, 80)
+        if (source != null) source.background.getOutline(outline)
+        else if (radius > 0f) outline.setRoundRect(0, 0, 80, 80, radius) else outline.setRect(0, 0, 80, 80)
         outline.setAlpha(1f)
         child.setOutline(outline)
-        child.beginRecording(80, 80).also { c -> if (source != null) source.background.draw(c) else c.drawColor(Color.RED); child.endRecording() }
-        root.setClipToBounds(false)
-        root.beginRecording(w, h).also { c -> c.drawColor(Color.WHITE); c.enableZ(); c.drawRenderNode(child); c.disableZ(); root.endRecording() }
-        val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 1, HardwareBuffer.USAGE_GPU_COLOR_OUTPUT or HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE)
-        val renderer = HardwareRenderer()
-        renderer.setSurface(reader.surface)
-        renderer.setContentRoot(root)
-        renderer.setLightSourceGeometry(100f, -200f, 600f, 400f)
-        renderer.setLightSourceAlpha(0.039f, 0.19f)
-        val r = renderer.createRenderRequest().setWaitForPresent(true).syncAndDraw()
-        val img = reader.acquireNextImage()
-        val plane = img.planes[0]
-        val bmp = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, Bitmap.Config.ARGB_8888)
-        bmp.copyPixelsFromBuffer(plane.buffer)
-        img.close()
-        return bmp
+        child.beginRecording(80, 80).also { cc -> if (source != null) source.background.draw(cc) else cc.drawColor(Color.RED); child.endRecording() }
+        c.drawColor(Color.WHITE); c.enableZ(); c.drawRenderNode(child); c.disableZ()
     }
 
     @Test fun elevationDarkensThePixelsBelowTheView() {
@@ -92,4 +74,13 @@ class ShadowPixelTest {
         val low = render(6f); val high = render(30f)
         assertTrue(Color.red(high.getPixel(100, 150)) < Color.red(low.getPixel(100, 150)))
     }
+
+    /** Goldens come from this same renderer (see docs/SUPPORTED.md); a changed shadow pipeline fails here. */
+    @Test fun shadowProfileMatchesGolden() {
+        val p = com.morpho.testing.ShadowRenderer.profile(render(24f), 100, 141, 180)
+        val golden = GOLDEN_24
+        for (i in p.indices) assertTrue("y=${141 + i}: ${p[i]} vs ${golden[i]}", kotlin.math.abs(p[i] - golden[i]) <= 2)
+    }
+
+    companion object { val GOLDEN_24 = intArrayOf(206,208,211,213,216,219,222,225,228,230,232,235,237,239,241,243,244,246,247,249,250,251,252,252,253,254,254,254,255,255,255,255,255,255,255,255,255,255,255,255) }
 }
