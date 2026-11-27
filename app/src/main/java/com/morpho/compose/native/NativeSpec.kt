@@ -17,7 +17,10 @@ public sealed interface NativeSpec {
         val text: String,
         val sizeSp: Float? = null,
         val colorArgb: Int? = null,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
+        val bold: Boolean = false,
+        val italic: Boolean = false,
+        val maxLines: Int = 0
     ) : NativeSpec
     public data class Button(
         val text: String,
@@ -67,6 +70,40 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     ) : NativeSpec
 
+    /** A determinate (fraction 0..1) or indeterminate progress indicator. */
+    public data class Progress(val fraction: Float = 0f, val indeterminate: Boolean = false) : NativeSpec {
+        override val paddingDp: Float = 0f
+    }
+
+    public data class RadioButton(
+        val text: String,
+        val checked: Boolean = false,
+        val action: String? = null,
+        override val paddingDp: Float = 0f
+    ) : NativeSpec
+
+    public enum class Visibility { VISIBLE, INVISIBLE }
+
+    /** Size, weight, margin, background, alpha and visibility shared by every view type. */
+    public data class Style(
+        val backgroundArgb: Int? = null,
+        val alpha: Float = 1f,
+        val visibility: Visibility = Visibility.VISIBLE,
+        val fillWidth: Boolean = false,
+        val fillHeight: Boolean = false,
+        val widthDp: Float = 0f,
+        val heightDp: Float = 0f,
+        val weight: Float = 0f,
+        val marginDp: Float = 0f
+    ) {
+        val isDefault: Boolean get() = this == Style()
+    }
+
+    /** [child] drawn with [style]; only created when some style value differs from the default. */
+    public data class Styled(val child: NativeSpec, val style: Style) : NativeSpec {
+        override val paddingDp: Float = 0f
+    }
+
     /** A view type the native renderer does not know. Drawn as nothing; reported via [NativeMapper]. */
     public data class Unsupported(val type: String) : NativeSpec { override val paddingDp: Float = 0f }
 }
@@ -74,8 +111,30 @@ public sealed interface NativeSpec {
 public object NativeMapper {
     public fun map(node: LayoutNode, onUnsupported: (String) -> Unit = {}): NativeSpec {
         val a = node.attributes.orEmpty()
+        val lp = node.layoutParams.orEmpty()
+        fun p(key: String): Any? = lp[key] ?: a[key]
+        val visibility = (a["visibility"] as? String)?.lowercase()
+        val style = NativeSpec.Style(
+            backgroundArgb = color(a["background"]),
+            alpha = (a["alpha"] as? Number)?.toFloat() ?: (a["alpha"] as? String)?.toFloatOrNull() ?: 1f,
+            visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
+            fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
+            fillHeight = (p("height") as? String)?.lowercase() == "match_parent",
+            widthDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("width")),
+            heightDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("height")),
+            weight = dp(p("weight")),
+            marginDp = dp(p("margin"))
+        )
+        if (visibility == "gone") return NativeSpec.Unsupported("gone")
+        val base = mapBase(node, onUnsupported)
+        return if (style.isDefault || base is NativeSpec.Unsupported) base else NativeSpec.Styled(base, style)
+    }
+
+    private fun mapBase(node: LayoutNode, onUnsupported: (String) -> Unit): NativeSpec {
+        val a = node.attributes.orEmpty()
         val pad = dp(a["padding"])
         fun kids() = node.children.orEmpty().map { map(it, onUnsupported) }
+            .filterNot { it is NativeSpec.Unsupported && it.type == "gone" }
         return when (node.type) {
             "LinearLayout" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") NativeSpec.Row(kids(), pad)
@@ -86,7 +145,10 @@ public object NativeMapper {
                 text = a["text"]?.toString().orEmpty(),
                 sizeSp = dp(a["textSize"]).takeIf { it > 0f },
                 colorArgb = color(a["textColor"]),
-                paddingDp = pad
+                paddingDp = pad,
+                bold = a["textStyle"]?.toString()?.contains("bold") == true,
+                italic = a["textStyle"]?.toString()?.contains("italic") == true,
+                maxLines = dp(a["maxLines"]).toInt()
             )
             "Button", "MaterialButton" -> NativeSpec.Button(
                 text = a["text"]?.toString().orEmpty(),
@@ -118,6 +180,20 @@ public object NativeMapper {
                 action = node.interaction?.get("onProgressChanged")?.action,
                 paddingDp = pad
             )
+            "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
+                val max = dp(a["max"]).takeIf { it > 0f } ?: 100f
+                NativeSpec.Progress(
+                    fraction = (dp(a["progress"]) / max).coerceIn(0f, 1f),
+                    indeterminate = a["indeterminate"] == true || a["indeterminate"] == "true"
+                )
+            }
+            "RadioButton" -> NativeSpec.RadioButton(
+                text = a["text"]?.toString().orEmpty(),
+                checked = a["checked"] == true || a["checked"] == "true",
+                action = node.interaction?.get("onCheckedChanged")?.action,
+                paddingDp = pad
+            )
+            "View" -> NativeSpec.Box(emptyList(), pad)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton" -> NativeSpec.Image(
                 drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),

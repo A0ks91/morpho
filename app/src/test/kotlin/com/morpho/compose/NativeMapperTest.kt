@@ -65,4 +65,41 @@ class NativeMapperTest {
         val sp = spec.children[1] as NativeSpec.Spacer
         assertEquals(8f, sp.widthDp); assertEquals(16f, sp.heightDp)
     }
+
+    @Test fun commonStyleBecomesAStyledWrapper() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"TextView","attributes":{"text":"a","background":"#112233","alpha":0.5,"visibility":"invisible"},
+             "layoutParams":{"width":"match_parent","height":"48dp","weight":1,"margin":"8dp"}}]}""") as NativeSpec.Column
+        val styled = spec.children.single() as NativeSpec.Styled
+        assertTrue(styled.child is NativeSpec.Text)
+        val st = styled.style
+        assertEquals(0xFF112233.toInt(), st.backgroundArgb)
+        assertEquals(0.5f, st.alpha); assertEquals(NativeSpec.Visibility.INVISIBLE, st.visibility)
+        assertTrue(st.fillWidth); assertEquals(48f, st.heightDp); assertEquals(1f, st.weight); assertEquals(8f, st.marginDp)
+    }
+
+    @Test fun goneViewsAreDroppedAndPlainViewsAreNotWrapped() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"TextView","attributes":{"text":"hidden","visibility":"gone"}},
+            {"type":"TextView","attributes":{"text":"plain"}}]}""") as NativeSpec.Column
+        assertEquals(1, spec.children.size)
+        assertTrue(spec.children.single() is NativeSpec.Text)
+    }
+
+    @Test fun textStyleProgressRadioAndDivider() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"TextView","attributes":{"text":"b","textStyle":"bold|italic","maxLines":2}},
+            {"type":"ProgressBar","attributes":{"progress":40,"max":80}},
+            {"type":"ProgressBar","attributes":{"indeterminate":true}},
+            {"type":"RadioButton","attributes":{"text":"r","checked":true},"interaction":{"onCheckedChanged":{"action":"pick"}}},
+            {"type":"View","attributes":{"height":"1dp","background":"#CCCCCC"}}]}""") as NativeSpec.Column
+        val t = spec.children[0] as NativeSpec.Text
+        assertTrue(t.bold); assertTrue(t.italic); assertEquals(2, t.maxLines)
+        val p = spec.children[1] as NativeSpec.Progress
+        assertEquals(0.5f, p.fraction); assertEquals(false, p.indeterminate)
+        assertEquals(true, (spec.children[2] as NativeSpec.Progress).indeterminate)
+        val r = spec.children[3] as NativeSpec.RadioButton
+        assertEquals(true, r.checked); assertEquals("pick", r.action)
+        assertTrue(spec.children[4] is NativeSpec.Styled)
+    }
 }
