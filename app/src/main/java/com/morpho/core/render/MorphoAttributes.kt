@@ -370,6 +370,23 @@ public object Attr {
     // VideoView attributes (1540-1549)
     public const val VIDEO_URI: Int = 1540
 
+    // Common view attributes, second batch (1550-1569)
+    public const val KEEP_SCREEN_ON: Int = 1550
+    public const val SOUND_EFFECTS_ENABLED: Int = 1551
+    public const val HAPTIC_FEEDBACK_ENABLED: Int = 1552
+    public const val SCROLLBAR_FADE_DURATION: Int = 1553
+    public const val SCROLLBAR_STYLE: Int = 1554
+    public const val TEXT_DIRECTION: Int = 1555
+    public const val TEXT_ALIGNMENT: Int = 1556
+    public const val VERTICAL_SCROLLBAR_ENABLED: Int = 1557
+    public const val HORIZONTAL_SCROLLBAR_ENABLED: Int = 1558
+    public const val DESCENDANT_FOCUSABILITY: Int = 1559
+    public const val JUSTIFICATION_MODE: Int = 1560
+
+    // ProgressBar extras (1570-1579)
+    public const val INDETERMINATE: Int = 1570
+    public const val SECONDARY_PROGRESS: Int = 1571
+
     public const val CUSTOM_ATTR_START: Int = CustomAttributes.CUSTOM_ATTR_START
 
     /**
@@ -496,6 +513,20 @@ public object Attr {
             AC_COMPLETION_HINT to "completionHint",
             AC_THRESHOLD to "completionThreshold",
             VIDEO_URI to "videoUri",
+
+            KEEP_SCREEN_ON to "keepScreenOn",
+            SOUND_EFFECTS_ENABLED to "soundEffectsEnabled",
+            HAPTIC_FEEDBACK_ENABLED to "hapticFeedbackEnabled",
+            SCROLLBAR_FADE_DURATION to "scrollbarFadeDuration",
+            SCROLLBAR_STYLE to "scrollbarStyle",
+            TEXT_DIRECTION to "textDirection",
+            TEXT_ALIGNMENT to "textAlignment",
+            VERTICAL_SCROLLBAR_ENABLED to "verticalScrollbarEnabled",
+            HORIZONTAL_SCROLLBAR_ENABLED to "horizontalScrollbarEnabled",
+            DESCENDANT_FOCUSABILITY to "descendantFocusability",
+            JUSTIFICATION_MODE to "justificationMode",
+            INDETERMINATE to "indeterminate",
+            SECONDARY_PROGRESS to "secondaryProgress",
 
             // Accessibility (500-505)
             CONTENT_DESCRIPTION to "contentDescription",

@@ -118,6 +118,17 @@ internal object ViewPropertyApplier {
                 Attr.LAYER_TYPE -> { if (view.layerType != v) { view.setLayerType(v, null); changed = true } }
                 Attr.FITS_SYSTEM_WINDOWS -> { val b = v == 1; if (view.fitsSystemWindows != b) { view.fitsSystemWindows = b; changed = true } }
                 Attr.CLIP_TO_PADDING -> if (view is ViewGroup) { val b = v == 1; if (view.clipToPadding != b) { view.clipToPadding = b; changed = true } }
+                Attr.KEEP_SCREEN_ON -> { val b = v == 1; if (view.keepScreenOn != b) { view.keepScreenOn = b; changed = true } }
+                Attr.SOUND_EFFECTS_ENABLED -> { val b = v == 1; if (view.isSoundEffectsEnabled != b) { view.isSoundEffectsEnabled = b; changed = true } }
+                Attr.HAPTIC_FEEDBACK_ENABLED -> { val b = v == 1; if (view.isHapticFeedbackEnabled != b) { view.isHapticFeedbackEnabled = b; changed = true } }
+                Attr.SCROLLBAR_FADE_DURATION -> { view.scrollBarFadeDuration = v; changed = true }
+                Attr.SCROLLBAR_STYLE -> { view.scrollBarStyle = v; changed = true }
+                Attr.TEXT_DIRECTION -> { if (view.textDirection != v) { view.textDirection = v; changed = true } }
+                Attr.TEXT_ALIGNMENT -> { if (view.textAlignment != v) { view.textAlignment = v; changed = true } }
+                Attr.VERTICAL_SCROLLBAR_ENABLED -> { val b = v == 1; if (view.isVerticalScrollBarEnabled != b) { view.isVerticalScrollBarEnabled = b; changed = true } }
+                Attr.HORIZONTAL_SCROLLBAR_ENABLED -> { val b = v == 1; if (view.isHorizontalScrollBarEnabled != b) { view.isHorizontalScrollBarEnabled = b; changed = true } }
+                Attr.DESCENDANT_FOCUSABILITY -> if (view is ViewGroup) { view.descendantFocusability = v; changed = true }
+                Attr.JUSTIFICATION_MODE -> if (view is android.widget.TextView && android.os.Build.VERSION.SDK_INT >= 26) { view.justificationMode = v; changed = true }
                 // ── Transform (600-609) ──────────────────────
                 Attr.TRANSLATION_X -> view.translationX = Float.fromBits(v)
                 Attr.TRANSLATION_Y -> view.translationY = Float.fromBits(v)

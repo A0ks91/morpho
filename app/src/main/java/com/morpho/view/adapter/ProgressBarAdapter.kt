@@ -17,6 +17,9 @@ internal class ProgressBarAdapter : ViewAdapter<ProgressBar> {
                 Attr.PROGRESS_MAX -> pb.max = value
             }
         })
+        // After max is applied: secondaryProgress clamps to max.
+        blueprint.flag(Attr.INDETERMINATE)?.let { view.isIndeterminate = it }
+        blueprint.getIntAttr(Attr.SECONDARY_PROGRESS).takeIf { it > 0 }?.let { view.secondaryProgress = it }
     }
     override fun reset(view: ProgressBar) {
         MorphoTags.setBlueprintId(view, null); MorphoTags.setInteractionData(view, null)
