@@ -406,6 +406,7 @@ public object Attr {
     public const val SELECTED_TAB: Int = 1597
     public const val MENU_ITEMS: Int = 1598
     public const val SELECTED_ITEM: Int = 1599
+    public const val VIEW_PAGER: Int = 1600
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -556,6 +557,7 @@ public object Attr {
             TAB_TITLES to "tabs",
             MENU_ITEMS to "menuItems",
             SELECTED_ITEM to "selectedItem",
+            VIEW_PAGER to "viewPager",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",

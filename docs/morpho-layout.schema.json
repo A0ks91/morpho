@@ -383,6 +383,7 @@
         "verticalScrollbarEnabled",
         "verticalSpacing",
         "videoUri",
+        "viewPager",
         "visibility",
         "weight"
           ] }

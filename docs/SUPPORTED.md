@@ -50,4 +50,5 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 - Toolbar: title, subtitle, titleTextColor, subtitleTextColor, navigationIcon, logo.
 - TabLayout: TabItem children, `tabs`, `selectedTab`, tabMode, tabGravity.
 - NavigationView: `menuItems` + `selectedItem` (checkable). NavigationRailView (new type): `menuItems`, `selectedItem`, itemIconTint, itemTextColor, labelVisibilityMode. DrawerLayout with a NavigationView child inflates.
-- Known gaps (not done yet): TabLayout/ViewPager2 link, DrawerLayout drawer attrs, BottomSheet, Snackbar-like containers, Compose TopAppBar.
+- TabLayout `viewPager` ("pagerNodeId") syncs tab selection and ViewPager2 page both ways (no adapter needed).
+- Known gaps (not done yet): DrawerLayout drawer attrs, BottomSheet, Snackbar-like containers, Compose TopAppBar.

@@ -52,4 +52,28 @@ class TabLayoutTest {
         val tl = tabs("\"selectedTab\":99,\"tabs\":\",,\"", """{"type":"TextView","attributes":{"text":"stray"}},{"type":"TabItem"},{"type":"Whatever"}""")
         assertEquals(1, tl.tabCount); assertNotNull(tl)
     }
+
+    @Test fun tabLayoutLinksToViewPager2ById() {
+        val json = """{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+          {"type":"TabLayout","attributes":{"tabs":"A,B,C","viewPager":"pager"},"layoutParams":{"width":"match_parent","height":"wrap_content"}},
+          {"type":"ViewPager2","id":"pager","layoutParams":{"width":"match_parent","height":"100px"}}]}}"""
+        val root = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as android.view.ViewGroup
+        val tl = root.getChildAt(0) as TabLayout
+        val pager = root.getChildAt(1) as androidx.viewpager2.widget.ViewPager2
+        pager.adapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<androidx.recyclerview.widget.RecyclerView.ViewHolder>() {
+            override fun onCreateViewHolder(p: android.view.ViewGroup, t: Int) = object : androidx.recyclerview.widget.RecyclerView.ViewHolder(android.view.View(p.context)) {}
+            override fun onBindViewHolder(h: androidx.recyclerview.widget.RecyclerView.ViewHolder, i: Int) {}
+            override fun getItemCount() = 3
+        }
+        tl.selectTab(tl.getTabAt(2))
+        assertEquals(2, pager.currentItem)
+        pager.setCurrentItem(1, false)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertEquals(1, tl.selectedTabPosition)
+    }
+
+    @Test fun missingPagerTargetIsIgnored() {
+        val tl = tabs("\"tabs\":\"A,B\",\"viewPager\":\"nope\"")
+        assertEquals(2, tl.tabCount)
+    }
 }
