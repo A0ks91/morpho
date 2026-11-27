@@ -168,8 +168,13 @@ internal class JsonLayoutScanner(private val s: String) {
         while (p < n) {
             val c = s[p]
             if (c in '0'..'9') p++
-            else if (c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-') { simple = false; p++ }
-            else break
+            else if (c == '.') { simple = false; p++ }
+            else if (c == 'e' || c == 'E') {
+                // Sign is only legal immediately after the exponent marker;
+                // a '-' elsewhere ends the token instead of poisoning toDouble().
+                simple = false; p++
+                if (p < n && (s[p] == '+' || s[p] == '-')) p++
+            } else break
         }
         if (simple) {
             val len = p - start

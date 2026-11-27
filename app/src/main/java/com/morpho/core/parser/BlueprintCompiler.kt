@@ -163,7 +163,17 @@ public class BlueprintCompiler {
 
         val allBindings = mutableMapOf<String, List<BindingDeclaration>>()
         if (nodeBindings.isNotEmpty()) allBindings[node.id ?: path] = nodeBindings
-        childBindings.forEach { (key, value) -> allBindings[key] = value }
+        childBindings.forEach { (key, value) ->
+            val existing = allBindings[key]
+            if (existing == null) {
+                allBindings[key] = value
+            } else {
+                // Duplicate view id in the layout: merge instead of silently dropping
+                // one node's bindings, and warn so the developer fixes the layout.
+                android.util.Log.w(TAG, "Duplicate binding key '$key' (duplicate view id?); merging declarations")
+                allBindings[key] = existing + value
+            }
+        }
 
         return CompiledLayout(
             blueprint = ViewBlueprint(
@@ -360,6 +370,7 @@ public class BlueprintCompiler {
     }
 
     private companion object {
+        const val TAG = "BlueprintCompiler"
         val EMPTY_INT_ARRAY = IntArray(0)
         val EMPTY_ACTIONS: Array<ActionBinding> = emptyArray()
         val EMPTY_STRINGS: Array<String?> = emptyArray()

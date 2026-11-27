@@ -73,7 +73,9 @@ internal object ExpressionParser {
         }
     }
 
-    fun hasExpression(value: String): Boolean = exprPattern.containsMatchIn(value)
+    /** True for one-way (@{...}) and two-way (@={...}) expressions. */
+    fun hasExpression(value: String): Boolean =
+        exprPattern.containsMatchIn(value) || twoWayPattern.containsMatchIn(value)
 
     fun hasTwoWayExpression(value: String): Boolean = twoWayPattern.containsMatchIn(value)
 
@@ -502,12 +504,23 @@ internal object ExpressionParser {
 
 /** String literals used in expressions. The program holds an index, never an attribute id. */
 internal object ExpressionStrings {
+    /** Hard cap so a hostile/buggy layout stream cannot grow this table without bound. */
+    private const val MAX_ENTRIES = 4096
+
     private val list = ArrayList<String>()
     private val index = HashMap<String, Int>()
 
     @Synchronized
-    fun intern(value: String): Int = index.getOrPut(value) { list.add(value); list.size - 1 }
+    fun intern(value: String): Int = index.getOrPut(value) {
+        check(list.size < MAX_ENTRIES) {
+            "Expression string table is full ($MAX_ENTRIES unique strings); too many distinct expression literals"
+        }
+        list.add(value); list.size - 1
+    }
 
     @Synchronized
     fun get(id: Int): String = list.getOrElse(id) { "" }
+
+    @Synchronized
+    internal fun resetForTests() { list.clear(); index.clear() }
 }
