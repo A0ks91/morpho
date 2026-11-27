@@ -31,7 +31,11 @@ object MorphoCodegen {
         val attributes: Map<String, Any?>?,
         val layoutParams: Map<String, Any?>?,
         val children: List<LayoutNode>?,
-        val interactions: Map<String, Map<String, Any?>>? = null
+        val interactions: Map<String, Map<String, Any?>>? = null,
+        val persistence: String? = null,
+        val focusable: Boolean? = null,
+        val accessibility: Map<String, Any?>? = null,
+        val bindings: Map<String, String>? = null
     )
 
     private val IDENTIFIER = Regex("[A-Za-z_][A-Za-z0-9_]*")
@@ -260,9 +264,12 @@ object MorphoCodegen {
             "attrs = $attrExpr, " +
             "interactKeys = $keysExpr, " +
             "interactActions = $actionsExpr, " +
+            "persistence = ${persistenceExpr(node.persistence)}, " +
+            "accessKeys = ${accessKeysExpr(node.accessibility)}, " +
+            "accessValues = ${accessValuesExpr(node.accessibility)}, " +
             "layoutParams = ${layoutParamsExpr(node.layoutParams, usesResources)}, " +
             "children = $childrenExpr, " +
-            "flags = ${flags(node.attributes, node.interactions)})"
+            "flags = ${flags(node.attributes, node.interactions, node.focusable)})"
     }
 
     private fun actionExpr(action: Map<String, Any?>): String {
@@ -313,6 +320,34 @@ object MorphoCodegen {
         return "LayoutParamsBlueprint(width = $w, height = $h, margins = $marginsExpr, weight = ${weight}f, gravity = $gravityExpr, extras = $extrasExpr)"
     }
 
+    private fun persistenceExpr(p: String?): String {
+        if (p == null) return "com.morpho.core.lifecycle.PersistenceMode.TRANSIENT"
+        val mode = when (p.uppercase()) {
+            "PERSISTENT", "TRANSIENT" -> p.uppercase()
+            else -> throw IllegalArgumentException("Unknown persistence mode '$p' (expected persistent or transient)")
+        }
+        return "com.morpho.core.lifecycle.PersistenceMode.$mode"
+    }
+
+    // Mirrors BlueprintCompiler.compileAccessibility: only these three are compiled.
+    private val ACCESS_KEYS = listOf(
+        "contentDescription" to "Attr.CONTENT_DESCRIPTION",
+        "nextFocusDown" to "Attr.NEXT_FOCUS_DOWN",
+        "nextFocusUp" to "Attr.NEXT_FOCUS_UP"
+    )
+
+    private fun accessPresent(acc: Map<String, Any?>?) = ACCESS_KEYS.filter { acc?.get(it.first) is String }
+
+    private fun accessKeysExpr(acc: Map<String, Any?>?): String {
+        val p = accessPresent(acc)
+        return if (p.isEmpty()) "intArrayOf()" else "intArrayOf(${p.joinToString(", ") { it.second }})"
+    }
+
+    private fun accessValuesExpr(acc: Map<String, Any?>?): String {
+        val p = accessPresent(acc)
+        return if (p.isEmpty()) "emptyArray()" else "arrayOf(${p.joinToString(", ") { stringLiteral(acc!![it.first] as String) }})"
+    }
+
     private fun num(v: Any?): Int? = (v as? Number)?.toInt()
 
     private fun dim(v: Any?): String = when (v) {
@@ -328,9 +363,10 @@ object MorphoCodegen {
         const val WRAP_CONTENT = -2
     }
 
-    private fun flags(attrs: Map<String, Any?>?, interactions: Map<String, Map<String, Any?>>?): Int {
+    private fun flags(attrs: Map<String, Any?>?, interactions: Map<String, Map<String, Any?>>?, focusable: Boolean?): Int {
         var flags = 0
-        if (attrs?.get("focusable") == true) flags = flags or 1
+        // Runtime BlueprintCompiler reads the top-level focusable key only.
+        if (focusable == true) flags = flags or 1
         // Matches BlueprintCompiler: any interaction makes the node clickable.
         if (!interactions.isNullOrEmpty()) flags = flags or 2
         else if (attrs?.get("clickable") == true) flags = flags or 2

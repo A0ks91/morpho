@@ -200,6 +200,9 @@ class MorphoProcessor(
         return result
     }
 
+    companion object {
+    internal fun parseLayoutForTest(file: File): MorphoCodegen.LayoutNode? = parseLayout(file)
+
     private fun parseLayout(file: File): MorphoCodegen.LayoutNode? {
         val reader = JsonReader.of(Buffer().write(file.readBytes()))
         reader.isLenient = true
@@ -219,12 +222,20 @@ class MorphoProcessor(
         var layoutParams: Map<String, Any?>? = null
         var children: List<MorphoCodegen.LayoutNode>? = null
         var interactions: Map<String, Map<String, Any?>>? = null
+        var persistence: String? = null
+        var focusable: Boolean? = null
+        var accessibility: Map<String, Any?>? = null
+        var bindings: Map<String, String>? = null
 
         reader.beginObject()
         while (reader.hasNext()) {
             when (reader.nextName()) {
                 "type" -> type = reader.nextString()
                 "id" -> id = if (reader.peek() == JsonReader.Token.NULL) reader.nextNull<String?>() else reader.nextString()
+                "persistence" -> persistence = reader.nextString()
+                "focusable" -> focusable = reader.nextBoolean()
+                "accessibility" -> accessibility = readMap(reader)
+                "bindings" -> bindings = readMap(reader).mapValues { it.value?.toString() ?: "" }
                 "attributes" -> attributes = readMap(reader)
                 "layoutParams" -> layoutParams = readMap(reader)
                 "children" -> {
@@ -245,7 +256,7 @@ class MorphoProcessor(
             }
         }
         reader.endObject()
-        return MorphoCodegen.LayoutNode(type, id, attributes, layoutParams, children, interactions)
+        return MorphoCodegen.LayoutNode(type, id, attributes, layoutParams, children, interactions, persistence, focusable, accessibility, bindings)
     }
 
     private fun readMap(reader: JsonReader): Map<String, Any?> {
@@ -276,6 +287,7 @@ class MorphoProcessor(
             reader.skipValue()
             null
         }
+    }
     }
 }
 

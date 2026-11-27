@@ -230,3 +230,51 @@ class KspLayoutParamsParityTest {
         assertTrue(s, s.contains("Margins.ZERO"))
     }
 }
+
+/** Full review #10 part 2: node-level keys must survive precompilation. */
+class KspNodeKeysParityTest {
+
+    private fun src(node: MorphoCodegen.LayoutNode): String =
+        MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to node), emptySet())
+
+    @Test fun `accessibility emits access keys and values like the runtime compiler`() {
+        val s = src(MorphoCodegen.LayoutNode(
+            type = "Button", id = null, attributes = null, layoutParams = null, children = null,
+            accessibility = mapOf("contentDescription" to "Send", "nextFocusDown" to "btn2", "nextFocusLeft" to "ignored")
+        ))
+        assertTrue(s, s.contains("accessKeys = intArrayOf(Attr.CONTENT_DESCRIPTION, Attr.NEXT_FOCUS_DOWN)"))
+        assertTrue(s, s.contains("accessValues = arrayOf(\"Send\", \"btn2\")"))
+    }
+
+    @Test fun `no accessibility emits empty arrays`() {
+        val s = src(MorphoCodegen.LayoutNode(type = "Button", id = null, attributes = null, layoutParams = null, children = null))
+        assertTrue(s, s.contains("accessKeys = intArrayOf()"))
+        assertTrue(s, s.contains("accessValues = emptyArray()"))
+    }
+
+    @Test fun `persistent nodes keep their persistence mode`() {
+        val s = src(MorphoCodegen.LayoutNode(
+            type = "Switch", id = "sw", attributes = null, layoutParams = null, children = null,
+            persistence = "persistent"
+        ))
+        assertTrue(s, s.contains("persistence = com.morpho.core.lifecycle.PersistenceMode.PERSISTENT"))
+    }
+
+    @Test fun `unknown persistence fails at codegen time`() {
+        val ex = runCatching {
+            src(MorphoCodegen.LayoutNode(
+                type = "Switch", id = null, attributes = null, layoutParams = null, children = null,
+                persistence = "forever"
+            ))
+        }.exceptionOrNull()
+        assert(ex is IllegalArgumentException) { "expected IllegalArgumentException, got $ex" }
+    }
+
+    @Test fun `top level focusable sets the flag like the runtime compiler`() {
+        val s = src(MorphoCodegen.LayoutNode(
+            type = "EditText", id = null, attributes = null, layoutParams = null, children = null,
+            focusable = true
+        ))
+        assertTrue(s, s.contains("flags = 1"))
+    }
+}
