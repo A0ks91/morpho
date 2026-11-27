@@ -17,6 +17,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
@@ -46,42 +47,58 @@ public val LocalMorphoLists: androidx.compose.runtime.ProvidableCompositionLocal
     androidx.compose.runtime.compositionLocalOf { emptyMap() }
 
 private fun parts(g: String) = g.split('|').map { it.trim() }.toSet()
-private fun hAlign(g: String): androidx.compose.ui.Alignment.Horizontal = parts(g).let {
+internal fun hAlign(g: String): androidx.compose.ui.Alignment.Horizontal = parts(g).let {
     when {
         "center_horizontal" in it || "center" in it -> androidx.compose.ui.Alignment.CenterHorizontally
-        "end" in it || "right" in it -> androidx.compose.ui.Alignment.End
+        "end" in it -> androidx.compose.ui.Alignment.End
+        "right" in it -> androidx.compose.ui.AbsoluteAlignment.Right
+        "left" in it -> androidx.compose.ui.AbsoluteAlignment.Left
         else -> androidx.compose.ui.Alignment.Start
     }
 }
-private fun vAlign(g: String): androidx.compose.ui.Alignment.Vertical = parts(g).let {
+internal fun vAlign(g: String): androidx.compose.ui.Alignment.Vertical = parts(g).let {
     when {
         "center_vertical" in it || "center" in it -> androidx.compose.ui.Alignment.CenterVertically
         "bottom" in it -> androidx.compose.ui.Alignment.Bottom
         else -> androidx.compose.ui.Alignment.Top
     }
 }
-private fun vArrangement(g: String): androidx.compose.foundation.layout.Arrangement.Vertical = parts(g).let {
+internal fun vArrangement(g: String): androidx.compose.foundation.layout.Arrangement.Vertical = parts(g).let {
     when {
         "center_vertical" in it || "center" in it -> androidx.compose.foundation.layout.Arrangement.Center
         "bottom" in it -> androidx.compose.foundation.layout.Arrangement.Bottom
         else -> androidx.compose.foundation.layout.Arrangement.Top
     }
 }
-private fun hArrangement(g: String): androidx.compose.foundation.layout.Arrangement.Horizontal = parts(g).let {
+internal fun hArrangement(g: String): androidx.compose.foundation.layout.Arrangement.Horizontal = parts(g).let {
     when {
         "center_horizontal" in it || "center" in it -> androidx.compose.foundation.layout.Arrangement.Center
-        "end" in it || "right" in it -> androidx.compose.foundation.layout.Arrangement.End
+        "end" in it -> androidx.compose.foundation.layout.Arrangement.End
+        "right" in it -> androidx.compose.foundation.layout.Arrangement.Absolute.Right
+        "left" in it -> androidx.compose.foundation.layout.Arrangement.Absolute.Left
         else -> androidx.compose.foundation.layout.Arrangement.Start
     }
 }
-private fun boxAlign(g: String): androidx.compose.ui.Alignment = parts(g).let {
-    val h = when { "center_horizontal" in it || "center" in it -> 1; "end" in it || "right" in it -> 2; else -> 0 }
+internal fun boxAlign(g: String): androidx.compose.ui.Alignment = parts(g).let {
+    // h: 0 start, 1 center, 2 end (logical); 3 absolute left, 4 absolute right
+    val h = when {
+        "center_horizontal" in it || "center" in it -> 1
+        "end" in it -> 2
+        "right" in it -> 4
+        "left" in it -> 3
+        else -> 0
+    }
     val v = when { "center_vertical" in it || "center" in it -> 1; "bottom" in it -> 2; else -> 0 }
     androidx.compose.ui.Alignment.Companion.let { a ->
-        when (v * 3 + h) {
-            0 -> a.TopStart; 1 -> a.TopCenter; 2 -> a.TopEnd
-            3 -> a.CenterStart; 4 -> a.Center; 5 -> a.CenterEnd
-            6 -> a.BottomStart; 7 -> a.BottomCenter; else -> a.BottomEnd
+        val abs = androidx.compose.ui.AbsoluteAlignment
+        when (h) {
+            3 -> when (v) { 0 -> abs.TopLeft; 1 -> abs.CenterLeft; else -> abs.BottomLeft }
+            4 -> when (v) { 0 -> abs.TopRight; 1 -> abs.CenterRight; else -> abs.BottomRight }
+            else -> when (v * 3 + h) {
+                0 -> a.TopStart; 1 -> a.TopCenter; 2 -> a.TopEnd
+                3 -> a.CenterStart; 4 -> a.Center; 5 -> a.CenterEnd
+                6 -> a.BottomStart; 7 -> a.BottomCenter; else -> a.BottomEnd
+            }
         }
     }
 }
@@ -126,7 +143,7 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             val st = spec.style
             var sm = modifier
             if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
-            if (st.margin != NativeSpec.Insets()) sm = sm.padding(st.margin.left.dp, st.margin.top.dp, st.margin.right.dp, st.margin.bottom.dp)
+            if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
             if (st.fillWidth) sm = sm.fillMaxWidth() else if (st.widthDp > 0f) sm = sm.width(st.widthDp.dp)
             if (st.fillHeight) sm = sm.fillMaxHeight() else if (st.heightDp > 0f) sm = sm.height(st.heightDp.dp)
             val shape = if (st.cornerDp > 0f) androidx.compose.foundation.shape.RoundedCornerShape(st.cornerDp.dp)
@@ -164,8 +181,13 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
                 sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
             }
-            if (st.padding != NativeSpec.Insets()) sm = sm.padding(st.padding.left.dp, st.padding.top.dp, st.padding.right.dp, st.padding.bottom.dp)
-            MorphoNative(spec.child, sm, onAction)
+            if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
+            if (st.direction == NativeSpec.Direction.INHERIT) MorphoNative(spec.child, sm, onAction)
+            else androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides
+                    if (st.direction == NativeSpec.Direction.RTL) androidx.compose.ui.unit.LayoutDirection.Rtl
+                    else androidx.compose.ui.unit.LayoutDirection.Ltr
+            ) { MorphoNative(spec.child, sm, onAction) }
         }
         is NativeSpec.ConstraintBox -> {
             val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -254,11 +276,7 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
             fontWeight = if (spec.bold) androidx.compose.ui.text.font.FontWeight.Bold else null,
             fontStyle = if (spec.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
             maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
-            textAlign = when {
-                spec.gravity.contains("center_horizontal") || spec.gravity == "center" -> androidx.compose.ui.text.style.TextAlign.Center
-                spec.gravity.contains("end") || spec.gravity.contains("right") -> androidx.compose.ui.text.style.TextAlign.End
-                else -> null
-            }
+            textAlign = textAlignFor(spec.gravity)
         )
         is NativeSpec.Button -> Button(
             onClick = { spec.action?.let(onAction) },
@@ -320,3 +338,19 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
         is NativeSpec.Unsupported -> Unit
     }
 }
+
+/** Logical start/end follow the layout direction; left/right are absolute. */
+internal fun textAlignFor(g: String): androidx.compose.ui.text.style.TextAlign? = parts(g).let {
+    when {
+        "center_horizontal" in it || "center" in it -> androidx.compose.ui.text.style.TextAlign.Center
+        "end" in it -> androidx.compose.ui.text.style.TextAlign.End
+        "right" in it -> androidx.compose.ui.text.style.TextAlign.Right
+        "left" in it -> androidx.compose.ui.text.style.TextAlign.Left
+        "start" in it -> androidx.compose.ui.text.style.TextAlign.Start
+        else -> null
+    }
+}
+
+/** Absolute left/right plus logical start/end padding; start/end flip in RTL. */
+private fun Modifier.insets(i: NativeSpec.Insets): Modifier =
+    this.absolutePadding(i.left.dp, i.top.dp, i.right.dp, i.bottom.dp).padding(start = i.start.dp, end = i.end.dp)

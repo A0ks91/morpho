@@ -116,7 +116,17 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     ) : NativeSpec
 
-    public data class Insets(val left: Float = 0f, val top: Float = 0f, val right: Float = 0f, val bottom: Float = 0f)
+    /**
+     * Per-side insets. [left]/[right] are absolute; [start]/[end] are logical and follow the layout direction
+     * (start is the left edge in LTR and the right edge in RTL). They add to the absolute sides.
+     */
+    public data class Insets(
+        val left: Float = 0f, val top: Float = 0f, val right: Float = 0f, val bottom: Float = 0f,
+        val start: Float = 0f, val end: Float = 0f
+    )
+
+    /** Layout direction override for a subtree. INHERIT keeps the surrounding direction. */
+    public enum class Direction { INHERIT, LTR, RTL }
 
     /** A linear gradient: [colors] from first to last at [angle] degrees (0 = left to right, 90 = top to bottom). */
     public data class Gradient(val colors: List<Int>, val angle: Float = 0f)
@@ -144,7 +154,9 @@ public sealed interface NativeSpec {
         val elevationDp: Float = 0f,
         val gradient: Gradient? = null,
         /** Background while the view is pressed (a minimal state-list selector). */
-        val pressedBackgroundArgb: Int? = null
+        val pressedBackgroundArgb: Int? = null,
+        /** `layoutDirection` attr: forces LTR or RTL for this view and its subtree. */
+        val direction: Direction = Direction.INHERIT
     ) {
         val isDefault: Boolean get() = this == Style()
     }
@@ -181,7 +193,12 @@ public object NativeMapper {
             strokeDp = dp(a["strokeWidth"]),
             elevationDp = dp(a["elevation"]),
             gradient = gradient(a["gradient"]),
-            pressedBackgroundArgb = color(a["backgroundPressed"])
+            pressedBackgroundArgb = color(a["backgroundPressed"]),
+            direction = when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
+                "rtl" -> NativeSpec.Direction.RTL
+                "ltr" -> NativeSpec.Direction.LTR
+                else -> NativeSpec.Direction.INHERIT
+            }
         )
         if (visibility == "gone") return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
@@ -192,11 +209,14 @@ public object NativeMapper {
     private fun insets(prefix: String, p: (String) -> Any?): NativeSpec.Insets {
         fun side(vararg keys: String): Float = keys.firstNotNullOfOrNull { k -> p(prefix + k)?.let(::dp) } ?: 0f
         val h = side("Horizontal"); val v = side("Vertical")
+        val start = side("Start"); val end = side("End")
+        // Horizontal is a symmetric shorthand; a logical side replaces it on that edge so it is not counted twice.
         return NativeSpec.Insets(
-            left = side("Left", "Start").takeIf { it != 0f } ?: h,
+            left = side("Left").takeIf { it != 0f } ?: if (start != 0f) 0f else h,
             top = side("Top").takeIf { it != 0f } ?: v,
-            right = side("Right", "End").takeIf { it != 0f } ?: h,
-            bottom = side("Bottom").takeIf { it != 0f } ?: v
+            right = side("Right").takeIf { it != 0f } ?: if (end != 0f) 0f else h,
+            bottom = side("Bottom").takeIf { it != 0f } ?: v,
+            start = start, end = end
         )
     }
 

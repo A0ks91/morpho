@@ -51,4 +51,17 @@ class CommonAttrsTest {
         val v = ViewInflator(context).inflate(bp) as ProgressBar
         assertEquals(100, v.max)
     }
+
+    @Test fun layoutDirectionAppliesForLtrAndRtl() {
+        // Resolved direction needs supportsRtl under Robolectric, so compare the raw, explicitly set value.
+        val raw = View::class.java.getMethod("getRawLayoutDirection")
+        fun rawOf(name: String) = raw.invoke(inflate("LinearLayout", mapOf("layoutDirection" to name)))
+        val none = raw.invoke(inflate("LinearLayout", emptyMap()))
+        assertEquals(View.LAYOUT_DIRECTION_RTL, rawOf("rtl"))
+        org.junit.Assert.assertNotEquals("ltr must differ from rtl", rawOf("rtl"), rawOf("ltr"))
+        assertEquals(View.LAYOUT_DIRECTION_LTR, rawOf("ltr"))
+        assertEquals(View.LAYOUT_DIRECTION_LOCALE, rawOf("locale"))
+        assertEquals(View.LAYOUT_DIRECTION_INHERIT, rawOf("inherit"))
+        assertEquals(none, rawOf("bogus"))
+    }
 }

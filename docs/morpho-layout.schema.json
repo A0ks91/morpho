@@ -212,6 +212,7 @@
         "labelVisibilityMode",
         "layerType",
         "layoutAnimation",
+        "layoutDirection",
         "layoutGravity",
         "layoutManager",
         "layoutMargin",

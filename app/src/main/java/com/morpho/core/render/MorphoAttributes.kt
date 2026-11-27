@@ -382,6 +382,7 @@ public object Attr {
     public const val HORIZONTAL_SCROLLBAR_ENABLED: Int = 1558
     public const val DESCENDANT_FOCUSABILITY: Int = 1559
     public const val JUSTIFICATION_MODE: Int = 1560
+    public const val LAYOUT_DIRECTION: Int = 1561
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -520,6 +521,7 @@ public object Attr {
             SCROLLBAR_FADE_DURATION to "scrollbarFadeDuration",
             SCROLLBAR_STYLE to "scrollbarStyle",
             TEXT_DIRECTION to "textDirection",
+            LAYOUT_DIRECTION to "layoutDirection",
             TEXT_ALIGNMENT to "textAlignment",
             VERTICAL_SCROLLBAR_ENABLED to "verticalScrollbarEnabled",
             HORIZONTAL_SCROLLBAR_ENABLED to "horizontalScrollbarEnabled",

@@ -52,6 +52,16 @@ internal object ViewPropertyApplier {
     /** `layoutAnimation` (`@anim/name`) on ViewGroups and `shapeAppearance` (`@style/name`) on Material shapeable views. */
     private fun applyResourceBackedAttrs(view: View, blueprint: ViewBlueprint) {
         val ctx = view.context
+        blueprint.string(Attr.LAYOUT_DIRECTION)?.let { name ->
+            val dir = when (name.trim().lowercase()) {
+                "rtl" -> View.LAYOUT_DIRECTION_RTL
+                "ltr" -> View.LAYOUT_DIRECTION_LTR
+                "locale" -> View.LAYOUT_DIRECTION_LOCALE
+                "inherit" -> View.LAYOUT_DIRECTION_INHERIT
+                else -> null
+            }
+            if (dir != null) view.layoutDirection = dir
+        }
         if (view is android.view.ViewGroup) {
             blueprint.string(Attr.LAYOUT_ANIMATION)?.let { ref ->
                 val id = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "anim")

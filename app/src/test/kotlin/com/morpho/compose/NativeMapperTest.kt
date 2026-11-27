@@ -111,7 +111,7 @@ class NativeMapperTest {
         assertEquals("center_horizontal|bottom", spec.gravity)
         val styled = spec.children.single() as NativeSpec.Styled
         assertEquals(NativeSpec.Insets(6f, 0f, 0f, 3f), styled.style.margin)
-        assertEquals(NativeSpec.Insets(4f, 2f, 0f, 0f), styled.style.padding)
+        assertEquals(NativeSpec.Insets(0f, 2f, 0f, 0f, start = 4f), styled.style.padding)
         assertEquals("center", (styled.child as NativeSpec.Text).gravity)
     }
 

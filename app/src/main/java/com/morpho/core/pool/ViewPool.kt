@@ -226,6 +226,7 @@ internal object ViewPool {
         com.morpho.core.interaction.InteractionController.scrub(view)
         view.background = null
         view.setPadding(0, 0, 0, 0)
+        view.layoutDirection = View.LAYOUT_DIRECTION_INHERIT
         view.contentDescription = null
         view.visibility = View.VISIBLE
         view.alpha = 1f
