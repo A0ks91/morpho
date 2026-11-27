@@ -91,4 +91,22 @@ class ComposePixelTest {
         rule.onNodeWithText("tap").performTouchInput { down(center) }
         assertEquals(AColor.GREEN, bitmap().getPixel(80, 80))
     }
+
+    private fun styled(attrs: String) = show("""{"type":"FrameLayout","attributes":{$attrs},"layoutParams":{"width":"100dp","height":"100dp"},
+        "children":[{"type":"TextView","attributes":{"text":"x"},"layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+
+    @Test fun disabledBackgroundWinsOverPressedAndBase() {
+        styled("\"background\":\"#FF0000\",\"enabled\":\"false\",\"backgroundDisabled\":\"#0000FF\",\"backgroundPressed\":\"#00FF00\"")
+        assertEquals(AColor.BLUE, bitmap().getPixel(80, 80))
+    }
+
+    @Test fun selectedAndCheckedBackgrounds() {
+        styled("\"background\":\"#FF0000\",\"selected\":\"true\",\"backgroundSelected\":\"#00FF00\"")
+        assertEquals(AColor.GREEN, bitmap().getPixel(80, 80))
+    }
+
+    @Test fun enabledViewKeepsBaseBackground() {
+        styled("\"background\":\"#FF0000\",\"backgroundDisabled\":\"#0000FF\"")
+        assertEquals(AColor.RED, bitmap().getPixel(80, 80))
+    }
 }

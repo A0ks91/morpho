@@ -157,6 +157,10 @@ public sealed interface NativeSpec {
         val gradient: Gradient? = null,
         /** Background while the view is pressed (a minimal state-list selector). */
         val pressedBackgroundArgb: Int? = null,
+        /** Backgrounds per state: keys "disabled", "pressed", "focused", "selected", "checked" (see [StateSelector]). */
+        val stateBackgrounds: Map<String, Int> = emptyMap(),
+        /** States the view is in without user input: from the enabled, selected and checked attrs. */
+        val staticStates: Set<String> = emptySet(),
         /** `layoutDirection` attr: forces LTR or RTL for this view and its subtree. */
         val direction: Direction = Direction.INHERIT
     ) {
@@ -196,6 +200,14 @@ public object NativeMapper {
             elevationDp = dp(a["elevation"]),
             gradient = gradient(a["gradient"]),
             pressedBackgroundArgb = color(a["backgroundPressed"]),
+            stateBackgrounds = StateSelector.STATES.mapNotNull { st ->
+                color(a["background" + st.replaceFirstChar { it.uppercase() }])?.let { st to it }
+            }.toMap(),
+            staticStates = if (StateSelector.STATES.none { a["background" + it.replaceFirstChar { c -> c.uppercase() }] != null }) emptySet() else buildSet {
+                if (a["enabled"] == false || a["enabled"] == "false") add("disabled")
+                if (a["selected"] == true || a["selected"] == "true") add("selected")
+                if (a["checked"] == true || a["checked"] == "true") add("checked")
+            },
             direction = when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
                 "rtl" -> NativeSpec.Direction.RTL
                 "ltr" -> NativeSpec.Direction.LTR
@@ -380,5 +392,16 @@ public object NativeItemBinder {
             for (part in m.groupValues[1].split('.')) cur = (cur as? Map<*, *>)?.get(part)
             cur?.toString().orEmpty()
         }
+    }
+}
+
+
+/** Picks a background from per-state colors, like an Android state-list: the first matching state in priority order wins. */
+public object StateSelector {
+    /** Priority order: a disabled view ignores everything else. */
+    public val STATES: List<String> = listOf("disabled", "pressed", "focused", "selected", "checked")
+    public fun pick(base: Int?, byState: Map<String, Int>, active: Set<String>): Int? {
+        for (st in STATES) if (st in active) byState[st]?.let { return it }
+        return base
     }
 }

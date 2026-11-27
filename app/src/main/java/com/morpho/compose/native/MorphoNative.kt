@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -154,7 +156,8 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
                 else androidx.compose.ui.graphics.RectangleShape
             if (st.elevationDp > 0f) sm = sm.shadow(st.elevationDp.dp, shape)
             var pressed = false
-            if (st.pressedBackgroundArgb != null) {
+            var focused = false
+            if (st.stateBackgrounds.containsKey("pressed")) {
                 val down = remember { androidx.compose.runtime.mutableStateOf(false) }
                 pressed = down.value
                 sm = sm.pointerInput(Unit) {
@@ -166,8 +169,14 @@ public fun MorphoNative(spec: NativeSpec, modifier: Modifier = Modifier, onActio
                     }
                 }
             }
-            val fill = if (pressed) st.pressedBackgroundArgb else st.backgroundArgb
-            if (st.gradient != null && !pressed) {
+            if (st.stateBackgrounds.containsKey("focused")) {
+                val foc = remember { androidx.compose.runtime.mutableStateOf(false) }
+                focused = foc.value
+                sm = sm.onFocusChanged { foc.value = it.isFocused }.focusable()
+            }
+            val active = buildSet { addAll(st.staticStates); if (pressed) add("pressed"); if (focused) add("focused") }
+            val fill = StateSelector.pick(st.backgroundArgb, st.stateBackgrounds, active)
+            if (st.gradient != null && fill == st.backgroundArgb) {
                 val rad = Math.toRadians(st.gradient.angle.toDouble())
                 val dx = Math.cos(rad).toFloat(); val dy = Math.sin(rad).toFloat()
                 sm = sm.background(

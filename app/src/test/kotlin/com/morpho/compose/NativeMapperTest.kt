@@ -1,5 +1,6 @@
 package com.morpho.compose
 
+import com.morpho.compose.nativeui.StateSelector
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.compose.nativeui.NativeItemBinder
 import com.morpho.compose.nativeui.NativeSpec
@@ -194,5 +195,14 @@ class NativeMapperTest {
     @Test fun badGradientIsIgnoredNotACrash() {
         val spec = map("""{"type":"TextView","attributes":{"text":"b","gradient":"linear(nonsense)"}}""")
         assertTrue(spec is NativeSpec.Text)
+    }
+
+    @org.junit.Test fun stateSelectorPriority() {
+        val m = mapOf("pressed" to 1, "selected" to 2, "disabled" to 3, "checked" to 4)
+        assertEquals(3, StateSelector.pick(0, m, setOf("pressed", "disabled")))
+        assertEquals(1, StateSelector.pick(0, m, setOf("pressed", "selected")))
+        assertEquals(2, StateSelector.pick(0, m, setOf("selected", "checked")))
+        assertEquals(0, StateSelector.pick(0, m, setOf("focused")))
+        assertEquals(null, StateSelector.pick(null, emptyMap(), setOf("pressed")))
     }
 }
