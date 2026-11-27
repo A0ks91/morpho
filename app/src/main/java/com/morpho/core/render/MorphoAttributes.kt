@@ -225,6 +225,43 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val SW_CENTERED: Int = 1775
+    public const val SW_CONTINUOUS_MODE_TICK_COUNT: Int = 1776
+    public const val SW_HALO_COLOR: Int = 1777
+    public const val SW_HALO_RADIUS: Int = 1778
+    public const val SW_THUMB_ELEVATION: Int = 1779
+    public const val SW_THUMB_HEIGHT: Int = 1780
+    public const val SW_THUMB_WIDTH: Int = 1781
+    public const val SW_THUMB_STROKE_COLOR: Int = 1782
+    public const val SW_THUMB_STROKE_WIDTH: Int = 1783
+    public const val SW_THUMB_TRACK_GAP_SIZE: Int = 1784
+    public const val SW_TICK_COLOR: Int = 1785
+    public const val SW_TICK_COLOR_ACTIVE: Int = 1786
+    public const val SW_TICK_COLOR_INACTIVE: Int = 1787
+    public const val SW_TICK_RADIUS_ACTIVE: Int = 1788
+    public const val SW_TICK_RADIUS_INACTIVE: Int = 1789
+    public const val SW_TICK_VISIBLE: Int = 1790
+    public const val SW_TICK_VISIBILITY_MODE: Int = 1791
+    public const val SW_TRACK_CORNER_SIZE: Int = 1792
+    public const val SW_TRACK_INSIDE_CORNER_SIZE: Int = 1793
+    public const val SW_TRACK_ICON_SIZE: Int = 1794
+    public const val SW_TRACK_ICON_ACTIVE_COLOR: Int = 1795
+    public const val SW_TRACK_ICON_INACTIVE_COLOR: Int = 1796
+    public const val SW_CHIP_ICON_SIZE: Int = 1797
+    public const val SW_CHIP_ICON_VISIBLE: Int = 1798
+    public const val SW_CLOSE_ICON_VISIBLE: Int = 1799
+    public const val SW_CLOSE_ICON_TINT: Int = 1800
+    public const val SW_CHECKED_ICON_ENABLED: Int = 1801
+    public const val SW_ICON_START_PADDING: Int = 1802
+    public const val SW_ICON_END_PADDING: Int = 1803
+    public const val SW_USE_COMPAT_PADDING: Int = 1804
+    public const val SW_FAB_CUSTOM_SIZE: Int = 1805
+    public const val SW_ICON_PADDING: Int = 1806
+    public const val SW_OPTICAL_CENTER_ENABLED: Int = 1807
+    public const val SW_TOGGLE_CHECKED_STATE_ON_CLICK: Int = 1808
+    public const val SW_TAB_ICON_TINT: Int = 1809
+    public const val SW_TAB_INDICATOR_ANIMATION_MODE: Int = 1810
+    public const val SW_TAB_INDICATOR_GRAVITY: Int = 1811
     public const val SHAPE_APPEARANCE_OVERLAY: Int = 1769
     public const val TEXT_APPEARANCE: Int = 1770
     public const val PADDING_TOP_SYSTEM_INSETS: Int = 1771
@@ -996,6 +1033,43 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            SW_CENTERED to "centered",
+            SW_CONTINUOUS_MODE_TICK_COUNT to "continuousModeTickCount",
+            SW_HALO_COLOR to "haloColor",
+            SW_HALO_RADIUS to "haloRadius",
+            SW_THUMB_ELEVATION to "thumbElevation",
+            SW_THUMB_HEIGHT to "thumbHeight",
+            SW_THUMB_WIDTH to "thumbWidth",
+            SW_THUMB_STROKE_COLOR to "thumbStrokeColor",
+            SW_THUMB_STROKE_WIDTH to "thumbStrokeWidth",
+            SW_THUMB_TRACK_GAP_SIZE to "thumbTrackGapSize",
+            SW_TICK_COLOR to "tickColor",
+            SW_TICK_COLOR_ACTIVE to "tickColorActive",
+            SW_TICK_COLOR_INACTIVE to "tickColorInactive",
+            SW_TICK_RADIUS_ACTIVE to "tickRadiusActive",
+            SW_TICK_RADIUS_INACTIVE to "tickRadiusInactive",
+            SW_TICK_VISIBLE to "tickVisible",
+            SW_TICK_VISIBILITY_MODE to "tickVisibilityMode",
+            SW_TRACK_CORNER_SIZE to "trackCornerSize",
+            SW_TRACK_INSIDE_CORNER_SIZE to "trackInsideCornerSize",
+            SW_TRACK_ICON_SIZE to "trackIconSize",
+            SW_TRACK_ICON_ACTIVE_COLOR to "trackIconActiveColor",
+            SW_TRACK_ICON_INACTIVE_COLOR to "trackIconInactiveColor",
+            SW_CHIP_ICON_SIZE to "chipIconSize",
+            SW_CHIP_ICON_VISIBLE to "chipIconVisible",
+            SW_CLOSE_ICON_VISIBLE to "closeIconVisible",
+            SW_CLOSE_ICON_TINT to "closeIconTint",
+            SW_CHECKED_ICON_ENABLED to "checkedIconEnabled",
+            SW_ICON_START_PADDING to "iconStartPadding",
+            SW_ICON_END_PADDING to "iconEndPadding",
+            SW_USE_COMPAT_PADDING to "useCompatPadding",
+            SW_FAB_CUSTOM_SIZE to "fabCustomSize",
+            SW_ICON_PADDING to "iconPadding",
+            SW_OPTICAL_CENTER_ENABLED to "opticalCenterEnabled",
+            SW_TOGGLE_CHECKED_STATE_ON_CLICK to "toggleCheckedStateOnClick",
+            SW_TAB_ICON_TINT to "tabIconTint",
+            SW_TAB_INDICATOR_ANIMATION_MODE to "tabIndicatorAnimationMode",
+            SW_TAB_INDICATOR_GRAVITY to "tabIndicatorGravity",
             SHAPE_APPEARANCE_OVERLAY to "shapeAppearanceOverlay",
             TEXT_APPEARANCE to "textAppearance",
             PADDING_TOP_SYSTEM_INSETS to "paddingTopSystemWindowInsets",
