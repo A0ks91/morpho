@@ -37,11 +37,19 @@ internal object FragmentHost {
 
     private fun attachWith(slots: List<Pair<ViewGroup, String>>, activity: androidx.fragment.app.FragmentActivity): List<Result<Any>> {
         val fm = activity.supportFragmentManager
-        return slots.map { (container, cls) ->
+        return slots.mapIndexed { index, (container, cls) ->
             try {
-                if (container.id == View.NO_ID) container.id = View.generateViewId()
+                // Deterministic, so a recreated activity finds the fragment the FragmentManager restored for this slot.
+                if (container.id == View.NO_ID) container.id = ViewInflator.stableViewId("morpho.fragment.slot:$index:$cls")
                 val existing = fm.findFragmentById(container.id)
-                if (existing != null) return@map Result.success<Any>(existing)
+                if (existing != null) {
+                    // After a configuration change the restored fragment had no container yet: recreate its view inside this one.
+                    if (existing.view?.parent !== container) {
+                        fm.beginTransaction().detach(existing).commitNowAllowingStateLoss()
+                        fm.beginTransaction().attach(existing).commitNowAllowingStateLoss()
+                    }
+                    return@mapIndexed Result.success<Any>(existing)
+                }
                 val fragment = fm.fragmentFactory.instantiate(activity.classLoader, cls)
                 fm.beginTransaction().replace(container.id, fragment, IncludeResolver.FRAGMENT_TAG_PREFIX + cls).commitNowAllowingStateLoss()
                 Result.success<Any>(fragment)

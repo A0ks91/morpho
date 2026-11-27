@@ -273,7 +273,8 @@ public class MorphoEngine(
         // Fresh parser per call: the data block lives on the parser instance,
         // so the shared engine parser races under parallel parses (full review F11).
         val p = MoshiStreamingParser()
-        val node = p.parse(inputStream)
+        // Includes, ViewStubs and Fragments are expanded here too, so bindings reach nested includes.
+        val node = com.morpho.core.inflate.LayoutSources.expand(p.parse(inputStream))
         val dataVars = p.getDataBlock()?.variables ?: emptyMap()
         return compiler.compileWithBindings(node, dataVars)
     }

@@ -64,4 +64,56 @@ class FragmentHostTest {
         val a = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
         assertTrue(Morpho.attachFragments(FrameLayout(a), a).isEmpty())
     }
+
+    private fun treeUnnamed(activity: FragmentActivity, cls: String): ViewGroup {
+        val root = FrameLayout(activity)
+        activity.setContentView(root)
+        Morpho.initialize(activity)
+        Morpho.inflateSync(root, """{"version":1,"root":{"type":"LinearLayout","children":[
+            {"type":"Fragment","attributes":{"name":"$cls"}},{"type":"TextView"}]}}""".byteInputStream()).getOrThrow()
+        return root
+    }
+
+    @Test fun namedFragmentSurvivesAConfigChange() {
+        val c = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        Morpho.attachFragments(tree(c.get(), HostedFragment::class.java.name), c.get())
+        c.recreate()
+        val a2 = c.get()
+        val root2 = tree(a2, HostedFragment::class.java.name)
+        assertTrue(Morpho.attachFragments(root2, a2).single().isSuccess)
+        assertEquals("exactly one fragment after recreation", 1, a2.supportFragmentManager.fragments.size)
+        assertEquals("hosted", (FragmentHost.slots(root2).single().first.getChildAt(0) as TextView).text.toString())
+    }
+
+    @Test fun unnamedFragmentSurvivesAConfigChange() {
+        val c = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        Morpho.attachFragments(treeUnnamed(c.get(), HostedFragment::class.java.name), c.get())
+        c.recreate()
+        val a2 = c.get()
+        val root2 = treeUnnamed(a2, HostedFragment::class.java.name)
+        assertTrue(Morpho.attachFragments(root2, a2).single().isSuccess)
+        assertEquals("exactly one fragment after recreation", 1, a2.supportFragmentManager.fragments.size)
+        assertEquals("hosted", (FragmentHost.slots(root2).single().first.getChildAt(0) as TextView).text.toString())
+    }
+
+    @Test fun fragmentLifecycleReachesResumedAndDestroysWithTheActivity() {
+        val c = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        val a = c.get()
+        Morpho.attachFragments(tree(a, HostedFragment::class.java.name), a)
+        val f = a.supportFragmentManager.fragments.single()
+        assertEquals(androidx.lifecycle.Lifecycle.State.RESUMED, f.lifecycle.currentState)
+        c.pause().stop().destroy()
+        assertTrue("fragment is removed with its activity", !f.isAdded)
+    }
+
+    @Test fun twoSlotsOfTheSameClassGetTwoFragments() {
+        val a = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        val root = FrameLayout(a); a.setContentView(root); Morpho.initialize(a)
+        val cls = HostedFragment::class.java.name
+        Morpho.inflateSync(root, """{"version":1,"root":{"type":"LinearLayout","children":[
+            {"type":"Fragment","attributes":{"name":"$cls"}},{"type":"Fragment","attributes":{"name":"$cls"}}]}}""".byteInputStream()).getOrThrow()
+        val r = Morpho.attachFragments(root, a)
+        assertEquals(2, r.size); assertTrue(r.all { it.isSuccess })
+        assertEquals(2, a.supportFragmentManager.fragments.size)
+    }
 }
