@@ -9,6 +9,7 @@ import com.morpho.core.view.BuiltinAdapters
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
@@ -45,9 +46,9 @@ class ViewPoolRecycleTest {
         assertNull(view.parent)
     }
 
-    @Test fun unknownTypeFailsLoudly() {
-        val result = runCatching { ViewPool.acquire(context, "NoSuchWidget") }
-        assertNotNull(result.exceptionOrNull())
+    @Test fun unknownTypeFallsBackToAContainer() {
+        val view = ViewPool.acquire(context, "NoSuchWidget")
+        assertTrue(view is android.view.ViewGroup)
     }
 
     @Test fun recycledSeekBarDropsChangeListener() {
