@@ -74,49 +74,6 @@ internal object ViewPropertyApplier {
         else if (!on && group.layoutTransition != null) group.layoutTransition = null
     }
 
-    @JvmStatic
-    fun applyCommonAttributesWithResult(view: View, blueprint: ViewBlueprint): ApplyResult {
-        // Fallback: single-pass without handler
-        return applyAllTracked(view, blueprint, null)
-    }
-
-    @JvmStatic
-    fun applyDiffOnly(view: View, blueprint: ViewBlueprint, cached: ViewBlueprint?): ApplyResult {
-        var updated = 0; var skipped = 0
-        if (cached == null) {
-            applyAll(view, blueprint, null)
-            return ApplyResult.of(blueprint.getAttrCount(), 0, blueprint.getAttrCount())
-        }
-        val newPacked = blueprint.packedAttrs
-        val oldPacked = cached.packedAttrs
-        if (newPacked != null) {
-            for (i in 0 until newPacked.size) {
-                val key = newPacked.keyAt(i); val newVal = newPacked.rawValueAt(i)
-                val oldVal = oldPacked?.getInt(key, 0) ?: 0
-                if (newVal == oldVal) { skipped++; continue }
-                when (key) {
-                    Attr.VISIBILITY -> { view.visibility = newVal; updated++ }
-                    Attr.ALPHA -> { view.alpha = Float.fromBits(newVal); updated++ }
-                    Attr.BACKGROUND -> { view.setBackgroundColor(newVal); updated++ }
-                    Attr.ELEVATION -> { view.elevation = Float.fromBits(newVal); updated++ }
-                    Attr.LONG_CLICKABLE -> { view.isLongClickable = newVal == 1; updated++ }
-                    Attr.FOCUSABLE -> { view.isFocusable = newVal == 1; updated++ }
-                    Attr.FOREGROUND -> { val fg = view.foreground; if (fg !is ColorDrawable || fg.color != newVal) view.foreground = ColorDrawable(newVal); updated++ }
-                    Attr.OVER_SCROLL_MODE -> { view.overScrollMode = newVal; updated++ }
-                    Attr.FITS_SYSTEM_WINDOWS -> { view.fitsSystemWindows = newVal == 1; updated++ }
-                    Attr.CLIP_TO_PADDING -> if (view is ViewGroup) { view.clipToPadding = newVal == 1; updated++ }
-                    else -> skipped++
-                }
-            }
-            val newPad = PaddingResolver.from(newPacked)
-            val oldPad = PaddingResolver.from(oldPacked)
-            if (newPad.resolvedLeft != oldPad.resolvedLeft || newPad.resolvedTop != oldPad.resolvedTop ||
-                newPad.resolvedRight != oldPad.resolvedRight || newPad.resolvedBottom != oldPad.resolvedBottom
-            ) { view.setPadding(newPad.resolvedLeft, newPad.resolvedTop, newPad.resolvedRight, newPad.resolvedBottom); updated++ }
-        }
-        return ApplyResult.of(updated, skipped, blueprint.getAttrCount())
-    }
-
     /**
      * Core single-pass: handles all common attrs AND delegates type-specific to [handler].
      * ONE loop over packed.keys[] — zero extra iterations.
@@ -132,8 +89,9 @@ internal object ViewPropertyApplier {
 
         for (i in 0 until packed.size) {
             val v = packed.rawValueAt(i)
-            if (padding.accept(packed.keyAt(i), v)) continue
-            when (packed.keyAt(i)) {
+            val key = packed.keyAt(i)
+            if (padding.accept(key, v)) continue
+            when (key) {
                 // ── Common (1-27) ──────────────────────────
                 Attr.VISIBILITY -> { if (view.visibility != v) { view.visibility = v; changed = true } }
                 Attr.ALPHA -> { val f = Float.fromBits(v); if (view.alpha != f) { view.alpha = f; changed = true } }
@@ -233,60 +191,4 @@ internal object ViewPropertyApplier {
         }
     }
 
-    /** Single-pass with tracking — same as applyAll but returns detailed counts. */
-    private fun applyAllTracked(view: View, blueprint: ViewBlueprint, handler: AttrHandler?): ApplyResult {
-        var updates = 0; var skipped = 0; val total = blueprint.getAttrCount()
-        val packed = blueprint.packedAttrs
-
-        // Get visibility and alpha from packed array if available (fast path), otherwise use typed attributes (no boxing)
-        val vis = if (packed != null) packed.getInt(Attr.VISIBILITY, VISIBLE) else blueprint.typedAttrs?.getInt(Attr.VISIBILITY, VISIBLE) ?: blueprint.getIntAttr(Attr.VISIBILITY, VISIBLE)
-        if (view.visibility != vis) { view.visibility = vis; updates++ } else skipped++
-        val alpha = if (packed != null) packed.getFloat(Attr.ALPHA, 1f) else blueprint.typedAttrs?.getFloat(Attr.ALPHA, 1f) ?: blueprint.getFloatAttr(Attr.ALPHA, 1f)
-        if (view.alpha != alpha) { view.alpha = alpha; updates++ } else skipped++
-
-        if (packed != null) {
-            val padding = PaddingResolver()
-            for (i in 0 until packed.size) {
-                val value = packed.rawValueAt(i)
-                if (padding.accept(packed.keyAt(i), value)) continue
-                when (packed.keyAt(i)) {
-                    Attr.BACKGROUND -> { view.setBackgroundColor(value); updates++ }
-                    Attr.ELEVATION -> { view.elevation = Float.fromBits(value); updates++ }
-                    Attr.LONG_CLICKABLE -> { view.isLongClickable = value == 1; updates++ }
-                    Attr.FOCUSABLE -> { view.isFocusable = value == 1; updates++ }
-                    Attr.FOREGROUND -> {
-                        val fg = view.foreground
-                        if (fg !is ColorDrawable || fg.color != value) {
-                            view.foreground = ColorDrawable(value)
-                        }
-                        updates++
-                    }
-                    Attr.OVER_SCROLL_MODE -> { view.overScrollMode = value; updates++ }
-                    Attr.FITS_SYSTEM_WINDOWS -> { view.fitsSystemWindows = value == 1; updates++ }
-                    Attr.CLIP_TO_PADDING -> if (view is ViewGroup) { view.clipToPadding = value == 1; updates++ }
-                    else -> skipped++
-                }
-            }
-            if (padding.applyTo(view)) updates++
-        } else {
-            // Use typed attributes directly to avoid boxing when possible
-            val bgValue = blueprint.typedAttrs?.getInt(Attr.BACKGROUND) ?: blueprint.getIntAttr(Attr.BACKGROUND)
-            if (blueprint.hasAttr(Attr.BACKGROUND)) { view.setBackgroundColor(bgValue); updates++ } else skipped++
-        }
-        return ApplyResult.of(updates, skipped, total)
-    }
-}
-
-/** Inline value class — zero boxing overhead for ApplyResult. */
-@JvmInline
-internal value class ApplyResult(val packed: Long) {
-    val updated: Int get() = (packed shr 32).toInt()
-    val skipped: Int get() = packed.toInt()
-    val total: Int get() = (packed shr 16).toInt() and 0xFFFF
-
-    companion object {
-        fun of(updated: Int, skipped: Int, total: Int): ApplyResult {
-            return ApplyResult((updated.toLong() shl 32) or (total.toLong() shl 16) or (skipped.toLong() and 0xFFFFL))
-        }
-    }
 }
