@@ -56,6 +56,8 @@ private const val VAL_FALSE = 103
 private const val VAL_NULL = 104
 private const val VAL_INT = 105
 private const val VAL_PROP = 110
+/** [count, id1..idN]: property path (user.address.city); resolves each segment through maps/getters/fields. */
+private const val VAL_PATH = 111
 private const val VAL_METHOD = 120
 
 internal object ExpressionParser {
@@ -156,12 +158,19 @@ internal object ExpressionParser {
                     val propId = expr[++p]; p++
                     stack[s++] = scope.get(propId)
                 }
+                VAL_PATH -> {
+                    val count = expr[++p]; p++
+                    var v = scope.get(expr[p]); p++
+                    for (i in 1 until count) { v = readMember(v, expr[p]); p++ }
+                    stack[s++] = v
+                }
                 VAL_METHOD -> {
                     val count = expr[++p]; p++
-                    val objId = expr[p]; p += count
+                    var obj = scope.get(expr[p]); p++
+                    for (i in 1 until count) { obj = readMember(obj, expr[p]); p++ }
                     val methodId = expr[p]; p++
                     val method = Attr.nameFor(methodId) ?: ""
-                    stack[s++] = hashTarget(scope.get(objId), method)
+                    stack[s++] = hashTarget(obj, method)
                 }
                 OP_NEG -> { stack[s - 1] = arith(0, stack[s - 1], OP_NEG); p++ }
                 OP_NOT -> { stack[s - 1] = !truthy(stack[s - 1]); p++ }
@@ -396,8 +405,8 @@ internal object ExpressionParser {
                         // but we should never get here since compileOr/compileAnd/compileUnary check first
                     }
                     else -> {
-                        out.write(VAL_PROP)
-                        var propId = idFor(word)
+                        val segments = ArrayList<Int>(2)
+                        segments.add(idFor(word))
                         while (true) {
                             cur.skipWs()
                             if (!cur.match(".")) break
@@ -405,9 +414,16 @@ internal object ExpressionParser {
                             cur.skipWs()
                             val s2 = cur.pos
                             while (cur.hasMore && (cur.peek().isLetterOrDigit() || cur.peek() == '_')) cur.advance()
-                            if (cur.pos > s2) propId = idFor(cur.source.substring(s2, cur.pos))
+                            if (cur.pos > s2) segments.add(idFor(cur.source.substring(s2, cur.pos)))
                         }
-                        out.write(propId)
+                        if (segments.size == 1) {
+                            out.write(VAL_PROP)
+                            out.write(segments[0])
+                        } else {
+                            out.write(VAL_PATH)
+                            out.write(segments.size)
+                            for (id in segments) out.write(id)
+                        }
                     }
                 }
             }
@@ -418,6 +434,43 @@ internal object ExpressionParser {
     private fun floatToBits(v: Float): Int = java.lang.Float.floatToRawIntBits(v)
     private fun bitsToFloat(v: Int): Float = java.lang.Float.intBitsToFloat(v)
     private fun hashTarget(obj: Any?, method: String): Int = (obj.hashCode() * 31 + method.hashCode())
+
+    /**
+     * Reads one path segment: a map key, a getter (`getX`/`isX`), or a field.
+     * Lookups are cached per (class, name); a miss is cached too, so unknown
+     * members cost one reflection attempt ever.
+     */
+    private val memberCache = java.util.concurrent.ConcurrentHashMap<String, (Any) -> Any?>()
+
+    private fun readMember(obj: Any?, nameId: Int): Any? {
+        if (obj == null) return null
+        val name = Attr.nameFor(nameId) ?: return null
+        if (obj is Map<*, *>) return obj[name]
+        val key = obj.javaClass.name + '#' + name
+        val accessor = memberCache.getOrPut(key) { findAccessor(obj.javaClass, name) ?: NULL_ACCESSOR }
+        return if (accessor === NULL_ACCESSOR) null else accessor(obj)
+    }
+
+    private val NULL_ACCESSOR: (Any) -> Any? = { null }
+
+    private fun findAccessor(cls: Class<*>, name: String): ((Any) -> Any?)? {
+        val suffix = name.replaceFirstChar { it.uppercase() }
+        for (m in cls.methods) {
+            if (m.parameterCount != 0) continue
+            if (m.name == "get$suffix" || m.name == "is$suffix" || m.name == name) {
+                return { target -> runCatching { m.invoke(target) }.getOrNull() }
+            }
+        }
+        var c: Class<*>? = cls
+        while (c != null) {
+            try {
+                val f = c.getDeclaredField(name)
+                f.isAccessible = true
+                return { target -> runCatching { f.get(target) }.getOrNull() }
+            } catch (e: NoSuchFieldException) { c = c.superclass }
+        }
+        return null
+    }
 
     private class SourceCursor(val source: String) {
         var pos = 0
