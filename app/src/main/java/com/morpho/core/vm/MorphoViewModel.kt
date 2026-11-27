@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import com.morpho.core.bind.Bindable
+import com.morpho.core.bind.ObservableBindable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,27 +23,45 @@ public data class MorphoUiState(
  * [StateFlow]. Callers change it only through the methods below (unidirectional
  * data flow). The [Bindable] view reads the same snapshot for layout bindings.
  */
-public class MorphoViewModel : ViewModel(), Bindable {
+public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
 
     private val _state = MutableStateFlow(MorphoUiState())
     public val state: StateFlow<MorphoUiState> = _state.asStateFlow()
+
+    /** Arbitrary layout properties, keyed by attribute id (see [setValue]). */
+    private val props = HashMap<Int, Any?>()
+    private val observers = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     override fun get(propId: Int): Any? {
         val current = _state.value
         return when (propId) {
             IS_LOADING_ID -> current.isLoading
             ERROR_ID -> current.error
-            else -> null
+            else -> props[propId]
         }
     }
 
     override fun set(propId: Int, value: Any?) {
-        // ViewModel properties are read-only from bindings
+        props[propId] = value
+        notifyChanged()
     }
 
-    public fun setLoading(loading: Boolean): Unit = _state.update { it.copy(isLoading = loading) }
+    /** Sets the property a layout binds to as `@{name}` (or two-way `@={name}`). */
+    public fun setValue(name: String, value: Any?): Unit = set(Attr.registerCustomAttr(name), value)
 
-    public fun setError(error: String?): Unit = _state.update { it.copy(error = error) }
+    /** Reads a property set through [setValue] or a two-way binding. */
+    public fun getValue(name: String): Any? = get(Attr.registerCustomAttr(name))
+
+    override fun addObserver(listener: () -> Unit): () -> Unit {
+        observers.add(listener)
+        return { observers.remove(listener) }
+    }
+
+    private fun notifyChanged(): Unit = observers.forEach { it() }
+
+    public fun setLoading(loading: Boolean) { _state.update { it.copy(isLoading = loading) }; notifyChanged() }
+
+    public fun setError(error: String?) { _state.update { it.copy(error = error) }; notifyChanged() }
 
     public fun getError(): String? = _state.value.error
 

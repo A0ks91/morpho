@@ -8,6 +8,12 @@ internal interface Bindable {
     fun set(propId: Int, value: Any?)
 }
 
+/** A [Bindable] that tells its observers when any property changes. */
+internal interface ObservableBindable : Bindable {
+    /** Registers [listener]; returns a function that removes it. */
+    fun addObserver(listener: () -> Unit): () -> Unit
+}
+
 public data class BindingDeclaration(
     val attrId: Int,
     val expression: IntArray,

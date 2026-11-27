@@ -180,4 +180,29 @@ class ViewDataBinderTest {
         assertEquals(10, seekBar.progress)
         assertEquals(1f, ratingBar.rating)
     }
+
+    @Test fun viewModelChangesPushToBoundViews() {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        val vm = com.morpho.core.vm.MorphoViewModel()
+        vm.setValue("greeting", "hello")
+        val binder = com.morpho.core.bind.ViewDataBinder()
+        binder.bindViewModel(vm)
+        val tv = android.widget.TextView(ctx)
+        binder.bind(tv, listOf(decl(com.morpho.core.render.Attr.TEXT, "greeting")))
+        assertEquals("hello", tv.text.toString())
+        vm.setValue("greeting", "world")
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertEquals("world", tv.text.toString())
+    }
+
+    @Test fun twoWayWritesLandInTheViewModel() {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        val vm = com.morpho.core.vm.MorphoViewModel()
+        val binder = com.morpho.core.bind.ViewDataBinder()
+        binder.bindViewModel(vm)
+        val et = android.widget.EditText(ctx)
+        binder.bind(et, listOf(com.morpho.core.bind.BindingDeclaration(com.morpho.core.render.Attr.TEXT, com.morpho.core.bind.ExpressionParser.getOrParse("note"), isTwoWay = true)))
+        et.setText("typed")
+        assertEquals("typed", vm.getValue("note"))
+    }
 }

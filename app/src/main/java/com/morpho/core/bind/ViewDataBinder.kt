@@ -94,8 +94,17 @@ private class ViewDataBinderImpl : PropertyObserver {
         }
     }
 
+    private var removeVmObserver: (() -> Unit)? = null
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
     fun bindViewModel(vm: Any) {
+        removeVmObserver?.invoke()
+        removeVmObserver = null
         viewModel = if (vm is Bindable) vm else null
+        // When the view model changes from app code, re-apply bindings on the main thread.
+        (vm as? ObservableBindable)?.let { observable ->
+            removeVmObserver = observable.addObserver { mainHandler.post { rebindAll() } }
+        }
         rebindAll()
     }
 
