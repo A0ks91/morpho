@@ -11,7 +11,7 @@ internal object MenuItems {
         bp.string(Attr.MENU_ITEMS)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
 
     /** [max] caps the count for widgets that reject more (BottomNavigationView allows 5). Never throws. */
-    fun populate(menu: Menu, bp: ViewBlueprint, max: Int = Int.MAX_VALUE, showAsAction: Boolean = false) {
+    fun populate(menu: Menu, bp: ViewBlueprint, max: Int = Int.MAX_VALUE, showAsAction: Boolean = false, checkable: Boolean = false) {
         val items = titles(bp).take(max)
         if (items.isEmpty()) return
         menu.clear()
@@ -19,5 +19,6 @@ internal object MenuItems {
             val item = menu.add(Menu.NONE, i, i, t)
             if (showAsAction) item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         }
+        if (checkable) menu.setGroupCheckable(Menu.NONE, true, true)
     }
 }

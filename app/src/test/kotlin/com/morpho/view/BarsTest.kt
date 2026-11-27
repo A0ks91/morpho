@@ -40,4 +40,24 @@ class BarsTest {
         val one = inflate("BottomNavigationView", "\"menuItems\":\",,\"") as BottomNavigationView
         assertEquals(0, one.menu.size())
     }
+
+    @Test fun navigationViewMenu() {
+        val nv = inflate("NavigationView", "\"menuItems\":\"Inbox,Sent,Trash\",\"selectedItem\":1") as com.google.android.material.navigation.NavigationView
+        assertEquals(3, nv.menu.size()); assertEquals("Sent", nv.menu.getItem(1).title.toString()); assertEquals(true, nv.menu.getItem(1).isChecked)
+    }
+
+    @Test fun navigationRailMenuAndNeverCrash() {
+        val nr = inflate("NavigationRailView", "\"menuItems\":\"A,B,C,D\",\"selectedItem\":3") as com.google.android.material.navigationrail.NavigationRailView
+        assertEquals(4, nr.menu.size()); assertEquals(3, nr.selectedItemId)
+        val many = inflate("NavigationRailView", "\"menuItems\":\"a,b,c,d,e,f,g,h,i\",\"selectedItem\":-4") as com.google.android.material.navigationrail.NavigationRailView
+        assertEquals(9, many.menu.size())
+    }
+
+    @Test fun drawerLayoutWithNavigationViewChild() {
+        val json = """{"version":1,"root":{"type":"DrawerLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+          {"type":"FrameLayout","layoutParams":{"width":"match_parent","height":"match_parent"}},
+          {"type":"NavigationView","attributes":{"menuItems":"A,B"},"layoutParams":{"width":"200px","height":"match_parent","gravity":"start"}}]}}"""
+        val d = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as androidx.drawerlayout.widget.DrawerLayout
+        assertEquals(2, d.childCount)
+    }
 }

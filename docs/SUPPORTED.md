@@ -49,4 +49,5 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 - `menuItems` ("Home,Search,Me") builds menu entries on Toolbar/MaterialToolbar (shown as action when room) and BottomNavigationView (max 5, extras ignored). `selectedItem` picks the checked bottom-nav item. Bad values are ignored, never thrown.
 - Toolbar: title, subtitle, titleTextColor, subtitleTextColor, navigationIcon, logo.
 - TabLayout: TabItem children, `tabs`, `selectedTab`, tabMode, tabGravity.
-- Known gaps (not done yet): TabLayout/ViewPager2 link, NavigationRailView, NavigationView menu, DrawerLayout, BottomSheet, Snackbar-like containers, Compose TopAppBar.
+- NavigationView: `menuItems` + `selectedItem` (checkable). NavigationRailView (new type): `menuItems`, `selectedItem`, itemIconTint, itemTextColor, labelVisibilityMode. DrawerLayout with a NavigationView child inflates.
+- Known gaps (not done yet): TabLayout/ViewPager2 link, DrawerLayout drawer attrs, BottomSheet, Snackbar-like containers, Compose TopAppBar.
