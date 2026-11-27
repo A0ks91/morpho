@@ -44,6 +44,14 @@ public object Morpho {
     }
 
     /**
+     * Creates and attaches the fragments for the `Fragment` nodes under [root]. Pass the hosting
+     * `FragmentActivity`. Returns one result per node (the fragment, or the reason it failed); a missing
+     * class or a missing androidx.fragment never throws.
+     */
+    @JvmStatic public fun attachFragments(root: View, activity: android.app.Activity): List<Result<Any>> =
+        com.morpho.core.inflate.FragmentHost.attach(root, activity)
+
+    /**
      * Inflates a ViewStub left in the tree (a hidden container tagged with its layout), shows it, and
      * returns the inflated child. Fails if [stub] is not a stub or its layout cannot be opened.
      */
