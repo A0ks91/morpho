@@ -53,6 +53,13 @@ public data class BindingSet(
 
 private const val STACK_SIZE = 64
 
+/**
+ * View tag key (application-id space) holding the two-way [android.text.TextWatcher]
+ * a binding installed, so a re-bind replaces it instead of stacking a new one and
+ * [com.morpho.core.pool.ViewPool.reset] can strip it (review round 4 F9).
+ */
+internal const val INVERSE_WATCHER_TAG = 0x7A0B1C2D
+
 private class ViewDataBinderImpl : PropertyObserver {
     /**
      * Weak identity key: the binder must never keep a bound view alive after
@@ -156,7 +163,10 @@ private class ViewDataBinderImpl : PropertyObserver {
         when (attrId) {
             Attr.TEXT -> {
                 if (view is TextView) {
-                    view.addTextChangedListener(object : TextWatcher {
+                    // Replace, never stack: every watcher keeps writing into the
+                    // binder that installed it, so stale ones corrupt new scopes.
+                    (view.getTag(INVERSE_WATCHER_TAG) as? TextWatcher)?.let { view.removeTextChangedListener(it) }
+                    val watcher = object : TextWatcher {
                         private var suppress = false
                         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -166,7 +176,9 @@ private class ViewDataBinderImpl : PropertyObserver {
                             applyTwoWay(view, propId, s?.toString() ?: "")
                             suppress = false
                         }
-                    })
+                    }
+                    view.setTag(INVERSE_WATCHER_TAG, watcher)
+                    view.addTextChangedListener(watcher)
                 }
             }
             Attr.CLICKABLE, Attr.ENABLED -> {

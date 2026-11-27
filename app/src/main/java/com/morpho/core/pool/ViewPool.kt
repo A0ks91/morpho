@@ -243,6 +243,12 @@ internal object ViewPool {
 
         if (view is android.widget.TextView) {
             view.text = ""
+            // Two-way binding watcher: TextWatchers are additive, so a recycled
+            // view would keep writing into the binder it came from (F9).
+            (view.getTag(com.morpho.core.bind.INVERSE_WATCHER_TAG) as? android.text.TextWatcher)?.let {
+                view.removeTextChangedListener(it)
+            }
+            view.setTag(com.morpho.core.bind.INVERSE_WATCHER_TAG, null)
         }
         if (view is android.widget.ImageView) {
             view.setImageDrawable(null)
