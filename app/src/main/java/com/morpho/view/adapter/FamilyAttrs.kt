@@ -23,6 +23,16 @@ import com.google.android.material.slider.RangeSlider
 import com.google.android.material.slider.Slider
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
+import android.widget.ImageView
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.CheckedTextView
+import android.widget.AbsSeekBar
+import androidx.appcompat.widget.SwitchCompat
+import androidx.appcompat.widget.Toolbar
+import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.chip.Chip
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -35,7 +45,8 @@ internal class FamilyAttr<V : View, T : Any>(
     val type: Class<V>,
     private val parse: (ViewBlueprint, Int) -> T?,
     private val get: (V) -> T?,
-    private val set: (V, T) -> Unit
+    private val set: (V, T) -> Unit,
+    private val clear: ((V) -> Unit)? = null
 ) {
     @Suppress("UNCHECKED_CAST")
     fun applyTo(view: View, bp: ViewBlueprint, originals: HashMap<Int, Any?>) {
@@ -47,7 +58,7 @@ internal class FamilyAttr<V : View, T : Any>(
 
     @Suppress("UNCHECKED_CAST")
     fun restore(view: View, original: Any?) {
-        if (original != null) set(view as V, original as T)
+        if (original != null) set(view as V, original as T) else clear?.invoke(view as V)
     }
 }
 
@@ -65,6 +76,10 @@ internal object FamilyAttrs {
         bp.string(id)?.trim()?.lowercase()?.replace("_", "")?.let { names[it] } ?: bp.string(id)?.trim()?.toIntOrNull()
     }
 
+    private val text: (ViewBlueprint, Int) -> CharSequence? = { bp, id -> bp.string(id) }
+    private val scaleTypes = mapOf("fitxy" to ImageView.ScaleType.FIT_XY, "fitstart" to ImageView.ScaleType.FIT_START, "fitcenter" to ImageView.ScaleType.FIT_CENTER, "fitend" to ImageView.ScaleType.FIT_END, "center" to ImageView.ScaleType.CENTER, "centercrop" to ImageView.ScaleType.CENTER_CROP, "centerinside" to ImageView.ScaleType.CENTER_INSIDE, "matrix" to ImageView.ScaleType.MATRIX)
+    private val scaleType: (ViewBlueprint, Int) -> ImageView.ScaleType? = { bp, id -> bp.string(id)?.trim()?.lowercase()?.replace("_", "")?.let { scaleTypes[it] } }
+    private val entries: (ViewBlueprint, Int) -> List<String>? = { bp, id -> bp.string(id)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() } }
     private val flag: (ViewBlueprint, Int) -> Boolean? = { bp, id -> bp.flag(id) }
     private val int: (ViewBlueprint, Int) -> Int? = { bp, id -> bp.floatOrNull(id)?.takeIf { it.isFinite() }?.toInt() }
     private val csl: (ViewBlueprint, Int) -> ColorStateList? = { bp, id -> bp.colorStateList(id) }
@@ -77,8 +92,8 @@ internal object FamilyAttrs {
     private val animationMode = mapOf("scale" to 0, "slide" to 1, "fade" to 2)
     private val behavior = mapOf("none" to 0, "outward" to 1, "inward" to 2, "escape" to 3)
 
-    private inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit) =
-        FamilyAttr(id, V::class.java, parse, get, set)
+    private inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit, noinline clear: ((V) -> Unit)? = null) =
+        FamilyAttr(id, V::class.java, parse, get, set, clear)
 
     private val table: List<FamilyAttr<*, *>> = listOf(
         row<MaterialButton, Boolean>(Attr.FAMILY_CHECKABLE, flag, { it.isCheckable }, { v, x -> v.isCheckable = x }),
@@ -127,16 +142,36 @@ internal object FamilyAttrs {
         row<BottomAppBar, Int>(Attr.FAB_ANCHOR_MODE, named(anchor), { it.fabAnchorMode }, { v, x -> v.fabAnchorMode = x }),
         row<BottomAppBar, Int>(Attr.FAB_ANIMATION_MODE, named(animationMode), { it.fabAnimationMode }, { v, x -> v.fabAnimationMode = x }),
         row<BottomAppBar, Int>(Attr.MENU_ALIGNMENT_MODE, named(mapOf("auto" to 0, "start" to 1)), { it.menuAlignmentMode }, { v, x -> v.menuAlignmentMode = x }),
+        row<SwitchCompat, PorterDuff.Mode>(Attr.THUMB_TINT_MODE, tintMode, { it.thumbTintMode }, { v, x -> v.thumbTintMode = x }),
+        row<SwitchCompat, PorterDuff.Mode>(Attr.TRACK_TINT_MODE, tintMode, { it.trackTintMode }, { v, x -> v.trackTintMode = x }),
+        row<SwitchCompat, CharSequence>(Attr.TEXT_ON, text, { it.textOn }, { v, x -> v.textOn = x }),
+        row<SwitchCompat, CharSequence>(Attr.TEXT_OFF, text, { it.textOff }, { v, x -> v.textOff = x }),
+        row<ImageView, PorterDuff.Mode>(Attr.IMAGE_TINT_MODE, tintMode, { it.imageTintMode }, { v, x -> v.imageTintMode = x }),
+        row<TextView, PorterDuff.Mode>(Attr.DRAWABLE_TINT_MODE, tintMode, { it.compoundDrawableTintMode }, { v, x -> v.compoundDrawableTintMode = x }),
+        row<AbsSeekBar, PorterDuff.Mode>(Attr.TICK_MARK_TINT_MODE, tintMode, { it.tickMarkTintMode }, { v, x -> v.tickMarkTintMode = x }),
+        row<CheckedTextView, PorterDuff.Mode>(Attr.CHECK_MARK_TINT_MODE, tintMode, { it.checkMarkTintMode }, { v, x -> v.checkMarkTintMode = x }),
+        row<Chip, Boolean>(Attr.FAMILY_CHECKABLE, flag, { it.isCheckable }, { v, x -> v.isCheckable = x }),
+        row<Toolbar, Int>(Attr.CONTENT_INSET_LEFT, int, { it.contentInsetLeft }, { v, x -> v.setContentInsetsAbsolute(x, v.contentInsetRight) }),
+        row<Toolbar, Int>(Attr.CONTENT_INSET_RIGHT, int, { it.contentInsetRight }, { v, x -> v.setContentInsetsAbsolute(v.contentInsetLeft, x) }),
+        row<Toolbar, Int>(Attr.CONTENT_INSET_START_WITH_NAV, int, { it.contentInsetStartWithNavigation }, { v, x -> v.contentInsetStartWithNavigation = x }),
+        row<Toolbar, Int>(Attr.CONTENT_INSET_END_WITH_ACTIONS, int, { it.contentInsetEndWithActions }, { v, x -> v.contentInsetEndWithActions = x }),
+        row<MaterialToolbar, Int>(Attr.NAVIGATION_ICON_TINT, color, { it.navigationIconTint }, { v, x -> v.setNavigationIconTint(x) }, { it.clearNavigationIconTint() }),
+        row<MaterialToolbar, ImageView.ScaleType>(Attr.LOGO_SCALE_TYPE, scaleType, { it.logoScaleType }, { v, x -> v.setLogoScaleType(x) }),
+        row<AppBarLayout, Boolean>(Attr.RAIL_EXPANDED, flag, { true }, { v, x -> v.setExpanded(x, false) }),
+        row<Spinner, CharSequence>(Attr.SPINNER_PROMPT, text, { it.prompt }, { v, x -> v.prompt = x }),
+        row<Spinner, Int>(Attr.DROP_DOWN_WIDTH, int, { it.dropDownWidth }, { v, x -> v.dropDownWidth = x }),
+        row<Spinner, Int>(Attr.DROP_DOWN_VERTICAL_OFFSET, int, { it.dropDownVerticalOffset }, { v, x -> v.dropDownVerticalOffset = x }),
+        row<Spinner, Int>(Attr.DROP_DOWN_HORIZONTAL_OFFSET, int, { it.dropDownHorizontalOffset }, { v, x -> v.dropDownHorizontalOffset = x }),
+        row<Spinner, List<String>>(Attr.SPINNER_ENTRIES, entries, { null }, { v, x -> v.adapter = android.widget.ArrayAdapter(v.context, android.R.layout.simple_spinner_item, x).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) } }, { it.adapter = null }),
     )
 
     private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()
 
     private fun rowsFor(cls: Class<*>): Array<FamilyAttr<*, *>> = byClass.getOrPut(cls) {
-        if (!cls.name.startsWith("com.google.android.material.") && !cls.name.startsWith("androidx.appcompat.")) emptyArray()
-        else table.filter { it.type.isAssignableFrom(cls) }.toTypedArray()
+        table.filter { it.type.isAssignableFrom(cls) }.toTypedArray()
     }
 
-    /** Applies every table attr the blueprint carries that fits [view]. Views outside Material and AppCompat return at once. */
+    /** Applies every table attr the blueprint carries that fits [view]. Rows are resolved once per view class, so a class with no rows returns at once. */
     fun apply(view: View, bp: ViewBlueprint) {
         val rows = rowsFor(view.javaClass)
         if (rows.isEmpty()) return

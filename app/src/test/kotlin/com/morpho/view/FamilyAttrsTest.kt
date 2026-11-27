@@ -98,4 +98,16 @@ class FamilyAttrsTest {
         ViewPool.reset(b)
         assertEquals(fresh.isCheckable, b.isCheckable); assertEquals(fresh.insetTop, b.insetTop); assertEquals(fresh.iconTintMode, b.iconTintMode)
     }
+
+    @Test fun batchB() {
+        val sw = inflate("SwitchCompat", "\"thumbTintMode\":\"multiply\",\"trackTintMode\":\"screen\",\"textOn\":\"ON\",\"textOff\":\"OFF\"") as androidx.appcompat.widget.SwitchCompat
+        assertEquals(PorterDuff.Mode.MULTIPLY, sw.thumbTintMode); assertEquals(PorterDuff.Mode.SCREEN, sw.trackTintMode); assertEquals("ON", sw.textOn.toString()); assertEquals("OFF", sw.textOff.toString())
+        val tb = inflate("MaterialToolbar", "\"contentInsetLeft\":7,\"contentInsetRight\":8,\"contentInsetStartWithNavigation\":9,\"contentInsetEndWithActions\":10,\"logoScaleType\":\"center_crop\"") as com.google.android.material.appbar.MaterialToolbar
+        assertEquals(7, tb.contentInsetLeft); assertEquals(8, tb.contentInsetRight); assertEquals(9, tb.contentInsetStartWithNavigation); assertEquals(10, tb.contentInsetEndWithActions)
+        assertEquals(android.widget.ImageView.ScaleType.CENTER_CROP, tb.logoScaleType)
+        val sp = inflate("Spinner", "\"prompt\":\"Pick\",\"dropDownWidth\":120,\"dropDownVerticalOffset\":3,\"dropDownHorizontalOffset\":4,\"entries\":\"a, b\"") as android.widget.Spinner
+        assertEquals("Pick", sp.prompt.toString()); assertEquals(120, sp.dropDownWidth); assertEquals(3, sp.dropDownVerticalOffset); assertEquals(4, sp.dropDownHorizontalOffset); assertEquals(2, sp.adapter.count)
+        val ch = inflate("Chip", "\"checkable\":true") as com.google.android.material.chip.Chip
+        assertEquals(true, ch.isCheckable)
+    }
 }

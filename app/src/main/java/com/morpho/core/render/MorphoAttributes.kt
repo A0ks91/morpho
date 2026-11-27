@@ -500,6 +500,25 @@ public object Attr {
     public const val FAB_ANCHOR_MODE: Int = 1693
     public const val FAB_ANIMATION_MODE: Int = 1694
     public const val MENU_ALIGNMENT_MODE: Int = 1695
+    public const val THUMB_TINT_MODE: Int = 1696
+    public const val TRACK_TINT_MODE: Int = 1697
+    public const val TEXT_ON: Int = 1698
+    public const val TEXT_OFF: Int = 1699
+    public const val IMAGE_TINT_MODE: Int = 1700
+    public const val DRAWABLE_TINT_MODE: Int = 1701
+    public const val TICK_MARK_TINT_MODE: Int = 1702
+    public const val CHECK_MARK_TINT_MODE: Int = 1703
+    public const val CONTENT_INSET_LEFT: Int = 1704
+    public const val CONTENT_INSET_RIGHT: Int = 1705
+    public const val CONTENT_INSET_START_WITH_NAV: Int = 1706
+    public const val CONTENT_INSET_END_WITH_ACTIONS: Int = 1707
+    public const val NAVIGATION_ICON_TINT: Int = 1708
+    public const val LOGO_SCALE_TYPE: Int = 1709
+    public const val SPINNER_PROMPT: Int = 1710
+    public const val DROP_DOWN_WIDTH: Int = 1711
+    public const val DROP_DOWN_VERTICAL_OFFSET: Int = 1712
+    public const val DROP_DOWN_HORIZONTAL_OFFSET: Int = 1713
+    public const val SPINNER_ENTRIES: Int = 1714
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -744,6 +763,25 @@ public object Attr {
             FAB_ANCHOR_MODE to "fabAnchorMode",
             FAB_ANIMATION_MODE to "fabAnimationMode",
             MENU_ALIGNMENT_MODE to "menuAlignmentMode",
+            THUMB_TINT_MODE to "thumbTintMode",
+            TRACK_TINT_MODE to "trackTintMode",
+            TEXT_ON to "textOn",
+            TEXT_OFF to "textOff",
+            IMAGE_TINT_MODE to "tintMode",
+            DRAWABLE_TINT_MODE to "drawableTintMode",
+            TICK_MARK_TINT_MODE to "tickMarkTintMode",
+            CHECK_MARK_TINT_MODE to "checkMarkTintMode",
+            CONTENT_INSET_LEFT to "contentInsetLeft",
+            CONTENT_INSET_RIGHT to "contentInsetRight",
+            CONTENT_INSET_START_WITH_NAV to "contentInsetStartWithNavigation",
+            CONTENT_INSET_END_WITH_ACTIONS to "contentInsetEndWithActions",
+            NAVIGATION_ICON_TINT to "navigationIconTint",
+            LOGO_SCALE_TYPE to "logoScaleType",
+            SPINNER_PROMPT to "prompt",
+            DROP_DOWN_WIDTH to "dropDownWidth",
+            DROP_DOWN_VERTICAL_OFFSET to "dropDownVerticalOffset",
+            DROP_DOWN_HORIZONTAL_OFFSET to "dropDownHorizontalOffset",
+            SPINNER_ENTRIES to "entries",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",
