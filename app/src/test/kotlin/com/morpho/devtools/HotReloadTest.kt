@@ -54,4 +54,17 @@ class HotReloadTest {
         assertFalse(r.checkOnce())
         assertTrue(seen.isEmpty())
     }
+
+    @Test fun throwingCallbackDoesNotBreakPolling() {
+        val app = RuntimeEnvironment.getApplication()
+        app.applicationInfo.flags = app.applicationInfo.flags or ApplicationInfo.FLAG_DEBUGGABLE
+        var calls = 0
+        val r = HotReload(app, "http://x/a.json", client = client) { calls++; if (calls == 1) error("bad layout") }
+        r.checkOnce()
+        body = "v2"
+        assertFalse(r.checkOnce())   // callback threw: reported as no applied change, no crash
+        body = "v3"
+        assertTrue(r.checkOnce())    // next change still delivered
+        assertEquals(2, calls)
+    }
 }

@@ -126,7 +126,7 @@ RecyclerView adapter with background DiffUtil, view types, headers/footers, item
 
 ## Dev tools
 
-`HotReload` (devtools, debuggable apps only) polls a layout URL and re-delivers changed JSON without a rebuild. `MorphoLinter` (tooling) validates layouts ahead of time. `MorphoProfiler` (core.benchmark) records frame timing, allocations and slow operations; `ViewBlueprintBenchmark` is the JUnit benchmark harness.
+`HotReload` (devtools, debuggable apps only) polls a layout URL and re-delivers changed JSON without a rebuild. `MorphoLinter` (tooling) validates layouts ahead of time. `MorphoProfiler` (core.benchmark) records frame timing, allocations and slow operations; the ViewBlueprint attribute benchmark lives in the test sources.
 
 ## Generated code
 

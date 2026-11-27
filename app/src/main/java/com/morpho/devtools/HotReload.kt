@@ -36,7 +36,7 @@ public class HotReload(
     internal val enabled: Boolean
         get() = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
-    /** One poll. Returns true when the layout changed and [onChange] ran. Network errors count as "no change". */
+    /** One poll. Returns true when the layout changed and [onChange] ran. Network errors count as "no change"; so does an [onChange] that throws (logged). */
     public fun checkOnce(): Boolean {
         if (!enabled) return false
         val body = try {
@@ -50,7 +50,13 @@ public class HotReload(
         lastBody = body
         // The first fetch is the baseline, not a change.
         if (first) return false
-        onChange(body)
+        // A broken edit must not kill the dev loop: the callback's failure is logged and the next change still arrives.
+        try {
+            onChange(body)
+        } catch (e: Exception) {
+            android.util.Log.w("HotReload", "onChange failed for the latest layout", e)
+            return false
+        }
         return true
     }
 
