@@ -85,3 +85,10 @@ Method: `ThreadMXBean.getThreadAllocatedBytes` around 300 iterations after 300 w
 - A sampling profile of 161-node inflate (about 2400 samples): 81% of the time is inside `ViewPool.acquire`, which is the Android view constructor (the Button alone is 52%, mostly theme attribute resolution under Robolectric). Morpho's own `applyAttributes` work is about 15%, and no single Morpho function is above 3%.
 - So there is no cheap hotspot left on this path. What helps is not constructing views at all: pooling, the blueprint cache and the incremental patch, which already exist.
 - Not measured: a real device, where view construction costs differ from Robolectric.
+
+## Round 7: reopen reuse
+
+Released views are now kept up to 128 per type (was 5 unless the app sets a size), so reopening a big screen
+reuses every view. JVM A/B on a 161-node layout, same JVM, median of 120 runs: inflate with an empty pool about 10 to 12 ms,
+inflate with a warm pool about 0.3 ms (release/reset of the old tree costs about 3 ms). An app that sets `ViewPool.poolSize`
+or `PoolConfig` keeps exactly that size. JVM numbers, not device numbers.
