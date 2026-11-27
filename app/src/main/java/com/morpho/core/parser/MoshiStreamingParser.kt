@@ -51,6 +51,28 @@ public class MoshiStreamingParser : LayoutParser {
             break
         }
         input.reset()
+        if (first == '/'.code) {
+            // Leading comments: a JSON document may start with // or /* */ before its '{'.
+            // (MorphoML also allows // comments, but its first real token is never '{'.)
+            val bytes = input.readBytes()
+            val text = String(bytes, Charsets.UTF_8)
+            var i = 0
+            while (i < text.length) {
+                val ch = text[i]
+                if (ch.isWhitespace()) i++
+                else if (text.startsWith("//", i)) { while (i < text.length && text[i] != '\n') i++ }
+                else if (text.startsWith("/*", i)) { val e = text.indexOf("*/", i + 2); i = if (e < 0) text.length else e + 2 }
+                else break
+            }
+            if (i < text.length && text[i] == '{') {
+                val scanner = JsonLayoutScanner(text)
+                val root = scanner.parseDocument()
+                dataBlock = scanner.dataBlock
+                return root
+            }
+            dataBlock = null
+            return MorphoMlParser().parse(text)
+        }
         if (first == '<'.code) {
             // Android layout XML: imported on the fly (one streaming pass).
             dataBlock = null

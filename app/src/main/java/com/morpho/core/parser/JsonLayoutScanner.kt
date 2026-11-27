@@ -329,7 +329,12 @@ internal class JsonLayoutScanner(private val s: String) {
     private fun ws() {
         while (p < n) {
             val c = s[p]
-            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') p++ else break
+            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') p++
+            else if (c == '/' && p + 1 < n && s[p + 1] == '/') { while (p < n && s[p] != '\n') p++ }
+            else if (c == '/' && p + 1 < n && s[p + 1] == '*') {
+                val end = s.indexOf("*/", p + 2)
+                p = if (end < 0) n else end + 2
+            } else break
         }
     }
 
@@ -337,7 +342,15 @@ internal class JsonLayoutScanner(private val s: String) {
 
     private fun next(c: Char): Boolean {
         ws()
-        if (p < n && s[p] == c) { p++; return true }
+        if (p < n && s[p] == c) {
+            p++
+            if (c == ',') {
+                // A trailing comma before } or ] is a common slip: accept it and end the list.
+                ws()
+                if (p < n && (s[p] == '}' || s[p] == ']')) return false
+            }
+            return true
+        }
         return false
     }
 
