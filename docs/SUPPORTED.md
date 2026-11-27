@@ -98,3 +98,8 @@ Progress delay edge cases: a view detached during a show wait is made visible an
 ## System window insets
 
 `paddingTopSystemWindowInsets`, `paddingBottomSystemWindowInsets`, `paddingStartSystemWindowInsets`, `paddingEndSystemWindowInsets` on NavigationRailView, BottomNavigationView and every NavigationBarView (`InsetPadding.kt`). The view's own padding is captured once, so repeated inset passes never stack; the start and end sides follow the layout direction. A pooled view gets its padding back and stops listening on reset. Tested.
+
+
+## Framework containers and widgets added in the registry sweep
+
+RelativeLayout (with `gravity`; child rules through layout params), TableLayout, TableRow, TabWidget, ZoomControls, LinearLayoutCompat (orientation, gravity), ViewAnimator, ViewSwitcher, TextSwitcher, ImageSwitcher, AdapterViewFlipper, StackView, ZoomButton, QuickContactBadge, CheckableImageButton, ExpandableListView, SurfaceView, TextureView, and the ConstraintLayout helpers Group, Flow, Layer, Placeholder. Each inflates to its own class and takes the common view attrs (tested). Per-view extra attrs for these are added in the following sweep PRs.

@@ -124,4 +124,50 @@ internal fun registerFamilyWidgets() {
     reg("CircularRevealCardView", sub({ c: Context -> CircularRevealCardView(c) }, CardViewAdapter()))
     reg("ListItemCardView", sub({ c: Context -> ListItemCardView(c) }, CardViewAdapter()))
     reg("CircularRevealCoordinatorLayout", sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()))
+    registerFrameworkContainers(::reg, linear, frame)
+}
+
+/** Framework and AppCompat containers and simple widgets that were missing from the registry. */
+private fun registerFrameworkContainers(reg: (String, ViewAdapter<out View>) -> Unit, linear: LinearLayoutAdapter, frame: FrameLayoutAdapter) {
+    reg("RelativeLayout", RelativeLayoutAdapter())
+    reg("TableLayout", sub({ c: Context -> android.widget.TableLayout(c) }, linear))
+    reg("TableRow", sub({ c: Context -> android.widget.TableRow(c) }, linear))
+    reg("TabWidget", sub({ c: Context -> android.widget.TabWidget(c) }, linear))
+    reg("ZoomControls", sub({ c: Context -> android.widget.ZoomControls(c) }, linear))
+    reg("LinearLayoutCompat", LinearLayoutCompatAdapter())
+    reg("ViewAnimator", sub({ c: Context -> android.widget.ViewAnimator(c) }, frame))
+    reg("ViewSwitcher", sub({ c: Context -> android.widget.ViewSwitcher(c) }, frame))
+    reg("TextSwitcher", sub({ c: Context -> android.widget.TextSwitcher(c) }, frame))
+    reg("ImageSwitcher", sub({ c: Context -> android.widget.ImageSwitcher(c) }, frame))
+    reg("AdapterViewFlipper", SimpleViewAdapter { c: Context -> android.widget.AdapterViewFlipper(c) })
+    reg("StackView", SimpleViewAdapter { c: Context -> android.widget.StackView(c) })
+    reg("ZoomButton", sub({ c: Context -> android.widget.ZoomButton(c) }, ImageViewAdapter()))
+    reg("QuickContactBadge", sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter()))
+    reg("CheckableImageButton", sub({ c: Context -> com.google.android.material.internal.CheckableImageButton(c) }, ImageViewAdapter()))
+    reg("ExpandableListView", sub({ c: Context -> android.widget.ExpandableListView(c) }, ListViewAdapter()))
+    reg("SurfaceView", SimpleViewAdapter { c: Context -> android.view.SurfaceView(c) })
+    reg("TextureView", SimpleViewAdapter { c: Context -> android.view.TextureView(c) })
+    reg("Group", SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Group(c) })
+    reg("Flow", SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Flow(c) })
+    reg("Layer", SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Layer(c) })
+    reg("Placeholder", SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Placeholder(c) })
+}
+
+/** RelativeLayout: common attrs plus `gravity`. Child rules (alignParent*, toLeftOf...) live in the layout-params factory. */
+internal class RelativeLayoutAdapter : ViewAdapter<android.widget.RelativeLayout> {
+    override fun createView(context: Context) = android.widget.RelativeLayout(context)
+    override fun applyAttributes(view: android.widget.RelativeLayout, blueprint: com.morpho.core.parser.ViewBlueprint) {
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        blueprint.string(com.morpho.core.render.Attr.GRAVITY)?.let { view.gravity = com.morpho.core.render.GravityParser.parse(it) }
+    }
+}
+
+/** LinearLayoutCompat is not a LinearLayout subclass, so it gets its own orientation and gravity handling. */
+internal class LinearLayoutCompatAdapter : ViewAdapter<androidx.appcompat.widget.LinearLayoutCompat> {
+    override fun createView(context: Context) = androidx.appcompat.widget.LinearLayoutCompat(context)
+    override fun applyAttributes(view: androidx.appcompat.widget.LinearLayoutCompat, blueprint: com.morpho.core.parser.ViewBlueprint) {
+        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        blueprint.string(com.morpho.core.render.Attr.ORIENTATION)?.let { view.orientation = if (it.trim().equals("vertical", true) || it.trim() == "1") 1 else 0 }
+        blueprint.string(com.morpho.core.render.Attr.GRAVITY)?.let { view.gravity = com.morpho.core.render.GravityParser.parse(it) }
+    }
 }
