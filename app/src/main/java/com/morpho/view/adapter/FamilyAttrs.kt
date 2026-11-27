@@ -24,6 +24,7 @@ import com.google.android.material.slider.Slider
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import android.widget.ImageView
+import com.google.android.material.textfield.TextInputLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import android.widget.Spinner
 import android.widget.TextView
@@ -178,6 +179,35 @@ internal object FamilyAttrs {
         row<DelayedCircularProgress, Int>(Attr.MIN_HIDE_DELAY, int, { 0 }, { v, x -> v.delayer.minHideDelay = x }),
         row<DelayedLinearProgress, Int>(Attr.SHOW_DELAY, int, { 0 }, { v, x -> v.delayer.showDelay = x }),
         row<DelayedLinearProgress, Int>(Attr.MIN_HIDE_DELAY, int, { 0 }, { v, x -> v.delayer.minHideDelay = x }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_BOX_STROKE_ERROR_COLOR, csl, { it.boxStrokeErrorColor }, { v, x -> v.setBoxStrokeErrorColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_HINT_TEXT_COLOR, csl, { it.hintTextColor }, { v, x -> v.setHintTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_ERROR_TEXT_COLOR, csl, { null }, { v, x -> v.setErrorTextColor(x) }, { it.setErrorTextColor(null) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_HELPER_TEXT_COLOR, csl, { null }, { v, x -> v.setHelperTextColor(x) }, { it.setHelperTextColor(null) }),
+        row<TextInputLayout, CharSequence>(Attr.TIL_ERROR_CONTENT_DESC, text, { it.errorContentDescription }, { v, x -> v.setErrorContentDescription(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_ERROR_ICON_TINT, csl, { null }, { v, x -> v.setErrorIconTintList(x) }, { it.setErrorIconTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_ERROR_ICON_TINT_MODE, tintMode, { null }, { v, x -> v.setErrorIconTintMode(x) }, { it.setErrorIconTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_COUNTER_TEXT_COLOR, csl, { it.counterTextColor }, { v, x -> v.setCounterTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_COUNTER_OVERFLOW_TEXT_COLOR, csl, { it.counterOverflowTextColor }, { v, x -> v.setCounterOverflowTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_PLACEHOLDER_TEXT_COLOR, csl, { it.placeholderTextColor }, { v, x -> v.setPlaceholderTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_CURSOR_COLOR, csl, { it.cursorColor }, { v, x -> v.setCursorColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_CURSOR_ERROR_COLOR, csl, { it.cursorErrorColor }, { v, x -> v.setCursorErrorColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_PREFIX_TEXT_COLOR, csl, { it.prefixTextColor }, { v, x -> v.setPrefixTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_SUFFIX_TEXT_COLOR, csl, { it.suffixTextColor }, { v, x -> v.setSuffixTextColor(x) }),
+        row<TextInputLayout, Boolean>(Attr.TIL_EXPANDED_HINT_ENABLED, flag, { it.isExpandedHintEnabled }, { v, x -> v.setExpandedHintEnabled(x) }),
+        row<TextInputLayout, Boolean>(Attr.TIL_START_ICON_CHECKABLE, flag, { it.isStartIconCheckable }, { v, x -> v.setStartIconCheckable(x) }),
+        row<TextInputLayout, CharSequence>(Attr.TIL_START_ICON_DESC, text, { it.startIconContentDescription }, { v, x -> v.setStartIconContentDescription(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_START_ICON_TINT, csl, { null }, { v, x -> v.setStartIconTintList(x) }, { it.setStartIconTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_START_ICON_TINT_MODE, tintMode, { null }, { v, x -> v.setStartIconTintMode(x) }, { it.setStartIconTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<TextInputLayout, ImageView.ScaleType>(Attr.TIL_START_ICON_SCALE_TYPE, scaleType, { it.startIconScaleType }, { v, x -> v.setStartIconScaleType(x) }),
+        row<TextInputLayout, Boolean>(Attr.TIL_END_ICON_CHECKABLE, flag, { it.isEndIconCheckable }, { v, x -> v.setEndIconCheckable(x) }),
+        row<TextInputLayout, CharSequence>(Attr.TIL_END_ICON_DESC, text, { it.endIconContentDescription }, { v, x -> v.setEndIconContentDescription(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_END_ICON_TINT, csl, { null }, { v, x -> v.setEndIconTintList(x) }, { it.setEndIconTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_END_ICON_TINT_MODE, tintMode, { null }, { v, x -> v.setEndIconTintMode(x) }, { it.setEndIconTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<TextInputLayout, ImageView.ScaleType>(Attr.TIL_END_ICON_SCALE_TYPE, scaleType, { it.endIconScaleType }, { v, x -> v.setEndIconScaleType(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_PASSWORD_TOGGLE_TINT, csl, { null }, { v, x -> v.setPasswordVisibilityToggleTintList(x) }, { it.setPasswordVisibilityToggleTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_PASSWORD_TOGGLE_TINT_MODE, tintMode, { null }, { v, x -> v.setPasswordVisibilityToggleTintMode(x) }, { it.setPasswordVisibilityToggleTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<AppBarLayout, ColorStateList>(Attr.LIFT_ON_SCROLL_COLOR, csl, { null }, { v, x -> v.setLiftOnScrollColor(x) }, { it.setLiftOnScrollColor(null) }),
+        row<NavigationView, String>(Attr.NAV_HEADER_LAYOUT, { bp, id -> bp.string(id) }, { null }, { v, x -> com.morpho.core.render.MorphoResources.idOf(v.context, x, "layout").takeIf { it != 0 }?.let { v.inflateHeaderView(it) } }, { v -> while (v.headerCount > 0) v.removeHeaderView(v.getHeaderView(0)) }),
     )
 
     private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()

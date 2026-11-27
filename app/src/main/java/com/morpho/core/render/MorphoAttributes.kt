@@ -530,6 +530,35 @@ public object Attr {
     public const val CTL_COLLAPSED_TITLE_COLOR: Int = 1724
     public const val SHOW_DELAY: Int = 1725
     public const val MIN_HIDE_DELAY: Int = 1726
+    public const val TIL_BOX_STROKE_ERROR_COLOR: Int = 1727
+    public const val TIL_HINT_TEXT_COLOR: Int = 1728
+    public const val TIL_ERROR_TEXT_COLOR: Int = 1729
+    public const val TIL_HELPER_TEXT_COLOR: Int = 1730
+    public const val TIL_ERROR_CONTENT_DESC: Int = 1731
+    public const val TIL_ERROR_ICON_TINT: Int = 1732
+    public const val TIL_ERROR_ICON_TINT_MODE: Int = 1733
+    public const val TIL_COUNTER_TEXT_COLOR: Int = 1734
+    public const val TIL_COUNTER_OVERFLOW_TEXT_COLOR: Int = 1735
+    public const val TIL_PLACEHOLDER_TEXT_COLOR: Int = 1736
+    public const val TIL_CURSOR_COLOR: Int = 1737
+    public const val TIL_CURSOR_ERROR_COLOR: Int = 1738
+    public const val TIL_PREFIX_TEXT_COLOR: Int = 1739
+    public const val TIL_SUFFIX_TEXT_COLOR: Int = 1740
+    public const val TIL_EXPANDED_HINT_ENABLED: Int = 1741
+    public const val TIL_START_ICON_CHECKABLE: Int = 1742
+    public const val TIL_START_ICON_DESC: Int = 1743
+    public const val TIL_START_ICON_TINT: Int = 1744
+    public const val TIL_START_ICON_TINT_MODE: Int = 1745
+    public const val TIL_START_ICON_SCALE_TYPE: Int = 1746
+    public const val TIL_END_ICON_CHECKABLE: Int = 1747
+    public const val TIL_END_ICON_DESC: Int = 1748
+    public const val TIL_END_ICON_TINT: Int = 1749
+    public const val TIL_END_ICON_TINT_MODE: Int = 1750
+    public const val TIL_END_ICON_SCALE_TYPE: Int = 1751
+    public const val TIL_PASSWORD_TOGGLE_TINT: Int = 1752
+    public const val TIL_PASSWORD_TOGGLE_TINT_MODE: Int = 1753
+    public const val LIFT_ON_SCROLL_COLOR: Int = 1754
+    public const val NAV_HEADER_LAYOUT: Int = 1755
     public const val SPINNER_ENTRIES: Int = 1714
 
     // ProgressBar extras (1570-1579)
@@ -805,6 +834,35 @@ public object Attr {
             CTL_COLLAPSED_TITLE_COLOR to "collapsedTitleTextColor",
             SHOW_DELAY to "showDelay",
             MIN_HIDE_DELAY to "minHideDelay",
+            TIL_BOX_STROKE_ERROR_COLOR to "boxStrokeErrorColor",
+            TIL_HINT_TEXT_COLOR to "hintTextColor",
+            TIL_ERROR_TEXT_COLOR to "errorTextColor",
+            TIL_HELPER_TEXT_COLOR to "helperTextTextColor",
+            TIL_ERROR_CONTENT_DESC to "errorContentDescription",
+            TIL_ERROR_ICON_TINT to "errorIconTint",
+            TIL_ERROR_ICON_TINT_MODE to "errorIconTintMode",
+            TIL_COUNTER_TEXT_COLOR to "counterTextColor",
+            TIL_COUNTER_OVERFLOW_TEXT_COLOR to "counterOverflowTextColor",
+            TIL_PLACEHOLDER_TEXT_COLOR to "placeholderTextColor",
+            TIL_CURSOR_COLOR to "cursorColor",
+            TIL_CURSOR_ERROR_COLOR to "cursorErrorColor",
+            TIL_PREFIX_TEXT_COLOR to "prefixTextColor",
+            TIL_SUFFIX_TEXT_COLOR to "suffixTextColor",
+            TIL_EXPANDED_HINT_ENABLED to "expandedHintEnabled",
+            TIL_START_ICON_CHECKABLE to "startIconCheckable",
+            TIL_START_ICON_DESC to "startIconContentDescription",
+            TIL_START_ICON_TINT to "startIconTint",
+            TIL_START_ICON_TINT_MODE to "startIconTintMode",
+            TIL_START_ICON_SCALE_TYPE to "startIconScaleType",
+            TIL_END_ICON_CHECKABLE to "endIconCheckable",
+            TIL_END_ICON_DESC to "endIconContentDescription",
+            TIL_END_ICON_TINT to "endIconTint",
+            TIL_END_ICON_TINT_MODE to "endIconTintMode",
+            TIL_END_ICON_SCALE_TYPE to "endIconScaleType",
+            TIL_PASSWORD_TOGGLE_TINT to "passwordToggleTint",
+            TIL_PASSWORD_TOGGLE_TINT_MODE to "passwordToggleTintMode",
+            LIFT_ON_SCROLL_COLOR to "liftOnScrollColor",
+            NAV_HEADER_LAYOUT to "headerLayout",
             SPINNER_ENTRIES to "entries",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",

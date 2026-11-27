@@ -74,3 +74,7 @@ CollapsingToolbarLayout: `titleEnabled`, `titleCollapseMode`, expanded/collapsed
 ## Progress delays
 
 `CircularProgressIndicator` and `LinearProgressIndicator` support `showDelay` and `minHideDelay` (ms). Material keeps both private, so Morpho times them itself: `show()` waits `showDelay` (a `hide()` before that means it never appears) and `hide()` waits until the indicator was up for `minHideDelay`. They apply to explicit `show()`/`hide()` calls, not plain `visibility` changes.
+
+## Attrs batch D
+
+TextInputLayout: boxStrokeErrorColor, hintTextColor, errorTextColor, helperTextTextColor, counterTextColor, counterOverflowTextColor, placeholderTextColor, cursorColor, cursorErrorColor, prefixTextColor, suffixTextColor, expandedHintEnabled, error/start/end icon tint, tintMode, scaleType, checkable and content descriptions, passwordToggleTint and mode. AppBarLayout `liftOnScrollColor`. NavigationView `headerLayout` (a layout resource reference; pool reset removes the header). Where Material has no getter, Morpho restores a known default on pool reset. Not supported: style-resource attrs (`shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `itemShapeAppearance`), which need a style resource, not a value.

@@ -117,4 +117,19 @@ class FamilyAttrsTest {
         assertEquals(30, c.expandedTitleTextSize.toInt()); assertEquals(18, c.collapsedTitleTextSize.toInt())
         assertNotNull(c.contentScrim); assertNotNull(c.statusBarScrim)
     }
+
+    @Test fun textInputLayoutAndLift() {
+        val til = inflate("TextInputLayout", "\"boxStrokeErrorColor\":\"#FF0000\",\"counterTextColor\":\"#00FF00\",\"cursorColor\":\"#0000FF\",\"expandedHintEnabled\":false,\"startIconCheckable\":true,\"endIconCheckable\":true,\"startIconContentDescription\":\"s\",\"endIconContentDescription\":\"e\",\"errorContentDescription\":\"err\",\"startIconScaleType\":\"center_crop\",\"endIconScaleType\":\"fit_xy\",\"startIconTint\":\"#111111\",\"startIconTintMode\":\"multiply\",\"endIconTint\":\"#222222\",\"endIconTintMode\":\"screen\",\"errorIconTint\":\"#333333\",\"errorIconTintMode\":\"add\",\"errorTextColor\":\"#444444\",\"helperTextTextColor\":\"#555555\",\"hintTextColor\":\"#666666\",\"placeholderTextColor\":\"#777777\",\"prefixTextColor\":\"#888888\",\"suffixTextColor\":\"#999999\",\"passwordToggleTint\":\"#AAAAAA\",\"passwordToggleTintMode\":\"multiply\"") as com.google.android.material.textfield.TextInputLayout
+        assertEquals(0xFFFF0000.toInt(), til.boxStrokeErrorColor!!.defaultColor); assertEquals(0xFF00FF00.toInt(), til.counterTextColor!!.defaultColor)
+        assertEquals(0xFF0000FF.toInt(), til.cursorColor!!.defaultColor); assertEquals(false, til.isExpandedHintEnabled)
+        assertEquals(true, til.isStartIconCheckable); assertEquals(true, til.isEndIconCheckable)
+        assertEquals("s", til.startIconContentDescription.toString()); assertEquals("e", til.endIconContentDescription.toString()); assertEquals("err", til.errorContentDescription.toString())
+        assertEquals(android.widget.ImageView.ScaleType.CENTER_CROP, til.startIconScaleType); assertEquals(android.widget.ImageView.ScaleType.FIT_XY, til.endIconScaleType)
+        val ab = inflate("AppBarLayout", "\"liftOnScrollColor\":\"#FF00FF\"") as com.google.android.material.appbar.AppBarLayout
+        assertNotNull(ab)
+        // pool reset puts the original values back
+        com.morpho.core.pool.ViewPool.reset(til)
+        assertEquals(true, til.isExpandedHintEnabled); assertEquals(com.google.android.material.textfield.TextInputLayout(ctx).isStartIconCheckable, til.isStartIconCheckable)
+        com.morpho.core.pool.ViewPool.reset(ab)
+    }
 }
