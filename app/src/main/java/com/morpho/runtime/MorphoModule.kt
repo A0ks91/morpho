@@ -28,6 +28,16 @@ public interface ModuleScope {
     /** Adds or replaces a layout action handler named [name]. */
     public fun registerAction(name: String, handler: ActionHandler)
 
+    /**
+     * Adds or replaces the service registered under [key]. This is how a module changes
+     * arbitrary app behavior, not just views: the host defines an interface (a pricing
+     * engine, a validator, a formatter), reads the current implementation with
+     * [MorphoModules.service] at each use site, and a module swaps it at runtime.
+     * The previous implementation (often a default the host registered with
+     * [MorphoModules.registerService]) is restored when the module is replaced or unloaded.
+     */
+    public fun registerService(key: String, service: Any)
+
     /** Runs [block] when the module is replaced or unloaded. */
     public fun onDispose(block: () -> Unit)
 }

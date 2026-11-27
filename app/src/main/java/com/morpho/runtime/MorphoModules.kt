@@ -56,6 +56,16 @@ internal class Scope(
         }
     }
 
+    override fun registerService(key: String, service: Any) {
+        val hadPrevious = MorphoModules.services.containsKey(key)
+        val previous = MorphoModules.services.put(key, service)
+        disposers += {
+            if (MorphoModules.services[key] === service) {
+                if (hadPrevious) MorphoModules.services[key] = previous!! else MorphoModules.services.remove(key)
+            }
+        }
+    }
+
     override fun onDispose(block: () -> Unit) {
         disposers += block
     }
@@ -78,8 +88,31 @@ internal class Scope(
  *
  * Views that were already inflated keep using the old classes until they are inflated again.
  */
+/** What happened to a module, reported to [ModuleListener]s. */
+public enum class ModuleEvent {
+    /** A module loaded where none was loaded before. */
+    LOADED,
+    /** A module replaced an older version. */
+    REPLACED,
+    /** A replacement failed to install and the previous version was put back. */
+    ROLLED_BACK,
+    /** A module was unloaded and its registrations removed. */
+    UNLOADED
+}
+
+/** Observes module loads, replacements, rollbacks and unloads. */
+public fun interface ModuleListener {
+    public fun onEvent(event: ModuleEvent, name: String)
+}
+
 public object MorphoModules {
     private val modules = java.util.concurrent.ConcurrentHashMap<String, LoadedModule>()
+
+    /** Live services by key: host defaults plus whatever loaded modules registered. */
+    @PublishedApi
+    internal val services: java.util.concurrent.ConcurrentHashMap<String, Any> = java.util.concurrent.ConcurrentHashMap()
+
+    private val listeners = java.util.concurrent.CopyOnWriteArrayList<ModuleListener>()
 
     /** Default factory: Android's DexClassLoader. */
     public val dexClassLoaderFactory: ModuleClassLoaderFactory = ModuleClassLoaderFactory { file, dir, parent ->
@@ -129,9 +162,10 @@ public object MorphoModules {
             module.install(scope)
         } catch (t: Throwable) {
             scope.dispose()
-            old?.let { restore(app, it) }
+            old?.let { restore(app, it); fire(ModuleEvent.ROLLED_BACK, name) }
             throw t
         }
+        fire(if (old != null) ModuleEvent.REPLACED else ModuleEvent.LOADED, name)
         return LoadedModule(name, entryClass, actual, loader, module, scope).also { modules[name] = it }
     }
 
@@ -140,7 +174,57 @@ public object MorphoModules {
     public fun unload(name: String): Boolean {
         val m = modules.remove(name) ?: return false
         m.scope.dispose()
+        fire(ModuleEvent.UNLOADED, name)
         return true
+    }
+
+    // =========================================================================
+    // Services: how modules change arbitrary app behavior, not just views
+    // =========================================================================
+
+    /**
+     * Registers a host-side default implementation under [key]. Modules override it with
+     * [ModuleScope.registerService]; the default comes back when the module is unloaded.
+     */
+    public fun registerService(key: String, service: Any) {
+        services[key] = service
+    }
+
+    /** Removes a host-side default. Module-registered services are removed by unloading the module. */
+    public fun unregisterService(key: String) {
+        services.remove(key)
+    }
+
+    /** The service currently registered under [key], or null. Call this at each use site. */
+    public fun service(key: String): Any? = services[key]
+
+    /** Typed variant of [service]; null when absent or of another type. */
+    public inline fun <reified T> serviceAs(key: String): T? = services[key] as? T
+
+    // =========================================================================
+    // Direct class access: add brand-new classes at runtime
+    // =========================================================================
+
+    /** Loads [className] from a loaded module, or null when the module is not loaded. */
+    public fun loadClass(module: String, className: String): Class<*>? = modules[module]?.loadClass(className)
+
+    /** Creates an instance of [className] from a loaded module (public no-arg constructor), or null. */
+    public fun newInstance(module: String, className: String): Any? = modules[module]?.newInstance(className)
+
+    // =========================================================================
+    // Listeners
+    // =========================================================================
+
+    public fun addListener(listener: ModuleListener) {
+        listeners.add(listener)
+    }
+
+    public fun removeListener(listener: ModuleListener) {
+        listeners.remove(listener)
+    }
+
+    private fun fire(event: ModuleEvent, name: String) {
+        for (l in listeners) runCatching { l.onEvent(event, name) }
     }
 
     public fun get(name: String): LoadedModule? = modules[name]

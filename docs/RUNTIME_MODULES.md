@@ -19,3 +19,23 @@ Limits: views already inflated keep their old classes until re-inflated. Android
 - The hash is checked on the source file, the copy is re-checked after copying, and an existing stored copy from an earlier load is re-hashed and replaced if it no longer matches.
 - A module runs with the full permissions of the app. The hash says "this is the file I expected", not "this file is safe".
 - Not covered by tests, needs a real device: loading through `DexClassLoader` (tests use a pass-through loader), the read-only requirement on Android 14+, behavior when a module's classes conflict with the app's, memory growth after many replacements.
+
+## Beyond views: services, classes and events
+
+A module is not limited to view adapters and actions. Three more surfaces make it a
+general runtime-update mechanism:
+
+- **Services**: the host defines an interface and registers a default implementation
+  (`MorphoModules.registerService("pricing", DefaultPricing())` at startup), then reads it
+  at each use site with `MorphoModules.serviceAs<Pricing>("pricing")`. A module swaps the
+  implementation with `scope.registerService("pricing", NewPricing())`; unloading or rolling
+  back the module restores the previous one. This is how you "update specific code without an
+  app update": Android cannot redefine a loaded class, so the indirection does it instead.
+- **New classes**: `MorphoModules.loadClass(name, className)` / `newInstance(name, className)`
+  reach any class in a loaded module, so a module can add classes the host never shipped.
+- **Events**: `MorphoModules.addListener` reports `LOADED`, `REPLACED`, `ROLLED_BACK` and
+  `UNLOADED`. Use it to re-inflate screens after a module swap, since views already inflated
+  keep the classes they were created with.
+
+What Android cannot do: patch an already-loaded class in place (no JVMTI-style redefinition
+on ART), and unload a class once loaded (old versions stay in memory until process restart).
