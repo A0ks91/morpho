@@ -14,7 +14,12 @@ internal class ViewPager2Adapter : ViewAdapter<ViewPager2> {
     override fun applyAttributes(view: ViewPager2, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
 
-        view.orientation = blueprint.getIntAttr(Attr.ORIENTATION, ViewPager2.ORIENTATION_HORIZONTAL)
+        val o = blueprint.string(Attr.ORIENTATION)?.trim()?.lowercase()
+        view.orientation = when {
+            o == "vertical" -> ViewPager2.ORIENTATION_VERTICAL
+            o == "horizontal" -> ViewPager2.ORIENTATION_HORIZONTAL
+            else -> blueprint.getIntAttr(Attr.ORIENTATION, ViewPager2.ORIENTATION_HORIZONTAL).let { if (it == ViewPager2.ORIENTATION_VERTICAL) it else ViewPager2.ORIENTATION_HORIZONTAL }
+        }
         view.offscreenPageLimit = blueprint.getIntAttr(Attr.OFFSCREEN_PAGE_LIMIT, 2)
     }
 }

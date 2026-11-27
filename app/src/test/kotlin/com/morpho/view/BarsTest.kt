@@ -60,4 +60,11 @@ class BarsTest {
         val d = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as androidx.drawerlayout.widget.DrawerLayout
         assertEquals(2, d.childCount)
     }
+
+    @Test fun viewPager2OrientationFromString() {
+        val v = inflate("ViewPager2", "\"orientation\":\"vertical\"") as androidx.viewpager2.widget.ViewPager2
+        assertEquals(androidx.viewpager2.widget.ViewPager2.ORIENTATION_VERTICAL, v.orientation)
+        val h = inflate("ViewPager2", "\"orientation\":\"nonsense\"") as androidx.viewpager2.widget.ViewPager2
+        assertEquals(androidx.viewpager2.widget.ViewPager2.ORIENTATION_HORIZONTAL, h.orientation)
+    }
 }
