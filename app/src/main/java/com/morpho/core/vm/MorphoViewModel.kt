@@ -29,7 +29,7 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
     public val state: StateFlow<MorphoUiState> = _state.asStateFlow()
 
     /** Arbitrary layout properties, keyed by attribute id (see [setValue]). */
-    private val props = HashMap<Int, Any?>()
+    private val props = java.util.concurrent.ConcurrentHashMap<Int, Any?>()
     private val observers = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     override fun get(propId: Int): Any? {
@@ -42,7 +42,17 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
     }
 
     override fun set(propId: Int, value: Any?) {
-        props[propId] = value
+        // Reserved keys write the same store get() reads (full review F4):
+        // setValue("isLoading", ...) used to land in props and stay invisible
+        // to getValue, which reads the UiState flow.
+        when (propId) {
+            IS_LOADING_ID -> {
+                val loading = value as? Boolean ?: value?.toString().equals("true", ignoreCase = true)
+                _state.update { it.copy(isLoading = loading) }
+            }
+            ERROR_ID -> _state.update { it.copy(error = value?.toString()) }
+            else -> props[propId] = value
+        }
         notifyChanged()
     }
 

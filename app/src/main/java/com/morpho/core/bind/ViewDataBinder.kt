@@ -129,6 +129,10 @@ private class ViewDataBinderImpl : PropertyObserver {
             val propId = ExpressionParser.extractPropertyId(decl.expression)
             if (propId >= 0) {
                 registerInverseListener(view, attrId, propId)
+            } else {
+                // A path expression (@={user.name}) has no single property to
+                // write back to; degrade to one-way audibly (full review F14).
+                android.util.Log.w("Morpho", "Two-way binding on a non-property expression degrades to one-way")
             }
         }
         // Apply one-way bindings (including two-way declarations as one-way)
@@ -194,7 +198,9 @@ private class ViewDataBinderImpl : PropertyObserver {
                 view.setOnClickListener {
                     com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CLICK, com.morpho.core.events.MorphoEvent("onClick"))
                     val vm = viewModel ?: return@setOnClickListener
-                    vm.set(propId, view.isEnabled)
+                    // Write back the property the attribute names (full review F6):
+                    // a clickable binding used to store isEnabled.
+                    vm.set(propId, if (attrId == Attr.ENABLED) view.isEnabled else view.isClickable)
                 }
             }
             Attr.CHECKED -> {
