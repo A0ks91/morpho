@@ -480,23 +480,22 @@ internal object ExpressionParser {
 
     private val NULL_ACCESSOR: (Any) -> Any? = { null }
 
+    /**
+     * Only property-style reads: a public getter (`getX`/`isX`) or a public field. A method that merely shares the
+     * name is not called (it could have side effects), and private state is never reached by reflection.
+     * Java record components (accessor named exactly like the property) are allowed.
+     */
     private fun findAccessor(cls: Class<*>, name: String): ((Any) -> Any?)? {
         val suffix = name.replaceFirstChar { it.uppercase() }
+        val isRecord = cls.superclass?.name == "java.lang.Record"
         for (m in cls.methods) {
-            if (m.parameterCount != 0) continue
-            if (m.name == "get$suffix" || m.name == "is$suffix" || m.name == name) {
+            if (m.parameterCount != 0 || m.returnType == Void.TYPE) continue
+            if (m.name == "get$suffix" || m.name == "is$suffix" || (isRecord && m.name == name)) {
                 return { target -> runCatching { m.invoke(target) }.getOrNull() }
             }
         }
-        var c: Class<*>? = cls
-        while (c != null) {
-            try {
-                val f = c.getDeclaredField(name)
-                f.isAccessible = true
-                return { target -> runCatching { f.get(target) }.getOrNull() }
-            } catch (e: NoSuchFieldException) { c = c.superclass }
-        }
-        return null
+        val field = runCatching { cls.getField(name) }.getOrNull() ?: return null
+        return { target -> runCatching { field.get(target) }.getOrNull() }
     }
 
     private class SourceCursor(val source: String) {
