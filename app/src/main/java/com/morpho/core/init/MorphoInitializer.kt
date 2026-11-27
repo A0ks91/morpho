@@ -23,6 +23,7 @@ import com.morpho.core.pool.MemoryPressureManager
 internal object MorphoInitializer {
 
     private const val TAG = "MorphoInitializer"
+    private val callbacksRegistered = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /**
      * Initializes Morpho subsystems.
@@ -56,15 +57,21 @@ internal object MorphoInitializer {
 
         // Wire real memory pressure handling: forward ComponentCallbacks2 events
         // to MemoryPressureManager, which trims the view pool and caches.
-        try {
-            context.applicationContext.registerComponentCallbacks(object : ComponentCallbacks2 {
-                override fun onConfigurationChanged(newConfig: Configuration) {}
-                @Suppress("OVERRIDE_DEPRECATION")
-                override fun onLowMemory() = MemoryPressureManager.onLowMemory()
-                override fun onTrimMemory(level: Int) = MemoryPressureManager.onTrim(level)
-            })
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to register memory callbacks", e)
+        // Registered once per process, no matter how often initialize() runs.
+        if (callbacksRegistered.compareAndSet(false, true)) {
+            try {
+                context.applicationContext.registerComponentCallbacks(object : ComponentCallbacks2 {
+                    // Resolved dimens, colors and tokens depend on locale, theme and night mode.
+                    override fun onConfigurationChanged(newConfig: Configuration) =
+                        com.morpho.core.render.ResourceResolver.clearCache()
+                    @Suppress("OVERRIDE_DEPRECATION")
+                    override fun onLowMemory() = MemoryPressureManager.onLowMemory()
+                    override fun onTrimMemory(level: Int) = MemoryPressureManager.onTrim(level)
+                })
+            } catch (e: Exception) {
+                callbacksRegistered.set(false)
+                Log.w(TAG, "Failed to register memory callbacks", e)
+            }
         }
 
         // Pick up KSP-generated registrations (adapters, direct setters) when

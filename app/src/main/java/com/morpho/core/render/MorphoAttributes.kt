@@ -7,7 +7,7 @@ import com.morpho.core.render.attrs.CustomAttributes
  * and vice versa.
  *
  * Attribute IDs enable O(1) lookup via integer indexing instead of string comparison. The system
- * supports both built-in attributes (IDs 1–999) and custom attributes (IDs ≥ 1000, dynamically
+ * supports both built-in attributes (IDs 1–999) and custom attributes (IDs ≥ 10000, dynamically
  * allocated via [registerCustomAttr]).
  *
  * ## Attribute Ranges
@@ -22,7 +22,7 @@ import com.morpho.core.render.attrs.CustomAttributes
  * - **700–799**: ViewGroup attributes (clipChildren, animateLayoutChanges, etc.)
  * - **800–899**: Widget attributes (switchText, progress, columns, checked, rating)
  * - **900–999**: ConstraintLayout attributes (constraints, bias, chains, etc.)
- * - **1000+**: Custom attributes (registered at runtime via [CustomAttributes])
+ * - **10000+**: Custom attributes (registered at runtime via [CustomAttributes])
  * - **1300–1399**: Material attributes (cornerRadius, rippleColor, chip, textInputLayout, etc.)
  * - **1400–1419**: CardView attributes
  * - **1420–1439**: FlexboxLayout attributes

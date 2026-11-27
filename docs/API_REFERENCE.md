@@ -119,9 +119,6 @@ JNI bridge to C++ native scene graph renderer.
 ### `HardwareBufferRenderer`
 Hardware-accelerated offscreen rendering.
 
-### `BatchPropertyApplicator`
-Choreographer-coalesced batch property updates with requestLayout suppression.
-
 ## Animation
 
 ### `LayoutAnimations`
@@ -205,7 +202,5 @@ Build-time layout validation, preprocessing, and KSP configuration.
 | Arena Allocator | `core/pool/MorphoArena.kt` | Zero-GC inflation |
 | ThreadLocalBuffers | `core/pool/ThreadLocalBuffers.kt` | Zero-alloc hot paths |
 | Direct-Map Binary IR | `core/ir/DirectMappedBinary.kt` | mmap + cast, zero parsing |
-| Batch Property Applier | `core/dispatch/BatchPropertyApplicator.kt` | requestLayout suppression |
 | Template + Delta | `core/parser/ViewBlueprintCloner.kt` | RecyclerView perf |
 | Adaptive Pool | `core/pool/AdaptiveViewPool.kt` | Self-tuning pool |
-| requestLayout Suppression | `core/dispatch/BatchPropertyApplicator.kt` | Single measure/layout pass |

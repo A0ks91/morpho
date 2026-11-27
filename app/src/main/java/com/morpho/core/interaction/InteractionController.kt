@@ -46,10 +46,12 @@ internal class InteractionController {
         fun bindDirect(view: View, eventAttrId: Int, actionName: String?) {
             val context = view.context
             val binding = ActionBinding(actionName ?: "")
+            // Merge with what is already bound, so wiring a second event keeps the first.
+            val old = MorphoTags.getInteractionData(view) as? InteractionTag
             MorphoTags.setInteractionData(view, InteractionTag(
-                onClick = if (eventAttrId == Attr.ON_CLICK) binding else null,
-                onLongClick = if (eventAttrId == Attr.ON_LONG_CLICK) binding else null,
-                onFocusChange = if (eventAttrId == Attr.ON_FOCUS_CHANGE) binding else null
+                onClick = if (eventAttrId == Attr.ON_CLICK) binding else old?.onClick,
+                onLongClick = if (eventAttrId == Attr.ON_LONG_CLICK) binding else old?.onLongClick,
+                onFocusChange = if (eventAttrId == Attr.ON_FOCUS_CHANGE) binding else old?.onFocusChange
             ))
             when (eventAttrId) {
                 Attr.ON_CLICK -> view.setOnClickListener(CLICK_HANDLER)

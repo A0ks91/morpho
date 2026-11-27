@@ -97,11 +97,16 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
 
 open class MorphoPluginExtension {
     var resDir: String? = null
+    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var outputDir: String? = null
     var packageName: String? = null
     var rPackageName: String? = null
+    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var layoutDir: String? = null
+    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var enablePreprocessing: Boolean = true
+    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var enableValidation: Boolean = true
+    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var minSdk: Int = 24
 }

@@ -201,6 +201,9 @@ public class MorphoEngine(
      * @param cacheKey Optional cache key
      * @param viewModel View model for data binding (supports @{...} expressions)
      * @return Result containing View on success
+     *
+     * Threading: this parses, compiles and inflates on the calling thread. Call it from the main
+     * thread for small layouts, or use the async inflate APIs for large ones.
      */
     @JvmOverloads
     public fun inflateWithBindings(
