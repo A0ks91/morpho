@@ -51,4 +51,5 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 - TabLayout: TabItem children, `tabs`, `selectedTab`, tabMode, tabGravity.
 - NavigationView: `menuItems` + `selectedItem` (checkable). NavigationRailView (new type): `menuItems`, `selectedItem`, itemIconTint, itemTextColor, labelVisibilityMode. DrawerLayout with a NavigationView child inflates.
 - TabLayout `viewPager` ("pagerNodeId") syncs tab selection and ViewPager2 page both ways (no adapter needed).
-- Known gaps (not done yet): DrawerLayout drawer attrs, BottomSheet, Snackbar-like containers, Compose TopAppBar.
+- DrawerLayout: drawerElevation, scrimColor, drawerLockMode. BottomSheet (new type, inside a CoordinatorLayout): peekHeight, hideable, sheetState (collapsed, expanded, hidden).
+- Known gaps (not done yet): BottomSheet, Snackbar-like containers, Compose TopAppBar.

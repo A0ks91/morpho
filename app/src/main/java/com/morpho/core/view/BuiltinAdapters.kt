@@ -232,7 +232,8 @@ internal object BuiltinAdapters {
         ViewFactoryRegistry.register("SwipeRefreshLayout", SwipeRefreshLayoutAdapter())
         ViewFactoryRegistry.register("Slider", com.morpho.view.adapter.SliderAdapter())
         ViewFactoryRegistry.register("RangeSlider", com.morpho.view.adapter.RangeSliderAdapter())
-        ViewFactoryRegistry.register("DrawerLayout", SimpleViewAdapter(::DrawerLayout))
+        ViewFactoryRegistry.register("DrawerLayout", com.morpho.view.adapter.DrawerLayoutAdapter())
+        ViewFactoryRegistry.register("BottomSheet", com.morpho.view.adapter.BottomSheetAdapter())
         ViewFactoryRegistry.register("NavigationView", com.morpho.view.adapter.NavigationViewAdapter())
         ViewFactoryRegistry.register("NavigationRailView", com.morpho.view.adapter.NavigationRailViewAdapter())
         ViewFactoryRegistry.register("CollapsingToolbarLayout", SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()))
@@ -267,7 +268,7 @@ internal object BuiltinAdapters {
         "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Guideline", "Barrier", "Switch", "TextClock", "Chronometer",
         "CalendarView", "SearchView", "AutoCompleteTextView", "VideoView",
         "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout",
-        "Slider", "RangeSlider", "DrawerLayout", "NavigationView", "NavigationRailView", "CollapsingToolbarLayout", "BottomAppBar",
+        "Slider", "RangeSlider", "DrawerLayout", "NavigationView", "NavigationRailView", "BottomSheet", "CollapsingToolbarLayout", "BottomAppBar",
         "MaterialSwitch", "LinearProgressIndicator", "CircularProgressIndicator", "FlexboxLayout", "SwipeRefreshLayout"
     )
 

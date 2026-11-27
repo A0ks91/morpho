@@ -67,4 +67,23 @@ class BarsTest {
         val h = inflate("ViewPager2", "\"orientation\":\"nonsense\"") as androidx.viewpager2.widget.ViewPager2
         assertEquals(androidx.viewpager2.widget.ViewPager2.ORIENTATION_HORIZONTAL, h.orientation)
     }
+
+    @Test fun drawerAttrs() {
+        val d = inflate("DrawerLayout", "\"drawerElevation\":\"12px\",\"scrimColor\":\"#80FF0000\",\"drawerLockMode\":\"locked_closed\"") as androidx.drawerlayout.widget.DrawerLayout
+        assertEquals(12f, d.drawerElevation)
+        assertEquals(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED, d.getDrawerLockMode(android.view.Gravity.START))
+        inflate("DrawerLayout", "\"drawerLockMode\":\"bogus\",\"scrimColor\":\"nope\"")
+    }
+
+    @Test fun bottomSheetBecomesABehaviorInCoordinator() {
+        val json = """{"version":1,"root":{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+          {"type":"BottomSheet","attributes":{"peekHeight":"64px","hideable":true,"sheetState":"expanded"},"layoutParams":{"width":"match_parent","height":"300px"}}]}}"""
+        val root = ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))) as androidx.coordinatorlayout.widget.CoordinatorLayout
+        val sheet = root.getChildAt(0)
+        val b = (sheet.layoutParams as androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams).behavior as com.google.android.material.bottomsheet.BottomSheetBehavior<*>
+        assertEquals(64, b.peekHeight); assertEquals(true, b.isHideable)
+        assertEquals(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED, b.state)
+    }
+
+    @Test fun bottomSheetOutsideCoordinatorDoesNotCrash() { inflate("BottomSheet", "\"peekHeight\":\"64px\"") }
 }

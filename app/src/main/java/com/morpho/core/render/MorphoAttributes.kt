@@ -407,6 +407,12 @@ public object Attr {
     public const val MENU_ITEMS: Int = 1598
     public const val SELECTED_ITEM: Int = 1599
     public const val VIEW_PAGER: Int = 1600
+    public const val DRAWER_ELEVATION: Int = 1601
+    public const val SCRIM_COLOR: Int = 1602
+    public const val DRAWER_LOCK_MODE: Int = 1603
+    public const val PEEK_HEIGHT: Int = 1604
+    public const val HIDEABLE: Int = 1605
+    public const val SHEET_STATE: Int = 1606
 
     // ProgressBar extras (1570-1579)
     public const val INDETERMINATE: Int = 1570
@@ -558,6 +564,12 @@ public object Attr {
             MENU_ITEMS to "menuItems",
             SELECTED_ITEM to "selectedItem",
             VIEW_PAGER to "viewPager",
+            DRAWER_ELEVATION to "drawerElevation",
+            SCRIM_COLOR to "scrimColor",
+            DRAWER_LOCK_MODE to "drawerLockMode",
+            PEEK_HEIGHT to "peekHeight",
+            HIDEABLE to "hideable",
+            SHEET_STATE to "sheetState",
             SELECTED_TAB to "selectedTab",
             DRAWABLE_START to "drawableStart",
             DRAWABLE_END to "drawableEnd",
