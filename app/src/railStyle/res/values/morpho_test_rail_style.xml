@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Left out when testing against an older Material (-Pmorpho.runtimeMaterialVersion), which lacks these rail attrs. -->
+<resources>
+    <style name="ThemeOverlay.MorphoTest.RailTop40Scroll" parent="">
+        <item name="navigationRailStyle">@style/Widget.MorphoTest.RailTop40Scroll</item>
+    </style>
+    <style name="Widget.MorphoTest.RailTop40Scroll" parent="Widget.Material3.NavigationRailView">
+        <item name="contentMarginTop">40dp</item>
+        <item name="scrollingEnabled">true</item>
+    </style>
+</resources>

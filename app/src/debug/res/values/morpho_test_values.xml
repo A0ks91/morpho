@@ -12,11 +12,4 @@
         <item name="cornerSizeBottomRight">0dp</item>
         <item name="cornerSizeBottomLeft">0dp</item>
     </style>
-    <style name="ThemeOverlay.MorphoTest.RailTop40Scroll" parent="">
-        <item name="navigationRailStyle">@style/Widget.MorphoTest.RailTop40Scroll</item>
-    </style>
-    <style name="Widget.MorphoTest.RailTop40Scroll" parent="Widget.Material3.NavigationRailView">
-        <item name="contentMarginTop">40dp</item>
-        <item name="scrollingEnabled">true</item>
-    </style>
 </resources>

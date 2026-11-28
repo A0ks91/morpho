@@ -107,6 +107,14 @@ import com.morpho.core.render.Attr
     ): FamilyAttr<NavigationBarView, Boolean> =
         row<NavigationBarView, Boolean>(id, flag, { false }, { v, x -> InsetPadding.set(v, side, x) })
 
+    /** Rows for MaterialButtonGroup, which exists only from Material 1.13. Built on demand so an older Material skips them instead of failing the whole table. */
+    public fun buttonGroupRows(): List<FamilyAttr<*, *>> =
+        listOf(
+        row<com.google.android.material.button.MaterialButtonGroup, String>(Attr.S7_OVERFLOW_BUTTON_ICON, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.overflowButtonIcon = it } }),
+        row<com.google.android.material.button.MaterialButtonGroup, Int>(Attr.S4_OVERFLOW_MODE, named(mapOf("none" to 0, "menu" to 1, "wrap" to 2)), { it.overflowMode }, { v, x -> v.overflowMode = x }),
+            row<MaterialButtonGroup, Int>(Attr.GROUP_SPACING, int, { it.spacing }, { v, x -> v.spacing = x }),
+        )
+
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
         row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING_START, int, { null }, { v, x -> TabSizing.setStart(v, x) }),
@@ -125,7 +133,6 @@ import com.morpho.core.render.Attr
         row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_ERROR_ICON_DRAWABLE, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.errorIconDrawable = it } }),
         row<androidx.appcompat.widget.Toolbar, String>(Attr.S7_COLLAPSE_ICON, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.collapseIcon = it } }),
         row<com.google.android.material.appbar.AppBarLayout, String>(Attr.S7_STATUS_BAR_FOREGROUND, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.statusBarForeground = it } }),
-        row<com.google.android.material.button.MaterialButtonGroup, String>(Attr.S7_OVERFLOW_BUTTON_ICON, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.overflowButtonIcon = it } }),
         row<com.google.android.material.navigation.NavigationBarView, String>(Attr.S7_ITEM_TEXT_APPEARANCE_ACTIVE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.itemTextAppearanceActive = id } } }),
         row<com.google.android.material.navigation.NavigationBarView, String>(Attr.S7_ITEM_TEXT_APPEARANCE_INACTIVE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.itemTextAppearanceInactive = id } } }),
         row<com.google.android.material.navigation.NavigationBarView, String>(Attr.S7_HORIZONTAL_ITEM_TEXT_APPEARANCE_ACTIVE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.horizontalItemTextAppearanceActive = id } } }),
@@ -158,7 +165,6 @@ import com.morpho.core.render.Attr
         row<com.google.android.material.progressindicator.LinearProgressIndicator, Int>(Attr.S4_TRACK_INNER_CORNER_RADIUS, int, { it.trackInnerCornerRadius }, { v, x -> v.trackInnerCornerRadius = x }),
         row<com.google.android.material.progressindicator.LinearProgressIndicator, Int>(Attr.S4_TRACK_STOP_INDICATOR_PADDING, int, { it.trackStopIndicatorPadding }, { v, x -> v.trackStopIndicatorPadding = x }),
         row<com.google.android.material.progressindicator.CircularProgressIndicator, Int>(Attr.S4_INDICATOR_INSET, int, { it.indicatorInset }, { v, x -> v.indicatorInset = x }),
-        row<com.google.android.material.button.MaterialButtonGroup, Int>(Attr.S4_OVERFLOW_MODE, named(mapOf("none" to 0, "menu" to 1, "wrap" to 2)), { it.overflowMode }, { v, x -> v.overflowMode = x }),
         row<com.google.android.material.materialswitch.MaterialSwitch, Int>(Attr.S3_THUMB_ICON_SIZE, int, { it.thumbIconSize }, { v, x -> v.thumbIconSize = x }),
         row<com.google.android.material.materialswitch.MaterialSwitch, ColorStateList>(Attr.S3_THUMB_ICON_TINT, csl, { it.thumbIconTintList }, { v, x -> v.thumbIconTintList = x }),
         row<com.google.android.material.materialswitch.MaterialSwitch, ColorStateList>(Attr.S3_TRACK_DECORATION_TINT, csl, { it.trackDecorationTintList }, { v, x -> v.trackDecorationTintList = x }),
@@ -575,7 +581,6 @@ import com.morpho.core.render.Attr
                 v.secondaryIconTintMode =
                     x
             }),
-            row<MaterialButtonGroup, Int>(Attr.GROUP_SPACING, int, { it.spacing }, { v, x -> v.spacing = x }),
             row<MaterialCardView, Boolean>(Attr.FAMILY_CHECKABLE, flag, { it.isCheckable }, { v, x -> v.isCheckable = x }),
             row<MaterialCardView, Int>(
                 Attr.CHECKED_ICON_GRAVITY,

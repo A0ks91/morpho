@@ -59,6 +59,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = false
     }
+    sourceSets {
+        // The rail test style needs rail attrs that older Material versions lack.
+        if (findProperty("morpho.runtimeMaterialVersion") == null) getByName("debug").res.srcDir("src/railStyle/res")
+    }
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -226,4 +230,12 @@ ktlint {
     android.set(true)
     baseline.set(file("ktlint-baseline.xml"))
     ignoreFailures.set(false)
+}
+
+// Drift check: compile against the Material in the version catalog, but run the unit tests on an older one:
+// gradle :app:testDebugUnitTest -Pmorpho.runtimeMaterialVersion=1.12.0
+(findProperty("morpho.runtimeMaterialVersion") as String?)?.let { v ->
+    configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+        resolutionStrategy.force("com.google.android.material:material:$v")
+    }
 }

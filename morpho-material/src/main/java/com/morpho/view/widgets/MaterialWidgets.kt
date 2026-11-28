@@ -8,7 +8,6 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomappbar.BottomAppBar
 import com.google.android.material.bottomsheet.BottomSheetDragHandleView
 import com.google.android.material.button.MaterialButtonGroup
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.carousel.MaskableFrameLayout
 import com.google.android.material.checkbox.MaterialCheckBox
@@ -19,16 +18,9 @@ import com.google.android.material.circularreveal.CircularRevealRelativeLayout
 import com.google.android.material.circularreveal.cardview.CircularRevealCardView
 import com.google.android.material.circularreveal.coordinatorlayout.CircularRevealCoordinatorLayout
 import com.google.android.material.divider.MaterialDivider
-import com.google.android.material.dockedtoolbar.DockedToolbarLayout
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.android.material.floatingtoolbar.FloatingToolbarLayout
 import com.google.android.material.imageview.ShapeableImageView
-import com.google.android.material.listitem.ListItemCardView
-import com.google.android.material.listitem.ListItemLayout
-import com.google.android.material.listitem.ListItemRevealLayout
-import com.google.android.material.loadingindicator.LoadingIndicator
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.google.android.material.overflow.OverflowLinearLayout
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textview.MaterialTextView
@@ -87,11 +79,27 @@ import com.morpho.view.adapter.ViewAdapter
             }
         com.morpho.view.adapter.FamilyAttrs
             .register(com.morpho.view.adapter.MaterialAttrRows.rows)
+        try {
+            com.morpho.view.adapter.FamilyAttrs
+                .register(com.morpho.view.adapter.MaterialAttrRows.buttonGroupRows())
+        } catch (e: LinkageError) {
+            android.util.Log.w("Morpho", "MaterialButtonGroup is not in this Material version; its attrs are skipped", e)
+        }
 
         fun reg(
             name: String,
             a: ViewAdapter<out View>,
         ) = ViewFactoryRegistry.register(name, a)
+        // Widgets that only exist in newer Material versions: a missing class skips that one type (logged), not the whole set.
+        fun optional(block: () -> Unit) {
+            try {
+                block()
+            } catch (e: LinkageError) {
+                android.util.Log.w("Morpho", "a Material widget is not in this Material version and was not registered", e)
+            }
+        }
+        Material114Widgets.register()
+        Material113Widgets.register()
         val editText = editTextAdapter()
         val linear = LinearLayoutAdapter()
         val frame = FrameLayoutAdapter()
@@ -151,19 +159,9 @@ import com.morpho.view.adapter.ViewAdapter
         reg("MaterialTextView", TextWidgetAdapter { c: Context -> MaterialTextView(c) })
         reg("MaterialCheckBox", TextWidgetAdapter { c: Context -> MaterialCheckBox(c) })
         reg("MaterialRadioButton", TextWidgetAdapter { c: Context -> MaterialRadioButton(c) })
-        reg("ShapeableImageView", sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter()))
-        reg("BottomSheetDragHandleView", sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter()))
-        reg("MaterialAutoCompleteTextView", sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-        reg("LoadingIndicator", SimpleViewAdapter { c: Context -> LoadingIndicator(c) })
-        reg("MaterialButtonGroup", ButtonGroupAdapter { c: Context -> MaterialButtonGroup(c) })
-        reg(
-            "MaterialSplitButton",
-            ButtonGroupAdapter { c: Context ->
-                com.google.android.material.button
-                    .MaterialSplitButton(c)
-            },
-        )
-        reg("MaterialButtonToggleGroup", ButtonGroupAdapter { c: Context -> MaterialButtonToggleGroup(c) })
+        optional { reg("ShapeableImageView", sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter())) }
+        optional { reg("BottomSheetDragHandleView", sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter())) }
+        optional { reg("MaterialAutoCompleteTextView", sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter())) }
         reg(
             "SearchBar",
             sub({ c: Context ->
@@ -185,20 +183,14 @@ import com.morpho.view.adapter.ViewAdapter
                     .TabItem(c)
             },
         )
-        reg("OverflowLinearLayout", sub({ c: Context -> OverflowLinearLayout(c) }, linear))
-        reg("CircularRevealLinearLayout", sub({ c: Context -> CircularRevealLinearLayout(c) }, linear))
-        reg("MaskableFrameLayout", sub({ c: Context -> MaskableFrameLayout(c) }, frame))
-        reg("CircularRevealFrameLayout", sub({ c: Context -> CircularRevealFrameLayout(c) }, frame))
-        reg("DockedToolbarLayout", sub({ c: Context -> DockedToolbarLayout(c) }, frame))
-        reg("FloatingToolbarLayout", sub({ c: Context -> FloatingToolbarLayout(c) }, frame))
-        reg("ListItemLayout", sub({ c: Context -> ListItemLayout(c) }, frame))
-        reg("ListItemRevealLayout", SimpleViewAdapter { c: Context -> ListItemRevealLayout(c) })
-        reg("CircularRevealGridLayout", sub({ c: Context -> CircularRevealGridLayout(c) }, GridLayoutAdapter()))
+        optional { reg("CircularRevealLinearLayout", sub({ c: Context -> CircularRevealLinearLayout(c) }, linear)) }
+        optional { reg("MaskableFrameLayout", sub({ c: Context -> MaskableFrameLayout(c) }, frame)) }
+        optional { reg("CircularRevealFrameLayout", sub({ c: Context -> CircularRevealFrameLayout(c) }, frame)) }
+        optional { reg("CircularRevealGridLayout", sub({ c: Context -> CircularRevealGridLayout(c) }, GridLayoutAdapter())) }
         reg("CircularRevealRelativeLayout", SimpleViewAdapter { c: Context -> CircularRevealRelativeLayout(c) })
-        reg("CircularRevealCardView", sub({ c: Context -> CircularRevealCardView(c) }, MaterialCardViewAdapter()))
-        reg("ListItemCardView", sub({ c: Context -> ListItemCardView(c) }, MaterialCardViewAdapter()))
-        reg("CircularRevealCoordinatorLayout", sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()))
-        reg("QuickContactBadge", sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter()))
+        optional { reg("CircularRevealCardView", sub({ c: Context -> CircularRevealCardView(c) }, MaterialCardViewAdapter())) }
+        optional { reg("CircularRevealCoordinatorLayout", sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter())) }
+        optional { reg("QuickContactBadge", sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter())) }
         reg(
             "CheckableImageButton",
             sub({ c: Context ->
