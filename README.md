@@ -150,10 +150,25 @@ Two-way `@={}` bindings (text, checked, progress, rating) write user edits back 
 
 ## Modules
 
-- `:app` is the library (`com.morpho`).
-- `:ksp-processor` generates view adapters from annotations at compile time.
-- `morpho-gradle-plugin` (included build) wires the processor and layout assets into app builds.
-- `:sample` is a demo application that depends on `:app`.
+| Module | Holds | Depends on |
+|--------|-------|------------|
+| `morpho-core` | parsers, MorphoML, MRPH binary, compiler, differ, themes, linter, SDUI | nothing in Morpho |
+| `morpho-xml` | View path: inflater, base adapters, lists, control API, runtime modules | core |
+| `morpho-compose` | Compose path: `MorphoLayout` host and the native renderer `MorphoNative` | core only |
+| `morpho-appcompat` | AppCompat views and attributes (SwitchCompat, LinearLayoutCompat and internals) | xml |
+| `morpho-material` | Material3 views and attributes (all sweeps, Carousel, date/time/bottom sheet actions) | xml |
+| `morpho-extras` | Flexbox, SwipeRefreshLayout, ConstraintLayout, CoordinatorLayout, DrawerLayout, ViewPager2 and their layout params | xml |
+| `morpho-bom` | version alignment for all of the above | none |
+| `:app` | umbrella artifact `morpho`: bridge code between View and Compose, plus all tests | every module |
+
+Other pieces: `:ksp-processor` generates view adapters at compile time, `morpho-gradle-plugin` (included build) wires it into app builds, `:sample` is a demo app.
+
+Notes on recent behavior:
+
+- `headerLayout` on NavigationView needs the `@layout/name` form; a bare name is not resolved.
+- The abstract `ViewGroup` type is registered as a FrameLayout.
+- Compose injection points: `LocalNativeLayoutParser` and `LocalNativeSpecMapper` swap the parser and mapper; `MorphoNative(spec, modifier, lists, onAction)` takes list data and the action handler as parameters (state hoisting), with `LocalMorphoLists` as the default.
+- `ShimmerDrawable` (View) and `MorphoShimmerPlaceholder` (Compose) are opt-in loading placeholders, off unless you use them.
 
 ## Build and test
 

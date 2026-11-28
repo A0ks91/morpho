@@ -94,7 +94,8 @@ Registry for app-provided custom views.
 | `MorphoLayout(state, loading, failed)` / `MorphoLayout(json, ...)` | Host an inflated View tree in Compose, stateless or with a remembered state |
 | `MorphoLayout(json, viewModel, ...)` | Same, bound to a `MorphoViewModel` |
 | `rememberMorphoLayoutState(json)` | Hoistable layout state |
-| `MorphoNative(json, onAction)` | Native Compose renderer: draws real composables for Column, Row, Box, Scroll, Text, Button, TextField, CheckBox, Switch, Slider, Spacer and Image. `NativeMapper` maps the layout tree to `NativeSpec` |
+| `MorphoNative(json, modifier, lists, onAction)` | Native Compose renderer: draws real composables for Column, Row, Box, Scroll, Text, Button, TextField, CheckBox, Switch, Slider, Spacer and Image. `NativeMapper` maps the layout tree to `NativeSpec`. Parser and mapper come from `LocalNativeLayoutParser` / `LocalNativeSpecMapper`; list data comes from the `lists` parameter (default `LocalMorphoLists`) |
+| `MorphoShimmerPlaceholder` | Opt-in animated placeholder, for example as the `placeholder` of `MorphoComposableLazy` |
 
 `MorphoComposeView` wraps Compose content inside a Morpho-inflated tree (`ComposeView` layout type).
 

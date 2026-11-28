@@ -5,6 +5,11 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Module split: `morpho-core`, `morpho-xml`, `morpho-compose` (depends only on core), `morpho-appcompat`, `morpho-material`, `morpho-extras`, `morpho-bom`; `:app` is the umbrella with bridge code and tests.
+- Material and AppCompat coverage sweeps 1 to 8 (Slider, Chip, FAB, MaterialButton, TabLayout, NavigationRail, BottomAppBar, cards, switches, progress indicators, TextInputLayout, NavigationView items, drawable and style references, tab sizing), AppCompat internals, Carousel layout managers, date, time and bottom sheet actions. Exact lists with skip reasons are in docs/SUPPORTED.md.
+- Abstract `ViewGroup` type resolves to FrameLayout.
+- Compose: `NativeLayoutParser` and `NativeSpecMapper` fun interfaces with composition locals; `MorphoNative` takes `lists` as a parameter; shimmer placeholder `MorphoShimmerPlaceholder`; View `ShimmerDrawable` (both opt-in).
+- Cold-inflate numbers in docs/PERFORMANCE.md (JVM only).
 - Slider and RangeSlider attributes (`valueFrom`, `valueTo`, `stepSize`, `value`, `values`) with clamping and step snapping; `animateLayoutChanges` on any ViewGroup; Chip `checkedIconTint`, state-list colors and `ensureMinTouchTargetSize`; BottomNavigationView `itemBackground` and typed-store readers.
 - Developer control (`MorphoView`): find views by layout id, read and set attributes by name through the same adapters as layouts, attach click, text-change and refresh listeners.
 - Lists: RecyclerView `layoutManager` (linear, grid, staggered), `spanCount`, `orientation`, `reverseLayout`, `hasFixedSize`, `itemAnimator`; `MorphoListAdapter` (background DiffUtil, view types, headers/footers, item click, load-more); `Morpho.inflate(context, blueprint)` for item templates. ListView `dividerHeight`, `choiceMode`, `fastScrollEnabled`, `stackFromBottom`; GridView reads typed values.
@@ -33,6 +38,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 - `:sample` application module; `:app` is the library.
 
 ### Fixed
+- Compose: one gradient brush per spec and no state-set allocation for views without state backgrounds (not benchmarked).
+- Flaky list-diff test now waits for the diff to settle.
 - ImageView `scaleType` was never applied; `ViewBlueprint.hasAttr` and `getStringAttr` ignored typed strings.
 - Saving state for text over 65535 UTF-8 bytes no longer fails (long-text record).
 - Padding rules lived in three places with different behavior; now one `PaddingResolver` (side > horizontal/vertical > padding).
