@@ -464,6 +464,11 @@ public object ViewPool {
             it.compoundDrawablePadding = 0
         }
         view.contentDescription = null
+        if (view.nextFocusDownId != View.NO_ID) view.nextFocusDownId = View.NO_ID
+        if (view.nextFocusUpId != View.NO_ID) view.nextFocusUpId = View.NO_ID
+        if (view.nextFocusLeftId != View.NO_ID) view.nextFocusLeftId = View.NO_ID
+        if (view.nextFocusRightId != View.NO_ID) view.nextFocusRightId = View.NO_ID
+        if (view.nextFocusForwardId != View.NO_ID) view.nextFocusForwardId = View.NO_ID
         view.visibility = View.VISIBLE
         view.alpha = 1f
         view.scaleX = 1f

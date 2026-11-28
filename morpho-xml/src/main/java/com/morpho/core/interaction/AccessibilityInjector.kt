@@ -1,6 +1,7 @@
 package com.morpho.core.interaction
 
 import android.view.View
+import com.morpho.core.inflate.ViewInflator
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
@@ -18,6 +19,14 @@ import com.morpho.core.render.Attr
     ) {
         blueprint.getAccess(Attr.CONTENT_DESCRIPTION)?.let {
             view.contentDescription = it
+        }
+        // The values are node ids; they become the same stable view ids the inflater gives those nodes.
+        if (blueprint.accessKeys.size > 1 || (blueprint.accessKeys.size == 1 && blueprint.accessKeys[0] != Attr.CONTENT_DESCRIPTION)) {
+            blueprint.getAccess(Attr.NEXT_FOCUS_DOWN)?.let { view.nextFocusDownId = ViewInflator.stableViewId(it) }
+            blueprint.getAccess(Attr.NEXT_FOCUS_UP)?.let { view.nextFocusUpId = ViewInflator.stableViewId(it) }
+            blueprint.getAccess(Attr.NEXT_FOCUS_LEFT)?.let { view.nextFocusLeftId = ViewInflator.stableViewId(it) }
+            blueprint.getAccess(Attr.NEXT_FOCUS_RIGHT)?.let { view.nextFocusRightId = ViewInflator.stableViewId(it) }
+            blueprint.getAccess(Attr.NEXT_FOCUS_FORWARD)?.let { view.nextFocusForwardId = ViewInflator.stableViewId(it) }
         }
     }
 }

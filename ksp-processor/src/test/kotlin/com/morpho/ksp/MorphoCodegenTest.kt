@@ -240,10 +240,10 @@ class KspNodeKeysParityTest {
     @Test fun `accessibility emits access keys and values like the runtime compiler`() {
         val s = src(MorphoCodegen.LayoutNode(
             type = "Button", id = null, attributes = null, layoutParams = null, children = null,
-            accessibility = mapOf("contentDescription" to "Send", "nextFocusDown" to "btn2", "nextFocusLeft" to "ignored")
+            accessibility = mapOf("contentDescription" to "Send", "nextFocusDown" to "btn2", "nextFocusLeft" to "lft", "nextFocusRight" to "rgt", "nextFocusForward" to "fwd", "bogus" to "ignored")
         ))
-        assertTrue(s, s.contains("accessKeys = intArrayOf(Attr.CONTENT_DESCRIPTION, Attr.NEXT_FOCUS_DOWN)"))
-        assertTrue(s, s.contains("accessValues = arrayOf(\"Send\", \"btn2\")"))
+        assertTrue(s, s.contains("accessKeys = intArrayOf(Attr.CONTENT_DESCRIPTION, Attr.NEXT_FOCUS_DOWN, Attr.NEXT_FOCUS_LEFT, Attr.NEXT_FOCUS_RIGHT, Attr.NEXT_FOCUS_FORWARD)"))
+        assertTrue(s, s.contains("accessValues = arrayOf(\"Send\", \"btn2\", \"lft\", \"rgt\", \"fwd\")"))
     }
 
     @Test fun `no accessibility emits empty arrays`() {

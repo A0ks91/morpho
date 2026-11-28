@@ -425,11 +425,14 @@ object MorphoCodegen {
         return "com.morpho.core.lifecycle.PersistenceMode.$mode"
     }
 
-    // Mirrors BlueprintCompiler.compileAccessibility: only these three are compiled.
+    // Mirrors BlueprintCompiler.compileAccessibility: content description and the five nextFocus targets.
     private val ACCESS_KEYS = listOf(
         "contentDescription" to "Attr.CONTENT_DESCRIPTION",
         "nextFocusDown" to "Attr.NEXT_FOCUS_DOWN",
-        "nextFocusUp" to "Attr.NEXT_FOCUS_UP"
+        "nextFocusUp" to "Attr.NEXT_FOCUS_UP",
+        "nextFocusLeft" to "Attr.NEXT_FOCUS_LEFT",
+        "nextFocusRight" to "Attr.NEXT_FOCUS_RIGHT",
+        "nextFocusForward" to "Attr.NEXT_FOCUS_FORWARD"
     )
 
     private fun accessPresent(acc: Map<String, Any?>?) = ACCESS_KEYS.filter { acc?.get(it.first) is String }

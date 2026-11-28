@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- nextFocusDown, Up, Left, Right and Forward in a layout's accessibility block now reach the view (they were stored but never applied, and left, right and forward were not even compiled). The KSP generator matches.
 - Linter reports two layout ids that share one view id hash (31-bit hash, kept stable so saved state matches between runs).
 - Layout includes stop at 1000 loads per expand, and the linter reports absurdly deep JSON instead of overflowing the stack.
 - Binders evicted from the engine stop listening to their view model; a patch that drops an event also removes that event's listener.

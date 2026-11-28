@@ -343,27 +343,19 @@ public class BlueprintCompiler {
 
     private fun compileAccessibility(acc: AccessibilityMetadata?): Pair<IntArray, Array<String?>> {
         if (acc == null) return Pair(EMPTY_INT_ARRAY, EMPTY_STRINGS)
+        // Order matters: the KSP generator mirrors it.
+        val ids = intArrayOf(Attr.CONTENT_DESCRIPTION, Attr.NEXT_FOCUS_DOWN, Attr.NEXT_FOCUS_UP, Attr.NEXT_FOCUS_LEFT, Attr.NEXT_FOCUS_RIGHT, Attr.NEXT_FOCUS_FORWARD)
+        val vals = arrayOf(acc.contentDescription, acc.nextFocusDown, acc.nextFocusUp, acc.nextFocusLeft, acc.nextFocusRight, acc.nextFocusForward)
         var count = 0
-        if (acc.contentDescription != null) count++
-        if (acc.nextFocusDown != null) count++
-        if (acc.nextFocusUp != null) count++
+        for (v in vals) if (v != null) count++
         if (count == 0) return Pair(EMPTY_INT_ARRAY, EMPTY_STRINGS)
         val keys = IntArray(count)
         val values = arrayOfNulls<String>(count)
         var i = 0
-        acc.contentDescription?.let {
-            keys[i] = Attr.CONTENT_DESCRIPTION
-            values[i] = it
-            i++
-        }
-        acc.nextFocusDown?.let {
-            keys[i] = Attr.NEXT_FOCUS_DOWN
-            values[i] = it
-            i++
-        }
-        acc.nextFocusUp?.let {
-            keys[i] = Attr.NEXT_FOCUS_UP
-            values[i] = it
+        for (k in ids.indices) {
+            val v = vals[k] ?: continue
+            keys[i] = ids[k]
+            values[i] = v
             i++
         }
         return Pair(keys, values)
