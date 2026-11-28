@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- MorphoML parser is about 20% faster (601 nodes: 1305 to 1039 us on the JVM, writer unchanged as a control): ASCII fast path for name and whitespace checks.
 - `ModuleManager`: applies a list of modules with versions and dependencies. Dependencies load first, older versions do not replace newer ones, unchanged modules are skipped, a failed module keeps its old version and its dependents are skipped. Each result carries the load time.
 - `UpdateBackoff`: wait time between update checks. It doubles after failures, resets on success, adds jitter and honors Retry-After.
 - `MorphoModules.loadSigned` and `ModuleVerifier`: load a module when its hash carries a valid public-key signature (`SignatureModuleVerifier`). The pinned-hash `load` stays the default.

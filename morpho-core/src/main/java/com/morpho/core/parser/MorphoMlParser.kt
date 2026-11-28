@@ -120,7 +120,7 @@ public class MorphoMlParser : LayoutParser {
                     depth++
                 } else if (ch == '}' && depth > 0) {
                     depth--
-                } else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || ch.isWhitespace())) {
+                } else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || isSpace(ch))) {
                     break
                 }
                 i++
@@ -193,9 +193,15 @@ public class MorphoMlParser : LayoutParser {
 
         private fun identifier(): String? {
             val start = i
-            while (i < s.length && (s[i].isLetterOrDigit() || s[i] == '_' || s[i] == '.')) i++
+            while (i < s.length && isIdentChar(s[i])) i++
             return if (i > start) s.substring(start, i) else null
         }
+
+        // ASCII first: the Unicode tables are only consulted for non-ASCII characters.
+        private fun isIdentChar(c: Char): Boolean =
+            if (c.code < 128) (c in 'a'..'z') || (c in 'A'..'Z') || (c in '0'..'9') || c == '_' || c == '.' else c.isLetterOrDigit()
+
+        private fun isSpace(c: Char): Boolean = if (c.code < 128) c == ' ' || c == '\n' || c == '\t' || c == '\r' || c == '\u000B' || c == '\u000C' || (c in '\u001C'..'\u001F') else c.isWhitespace()
 
         private fun peek(): Char = if (i < s.length) s[i] else EOF
 
@@ -207,7 +213,7 @@ public class MorphoMlParser : LayoutParser {
         private fun skipTrivia() {
             while (i < s.length) {
                 val ch = s[i]
-                if (ch.isWhitespace()) {
+                if (isSpace(ch)) {
                     i++
                 } else if (ch == '/' && i + 1 < s.length && s[i + 1] == '/') {
                     while (i < s.length && s[i] != '\n') i++
