@@ -37,6 +37,13 @@ public object NativeMapper {
                         } else {
                             0f
                         },
+                backgroundRef = ref(a["background"]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(a["cardBackgroundColor"]) else null,
+                cornerFamily = a["cornerFamily"]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
+                cornerSizesDp =
+                    listOf("cornerSizeTopLeft", "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft")
+                        .map { k -> if (a.containsKey(k)) dp(a[k]) else -1f }
+                        .let { l -> if (l.all { it < 0f }) emptyList() else l },
+                shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@style/") },
                 strokeArgb = color(a["strokeColor"]),
                 strokeDp = dp(a["strokeWidth"]),
                 elevationDp = dp(a["elevation"]),
@@ -188,6 +195,8 @@ public object NativeMapper {
                     paddingDp = pad,
                     containerArgb = color(a["backgroundTint"]),
                     textArgb = color(a["textColor"]),
+                    containerRef = ref(a["backgroundTint"]),
+                    textRef = ref(a["textColor"]),
                 )
             "EditText", "TextInputEditText", "AppCompatEditText" ->
                 NativeSpec.TextField(
@@ -384,6 +393,8 @@ public object NativeMapper {
                     heightDp = dp(a["height"]),
                     paddingDp = pad,
                     tintArgb = color(a["tint"]),
+                    tintRef = ref(a["tint"]),
+                    tintMode = a["tintMode"]?.toString(),
                 )
             else -> {
                 onUnsupported(node.type)
@@ -406,6 +417,12 @@ public object NativeMapper {
                     .toFloatOrNull() ?: 0f
             }
         return if (raw.isFinite()) raw else 0f
+    }
+
+    /** The raw `@color/x` / `?attr/x` value when [v] is such a reference (resolved later with a Context), else null. */
+    @com.morpho.annot.MorphoInternalApi public fun ref(v: Any?): String? {
+        val s = (v as? String)?.trim() ?: return null
+        return if ((s.startsWith("@") || s.startsWith("?")) && !s.startsWith("@style")) s else null
     }
 
     @com.morpho.annot.MorphoInternalApi public fun color(v: Any?): Int? {

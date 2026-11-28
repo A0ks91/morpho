@@ -190,16 +190,19 @@ internal fun RenderButton(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val container = spec.containerArgb ?: spec.containerRef?.let { ColorRefs.resolve(ctx, it) }
+    val content = spec.textArgb ?: spec.textRef?.let { ColorRefs.resolve(ctx, it) }
     Button(
         onClick = { spec.action?.let(onAction) },
         enabled = spec.enabled,
         modifier = m,
         colors =
-            if (spec.containerArgb != null || spec.textArgb != null) {
+            if (container != null || content != null) {
                 val d = androidx.compose.material3.ButtonDefaults.buttonColors()
                 androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = spec.containerArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: d.containerColor,
-                    contentColor = spec.textArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: d.contentColor,
+                    containerColor = container?.let { androidx.compose.ui.graphics.Color(it) } ?: d.containerColor,
+                    contentColor = content?.let { androidx.compose.ui.graphics.Color(it) } ?: d.contentColor,
                 )
             } else {
                 androidx.compose.material3.ButtonDefaults.buttonColors()

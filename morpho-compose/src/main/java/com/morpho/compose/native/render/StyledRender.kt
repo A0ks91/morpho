@@ -49,12 +49,25 @@ internal fun RenderStyled(
     } else if (st.heightDp > 0f) {
         sm = sm.height(st.heightDp.dp)
     }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val shape =
-        if (st.cornerDp > 0f) {
-            androidx.compose.foundation.shape
-                .RoundedCornerShape(st.cornerDp.dp)
-        } else {
-            androidx.compose.ui.graphics.RectangleShape
+        remember(st.cornerDp, st.cornerFamily, st.cornerSizesDp, st.shapeStyle) {
+            val style = st.shapeStyle?.let { ShapeRefs.fromStyle(ctx, it) }
+            val own = st.cornerSizesDp
+            val sizes =
+                Array(4) { k ->
+                    if (own.isNotEmpty() && own[k] >= 0f) {
+                        androidx.compose.foundation.shape.CornerSize(own[k].dp)
+                    } else {
+                        style?.sizes?.get(k)
+                    }
+                }
+            val cut = st.cornerFamily?.let { it == "cut" } ?: style?.cut ?: false
+            if (st.cornerDp > 0f || cut || sizes.any { it != null }) {
+                ShapeRefs.build(cut, sizes, st.cornerDp)
+            } else {
+                androidx.compose.ui.graphics.RectangleShape
+            }
         }
     if (st.elevationDp > 0f) sm = sm.shadow(st.elevationDp.dp, shape)
     var pressed = false
@@ -87,8 +100,8 @@ internal fun RenderStyled(
                 if (focused) add("focused")
             }
         }
-    val fill = StateSelector.pick(st.backgroundArgb, st.stateBackgrounds, active)
-    if (st.gradient != null && fill == st.backgroundArgb) {
+    val fill = StateSelector.pick(st.backgroundArgb ?: st.backgroundRef?.let { ColorRefs.resolve(ctx, it) }, st.stateBackgrounds, active)
+    if (st.gradient != null && st.backgroundArgb == fill) {
         sm = sm.background(remember(st.gradient) { st.gradient.toBrush() }, shape)
     } else if (fill != null) {
         sm = sm.background(Color(fill), shape)

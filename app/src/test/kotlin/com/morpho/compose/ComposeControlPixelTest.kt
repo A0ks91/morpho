@@ -117,4 +117,33 @@ class ComposeControlPixelTest {
         rule.onNodeWithTag("spinner-arrow", useUnmergedTree = true).assertExists()
         assertTrue(painted(bitmap(), 0, 0, 300, 100) > 150)
     }
+
+    @Test fun cutCornerFamilyFromTheNodeCutsTheCornerDiagonally() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cornerFamily":"cut","cornerSizeTopLeft":"30dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertNotEquals("inside the cut", AColor.GREEN, b.getPixel(11, 11))
+        assertEquals("past the cut", AColor.GREEN, b.getPixel(20, 20))
+        assertEquals("other corners are square", AColor.GREEN, b.getPixel(98, 1))
+    }
+
+    @Test fun shapeAppearanceStyleGivesTheCutFamilyAndSize() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","shapeAppearance":"@style/ShapeAppearance.MorphoTest.Cut30"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertNotEquals(AColor.GREEN, b.getPixel(11, 11))
+        assertNotEquals(AColor.GREEN, b.getPixel(88, 11))
+        assertEquals(AColor.GREEN, b.getPixel(50, 50))
+    }
+
+    @Test fun roundedStyleWithOnlyTheTopLeftCornerSized() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","shapeAppearance":"@style/ShapeAppearance.MorphoTest.TopLeftOnly"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertNotEquals(AColor.GREEN, b.getPixel(2, 2))
+        assertEquals(AColor.GREEN, b.getPixel(97, 2))
+        assertEquals(AColor.GREEN, b.getPixel(2, 97))
+    }
+
+    @Test fun colorResourceReferenceFillsTheCard() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"@color/morpho_test_red"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        assertEquals(AColor.RED, bitmap().getPixel(50, 50))
+    }
 }

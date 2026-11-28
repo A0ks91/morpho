@@ -54,6 +54,9 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
         val containerArgb: Int? = null,
         val textArgb: Int? = null,
+        /** `@color/x` or `?attr/x` forms, resolved with the Context when drawn (see ColorRefs). */
+        val containerRef: String? = null,
+        val textRef: String? = null,
     ) : NativeSpec
 
     public data class TextField(
@@ -160,6 +163,9 @@ public sealed interface NativeSpec {
         val heightDp: Float = 0f,
         override val paddingDp: Float = 0f,
         val tintArgb: Int? = null,
+        val tintRef: String? = null,
+        /** `tintMode` name (src_in, src_atop, multiply, screen, add, src_over); null = src_in like Android. */
+        val tintMode: String? = null,
     ) : NativeSpec
 
     /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */
@@ -283,6 +289,12 @@ public sealed interface NativeSpec {
         /** Per-side padding applied inside the background, before the view's own uniform padding. */
         val padding: Insets = Insets(),
         val cornerDp: Float = 0f,
+        /** `@color/x` or `?attr/x` background, resolved with the Context when drawn. */
+        val backgroundRef: String? = null,
+        /** Material shape attrs: `cornerFamily` "cut" or "rounded", per-corner dp (-1 = unset, order TL TR BR BL), `shapeAppearance` style ref. */
+        val cornerFamily: String? = null,
+        val cornerSizesDp: List<Float> = emptyList(),
+        val shapeStyle: String? = null,
         val strokeArgb: Int? = null,
         val strokeDp: Float = 0f,
         val elevationDp: Float = 0f,

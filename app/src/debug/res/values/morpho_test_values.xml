@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="morpho_test_red">#FFFF0000</color>
+    <style name="ShapeAppearance.MorphoTest.Cut30" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">30dp</item>
+    </style>
+    <style name="ShapeAppearance.MorphoTest.TopLeftOnly" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">30dp</item>
+        <item name="cornerSizeTopRight">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+    </style>
+</resources>
