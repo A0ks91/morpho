@@ -76,7 +76,7 @@ android {
                 it.maxHeapSize = "${heapMb}m"
                 it.maxParallelForks = 1
                 it.setForkEvery(restartEvery)
-                it.jvmArgs("-XX:MaxMetaspaceSize=256m", "-XX:+UseSerialGC", "-Xss512k")
+                it.jvmArgs("-XX:MaxMetaspaceSize=256m", "-XX:+UseSerialGC", "-Xss512k", "-XX:TieredStopAtLevel=1", "-XX:CICompilerCount=1")
             }
         }
     }
