@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose: a Chip with `checkable` toggles and reports `action:true` or `action:false`; star counts above 50 and grid spans above 64 are capped so a hostile layout cannot stall the screen.
 - Compose text fields now use the right keyboard for `inputType` (number, decimal, phone, email, uri, password) and cut the text at `maxLength`.
 - Compose: a slider with an empty or backwards value range, or a tab bar with no tabs, no longer crashes the screen.
 - `MorphoShimmerPlaceholder` reads its animation value while drawing, as its docs said, so each frame redraws the box and does not recompose it. Its band width is now in dp, not raw pixels.

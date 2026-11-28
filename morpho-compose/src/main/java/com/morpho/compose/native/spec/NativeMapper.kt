@@ -287,7 +287,7 @@ public object NativeMapper {
             "View" -> NativeSpec.Box(emptyList(), pad)
             "RecyclerView", "ListView", "GridView" -> {
                 val manager = a["layoutManager"]?.toString()?.lowercase().orEmpty()
-                val spans = dp(a["spanCount"]).toInt().coerceAtLeast(1)
+                val spans = dp(a["spanCount"]).toInt().coerceIn(1, 64)
                 val grid = node.type == "GridView" || manager.contains("grid")
                 NativeSpec.ItemList(
                     listId = node.id.orEmpty(),
@@ -299,7 +299,7 @@ public object NativeMapper {
                                 if (node.type ==
                                     "GridView"
                                 ) {
-                                    dp(a["numColumns"]).toInt().coerceAtLeast(1).takeIf { a.containsKey("numColumns") } ?: spans
+                                    dp(a["numColumns"]).toInt().coerceIn(1, 64).takeIf { a.containsKey("numColumns") } ?: spans
                                 } else {
                                     spans
                                 }
@@ -394,7 +394,7 @@ public object NativeMapper {
             }
             "RatingBar" ->
                 NativeSpec.Rating(
-                    stars = dp(a["numStars"]).toInt().takeIf { it > 0 } ?: 5,
+                    stars = dp(a["numStars"]).toInt().takeIf { it > 0 }?.coerceAtMost(50) ?: 5,
                     rating = dp(a["rating"]),
                     step = dp(a["stepSize"]),
                     readOnly = flag("isIndicator") || !enabled,
@@ -402,7 +402,14 @@ public object NativeMapper {
                     paddingDp = pad,
                 )
             "WebView" -> NativeSpec.WebView(a["url"]?.toString().orEmpty(), pad)
-            "Chip" -> NativeSpec.Chip(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
+            "Chip" ->
+                NativeSpec.Chip(
+                    a["text"]?.toString().orEmpty(),
+                    node.interaction?.get("onClick")?.action ?: if (flag("checkable")) node.interaction?.get("onCheckedChanged")?.action else null,
+                    pad,
+                    checkable = flag("checkable"),
+                    checked = flag("checked"),
+                )
             "FloatingActionButton", "ExtendedFloatingActionButton" ->
                 NativeSpec.Fab(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
             "ViewPager2", "ViewPager" ->

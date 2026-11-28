@@ -214,6 +214,9 @@ public sealed interface NativeSpec {
         val text: String,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        /** A checkable chip toggles on tap and reports `action:true` or `action:false`. */
+        val checkable: Boolean = false,
+        val checked: Boolean = false,
     ) : NativeSpec
 
     public data class Fab(

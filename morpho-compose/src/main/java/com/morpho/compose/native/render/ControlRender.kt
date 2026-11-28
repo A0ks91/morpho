@@ -33,11 +33,24 @@ internal fun RenderChip(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    androidx.compose.material3.AssistChip(
-        onClick = { spec.action?.let(onAction) },
-        label = { Text(spec.text) },
-        modifier = m,
-    )
+    if (spec.checkable) {
+        var on by remember(spec) { mutableStateOf(spec.checked) }
+        androidx.compose.material3.FilterChip(
+            selected = on,
+            onClick = {
+                on = !on
+                spec.action?.let { a -> onAction("$a:$on") }
+            },
+            label = { Text(spec.text) },
+            modifier = m,
+        )
+    } else {
+        androidx.compose.material3.AssistChip(
+            onClick = { spec.action?.let(onAction) },
+            label = { Text(spec.text) },
+            modifier = m,
+        )
+    }
 }
 
 @Composable
