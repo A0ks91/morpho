@@ -49,3 +49,23 @@ ktlint {
     baseline.set(file("ktlint-baseline.xml"))
     ignoreFailures.set(false)
 }
+
+// Command line tool for build machines: `gradle :morpho-core:cliJar` writes build/libs/morpho-cli.jar.
+// Run it with `java -jar morpho-cli.jar <command>`. It holds the compiled library classes plus the Kotlin
+// runtime; the CLI code paths use no Android classes.
+val cliJar by tasks.registering(Jar::class) {
+    group = "build"
+    description = "Builds the runnable morpho command line jar."
+    archiveFileName.set("morpho-cli.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("libs"))
+    dependsOn("compileReleaseKotlin")
+    from(layout.buildDirectory.dir("intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes"))
+    from({
+        configurations.getByName("releaseRuntimeClasspath").files
+            .filter { it.name.startsWith("kotlin-stdlib") && it.name.endsWith(".jar") }
+            .map { zipTree(it) }
+    })
+    exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "META-INF/versions/**", "module-info.class")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest { attributes["Main-Class"] = "com.morpho.tooling.MorphoCli" }
+}

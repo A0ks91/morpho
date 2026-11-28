@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- `gradle :morpho-core:cliJar` builds a runnable `morpho-cli.jar` for the command line tool.
 - Module loading refuses a pinned hash that is not 64 hex digits, so it can never shape a file path.
 - Binding expressions nested deeper than 32 parentheses are rejected instead of overflowing the stack.
 - State files: a corrupt compressed size is rejected and inflated state is capped at 32 MB.
