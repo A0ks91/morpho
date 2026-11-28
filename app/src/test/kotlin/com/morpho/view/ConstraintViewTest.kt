@@ -17,6 +17,10 @@ import org.robolectric.RuntimeEnvironment
 class ConstraintViewTest {
     private val ctx = RuntimeEnvironment.getApplication()
 
+    @org.junit.Before fun registerAdapters() {
+        com.morpho.core.view.ViewFactoryRegistry.clear(); com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
+    }
+
     private fun build(children: String, w: Int = 400, h: Int = 400): ConstraintLayout {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ConstraintLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[$children]}}""".byteInputStream())
         val v = ViewInflator(ctx).inflate(BlueprintCompiler().compile(node)) as ConstraintLayout

@@ -350,7 +350,12 @@ private class ViewDataBinderImpl : PropertyObserver {
         value: Any?,
     ) {
         when (attrId) {
-            Attr.TEXT -> (view as? TextView)?.text = value?.let(::textOf) ?: ""
+            Attr.TEXT ->
+                (view as? TextView)?.let { tv ->
+                    val next = value?.let(::textOf) ?: ""
+                    // Same text: setting it again moves the cursor to the start and fires the text watcher once more.
+                    if (!contentEquals(tv.text, next)) tv.text = next
+                }
             Attr.VISIBILITY -> view.visibility = visibilityOf(value)
             Attr.ALPHA -> view.alpha = (value as? Number)?.toFloat() ?: 1f
             Attr.BACKGROUND -> (value as? Number)?.let { view.setBackgroundColor(it.toInt()) }
@@ -366,6 +371,15 @@ private class ViewDataBinderImpl : PropertyObserver {
                 (adapter as ViewAdapter<View>).applyAttribute(view, attrId, rawOf(value))
             }
         }
+    }
+
+    private fun contentEquals(
+        current: CharSequence?,
+        next: String,
+    ): Boolean {
+        if (current == null || current.length != next.length) return false
+        for (i in next.indices) if (current[i] != next[i]) return false
+        return true
     }
 
     private fun textOf(v: Any): String =
