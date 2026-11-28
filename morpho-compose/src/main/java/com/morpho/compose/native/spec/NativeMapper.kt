@@ -3,6 +3,7 @@ package com.morpho.compose.nativeui
 import com.morpho.core.parser.LayoutNode
 
 public object NativeMapper {
+    private val EDIT_TYPES = setOf("EditText", "TextInputEditText", "AppCompatEditText", "MaterialAutoCompleteTextView")
     private val IMAGE_TYPES = setOf("ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView")
 
     public fun map(
@@ -270,6 +271,38 @@ public object NativeMapper {
                     paddingDp = pad,
                 )
             }
+            "TextInputLayout" -> {
+                val field = node.children?.firstOrNull()?.takeIf { it.type in EDIT_TYPES }
+                val fa = field?.attributes.orEmpty()
+                NativeSpec.TextField(
+                    text = fa["text"]?.toString().orEmpty(),
+                    hint = a["hint"]?.toString() ?: fa["hint"]?.toString(),
+                    action = field?.interaction?.get("onTextChanged")?.action,
+                    paddingDp = pad,
+                    enabled = enabled,
+                    password = fa["inputType"]?.toString()?.lowercase()?.contains("password") == true || a["endIconMode"] == "password_toggle",
+                    singleLine = fa["singleLine"] == true || fa["singleLine"] == "true",
+                    maxLines = dp(fa["maxLines"]).toInt(),
+                    helper = a["helperText"]?.toString()?.takeIf { it.isNotEmpty() },
+                    error = a["errorText"]?.toString()?.takeIf { it.isNotEmpty() },
+                    prefix = a["prefixText"]?.toString()?.takeIf { it.isNotEmpty() },
+                    suffix = a["suffixText"]?.toString()?.takeIf { it.isNotEmpty() },
+                )
+            }
+            "TabLayout" -> {
+                val tabs = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+                NativeSpec.Tabs(
+                    tabs = tabs,
+                    selected = dp(a["selectedTab"]).toInt().takeIf { it in tabs.indices } ?: 0,
+                    action = node.interaction?.get("onItemSelected")?.action,
+                    paddingDp = pad,
+                )
+            }
+            "MaterialDivider" ->
+                NativeSpec.Divider(
+                    thicknessDp = dp(a["dividerThickness"]).takeIf { it > 0f } ?: 1f,
+                    colorArgb = color(a["dividerColor"]),
+                )
             "Spinner" -> {
                 val entries = a["entries"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
                 NativeSpec.Dropdown(

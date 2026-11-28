@@ -35,6 +35,7 @@ AppCompatCheckBox, MaterialCheckBox (CheckBox), AppCompatRadioButton, MaterialRa
 AppCompatImageView, AppCompatImageButton, ShapeableImageView (ImageView), MaterialCardView, CoordinatorLayout (Box), LinearLayoutCompat (Row or Column).
 Native attributes beyond the common style ones: TextView `lines`, `textAllCaps`, `letterSpacing`, `ellipsize`; EditText `inputType` (password), `singleLine`, `maxLines`; `enabled` on Button, EditText, CheckBox, Switch and RadioButton.
 Spinner (dropdown from `entries` "a,b,c", `selectedItem`, `prompt`, `onItemSelected` reports `action:index`) and RatingBar (`numStars`, `rating`, `isIndicator`; `onProgressChanged` reports `action:rating`; whole-star taps, `stepSize` is mapped but not used for half stars).
+TextInputLayout becomes one outlined field built from its first EditText child (text, `onTextChanged`) and its own `hint`, `helperText`, `errorText` (shown in error color, replaces the helper), `prefixText`, `suffixText`, `endIconMode=password_toggle` (hides the text, no toggle icon). TabLayout (`tabs` "A,B,C", `selectedTab`, `onItemSelected` reports `action:index`; scrollable mode and TabItem children are not mapped). MaterialDivider (`dividerThickness`, `dividerColor`).
 Types not listed here are reported as unsupported and skipped.
 
 ## Attributes

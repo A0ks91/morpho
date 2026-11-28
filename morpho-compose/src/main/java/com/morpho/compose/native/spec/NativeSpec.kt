@@ -62,7 +62,25 @@ public sealed interface NativeSpec {
         val password: Boolean = false,
         val singleLine: Boolean = false,
         val maxLines: Int = 0,
+        val helper: String? = null,
+        val error: String? = null,
+        val prefix: String? = null,
+        val suffix: String? = null,
     ) : NativeSpec
+
+    public data class Tabs(
+        val tabs: List<String>,
+        val selected: Int = 0,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    public data class Divider(
+        val thicknessDp: Float = 1f,
+        val colorArgb: Int? = null,
+    ) : NativeSpec {
+        override val paddingDp: Float = 0f
+    }
 
     public data class CheckBox(
         val text: String,

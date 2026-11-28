@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose native path: TextInputLayout (hint, helper, error, prefix, suffix), TabLayout and MaterialDivider.
 - Compose native path: Spinner (dropdown) and RatingBar.
 - Compose native path: AppCompat and Material aliases (TextView, Button, CheckBox, RadioButton, ImageView, cards, CoordinatorLayout, LinearLayoutCompat, ToggleButton), text attributes `lines`, `textAllCaps`, `letterSpacing`, `ellipsize`, EditText `inputType` password, `singleLine`, `maxLines`, and `enabled` on Button, EditText, CheckBox, Switch and RadioButton.
 - Module split: `morpho-core`, `morpho-xml`, `morpho-compose` (depends only on core), `morpho-appcompat`, `morpho-material`, `morpho-extras`, `morpho-bom`; `:app` is the umbrella with bridge code and tests.

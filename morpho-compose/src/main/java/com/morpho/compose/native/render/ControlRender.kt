@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 
 @Composable
@@ -90,6 +91,10 @@ internal fun RenderTextField(
             spec.action?.let { a -> onAction("$a:$it") }
         },
         label = spec.hint?.let { hint -> { Text(hint) } },
+        supportingText = (spec.error ?: spec.helper)?.let { msg -> { Text(msg) } },
+        isError = spec.error != null,
+        prefix = spec.prefix?.let { p -> { Text(p) } },
+        suffix = spec.suffix?.let { x -> { Text(x) } },
         enabled = spec.enabled,
         singleLine = spec.singleLine,
         maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE,
@@ -213,4 +218,37 @@ internal fun RenderRating(
             )
         }
     }
+}
+
+@Composable
+internal fun RenderTabs(
+    spec: NativeSpec.Tabs,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    var selected by remember(spec) { mutableStateOf(spec.selected) }
+    androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m) {
+        spec.tabs.forEachIndexed { i, label ->
+            androidx.compose.material3.Tab(
+                selected = i == selected,
+                onClick = {
+                    selected = i
+                    spec.action?.let { a -> onAction("$a:$i") }
+                },
+                text = { Text(label) },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun RenderDivider(
+    spec: NativeSpec.Divider,
+    m: Modifier,
+) {
+    androidx.compose.material3.HorizontalDivider(
+        modifier = m,
+        thickness = spec.thicknessDp.dp,
+        color = spec.colorArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.material3.DividerDefaults.color,
+    )
 }
