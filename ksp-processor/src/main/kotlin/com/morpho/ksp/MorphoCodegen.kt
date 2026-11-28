@@ -193,18 +193,34 @@ object MorphoCodegen {
             appendLine("/** Build-time compiled layout blueprints. Do not edit. */")
             appendLine("@Suppress(\"unused\")")
             appendLine("object PrecompiledBlueprints {")
+            // One JVM method holds at most 64 KB of bytecode, so layouts (and large subtrees) are emitted as separate
+            // private functions; the static initializer only calls them.
+            val helpers = Helpers()
+            val layoutCalls = ArrayList<Pair<String, String>>()
+            for ((name, node) in layouts) {
+                val fn = "layout_${layoutCalls.size}"
+                helpers.functions += "    private fun $fn(): ViewBlueprint = ${blueprintExpr(node, customAttrNames, usesResources, builtins, helpers, IntArray(1))}"
+                layoutCalls += name to fn
+            }
             appendLine("    private val blueprints: Map<String, ViewBlueprint> = run {")
             appendLine("        val m = LinkedHashMap<String, ViewBlueprint>(${layouts.size})")
-            for ((name, node) in layouts) {
-                appendLine("        m[${stringLiteral(name)}] = ${blueprintExpr(node, customAttrNames, usesResources, builtins)}")
-            }
+            for ((name, fn) in layoutCalls) appendLine("        m[${stringLiteral(name)}] = $fn()")
             appendLine("        m")
             appendLine("    }")
             appendLine()
-            appendLine("    private val bindingTables: Map<String, Map<String, List<Array<String>>>> = mapOf(")
             val tables = layouts.mapValues { bindingTable(it.value) }.filterValues { it.isNotEmpty() }
-            appendLine(tables.entries.joinToString(",\n") { (name, t) -> "        ${stringLiteral(name)} to ${bindingTableExpr(t)}" })
-            appendLine("    )")
+            appendLine("    private val bindingTables: Map<String, Map<String, List<Array<String>>>> = run {")
+            appendLine("        val m = LinkedHashMap<String, Map<String, List<Array<String>>>>()")
+            for ((i, e) in tables.entries.withIndex()) {
+                helpers.functions += "    private fun table_$i(): Map<String, List<Array<String>>> = ${bindingTableExpr(e.value)}"
+                appendLine("        m[${stringLiteral(e.key)}] = table_$i()")
+            }
+            appendLine("        m")
+            appendLine("    }")
+            for (fn in helpers.functions) {
+                appendLine()
+                appendLine(fn)
+            }
             appendLine()
             appendLine("    private val dataVariables: Map<String, Map<String, String>> = mapOf(")
             val vars = layouts.mapValues { it.value.dataVariables.orEmpty() }.filterValues { it.isNotEmpty() }
@@ -288,11 +304,25 @@ object MorphoCodegen {
             } + ")"
         } + ")"
 
+    /** Extra private functions collected while generating, and the rough cost of the current function body. */
+    private class Helpers {
+        val functions = ArrayList<String>()
+        var next = 0
+    }
+
+    private const val FUNCTION_BUDGET = 400
+
+    private fun weight(n: LayoutNode): Int =
+        1 + (n.attributes?.size ?: 0) + (n.layoutParams?.size ?: 0) + (n.interactions?.size ?: 0) +
+            n.children.orEmpty().sumOf { weight(it) }
+
     private fun blueprintExpr(
         node: LayoutNode,
         customAttrNames: Set<String>,
         usesResources: Boolean,
-        builtins: Map<String, String> = emptyMap()
+        builtins: Map<String, String> = emptyMap(),
+        helpers: Helpers = Helpers(),
+        used: IntArray = IntArray(1)
     ): String {
         val node = flatten(node)
         val attrs = node.attributes
@@ -309,8 +339,20 @@ object MorphoCodegen {
         else "intArrayOf(${interactions.keys.joinToString(", ") { attrRef(it, emptySet(), builtins) }})"
         val actionsExpr = if (interactions.isEmpty()) "emptyArray()"
         else "arrayOf(${interactions.values.joinToString(", ") { actionExpr(it) }})"
+        used[0] += 1 + (node.attributes?.size ?: 0) + (node.layoutParams?.size ?: 0) + (node.interactions?.size ?: 0)
         val childrenExpr = if (node.children.isNullOrEmpty()) "emptyList()"
-        else "listOf(${node.children.joinToString(", ") { blueprintExpr(it, customAttrNames, usesResources, builtins) }})"
+        else "listOf(${node.children.joinToString(", ") { child ->
+            val w = weight(flatten(child))
+            if (used[0] + w > FUNCTION_BUDGET) {
+                // Too much for this function: the subtree gets its own, with a fresh budget.
+                val fn = "node_${helpers.next++}"
+                val body = blueprintExpr(child, customAttrNames, usesResources, builtins, helpers, IntArray(1))
+                helpers.functions += "    private fun $fn(): ViewBlueprint = $body"
+                "$fn()"
+            } else {
+                blueprintExpr(child, customAttrNames, usesResources, builtins, helpers, used)
+            }
+        }})"
 
         return "ViewBlueprint(" +
             "type = ${stringLiteral(node.type)}, " +

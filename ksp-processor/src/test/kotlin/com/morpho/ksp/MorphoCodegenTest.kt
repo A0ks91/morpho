@@ -339,4 +339,14 @@ class KspBindingTableTest {
         val s = src(parent)
         assertTrue(s, s.contains("\"root/FrameLayout[0]\" to listOf(arrayOf(\"text\", \"@{x}\", \"a\"))"))
     }
+
+    @Test
+    fun hugeLayoutIsSplitIntoSmallFunctions() {
+        fun leaf(i: Int) = MorphoCodegen.LayoutNode("TextView", "t$i", mapOf("text" to "x$i", "padding" to 4), null, null)
+        val root = MorphoCodegen.LayoutNode("LinearLayout", "root", mapOf("orientation" to "vertical"), null, (0 until 600).map { leaf(it) })
+        val s = MorphoCodegen.precompiledBlueprintsSource(mapOf("big" to root), emptySet())
+        assertTrue(s, s.contains("private fun layout_0(): ViewBlueprint"))
+        assertTrue(s, s.contains("private fun node_0(): ViewBlueprint"))
+        assertTrue(s, s.contains("m[\"big\"] = layout_0()"))
+    }
 }
