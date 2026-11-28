@@ -396,10 +396,13 @@ public object NativeMapper {
                     tintRef = ref(a["tint"]),
                     tintMode = a["tintMode"]?.toString(),
                 )
-            else -> {
-                onUnsupported(node.type)
-                NativeSpec.Unsupported(node.type)
-            }
+            else ->
+                if (ComposeTypes.get(node.type) != null) {
+                    NativeSpec.Custom(node.type, a, kids())
+                } else {
+                    onUnsupported(node.type)
+                    NativeSpec.Unsupported(node.type)
+                }
         }
     }
 

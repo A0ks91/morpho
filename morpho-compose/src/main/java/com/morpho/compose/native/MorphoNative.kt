@@ -99,6 +99,19 @@ internal fun RenderSpec(
         is NativeSpec.Slider -> RenderSlider(spec, m, onAction)
         is NativeSpec.Spacer -> RenderSpacer(spec, modifier)
         is NativeSpec.Image -> RenderImage(spec, m)
+        is NativeSpec.Custom -> RenderCustom(spec, modifier, onAction)
         is NativeSpec.Unsupported -> Unit
     }
+}
+
+@Composable
+private fun RenderCustom(
+    spec: NativeSpec.Custom,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+) {
+    // Looked up at draw time, so an unloaded module's type draws nothing instead of a stale renderer.
+    val renderer = ComposeTypes.get(spec.type) ?: return
+    val kids = spec.children.map { child -> @Composable { RenderSpec(child, Modifier, onAction) } }
+    renderer.Render(spec.attrs, modifier, kids, onAction)
 }

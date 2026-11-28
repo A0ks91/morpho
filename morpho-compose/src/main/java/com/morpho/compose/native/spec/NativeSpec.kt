@@ -319,6 +319,15 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     }
 
+    /** A node whose type was registered at run time in [ComposeTypes]. */
+    public data class Custom(
+        val type: String,
+        val attrs: Map<String, Any?>,
+        val children: List<NativeSpec>,
+    ) : NativeSpec {
+        override val paddingDp: Float = 0f
+    }
+
     /** A view type the native renderer does not know. Drawn as nothing; reported via [NativeMapper]. */
     public data class Unsupported(
         val type: String,
