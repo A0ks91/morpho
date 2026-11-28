@@ -191,8 +191,9 @@ internal fun RenderButton(
     onAction: (String) -> Unit,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val container = spec.containerArgb ?: spec.containerRef?.let { ColorRefs.resolve(ctx, it) }
-    val content = spec.textArgb ?: spec.textRef?.let { ColorRefs.resolve(ctx, it) }
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    val container = remember(spec.containerArgb, spec.containerRef, config) { spec.containerArgb ?: spec.containerRef?.let { ColorRefs.resolve(ctx, it) } }
+    val content = remember(spec.textArgb, spec.textRef, config) { spec.textArgb ?: spec.textRef?.let { ColorRefs.resolve(ctx, it) } }
     Button(
         onClick = { spec.action?.let(onAction) },
         enabled = spec.enabled,

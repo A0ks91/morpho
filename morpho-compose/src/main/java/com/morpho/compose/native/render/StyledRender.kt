@@ -100,7 +100,10 @@ internal fun RenderStyled(
                 if (focused) add("focused")
             }
         }
-    val fill = StateSelector.pick(st.backgroundArgb ?: st.backgroundRef?.let { ColorRefs.resolve(ctx, it) }, st.stateBackgrounds, active)
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    // Resource and theme lookups run once per spec and configuration, not on every recomposition.
+    val baseFill = remember(st.backgroundArgb, st.backgroundRef, config) { st.backgroundArgb ?: st.backgroundRef?.let { ColorRefs.resolve(ctx, it) } }
+    val fill = StateSelector.pick(baseFill, st.stateBackgrounds, active)
     if (st.gradient != null && st.backgroundArgb == fill) {
         sm = sm.background(remember(st.gradient) { st.gradient.toBrush() }, shape)
     } else if (fill != null) {

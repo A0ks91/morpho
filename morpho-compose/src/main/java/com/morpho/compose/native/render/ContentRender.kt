@@ -23,10 +23,38 @@ internal fun RenderWebView(
     m: Modifier,
 ) {
     androidx.compose.ui.viewinterop.AndroidView(
-        factory = { ctx -> android.webkit.WebView(ctx).apply { if (WebUrls.isAllowed(spec.url)) loadUrl(spec.url.trim()) } },
-        update = { w -> if (WebUrls.isAllowed(spec.url) && w.url != spec.url.trim()) w.loadUrl(spec.url.trim()) },
+        factory = { ctx ->
+            android.webkit.WebView(ctx).apply {
+                webUrlToLoad(null, spec.url)?.let {
+                    setTag(WEB_LOADED_TAG, it)
+                    loadUrl(it)
+                }
+            }
+        },
+        // Compare with what this view was asked to load, not with WebView.url: after a redirect the two differ and
+        // every update would load the page again.
+        update = { w ->
+            webUrlToLoad(w.getTag(WEB_LOADED_TAG) as? String, spec.url)?.let {
+                w.setTag(WEB_LOADED_TAG, it)
+                w.loadUrl(it)
+            }
+        },
+        onRelease = { it.destroy() },
         modifier = m,
     )
+}
+
+private const val WEB_LOADED_TAG = 0x7A0B1C66
+
+/** The url to load, or null when it is not allowed or is the one already requested. */
+@com.morpho.annot.MorphoInternalApi
+public fun webUrlToLoad(
+    lastRequested: String?,
+    wanted: String,
+): String? {
+    if (!WebUrls.isAllowed(wanted)) return null
+    val u = wanted.trim()
+    return if (u == lastRequested) null else u
 }
 
 @Composable
