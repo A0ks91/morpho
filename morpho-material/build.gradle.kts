@@ -16,7 +16,8 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
-        disable += listOf("WrongThread", "ThreadConstraint")
+        // RestrictedApi: the setters it flags are public methods called without reflection; FamilyAttrs skips a row whose method is missing (LinkageError).
+        disable += listOf("WrongThread", "ThreadConstraint", "RestrictedApi")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -32,7 +33,8 @@ android {
 dependencies {
     api(project(":morpho-appcompat"))
     api(project(":morpho-extras"))
-    api(libs.material)
+    // -Pmorpho.materialVersion=X builds and tests against another Material version (drift check).
+    api("com.google.android.material:material:${findProperty("morpho.materialVersion") ?: libs.versions.material.get()}")
 }
 
 // Static analysis, run on demand: `gradle :morpho-<module>:detekt :morpho-<module>:ktlintCheck`. Existing findings live in

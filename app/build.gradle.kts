@@ -1,3 +1,5 @@
+import java.lang.management.ManagementFactory
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -60,12 +62,16 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // Robolectric loads a full Android per test JVM; a fresh JVM every 20 classes and capped heap and metaspace
-            // keep the whole suite inside a 2 GB machine (it was killed for memory without these).
+            // Robolectric loads a full Android per test JVM. The heap and the restart interval follow the machine's memory
+            // (a 2 GB machine gets 512m and a restart every 20 classes; 8 GB or more gets 2g and no restarts).
+            // Override with -Pmorpho.test.heapMb=N and -Pmorpho.test.forkEvery=N.
+            val totalMb = (ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean).totalMemorySize / (1024 * 1024)
+            val heapMb = (findProperty("morpho.test.heapMb") as String?)?.toInt() ?: (totalMb / 4).coerceIn(512, 2048).toInt()
+            val restartEvery = (findProperty("morpho.test.forkEvery") as String?)?.toLong() ?: if (totalMb >= 8192) 0L else if (totalMb >= 4096) 60L else 20L
             all {
-                it.maxHeapSize = "512m"
+                it.maxHeapSize = "${heapMb}m"
                 it.maxParallelForks = 1
-                it.setForkEvery(20)
+                it.setForkEvery(restartEvery)
                 it.jvmArgs("-XX:MaxMetaspaceSize=256m", "-XX:+UseSerialGC", "-Xss512k")
             }
         }

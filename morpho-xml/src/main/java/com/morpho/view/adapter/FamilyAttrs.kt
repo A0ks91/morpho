@@ -283,13 +283,32 @@ import java.util.concurrent.ConcurrentHashMap
                 originals = HashMap()
                 view.setTag(TAG_KEY, originals)
             }
+            if (unavailable.isNotEmpty() && r.attrId in unavailable) continue
             try {
                 r.applyTo(view, bp, originals)
             } catch (
                 e: RuntimeException,
             ) {
                 android.util.Log.w("Morpho", "attr ${r.attrId} skipped on ${view.javaClass.simpleName}", e)
+            } catch (
+                e: LinkageError,
+            ) {
+                markUnavailable(r.attrId, view, e)
             }
+        }
+    }
+
+    // Attrs whose Android or Material method is missing or not accessible in the installed library version (NoSuchMethodError,
+    // IllegalAccessError). They are logged once and skipped from then on; the try block costs nothing when no call fails.
+    private val unavailable: MutableSet<Int> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    private fun markUnavailable(
+        attrId: Int,
+        view: View,
+        e: LinkageError,
+    ) {
+        if (unavailable.add(attrId)) {
+            android.util.Log.w("Morpho", "attr $attrId is not available in this library version (${view.javaClass.simpleName}); skipped from now on", e)
         }
     }
 
@@ -306,6 +325,10 @@ import java.util.concurrent.ConcurrentHashMap
                     e: RuntimeException,
                 ) {
                     android.util.Log.w("Morpho", "restore ${r.attrId} failed", e)
+                } catch (
+                    e: LinkageError,
+                ) {
+                    markUnavailable(r.attrId, view, e)
                 }
             }
         }
