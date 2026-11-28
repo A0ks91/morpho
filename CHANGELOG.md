@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- `layout_margin` together with a single side (for example `layout_marginTop`) now keeps `layout_margin` on the other sides; they were set to 0.
 - View pool: a pooled view built for one Activity is no longer handed to another Activity, and an Activity's pooled views are dropped when it is destroyed (they kept it alive and carried its theme). Views made with the application context are still shared.
 - Update backoff cannot overflow with very large wait settings; attribute pair sorting sizes its work stack by count.
 - Typed attribute arrays sort large attribute counts in O(n log n); small counts keep the insertion sort.

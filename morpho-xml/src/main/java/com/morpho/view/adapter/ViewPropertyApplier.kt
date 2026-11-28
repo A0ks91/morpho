@@ -174,10 +174,11 @@ import com.morpho.core.render.Attr
 
         val padding = PaddingResolver()
         var margin = 0
-        var ml = 0
-        var mt = 0
-        var mr = 0
-        var mb = 0
+        // A side that was not named keeps the value of layout_margin (like Android), so these start unset.
+        var ml = UNSET
+        var mt = UNSET
+        var mr = UNSET
+        var mb = UNSET
         var hasMarginSides = false
 
         for (i in 0 until packed.size) {
@@ -471,10 +472,10 @@ import com.morpho.core.render.Attr
         // Apply margin changes after the main loop to avoid multiple layout requests
         // which can trigger unnecessary layout passes
         if (hasMarginSides || margin != 0) {
-            val fml = if (hasMarginSides) ml else margin
-            val fmt = if (hasMarginSides) mt else margin
-            val fmr = if (hasMarginSides) mr else margin
-            val fmb = if (hasMarginSides) mb else margin
+            val fml = if (ml != UNSET) ml else margin
+            val fmt = if (mt != UNSET) mt else margin
+            val fmr = if (mr != UNSET) mr else margin
+            val fmb = if (mb != UNSET) mb else margin
             val lp = view.layoutParams
             if (lp is ViewGroup.MarginLayoutParams) {
                 if (fml != lp.leftMargin || fmt != lp.topMargin || fmr != lp.rightMargin || fmb != lp.bottomMargin) {
@@ -507,3 +508,5 @@ import com.morpho.core.render.Attr
         }
     }
 }
+
+private const val UNSET = Int.MIN_VALUE
