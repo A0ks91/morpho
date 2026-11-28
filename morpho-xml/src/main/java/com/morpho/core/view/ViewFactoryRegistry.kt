@@ -22,7 +22,7 @@ public object ViewFactoryRegistry {
             dynamic[type] = adapter
         }
         // Per-class resolutions cached before this registration are stale now.
-        classLookupCache.clear()
+        clearLookups()
     }
 
     public fun batchRegister(entries: Array<Pair<String, ViewAdapter<out View>>>) {
@@ -43,11 +43,15 @@ public object ViewFactoryRegistry {
     public fun getAdapterOrFallback(type: String): ViewAdapter<out View>? = getAdapter(type) ?: getAdapter("FrameLayout")
 
     // Resolved superclass-chain results cached per concrete class (#21).
-    private val classLookupCache = java.util.concurrent.ConcurrentHashMap<Class<*>, ViewAdapter<out View>?>()
+    private val classLookupCache = java.util.concurrent.ConcurrentHashMap<Class<*>, ViewAdapter<out View>>()
+
+    // A concurrent map cannot hold null, so classes with no adapter are remembered in a set.
+    private val noAdapter: MutableSet<Class<*>> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     public fun getAdapterByView(view: View): ViewAdapter<out View>? {
         val concrete = view.javaClass
-        if (classLookupCache.containsKey(concrete)) return classLookupCache[concrete]
+        classLookupCache[concrete]?.let { return it }
+        if (concrete in noAdapter) return null
         var cls: Class<*>? = concrete
         while (cls != null) {
             classAdapters[cls]?.let {
@@ -58,7 +62,7 @@ public object ViewFactoryRegistry {
         }
         val idx = builtinIndex(concrete.simpleName)
         val resolved = if (idx >= 0) builtin[idx] else dynamic[concrete.simpleName]
-        classLookupCache[concrete] = resolved
+        if (resolved != null) classLookupCache[concrete] = resolved else noAdapter.add(concrete)
         return resolved
     }
 
@@ -66,7 +70,12 @@ public object ViewFactoryRegistry {
     public fun unregister(type: String) {
         val idx = builtinIndex(type)
         if (idx >= 0) builtin[idx] = null else dynamic.remove(type)
+        clearLookups()
+    }
+
+    private fun clearLookups() {
         classLookupCache.clear()
+        noAdapter.clear()
     }
 
     public fun isRegistered(type: String): Boolean {
@@ -78,7 +87,7 @@ public object ViewFactoryRegistry {
         builtin.fill(null)
         dynamic.clear()
         classAdapters.clear()
-        classLookupCache.clear()
+        clearLookups()
     }
 
     private fun builtinIndex(type: String): Int =

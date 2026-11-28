@@ -53,3 +53,16 @@ class ViewFactoryRegistryTest {
         }
     }
 }
+
+@RunWith(RobolectricTestRunner::class)
+class ViewFactoryRegistryUnknownClassTest {
+    private class Plain(c: Context) : android.view.View(c)
+
+    @Test fun aViewWithNoAdapterGivesNullTwiceAndNeverCrashes() {
+        ViewFactoryRegistry.clear()
+        val ctx = RuntimeEnvironment.getApplication()
+        org.junit.Assert.assertNull(ViewFactoryRegistry.getAdapterByView(Plain(ctx)))
+        org.junit.Assert.assertNull(ViewFactoryRegistry.getAdapterByView(Plain(ctx)))
+        BuiltinAdapters.registerAll(ctx)
+    }
+}

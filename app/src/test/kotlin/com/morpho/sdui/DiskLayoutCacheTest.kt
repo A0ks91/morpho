@@ -38,3 +38,16 @@ class DiskLayoutCacheTest {
         assertEquals(v, c.read("k"))
     }
 }
+
+class DiskLayoutCacheHugeValidatorTest {
+    @org.junit.Test fun anOversizedEtagIsDroppedAndTheEntryStaysReadable() {
+        val v = SduiEngine.CachedLayout("{}", 3, "e".repeat(40000), "lm", 5L, byteArrayOf(1, 2))
+        val bos = java.io.ByteArrayOutputStream()
+        DiskLayoutCache.encode(java.io.DataOutputStream(bos), v)
+        val back = DiskLayoutCache.decode(java.io.DataInputStream(java.io.ByteArrayInputStream(bos.toByteArray())))
+        org.junit.Assert.assertNull(back.etag)
+        org.junit.Assert.assertEquals("lm", back.lastModified)
+        org.junit.Assert.assertEquals("{}", back.json)
+        org.junit.Assert.assertEquals(2, back.binary!!.size)
+    }
+}

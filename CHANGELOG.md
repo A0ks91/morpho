@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- A view whose class has no adapter no longer crashes the adapter lookup (a concurrent map cannot hold null). A disk-cache validator longer than 32 KB is dropped instead of corrupting the entry.
 - A recycled ProgressBar, RatingBar or ImageView goes back to the settings a fresh one has (max, progress, stars, step size, scale type, size limits), so one layout never leaks into the next.
 - The view pool now resets a recycled RecyclerView (data adapter, snap helper, spacing, item animator, fixed size, cache size). Before, only a test called this reset and recycled lists kept their old adapter and settings.
 - The `inputType` attr now knows textCapCharacters, textCapWords, textCapSentences, textAutoCorrect, textAutoComplete, textNoSuggestions, textVisiblePassword, textPostalAddress, textWebEmailAddress, textWebPassword, date and time (they were ignored).

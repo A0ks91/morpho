@@ -117,6 +117,10 @@ public class DiskLayoutCache(
                 return
             }
             val b = s.toByteArray(Charsets.UTF_8)
+            if (b.size > Short.MAX_VALUE) { // a length that wraps negative would corrupt the entry; drop the validator
+                out.writeShort(-1)
+                return
+            }
             out.writeShort(b.size)
             out.write(b)
         }
