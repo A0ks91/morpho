@@ -15,11 +15,12 @@ import com.morpho.view.adapter.ViewPropertyApplier
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
 
+        // A reused toolbar must not keep the title, subtitle, icons or menu of the layout it showed before.
         val title = blueprint.getStringAttr(Attr.TITLE)
-        if (title != null) view.title = title
+        if (view.title?.toString() != title) view.title = title
 
         val subtitle = blueprint.getStringAttr(Attr.SUBTITLE)
-        if (subtitle != null) view.subtitle = subtitle
+        if (view.subtitle?.toString() != subtitle) view.subtitle = subtitle
 
         val titleTextColor = blueprint.getIntAttr(Attr.TITLE_TEXT_COLOR)
         if (titleTextColor != 0) view.setTitleTextColor(titleTextColor)
@@ -28,8 +29,9 @@ import com.morpho.view.adapter.ViewPropertyApplier
         if (subtitleTextColor != 0) view.setSubtitleTextColor(subtitleTextColor)
 
         val navigationIcon = blueprint.getIntAttr(Attr.NAVIGATION_ICON)
-        if (navigationIcon != 0) view.setNavigationIcon(navigationIcon)
+        if (navigationIcon != 0) view.setNavigationIcon(navigationIcon) else if (view.navigationIcon != null) view.navigationIcon = null
 
+        if (MenuItems.titles(blueprint).isEmpty() && view.menu.size() > 0) view.menu.clear()
         MenuItems.populate(view.menu, blueprint, showAsAction = true)
 
         if (blueprint.hasAttr(Attr.CONTENT_INSET_START) || blueprint.hasAttr(Attr.CONTENT_INSET_END)) {
@@ -38,9 +40,10 @@ import com.morpho.view.adapter.ViewPropertyApplier
                 blueprint.floatOrNull(Attr.CONTENT_INSET_END)?.toInt() ?: view.contentInsetEnd,
             )
         }
-        blueprint.string(Attr.NAV_CONTENT_DESCRIPTION)?.let { view.navigationContentDescription = it }
+        val navDesc = blueprint.string(Attr.NAV_CONTENT_DESCRIPTION)
+        if (view.navigationContentDescription?.toString() != navDesc) view.navigationContentDescription = navDesc
 
         val logo = blueprint.getIntAttr(Attr.LOGO)
-        if (logo != 0) view.setLogo(logo)
+        if (logo != 0) view.setLogo(logo) else if (view.logo != null) view.logo = null
     }
 }
