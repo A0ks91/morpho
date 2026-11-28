@@ -58,4 +58,25 @@ class ViewTextAttrsTest {
         assertFalse(v.isScreenReaderFocusable)
         assertNull(v.fontFeatureSettings)
     }
+
+    @Test fun foregroundAutofillAndScrollbarAttrsApply() {
+        val v = text(
+            mapOf(
+                "foregroundGravity" to "center|fill", "foregroundTint" to "#FF0000",
+                "autofillHints" to "username, password", "importantForAutofill" to "no", "scrollbars" to "vertical",
+            ),
+        )
+        assertEquals(119, v.foregroundGravity)
+        assertEquals(android.graphics.Color.RED, v.foregroundTintList!!.defaultColor)
+        assertEquals(listOf("username", "password"), v.autofillHints!!.toList())
+        assertEquals(2, v.importantForAutofill)
+        assertTrue(v.isVerticalScrollBarEnabled)
+        assertFalse(v.isHorizontalScrollBarEnabled)
+    }
+
+    @Test fun scrollbarsNoneTurnsBothOff() {
+        val v = text(mapOf("scrollbars" to "none"))
+        assertFalse(v.isVerticalScrollBarEnabled)
+        assertFalse(v.isHorizontalScrollBarEnabled)
+    }
 }

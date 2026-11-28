@@ -257,6 +257,11 @@ public object Attr {
     public const val TV_FONT_FEATURE_SETTINGS: Int = 1951
     public const val TV_FONT_VARIATION_SETTINGS: Int = 1952
     public const val TV_FALLBACK_LINE_SPACING: Int = 1953
+    public const val V_FOREGROUND_GRAVITY: Int = 1954
+    public const val V_FOREGROUND_TINT: Int = 1955
+    public const val V_AUTOFILL_HINTS: Int = 1956
+    public const val V_IMPORTANT_FOR_AUTOFILL: Int = 1957
+    public const val V_SCROLLBARS: Int = 1958
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1194,6 +1199,11 @@ public object Attr {
             TV_FONT_FEATURE_SETTINGS to "fontFeatureSettings",
             TV_FONT_VARIATION_SETTINGS to "fontVariationSettings",
             TV_FALLBACK_LINE_SPACING to "fallbackLineSpacing",
+            V_FOREGROUND_GRAVITY to "foregroundGravity",
+            V_FOREGROUND_TINT to "foregroundTint",
+            V_AUTOFILL_HINTS to "autofillHints",
+            V_IMPORTANT_FOR_AUTOFILL to "importantForAutofill",
+            V_SCROLLBARS to "scrollbars",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
