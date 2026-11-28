@@ -30,6 +30,10 @@ CardView, ScrollView, NestedScrollView, HorizontalScrollView, TextView, Button, 
 TextInputEditText, AppCompatEditText, CheckBox, Switch, SwitchCompat, MaterialSwitch, SeekBar, Slider, ProgressBar,
 LinearProgressIndicator, CircularProgressIndicator, RadioButton, View, Space, Guideline, Barrier, RecyclerView,
 ListView, GridView, WebView, Chip, FloatingActionButton, ExtendedFloatingActionButton, ImageView, ImageButton.
+Library aliases map to the same renderer as their base view: AppCompatTextView, MaterialTextView (TextView), AppCompatButton (Button),
+AppCompatCheckBox, MaterialCheckBox (CheckBox), AppCompatRadioButton, MaterialRadioButton (RadioButton), ToggleButton (Switch),
+AppCompatImageView, AppCompatImageButton, ShapeableImageView (ImageView), MaterialCardView, CoordinatorLayout (Box), LinearLayoutCompat (Row or Column).
+Native attributes beyond the common style ones: TextView `lines`, `textAllCaps`, `letterSpacing`, `ellipsize`; EditText `inputType` (password), `singleLine`, `maxLines`; `enabled` on Button, EditText, CheckBox, Switch and RadioButton.
 Types not listed here are reported as unsupported and skipped.
 
 ## Attributes

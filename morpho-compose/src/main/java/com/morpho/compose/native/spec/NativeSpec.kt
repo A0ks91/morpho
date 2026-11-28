@@ -41,6 +41,9 @@ public sealed interface NativeSpec {
         val italic: Boolean = false,
         val maxLines: Int = 0,
         val gravity: String = "",
+        val allCaps: Boolean = false,
+        val letterSpacing: Float = 0f,
+        val ellipsize: Boolean = false,
     ) : NativeSpec
 
     public data class Button(
@@ -55,6 +58,10 @@ public sealed interface NativeSpec {
         val hint: String? = null,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        val enabled: Boolean = true,
+        val password: Boolean = false,
+        val singleLine: Boolean = false,
+        val maxLines: Int = 0,
     ) : NativeSpec
 
     public data class CheckBox(
@@ -62,6 +69,7 @@ public sealed interface NativeSpec {
         val checked: Boolean = false,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        val enabled: Boolean = true,
     ) : NativeSpec
 
     public data class Switch(
@@ -69,6 +77,7 @@ public sealed interface NativeSpec {
         val checked: Boolean = false,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        val enabled: Boolean = true,
     ) : NativeSpec
 
     public data class Slider(
@@ -172,6 +181,7 @@ public sealed interface NativeSpec {
         val checked: Boolean = false,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        val enabled: Boolean = true,
     ) : NativeSpec
 
     /**

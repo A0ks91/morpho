@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 @Composable
@@ -67,8 +68,10 @@ internal fun RenderText(
     m: Modifier,
 ) {
     Text(
-        text = spec.text,
+        text = if (spec.allCaps) spec.text.uppercase() else spec.text,
         modifier = m,
+        letterSpacing = if (spec.letterSpacing != 0f) spec.letterSpacing.em else androidx.compose.ui.unit.TextUnit.Unspecified,
+        overflow = if (spec.ellipsize) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
         color = spec.colorArgb?.let { Color(it) } ?: Color.Unspecified,
         fontSize = spec.sizeSp?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
         fontWeight = if (spec.bold) androidx.compose.ui.text.font.FontWeight.Bold else null,

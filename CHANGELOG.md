@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose native path: AppCompat and Material aliases (TextView, Button, CheckBox, RadioButton, ImageView, cards, CoordinatorLayout, LinearLayoutCompat, ToggleButton), text attributes `lines`, `textAllCaps`, `letterSpacing`, `ellipsize`, EditText `inputType` password, `singleLine`, `maxLines`, and `enabled` on Button, EditText, CheckBox, Switch and RadioButton.
 - Module split: `morpho-core`, `morpho-xml`, `morpho-compose` (depends only on core), `morpho-appcompat`, `morpho-material`, `morpho-extras`, `morpho-bom`; `:app` is the umbrella with bridge code and tests.
 - Material and AppCompat coverage sweeps 1 to 8 (Slider, Chip, FAB, MaterialButton, TabLayout, NavigationRail, BottomAppBar, cards, switches, progress indicators, TextInputLayout, NavigationView items, drawable and style references, tab sizing), AppCompat internals, Carousel layout managers, date, time and bottom sheet actions. Exact lists with skip reasons are in docs/SUPPORTED.md.
 - Abstract `ViewGroup` type resolves to FrameLayout.

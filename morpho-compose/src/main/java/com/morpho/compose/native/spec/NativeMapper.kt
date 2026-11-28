@@ -3,6 +3,8 @@ package com.morpho.compose.nativeui
 import com.morpho.core.parser.LayoutNode
 
 public object NativeMapper {
+    private val IMAGE_TYPES = setOf("ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView")
+
     public fun map(
         node: LayoutNode,
         onUnsupported: (String) -> Unit = {},
@@ -19,8 +21,8 @@ public object NativeMapper {
                 visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
                 fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
                 fillHeight = (p("height") as? String)?.lowercase() == "match_parent",
-                widthDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("width")),
-                heightDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("height")),
+                widthDp = if (node.type == "Space" || node.type in IMAGE_TYPES) 0f else dp(p("width")),
+                heightDp = if (node.type == "Space" || node.type in IMAGE_TYPES) 0f else dp(p("height")),
                 weight = dp(p("weight")),
                 marginDp = dp(p("margin")),
                 margin = insets("margin", ::p),
@@ -98,13 +100,21 @@ public object NativeMapper {
         val pad = dp(a["padding"])
         val gravity = a["gravity"]?.toString()?.lowercase().orEmpty()
 
+        fun flag(key: String, default: Boolean = false): Boolean =
+            when (val v = a[key]) {
+                is Boolean -> v
+                is String -> v.trim().lowercase().let { if (it == "true") true else if (it == "false") false else default }
+                else -> default
+            }
+        val enabled = flag("enabled", true)
+
         fun kids() =
             node.children
                 .orEmpty()
                 .map { map(it, onUnsupported) }
                 .filterNot { it is NativeSpec.Unsupported && it.type == "gone" }
         return when (node.type) {
-            "LinearLayout" ->
+            "LinearLayout", "LinearLayoutCompat" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
                     NativeSpec.Row(kids(), pad, gravity)
                 } else {
@@ -144,9 +154,9 @@ public object NativeMapper {
                     },
                     pad,
                 )
-            "FrameLayout", "CardView" -> NativeSpec.Box(kids(), pad, gravity)
+            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout" -> NativeSpec.Box(kids(), pad, gravity)
             "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad)
-            "TextView" ->
+            "TextView", "AppCompatTextView", "MaterialTextView" ->
                 NativeSpec.Text(
                     text = a["text"]?.toString().orEmpty(),
                     sizeSp = dp(a["textSize"]).takeIf { it > 0f },
@@ -154,13 +164,17 @@ public object NativeMapper {
                     paddingDp = pad,
                     bold = a["textStyle"]?.toString()?.contains("bold") == true,
                     italic = a["textStyle"]?.toString()?.contains("italic") == true,
-                    maxLines = dp(a["maxLines"]).toInt(),
+                    maxLines = dp(a["maxLines"]).toInt().takeIf { it > 0 } ?: dp(a["lines"]).toInt(),
                     gravity = gravity,
+                    allCaps = flag("textAllCaps"),
+                    letterSpacing = dp(a["letterSpacing"]),
+                    ellipsize = a["ellipsize"]?.toString()?.trim()?.lowercase() in setOf("end", "start", "middle", "marquee"),
                 )
-            "Button", "MaterialButton" ->
+            "Button", "MaterialButton", "AppCompatButton" ->
                 NativeSpec.Button(
                     text = a["text"]?.toString().orEmpty(),
                     action = node.interaction?.get("onClick")?.action,
+                    enabled = enabled,
                     paddingDp = pad,
                 )
             "EditText", "TextInputEditText", "AppCompatEditText" ->
@@ -169,20 +183,26 @@ public object NativeMapper {
                     hint = a["hint"]?.toString(),
                     action = node.interaction?.get("onTextChanged")?.action,
                     paddingDp = pad,
+                    enabled = enabled,
+                    password = a["inputType"]?.toString()?.lowercase()?.contains("password") == true,
+                    singleLine = flag("singleLine"),
+                    maxLines = dp(a["maxLines"]).toInt(),
                 )
-            "CheckBox" ->
+            "CheckBox", "AppCompatCheckBox", "MaterialCheckBox" ->
                 NativeSpec.CheckBox(
                     text = a["text"]?.toString().orEmpty(),
                     checked = a["checked"] == true || a["checked"] == "true",
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
+                    enabled = enabled,
                 )
-            "Switch", "SwitchCompat", "MaterialSwitch" ->
+            "Switch", "SwitchCompat", "MaterialSwitch", "ToggleButton" ->
                 NativeSpec.Switch(
                     text = a["text"]?.toString().orEmpty(),
                     checked = a["checked"] == true || a["checked"] == "true",
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
+                    enabled = enabled,
                 )
             "SeekBar", "Slider" ->
                 NativeSpec.Slider(
@@ -199,12 +219,13 @@ public object NativeMapper {
                     indeterminate = a["indeterminate"] == true || a["indeterminate"] == "true",
                 )
             }
-            "RadioButton" ->
+            "RadioButton", "AppCompatRadioButton", "MaterialRadioButton" ->
                 NativeSpec.RadioButton(
                     text = a["text"]?.toString().orEmpty(),
                     checked = a["checked"] == true || a["checked"] == "true",
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
+                    enabled = enabled,
                 )
             "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->
                 NativeSpec.AppBar(
@@ -256,7 +277,7 @@ public object NativeMapper {
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
             "Guideline", "Barrier" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
-            "ImageView", "ImageButton" ->
+            "ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView" ->
                 NativeSpec.Image(
                     drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),
                     contentDescription = a["contentDescription"]?.toString(),

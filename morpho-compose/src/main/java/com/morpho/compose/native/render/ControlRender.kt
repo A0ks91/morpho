@@ -50,6 +50,7 @@ internal fun RenderRadioButton(
     Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         var selected by remember(spec) { mutableStateOf(spec.checked) }
         androidx.compose.material3.RadioButton(
+            enabled = spec.enabled,
             selected = selected,
             onClick = {
                 selected = true
@@ -87,6 +88,11 @@ internal fun RenderTextField(
             spec.action?.let { a -> onAction("$a:$it") }
         },
         label = spec.hint?.let { hint -> { Text(hint) } },
+        enabled = spec.enabled,
+        singleLine = spec.singleLine,
+        maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE,
+        visualTransformation =
+            if (spec.password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         modifier = m,
     )
 }
@@ -101,6 +107,7 @@ internal fun RenderCheckBox(
         // The spec value is the initial state; the user owns it after the first toggle.
         var checked by remember(spec) { mutableStateOf(spec.checked) }
         androidx.compose.material3.Checkbox(
+            enabled = spec.enabled,
             checked = checked,
             onCheckedChange = {
                 checked = it
@@ -120,6 +127,7 @@ internal fun RenderSwitch(
     Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         var checked by remember(spec) { mutableStateOf(spec.checked) }
         androidx.compose.material3.Switch(
+            enabled = spec.enabled,
             checked = checked,
             onCheckedChange = {
                 checked = it
