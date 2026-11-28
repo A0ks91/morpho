@@ -244,6 +244,19 @@ public object Attr {
     public const val RV_ITEM_VIEW_CACHE_SIZE: Int = 1938
     public const val RV_STACK_FROM_END: Int = 1939
     public const val VP_USER_INPUT_ENABLED: Int = 1940
+    public const val V_TOOLTIP_TEXT: Int = 1941
+    public const val V_CLIP_TO_OUTLINE: Int = 1942
+    public const val V_PIVOT_X: Int = 1943
+    public const val V_PIVOT_Y: Int = 1944
+    public const val V_SCREEN_READER_FOCUSABLE: Int = 1945
+    public const val V_ACCESSIBILITY_HEADING: Int = 1946
+    public const val V_KEYBOARD_NAV_CLUSTER: Int = 1947
+    public const val V_FOCUSED_BY_DEFAULT: Int = 1948
+    public const val TV_BREAK_STRATEGY: Int = 1949
+    public const val TV_HYPHENATION_FREQUENCY: Int = 1950
+    public const val TV_FONT_FEATURE_SETTINGS: Int = 1951
+    public const val TV_FONT_VARIATION_SETTINGS: Int = 1952
+    public const val TV_FALLBACK_LINE_SPACING: Int = 1953
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1168,6 +1181,19 @@ public object Attr {
             RV_ITEM_VIEW_CACHE_SIZE to "itemViewCacheSize",
             RV_STACK_FROM_END to "stackFromEnd",
             VP_USER_INPUT_ENABLED to "userInputEnabled",
+            V_TOOLTIP_TEXT to "tooltipText",
+            V_CLIP_TO_OUTLINE to "clipToOutline",
+            V_PIVOT_X to "pivotX",
+            V_PIVOT_Y to "pivotY",
+            V_SCREEN_READER_FOCUSABLE to "screenReaderFocusable",
+            V_ACCESSIBILITY_HEADING to "accessibilityHeading",
+            V_KEYBOARD_NAV_CLUSTER to "keyboardNavigationCluster",
+            V_FOCUSED_BY_DEFAULT to "focusedByDefault",
+            TV_BREAK_STRATEGY to "breakStrategy",
+            TV_HYPHENATION_FREQUENCY to "hyphenationFrequency",
+            TV_FONT_FEATURE_SETTINGS to "fontFeatureSettings",
+            TV_FONT_VARIATION_SETTINGS to "fontVariationSettings",
+            TV_FALLBACK_LINE_SPACING to "fallbackLineSpacing",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",

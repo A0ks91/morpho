@@ -12,651 +12,651 @@ Handled by `ViewPropertyApplier` for every view type below (read from its source
 
 Per type, only the attributes beyond the common ones are listed.
 
-## ActionBarContainer (12)
+## ActionBarContainer (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ActionBarContextView (11)
+## ActionBarContextView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ActionBarOverlayLayout (11)
+## ActionBarOverlayLayout (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ActionMenuItemView (47)
+## ActionMenuItemView (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## ActionMenuView (16)
+## ActionMenuView (24)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `measureWithLargestChild`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureWithLargestChild`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## ActivityChooserView (11)
+## ActivityChooserView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## AdapterViewFlipper (11)
+## AdapterViewFlipper (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## AlertDialogLayout (18)
+## AlertDialogLayout (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## AnalogClock (11)
+## AnalogClock (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## AppBarLayout (19)
+## AppBarLayout (27)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `expanded`, `gradient`, `gravity`, `liftOnScroll`, `liftOnScrollColor`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `statusBarForeground`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `dividerPadding`, `expanded`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `liftOnScroll`, `liftOnScrollColor`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `statusBarForeground`, `tooltipText`, `weightSum`
 
-## AppCompatAutoCompleteTextView (50)
+## AppCompatAutoCompleteTextView (63)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatButton (47)
+## AppCompatButton (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatCheckBox (49)
+## AppCompatCheckBox (62)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatCheckedTextView (48)
+## AppCompatCheckedTextView (61)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `checkMarkTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `checkMarkTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatEditText (48)
+## AppCompatEditText (61)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatImageButton (19)
+## AppCompatImageButton (27)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`, `tooltipText`
 
-## AppCompatImageView (19)
+## AppCompatImageView (27)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`, `tooltipText`
 
-## AppCompatMultiAutoCompleteTextView (50)
+## AppCompatMultiAutoCompleteTextView (63)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatRadioButton (49)
+## AppCompatRadioButton (62)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatRatingBar (16)
+## AppCompatRatingBar (24)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `isIndicator`, `numStars`, `rating`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `isIndicator`, `keyboardNavigationCluster`, `numStars`, `pivotX`, `pivotY`, `rating`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`, `tooltipText`
 
-## AppCompatSeekBar (14)
+## AppCompatSeekBar (22)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `progress`, `progressMax`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `progress`, `progressMax`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`, `tooltipText`
 
-## AppCompatSpinner (16)
+## AppCompatSpinner (24)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `dropDownHorizontalOffset`, `dropDownVerticalOffset`, `dropDownWidth`, `entries`, `gradient`, `prompt`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `dropDownHorizontalOffset`, `dropDownVerticalOffset`, `dropDownWidth`, `entries`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `prompt`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## AppCompatTextView (47)
+## AppCompatTextView (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AppCompatToggleButton (49)
+## AppCompatToggleButton (62)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## AutoCompleteTextView (50)
+## AutoCompleteTextView (63)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## Barrier (13)
+## Barrier (21)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `barrierDirection`, `cornerRadius`, `gradient`, `referencedIds`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `barrierDirection`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `referencedIds`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## BottomAppBar (40)
+## BottomAppBar (48)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `fabAlignmentMode`, `fabAlignmentModeEndMargin`, `fabAnchorMode`, `fabAnimationMode`, `fabCradleMargin`, `fabCradleRoundedCornerRadius`, `fabCradleVerticalOffset`, `gradient`, `hideOnScroll`, `logo`, `logoDescription`, `menuAlignmentMode`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `shapeAppearance`, `shapeAppearanceOverlay`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `title`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `fabAlignmentMode`, `fabAlignmentModeEndMargin`, `fabAnchorMode`, `fabAnimationMode`, `fabCradleMargin`, `fabCradleRoundedCornerRadius`, `fabCradleVerticalOffset`, `focusedByDefault`, `gradient`, `hideOnScroll`, `keyboardNavigationCluster`, `logo`, `logoDescription`, `menuAlignmentMode`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `title`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`, `tooltipText`
 
-## BottomNavigationView (35)
+## BottomNavigationView (43)
 
-`activeIndicatorLabelPadding`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `horizontalItemTextAppearanceActive`, `horizontalItemTextAppearanceInactive`, `iconLabelHorizontalSpacing`, `itemBackground`, `itemGravity`, `itemIconGravity`, `itemIconSize`, `itemIconTint`, `itemPaddingBottom`, `itemPaddingTop`, `itemRippleColor`, `itemTextAppearanceActive`, `itemTextAppearanceActiveBoldEnabled`, `itemTextAppearanceInactive`, `itemTextColor`, `labelFontScalingEnabled`, `labelMaxLines`, `labelVisibilityMode`, `measureBottomPaddingFromLabelBaseline`, `menu`, `menuItems`, `paddingBottomSystemWindowInsets`, `paddingEndSystemWindowInsets`, `paddingStartSystemWindowInsets`, `paddingTopSystemWindowInsets`, `selectedItem`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `activeIndicatorLabelPadding`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `horizontalItemTextAppearanceActive`, `horizontalItemTextAppearanceInactive`, `iconLabelHorizontalSpacing`, `itemBackground`, `itemGravity`, `itemIconGravity`, `itemIconSize`, `itemIconTint`, `itemPaddingBottom`, `itemPaddingTop`, `itemRippleColor`, `itemTextAppearanceActive`, `itemTextAppearanceActiveBoldEnabled`, `itemTextAppearanceInactive`, `itemTextColor`, `keyboardNavigationCluster`, `labelFontScalingEnabled`, `labelMaxLines`, `labelVisibilityMode`, `measureBottomPaddingFromLabelBaseline`, `menu`, `menuItems`, `paddingBottomSystemWindowInsets`, `paddingEndSystemWindowInsets`, `paddingStartSystemWindowInsets`, `paddingTopSystemWindowInsets`, `pivotX`, `pivotY`, `screenReaderFocusable`, `selectedItem`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## BottomSheet (15)
+## BottomSheet (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `hideable`, `measureAllChildren`, `peekHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `sheetState`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `hideable`, `keyboardNavigationCluster`, `measureAllChildren`, `peekHeight`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `sheetState`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## BottomSheetDragHandleView (16)
+## BottomSheetDragHandleView (24)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`, `tooltipText`
 
-## Button (47)
+## Button (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## ButtonBarLayout (18)
+## ButtonBarLayout (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## CalendarView (15)
+## CalendarView (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `date`, `firstDayOfWeek`, `gradient`, `maxDate`, `minDate`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `date`, `firstDayOfWeek`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxDate`, `minDate`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## CardView (8)
+## CardView (16)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## CheckBox (49)
+## CheckBox (62)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## CheckableImageButton (16)
+## CheckableImageButton (24)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`, `tooltipText`
 
-## CheckedTextView (48)
+## CheckedTextView (61)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `checkMarkTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `checkMarkTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## Chip (37)
+## Chip (50)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `checkable`, `checkedIconEnabled`, `checkedIconTint`, `chipBackgroundColor`, `chipEndPadding`, `chipIconSize`, `chipIconTint`, `chipIconVisible`, `chipStartPadding`, `chipStrokeColor`, `closeIconTint`, `closeIconVisible`, `drawableTintMode`, `ensureMinTouchTargetSize`, `firstBaselineToTopHeight`, `gradient`, `iconEndPadding`, `iconStartPadding`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textEndPadding`, `textLocale`, `textStartPadding`
+`accessibilityHeading`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `checkable`, `checkedIconEnabled`, `checkedIconTint`, `chipBackgroundColor`, `chipEndPadding`, `chipIconSize`, `chipIconTint`, `chipIconVisible`, `chipStartPadding`, `chipStrokeColor`, `clipToOutline`, `closeIconTint`, `closeIconVisible`, `drawableTintMode`, `ensureMinTouchTargetSize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hyphenationFrequency`, `iconEndPadding`, `iconStartPadding`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textEndPadding`, `textLocale`, `textStartPadding`, `tooltipText`
 
-## ChipGroup (8)
+## ChipGroup (16)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## Chronometer (47)
+## Chronometer (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## CircularProgressIndicator (24)
+## CircularProgressIndicator (32)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `hideAnimationBehavior`, `indeterminate`, `indeterminateTint`, `indicatorColor`, `indicatorDirection`, `indicatorInset`, `indicatorSize`, `minHideDelay`, `progressTint`, `secondaryProgress`, `shapeAppearance`, `shapeAppearanceOverlay`, `showAnimationBehavior`, `showDelay`, `strokeColor`, `strokeWidth`, `trackColor`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `hideAnimationBehavior`, `indeterminate`, `indeterminateTint`, `indicatorColor`, `indicatorDirection`, `indicatorInset`, `indicatorSize`, `keyboardNavigationCluster`, `minHideDelay`, `pivotX`, `pivotY`, `progressTint`, `screenReaderFocusable`, `secondaryProgress`, `shapeAppearance`, `shapeAppearanceOverlay`, `showAnimationBehavior`, `showDelay`, `strokeColor`, `strokeWidth`, `tooltipText`, `trackColor`
 
-## CircularRevealCardView (17)
+## CircularRevealCardView (25)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cardCheckable`, `cardForegroundColor`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `checkable`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cardCheckable`, `cardForegroundColor`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `checkable`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## CircularRevealCoordinatorLayout (9)
+## CircularRevealCoordinatorLayout (17)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarBackground`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarBackground`, `tooltipText`
 
-## CircularRevealFrameLayout (9)
+## CircularRevealFrameLayout (17)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## CircularRevealGridLayout (8)
+## CircularRevealGridLayout (16)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## CircularRevealLinearLayout (15)
+## CircularRevealLinearLayout (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `tooltipText`, `weightSum`
 
-## CircularRevealRelativeLayout (8)
+## CircularRevealRelativeLayout (16)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## CollapsingToolbarLayout (33)
+## CollapsingToolbarLayout (41)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `collapsedSubtitleTextAppearance`, `collapsedTitleGravity`, `collapsedTitleTextAppearance`, `collapsedTitleTextColor`, `collapsedTitleTextSize`, `contentScrim`, `expandedSubtitleTextAppearance`, `expandedTitleGravity`, `expandedTitleMarginBottom`, `expandedTitleMarginEnd`, `expandedTitleMarginStart`, `expandedTitleMarginTop`, `expandedTitleSpacing`, `expandedTitleTextAppearance`, `expandedTitleTextColor`, `expandedTitleTextSize`, `extraMultilineHeightEnabled`, `forceApplySystemWindowInsetTop`, `gradient`, `measureAllChildren`, `scrimAnimationDuration`, `scrimVisibleHeightTrigger`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarScrim`, `titleCollapseMode`, `titleEnabled`, `titleMaxLines`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `collapsedSubtitleTextAppearance`, `collapsedTitleGravity`, `collapsedTitleTextAppearance`, `collapsedTitleTextColor`, `collapsedTitleTextSize`, `contentScrim`, `expandedSubtitleTextAppearance`, `expandedTitleGravity`, `expandedTitleMarginBottom`, `expandedTitleMarginEnd`, `expandedTitleMarginStart`, `expandedTitleMarginTop`, `expandedTitleSpacing`, `expandedTitleTextAppearance`, `expandedTitleTextColor`, `expandedTitleTextSize`, `extraMultilineHeightEnabled`, `focusedByDefault`, `forceApplySystemWindowInsetTop`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrimAnimationDuration`, `scrimVisibleHeightTrigger`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarScrim`, `titleCollapseMode`, `titleEnabled`, `titleMaxLines`, `tooltipText`
 
-## ComposeView (11)
+## ComposeView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ConstraintLayout (2)
+## ConstraintLayout (10)
 
-`shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `clipToOutline`, `focusedByDefault`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## ContentFrameLayout (12)
+## ContentFrameLayout (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## CoordinatorLayout (12)
+## CoordinatorLayout (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarBackground`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarBackground`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## DatePicker (11)
+## DatePicker (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## DialogTitle (47)
+## DialogTitle (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## DockedToolbarLayout (9)
+## DockedToolbarLayout (17)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## DrawerLayout (14)
+## DrawerLayout (22)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `drawerElevation`, `drawerLockMode`, `gradient`, `scrimColor`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `drawerElevation`, `drawerLockMode`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrimColor`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## EditText (48)
+## EditText (61)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## ExpandableListView (15)
+## ExpandableListView (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `choiceMode`, `cornerRadius`, `dividerHeight`, `fastScrollEnabled`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `stackFromBottom`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `choiceMode`, `clipToOutline`, `cornerRadius`, `dividerHeight`, `fastScrollEnabled`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stackFromBottom`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ExpandedMenuView (15)
+## ExpandedMenuView (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `choiceMode`, `cornerRadius`, `dividerHeight`, `fastScrollEnabled`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `stackFromBottom`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `choiceMode`, `clipToOutline`, `cornerRadius`, `dividerHeight`, `fastScrollEnabled`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stackFromBottom`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ExtendedFloatingActionButton (30)
+## ExtendedFloatingActionButton (43)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintMode`, `checkable`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `iconPadding`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`
+`accessibilityHeading`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintMode`, `breakStrategy`, `checkable`, `clipToOutline`, `drawableTintMode`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hyphenationFrequency`, `iconPadding`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `pivotX`, `pivotY`, `screenReaderFocusable`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`, `tooltipText`
 
-## FitWindowsFrameLayout (12)
+## FitWindowsFrameLayout (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## FitWindowsLinearLayout (18)
+## FitWindowsLinearLayout (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## FlexboxLayout (16)
+## FlexboxLayout (24)
 
-`alignContent`, `alignItems`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `flexDirection`, `flexWrap`, `gradient`, `justifyContent`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `alignContent`, `alignItems`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `flexDirection`, `flexWrap`, `focusedByDefault`, `gradient`, `justifyContent`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## FloatingActionButton (20)
+## FloatingActionButton (28)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintMode`, `cropToPadding`, `fabCustomSize`, `gradient`, `maxHeight`, `maxImageSize`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`, `useCompatPadding`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintMode`, `clipToOutline`, `cropToPadding`, `fabCustomSize`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxImageSize`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`, `tooltipText`, `useCompatPadding`
 
-## FloatingToolbarLayout (9)
+## FloatingToolbarLayout (17)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## Flow (11)
+## Flow (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## FrameLayout (12)
+## FrameLayout (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## GridLayout (11)
+## GridLayout (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## GridView (16)
+## GridView (24)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `columnWidth`, `cornerRadius`, `gradient`, `horizontalSpacing`, `numColumns`, `shapeAppearance`, `shapeAppearanceOverlay`, `stretchMode`, `strokeColor`, `strokeWidth`, `verticalSpacing`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `columnWidth`, `cornerRadius`, `focusedByDefault`, `gradient`, `horizontalSpacing`, `keyboardNavigationCluster`, `numColumns`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stretchMode`, `strokeColor`, `strokeWidth`, `tooltipText`, `verticalSpacing`
 
-## Group (11)
+## Group (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## Guideline (11)
+## Guideline (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## HorizontalScrollView (11)
+## HorizontalScrollView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ImageButton (19)
+## ImageButton (27)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`, `tooltipText`
 
-## ImageSwitcher (12)
+## ImageSwitcher (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ImageView (19)
+## ImageView (27)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`, `tooltipText`
 
-## Layer (11)
+## Layer (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## LinearLayout (18)
+## LinearLayout (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## LinearLayoutCompat (18)
+## LinearLayoutCompat (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## LinearProgressIndicator (25)
+## LinearProgressIndicator (33)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `hideAnimationBehavior`, `indeterminate`, `indeterminateTint`, `indicatorColor`, `indicatorDirection`, `minHideDelay`, `progressTint`, `secondaryProgress`, `shapeAppearance`, `shapeAppearanceOverlay`, `showAnimationBehavior`, `showDelay`, `strokeColor`, `strokeWidth`, `trackColor`, `trackInnerCornerRadius`, `trackStopIndicatorPadding`, `trackStopIndicatorSize`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `hideAnimationBehavior`, `indeterminate`, `indeterminateTint`, `indicatorColor`, `indicatorDirection`, `keyboardNavigationCluster`, `minHideDelay`, `pivotX`, `pivotY`, `progressTint`, `screenReaderFocusable`, `secondaryProgress`, `shapeAppearance`, `shapeAppearanceOverlay`, `showAnimationBehavior`, `showDelay`, `strokeColor`, `strokeWidth`, `tooltipText`, `trackColor`, `trackInnerCornerRadius`, `trackStopIndicatorPadding`, `trackStopIndicatorSize`
 
-## ListItemCardView (17)
+## ListItemCardView (25)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cardCheckable`, `cardForegroundColor`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `checkable`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cardCheckable`, `cardForegroundColor`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `checkable`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## ListItemLayout (9)
+## ListItemLayout (17)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## ListItemRevealLayout (8)
+## ListItemRevealLayout (16)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## ListMenuItemView (18)
+## ListMenuItemView (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## ListView (15)
+## ListView (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `choiceMode`, `cornerRadius`, `dividerHeight`, `fastScrollEnabled`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `stackFromBottom`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `choiceMode`, `clipToOutline`, `cornerRadius`, `dividerHeight`, `fastScrollEnabled`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stackFromBottom`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## LoadingIndicator (8)
+## LoadingIndicator (16)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## MaskableFrameLayout (9)
+## MaskableFrameLayout (17)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## MaterialAutoCompleteTextView (48)
+## MaterialAutoCompleteTextView (61)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `simpleItemSelectedColor`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `completionHint`, `completionThreshold`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `simpleItemSelectedColor`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## MaterialButton (33)
+## MaterialButton (46)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintList`, `backgroundTintMode`, `checkable`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `iconPadding`, `iconTintList`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeTint`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`
+`accessibilityHeading`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintList`, `backgroundTintMode`, `breakStrategy`, `checkable`, `clipToOutline`, `drawableTintMode`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hyphenationFrequency`, `iconPadding`, `iconTintList`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `pivotX`, `pivotY`, `screenReaderFocusable`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeTint`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`, `tooltipText`
 
-## MaterialButtonGroup (18)
+## MaterialButtonGroup (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `overflowButtonIcon`, `overflowMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `spacing`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `overflowButtonIcon`, `overflowMode`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `spacing`, `tooltipText`, `weightSum`
 
-## MaterialButtonToggleGroup (20)
+## MaterialButtonToggleGroup (28)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `overflowButtonIcon`, `overflowMode`, `selectionRequired`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `singleSelection`, `spacing`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `overflowButtonIcon`, `overflowMode`, `pivotX`, `pivotY`, `screenReaderFocusable`, `selectionRequired`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `singleSelection`, `spacing`, `tooltipText`, `weightSum`
 
-## MaterialCardView (17)
+## MaterialCardView (25)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cardCheckable`, `cardForegroundColor`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `checkable`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cardCheckable`, `cardForegroundColor`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `checkable`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## MaterialCheckBox (53)
+## MaterialCheckBox (66)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonIcon`, `buttonIconTint`, `buttonIconTintMode`, `buttonTint`, `buttonTintMode`, `checkedState`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `errorAccessibilityLabel`, `errorShown`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `useMaterialThemeColors`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonIcon`, `buttonIconTint`, `buttonIconTintMode`, `buttonTint`, `buttonTintMode`, `checkedState`, `clipToOutline`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `errorAccessibilityLabel`, `errorShown`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`, `useMaterialThemeColors`
 
-## MaterialDivider (10)
+## MaterialDivider (18)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `dividerInsetEnd`, `dividerInsetStart`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `dividerInsetEnd`, `dividerInsetStart`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## MaterialRadioButton (47)
+## MaterialRadioButton (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `useMaterialThemeColors`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`, `useMaterialThemeColors`
 
-## MaterialSearchView (17)
+## MaterialSearchView (25)
 
-`animatedNavigationIcon`, `autoShowKeyboard`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `hint`, `measureAllChildren`, `menuItemsAnimated`, `searchPrefixText`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarSpacerEnabled`, `text`, `useWindowInsetsController`
+`accessibilityHeading`, `animatedNavigationIcon`, `autoShowKeyboard`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `hint`, `keyboardNavigationCluster`, `measureAllChildren`, `menuItemsAnimated`, `pivotX`, `pivotY`, `screenReaderFocusable`, `searchPrefixText`, `shapeAppearance`, `shapeAppearanceOverlay`, `statusBarSpacerEnabled`, `text`, `tooltipText`, `useWindowInsetsController`
 
-## MaterialSplitButton (18)
+## MaterialSplitButton (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `overflowButtonIcon`, `overflowMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `spacing`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `overflowButtonIcon`, `overflowMode`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `spacing`, `tooltipText`, `weightSum`
 
-## MaterialSwitch (40)
+## MaterialSwitch (53)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbIcon`, `thumbIconSize`, `thumbIconTint`, `thumbIconTintMode`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `track`, `trackDecoration`, `trackDecorationTint`, `trackDecorationTintMode`, `trackTint`, `trackTintMode`
+`accessibilityHeading`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `drawableTintMode`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hyphenationFrequency`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbIcon`, `thumbIconSize`, `thumbIconTint`, `thumbIconTintMode`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `tooltipText`, `track`, `trackDecoration`, `trackDecorationTint`, `trackDecorationTintMode`, `trackTint`, `trackTintMode`
 
-## MaterialTextView (44)
+## MaterialTextView (57)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## MaterialToolbar (34)
+## MaterialToolbar (42)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `gradient`, `logo`, `logoDescription`, `logoScaleType`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `navigationIconTint`, `shapeAppearance`, `shapeAppearanceOverlay`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `title`, `titleCentered`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `logo`, `logoDescription`, `logoScaleType`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `navigationIconTint`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `title`, `titleCentered`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`, `tooltipText`
 
-## MediaController (12)
+## MediaController (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## MorphoOptimizedViewGroup (11)
+## MorphoOptimizedViewGroup (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## MotionLayout (2)
+## MotionLayout (10)
 
-`shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `clipToOutline`, `focusedByDefault`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## MultiAutoCompleteTextView (50)
+## MultiAutoCompleteTextView (63)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## NavigationRailView (42)
+## NavigationRailView (50)
 
-`activeIndicatorLabelPadding`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `collapsedItemMinHeight`, `contentMarginTop`, `expanded`, `expandedItemMinHeight`, `gradient`, `horizontalItemTextAppearanceActive`, `horizontalItemTextAppearanceInactive`, `iconLabelHorizontalSpacing`, `itemGravity`, `itemIconGravity`, `itemIconSize`, `itemIconTint`, `itemMinHeight`, `itemPaddingBottom`, `itemPaddingTop`, `itemSpacing`, `itemTextAppearanceActive`, `itemTextAppearanceActiveBoldEnabled`, `itemTextAppearanceInactive`, `itemTextColor`, `labelFontScalingEnabled`, `labelMaxLines`, `labelVisibilityMode`, `measureBottomPaddingFromLabelBaseline`, `menu`, `menuGravity`, `menuItems`, `paddingBottomSystemWindowInsets`, `paddingEndSystemWindowInsets`, `paddingStartSystemWindowInsets`, `paddingTopSystemWindowInsets`, `scrollingEnabled`, `selectedItem`, `shapeAppearance`, `shapeAppearanceOverlay`, `submenuDividersEnabled`
+`accessibilityHeading`, `activeIndicatorLabelPadding`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `collapsedItemMinHeight`, `contentMarginTop`, `expanded`, `expandedItemMinHeight`, `focusedByDefault`, `gradient`, `horizontalItemTextAppearanceActive`, `horizontalItemTextAppearanceInactive`, `iconLabelHorizontalSpacing`, `itemGravity`, `itemIconGravity`, `itemIconSize`, `itemIconTint`, `itemMinHeight`, `itemPaddingBottom`, `itemPaddingTop`, `itemSpacing`, `itemTextAppearanceActive`, `itemTextAppearanceActiveBoldEnabled`, `itemTextAppearanceInactive`, `itemTextColor`, `keyboardNavigationCluster`, `labelFontScalingEnabled`, `labelMaxLines`, `labelVisibilityMode`, `measureBottomPaddingFromLabelBaseline`, `menu`, `menuGravity`, `menuItems`, `paddingBottomSystemWindowInsets`, `paddingEndSystemWindowInsets`, `paddingStartSystemWindowInsets`, `paddingTopSystemWindowInsets`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrollingEnabled`, `selectedItem`, `shapeAppearance`, `shapeAppearanceOverlay`, `submenuDividersEnabled`, `tooltipText`
 
-## NavigationView (26)
+## NavigationView (34)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `bottomInsetScrimEnabled`, `dividerInsetEnd`, `dividerInsetStart`, `endInsetScrimEnabled`, `gradient`, `headerLayout`, `itemHorizontalPadding`, `itemIconPadding`, `itemMaxLines`, `itemShapeAppearance`, `itemTextAppearance`, `itemVerticalPadding`, `measureAllChildren`, `menuItems`, `selectedItem`, `shapeAppearance`, `shapeAppearanceOverlay`, `startInsetScrimEnabled`, `subheaderInsetEnd`, `subheaderInsetStart`, `topInsetScrimEnabled`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `bottomInsetScrimEnabled`, `clipToOutline`, `dividerInsetEnd`, `dividerInsetStart`, `endInsetScrimEnabled`, `focusedByDefault`, `gradient`, `headerLayout`, `itemHorizontalPadding`, `itemIconPadding`, `itemMaxLines`, `itemShapeAppearance`, `itemTextAppearance`, `itemVerticalPadding`, `keyboardNavigationCluster`, `measureAllChildren`, `menuItems`, `pivotX`, `pivotY`, `screenReaderFocusable`, `selectedItem`, `shapeAppearance`, `shapeAppearanceOverlay`, `startInsetScrimEnabled`, `subheaderInsetEnd`, `subheaderInsetStart`, `tooltipText`, `topInsetScrimEnabled`
 
-## NestedScrollView (13)
+## NestedScrollView (21)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `fillViewport`, `gradient`, `nestedScrollingEnabled`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `fillViewport`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `nestedScrollingEnabled`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## NumberPicker (18)
+## NumberPicker (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `maxValue`, `measureWithLargestChild`, `minValue`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxValue`, `measureWithLargestChild`, `minValue`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## OverflowLinearLayout (15)
+## OverflowLinearLayout (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `tooltipText`, `weightSum`
 
-## PagerTabStrip (11)
+## PagerTabStrip (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## PagerTitleStrip (11)
+## PagerTitleStrip (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## Placeholder (11)
+## Placeholder (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ProgressBar (15)
+## ProgressBar (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `indeterminate`, `indeterminateTint`, `progressTint`, `secondaryProgress`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `indeterminate`, `indeterminateTint`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `progressTint`, `screenReaderFocusable`, `secondaryProgress`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## QuickContactBadge (19)
+## QuickContactBadge (27)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`, `tooltipText`
 
-## RadioButton (49)
+## RadioButton (62)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## RadioGroup (17)
+## RadioGroup (25)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## RangeSlider (41)
+## RangeSlider (49)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `centered`, `continuousModeTickCount`, `gradient`, `haloColor`, `haloRadius`, `labelBehavior`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `thumbColor`, `thumbElevation`, `thumbHeight`, `thumbRadius`, `thumbStrokeColor`, `thumbStrokeWidth`, `thumbTrackGapSize`, `thumbWidth`, `tickColor`, `tickColorActive`, `tickColorInactive`, `tickRadiusActive`, `tickRadiusInactive`, `tickVisibilityMode`, `tickVisible`, `trackColorActive`, `trackColorInactive`, `trackCornerSize`, `trackHeight`, `trackIconActiveColor`, `trackIconInactiveColor`, `trackIconSize`, `trackInsideCornerSize`, `trackStopIndicatorSize`, `valueFrom`, `valueTo`, `values`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `centered`, `clipToOutline`, `continuousModeTickCount`, `focusedByDefault`, `gradient`, `haloColor`, `haloRadius`, `keyboardNavigationCluster`, `labelBehavior`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `thumbColor`, `thumbElevation`, `thumbHeight`, `thumbRadius`, `thumbStrokeColor`, `thumbStrokeWidth`, `thumbTrackGapSize`, `thumbWidth`, `tickColor`, `tickColorActive`, `tickColorInactive`, `tickRadiusActive`, `tickRadiusInactive`, `tickVisibilityMode`, `tickVisible`, `tooltipText`, `trackColorActive`, `trackColorInactive`, `trackCornerSize`, `trackHeight`, `trackIconActiveColor`, `trackIconInactiveColor`, `trackIconSize`, `trackInsideCornerSize`, `trackStopIndicatorSize`, `valueFrom`, `valueTo`, `values`
 
-## RatingBar (16)
+## RatingBar (24)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `isIndicator`, `numStars`, `rating`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `isIndicator`, `keyboardNavigationCluster`, `numStars`, `pivotX`, `pivotY`, `rating`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`, `tooltipText`
 
-## RecyclerView (21)
+## RecyclerView (29)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `hasFixedSize`, `itemAnimator`, `itemViewCacheSize`, `layoutManager`, `listItemSpacing`, `orientation`, `reverseLayout`, `shapeAppearance`, `shapeAppearanceOverlay`, `snap`, `spanCount`, `stackFromEnd`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `hasFixedSize`, `itemAnimator`, `itemViewCacheSize`, `keyboardNavigationCluster`, `layoutManager`, `listItemSpacing`, `orientation`, `pivotX`, `pivotY`, `reverseLayout`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `snap`, `spanCount`, `stackFromEnd`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## RelativeLayout (12)
+## RelativeLayout (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `gravity`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ScrollView (11)
+## ScrollView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ScrollingTabContainerView (11)
+## ScrollingTabContainerView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## SearchBar (40)
+## SearchBar (48)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `defaultScrollFlagsEnabled`, `gradient`, `hint`, `liftOnScroll`, `logo`, `logoDescription`, `maxWidth`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `onLoadAnimationFadeInEnabled`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `text`, `textCentered`, `title`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `defaultScrollFlagsEnabled`, `focusedByDefault`, `gradient`, `hint`, `keyboardNavigationCluster`, `liftOnScroll`, `logo`, `logoDescription`, `maxWidth`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `onLoadAnimationFadeInEnabled`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `text`, `textCentered`, `title`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`, `tooltipText`
 
-## SearchView (20)
+## SearchView (28)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `iconified`, `measureWithLargestChild`, `query`, `queryHint`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `submitButtonEnabled`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `iconified`, `keyboardNavigationCluster`, `measureWithLargestChild`, `pivotX`, `pivotY`, `query`, `queryHint`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `submitButtonEnabled`, `tooltipText`, `weightSum`
 
-## SeekBar (14)
+## SeekBar (22)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `progress`, `progressMax`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `progress`, `progressMax`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`, `tooltipText`
 
-## ShapeableImageView (16)
+## ShapeableImageView (24)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`, `tooltipText`
 
-## SideSheet (15)
+## SideSheet (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `draggable`, `gradient`, `hideFriction`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `sheetState`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `draggable`, `focusedByDefault`, `gradient`, `hideFriction`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `sheetState`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## Slider (41)
+## Slider (49)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `centered`, `continuousModeTickCount`, `gradient`, `haloColor`, `haloRadius`, `labelBehavior`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `thumbColor`, `thumbElevation`, `thumbHeight`, `thumbRadius`, `thumbStrokeColor`, `thumbStrokeWidth`, `thumbTrackGapSize`, `thumbWidth`, `tickColor`, `tickColorActive`, `tickColorInactive`, `tickRadiusActive`, `tickRadiusInactive`, `tickVisibilityMode`, `tickVisible`, `trackColorActive`, `trackColorInactive`, `trackCornerSize`, `trackHeight`, `trackIconActiveColor`, `trackIconInactiveColor`, `trackIconSize`, `trackInsideCornerSize`, `trackStopIndicatorSize`, `value`, `valueFrom`, `valueTo`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `centered`, `clipToOutline`, `continuousModeTickCount`, `focusedByDefault`, `gradient`, `haloColor`, `haloRadius`, `keyboardNavigationCluster`, `labelBehavior`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `thumbColor`, `thumbElevation`, `thumbHeight`, `thumbRadius`, `thumbStrokeColor`, `thumbStrokeWidth`, `thumbTrackGapSize`, `thumbWidth`, `tickColor`, `tickColorActive`, `tickColorInactive`, `tickRadiusActive`, `tickRadiusInactive`, `tickVisibilityMode`, `tickVisible`, `tooltipText`, `trackColorActive`, `trackColorInactive`, `trackCornerSize`, `trackHeight`, `trackIconActiveColor`, `trackIconInactiveColor`, `trackIconSize`, `trackInsideCornerSize`, `trackStopIndicatorSize`, `value`, `valueFrom`, `valueTo`
 
-## Snackbar (15)
+## Snackbar (23)
 
-`actionText`, `animated`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `duration`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `text`
+`accessibilityHeading`, `actionText`, `animated`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `duration`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `text`, `tooltipText`
 
-## Space (11)
+## Space (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## Spinner (16)
+## Spinner (24)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `dropDownHorizontalOffset`, `dropDownVerticalOffset`, `dropDownWidth`, `entries`, `gradient`, `prompt`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `dropDownHorizontalOffset`, `dropDownVerticalOffset`, `dropDownWidth`, `entries`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `prompt`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## StackView (11)
+## StackView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## SurfaceView (11)
+## SurfaceView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## SwipeRefreshLayout (15)
+## SwipeRefreshLayout (23)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `colorScheme`, `cornerRadius`, `distanceToTrigger`, `gradient`, `progressBackgroundColor`, `refreshing`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `colorScheme`, `cornerRadius`, `distanceToTrigger`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `progressBackgroundColor`, `refreshing`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## Switch (49)
+## Switch (62)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## SwitchCompat (36)
+## SwitchCompat (49)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `strokeColor`, `strokeWidth`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `track`, `trackTint`, `trackTintMode`
+`accessibilityHeading`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `drawableTintMode`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hyphenationFrequency`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `strokeColor`, `strokeWidth`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `tooltipText`, `track`, `trackTint`, `trackTintMode`
 
-## TabHost (12)
+## TabHost (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## TabItem (8)
+## TabItem (16)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
 
-## TabLayout (23)
+## TabLayout (31)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `tabBackground`, `tabGravity`, `tabIconTint`, `tabIndicatorAnimationMode`, `tabIndicatorGravity`, `tabIndicatorHeight`, `tabInlineLabel`, `tabMinWidth`, `tabMode`, `tabPadding`, `tabPaddingBottom`, `tabPaddingEnd`, `tabPaddingStart`, `tabPaddingTop`, `tabUnboundedRipple`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `tabBackground`, `tabGravity`, `tabIconTint`, `tabIndicatorAnimationMode`, `tabIndicatorGravity`, `tabIndicatorHeight`, `tabInlineLabel`, `tabMinWidth`, `tabMode`, `tabPadding`, `tabPaddingBottom`, `tabPaddingEnd`, `tabPaddingStart`, `tabPaddingTop`, `tabUnboundedRipple`, `tooltipText`
 
-## TabWidget (18)
+## TabWidget (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## TableLayout (18)
+## TableLayout (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## TableRow (18)
+## TableRow (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 
-## TextClock (47)
+## TextClock (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## TextInputEditText (48)
+## TextInputEditText (61)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## TextInputLayout (59)
+## TextInputLayout (67)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `boxStrokeErrorColor`, `counterOverflowTextAppearance`, `counterOverflowTextColor`, `counterTextAppearance`, `counterTextColor`, `cursorColor`, `cursorErrorColor`, `dividerPadding`, `endIconCheckable`, `endIconContentDescription`, `endIconDrawable`, `endIconMinSize`, `endIconMode`, `endIconScaleType`, `endIconTint`, `endIconTintMode`, `errorContentDescription`, `errorEnabled`, `errorIconDrawable`, `errorIconTint`, `errorIconTintMode`, `errorTextAppearance`, `errorTextColor`, `expandedHintEnabled`, `gradient`, `helperTextEnabled`, `helperTextTextAppearance`, `helperTextTextColor`, `hintMaxLines`, `hintTextAppearance`, `hintTextColor`, `maxEms`, `measureWithLargestChild`, `minEms`, `passwordToggleTint`, `passwordToggleTintMode`, `placeholderTextAppearance`, `placeholderTextColor`, `prefixTextAppearance`, `prefixTextColor`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `startIconCheckable`, `startIconContentDescription`, `startIconDrawable`, `startIconMinSize`, `startIconScaleType`, `startIconTint`, `startIconTintMode`, `suffixTextAppearance`, `suffixTextColor`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `boxStrokeErrorColor`, `clipToOutline`, `counterOverflowTextAppearance`, `counterOverflowTextColor`, `counterTextAppearance`, `counterTextColor`, `cursorColor`, `cursorErrorColor`, `dividerPadding`, `endIconCheckable`, `endIconContentDescription`, `endIconDrawable`, `endIconMinSize`, `endIconMode`, `endIconScaleType`, `endIconTint`, `endIconTintMode`, `errorContentDescription`, `errorEnabled`, `errorIconDrawable`, `errorIconTint`, `errorIconTintMode`, `errorTextAppearance`, `errorTextColor`, `expandedHintEnabled`, `focusedByDefault`, `gradient`, `helperTextEnabled`, `helperTextTextAppearance`, `helperTextTextColor`, `hintMaxLines`, `hintTextAppearance`, `hintTextColor`, `keyboardNavigationCluster`, `maxEms`, `measureWithLargestChild`, `minEms`, `passwordToggleTint`, `passwordToggleTintMode`, `pivotX`, `pivotY`, `placeholderTextAppearance`, `placeholderTextColor`, `prefixTextAppearance`, `prefixTextColor`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `startIconCheckable`, `startIconContentDescription`, `startIconDrawable`, `startIconMinSize`, `startIconScaleType`, `startIconTint`, `startIconTintMode`, `suffixTextAppearance`, `suffixTextColor`, `tooltipText`, `weightSum`
 
-## TextSwitcher (12)
+## TextSwitcher (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## TextView (47)
+## TextView (60)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## TextureView (11)
+## TextureView (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## TimePicker (11)
+## TimePicker (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ToggleButton (49)
+## ToggleButton (62)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`accessibilityHeading`, `autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `breakStrategy`, `buttonTint`, `buttonTintMode`, `clipToOutline`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `fallbackLineSpacing`, `firstBaselineToTopHeight`, `focusedByDefault`, `fontFamily`, `fontFeatureSettings`, `fontVariationSettings`, `gradient`, `hint`, `hyphenationFrequency`, `imeOptions`, `inputType`, `keyboardNavigationCluster`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `tooltipText`
 
-## Toolbar (34)
+## Toolbar (42)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `cornerRadius`, `gradient`, `logo`, `logoDescription`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `title`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `collapseContentDescription`, `collapseIcon`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `logo`, `logoDescription`, `menuItems`, `navigationContentDescription`, `navigationIcon`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `title`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleTextAppearance`, `titleTextColor`, `tooltipText`
 
-## VideoView (15)
+## VideoView (23)
 
-`autoplay`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `loop`, `mediaController`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `videoUri`
+`accessibilityHeading`, `autoplay`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `loop`, `mediaController`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`, `videoUri`
 
-## View (11)
+## View (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ViewAnimator (12)
+## ViewAnimator (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ViewFlipper (11)
+## ViewFlipper (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ViewGroup (12)
+## ViewGroup (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ViewPager (11)
+## ViewPager (19)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ViewPager2 (14)
+## ViewPager2 (22)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `offscreenPageLimit`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `userInputEnabled`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `offscreenPageLimit`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`, `userInputEnabled`
 
-## ViewStub (12)
+## ViewStub (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `stubLayout`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `stubLayout`, `tooltipText`
 
-## ViewSwitcher (12)
+## ViewSwitcher (20)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `measureAllChildren`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## WebView (17)
+## WebView (25)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `domStorageEnabled`, `gradient`, `html`, `javaScriptEnabled`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `supportZoom`, `url`, `userAgent`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `domStorageEnabled`, `focusedByDefault`, `gradient`, `html`, `javaScriptEnabled`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `supportZoom`, `tooltipText`, `url`, `userAgent`
 
-## ZoomButton (19)
+## ZoomButton (27)
 
-`adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
+`accessibilityHeading`, `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `cropToPadding`, `focusedByDefault`, `gradient`, `keyboardNavigationCluster`, `maxHeight`, `maxWidth`, `pivotX`, `pivotY`, `scaleType`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`, `tooltipText`
 
-## ZoomControls (18)
+## ZoomControls (26)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
+`accessibilityHeading`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `clipToOutline`, `cornerRadius`, `dividerPadding`, `focusedByDefault`, `gradient`, `gravity`, `keyboardNavigationCluster`, `measureWithLargestChild`, `orientation`, `pivotX`, `pivotY`, `screenReaderFocusable`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `tooltipText`, `weightSum`
 

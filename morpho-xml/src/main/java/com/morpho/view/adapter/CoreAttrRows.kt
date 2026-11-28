@@ -14,6 +14,21 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public object CoreAttrRows {
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
+        // Plain View attrs. Newer ones are guarded by API level (minSdk is 24).
+        row<android.view.View, CharSequence>(Attr.V_TOOLTIP_TEXT, text, { if (android.os.Build.VERSION.SDK_INT >= 26) it.tooltipText else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 26) v.tooltipText = x }, { v -> if (android.os.Build.VERSION.SDK_INT >= 26) v.tooltipText = null }),
+        row<android.view.View, Boolean>(Attr.V_CLIP_TO_OUTLINE, flag, { it.clipToOutline }, { v, x -> v.clipToOutline = x }),
+        row<android.view.View, Float>(Attr.V_PIVOT_X, flt, { it.pivotX }, { v, x -> v.pivotX = x }),
+        row<android.view.View, Float>(Attr.V_PIVOT_Y, flt, { it.pivotY }, { v, x -> v.pivotY = x }),
+        row<android.view.View, Boolean>(Attr.V_SCREEN_READER_FOCUSABLE, flag, { if (android.os.Build.VERSION.SDK_INT >= 28) it.isScreenReaderFocusable else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 28) v.isScreenReaderFocusable = x }),
+        row<android.view.View, Boolean>(Attr.V_ACCESSIBILITY_HEADING, flag, { if (android.os.Build.VERSION.SDK_INT >= 28) it.isAccessibilityHeading else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 28) v.isAccessibilityHeading = x }),
+        row<android.view.View, Boolean>(Attr.V_KEYBOARD_NAV_CLUSTER, flag, { if (android.os.Build.VERSION.SDK_INT >= 26) it.isKeyboardNavigationCluster else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 26) v.isKeyboardNavigationCluster = x }),
+        row<android.view.View, Boolean>(Attr.V_FOCUSED_BY_DEFAULT, flag, { if (android.os.Build.VERSION.SDK_INT >= 26) it.isFocusedByDefault else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 26) v.isFocusedByDefault = x }),
+        // Plain TextView text layout attrs.
+        row<TextView, Int>(Attr.TV_BREAK_STRATEGY, named(mapOf("simple" to 0, "highquality" to 1, "balanced" to 2)), { it.breakStrategy }, { v, x -> v.breakStrategy = x }),
+        row<TextView, Int>(Attr.TV_HYPHENATION_FREQUENCY, named(mapOf("none" to 0, "normal" to 1, "full" to 2)), { it.hyphenationFrequency }, { v, x -> v.hyphenationFrequency = x }),
+        row<TextView, String>(Attr.TV_FONT_FEATURE_SETTINGS, { bp, id -> bp.string(id) }, { it.fontFeatureSettings }, { v, x -> v.fontFeatureSettings = x }, { v -> v.fontFeatureSettings = null }),
+        row<TextView, String>(Attr.TV_FONT_VARIATION_SETTINGS, { bp, id -> bp.string(id) }, { if (android.os.Build.VERSION.SDK_INT >= 26) it.fontVariationSettings else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 26) v.fontVariationSettings = x }, { v -> if (android.os.Build.VERSION.SDK_INT >= 26) v.fontVariationSettings = null }),
+        row<TextView, Boolean>(Attr.TV_FALLBACK_LINE_SPACING, flag, { if (android.os.Build.VERSION.SDK_INT >= 28) it.isFallbackLineSpacing else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 28) v.isFallbackLineSpacing = x }),
         row<android.widget.LinearLayout, Float>(Attr.S5_WEIGHT_SUM, flt, { it.weightSum }, { v, x -> v.weightSum = x }),
         row<android.widget.LinearLayout, Boolean>(Attr.S5_BASELINE_ALIGNED, flag, { it.isBaselineAligned }, { v, x -> v.isBaselineAligned = x }),
         row<android.widget.LinearLayout, Boolean>(Attr.S5_MEASURE_WITH_LARGEST_CHILD, flag, { it.isMeasureWithLargestChildEnabled }, { v, x -> v.isMeasureWithLargestChildEnabled = x }),
