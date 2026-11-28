@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- The `inputType` attr now knows textCapCharacters, textCapWords, textCapSentences, textAutoCorrect, textAutoComplete, textNoSuggestions, textVisiblePassword, textPostalAddress, textWebEmailAddress, textWebPassword, date and time (they were ignored).
 - A recycled TextView goes back to the text settings it was created with (max and min lines, hint, length limit, ellipsize, spacing, size, colors, font, shadow, input type, IME options, auto link, all caps). Before, these stayed from the previous layout.
 - Three pairs of view tag keys shared one value (pool original background and event listeners, pool overlay and inset padding, tab sizing and post-children attrs), so each overwrote the other's data on the same view. Each now has its own key, and a test checks that all tag keys stay different.
 - A recycled view no longer keeps values set with `MorphoView.set` on the screen it came from (`MorphoView.get` returned the old value).
