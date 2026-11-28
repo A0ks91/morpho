@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- baselineAlignedChildIndex: pooled views are now keyed by the exact index they hold (`<type>#baseline<index>`), so a reused view always has the index the layout wants; a held index that points past the real child count marks the view as not poolable.
 - The rare attrs of a node are found when the layout is compiled (a sorted key list on the blueprint), so a first inflate no longer scans the node; a node with none skips the rare-attr step entirely.
 - Compose native Spinner looks like the classic Spinner (value, drop arrow, underline) instead of an outlined button; opening and selection behave as before.
 - Compose native TextView `lines` is now exact (it reserves that many lines, not only a maximum), and `minLines` is read.

@@ -176,11 +176,10 @@ public object ViewPool {
             }
         }
 
-        // A layout that sets baselineAlignedChildIndex may reuse a view that already took one (its old index must still fit).
+        // A layout that sets baselineAlignedChildIndex reuses a view that already holds exactly that index.
         var view: View? = null
-        if (baselineIndex >= 0) {
-            val held = typePool[type + com.morpho.view.adapter.PostChildrenAttrs.poolKeySuffix]?.poll()
-            if (held != null && com.morpho.view.adapter.PostChildrenAttrs.heldIndex(held) < childCount) view = held
+        if (baselineIndex in 0 until childCount) {
+            view = typePool[com.morpho.view.adapter.PostChildrenAttrs.poolKey(type, baselineIndex)]?.poll()
         }
         if (view == null) view = typePool[type]?.poll()
 
@@ -215,11 +214,14 @@ public object ViewPool {
         // the old hierarchy and the next acquire (review round 1 #11).
         (view.parent as? ViewGroup)?.removeView(view)
 
+        if (com.morpho.view.adapter.PostChildrenAttrs.isUnpoolable(view)) return
+
         // Reset view state before returning to pool
         reset(view)
 
-        // A view that took baselineAlignedChildIndex cannot be reset (Android has no way back), so it is pooled apart.
-        val key = if (com.morpho.view.adapter.PostChildrenAttrs.heldIndex(view) >= 0) type + com.morpho.view.adapter.PostChildrenAttrs.poolKeySuffix else type
+        // A view that took baselineAlignedChildIndex cannot be reset (Android has no way back), so it is pooled under that exact index.
+        val held = com.morpho.view.adapter.PostChildrenAttrs.heldIndex(view)
+        val key = if (held >= 0) com.morpho.view.adapter.PostChildrenAttrs.poolKey(type, held) else type
         val entry = typePool.getOrPut(key) { retainCapacity().let { TypePoolEntry(it, Array(it) { null }) } }
         if (!entry.offer(view)) {
             if (enableMetrics) metrics.evictions.incrementAndGet()

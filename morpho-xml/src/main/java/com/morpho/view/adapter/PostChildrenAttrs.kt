@@ -19,6 +19,7 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public object PostChildrenAttrs {
     private const val TAG_KEY = 0x7A0B1C32
     private const val POOL_SUFFIX = "#baseline"
+    private const val UNPOOLABLE = -2
 
     private class Setter(
         val cls: Class<*>,
@@ -46,7 +47,12 @@ import com.morpho.core.render.Attr
         if (!bp.hasAttr(Attr.S9_BASELINE_ALIGNED_CHILD_INDEX)) return
         val setter = setters.firstOrNull { it.cls.isInstance(view) } ?: return
         val index = bp.getIntAttr(Attr.S9_BASELINE_ALIGNED_CHILD_INDEX, -1)
-        if (index < 0 || index >= view.childCount) return
+        if (index < 0 || index >= view.childCount) {
+            // A reused view already holds this exact index. With fewer children than the blueprint it would point past the end,
+            // so it must never go back to the pool (not reachable today: every child blueprint is inflated and added).
+            if (heldIndex(view) >= view.childCount) view.setTag(TAG_KEY, UNPOOLABLE)
+            return
+        }
         try {
             setter.set(view, index)
             view.setTag(TAG_KEY, index)
@@ -56,7 +62,16 @@ import com.morpho.core.render.Attr
     }
 
     /** The index a pooled view still holds, or -1 when it never took one. */
-    public fun heldIndex(view: View): Int = view.getTag(TAG_KEY) as? Int ?: -1
+    public fun heldIndex(view: View): Int = (view.getTag(TAG_KEY) as? Int)?.takeIf { it >= 0 } ?: -1
+
+    /** True for a view whose held index cannot be trusted any more: it is dropped on release. */
+    public fun isUnpoolable(view: View): Boolean = view.getTag(TAG_KEY) == UNPOOLABLE
+
+    /** Pool key for a view type and the exact index its views hold, so a pooled view always already has the right index. */
+    public fun poolKey(
+        type: String,
+        index: Int,
+    ): String = type + POOL_SUFFIX + index
 
     /** The blueprint's index when it is usable with its own children (a view that took one may be reused for it), else -1. */
     public fun wantedIndex(bp: ViewBlueprint): Int {
@@ -65,6 +80,4 @@ import com.morpho.core.render.Attr
         return if (index in 0 until bp.children.size) index else -1
     }
 
-    /** Pool key part for a view that holds an index. */
-    public val poolKeySuffix: String = POOL_SUFFIX
 }

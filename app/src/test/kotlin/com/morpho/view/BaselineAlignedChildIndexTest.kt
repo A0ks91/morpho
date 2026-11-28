@@ -58,30 +58,41 @@ class BaselineAlignedChildIndexTest {
         assertSame(plain, ViewPool.acquire(ctx, "LinearLayout", null, false))
     }
 
-    @Test fun aViewThatTookTheIndexIsReusedForALayoutThatSetsItAgain() {
+    @Test fun aViewThatTookTheIndexIsReusedOnlyForALayoutWithTheSameIndex() {
         ViewPool.reset()
         val first = inflate("\"baselineAlignedChildIndex\":1", 2)
         ViewPool.release("LinearLayout", first)
-        // Two children cover the old index 1, and the new layout asks for index 0.
-        val second = inflate("\"baselineAlignedChildIndex\":0", 2)
+        val second = inflate("\"baselineAlignedChildIndex\":1", 3)
         assertSame(first, second)
-        assertEquals(0, second.baselineAlignedChildIndex)
-        assertEquals(2, second.childCount)
+        assertEquals(1, second.baselineAlignedChildIndex)
+        assertEquals(3, second.childCount)
     }
 
-    @Test fun aHeldIndexThatNoLongerFitsTheNewChildrenGetsAFreshView() {
+    @Test fun aViewHoldingADifferentIndexIsNeverReusedForAnother() {
         ViewPool.reset()
-        val first = inflate("\"baselineAlignedChildIndex\":3", 4)
+        val first = inflate("\"baselineAlignedChildIndex\":1", 2)
         ViewPool.release("LinearLayout", first)
         val second = inflate("\"baselineAlignedChildIndex\":0", 2)
         assertNotSame(first, second)
         assertEquals(0, second.baselineAlignedChildIndex)
+        // the first one is still waiting for a layout that wants index 1
+        assertSame(first, inflate("\"baselineAlignedChildIndex\":1", 2))
+    }
+
+    @Test fun aReusedViewWithTooFewChildrenForItsHeldIndexIsNotPooledAgain() {
+        ViewPool.reset()
+        val v = inflate("\"baselineAlignedChildIndex\":1", 2)
+        v.removeAllViews()
+        val bp = BlueprintCompiler().compile(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"baselineAlignedChildIndex":1},"children":[{"type":"TextView"},{"type":"TextView"}]}}""".byteInputStream()))
+        com.morpho.view.adapter.PostChildrenAttrs.apply(v, bp)
+        ViewPool.release("LinearLayout", v)
+        assertNotSame(v, inflate("\"baselineAlignedChildIndex\":1", 2))
     }
 
     @Test fun linearLayoutCompatIsPooledAndReusedTheSameWay() {
         ViewPool.reset()
         val first = compat("\"baselineAlignedChildIndex\":1", 2)
         ViewPool.release("LinearLayoutCompat", first)
-        assertSame(first, compat("\"baselineAlignedChildIndex\":0", 2))
+        assertSame(first, compat("\"baselineAlignedChildIndex\":1", 2))
     }
 }
