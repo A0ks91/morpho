@@ -130,7 +130,7 @@ public class MorphoMlParser : LayoutParser {
             }
             if (depth != 0) fail("Missing '}' in binding expression")
             if (i == start) fail("Expected a value")
-            return literal(s.substring(start, i))
+            return word(start, i)
         }
 
         private fun quoted(): String {
@@ -196,8 +196,71 @@ public class MorphoMlParser : LayoutParser {
 
         private fun identifier(): String? {
             val start = i
-            while (i < s.length && isIdentChar(s[i])) i++
-            return if (i > start) s.substring(start, i) else null
+            var h = 0
+            while (i < s.length) {
+                val c = s[i]
+                if (!isIdentChar(c)) break
+                h = 31 * h + c.code
+                i++
+            }
+            return if (i > start) shared(start, i, h) else null
+        }
+
+        // Names and short words repeat on every node: a direct-mapped table hands back the same String
+        // (no allocation, and its hash code is already cached for the map puts and the route lookup).
+        private val table = arrayOfNulls<String>(512)
+
+        private fun shared(
+            start: Int,
+            end: Int,
+            h: Int,
+        ): String {
+            val len = end - start
+            if (len > 40) return s.substring(start, end)
+            val slot = (h xor (h ushr 9)) and 511
+            val hit = table[slot]
+            if (hit != null && hit.length == len && s.regionMatches(start, hit, 0, len)) return hit
+            val r = s.substring(start, end)
+            table[slot] = r
+            return r
+        }
+
+        /** The unquoted word in [start, end) as a typed value, without a substring for numbers and keywords. */
+        private fun word(
+            start: Int,
+            end: Int,
+        ): Any {
+            val len = end - start
+            var h = 0
+            var colon = -1
+            for (k in start until end) {
+                val c = s[k]
+                if (c == ':' && colon < 0) colon = k - start
+                h = 31 * h + c.code
+            }
+            if (colon in 3..5) return literal(s.substring(start, end))
+            val c0 = s[start]
+            if (c0 in '0'..'9' || c0 == '-' || c0 == '.') {
+                if (len <= 9) {
+                    var k = start
+                    val neg = c0 == '-'
+                    if (neg) k++
+                    if (k < end) {
+                        var v = 0
+                        while (k < end) {
+                            val d = s[k] - '0'
+                            if (d < 0 || d > 9) break
+                            v = v * 10 + d
+                            k++
+                        }
+                        if (k == end) return if (neg) -v else v
+                    }
+                }
+                return literal(s.substring(start, end))
+            }
+            if (len == 4 && s.regionMatches(start, "true", 0, 4)) return true
+            if (len == 5 && s.regionMatches(start, "false", 0, 5)) return false
+            return shared(start, end, h)
         }
 
         // ASCII first: the Unicode tables are only consulted for non-ASCII characters.

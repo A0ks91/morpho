@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- MorphoML parser: shared identifier table and in-place number parse. 601-node parse 930.1 us -> 857.6 us (JVM).
 - Attr sweep 9 (ids 1959 to 1966): fadeScrollbars, scrollbarSize, scrollbarDefaultDelayBeforeFade, verticalScrollbarPosition, accessibilityLiveRegion, isScrollContainer, forceDarkAllowed, defaultFocusHighlightEnabled on every View.
 - RuntimeBenchmark now also times binding expressions, layout text patches and the disk cache.
 - MorphoML parse and write are about 12% faster (argument names are routed once per distinct name; the writer no longer builds sorted lists), JSON parse about 7% to 11% faster (repeated keys and view types share one String). JVM numbers in docs/BENCHMARKS.md.
