@@ -18,6 +18,9 @@ package com.morpho.core.parser
     public const val FRAGMENT_TAG_PREFIX: String = "morpho.fragment:"
     public const val MAX_DEPTH: Int = 16
 
+    /** Most includes one expand call will load. Without it a hostile layout (10 includes of a layout holding 10 more, 16 deep) would never finish. */
+    public const val MAX_INCLUDES: Int = 1000
+
     public class Result(
         public val root: LayoutNode,
         public val warnings: List<String>,
@@ -36,7 +39,7 @@ package com.morpho.core.parser
         loader: (String) -> LayoutNode?,
     ): Result {
         val warnings = ArrayList<String>()
-        return Result(walk(root, loader, ArrayList(), warnings), warnings)
+        return Result(walk(root, loader, ArrayList(), warnings, IntArray(1)), warnings)
     }
 
     private fun placeholder(
@@ -56,6 +59,7 @@ package com.morpho.core.parser
         loader: (String) -> LayoutNode?,
         stack: ArrayList<String>,
         warnings: MutableList<String>,
+        budget: IntArray,
     ): LayoutNode {
         when (node.type) {
             "ViewStub" -> {
@@ -86,6 +90,10 @@ package com.morpho.core.parser
                     warnings.add("Include nesting deeper than $MAX_DEPTH at '$name'")
                     return placeholder(node, null, false)
                 }
+                if (++budget[0] > MAX_INCLUDES) {
+                    if (budget[0] == MAX_INCLUDES + 1) warnings.add("More than $MAX_INCLUDES includes; the rest are left empty")
+                    return placeholder(node, null, false)
+                }
                 val loaded =
                     try {
                         loader(name)
@@ -98,7 +106,7 @@ package com.morpho.core.parser
                 }
                 stack.add(name)
                 try {
-                    val inner = walk(loaded, loader, stack, warnings)
+                    val inner = walk(loaded, loader, stack, warnings, budget)
                     val vis = node.attributes?.get("visibility")
                     return inner.copy(
                         id = node.id ?: inner.id,
@@ -120,6 +128,6 @@ package com.morpho.core.parser
         }
         val kids = node.children ?: return node
         if (kids.none { needsExpansion(it) }) return node
-        return node.copy(children = kids.map { walk(it, loader, stack, warnings) })
+        return node.copy(children = kids.map { walk(it, loader, stack, warnings, budget) })
     }
 }

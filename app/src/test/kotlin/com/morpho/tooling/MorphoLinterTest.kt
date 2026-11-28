@@ -42,4 +42,12 @@ class MorphoLinterTest {
         assertTrue(MorphoLinter.lint("Column { Nope }").single().message.contains("Unknown view type"))
         assertTrue(MorphoLinter.lint("Column {\n Text(").single().path.startsWith("line 2"))
     }
+
+    @Test fun veryDeepNestingIsReportedNotCrashed() {
+        val deep = "[".repeat(100_000) + "]".repeat(100_000)
+        val issues = MorphoLinter.lint(deep)
+        assertTrue(issues.single().message.contains("deeper"))
+        val quoted = """{"version":1,"root":{"type":"TextView","attributes":{"text":"{{{{[[[[ \" {"}}}"""
+        assertTrue(MorphoLinter.lint(quoted).none { it.message.contains("deeper") })
+    }
 }

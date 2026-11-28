@@ -42,6 +42,9 @@ public object MorphoLinter {
 
     /** Lints JSON (starts with `{`) or MorphoML source. */
     public fun lint(source: String): List<LintIssue> {
+        if (nestingTooDeep(source)) {
+            return listOf(LintIssue(LintIssue.Severity.ERROR, "$", "Nesting is deeper than $MAX_NESTING levels"))
+        }
         if (source.trimStart().startsWith("{")) return lintJson(source)
         val node =
             try {
@@ -50,6 +53,30 @@ public object MorphoLinter {
                 return listOf(LintIssue(LintIssue.Severity.ERROR, "line ${e.line}, column ${e.column}", e.message ?: "Syntax error"))
             }
         return lintJson(JSONObject().put("version", 1).put("root", toJson(node)).toString())
+    }
+
+    /** Deeper than any real layout: stops the recursive JSON reader and visitor before they overflow the stack. */
+    private const val MAX_NESTING = 1000
+
+    /** Counts { and [ nesting outside of strings. */
+    private fun nestingTooDeep(source: String): Boolean {
+        var depth = 0
+        var inString = false
+        var i = 0
+        while (i < source.length) {
+            val c = source[i]
+            if (inString) {
+                if (c == '\\') i++ else if (c == '"') inString = false
+            } else if (c == '"') {
+                inString = true
+            } else if (c == '{' || c == '[') {
+                if (++depth > MAX_NESTING) return true
+            } else if (c == '}' || c == ']') {
+                depth--
+            }
+            i++
+        }
+        return false
     }
 
     private fun toJson(n: LayoutNode): JSONObject {

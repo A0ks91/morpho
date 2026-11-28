@@ -74,4 +74,15 @@ class IncludeResolverTest {
         assertTrue(!IncludeResolver.needsExpansion(t))
         assertTrue(IncludeResolver.expand(t, load).root === t)
     }
+
+    @Test fun hostileFanOutStopsAtTheIncludeBudget() {
+        // 12 levels, each holding 10 includes of the next: 10^12 nodes if unchecked.
+        val fan = (0 until 12).associate { i ->
+            "l$i" to n("FrameLayout", kids = (0 until 10).map { n("Include", attrs = mapOf("layout" to "l${i + 1}")) })
+        } + ("l12" to n("TextView"))
+        val r = IncludeResolver.expand(n("FrameLayout", kids = listOf(n("Include", attrs = mapOf("layout" to "l0")))), { fan[it] })
+        assertTrue(r.warnings.any { it.contains("includes") })
+        fun count(x: LayoutNode): Int = 1 + (x.children?.sumOf { count(it) } ?: 0)
+        assertTrue(count(r.root) < 50_000)
+    }
 }

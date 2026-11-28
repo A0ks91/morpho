@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Layout includes stop at 1000 loads per expand, and the linter reports absurdly deep JSON instead of overflowing the stack.
 - Binders evicted from the engine stop listening to their view model; a patch that drops an event also removes that event's listener.
 - CoordinatorLayout status bar background is cleared on pool reuse; Compose single-selection ChipGroup uses the RadioButton role.
 - SduiEngine: a success callback that throws no longer triggers the error callback or stops the other waiting callbacks.
