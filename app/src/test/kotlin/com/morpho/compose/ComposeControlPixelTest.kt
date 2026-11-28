@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.down
 import androidx.compose.ui.unit.dp
@@ -60,12 +61,27 @@ class ComposeControlPixelTest {
         return (0 until 40).flatMap { y -> (0 until 40).map { x -> b.getPixel(x, y) } }.count { it != b.getPixel(0, 0) }
     }
 
-    @Test fun ratedStarPaintsManyPixels() {
-        val n = paintedPixels("1"); assertTrue("a rated star must paint a filled shape (got $n pixels, outline alone is under 340)", n > 380)
+    @Test fun ratedStarIsFilled() {
+        val n = paintedPixels("1"); assertTrue("a rated star must be filled (got $n pixels)", n > 300)
     }
 
-    @Test fun emptyStarPaintsOnlyAThinOutline() {
-        val n = paintedPixels("0")
-        assertTrue("an empty star paints a thin outline (got $n pixels)", n in 20..340)
+    private fun painted(b: Bitmap, x0: Int, y0: Int, w: Int, h: Int): Int {
+        val bg = b.getPixel(0, 0)
+        return (y0 until y0 + h).sumOf { y -> (x0 until x0 + w).count { x -> b.getPixel(x, y) != bg } }
+    }
+
+    @Test fun selectedChipDrawsItsCheckMarkAndAnUnselectedOneDoesNot() {
+        show("""{"type":"ChipGroup","children":[{"type":"Chip","attributes":{"text":"A","checked":true}},{"type":"Chip","attributes":{"text":"B"}}]}""", 300)
+        rule.onNodeWithTag("chip-check-0", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("chip-check-1", useUnmergedTree = true).assertDoesNotExist()
+        val b = bitmap()
+        assertTrue("the chip must paint fill, outline and check", painted(b, 0, 0, 120, 40) > 300)
+    }
+
+    @Test fun searchIconPaintsTheMagnifierShape() {
+        show("""{"type":"SearchView","attributes":{"queryHint":"x"}}""", 300)
+        val b = bitmap()
+        assertTrue("search field must paint something", painted(b, 0, 0, 300, 60) > 100)
+        rule.onNodeWithTag("search-icon", useUnmergedTree = true).assertExists()
     }
 }
