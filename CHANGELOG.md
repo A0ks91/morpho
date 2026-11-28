@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- `UpdateBackoff`: wait time between update checks. It doubles after failures, resets on success, adds jitter and honors Retry-After.
 - `MorphoModules.loadSigned` and `ModuleVerifier`: load a module when its hash carries a valid public-key signature (`SignatureModuleVerifier`). The pinned-hash `load` stays the default.
 - Compose WebView now loads only http, https, about and app asset or res URLs, same as the View adapter. The check is one shared helper (`WebUrls`) with a test.
 - ViewPager2 gets `userInputEnabled` (false stops swiping; code can still change the page). Absent means swiping works, so a reused pager is restored. Tested; full suite green.
