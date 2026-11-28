@@ -40,3 +40,16 @@ class StateSyncEngineTest {
         assertEquals(1, f.parentFile!!.listFiles()!!.size)
     }
 }
+
+class StateFileNameTest {
+    @org.junit.Test fun normalNamesStayTheSame() {
+        org.junit.Assert.assertEquals("MainActivity.state", StateSyncEngine.stateFileName("MainActivity"))
+    }
+
+    @org.junit.Test fun pathCharactersCannotEscapeTheFolder() {
+        for (n in listOf("../../x", "a/b", "a\\b", "..", "../x\u0000")) {
+            val r = StateSyncEngine.stateFileName(n)
+            org.junit.Assert.assertFalse(r, r.contains('/') || r.contains('\\') || r.contains('\u0000') || r.startsWith(".."))
+        }
+    }
+}

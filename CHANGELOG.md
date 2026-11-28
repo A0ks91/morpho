@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- State files: a scope name can no longer contain path characters, so it cannot write or read outside the state folder.
 - 13 more attrs: View `tooltipText`, `clipToOutline`, `pivotX`, `pivotY`, `screenReaderFocusable`, `accessibilityHeading`, `keyboardNavigationCluster`, `focusedByDefault`; TextView `breakStrategy`, `hyphenationFrequency`, `fontFeatureSettings`, `fontVariationSettings`, `fallbackLineSpacing`. Pooled views get their old values back on reset.
 - Android XML importer is about 12% faster (602 nodes: 1478 to 1303 us on the JVM, encoder unchanged as a control): ASCII fast path for name and whitespace checks.
 - MorphoML parser is about 20% faster (601 nodes: 1305 to 1039 us on the JVM, writer unchanged as a control): ASCII fast path for name and whitespace checks.

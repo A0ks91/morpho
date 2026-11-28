@@ -43,7 +43,7 @@ import java.util.zip.Inflater
         scope.launch {
             val dir = File(filesDir, STATE_DIR)
             if (!dir.exists()) dir.mkdirs()
-            writeAtomically(File(dir, "$scopeName.state"), snapshot)
+            writeAtomically(File(dir, stateFileName(scopeName)), snapshot)
         }
     }
 
@@ -73,10 +73,18 @@ import java.util.zip.Inflater
         }
     }
 
+    /** The state file name for a scope. Path characters are replaced, so a scope name can never point outside the state folder. */
+    @com.morpho.annot.MorphoInternalApi public fun stateFileName(scopeName: String): String {
+        var clean = true
+        for (c in scopeName) if (c == '/' || c == '\\' || c == '\u0000') { clean = false; break }
+        val base = if (clean) scopeName else scopeName.replace('/', '_').replace('\\', '_').replace('\u0000', '_')
+        return (if (base.startsWith("..")) "_$base" else base) + ".state"
+    }
+
     public fun readFromDisk(
         context: Context,
         scopeName: String,
-    ): MutableMap<String, ViewState>? = readFile(File(context.filesDir, "$STATE_DIR/$scopeName.state"))
+    ): MutableMap<String, ViewState>? = readFile(File(File(context.filesDir, STATE_DIR), stateFileName(scopeName)))
 
     @com.morpho.annot.MorphoInternalApi public fun readFile(file: File): MutableMap<String, ViewState>? {
         if (!file.exists()) return null
