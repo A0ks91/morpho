@@ -1,6 +1,8 @@
 package com.morpho.compose
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -102,5 +104,21 @@ class NativeSpinnerRatingTest {
         rule.onNodeWithText("One").performClick()
         rule.onNodeWithText("Two").assertDoesNotExist()
         assertEquals(emptyList<String>(), actions)
+    }
+
+    @Test fun spinnerPopupShowsThePromptAsTitleAndHighlightsTheSelectedRow() {
+        val spec = map("""{"type":"Spinner","attributes":{"entries":"One,Two,Three","selectedItem":"1","prompt":"Pick one"}}""")
+        rule.setContent { MorphoNative(spec, onAction = {}) }
+        rule.onNodeWithText("Two").performClick()
+        rule.onNodeWithTag("spinner-prompt").assertIsDisplayed()
+        rule.onNodeWithTag("spinner-item-1").assertIsSelected()
+        rule.onNodeWithTag("spinner-item-0").assertIsNotSelected()
+    }
+
+    @Test fun spinnerPopupHasNoTitleWithoutAPrompt() {
+        val spec = map("""{"type":"Spinner","attributes":{"entries":"One,Two"}}""")
+        rule.setContent { MorphoNative(spec, onAction = {}) }
+        rule.onNodeWithText("One").performClick()
+        rule.onNodeWithTag("spinner-prompt").assertDoesNotExist()
     }
 }

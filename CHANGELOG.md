@@ -5,7 +5,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
-- Compose native: search, clear, password eye and RatingBar star now draw the Material icon paths (scaled 24x24 path data, parsed once and cached) instead of hand-drawn lines; a selected chip shows a check icon (`chip-check-N`). The path strings were written from memory of the Material icon set, not diffed against the Material source; pixel tests check that they draw.
+- Compose native Spinner popup: the prompt is the popup title (`spinner-prompt`, only when set) and the selected row is highlighted and marked selected (`spinner-item-N`). Pixel tests added for the tab row indicator, TextInputLayout and Spinner. The Material icon paths from the previous change were diffed against google/material-design-icons (no differences).
+- Compose native: search, clear, password eye and RatingBar star now draw the Material icon paths (scaled 24x24 path data, parsed once and cached) instead of hand-drawn lines; a selected chip shows a check icon (`chip-check-N`). The path strings were checked against the official google/material-design-icons SVG sources (same commands and numbers); pixel tests check that they draw.
 - baselineAlignedChildIndex: pooled views are now keyed by the exact index they hold (`<type>#baseline<index>`), so a reused view always has the index the layout wants; a held index that points past the real child count marks the view as not poolable.
 - The rare attrs of a node are found when the layout is compiled (a sorted key list on the blueprint), so a first inflate no longer scans the node; a node with none skips the rare-attr step entirely.
 - Compose native Spinner looks like the classic Spinner (value, drop arrow, underline) instead of an outlined button; opening and selection behave as before.

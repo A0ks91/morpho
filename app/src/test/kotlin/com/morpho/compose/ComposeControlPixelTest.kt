@@ -84,4 +84,37 @@ class ComposeControlPixelTest {
         assertTrue("search field must paint something", painted(b, 0, 0, 300, 60) > 100)
         rule.onNodeWithTag("search-icon", useUnmergedTree = true).assertExists()
     }
+
+    @Test fun tabRowPaintsAnIndicatorUnderTheSelectedTabOnly() {
+        show("""{"type":"TabLayout","attributes":{"tabs":"AAAA,BBBB,CCCC","selectedTab":"0"}}""", 400)
+        val b = bitmap()
+        val w = b.width
+        val bg = b.getPixel(w - 1, 0) // the tab row's own background
+        // the indicator is a colored bar at the bottom of the row (a full-width divider row is skipped); find its horizontal span
+        // a bar is a row with a long unbroken run of non-background pixels (text rows are broken up by gaps)
+        fun run(y: Int): IntRange? {
+            var best: IntRange? = null
+            var start = -1
+            for (x in 0..w) {
+                val on = x < w && b.getPixel(x, y) != bg
+                if (on && start < 0) start = x
+                if (!on && start >= 0) { if (best == null || x - start > best.last - best.first + 1) best = start until x; start = -1 }
+            }
+            return best
+        }
+        val bars = (0 until 48).mapNotNull { y -> run(y)?.takeIf { it.last - it.first + 1 in 40 until w - 20 } }
+        assertTrue("an indicator bar is painted (rows with a long run: ${bars.size})", bars.isNotEmpty())
+        assertTrue("indicator sits under the first of three tabs (${bars.first()} of $w)", bars.all { it.last < w / 2 })
+    }
+
+    @Test fun textInputLayoutPaintsItsHintAndOutline() {
+        show("""{"type":"TextInputLayout","attributes":{"hint":"Email"},"children":[{"type":"TextInputEditText","attributes":{"text":"a"}}]}""", 300)
+        assertTrue("a text field paints its container", painted(bitmap(), 0, 0, 300, 100) > 200)
+    }
+
+    @Test fun spinnerPaintsItsValueArrowAndUnderline() {
+        show("""{"type":"Spinner","attributes":{"entries":"One,Two","selectedItem":"0"}}""", 300)
+        rule.onNodeWithTag("spinner-arrow", useUnmergedTree = true).assertExists()
+        assertTrue(painted(bitmap(), 0, 0, 300, 100) > 150)
+    }
 }

@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 
 @Composable
 internal fun RenderChip(
@@ -261,7 +263,11 @@ internal fun RenderTextField(
     )
 }
 
-/** Material icon path data (24x24, Apache-2.0 Material icons), parsed once and drawn scaled; no icon library needed. */
+/**
+ * Material icon path data (24x24, Apache-2.0), parsed once and drawn scaled; no icon library needed. Checked against the official
+ * google/material-design-icons repo (src/action/{search,visibility,visibility_off}, src/navigation/{close,check}, src/toggle/star,
+ * materialicons/24px.svg): same commands and numbers, only written in absolute form with commas (e.g. the SVG's relative "m-6 0" after "z" is "M9.5,14").
+ */
 private object IconPaths {
     const val SEARCH =
         "M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z"
@@ -407,10 +413,23 @@ internal fun RenderDropdown(
                 drawPath(arrow, tint)
             }
         }
+        // Classic Spinner popup: the prompt (when set) as the popup title, then a plain list with the selected row highlighted.
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            spec.prompt?.takeIf { it.isNotEmpty() }?.let { title ->
+                Text(
+                    title,
+                    style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).testTag("spinner-prompt"),
+                )
+            }
+            val highlight = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
             spec.entries.forEachIndexed { i, entry ->
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(entry) },
+                    modifier = Modifier
+                        .testTag("spinner-item-$i")
+                        .then(if (i == selected) Modifier.background(highlight) else Modifier)
+                        .androidxSelected(i == selected),
                     onClick = {
                         selected = i
                         open = false
@@ -421,6 +440,8 @@ internal fun RenderDropdown(
         }
     }
 }
+
+private fun Modifier.androidxSelected(on: Boolean): Modifier = semantics { selected = on }
 
 @Composable
 internal fun RenderRating(
