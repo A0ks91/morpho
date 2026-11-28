@@ -987,10 +987,15 @@ private fun searchBarStroke(
     try {
         v.setStrokeColor(color)
     } catch (e: NullPointerException) {
-        val f = com.google.android.material.search.SearchBar::class.java.getDeclaredField("backgroundShape").apply { isAccessible = true }
-        (f.get(v) as com.google.android.material.shape.MaterialShapeDrawable).strokeColor =
-            android.content.res.ColorStateList
-                .valueOf(color)
+        // Private field fallback: a Material or R8 build without it skips the stroke instead of crashing the screen.
+        try {
+            val f = com.google.android.material.search.SearchBar::class.java.getDeclaredField("backgroundShape").apply { isAccessible = true }
+            (f.get(v) as? com.google.android.material.shape.MaterialShapeDrawable)?.strokeColor =
+                android.content.res.ColorStateList
+                    .valueOf(color)
+        } catch (e2: ReflectiveOperationException) {
+            android.util.Log.w("Morpho", "SearchBar stroke colour skipped: no background shape field in this Material build", e2)
+        }
     }
 }
 

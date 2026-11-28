@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- SearchBar stroke colour fallback no longer crashes when the private Material field is missing (it logs and skips).
 - XML importer keeps an invalid numeric entity (such as `&#99999999;`) as literal text instead of throwing.
 - TabPagerLink no longer keeps a linked TabLayout (and its Activity) alive through its side tables.
 - Pooled Chip and MaterialButton views no longer keep their icons from the previous screen (new `ViewAdapter.resetForPool` hook).
