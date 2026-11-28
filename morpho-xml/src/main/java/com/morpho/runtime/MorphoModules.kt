@@ -156,25 +156,27 @@ public object MorphoModules {
     ): LoadedModule {
         require(name.matches(NAME)) { "Module name must match [A-Za-z0-9_.-]+: $name" }
         val app = context.applicationContext
-        val actual = sha256(file)
-        require(MessageDigest.isEqual(actual.toByteArray(), expectedSha256.trim().lowercase().toByteArray())) {
-            "Module file hash does not match the expected SHA-256"
-        }
+        val expected = expectedSha256.trim().lowercase()
 
         val dir = File(app.codeCacheDir, "morpho-modules").apply { mkdirs() }
-        val copy = File(dir, "$name-$actual.${file.extension.ifEmpty { "jar" }}")
+        val copy = File(dir, "$name-$expected.${file.extension.ifEmpty { "jar" }}")
         // A copy from an earlier load is trusted only if it still hashes to the expected value.
-        if (copy.exists() && sha256(copy) != actual) {
+        if (copy.exists() && !hashMatches(sha256(copy), expected)) {
             copy.setWritable(true)
             check(copy.delete()) { "Could not replace a stored module file that no longer matches its hash" }
         }
         if (!copy.exists()) {
+            // One pass: the bytes that are hashed are the bytes that are stored and later loaded.
             val tmp = File(dir, "${copy.name}.tmp")
-            file.copyTo(tmp, overwrite = true)
-            check(sha256(tmp) == actual) { "Module file changed while copying" }
+            val copied = copyAndHash(file, tmp)
+            if (!hashMatches(copied, expected)) {
+                tmp.delete()
+                throw IllegalArgumentException("Module file hash does not match the expected SHA-256")
+            }
             tmp.setReadOnly()
             check(tmp.renameTo(copy)) { "Could not store module file" }
         }
+        val actual = expected
         val optimized = File(dir, "odex").apply { mkdirs() }
         val loader = factory.create(copy, optimized, MorphoModules::class.java.classLoader ?: ClassLoader.getSystemClassLoader())
         val instance = Class.forName(entryClass, true, loader).getDeclaredConstructor().newInstance()
@@ -288,18 +290,55 @@ public object MorphoModules {
         modules[old.name] = LoadedModule(old.name, old.entryClass, old.sha256, old.classLoader, old.module, scope)
     }
 
+    private fun hashMatches(
+        actual: String,
+        expected: String,
+    ): Boolean = MessageDigest.isEqual(actual.toByteArray(), expected.toByteArray())
+
     private fun sha256(file: File): String {
         val md = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input ->
-            val buf = ByteArray(8192)
+            val buf = ByteArray(BUFFER)
             while (true) {
                 val n = input.read(buf)
                 if (n < 0) break
                 md.update(buf, 0, n)
             }
         }
-        return md.digest().joinToString("") { "%02x".format(it) }
+        return hex(md.digest())
     }
 
+    /** Copies [from] to [to] and returns the SHA-256 of the bytes written. */
+    private fun copyAndHash(
+        from: File,
+        to: File,
+    ): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        from.inputStream().use { input ->
+            to.outputStream().use { out ->
+                val buf = ByteArray(BUFFER)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    md.update(buf, 0, n)
+                    out.write(buf, 0, n)
+                }
+            }
+        }
+        return hex(md.digest())
+    }
+
+    private fun hex(bytes: ByteArray): String {
+        val out = CharArray(bytes.size * 2)
+        for (i in bytes.indices) {
+            val v = bytes[i].toInt() and 0xFF
+            out[i * 2] = HEX[v ushr 4]
+            out[i * 2 + 1] = HEX[v and 15]
+        }
+        return String(out)
+    }
+
+    private const val BUFFER = 64 * 1024
+    private val HEX = "0123456789abcdef".toCharArray()
     private val NAME = Regex("[A-Za-z0-9_.-]+")
 }
