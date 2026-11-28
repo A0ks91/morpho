@@ -142,4 +142,13 @@ class FamilyAttrsTest {
         assertEquals("hh", sv.hint.toString()); assertEquals("tt", sv.text.toString()); assertEquals("p", sv.searchPrefixText.toString())
         assertEquals(false, sv.isAnimatedNavigationIcon); assertEquals(false, sv.isMenuItemsAnimated); assertEquals(false, sv.isAutoShowKeyboard); assertEquals(false, sv.isUseWindowInsetsController)
     }
+
+    @Test fun multiColorIndicatorSurvivesPoolRestore() {
+        val multi = CircularProgressIndicator(ctx).also { it.setIndicatorColor(1, 2, 3) }
+        val bp = BlueprintCompiler().compile(com.morpho.core.parser.LayoutNode(type = "CircularProgressIndicator", attributes = mapOf("indicatorColor" to "#112233")))
+        com.morpho.view.adapter.FamilyAttrs.apply(multi, bp)
+        assertEquals(listOf(0xFF112233.toInt()), multi.indicatorColor.toList())
+        com.morpho.view.adapter.FamilyAttrs.restore(multi)
+        assertEquals(listOf(1, 2, 3), multi.indicatorColor.toList())
+    }
 }

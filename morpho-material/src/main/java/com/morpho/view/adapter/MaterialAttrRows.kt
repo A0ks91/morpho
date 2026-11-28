@@ -625,11 +625,12 @@ import com.morpho.core.render.Attr
                 v.trackDecorationTintMode =
                     x
             }),
-            row<BaseProgressIndicator<*>, Int>(
+            // The whole colour array is the value, so a pooled multi-colour indicator gets all its colours back.
+            row<BaseProgressIndicator<*>, IntArray>(
                 Attr.INDICATOR_COLOR,
-                color,
-                { it.indicatorColor.firstOrNull() },
-                { v, x -> v.setIndicatorColor(x) },
+                { bp, id -> color(bp, id)?.let { intArrayOf(it) } },
+                { it.indicatorColor.clone() },
+                { v, x -> v.setIndicatorColor(*x) },
             ),
             row<BaseProgressIndicator<*>, Int>(Attr.TRACK_COLOR, color, { it.trackColor }, { v, x -> v.trackColor = x }),
             row<BaseProgressIndicator<*>, Int>(Attr.SHOW_ANIMATION_BEHAVIOR, named(behavior), { it.showAnimationBehavior }, { v, x ->
