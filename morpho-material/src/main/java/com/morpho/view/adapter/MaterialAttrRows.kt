@@ -109,6 +109,10 @@ import com.morpho.core.render.Attr
 
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
+        row<com.google.android.material.progressindicator.LinearProgressIndicator, Int>(Attr.S4_TRACK_INNER_CORNER_RADIUS, int, { it.trackInnerCornerRadius }, { v, x -> v.trackInnerCornerRadius = x }),
+        row<com.google.android.material.progressindicator.LinearProgressIndicator, Int>(Attr.S4_TRACK_STOP_INDICATOR_PADDING, int, { it.trackStopIndicatorPadding }, { v, x -> v.trackStopIndicatorPadding = x }),
+        row<com.google.android.material.progressindicator.CircularProgressIndicator, Int>(Attr.S4_INDICATOR_INSET, int, { it.indicatorInset }, { v, x -> v.indicatorInset = x }),
+        row<com.google.android.material.button.MaterialButtonGroup, Int>(Attr.S4_OVERFLOW_MODE, named(mapOf("none" to 0, "menu" to 1, "wrap" to 2)), { it.overflowMode }, { v, x -> v.overflowMode = x }),
         row<com.google.android.material.materialswitch.MaterialSwitch, Int>(Attr.S3_THUMB_ICON_SIZE, int, { it.thumbIconSize }, { v, x -> v.thumbIconSize = x }),
         row<com.google.android.material.materialswitch.MaterialSwitch, ColorStateList>(Attr.S3_THUMB_ICON_TINT, csl, { it.thumbIconTintList }, { v, x -> v.thumbIconTintList = x }),
         row<com.google.android.material.materialswitch.MaterialSwitch, ColorStateList>(Attr.S3_TRACK_DECORATION_TINT, csl, { it.trackDecorationTintList }, { v, x -> v.trackDecorationTintList = x }),

@@ -226,6 +226,15 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val S4B_SWITCH_PADDING: Int = 1863
+    public const val S4B_SWITCH_MIN_WIDTH: Int = 1864
+    public const val S4B_THUMB_TEXT_PADDING: Int = 1865
+    public const val S4B_SPLIT_TRACK: Int = 1866
+    public const val S4B_SHOW_TEXT: Int = 1867
+    public const val S4_TRACK_INNER_CORNER_RADIUS: Int = 1859
+    public const val S4_TRACK_STOP_INDICATOR_PADDING: Int = 1860
+    public const val S4_INDICATOR_INSET: Int = 1861
+    public const val S4_OVERFLOW_MODE: Int = 1862
     public const val S3_THUMB_ICON_SIZE: Int = 1829
     public const val S3_THUMB_ICON_TINT: Int = 1830
     public const val S3_TRACK_DECORATION_TINT: Int = 1831
@@ -1069,6 +1078,15 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            S4B_SWITCH_PADDING to "switchPadding",
+            S4B_SWITCH_MIN_WIDTH to "switchMinWidth",
+            S4B_THUMB_TEXT_PADDING to "thumbTextPadding",
+            S4B_SPLIT_TRACK to "splitTrack",
+            S4B_SHOW_TEXT to "showText",
+            S4_TRACK_INNER_CORNER_RADIUS to "trackInnerCornerRadius",
+            S4_TRACK_STOP_INDICATOR_PADDING to "trackStopIndicatorPadding",
+            S4_INDICATOR_INSET to "indicatorInset",
+            S4_OVERFLOW_MODE to "overflowMode",
             S3_THUMB_ICON_SIZE to "thumbIconSize",
             S3_THUMB_ICON_TINT to "thumbIconTint",
             S3_TRACK_DECORATION_TINT to "trackDecorationTint",
