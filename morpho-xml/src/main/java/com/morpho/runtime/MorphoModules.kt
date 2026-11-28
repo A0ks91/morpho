@@ -199,6 +199,27 @@ public object MorphoModules {
         return LoadedModule(name, entryClass, actual, loader, module, scope).also { modules[name] = it }
     }
 
+    /**
+     * Loads a module whose trust comes from a signature instead of a hash known in advance. Morpho hashes the
+     * file itself, asks [verifier] to check the signature over that hash, and only then loads the very same
+     * bytes (the hash is checked again while copying). Throws [SecurityException] when the signature is bad.
+     */
+    @JvmOverloads
+    public fun loadSigned(
+        context: Context,
+        name: String,
+        file: File,
+        entryClass: String,
+        signature: ByteArray,
+        verifier: ModuleVerifier,
+        factory: ModuleClassLoaderFactory = dexClassLoaderFactory,
+    ): LoadedModule {
+        require(name.matches(NAME)) { "Module name must match [A-Za-z0-9_.-]+: $name" }
+        val sha = sha256(file)
+        if (!verifier.verify(name, sha, signature)) throw SecurityException("Module signature is not valid: $name")
+        return load(context, name, file, entryClass, sha, factory)
+    }
+
     /** Removes the module and everything it registered. Returns false if it was not loaded. */
     @Synchronized
     public fun unload(name: String): Boolean {
