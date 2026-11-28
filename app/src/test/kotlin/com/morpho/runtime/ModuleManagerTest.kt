@@ -75,4 +75,22 @@ class ModuleManagerTest {
         assertEquals(1, mgr.version("a"))
         assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
     }
+
+    @Test fun lazyModuleLoadsOnFirstEnsureWithItsDependencies() {
+        mgr.registerLazy(listOf(spec("b", 1, "lz-b", empty, listOf("a")), spec("a", 1, "lz-a", en)))
+        assertNull(MorphoModules.get("a"))
+        assertTrue(mgr.isWaiting("b"))
+        val r = mgr.ensure(ctx, "b")
+        assertEquals(listOf("a", "b"), r.map { it.name })
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertTrue(!mgr.isWaiting("a") && !mgr.isWaiting("b"))
+        assertTrue(mgr.ensure(ctx, "b").isEmpty())
+    }
+
+    @Test fun lazyModuleThatFailsStaysWaiting() {
+        mgr.registerLazy(listOf(spec("c", 1, "lz-c", empty, badHash = true)))
+        assertEquals(ModuleOutcome.FAILED, mgr.ensure(ctx, "c").single().outcome)
+        assertTrue(mgr.isWaiting("c"))
+        assertTrue(mgr.ensure(ctx, "unknown").isEmpty())
+    }
 }

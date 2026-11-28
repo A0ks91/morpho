@@ -5,6 +5,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- `ModuleManager.registerLazy` and `ensure`: load a module (and the modules it needs) on first use instead of at app start. A failed lazy load stays waiting for a retry.
+- `BinaryDelta`: a small copy-and-insert delta for module files (`diff` on the build side, `apply` on the device). It only builds bytes; the result still needs the pinned hash or signature check before loading.
 - VideoView `videoUri` takes only web, app resource and asset URIs from a layout (no `content:` or local files).
 - State files: a scope name can no longer contain path characters, so it cannot write or read outside the state folder.
 - 13 more attrs: View `tooltipText`, `clipToOutline`, `pivotX`, `pivotY`, `screenReaderFocusable`, `accessibilityHeading`, `keyboardNavigationCluster`, `focusedByDefault`; TextView `breakStrategy`, `hyphenationFrequency`, `fontFeatureSettings`, `fontVariationSettings`, `fallbackLineSpacing`. Pooled views get their old values back on reset.

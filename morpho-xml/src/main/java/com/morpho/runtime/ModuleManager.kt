@@ -37,6 +37,43 @@ public class ModuleManager(
 ) {
     private val versions = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
+    private val lazySpecs = java.util.concurrent.ConcurrentHashMap<String, ModuleSpec>()
+
+    /**
+     * Remembers modules to load later, on the first [ensure] call, so app start does not pay for code that may never be
+     * used. Nothing is opened or hashed until then. A new spec for the same name replaces the older waiting one.
+     */
+    public fun registerLazy(specs: List<ModuleSpec>) {
+        for (s in specs) lazySpecs[s.name] = s
+    }
+
+    /** True while [name] is waiting to be loaded by [ensure]. */
+    public fun isWaiting(name: String): Boolean = lazySpecs.containsKey(name)
+
+    /**
+     * Loads a waiting module (and the waiting modules it depends on) if it is not loaded yet; later calls cost one map
+     * lookup. Returns the results of what was applied, empty when there was nothing to do. A module that failed to load
+     * stays waiting, so a later call can try again.
+     */
+    @Synchronized
+    public fun ensure(
+        context: Context,
+        name: String,
+    ): List<ModuleResult> {
+        if (!lazySpecs.containsKey(name)) return emptyList()
+        val needed = LinkedHashMap<String, ModuleSpec>()
+
+        fun collect(n: String) {
+            val s = lazySpecs[n] ?: return
+            if (needed.put(n, s) != null) return
+            for (d in s.dependsOn) collect(d)
+        }
+        collect(name)
+        val results = apply(context, needed.values.toList())
+        for (r in results) if (r.outcome == ModuleOutcome.LOADED || r.outcome == ModuleOutcome.UNCHANGED) lazySpecs.remove(r.name)
+        return results
+    }
+
     /** The version of a loaded module, or null. */
     public fun version(name: String): Int? = versions[name]
 
