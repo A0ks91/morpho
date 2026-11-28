@@ -33,8 +33,22 @@ class FamilyAttrsSweep2Test {
     @Test fun s2_8_checkedIconMargin_MaterialCardView() { val v = inflate("MaterialCardView", "\"checkedIconMargin\":5") as com.google.android.material.card.MaterialCardView; assertTrue("checkedIconMargin", v.checkedIconMargin == 5) }
     @Test fun s2_9_itemPaddingTop_BottomNavigationView() { val v = inflate("BottomNavigationView", "\"itemPaddingTop\":4") as com.google.android.material.bottomnavigation.BottomNavigationView; assertTrue("itemPaddingTop", v.itemPaddingTop == 4) }
     @Test fun s2_10_itemPaddingBottom_BottomNavigationView() { val v = inflate("BottomNavigationView", "\"itemPaddingBottom\":5") as com.google.android.material.bottomnavigation.BottomNavigationView; assertTrue("itemPaddingBottom", v.itemPaddingBottom == 5) }
-    @Test fun s2_11_labelMaxLines_BottomNavigationView() { val v = inflate("BottomNavigationView", "\"labelMaxLines\":2") as com.google.android.material.bottomnavigation.BottomNavigationView; assertTrue("labelMaxLines", true) }
-    @Test fun s2_12_labelFontScalingEnabled_BottomNavigationView() { val v = inflate("BottomNavigationView", "\"labelFontScalingEnabled\":false") as com.google.android.material.bottomnavigation.BottomNavigationView; assertTrue("labelFontScalingEnabled", true) }
+    @Test fun s2_11_labelMaxLines_BottomNavigationView() {
+        val v = inflate("BottomNavigationView", "\"labelMaxLines\":2") as com.google.android.material.bottomnavigation.BottomNavigationView
+        // NavigationBarView has no usable getter, but its menu view does.
+        assertTrue("labelMaxLines", (v.menuView as com.google.android.material.navigation.NavigationBarMenuView).labelMaxLines == 2)
+    }
+    @Test fun s2_12_labelFontScalingEnabled_BottomNavigationView() {
+        // Material has no getter for this flag anywhere, so the test reads the menu view's private field.
+        fun flag(v: View): Boolean {
+            val menu = (v as com.google.android.material.bottomnavigation.BottomNavigationView).menuView as com.google.android.material.navigation.NavigationBarMenuView
+            val f = com.google.android.material.navigation.NavigationBarMenuView::class.java.getDeclaredField("scaleLabelWithFont")
+            f.isAccessible = true
+            return f.getBoolean(menu)
+        }
+        assertTrue("default is on", flag(inflate("BottomNavigationView", "\"labelFontScalingEnabled\":true")))
+        assertTrue("turned off", !flag(inflate("BottomNavigationView", "\"labelFontScalingEnabled\":false")))
+    }
     @Test fun s2_13_activeIndicatorLabelPadding_BottomNavigationView() { val v = inflate("BottomNavigationView", "\"activeIndicatorLabelPadding\":3") as com.google.android.material.bottomnavigation.BottomNavigationView; assertTrue("activeIndicatorLabelPadding", v.activeIndicatorLabelPadding == 3) }
     @Test fun s2_14_iconLabelHorizontalSpacing_BottomNavigationView() { val v = inflate("BottomNavigationView", "\"iconLabelHorizontalSpacing\":8") as com.google.android.material.bottomnavigation.BottomNavigationView; assertTrue("iconLabelHorizontalSpacing", v.iconLabelHorizontalSpacing == 8) }
 }

@@ -24,9 +24,9 @@ Per type, only the attributes beyond the common ones are listed.
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## ActionMenuItemView (46)
+## ActionMenuItemView (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## ActionMenuView (16)
 
@@ -52,25 +52,25 @@ Per type, only the attributes beyond the common ones are listed.
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `expanded`, `gradient`, `gravity`, `liftOnScroll`, `liftOnScrollColor`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `statusBarForeground`, `weightSum`
 
-## AppCompatAutoCompleteTextView (49)
+## AppCompatAutoCompleteTextView (50)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## AppCompatButton (46)
+## AppCompatButton (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## AppCompatCheckBox (48)
+## AppCompatCheckBox (49)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## AppCompatCheckedTextView (47)
+## AppCompatCheckedTextView (48)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `checkMarkTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `checkMarkTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## AppCompatEditText (47)
+## AppCompatEditText (48)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## AppCompatImageButton (19)
 
@@ -80,13 +80,13 @@ Per type, only the attributes beyond the common ones are listed.
 
 `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
 
-## AppCompatMultiAutoCompleteTextView (49)
+## AppCompatMultiAutoCompleteTextView (50)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## AppCompatRadioButton (48)
+## AppCompatRadioButton (49)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## AppCompatRatingBar (16)
 
@@ -100,17 +100,17 @@ Per type, only the attributes beyond the common ones are listed.
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `dropDownHorizontalOffset`, `dropDownVerticalOffset`, `dropDownWidth`, `entries`, `gradient`, `prompt`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## AppCompatTextView (46)
+## AppCompatTextView (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## AppCompatToggleButton (48)
+## AppCompatToggleButton (49)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## AutoCompleteTextView (49)
+## AutoCompleteTextView (50)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## Barrier (13)
 
@@ -132,9 +132,9 @@ Per type, only the attributes beyond the common ones are listed.
 
 `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`
 
-## Button (46)
+## Button (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## ButtonBarLayout (18)
 
@@ -148,29 +148,29 @@ Per type, only the attributes beyond the common ones are listed.
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
 
-## CheckBox (48)
+## CheckBox (49)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## CheckableImageButton (16)
 
 `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `tint`, `tintMode`
 
-## CheckedTextView (47)
+## CheckedTextView (48)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `checkMarkTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `checkMarkTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## Chip (36)
+## Chip (37)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `checkable`, `checkedIconEnabled`, `checkedIconTint`, `chipBackgroundColor`, `chipEndPadding`, `chipIconSize`, `chipIconTint`, `chipIconVisible`, `chipStartPadding`, `chipStrokeColor`, `closeIconTint`, `closeIconVisible`, `drawableTintMode`, `ensureMinTouchTargetSize`, `firstBaselineToTopHeight`, `gradient`, `iconEndPadding`, `iconStartPadding`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textEndPadding`, `textLocale`, `textStartPadding`
+`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `checkable`, `checkedIconEnabled`, `checkedIconTint`, `chipBackgroundColor`, `chipEndPadding`, `chipIconSize`, `chipIconTint`, `chipIconVisible`, `chipStartPadding`, `chipStrokeColor`, `closeIconTint`, `closeIconVisible`, `drawableTintMode`, `ensureMinTouchTargetSize`, `firstBaselineToTopHeight`, `gradient`, `iconEndPadding`, `iconStartPadding`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textEndPadding`, `textLocale`, `textStartPadding`
 
 ## ChipGroup (8)
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
 
-## Chronometer (46)
+## Chronometer (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## CircularProgressIndicator (24)
 
@@ -224,9 +224,9 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## DialogTitle (46)
+## DialogTitle (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## DockedToolbarLayout (9)
 
@@ -236,9 +236,9 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `drawerElevation`, `drawerLockMode`, `gradient`, `scrimColor`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## EditText (47)
+## EditText (48)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## ExpandableListView (15)
 
@@ -248,9 +248,9 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `choiceMode`, `cornerRadius`, `dividerHeight`, `fastScrollEnabled`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `stackFromBottom`, `strokeColor`, `strokeWidth`
 
-## ExtendedFloatingActionButton (29)
+## ExtendedFloatingActionButton (30)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintMode`, `checkable`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `iconPadding`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`
+`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintMode`, `checkable`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `iconPadding`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`
 
 ## FitWindowsFrameLayout (12)
 
@@ -356,13 +356,13 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`
 
-## MaterialAutoCompleteTextView (47)
+## MaterialAutoCompleteTextView (48)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `simpleItemSelectedColor`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `simpleItemSelectedColor`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## MaterialButton (32)
+## MaterialButton (33)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintList`, `backgroundTintMode`, `checkable`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `iconPadding`, `iconTintList`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeTint`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`
+`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTintList`, `backgroundTintMode`, `checkable`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `iconPadding`, `iconTintList`, `iconTintMode`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `lastBaselineToBottomHeight`, `opticalCenterEnabled`, `secondaryIconGravity`, `secondaryIconTintMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeTint`, `textAppearance`, `textLocale`, `toggleCheckedStateOnClick`
 
 ## MaterialButtonGroup (18)
 
@@ -376,17 +376,17 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cardCheckable`, `cardForegroundColor`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `checkable`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
 
-## MaterialCheckBox (52)
+## MaterialCheckBox (53)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonIcon`, `buttonIconTint`, `buttonIconTintMode`, `buttonTint`, `buttonTintMode`, `checkedState`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `errorAccessibilityLabel`, `errorShown`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `useMaterialThemeColors`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonIcon`, `buttonIconTint`, `buttonIconTintMode`, `buttonTint`, `buttonTintMode`, `checkedState`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `errorAccessibilityLabel`, `errorShown`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `useMaterialThemeColors`
 
 ## MaterialDivider (10)
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `dividerInsetEnd`, `dividerInsetStart`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`
 
-## MaterialRadioButton (46)
+## MaterialRadioButton (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `useMaterialThemeColors`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`, `useMaterialThemeColors`
 
 ## MaterialSearchView (17)
 
@@ -396,13 +396,13 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `overflowButtonIcon`, `overflowMode`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `spacing`, `weightSum`
 
-## MaterialSwitch (39)
+## MaterialSwitch (40)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbIcon`, `thumbIconSize`, `thumbIconTint`, `thumbIconTintMode`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `track`, `trackDecoration`, `trackDecorationTint`, `trackDecorationTintMode`, `trackTint`, `trackTintMode`
+`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbIcon`, `thumbIconSize`, `thumbIconTint`, `thumbIconTintMode`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `track`, `trackDecoration`, `trackDecorationTint`, `trackDecorationTintMode`, `trackTint`, `trackTintMode`
 
-## MaterialTextView (43)
+## MaterialTextView (44)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## MaterialToolbar (34)
 
@@ -420,9 +420,9 @@ only the common attributes
 
 only the common attributes
 
-## MultiAutoCompleteTextView (49)
+## MultiAutoCompleteTextView (50)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `completionHint`, `completionThreshold`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## NavigationRailView (39)
 
@@ -464,9 +464,9 @@ only the common attributes
 
 `adjustViewBounds`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cropToPadding`, `gradient`, `maxHeight`, `maxWidth`, `scaleType`, `shapeAppearance`, `shapeAppearanceOverlay`, `src`, `strokeColor`, `strokeWidth`, `tint`, `tintMode`
 
-## RadioButton (48)
+## RadioButton (49)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## RadioGroup (17)
 
@@ -544,13 +544,13 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `colorScheme`, `cornerRadius`, `distanceToTrigger`, `gradient`, `progressBackgroundColor`, `refreshing`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## Switch (48)
+## Switch (49)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## SwitchCompat (35)
+## SwitchCompat (36)
 
-`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `strokeColor`, `strokeWidth`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `track`, `trackTint`, `trackTintMode`
+`autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `drawableTintMode`, `firstBaselineToTopHeight`, `gradient`, `lastBaselineToBottomHeight`, `shapeAppearance`, `shapeAppearanceOverlay`, `showText`, `splitTrack`, `strokeColor`, `strokeWidth`, `switchMinWidth`, `switchPadding`, `textAppearance`, `textLocale`, `textOff`, `textOn`, `thumb`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `track`, `trackTint`, `trackTintMode`
 
 ## TabHost (12)
 
@@ -576,13 +576,13 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `baselineAligned`, `cornerRadius`, `dividerPadding`, `gradient`, `gravity`, `measureWithLargestChild`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `showDividers`, `strokeColor`, `strokeWidth`, `weightSum`
 
-## TextClock (46)
+## TextClock (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
-## TextInputEditText (47)
+## TextInputEditText (48)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `editable`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## TextInputLayout (59)
 
@@ -592,9 +592,9 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `measureAllChildren`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## TextView (46)
+## TextView (47)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## TextureView (11)
 
@@ -604,9 +604,9 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## ToggleButton (48)
+## ToggleButton (49)
 
-`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
+`autoLink`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizePresetSizes`, `autoSizeStepGranularity`, `autoSizeTextType`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `buttonTint`, `buttonTintMode`, `cornerRadius`, `cursorVisible`, `drawableTintMode`, `ellipsize`, `firstBaselineToTopHeight`, `fontFamily`, `gradient`, `hint`, `imeOptions`, `inputType`, `lastBaselineToBottomHeight`, `letterSpacing`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `maxLength`, `maxLines`, `minLines`, `shadowColor`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `singleLine`, `strokeColor`, `strokeWidth`, `text`, `textAllCaps`, `textAppearance`, `textColor`, `textColorHint`, `textIsSelectable`, `textLocale`, `textScaleX`, `textSize`, `textStyle`
 
 ## Toolbar (34)
 

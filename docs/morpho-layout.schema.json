@@ -81,6 +81,7 @@
         "autoShowKeyboard",
         "autoSizeMaxTextSize",
         "autoSizeMinTextSize",
+        "autoSizePresetSizes",
         "autoSizeStepGranularity",
         "autoSizeTextType",
         "autoplay",

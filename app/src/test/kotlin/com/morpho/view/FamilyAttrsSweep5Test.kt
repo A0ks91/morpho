@@ -34,4 +34,13 @@ class FamilyAttrsSweep5Test {
     @Test fun s5_10_firstBaselineToTopHeight_TextView() { val v = inflate("TextView", "\"firstBaselineToTopHeight\":300") as android.widget.TextView; assertTrue("firstBaselineToTopHeight", v.firstBaselineToTopHeight == 300) }
     @Test fun s5_11_lastBaselineToBottomHeight_TextView() { val v = inflate("TextView", "\"lastBaselineToBottomHeight\":31") as android.widget.TextView; assertTrue("lastBaselineToBottomHeight", v.lastBaselineToBottomHeight == 31) }
     @Test fun s5_12_textLocale_TextView() { val v = inflate("TextView", "\"textLocale\":\"ar-EG\"") as android.widget.TextView; assertTrue("textLocale", v.textLocale.toLanguageTag() == "ar-EG") }
+
+    @Test fun s9_autoSizePresetSizes_isAnInlineSpListAndAppliesUniformAutoSize() {
+        val v = inflate("TextView", "\"autoSizePresetSizes\":\"20, 12,16, 16, x, -3\"") as android.widget.TextView
+        assertTrue(v.autoSizeTextType == android.widget.TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM)
+        val sp = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1f, v.resources.displayMetrics)
+        assertTrue(v.autoSizeTextAvailableSizes.toList() == listOf(12, 16, 20).map { (it * sp).toInt() })
+        val none = inflate("TextView", "\"autoSizePresetSizes\":\"x,0\"") as android.widget.TextView
+        assertTrue(none.autoSizeTextType == android.widget.TextView.AUTO_SIZE_TEXT_TYPE_NONE)
+    }
 }

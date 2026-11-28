@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `autoSizePresetSizes` on TextView as an inline sp list ("12,14,18"), since a layout cannot reference an array resource. Navigation bar `labelMaxLines` and `labelFontScalingEnabled` now have real test assertions.
 - Compose native path: RadioGroup (single selection), ChipGroup (single or multi selection) and SearchView.
 - Compose native path: TextInputLayout (hint, helper, error, prefix, suffix), TabLayout and MaterialDivider.
 - Compose native path: Spinner (dropdown) and RatingBar.

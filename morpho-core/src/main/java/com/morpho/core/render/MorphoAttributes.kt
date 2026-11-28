@@ -232,6 +232,7 @@ public object Attr {
     public const val S8_TAB_PADDING_BOTTOM: Int = 1926
     public const val S8_TAB_PADDING: Int = 1927
     public const val S8_TAB_MIN_WIDTH: Int = 1928
+    public const val S9_AUTO_SIZE_PRESET_SIZES: Int = 1929
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1144,6 +1145,7 @@ public object Attr {
             S8_TAB_PADDING_BOTTOM to "tabPaddingBottom",
             S8_TAB_PADDING to "tabPadding",
             S8_TAB_MIN_WIDTH to "tabMinWidth",
+            S9_AUTO_SIZE_PRESET_SIZES to "autoSizePresetSizes",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",

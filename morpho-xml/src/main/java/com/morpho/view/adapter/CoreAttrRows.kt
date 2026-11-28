@@ -23,6 +23,13 @@ import com.morpho.core.render.Attr
         row<android.widget.TextView, Int>(Attr.S5_AUTO_SIZE_MIN_TEXT_SIZE, int, { it.autoSizeMinTextSize }, { v, x -> autoSize(v, min = x) }),
         row<android.widget.TextView, Int>(Attr.S5_AUTO_SIZE_MAX_TEXT_SIZE, int, { it.autoSizeMaxTextSize }, { v, x -> autoSize(v, max = x) }),
         row<android.widget.TextView, Int>(Attr.S5_AUTO_SIZE_STEP_GRANULARITY, int, { it.autoSizeStepGranularity }, { v, x -> autoSize(v, step = x) }),
+        row<android.widget.TextView, IntArray>(
+            Attr.S9_AUTO_SIZE_PRESET_SIZES,
+            presetSizes,
+            { if (it.autoSizeTextType == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM) it.autoSizeTextAvailableSizes else null },
+            { v, x -> v.setAutoSizeTextTypeUniformWithPresetSizes(x, android.util.TypedValue.COMPLEX_UNIT_PX) },
+            { it.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE) },
+        ),
         row<android.widget.TextView, Int>(Attr.S5_FIRST_BASELINE_TO_TOP_HEIGHT, int, { it.firstBaselineToTopHeight }, { v, x -> v.firstBaselineToTopHeight = x }),
         row<android.widget.TextView, Int>(Attr.S5_LAST_BASELINE_TO_BOTTOM_HEIGHT, int, { it.lastBaselineToBottomHeight }, { v, x -> v.lastBaselineToBottomHeight = x }),
         row<android.widget.TextView, java.util.Locale>(Attr.S5_TEXT_LOCALE, locale, { it.textLocale }, { v, x -> v.textLocale = x }),
@@ -102,4 +109,21 @@ private fun autoSize(
     val hi = max ?: if (uniform && v.autoSizeMaxTextSize > 0) v.autoSizeMaxTextSize else maxOf(lo, (112 * sp).toInt())
     val st = step ?: if (uniform && v.autoSizeStepGranularity > 0) v.autoSizeStepGranularity else 1
     v.setAutoSizeTextTypeUniformWithConfiguration(minOf(lo, hi), hi, st, android.util.TypedValue.COMPLEX_UNIT_PX)
+}
+
+/**
+ * `autoSizePresetSizes` as an inline list ("12,14,18", in sp). Android takes this from an array resource, which a
+ * layout document has no way to name, so the sizes are written in the value itself. Entries that are not positive
+ * numbers are skipped; an empty result applies nothing.
+ */
+private val presetSizes: (com.morpho.core.parser.ViewBlueprint, Int) -> IntArray? = { bp, id ->
+    val sp = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1f, android.content.res.Resources.getSystem().displayMetrics)
+    bp.string(id)
+        ?.split(',')
+        ?.mapNotNull { it.trim().toFloatOrNull()?.takeIf { f -> f.isFinite() && f > 0f } }
+        ?.map { (it * sp).toInt().coerceAtLeast(1) }
+        ?.distinct()
+        ?.sorted()
+        ?.takeIf { it.isNotEmpty() }
+        ?.toIntArray()
 }
