@@ -98,6 +98,7 @@ public object MorphoLinter {
             }
         val issues = mutableListOf<LintIssue>()
         val ids = HashMap<String, String>()
+        val hashes = HashMap<Int, String>()
         val rootNode = root.optJSONObject("root")
         if (rootNode == null) {
             issues +=
@@ -110,7 +111,7 @@ public object MorphoLinter {
                     issues += LintIssue(LintIssue.Severity.WARNING, "$", "Unknown top-level key \"$k\"")
                 }
             }
-            visit(rootNode, "$.root", issues, ids)
+            visit(rootNode, "$.root", issues, ids, hashes)
         }
         return issues
     }
@@ -120,6 +121,7 @@ public object MorphoLinter {
         path: String,
         out: MutableList<LintIssue>,
         ids: MutableMap<String, String>,
+        hashes: MutableMap<Int, String>,
     ) {
         val type = node.optString("type", "")
         if (type.isEmpty()) {
@@ -130,6 +132,15 @@ public object MorphoLinter {
         node.optString("id", "").takeIf { it.isNotEmpty() }?.let { id ->
             val first = ids.putIfAbsent(id, path)
             if (first != null) out += LintIssue(LintIssue.Severity.ERROR, path, "Duplicate id \"$id\" (first used at $first)")
+            else {
+                // View ids are a 31-bit hash of the id string (they must stay the same between runs so saved state matches).
+                // Two different ids with the same hash would share one View id, so catch that at lint time.
+                val vid = com.morpho.core.inflate.ViewInflator.stableViewId(id)
+                val other = hashes.putIfAbsent(vid, id)
+                if (other != null && other != id) {
+                    out += LintIssue(LintIssue.Severity.ERROR, path, "Id \"$id\" has the same view id hash as \"$other\"; rename one")
+                }
+            }
         }
         val keys = node.keys()
         while (keys.hasNext()) {
@@ -163,7 +174,7 @@ public object MorphoLinter {
                     if (child == null) {
                         out += LintIssue(LintIssue.Severity.ERROR, p, "Child must be an object")
                     } else {
-                        visit(child, p, out, ids)
+                        visit(child, p, out, ids, hashes)
                     }
                 }
             }

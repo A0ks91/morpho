@@ -50,4 +50,10 @@ class MorphoLinterTest {
         val quoted = """{"version":1,"root":{"type":"TextView","attributes":{"text":"{{{{[[[[ \" {"}}}"""
         assertTrue(MorphoLinter.lint(quoted).none { it.message.contains("deeper") })
     }
+
+    @Test fun idsWithTheSameViewIdHashAreReported() {
+        // "Aa" and "BB" have the same String.hashCode.
+        val json = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","id":"Aa"},{"type":"TextView","id":"BB"}]}}"""
+        assertTrue(MorphoLinter.lint(json).any { it.message.contains("same view id hash") })
+    }
 }
