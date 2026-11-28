@@ -91,7 +91,7 @@ class ControlAndListTest {
         adapter.addHeader(header)
         val rv = RecyclerView(ctx).apply { layoutManager = LinearLayoutManager(ctx); this.adapter = adapter }
         adapter.submitList(listOf(Row(1, "one"), Row(2, "two")))
-        ShadowLooper.idleMainLooper(); Thread.sleep(100); ShadowLooper.idleMainLooper()
+        settleUntil { adapter.itemCount == 3 }
         assertEquals(3, adapter.itemCount)
         rv.measure(View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(500, View.MeasureSpec.EXACTLY))
         rv.layout(0, 0, 500, 500)
@@ -99,7 +99,17 @@ class ControlAndListTest {
         assertEquals("one", holderView.text.toString())
         holderView.performClick(); assertEquals(Row(1, "one"), clicked)
         adapter.submitList(listOf(Row(2, "TWO")))
-        ShadowLooper.idleMainLooper(); Thread.sleep(100); ShadowLooper.idleMainLooper()
+        settleUntil { adapter.itemCount == 2 }
         assertEquals(2, adapter.itemCount); assertEquals("TWO", adapter.itemAt(0)!!.name)
+    }
+
+    /** The list diff runs on a background executor: idle the main looper until the condition holds instead of sleeping a fixed time. */
+    private fun settleUntil(condition: () -> Boolean) {
+        val end = System.nanoTime() + 5_000_000_000L
+        while (!condition() && System.nanoTime() < end) {
+            ShadowLooper.idleMainLooper()
+            Thread.sleep(10)
+        }
+        ShadowLooper.idleMainLooper()
     }
 }
