@@ -208,6 +208,23 @@ public object MorphoModules {
         return true
     }
 
+    /**
+     * Deletes stored module files that no loaded module uses: older versions, unloaded modules and leftover
+     * temporary copies. Returns how many files were removed. Call it at app start or after an update.
+     */
+    @Synchronized
+    public fun cleanup(context: Context): Int {
+        val dir = File(context.applicationContext.codeCacheDir, "morpho-modules")
+        val keep = modules.values.map { "${it.name}-${it.sha256}." }
+        var removed = 0
+        for (f in dir.listFiles().orEmpty()) {
+            if (!f.isFile || keep.any { f.name.startsWith(it) && !f.name.endsWith(".tmp") }) continue
+            f.setWritable(true)
+            if (f.delete()) removed++
+        }
+        return removed
+    }
+
     // =========================================================================
     // Services: how modules change arbitrary app behavior, not just views
     // =========================================================================

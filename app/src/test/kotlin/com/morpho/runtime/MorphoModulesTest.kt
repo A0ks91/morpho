@@ -59,6 +59,21 @@ class MorphoModulesTest {
         assertEquals("v1-tamper", stored.readText())
     }
 
+    @Test fun cleanupRemovesOldVersionsAndTempFilesButKeepsTheLoadedOne() {
+        val (f1, sha1) = file("cleanup-v1")
+        val (f2, sha2) = file("cleanup-v2")
+        MorphoModules.load(ctx, "m", f1, ModuleV1::class.java.name, sha1, sameLoader)
+        MorphoModules.load(ctx, "m", f2, ModuleV2::class.java.name, sha2, sameLoader)
+        val dir = File(ctx.codeCacheDir, "morpho-modules")
+        File(dir, "m-$sha2.jar.tmp").writeText("partial")
+        File(dir, "gone-abc.jar").writeText("old unloaded module")
+        val removed = MorphoModules.cleanup(ctx)
+        assertEquals(3, removed)   // v1 copy, the tmp file, the unloaded module's copy
+        assertTrue(dir.listFiles()!!.any { it.name.startsWith("m-$sha2.") && !it.name.endsWith(".tmp") })
+        assertFalse(dir.listFiles()!!.any { it.name.startsWith("m-$sha1.") })
+        assertEquals(0, MorphoModules.cleanup(ctx))
+    }
+
     @Test fun loadRegistersAndUnloadRemoves() {
         val (f, sha) = file("v1")
         MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, sha, sameLoader)
