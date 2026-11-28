@@ -51,4 +51,23 @@ class InteractionStaleEventsTest {
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
         assertEquals(1, fired)
     }
+
+    @Test fun patchDroppingOneEventRemovesItsListenerAndKeepsTheOther() {
+        val view = Button(ctx)
+        val both = ViewBlueprint(
+            type = "Button", id = null,
+            interactKeys = intArrayOf(Attr.ON_CLICK, Attr.ON_LONG_CLICK),
+            interactActions = arrayOf(ActionBinding("count"), ActionBinding("count")),
+        )
+        val longOnly = ViewBlueprint(
+            type = "Button", id = null,
+            interactKeys = intArrayOf(Attr.ON_LONG_CLICK),
+            interactActions = arrayOf(ActionBinding("count")),
+        )
+        InteractionController().bind(view, both)
+        org.junit.Assert.assertTrue(view.hasOnClickListeners())
+        InteractionController().bind(view, longOnly)
+        org.junit.Assert.assertFalse("dropped onClick must not leave a click listener", view.hasOnClickListeners())
+        org.junit.Assert.assertTrue("onLongClick is still declared", view.performLongClick())
+    }
 }

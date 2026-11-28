@@ -45,6 +45,9 @@ public class ViewDataBinder {
 
     public fun bindViewModel(vm: Any): Unit = binder.bindViewModel(vm)
 
+    /** Stops listening to the view model. Call when the binder is dropped, so the model does not keep it alive. */
+    public fun close(): Unit = binder.close()
+
     public fun bind(
         view: View,
         expressions: IntArray,
@@ -139,6 +142,11 @@ private class ViewDataBinderImpl : PropertyObserver {
 
     private var removeVmObserver: (() -> Unit)? = null
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    fun close() {
+        removeVmObserver?.invoke()
+        removeVmObserver = null
+    }
 
     fun bindViewModel(vm: Any) {
         removeVmObserver?.invoke()

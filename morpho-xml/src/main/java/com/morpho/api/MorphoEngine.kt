@@ -77,7 +77,11 @@ public class MorphoEngine(
     // Bounded (review memory notes): least-recently-used binder evicted at 64.
     private val binders =
         object : LinkedHashMap<String, ViewDataBinder>(16, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ViewDataBinder>?): Boolean = size > 64
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ViewDataBinder>?): Boolean {
+                val evict = size > 64
+                if (evict) eldest?.value?.close()
+                return evict
+            }
         }
     private val bindersLock = Any()
     private val scope = CoroutineScope(dispatchers.default)

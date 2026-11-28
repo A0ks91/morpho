@@ -205,4 +205,21 @@ class ViewDataBinderTest {
         et.setText("typed")
         assertEquals("typed", vm.getValue("note"))
     }
+
+    @Test fun closeRemovesTheViewModelObserver() {
+        var observers = 0
+        val vm = object : com.morpho.core.bind.ObservableBindable {
+            override fun get(propId: Int): Any? = null
+            override fun set(propId: Int, value: Any?) {}
+            override fun addObserver(listener: () -> Unit): () -> Unit {
+                observers++
+                return { observers-- }
+            }
+        }
+        val b = ViewDataBinder()
+        b.bindViewModel(vm)
+        org.junit.Assert.assertEquals(1, observers)
+        b.close()
+        org.junit.Assert.assertEquals(0, observers)
+    }
 }

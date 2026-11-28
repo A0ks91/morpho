@@ -43,8 +43,32 @@ import com.morpho.core.view.ViewHooks
             clearEvents(view)
             return
         }
+        // A patch that drops one event must also drop that event's listener (it would stay and keep the view looking clickable).
+        (MorphoTags.getInteractionData(view) as? InteractionTag)?.let { old -> dropRemoved(view, old, tag) }
         MorphoTags.setInteractionData(view, tag)
         install(view, tag)
+    }
+
+    private fun dropRemoved(
+        view: View,
+        old: InteractionTag,
+        new: InteractionTag,
+    ) {
+        for (id in old.eventIds()) {
+            if (new.has(id)) continue
+            when (id) {
+                Attr.ON_CLICK -> view.setOnClickListener(null)
+                Attr.ON_LONG_CLICK -> view.setOnLongClickListener(null)
+                Attr.ON_KEY -> view.setOnKeyListener(null)
+                Attr.ON_SCROLL_CHANGED -> view.setOnScrollChangeListener(null)
+                Attr.ON_DRAG -> view.setOnDragListener(null)
+                Attr.ON_HOVER -> view.setOnHoverListener(null)
+                Attr.ON_GENERIC_MOTION -> view.setOnGenericMotionListener(null)
+                Attr.ON_CONTEXT_CLICK -> view.setOnContextClickListener(null)
+                Attr.ON_CHECKED_CHANGED -> (view as? CompoundButton)?.setOnCheckedChangeListener(null)
+                Attr.ON_EDITOR_ACTION -> (view as? TextView)?.setOnEditorActionListener(null)
+            }
+        }
     }
 
     /**
@@ -356,6 +380,8 @@ import com.morpho.core.view.ViewHooks
     }
 
     public fun has(id: Int): Boolean = get(id) != null
+
+    internal fun eventIds(): IntArray = ids
 
     public fun with(
         id: Int,
