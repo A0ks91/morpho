@@ -67,4 +67,33 @@ class HotReloadTest {
         assertTrue(r.checkOnce())    // next change still delivered
         assertEquals(2, calls)
     }
+
+    @Test fun aPatchChangesTheLayoutAndAStalePatchKeepsIt() {
+        val r = reload(true)
+        body = "<a>one</a>\n<b>two</b>"
+        assertFalse(r.applyPatch(patchOf("x", "y")))     // no baseline yet
+        r.checkOnce()
+        val next = "<a>one</a>\n<b>TWO</b>"
+        val good = com.morpho.core.patch.LayoutPatch(
+            com.morpho.core.patch.LayoutPatcher.sha256(body),
+            com.morpho.core.patch.LayoutPatcher.sha256(next),
+            listOf(com.morpho.core.patch.TextEdit(2, 4, 2, 7, "TWO")),
+        )
+        assertTrue(r.applyPatch(good))
+        assertEquals(listOf(next), seen)
+        assertFalse(r.applyPatch(good))                   // base is now different: rejected, nothing delivered
+        assertEquals(listOf(next), seen)
+    }
+
+    @Test fun aPatchIsIgnoredInNonDebuggableApps() {
+        val r = reload(false)
+        assertFalse(r.applyPatch(patchOf("a", "b")))
+        assertTrue(seen.isEmpty())
+    }
+
+    private fun patchOf(from: String, to: String) = com.morpho.core.patch.LayoutPatch(
+        com.morpho.core.patch.LayoutPatcher.sha256(from),
+        com.morpho.core.patch.LayoutPatcher.sha256(to),
+        listOf(com.morpho.core.patch.TextEdit(1, 1, 1, 2, to)),
+    )
 }

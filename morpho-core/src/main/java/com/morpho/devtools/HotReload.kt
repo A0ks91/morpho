@@ -61,6 +61,26 @@ public class HotReload(
         return true
     }
 
+    /**
+     * Applies a text patch to the layout the last poll saw and calls [onChange] with the result. Returns false, with
+     * the current layout kept, when there is no baseline yet, the app is not debuggable, the patch is rejected (stale
+     * base, bad position, overlap, wrong hash) or [onChange] throws. This path only handles layout text.
+     */
+    public fun applyPatch(patch: com.morpho.core.patch.LayoutPatch): Boolean {
+        if (!enabled) return false
+        val current = lastBody ?: return false
+        val result = com.morpho.core.patch.LayoutPatcher.apply(current, patch)
+        if (result !is com.morpho.core.patch.PatchResult.Applied) return false
+        try {
+            onChange(result.text)
+        } catch (e: Exception) {
+            android.util.Log.w("HotReload", "onChange failed for the patched layout", e)
+            return false
+        }
+        lastBody = result.text
+        return true
+    }
+
     public fun start(scope: CoroutineScope) {
         if (!enabled || job?.isActive == true) return
         job =
