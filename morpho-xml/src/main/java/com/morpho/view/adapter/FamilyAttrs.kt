@@ -221,6 +221,7 @@ import java.util.concurrent.ConcurrentHashMap
     public fun register(rows: List<FamilyAttr<*, *>>) {
         if (table.any { it === rows.firstOrNull() }) return
         table.addAll(rows)
+        com.morpho.core.parser.RareAttrIndex.add(IntArray(rows.size) { rows[it].attrId })
         byClass.clear()
         version++
     }
@@ -244,12 +245,8 @@ import java.util.concurrent.ConcurrentHashMap
         bp: ViewBlueprint,
     ): Plan {
         val cr = classRows(cls)
-        // Few rows and many attrs: asking each row is cheaper than looking up each attr.
-        if (cr.rows.size <= bp.getAttrCount()) {
-            val matched = cr.rows.filter { bp.hasAttr(it.attrId) }.toTypedArray()
-            return Plan(cls, version, matched)
-        }
-        val keys = bp.attrKeys()
+        // The blueprint already holds only its rare keys (worked out when it was compiled).
+        val keys = bp.rareAttrKeys()
         var hit = IntArray(8)
         var n = 0
         for (k in keys) {
@@ -273,6 +270,7 @@ import java.util.concurrent.ConcurrentHashMap
     ) {
         val cls = view.javaClass
         if (classRows(cls).rows.isEmpty()) return
+        if (bp.rareAttrKeys().isEmpty()) return
         var plan = bp.handlerPlan as? Plan
         if (plan == null || plan.cls !== cls || plan.version != version) {
             plan = plan(cls, bp)

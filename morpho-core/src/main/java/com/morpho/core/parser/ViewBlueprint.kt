@@ -26,11 +26,38 @@ public data class ViewBlueprint(
 ) {
     public fun deepCopy(): ViewBlueprint {
         val newAttrs = attrs.clone()
-        return copy(
-            attrs = newAttrs,
-            typedAttrs = typedAttrs?.copy(),
-            packedAttrs = packedAttrs?.copy(),
-        )
+        val copy =
+            copy(
+                attrs = newAttrs,
+                typedAttrs = typedAttrs?.copy(),
+                packedAttrs = packedAttrs?.copy(),
+            )
+        // The copy holds the same attributes, so what was worked out for them still applies.
+        copy.rareKeys = rareKeys
+        copy.rareVersion = rareVersion
+        return copy
+    }
+
+    @Volatile
+    private var rareKeys: IntArray? = null
+
+    @Volatile
+    private var rareVersion: Int = -1
+
+    /**
+     * The sorted, distinct attribute keys of this node that some view set handles as a rare attr (see [RareAttrIndex]).
+     * The compiler asks once when it builds the node, so a first inflate does no scan; a node built before the
+     * view sets registered, or after they grew, works it out on first use. Any attribute change drops it.
+     */
+    @com.morpho.annot.MorphoInternalApi
+    public fun rareAttrKeys(): IntArray {
+        val v = RareAttrIndex.version
+        val known = rareKeys
+        if (known != null && rareVersion == v) return known
+        val found = RareAttrIndex.filter(attrKeys())
+        rareKeys = found
+        rareVersion = v
+        return found
     }
 
     /**
@@ -128,6 +155,7 @@ public data class ViewBlueprint(
     ) {
         attrs.put(keyId, value)
         handlerPlan = null
+        rareKeys = null
     }
 
     /** True when any store (packed, typed or sparse) holds [keyId]. */
@@ -151,6 +179,7 @@ public data class ViewBlueprint(
         val value = attrs.valueAt(idx)
         attrs.removeAt(idx)
         handlerPlan = null
+        rareKeys = null
         return value
     }
 
@@ -279,5 +308,41 @@ public data class Margins(
     public companion object {
         /** Shared all-zero margins; immutable, safe to reuse. */
         public val ZERO: Margins = Margins()
+    }
+}
+
+/** The attribute ids that view sets handle through per-class rows. View sets add theirs when they register. */
+@com.morpho.annot.MorphoInternalApi
+public object RareAttrIndex {
+    @Volatile
+    private var ids: IntArray = IntArray(0)
+
+    /** Bumped whenever ids are added, so per-node results computed earlier are redone. */
+    @Volatile
+    public var version: Int = 0
+        private set
+
+    @Synchronized
+    public fun add(newIds: IntArray) {
+        val merged = (ids.asList() + newIds.asList()).distinct().sorted().toIntArray()
+        if (merged.size == ids.size) return
+        ids = merged
+        version++
+    }
+
+    /** [keys] reduced to the ones in the index, sorted and without repeats. */
+    public fun filter(keys: IntArray): IntArray {
+        val index = ids
+        var out = IntArray(4)
+        var n = 0
+        for (k in keys) {
+            if (java.util.Arrays.binarySearch(index, k) < 0) continue
+            if (n == out.size) out = out.copyOf(n * 2)
+            out[n++] = k
+        }
+        java.util.Arrays.sort(out, 0, n)
+        var unique = 0
+        for (i in 0 until n) if (i == 0 || out[i] != out[i - 1]) out[unique++] = out[i]
+        return out.copyOf(unique)
     }
 }

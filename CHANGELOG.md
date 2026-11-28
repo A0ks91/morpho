@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- The rare attrs of a node are found when the layout is compiled (a sorted key list on the blueprint), so a first inflate no longer scans the node; a node with none skips the rare-attr step entirely.
 - Compose native Spinner looks like the classic Spinner (value, drop arrow, underline) instead of an outlined button; opening and selection behave as before.
 - Compose native TextView `lines` is now exact (it reserves that many lines, not only a maximum), and `minLines` is read.
 - Compose native ChipGroup no longer uses the experimental FlowRow and FilterChip: it has its own wrapping layout and a selectable chip made from stable APIs (same selection and action behavior).

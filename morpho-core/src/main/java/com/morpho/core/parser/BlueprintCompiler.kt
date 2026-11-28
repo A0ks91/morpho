@@ -44,7 +44,7 @@ public class BlueprintCompiler {
                 for (c in kids) out.add(compile(c))
                 out
             }
-        return ViewBlueprint(
+        val bp = ViewBlueprint(
             type = n.type,
             id = n.id,
             persistence = n.persistence,
@@ -59,6 +59,8 @@ public class BlueprintCompiler {
             children = children,
             flags = flags,
         )
+        bp.rareAttrKeys() // worked out here so a first inflate does no scan
+        return bp
     }
 
     /** The three attribute stores from one pass over the map: each name is resolved once. */
@@ -193,23 +195,26 @@ public class BlueprintCompiler {
             }
         }
 
+        val blueprint =
+            ViewBlueprint(
+                type = node.type,
+                id = node.id,
+                persistence = node.persistence,
+                attrs = attrs,
+                typedAttrs = typedAttrs,
+                packedAttrs = packedAttrs,
+                interactKeys = iKeys,
+                interactActions = iActions,
+                accessKeys = aKeys,
+                accessValues = aValues,
+                layoutParams = compileLayoutParams(node.layoutParams ?: emptyMap()),
+                children = children.map { it.blueprint },
+                flags = flags,
+            )
+        blueprint.rareAttrKeys() // worked out here so a first inflate does no scan
+
         return CompiledLayout(
-            blueprint =
-                ViewBlueprint(
-                    type = node.type,
-                    id = node.id,
-                    persistence = node.persistence,
-                    attrs = attrs,
-                    typedAttrs = typedAttrs,
-                    packedAttrs = packedAttrs,
-                    interactKeys = iKeys,
-                    interactActions = iActions,
-                    accessKeys = aKeys,
-                    accessValues = aValues,
-                    layoutParams = compileLayoutParams(node.layoutParams ?: emptyMap()),
-                    children = children.map { it.blueprint },
-                    flags = flags,
-                ),
+            blueprint = blueprint,
             dataVariables = dataVariables,
             bindings = allBindings,
         )

@@ -53,4 +53,26 @@ class FamilyAttrsPlanTest {
         FamilyAttrs.restore(v)
         assertEquals("", v.text.toString())
     }
+
+    @Test fun rareKeysAreWorkedOutWhenTheNodeIsCompiled() {
+        val withRare = bp("\"firstBaselineToTopHeight\":300,\"alpha\":0.5")
+        assertEquals(listOf(Attr.S5_FIRST_BASELINE_TO_TOP_HEIGHT), withRare.rareAttrKeys().toList())
+        assertEquals(0, bp("\"alpha\":0.5").rareAttrKeys().size)
+    }
+
+    @Test fun aNodeWithNoRareAttrBuildsNoPlanAndStillInflatesFine() {
+        val b = bp("\"alpha\":0.5")
+        TextView(ctx).also { FamilyAttrs.apply(it, b) }
+        assertNull(b.handlerPlan)
+    }
+
+    @Test fun rareKeysFollowAttrChangesAndSurviveADeepCopy() {
+        val b = bp("\"alpha\":0.5")
+        assertEquals(0, b.rareAttrKeys().size)
+        b.setAttr(Attr.S5_FIRST_BASELINE_TO_TOP_HEIGHT, 300)
+        assertEquals(1, b.rareAttrKeys().size)
+        assertEquals(1, b.deepCopy().rareAttrKeys().size)
+        b.removeAttr(Attr.S5_FIRST_BASELINE_TO_TOP_HEIGHT)
+        assertEquals(0, b.rareAttrKeys().size)
+    }
 }
