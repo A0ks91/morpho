@@ -226,6 +226,36 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val S3_THUMB_ICON_SIZE: Int = 1829
+    public const val S3_THUMB_ICON_TINT: Int = 1830
+    public const val S3_TRACK_DECORATION_TINT: Int = 1831
+    public const val S3_ERROR_SHOWN: Int = 1832
+    public const val S3_ERROR_ACCESSIBILITY_LABEL: Int = 1833
+    public const val S3_BUTTON_ICON_TINT: Int = 1834
+    public const val S3_EXPANDED_TITLE_MARGIN_START: Int = 1835
+    public const val S3_EXPANDED_TITLE_MARGIN_TOP: Int = 1836
+    public const val S3_EXPANDED_TITLE_MARGIN_END: Int = 1837
+    public const val S3_EXPANDED_TITLE_MARGIN_BOTTOM: Int = 1838
+    public const val S3_EXPANDED_TITLE_SPACING: Int = 1839
+    public const val S3_TITLE_MAX_LINES: Int = 1840
+    public const val S3_EXTRA_MULTILINE_HEIGHT_ENABLED: Int = 1841
+    public const val S3_FORCE_APPLY_SYSTEM_WINDOW_INSET_TOP: Int = 1842
+    public const val S3_SCRIM_VISIBLE_HEIGHT_TRIGGER: Int = 1843
+    public const val S3_SCRIM_ANIMATION_DURATION: Int = 1844
+    public const val S3_MIN_EMS: Int = 1845
+    public const val S3_MAX_EMS: Int = 1846
+    public const val S3_HINT_MAX_LINES: Int = 1847
+    public const val S3_ERROR_ENABLED: Int = 1848
+    public const val S3_HELPER_TEXT_ENABLED: Int = 1849
+    public const val S3_START_ICON_MIN_SIZE: Int = 1850
+    public const val S3_END_ICON_MIN_SIZE: Int = 1851
+    public const val S3_TITLE_MARGIN_START: Int = 1852
+    public const val S3_TITLE_MARGIN_TOP: Int = 1853
+    public const val S3_TITLE_MARGIN_END: Int = 1854
+    public const val S3_TITLE_MARGIN_BOTTOM: Int = 1855
+    public const val S3_LOGO_DESCRIPTION: Int = 1856
+    public const val S3_COLLAPSE_CONTENT_DESCRIPTION: Int = 1857
+    public const val S3_SIMPLE_ITEM_SELECTED_COLOR: Int = 1858
     public const val S2_SUBMENU_DIVIDERS_ENABLED: Int = 1814
     public const val S2_ITEM_SPACING: Int = 1815
     public const val S2_FAB_CRADLE_MARGIN: Int = 1816
@@ -1039,6 +1069,36 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            S3_THUMB_ICON_SIZE to "thumbIconSize",
+            S3_THUMB_ICON_TINT to "thumbIconTint",
+            S3_TRACK_DECORATION_TINT to "trackDecorationTint",
+            S3_ERROR_SHOWN to "errorShown",
+            S3_ERROR_ACCESSIBILITY_LABEL to "errorAccessibilityLabel",
+            S3_BUTTON_ICON_TINT to "buttonIconTint",
+            S3_EXPANDED_TITLE_MARGIN_START to "expandedTitleMarginStart",
+            S3_EXPANDED_TITLE_MARGIN_TOP to "expandedTitleMarginTop",
+            S3_EXPANDED_TITLE_MARGIN_END to "expandedTitleMarginEnd",
+            S3_EXPANDED_TITLE_MARGIN_BOTTOM to "expandedTitleMarginBottom",
+            S3_EXPANDED_TITLE_SPACING to "expandedTitleSpacing",
+            S3_TITLE_MAX_LINES to "titleMaxLines",
+            S3_EXTRA_MULTILINE_HEIGHT_ENABLED to "extraMultilineHeightEnabled",
+            S3_FORCE_APPLY_SYSTEM_WINDOW_INSET_TOP to "forceApplySystemWindowInsetTop",
+            S3_SCRIM_VISIBLE_HEIGHT_TRIGGER to "scrimVisibleHeightTrigger",
+            S3_SCRIM_ANIMATION_DURATION to "scrimAnimationDuration",
+            S3_MIN_EMS to "minEms",
+            S3_MAX_EMS to "maxEms",
+            S3_HINT_MAX_LINES to "hintMaxLines",
+            S3_ERROR_ENABLED to "errorEnabled",
+            S3_HELPER_TEXT_ENABLED to "helperTextEnabled",
+            S3_START_ICON_MIN_SIZE to "startIconMinSize",
+            S3_END_ICON_MIN_SIZE to "endIconMinSize",
+            S3_TITLE_MARGIN_START to "titleMarginStart",
+            S3_TITLE_MARGIN_TOP to "titleMarginTop",
+            S3_TITLE_MARGIN_END to "titleMarginEnd",
+            S3_TITLE_MARGIN_BOTTOM to "titleMarginBottom",
+            S3_LOGO_DESCRIPTION to "logoDescription",
+            S3_COLLAPSE_CONTENT_DESCRIPTION to "collapseContentDescription",
+            S3_SIMPLE_ITEM_SELECTED_COLOR to "simpleItemSelectedColor",
             S2_SUBMENU_DIVIDERS_ENABLED to "submenuDividersEnabled",
             S2_ITEM_SPACING to "itemSpacing",
             S2_FAB_CRADLE_MARGIN to "fabCradleMargin",
