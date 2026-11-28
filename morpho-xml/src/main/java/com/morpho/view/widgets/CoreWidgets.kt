@@ -52,6 +52,7 @@ import com.morpho.view.adapter.WebViewAdapter
         reg("ScrollView", ScrollViewAdapter())
         reg("RecyclerView", RecyclerViewAdapter())
         reg("FrameLayout", FrameLayoutAdapter())
+        reg("ViewGroup", FrameLayoutAdapter())
         reg("GridLayout", GridLayoutAdapter())
         reg("HorizontalScrollView", HorizontalScrollViewAdapter())
         reg("NestedScrollView", NestedScrollViewAdapter())

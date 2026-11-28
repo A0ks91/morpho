@@ -152,6 +152,7 @@ VideoView VideoViewAdapter android.widget.VideoView
 View SimpleViewAdapter android.view.View
 ViewAnimator SubclassAdapter android.widget.ViewAnimator
 ViewFlipper SimpleViewAdapter android.widget.ViewFlipper
+ViewGroup FrameLayoutAdapter android.widget.FrameLayout
 ViewPager SimpleViewAdapter androidx.viewpager.widget.ViewPager
 ViewPager2 ViewPager2Adapter androidx.viewpager2.widget.ViewPager2
 ViewStub SimpleViewAdapter android.view.ViewStub
