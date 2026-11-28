@@ -9,6 +9,8 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public object AppCompatAttrRows {
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
+        row<androidx.appcompat.widget.SwitchCompat, String>(Attr.S7_THUMB, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.thumbDrawable = it } }),
+        row<androidx.appcompat.widget.SwitchCompat, String>(Attr.S7_TRACK, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.trackDrawable = it } }),
         row<androidx.appcompat.widget.LinearLayoutCompat, Float>(Attr.S5_WEIGHT_SUM, flt, { it.weightSum }, { v, x -> v.weightSum = x }),
         row<androidx.appcompat.widget.LinearLayoutCompat, Boolean>(Attr.S5_BASELINE_ALIGNED, flag, { it.isBaselineAligned }, { v, x -> v.isBaselineAligned = x }),
         row<androidx.appcompat.widget.LinearLayoutCompat, Boolean>(Attr.S5_MEASURE_WITH_LARGEST_CHILD, flag, { it.isMeasureWithLargestChildEnabled }, { v, x -> v.isMeasureWithLargestChildEnabled = x }),

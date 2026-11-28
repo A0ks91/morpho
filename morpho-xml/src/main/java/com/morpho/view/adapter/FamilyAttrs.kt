@@ -89,6 +89,9 @@ import java.util.concurrent.ConcurrentHashMap
     bp.string(id)?.trim()?.takeIf { it.isNotEmpty() }?.let { java.util.Locale.forLanguageTag(it.replace('_', '-')) }
 }
 
+/** A resource reference kept as text, resolved with the view's own context when it is applied (drawables and styles). */
+@com.morpho.annot.MorphoInternalApi public val ref: (ViewBlueprint, Int) -> String? = { bp, id -> bp.string(id) }
+
 @com.morpho.annot.MorphoInternalApi public val text: (ViewBlueprint, Int) -> CharSequence? = { bp, id -> bp.string(id) }
 
 @com.morpho.annot.MorphoInternalApi public val scaleTypes: Map<String, ImageView.ScaleType> =

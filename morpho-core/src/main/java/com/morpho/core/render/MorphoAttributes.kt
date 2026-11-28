@@ -226,6 +226,34 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val S7_THUMB: Int = 1917
+    public const val S7_TRACK: Int = 1918
+    public const val S7_THUMB_ICON: Int = 1891
+    public const val S7_TRACK_DECORATION: Int = 1892
+    public const val S7_BUTTON_ICON: Int = 1893
+    public const val S7_ERROR_ICON_DRAWABLE: Int = 1894
+    public const val S7_COLLAPSE_ICON: Int = 1895
+    public const val S7_STATUS_BAR_FOREGROUND: Int = 1896
+    public const val S7_OVERFLOW_BUTTON_ICON: Int = 1897
+    public const val S7_ITEM_TEXT_APPEARANCE_ACTIVE: Int = 1898
+    public const val S7_ITEM_TEXT_APPEARANCE_INACTIVE: Int = 1899
+    public const val S7_HORIZONTAL_ITEM_TEXT_APPEARANCE_ACTIVE: Int = 1900
+    public const val S7_HORIZONTAL_ITEM_TEXT_APPEARANCE_INACTIVE: Int = 1901
+    public const val S7_ITEM_TEXT_APPEARANCE: Int = 1902
+    public const val S7_PLACEHOLDER_TEXT_APPEARANCE: Int = 1903
+    public const val S7_ERROR_TEXT_APPEARANCE: Int = 1904
+    public const val S7_HELPER_TEXT_TEXT_APPEARANCE: Int = 1905
+    public const val S7_HINT_TEXT_APPEARANCE: Int = 1906
+    public const val S7_COUNTER_TEXT_APPEARANCE: Int = 1907
+    public const val S7_COUNTER_OVERFLOW_TEXT_APPEARANCE: Int = 1908
+    public const val S7_PREFIX_TEXT_APPEARANCE: Int = 1909
+    public const val S7_SUFFIX_TEXT_APPEARANCE: Int = 1910
+    public const val S7_COLLAPSED_TITLE_TEXT_APPEARANCE: Int = 1911
+    public const val S7_EXPANDED_TITLE_TEXT_APPEARANCE: Int = 1912
+    public const val S7_COLLAPSED_SUBTITLE_TEXT_APPEARANCE: Int = 1913
+    public const val S7_EXPANDED_SUBTITLE_TEXT_APPEARANCE: Int = 1914
+    public const val S7_TITLE_TEXT_APPEARANCE: Int = 1915
+    public const val S7_SUBTITLE_TEXT_APPEARANCE: Int = 1916
     public const val S6_ITEM_HORIZONTAL_PADDING: Int = 1881
     public const val S6_ITEM_VERTICAL_PADDING: Int = 1882
     public const val S6_ITEM_ICON_PADDING: Int = 1883
@@ -1100,6 +1128,34 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            S7_THUMB to "thumb",
+            S7_TRACK to "track",
+            S7_THUMB_ICON to "thumbIcon",
+            S7_TRACK_DECORATION to "trackDecoration",
+            S7_BUTTON_ICON to "buttonIcon",
+            S7_ERROR_ICON_DRAWABLE to "errorIconDrawable",
+            S7_COLLAPSE_ICON to "collapseIcon",
+            S7_STATUS_BAR_FOREGROUND to "statusBarForeground",
+            S7_OVERFLOW_BUTTON_ICON to "overflowButtonIcon",
+            S7_ITEM_TEXT_APPEARANCE_ACTIVE to "itemTextAppearanceActive",
+            S7_ITEM_TEXT_APPEARANCE_INACTIVE to "itemTextAppearanceInactive",
+            S7_HORIZONTAL_ITEM_TEXT_APPEARANCE_ACTIVE to "horizontalItemTextAppearanceActive",
+            S7_HORIZONTAL_ITEM_TEXT_APPEARANCE_INACTIVE to "horizontalItemTextAppearanceInactive",
+            S7_ITEM_TEXT_APPEARANCE to "itemTextAppearance",
+            S7_PLACEHOLDER_TEXT_APPEARANCE to "placeholderTextAppearance",
+            S7_ERROR_TEXT_APPEARANCE to "errorTextAppearance",
+            S7_HELPER_TEXT_TEXT_APPEARANCE to "helperTextTextAppearance",
+            S7_HINT_TEXT_APPEARANCE to "hintTextAppearance",
+            S7_COUNTER_TEXT_APPEARANCE to "counterTextAppearance",
+            S7_COUNTER_OVERFLOW_TEXT_APPEARANCE to "counterOverflowTextAppearance",
+            S7_PREFIX_TEXT_APPEARANCE to "prefixTextAppearance",
+            S7_SUFFIX_TEXT_APPEARANCE to "suffixTextAppearance",
+            S7_COLLAPSED_TITLE_TEXT_APPEARANCE to "collapsedTitleTextAppearance",
+            S7_EXPANDED_TITLE_TEXT_APPEARANCE to "expandedTitleTextAppearance",
+            S7_COLLAPSED_SUBTITLE_TEXT_APPEARANCE to "collapsedSubtitleTextAppearance",
+            S7_EXPANDED_SUBTITLE_TEXT_APPEARANCE to "expandedSubtitleTextAppearance",
+            S7_TITLE_TEXT_APPEARANCE to "titleTextAppearance",
+            S7_SUBTITLE_TEXT_APPEARANCE to "subtitleTextAppearance",
             S6_ITEM_HORIZONTAL_PADDING to "itemHorizontalPadding",
             S6_ITEM_VERTICAL_PADDING to "itemVerticalPadding",
             S6_ITEM_ICON_PADDING to "itemIconPadding",
