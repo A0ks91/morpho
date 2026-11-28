@@ -109,6 +109,16 @@ import com.morpho.core.render.Attr
 
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
+        row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_ITEM_HORIZONTAL_PADDING, int, { it.itemHorizontalPadding }, { v, x -> v.itemHorizontalPadding = x }),
+        row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_ITEM_VERTICAL_PADDING, int, { it.itemVerticalPadding }, { v, x -> v.itemVerticalPadding = x }),
+        row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_ITEM_ICON_PADDING, int, { it.itemIconPadding }, { v, x -> v.itemIconPadding = x }),
+        row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_ITEM_MAX_LINES, int, { it.itemMaxLines }, { v, x -> v.itemMaxLines = x }),
+        row<com.google.android.material.navigation.NavigationView, Boolean>(Attr.S6_TOP_INSET_SCRIM_ENABLED, flag, { it.isTopInsetScrimEnabled }, { v, x -> v.isTopInsetScrimEnabled = x }),
+        row<com.google.android.material.navigation.NavigationView, Boolean>(Attr.S6_BOTTOM_INSET_SCRIM_ENABLED, flag, { it.isBottomInsetScrimEnabled }, { v, x -> v.isBottomInsetScrimEnabled = x }),
+        row<com.google.android.material.navigation.NavigationView, Boolean>(Attr.S6_START_INSET_SCRIM_ENABLED, flag, { it.isStartInsetScrimEnabled }, { v, x -> v.isStartInsetScrimEnabled = x }),
+        row<com.google.android.material.navigation.NavigationView, Boolean>(Attr.S6_END_INSET_SCRIM_ENABLED, flag, { it.isEndInsetScrimEnabled }, { v, x -> v.isEndInsetScrimEnabled = x }),
+        row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_SUBHEADER_INSET_START, int, { it.subheaderInsetStart }, { v, x -> v.subheaderInsetStart = x }),
+        row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_SUBHEADER_INSET_END, int, { it.subheaderInsetEnd }, { v, x -> v.subheaderInsetEnd = x }),
         row<com.google.android.material.progressindicator.LinearProgressIndicator, Int>(Attr.S4_TRACK_INNER_CORNER_RADIUS, int, { it.trackInnerCornerRadius }, { v, x -> v.trackInnerCornerRadius = x }),
         row<com.google.android.material.progressindicator.LinearProgressIndicator, Int>(Attr.S4_TRACK_STOP_INDICATOR_PADDING, int, { it.trackStopIndicatorPadding }, { v, x -> v.trackStopIndicatorPadding = x }),
         row<com.google.android.material.progressindicator.CircularProgressIndicator, Int>(Attr.S4_INDICATOR_INSET, int, { it.indicatorInset }, { v, x -> v.indicatorInset = x }),

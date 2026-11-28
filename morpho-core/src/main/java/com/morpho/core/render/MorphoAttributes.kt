@@ -226,6 +226,16 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val S6_ITEM_HORIZONTAL_PADDING: Int = 1881
+    public const val S6_ITEM_VERTICAL_PADDING: Int = 1882
+    public const val S6_ITEM_ICON_PADDING: Int = 1883
+    public const val S6_ITEM_MAX_LINES: Int = 1884
+    public const val S6_TOP_INSET_SCRIM_ENABLED: Int = 1885
+    public const val S6_BOTTOM_INSET_SCRIM_ENABLED: Int = 1886
+    public const val S6_START_INSET_SCRIM_ENABLED: Int = 1887
+    public const val S6_END_INSET_SCRIM_ENABLED: Int = 1888
+    public const val S6_SUBHEADER_INSET_START: Int = 1889
+    public const val S6_SUBHEADER_INSET_END: Int = 1890
     public const val S5_WEIGHT_SUM: Int = 1868
     public const val S5_BASELINE_ALIGNED: Int = 1869
     public const val S5_MEASURE_WITH_LARGEST_CHILD: Int = 1871
@@ -1090,6 +1100,16 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            S6_ITEM_HORIZONTAL_PADDING to "itemHorizontalPadding",
+            S6_ITEM_VERTICAL_PADDING to "itemVerticalPadding",
+            S6_ITEM_ICON_PADDING to "itemIconPadding",
+            S6_ITEM_MAX_LINES to "itemMaxLines",
+            S6_TOP_INSET_SCRIM_ENABLED to "topInsetScrimEnabled",
+            S6_BOTTOM_INSET_SCRIM_ENABLED to "bottomInsetScrimEnabled",
+            S6_START_INSET_SCRIM_ENABLED to "startInsetScrimEnabled",
+            S6_END_INSET_SCRIM_ENABLED to "endInsetScrimEnabled",
+            S6_SUBHEADER_INSET_START to "subheaderInsetStart",
+            S6_SUBHEADER_INSET_END to "subheaderInsetEnd",
             S5_WEIGHT_SUM to "weightSum",
             S5_BASELINE_ALIGNED to "baselineAligned",
             S5_MEASURE_WITH_LARGEST_CHILD to "measureWithLargestChild",
