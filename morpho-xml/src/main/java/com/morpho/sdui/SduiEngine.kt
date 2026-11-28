@@ -172,15 +172,31 @@ public class SduiEngine(
                 pendingRequests.remove(cacheKey, existing)
             }
 
-            try {
-                val json = fetchWithRetry(path, variant, cacheKey)
-                val (callbacks, _) = finish(cacheKey, pending)
-                callbacks.forEach { it(json) }
-            } catch (e: Exception) {
-                Log.e("SduiEngine", "Failed to fetch layout: $path", e)
-                metrics.networkErrors.incrementAndGet()
-                val (_, errors) = finish(cacheKey, pending)
-                errors.forEach { it(e) }
+            val json =
+                try {
+                    fetchWithRetry(path, variant, cacheKey)
+                } catch (e: Exception) {
+                    Log.e("SduiEngine", "Failed to fetch layout: $path", e)
+                    metrics.networkErrors.incrementAndGet()
+                    val (_, errors) = finish(cacheKey, pending)
+                    // One failing callback must not skip the rest.
+                    errors.forEach { cb ->
+                        try {
+                            cb(e)
+                        } catch (t: Exception) {
+                            Log.e("SduiEngine", "onError callback threw", t)
+                        }
+                    }
+                    return@launch
+                }
+            val (callbacks, _) = finish(cacheKey, pending)
+            // The fetch worked: an app callback that throws is the app's bug, not a fetch failure, and must not stop the others.
+            callbacks.forEach { cb ->
+                try {
+                    cb(json)
+                } catch (t: Exception) {
+                    Log.e("SduiEngine", "onSuccess callback threw", t)
+                }
             }
         }
     }

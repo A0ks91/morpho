@@ -59,4 +59,15 @@ class SduiDedupTtlTest {
         while (c.calls.get() < 2 && System.currentTimeMillis() < deadline) Thread.sleep(20)
         assertEquals(2, c.calls.get())
     }
+
+    @Test fun throwingSuccessCallbackNeitherFiresErrorNorBlocksOthers() {
+        val e = engine(SlowClient(delayMs = 150))
+        val done = CountDownLatch(2)
+        val errors = AtomicInteger()
+        e.fetchLayout("boom", onSuccess = { done.countDown(); throw IllegalStateException("app bug") }, onError = { errors.incrementAndGet() })
+        e.fetchLayout("boom", onSuccess = { done.countDown() }, onError = { errors.incrementAndGet() })
+        assertTrue("second callback lost", done.await(10, TimeUnit.SECONDS))
+        Thread.sleep(100)
+        assertEquals("success callback failure must not reach onError", 0, errors.get())
+    }
 }

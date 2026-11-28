@@ -135,7 +135,7 @@ internal fun RenderChipGroup(
                     .clip(shape)
                     .background(if (on) scheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
                     .border(1.dp, if (on) androidx.compose.ui.graphics.Color.Transparent else scheme.outline, shape)
-                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Checkbox) {
+                    .selectable(selected = on, role = if (spec.singleSelection) androidx.compose.ui.semantics.Role.RadioButton else androidx.compose.ui.semantics.Role.Checkbox) {
                         val next = !on
                         checked = if (spec.singleSelection) setOf(i) else if (next) checked + i else checked - i
                         spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:$i" else "$a:$i:$next") }

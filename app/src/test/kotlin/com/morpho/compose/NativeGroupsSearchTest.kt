@@ -129,4 +129,26 @@ class NativeGroupsSearchTest {
         val rights = (1..6).map { rule.onNodeWithText("Chip number $it").fetchSemanticsNode().boundsInRoot.right }
         assertTrue("no chip may overflow the container", rights.all { it <= rule.density.run { 220.dp.toPx() } + 1f })
     }
+
+    private fun roleOf(text: String) =
+        rule.onNodeWithText(text).fetchSemanticsNode().let { n ->
+            var cur: androidx.compose.ui.semantics.SemanticsNode? = n
+            var role: androidx.compose.ui.semantics.Role? = null
+            while (cur != null && role == null) {
+                role = (if (androidx.compose.ui.semantics.SemanticsProperties.Role in cur.config) cur.config[androidx.compose.ui.semantics.SemanticsProperties.Role] else null)
+                cur = cur.parent
+            }
+            role
+        }
+
+    @Test fun singleSelectionChipsAreRadioButtons() {
+        rule.setContent { MorphoNative(map(chips)) }
+        assertEquals(androidx.compose.ui.semantics.Role.RadioButton, roleOf("One"))
+    }
+
+    @Test fun multiSelectionChipsAreCheckboxes() {
+        val multi = map(chips.replace("\"singleSelection\":true", "\"singleSelection\":false"))
+        rule.setContent { MorphoNative(multi) }
+        assertEquals(androidx.compose.ui.semantics.Role.Checkbox, roleOf("One"))
+    }
 }

@@ -20,6 +20,15 @@ import com.morpho.view.adapter.ViewPropertyApplier
         val statusBarBackground = blueprint.getIntAttr(Attr.STATUS_BAR_BACKGROUND)
         if (statusBarBackground != 0) {
             view.setStatusBarBackground(ColorDrawable(statusBarBackground))
+            synchronized(applied) { applied.add(view) }
         }
     }
+
+    /** Only a background this adapter set is cleared, so a theme's own status bar background stays. */
+    override fun resetForPool(view: CoordinatorLayout) {
+        val ours = synchronized(applied) { applied.remove(view) }
+        if (ours) view.setStatusBarBackground(null as android.graphics.drawable.Drawable?)
+    }
+
+    private val applied: MutableSet<CoordinatorLayout> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
 }
