@@ -20,6 +20,12 @@ import org.robolectric.RuntimeEnvironment
 class RtlViewTest {
     private val ctx = RuntimeEnvironment.getApplication()
 
+    // Do not depend on an earlier test class having registered the adapters in this JVM.
+    @org.junit.Before fun registerAdapters() {
+        com.morpho.core.view.ViewFactoryRegistry.clear()
+        com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
+    }
+
     private fun inflate(node: LayoutNode) = ViewInflator(ctx).inflate(BlueprintCompiler().compile(node))
     private fun layout(v: View, w: Int = 400) {
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.AT_MOST))

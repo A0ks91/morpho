@@ -39,3 +39,9 @@ general runtime-update mechanism:
 
 What Android cannot do: patch an already-loaded class in place (no JVMTI-style redefinition
 on ART), and unload a class once loaded (old versions stay in memory until process restart).
+
+## Command line tool
+
+`com.morpho.tooling.MorphoCli` (pure JVM) has: `import-xml`, `to-binary`, `to-text`, `delta`, `apply-delta`, `sha256` and `init`
+(writes a small project: a layout, a module skeleton and notes; it never overwrites files). A delta is only bytes: after
+`apply-delta` the result must still pass the pinned hash or signature check before it is loaded.
