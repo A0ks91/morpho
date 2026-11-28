@@ -1,0 +1,52 @@
+# Benchmarks
+
+All numbers are JVM (Robolectric) medians on one dev machine. They compare changes to each other. They are not phone timings.
+
+## Rerun
+
+    MORPHO_BENCH=1 gradle :app:testDebugUnitTest --tests "com.morpho.bench.*"
+
+Both classes skip themselves unless `MORPHO_BENCH=1`, so the normal suite stays fast.
+Results land in `app/build/benchmark-results.md` (formats, import, compile, diff) and `app/build/benchmark-results-runtime.md` (inflate, pool, ids, hashing).
+
+## Results (measured)
+
+### Formats, import, compile, diff (`FormatBenchmark`)
+| nodes | format | bytes | parse us | write us |
+|---|---|---|---|---|
+| 13 | JSON | 2330 | 15.9 | n/a |
+| 13 | MorphoML | 1458 | 22.4 | 18.3 |
+| 13 | MRPH binary | 641 | 3.6 | 8.7 |
+| 121 | JSON | 21726 | 122.3 | n/a |
+| 121 | MorphoML | 13780 | 210.9 | 172.9 |
+| 121 | MRPH binary | 4723 | 27.3 | 64.6 |
+| 601 | JSON | 108286 | 655.5 | n/a |
+| 601 | MorphoML | 68900 | 1057.6 | 900.9 |
+| 601 | MRPH binary | 23603 | 143.9 | 323.6 |
+
+Android layout XML import (602 nodes, 114538 bytes): 1333.7 us parse to LayoutNode
+XML to MRPH, route XML to LayoutNode to binary: 1704.4 us total (import 1220.3 us, encode 406.3 us)
+
+Compile (LayoutNode to ViewBlueprint, 601 nodes): 702.5 us (binding-aware path, the old compile: 2255.2 us)
+Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 212.7 us
+
+### Runtime (`RuntimeBenchmark`)
+
+| area | case | median us/op |
+|---|---|---|
+| inflate | 13 views, Robolectric | 4360.8 |
+| inflate | 121 views, Robolectric | 9260.4 |
+| pool | acquire + release TextView | 76.4 |
+| ids | stableViewId x1000 | 16.4 |
+| modules | SHA-256 of 2 MB | 1150.7 |
+
+### Module delta (one-off run, synthetic 2 MB file, no real dex)
+Full 2,000,500 B, delta 61,437 B (about 33x smaller). Diff 10.6 ms, apply 0.76 ms.
+Layout patches (text only, separate from modules): 140 B against 121,793 B for a full resend.
+Bytes sent and end-to-end time are different numbers. Bytes were measured, not network time.
+
+## Not measurable here (device only)
+- Real inflate and first-frame time on hardware (Robolectric does not draw or measure).
+- Frame timing and jank, Compose recomposition cost on a device. No Compose timing is claimed: the JVM cannot capture it reliably (pixel capture times out under Robolectric).
+- Dexloader loading a real dex file, and its startup cost.
+- Cold start and the baseline profile gain. The profile rules are handwritten and unmeasured. A Macrobenchmark module is not added.
