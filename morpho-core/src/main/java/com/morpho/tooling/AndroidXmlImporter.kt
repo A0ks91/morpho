@@ -61,15 +61,6 @@ public object AndroidXmlImporter {
         throw IllegalArgumentException("Invalid layout XML: $msg (line $line)")
     }
 
-    private fun lineOf(
-        s: String,
-        pos: Int,
-    ): Int {
-        var line = 1
-        for (i in 0 until minOf(pos, s.length)) if (s[i] == '\n') line++
-        return line
-    }
-
     private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_' || c == ':' || c == '.' || c == '-'
 
     /** Hand-written single-pass scanner: no pull-parser objects, names and values are cut straight from the text. */
