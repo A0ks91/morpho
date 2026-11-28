@@ -148,6 +148,26 @@ vm.setLoading(true); vm.setError(null)
 
 Two-way `@={}` bindings (text, checked, progress, rating) write user edits back into the same ViewModel. `state` is also exposed as a `StateFlow<MorphoUiState>` (`isLoading`, `error`) for observers. After swapping data wholesale, call `Morpho.rebind(cacheKey)` to re-run every binding.
 
+## Updating layouts and code without an app update
+
+Two separate paths. Keep them separate.
+
+**Layout text patches** (data only, no code runs). `LayoutDiff.diff(old, new)` makes a small `LayoutPatch` (edits plus the hash of the old text and of the result). `LayoutPatcher.apply(current, patch)` returns `PatchResult.Applied` or `PatchResult.Rejected(reason)` (`STALE_BASE`, `BAD_POSITION`, `OVERLAP`, `RESULT_HASH_MISMATCH`, ...). A stale or damaged patch changes nothing. A small edit measured 140 bytes against 121,793 bytes for a full resend. `UpdateBackoff` spaces out retries.
+
+**Runtime code modules** (executable, so trust matters). `MorphoModules.load(context, name, file, entryClass, expectedSha256)` loads a hash-pinned dex jar. `MorphoModules.loadSigned(..., signature, verifier)` checks a signature (`ModuleVerifier`) over the file hash first. Also `unload`, `registerService` / `service`, `loadClass` / `newInstance`, `addListener`, `loadedNames`. `BinaryDelta.diff` / `apply` ship a module as a small delta (61,437 bytes against 2,000,500 on a synthetic file); the rebuilt file must still pass the hash or signature check. Nothing in a layout can load code. Read `docs/RUNTIME_MODULES.md` before using it. It has not run on a real device.
+
+## Command line
+
+`gradle :morpho-core:cliJar` writes `morpho-core/build/libs/morpho-cli.jar`; run it on a plain JVM: `java -jar morpho-cli.jar <command> <files>` with `import-xml`, `to-binary`, `to-text`, `delta`, `apply-delta`, `sha256`, `init`. `MorphoLinter` checks a layout ahead of time (unknown types and attributes, bad nesting, duplicate or colliding ids).
+
+## Build-time tools
+
+`:ksp-processor` generates view adapters and precompiled blueprints from `@MorphoAttr` and your layouts; `morpho-gradle-plugin` wires it into an app build. R8 keep rules ship as `consumer-rules.pro` in each module.
+
+## Speed
+
+Measured numbers (JVM only, with how to rerun them) are in `docs/BENCHMARKS.md`. Device-only measurements (start-up, frame timing, real dex load) have not been made.
+
 ## Modules
 
 | Module | Holds | Depends on |
@@ -182,4 +202,13 @@ Publishing is configured in `app/build.gradle.kts` (`publishToMavenLocal` works 
 
 ## Status
 
-Current docs: `docs/API_REFERENCE.md`, `docs/LANGUAGE.md`, `docs/XML_IMPORT.md`, `docs/BINARY.md`, `docs/RUNTIME_MODULES.md`, `docs/PERFORMANCE.md`, `docs/COVERAGE_ATTRS.md` (attributes read by each view type, generated), `docs/COVERAGE.md` (every view type and attribute name, with unsupported items and reasons). Changes are in `CHANGELOG.md`.
+Not published yet. Nothing has run on a real device or in CI (see `docs/DEVICE_TESTS.md`). Treat the dexloader as not production ready.
+
+## Docs index
+
+- `docs/API_REFERENCE.md`: every public entry point, by area.
+- `docs/SUPPORTED.md`: views and attributes, and what is deliberately out, with reasons.
+- `docs/COVERAGE.md`, `docs/COVERAGE_ATTRS.md`, `docs/COVERAGE_LAYOUT.md`: generated coverage tables (attributes read by each view type).
+- `docs/LANGUAGE.md` (MorphoML), `docs/XML_IMPORT.md`, `docs/BINARY.md`: layout formats.
+- `docs/RUNTIME_MODULES.md`, `docs/BASELINE_PROFILE.md`, `docs/DEVICE_TESTS.md`: modules, start-up profile, device tests.
+- `docs/PERFORMANCE.md`, `docs/BENCHMARKS.md`, `docs/STATIC_ANALYSIS.md`, `CHANGELOG.md`.

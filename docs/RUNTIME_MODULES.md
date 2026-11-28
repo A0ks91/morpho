@@ -8,7 +8,9 @@ Load new or changed code into a running app with `MorphoModules`.
    Loading again with the same name replaces the module atomically; a failing new version rolls back to the old one.
 4. `MorphoModules.unload("name")` removes everything the module registered.
 
-Safety: the SHA-256 is mandatory and checked before the file is opened. The file is copied into the private code cache and made read-only (Android 14+ requirement). Only load code you trust and whose hash you got over a trusted channel.
+Signed alternative: `MorphoModules.loadSigned(context, name, file, entryClass, signature, verifier)` hashes the file, asks your `ModuleVerifier` to check the signature over that hash, then loads the same bytes.
+
+Safety: the SHA-256 is mandatory (or the signature check for `loadSigned`) and checked before the file is opened. The file is copied into the private code cache and made read-only (Android 14+ requirement). Only load code you trust and whose hash you got over a trusted channel.
 
 Limits: views already inflated keep their old classes until re-inflated. Android does not unload classes; reloading many times grows memory until the process restarts. Not verified on a device (JVM tests use a pass-through class loader).
 

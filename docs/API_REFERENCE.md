@@ -113,9 +113,24 @@ RecyclerView adapter with background DiffUtil, view types, headers/footers, item
 
 `SduiEngine(context, baseUrl)` fetches layouts over `LayoutHttpClient` (pluggable) with ETag caching, retry and request dedup, cached on disk by `DiskLayoutCache`. Failures surface as `SduiException`.
 
+## Patches and deltas (core.patch)
+
+| API | Description |
+|-----|-------------|
+| `LayoutDiff.diff(old, new, alwaysIncludeFull)` | Small `LayoutPatch` between two layout texts |
+| `LayoutPatcher.apply(current, patch)` / `sha256(text)` | `PatchResult.Applied` or `Rejected(Reason)`; a rejected patch changes nothing |
+| `BinaryDelta.diff(old, new)` / `apply(old, delta, maxSize)` | Small update file for a module jar; throws on a corrupt delta |
+| `UpdateBackoff` | Retry spacing with Retry-After support |
+
+Layout patches and module deltas are separate. A delta is only bytes: check the hash or signature before loading.
+
+## Command line (tooling)
+
+`MorphoCli` (pure JVM): `import-xml`, `to-binary`, `to-text`, `delta`, `apply-delta`, `sha256`, `init`. Build with `gradle :morpho-core:cliJar`.
+
 ## Runtime modules (runtime)
 
-`MorphoModules.load` loads code at runtime through `MorphoModule` / `ModuleScope`, hash-checked, with replace and rollback and a `ModuleListener` for lifecycle callbacks. See `docs/RUNTIME_MODULES.md`.
+`MorphoModules.load` (pinned SHA-256) and `loadSigned` (signature checked by a `ModuleVerifier`) load code at runtime through `MorphoModule` / `ModuleScope`, hash-checked, with replace and rollback and a `ModuleListener` for lifecycle callbacks. See `docs/RUNTIME_MODULES.md`.
 
 ## Integration
 
