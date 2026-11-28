@@ -33,6 +33,35 @@ public data class ViewBlueprint(
         )
     }
 
+    /**
+     * Handlers resolved for this node by a view set (see FamilyAttrs), kept so a blueprint inflated many times pays
+     * the lookup once. Not part of equality or copies; any attribute change drops it.
+     */
+    @com.morpho.annot.MorphoInternalApi
+    @Volatile
+    public var handlerPlan: Any? = null
+
+    /** Every attribute key this node holds, from all three stores, unsorted and possibly repeated across stores. Allocates; for one-time planning, not per-view work. */
+    public fun attrKeys(): IntArray {
+        val packed = packedAttrs
+        val typed = typedAttrs
+        val sparse = attrs.size()
+        val out =
+            IntArray(
+                (packed?.size ?: 0) + (typed?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + sparse,
+            )
+        var n = 0
+        if (packed != null) for (i in 0 until packed.size) out[n++] = packed.keyAt(i)
+        if (typed != null) {
+            for (k in typed.intKeys) out[n++] = k
+            for (k in typed.floatKeys) out[n++] = k
+            for (k in typed.boolKeys) out[n++] = k
+            for (k in typed.stringKeys) out[n++] = k
+        }
+        for (i in 0 until sparse) out[n++] = attrs.keyAt(i)
+        return out
+    }
+
     public fun isFocusable(): Boolean = (flags and 1) != 0
 
     public fun isClickable(): Boolean = (flags and 2) != 0
@@ -98,6 +127,7 @@ public data class ViewBlueprint(
         value: Any?,
     ) {
         attrs.put(keyId, value)
+        handlerPlan = null
     }
 
     /** True when any store (packed, typed or sparse) holds [keyId]. */
@@ -120,6 +150,7 @@ public data class ViewBlueprint(
         if (idx < 0) return null
         val value = attrs.valueAt(idx)
         attrs.removeAt(idx)
+        handlerPlan = null
         return value
     }
 

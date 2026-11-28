@@ -197,7 +197,24 @@ import java.util.concurrent.ConcurrentHashMap
 @com.morpho.annot.MorphoInternalApi public object FamilyAttrs {
     private const val TAG_KEY = 0x7A0B1C31
     private val table = java.util.concurrent.CopyOnWriteArrayList<FamilyAttr<*, *>>()
-    private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()
+    private val byClass = ConcurrentHashMap<Class<*>, ClassRows>()
+
+    /** The rows that fit one view class, in apply order, plus an index from attr id to the positions of its rows. */
+    private class ClassRows(
+        val rows: Array<FamilyAttr<*, *>>,
+        val ids: IntArray,
+        val positions: Array<IntArray>,
+    )
+
+    /** The rows one node needs for one view class, in apply order. */
+    private class Plan(
+        val cls: Class<*>,
+        val version: Int,
+        val rows: Array<FamilyAttr<*, *>>,
+    )
+
+    /** Bumped when rows are registered, so a plan built earlier is rebuilt. */
+    @Volatile private var version = 0
 
     /** Adds [rows] (once per list instance) and drops the per-class cache. */
     @Synchronized
@@ -205,24 +222,66 @@ import java.util.concurrent.ConcurrentHashMap
         if (table.any { it === rows.firstOrNull() }) return
         table.addAll(rows)
         byClass.clear()
+        version++
     }
 
-    private fun rowsFor(cls: Class<*>): Array<FamilyAttr<*, *>> =
+    private fun classRows(cls: Class<*>): ClassRows =
         byClass.getOrPut(cls) {
-            table.filter { it.type.isAssignableFrom(cls) }.sortedBy { it.priority }.toTypedArray()
+            val rows = table.filter { it.type.isAssignableFrom(cls) }.sortedBy { it.priority }.toTypedArray()
+            val byId = java.util.TreeMap<Int, MutableList<Int>>()
+            rows.forEachIndexed { i, r -> byId.getOrPut(r.attrId) { ArrayList() }.add(i) }
+            ClassRows(rows, byId.keys.toIntArray(), byId.values.map { it.toIntArray() }.toTypedArray())
         }
 
-    /** Applies every table attr the blueprint carries that fits [view]. Rows are resolved once per view class, so a class with no rows returns at once. */
+    /** Attr ids the table can apply to [cls], sorted. Used by the generated coverage table. */
+    public fun attrIdsFor(cls: Class<*>): IntArray = classRows(cls).ids.copyOf()
+
+    private fun rowsFor(cls: Class<*>): Array<FamilyAttr<*, *>> = classRows(cls).rows
+
+    /** Only the attrs the node holds are looked up (one binary search each over the class's row ids), never every row. */
+    private fun plan(
+        cls: Class<*>,
+        bp: ViewBlueprint,
+    ): Plan {
+        val cr = classRows(cls)
+        // Few rows and many attrs: asking each row is cheaper than looking up each attr.
+        if (cr.rows.size <= bp.getAttrCount()) {
+            val matched = cr.rows.filter { bp.hasAttr(it.attrId) }.toTypedArray()
+            return Plan(cls, version, matched)
+        }
+        val keys = bp.attrKeys()
+        var hit = IntArray(8)
+        var n = 0
+        for (k in keys) {
+            val at = java.util.Arrays.binarySearch(cr.ids, k)
+            if (at < 0) continue
+            for (pos in cr.positions[at]) {
+                if (n == hit.size) hit = hit.copyOf(n * 2)
+                hit[n++] = pos
+            }
+        }
+        java.util.Arrays.sort(hit, 0, n)
+        var unique = 0
+        for (i in 0 until n) if (i == 0 || hit[i] != hit[i - 1]) hit[unique++] = hit[i]
+        return Plan(cls, version, Array(unique) { cr.rows[hit[it]] })
+    }
+
+    /** Applies every table attr the blueprint carries that fits [view]. A class with no rows returns at once; the blueprint remembers its rows. */
     public fun apply(
         view: View,
         bp: ViewBlueprint,
     ) {
-        val rows = rowsFor(view.javaClass)
-        if (rows.isEmpty()) return
+        val cls = view.javaClass
+        if (classRows(cls).rows.isEmpty()) return
+        var plan = bp.handlerPlan as? Plan
+        if (plan == null || plan.cls !== cls || plan.version != version) {
+            plan = plan(cls, bp)
+            bp.handlerPlan = plan
+        }
+        if (plan.rows.isEmpty()) return
         @Suppress("UNCHECKED_CAST")
         var originals = view.getTag(TAG_KEY) as? HashMap<Int, Any?>
-        for (r in rows) {
-            if (!bp.hasAttr(r.attrId)) continue
+        for (r in plan.rows) {
             if (originals == null) {
                 originals = HashMap()
                 view.setTag(TAG_KEY, originals)

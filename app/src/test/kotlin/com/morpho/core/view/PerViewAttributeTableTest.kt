@@ -59,7 +59,9 @@ class PerViewAttributeTableTest {
             } catch (e: Throwable) {
                 // an adapter that needs a value to proceed still recorded the keys it asked for
             }
-            val names = rec.keys.mapNotNull { Attr.getName(it) }.filter { it !in common }.sorted()
+            // Table rows are found from the node's own attrs, not asked one by one, so add the ids the table holds for the view class.
+            val tableIds = runCatching { com.morpho.view.adapter.FamilyAttrs.attrIdsFor(adapter.createView(ctx).javaClass).toList() }.getOrDefault(emptyList())
+            val names = (rec.keys + tableIds).mapNotNull { Attr.getName(it) }.filter { it !in common }.toSortedSet().toList()
             sb.append("## $t (${names.size})\n\n")
             sb.append(if (names.isEmpty()) "only the common attributes\n\n" else names.joinToString(", ") { "`$it`" } + "\n\n")
         }

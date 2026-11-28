@@ -208,9 +208,9 @@ Per type, only the attributes beyond the common ones are listed.
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## ConstraintLayout (0)
+## ConstraintLayout (2)
 
-only the common attributes
+`shapeAppearance`, `shapeAppearanceOverlay`
 
 ## ContentFrameLayout (12)
 
@@ -416,9 +416,9 @@ only the common attributes
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## MotionLayout (0)
+## MotionLayout (2)
 
-only the common attributes
+`shapeAppearance`, `shapeAppearanceOverlay`
 
 ## MultiAutoCompleteTextView (50)
 

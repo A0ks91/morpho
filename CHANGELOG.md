@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- Rare attrs (Material, AppCompat, framework extras) are now looked up only for the attrs a node holds, and the matched handlers are remembered on the blueprint. JVM microbench, ns per apply for a blueprint inflated again: TextView 205 to about 80, MaterialButton 278 to about 20, TextInputLayout 559 to about 15. First inflate of a new blueprint is about equal to before.
+
 ### Added
 - `docs/COVERAGE_LAYOUT.md`: every `layout_*` key per parent type, generated from the layout-param sources by `LayoutParamAttributeTableTest`, which also checks that each key really changes the LayoutParams.
 - `autoSizePresetSizes` on TextView as an inline sp list ("12,14,18"), since a layout cannot reference an array resource. Navigation bar `labelMaxLines` and `labelFontScalingEnabled` now have real test assertions.
