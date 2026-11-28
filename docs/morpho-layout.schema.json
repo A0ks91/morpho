@@ -208,6 +208,7 @@
         "contentInsetRight",
         "contentInsetStart",
         "contentInsetStartWithNavigation",
+        "contentMarginTop",
         "contentPadding",
         "contentPaddingBottom",
         "contentPaddingEnd",

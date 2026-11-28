@@ -238,6 +238,7 @@ public object Attr {
     public const val S9_REMOVE_EMBEDDED_FAB_ELEVATION: Int = 1932
     public const val S9_SCROLLING_ENABLED: Int = 1933
     public const val S9_MEASURE_BOTTOM_PADDING_FROM_LABEL_BASELINE: Int = 1934
+    public const val S9_CONTENT_MARGIN_TOP: Int = 1935
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1156,6 +1157,7 @@ public object Attr {
             S9_REMOVE_EMBEDDED_FAB_ELEVATION to "removeEmbeddedFabElevation",
             S9_SCROLLING_ENABLED to "scrollingEnabled",
             S9_MEASURE_BOTTOM_PADDING_FROM_LABEL_BASELINE to "measureBottomPaddingFromLabelBaseline",
+            S9_CONTENT_MARGIN_TOP to "contentMarginTop",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",

@@ -23,12 +23,4 @@ import com.morpho.module.material.R
             else -> R.style.ThemeOverlay_Morpho_BottomAppBar_Shadowfalse_FabElevationfalse
         }
     }
-
-    /** NavigationRailView: scrollingEnabled. */
-    public fun rail(bp: ViewBlueprint): Int =
-        when (bp.flag(Attr.S9_SCROLLING_ENABLED)) {
-            null -> 0
-            true -> R.style.ThemeOverlay_Morpho_NavigationRail_Scrollingtrue
-            false -> R.style.ThemeOverlay_Morpho_NavigationRail_Scrollingfalse
-        }
 }

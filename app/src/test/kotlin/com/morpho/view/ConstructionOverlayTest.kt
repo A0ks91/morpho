@@ -41,11 +41,6 @@ class ConstructionOverlayTest {
         error("no field $name")
     }
 
-    @Test fun railScrollingEnabledIsReadFromTheLayout() {
-        assertEquals(false, field(inflate("NavigationRailView", "\"scrollingEnabled\":false"), "scrollingEnabled"))
-        assertEquals(true, field(inflate("NavigationRailView", "\"scrollingEnabled\":true"), "scrollingEnabled"))
-    }
-
     @Test fun bottomAppBarFabElevationIsReadFromTheLayout() {
         assertEquals(false, field(inflate("BottomAppBar", "\"removeEmbeddedFabElevation\":false"), "removeEmbeddedFabElevation"))
         assertEquals(true, field(inflate("BottomAppBar", "\"removeEmbeddedFabElevation\":true"), "removeEmbeddedFabElevation"))
@@ -53,14 +48,14 @@ class ConstructionOverlayTest {
     }
 
     @Test fun aPooledViewIsOnlyReusedForTheSameOverlay() {
-        val a = inflate("NavigationRailView", "\"scrollingEnabled\":false")
-        ViewPool.release("NavigationRailView", a)
-        assertSame(a, inflate("NavigationRailView", "\"scrollingEnabled\":false"))
-        val b = inflate("NavigationRailView", "\"scrollingEnabled\":false")
-        ViewPool.release("NavigationRailView", b)
-        val other = inflate("NavigationRailView", "\"scrollingEnabled\":true")
+        val a = inflate("BottomAppBar", "\"removeEmbeddedFabElevation\":false")
+        ViewPool.release("BottomAppBar", a)
+        assertSame(a, inflate("BottomAppBar", "\"removeEmbeddedFabElevation\":false"))
+        val b = inflate("BottomAppBar", "\"removeEmbeddedFabElevation\":false")
+        ViewPool.release("BottomAppBar", b)
+        val other = inflate("BottomAppBar", "\"removeEmbeddedFabElevation\":true")
         assertNotSame(b, other)
-        assertEquals(true, field(other, "scrollingEnabled"))
+        assertEquals(true, field(other, "removeEmbeddedFabElevation"))
     }
 
     @Test fun aLayoutWithoutTheAttrKeepsTheNormalPoolAndStyle() {
@@ -77,5 +72,38 @@ class ConstructionOverlayTest {
         val again = inflate("BottomNavigationView", "") as com.google.android.material.bottomnavigation.BottomNavigationView
         assertSame(v, again)
         assertEquals(false, field(again.menuView as Any, "measurePaddingFromLabelBaseline"))
+    }
+
+    private fun container(rail: NavigationRailView): Any = (rail.menuView as View).parent
+
+    private fun intField(o: Any, name: String): Int = o.javaClass.getDeclaredField(name).also { it.isAccessible = true }.getInt(o)
+
+    @Test fun railContentMarginTopAndScrollingAreSetOnTheContainerLikeTheConstructorDoes() {
+        val rail = inflate("NavigationRailView", "\"contentMarginTop\":\"40dp\",\"scrollingEnabled\":true") as NavigationRailView
+        assertEquals((40 * ctx.resources.displayMetrics.density).toInt(), intField(container(rail), "paddingTop"))
+        assertEquals(true, field(container(rail), "scrollingEnabled"))
+    }
+
+    @Test fun railMatchesAViewBuiltFromTheStyleWithTheSameValues() {
+        val viaStyle = NavigationRailView(ContextThemeWrapper(ctx, com.morpho.R.style.ThemeOverlay_MorphoTest_RailTop40Scroll))
+        val viaAttr = inflate("NavigationRailView", "\"contentMarginTop\":\"40dp\",\"scrollingEnabled\":true") as NavigationRailView
+        assertEquals(intField(container(viaStyle), "paddingTop"), intField(container(viaAttr), "paddingTop"))
+        assertEquals(field(container(viaStyle), "scrollingEnabled"), field(container(viaAttr), "scrollingEnabled"))
+        for (r in listOf(viaStyle, viaAttr)) {
+            r.menu.add("a"); r.menu.add("b")
+            r.measure(View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.AT_MOST), View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY))
+            r.layout(0, 0, r.measuredWidth, 600)
+        }
+        assertEquals((viaStyle.menuView as View).top, (viaAttr.menuView as View).top)
+        assertEquals(viaStyle.measuredWidth, viaAttr.measuredWidth)
+    }
+
+    @Test fun aReusedRailGoesBackToTheDefaultsWhenTheLayoutDoesNotSetThem() {
+        val rail = inflate("NavigationRailView", "\"contentMarginTop\":\"40dp\",\"scrollingEnabled\":true") as NavigationRailView
+        ViewPool.release("NavigationRailView", rail)
+        val again = inflate("NavigationRailView", "") as NavigationRailView
+        assertSame(rail, again)
+        assertEquals(false, field(container(again), "scrollingEnabled"))
+        assertEquals(ctx.resources.getDimensionPixelSize(com.google.android.material.R.dimen.mtrl_navigation_rail_margin), intField(container(again), "paddingTop"))
     }
 }

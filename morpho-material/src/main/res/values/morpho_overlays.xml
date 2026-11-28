@@ -53,16 +53,4 @@
         <item name="addElevationShadow">false</item>
         <item name="removeEmbeddedFabElevation">false</item>
     </style>
-    <style name="ThemeOverlay.Morpho.NavigationRail.Scrollingtrue" parent="">
-        <item name="navigationRailStyle">@style/Widget.Morpho.NavigationRail.Scrollingtrue</item>
-    </style>
-    <style name="Widget.Morpho.NavigationRail.Scrollingtrue" parent="Widget.Material3.NavigationRailView">
-        <item name="scrollingEnabled">true</item>
-    </style>
-    <style name="ThemeOverlay.Morpho.NavigationRail.Scrollingfalse" parent="">
-        <item name="navigationRailStyle">@style/Widget.Morpho.NavigationRail.Scrollingfalse</item>
-    </style>
-    <style name="Widget.Morpho.NavigationRail.Scrollingfalse" parent="Widget.Material3.NavigationRailView">
-        <item name="scrollingEnabled">false</item>
-    </style>
 </resources>
