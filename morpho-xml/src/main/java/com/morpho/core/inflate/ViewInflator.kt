@@ -58,6 +58,10 @@ import com.morpho.view.adapter.ViewAdapter
             interactionController.bind(view, blueprint)
             AccessibilityInjector.inject(view, blueprint)
             RenderNodeFastPath.applyIfMarked(view, blueprint)
+            (view as? ViewGroup)?.let {
+                com.morpho.view.adapter.PostChildrenAttrs
+                    .apply(it, blueprint)
+            }
             MorphoTags.setAppliedBlueprint(view, blueprint)
             return view
         }
@@ -102,6 +106,8 @@ import com.morpho.view.adapter.ViewAdapter
                     view.addView(childView, layoutParams)
                 }
             }
+            com.morpho.view.adapter.PostChildrenAttrs
+                .apply(view, blueprint)
         }
 
         MorphoTags.setAppliedBlueprint(view, blueprint)

@@ -96,6 +96,7 @@
         "backgroundTintMode",
         "barrierDirection",
         "baselineAligned",
+        "baselineAlignedChildIndex",
         "bottomInsetScrimEnabled",
         "boxBackgroundColor",
         "boxBackgroundMode",

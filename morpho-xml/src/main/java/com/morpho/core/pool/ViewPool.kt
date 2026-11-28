@@ -208,6 +208,13 @@ public object ViewPool {
         // the old hierarchy and the next acquire (review round 1 #11).
         (view.parent as? ViewGroup)?.removeView(view)
 
+        // A view that took baselineAlignedChildIndex cannot be reset (Android has no way back), so it is dropped.
+        if (com.morpho.view.adapter.PostChildrenAttrs
+                .shouldSkipPool(view)
+        ) {
+            return
+        }
+
         // Reset view state before returning to pool
         reset(view)
 
