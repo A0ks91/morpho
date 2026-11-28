@@ -4,7 +4,7 @@ Two kinds of tests exist.
 
 | Kind | Where it runs | Command |
 | --- | --- | --- |
-| Unit tests (about 3000, Robolectric) | Any computer, no phone needed | `./gradlew :app:testDebugUnitTest` |
+| Unit tests (Robolectric) | Any computer, no phone needed | `./gradlew :app:testDebugUnitTest` |
 | Device smoke tests (`app/src/androidTest`) | A real phone or an emulator, API 24 or newer | `./gradlew :app:connectedDebugAndroidTest` |
 
 The device tests check that the guarded attrs (autoSize needs API 26, baseline attrs API 28, cursor colors API 29,
