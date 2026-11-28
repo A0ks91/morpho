@@ -52,25 +52,25 @@ class AndroidXmlImporterTest {
         assertEquals("LinearLayout", root.type)
         assertEquals("root", root.id)
         assertEquals("vertical", root.attributes!!["orientation"])
-        assertEquals(16, root.attributes["padding"])
+        assertEquals(16, root.attributes!!["padding"])
         assertEquals("match_parent", root.layoutParams!!["width"])
-        assertEquals("match_parent", root.layoutParams["height"])
-        assertEquals(null, root.attributes["context"])
+        assertEquals("match_parent", root.layoutParams!!["height"])
+        assertEquals(null, root.attributes!!["context"])
         assertEquals(3, root.children!!.size)
-        val title = root.children[0]
+        val title = root.children!![0]
         assertEquals("title", title.id)
         assertEquals("8dp", title.layoutParams!!["marginTop"])
-        assertEquals(1f, title.layoutParams["weight"])
+        assertEquals(1f, title.layoutParams!!["weight"])
         assertEquals("Hello @{user.name}", title.bindings!!["text"])
         assertEquals("18sp", title.attributes!!["textSize"])
-        assertEquals(2, title.attributes["maxLines"])
-        assertEquals(true, title.attributes["enabled"])
-        val button = root.children[1]
+        assertEquals(2, title.attributes!!["maxLines"])
+        assertEquals(true, title.attributes!!["enabled"])
+        val button = root.children!![1]
         assertEquals("Button", button.type)
         assertEquals("openDetail", button.interaction!!["onClick"]!!.action)
         assertEquals("Open", button.accessibility!!.contentDescription)
         assertEquals(r.warnings.toString(), 0, r.warnings.size)
-        val inc = root.children[2]
+        val inc = root.children!![2]
         assertEquals("Include", inc.type); assertEquals("@layout/other", inc.attributes!!["layout"])
     }
 
@@ -80,7 +80,7 @@ class AndroidXmlImporterTest {
         val bp = BlueprintCompiler().compile(node)
         assertEquals(3, bp.children.size)
         // dp margins now resolve to pixels instead of being dropped
-        assertTrue(bp.children[0].layoutParams.margins.top > 0)
+        assertTrue(bp.children!![0].layoutParams.margins.top > 0)
     }
 
     @Test fun xmlToMorphoMlRoundTrips() {

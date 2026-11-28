@@ -1,0 +1,51 @@
+package com.morpho.core.view
+
+import android.view.View
+import android.view.ViewGroup
+import com.morpho.core.parser.LayoutParamsBlueprint
+import com.morpho.core.parser.ViewBlueprint
+import java.util.concurrent.CopyOnWriteArrayList
+
+/**
+ * Extension points that let a view set (AppCompat, Material, extras) plug behavior into the core engine without the
+ * core knowing those libraries. A set registers its hooks from its [com.morpho.view.widgets.WidgetSet].
+ */
+@com.morpho.annot.MorphoInternalApi public object ViewHooks {
+    fun interface LayoutParamsHook {
+        /** Returns LayoutParams for [parent], or null when this hook does not handle that parent. */
+        fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams?
+    }
+
+    fun interface ChildrenHook {
+        /** Builds the children of [view] itself and returns true, or returns false to let the core inflate them. */
+        fun build(view: ViewGroup, blueprint: ViewBlueprint): Boolean
+    }
+
+    interface RefreshHook {
+        fun isRefreshLayout(view: View): Boolean
+        fun setListener(view: View, listener: (() -> Unit)?)
+        fun setRefreshing(view: View, refreshing: Boolean)
+    }
+
+    private val afterInflateHooks = CopyOnWriteArrayList<(View) -> Unit>()
+    private val layoutParamHooks = CopyOnWriteArrayList<LayoutParamsHook>()
+    private val childrenHooks = CopyOnWriteArrayList<ChildrenHook>()
+
+    @Volatile
+    var refresh: RefreshHook? = null
+
+    fun addLayoutParams(h: LayoutParamsHook) { layoutParamHooks.addIfAbsent(h) }
+    fun addAfterInflate(h: (View) -> Unit) { if (h !in afterInflateHooks) afterInflateHooks.add(h) }
+    fun afterInflate(view: View) { for (h in afterInflateHooks) h(view) }
+    fun addChildren(h: ChildrenHook) { childrenHooks.addIfAbsent(h) }
+
+    fun layoutParams(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams? {
+        for (h in layoutParamHooks) h.create(parent, bp, extras, idOf)?.let { return it }
+        return null
+    }
+
+    fun buildChildren(view: ViewGroup, blueprint: ViewBlueprint): Boolean {
+        for (h in childrenHooks) if (h.build(view, blueprint)) return true
+        return false
+    }
+}

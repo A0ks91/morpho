@@ -20,7 +20,8 @@ class RegistrySnapshotTest {
         val ctx = ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)
         ViewFactoryRegistry.clear()
         BuiltinAdapters.registerAll(ctx)
-        val names = File("src/main/java").walkTopDown().filter { it.extension == "kt" }
+        val roots = listOf(File("src/main/java")) + (File("..").listFiles { f -> f.name.startsWith("morpho-") }?.map { File(it, "src/main/java") } ?: emptyList())
+        val names = roots.asSequence().flatMap { it.walkTopDown() }.filter { it.extension == "kt" }
             .flatMap { f -> Regex("\"([A-Z][A-Za-z0-9]{2,})\"").findAll(f.readText()).map { it.groupValues[1] } }.toSortedSet()
         val lines = names.filter { ViewFactoryRegistry.isRegistered(it) }.map { n ->
             val a = ViewFactoryRegistry.getAdapter(n)!!

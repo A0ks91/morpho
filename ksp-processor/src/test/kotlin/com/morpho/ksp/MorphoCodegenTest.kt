@@ -26,7 +26,7 @@ class MorphoCodegenTest {
      */
     @Test
     fun `every Attr nameMap entry references a declared constant`() {
-        val source = File("../app/src/main/java/com/morpho/core/render/MorphoAttributes.kt")
+        val source = File("../morpho-core/src/main/java/com/morpho/core/render/MorphoAttributes.kt")
         assertTrue("Attr source not found at ${source.absolutePath}", source.isFile)
         val text = source.readText()
         val pairs = Regex("""(\w+)\s+to\s+"([^"]+)"""").findAll(text)

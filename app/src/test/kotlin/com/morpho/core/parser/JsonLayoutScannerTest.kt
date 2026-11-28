@@ -26,8 +26,8 @@ class JsonLayoutScannerTest {
     @Test fun nullsAreDroppedAndUnknownKeysSkipped() {
         val n = parse("""{"version":2,"extra":{"a":[1,{"b":null}]},"root":{"type":"V","zzz":[1,2],"attributes":{"a":null,"l":[1,null,"x"],"m":{"k":1}}}}""")
         assertNull(n.attributes!!["a"])
-        assertEquals(listOf<Any?>(1, "x"), n.attributes["l"])
-        assertEquals(mapOf("k" to 1), n.attributes["m"])
+        assertEquals(listOf<Any?>(1, "x"), n.attributes!!["l"])
+        assertEquals(mapOf("k" to 1), n.attributes!!["m"])
     }
 
     @Test fun fullNodeAndDataBlock() {

@@ -1,0 +1,38 @@
+plugins {
+    alias(libs.plugins.android.library)
+}
+
+// ConstraintLayout, Flexbox, CardView, SwipeRefresh, Coordinator, DrawerLayout, ViewPager2, on top of xml.
+android {
+    namespace = "com.morpho.module.extras"
+    compileSdk = 36
+
+    defaultConfig {
+        minSdk = 24
+        consumerProguardFiles("consumer-rules.pro")
+    }
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlin {
+        compilerOptions {
+            freeCompilerArgs.addAll("-jvm-default=no-compatibility", "-opt-in=com.morpho.annot.MorphoInternalApi")
+        }
+    }
+}
+
+dependencies {
+    api(project(":morpho-xml"))
+    api(libs.androidx.constraintlayout)
+    api(libs.flexbox)
+    api(libs.androidx.cardview)
+    api(libs.androidx.swiperefreshlayout)
+    api(libs.androidx.coordinatorlayout)
+    api(libs.androidx.drawerlayout)
+    api(libs.androidx.viewpager2)
+}

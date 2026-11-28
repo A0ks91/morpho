@@ -7,7 +7,7 @@ plugins {
 
 ksp {
     arg("morpho.assetsDir", file("src/main/assets/layouts").absolutePath)
-    arg("morpho.attrSource", rootProject.file("app/src/main/java/com/morpho/core/render/MorphoAttributes.kt").absolutePath)
+    arg("morpho.attrSource", rootProject.file("morpho-core/src/main/java/com/morpho/core/render/MorphoAttributes.kt").absolutePath)
     arg("morpho.resourcesClass", "com.morpho.sample.MorphoResources")
 }
 
@@ -47,6 +47,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.tracing:tracing:2.0.1") // offline cache pin, same as :app
     implementation(project(":app"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

@@ -17,12 +17,13 @@ val sharedFiles = listOf(
     "core/parser/LayoutNode.kt", "core/parser/MoshiStreamingParser.kt",
     "core/parser/JsonLayoutScanner.kt", "core/parser/MorphoMlParser.kt", "core/parser/MorphoMlWriter.kt",
     "core/parser/MorphoBinary.kt", "core/parser/MorphoBufferReader.kt", "core/lifecycle/PersistenceMode.kt",
-    "tooling/AndroidXmlImporter.kt"
+    "tooling/AndroidXmlImporter.kt", "annot/MorphoInternalApi.kt"
 )
 val syncShared = tasks.register<Sync>("syncSharedParserSources") {
-    from(file("../app/src/main/java/com/morpho")) { include(sharedFiles) }
+    from(file("../morpho-core/src/main/java/com/morpho")) { include(sharedFiles) }
     into(layout.buildDirectory.dir("shared-src/com/morpho"))
 }
+kotlin.compilerOptions.freeCompilerArgs.add("-opt-in=com.morpho.annot.MorphoInternalApi")
 kotlin.sourceSets.named("main") { kotlin.srcDir(layout.buildDirectory.dir("shared-src")) }
 tasks.named("compileKotlin") { dependsOn(syncShared) }
 

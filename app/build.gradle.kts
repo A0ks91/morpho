@@ -68,7 +68,8 @@ android {
     kotlin {
         compilerOptions {
             freeCompilerArgs.addAll(
-                "-jvm-default=no-compatibility"
+                "-jvm-default=no-compatibility",
+                "-opt-in=com.morpho.annot.MorphoInternalApi"
             )
         }
     }
@@ -87,30 +88,19 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.recyclerview)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
+    api(project(":morpho-core"))
+    api(project(":morpho-xml"))
+    api(project(":morpho-compose"))
+    api(project(":morpho-appcompat"))
+    api(project(":morpho-extras"))
+    api(project(":morpho-material"))
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.material)
-    implementation(libs.androidx.cardview)
-    implementation(libs.androidx.swiperefreshlayout)
-    implementation(libs.flexbox)
 
+    // Pins tracing to the version the full graph used before the split (offline cache and Robolectric agree on it).
+    testImplementation("androidx.tracing:tracing:2.0.1")
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test.junit4)

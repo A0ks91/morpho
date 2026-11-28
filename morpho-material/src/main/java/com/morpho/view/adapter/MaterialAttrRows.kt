@@ -1,0 +1,279 @@
+package com.morpho.view.adapter
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.PorterDuff
+import android.view.View
+import android.widget.CompoundButton
+import com.google.android.material.bottomappbar.BottomAppBar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonGroup
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.navigation.NavigationBarView
+import com.google.android.material.navigation.NavigationView
+import com.google.android.material.navigationrail.NavigationRailView
+import com.google.android.material.progressindicator.BaseProgressIndicator
+import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.material.radiobutton.MaterialRadioButton
+import com.google.android.material.slider.RangeSlider
+import com.google.android.material.slider.Slider
+import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
+import android.widget.ImageView
+import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.appbar.CollapsingToolbarLayout
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.CheckedTextView
+import android.widget.AbsSeekBar
+import androidx.appcompat.widget.SwitchCompat
+import androidx.appcompat.widget.Toolbar
+import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.chip.Chip
+import java.util.concurrent.ConcurrentHashMap
+
+/** Attr rows for Material views. */
+@com.morpho.annot.MorphoInternalApi public object MaterialAttrRows {
+    @com.morpho.annot.MorphoInternalApi public val gravityTopEnd = mapOf("top" to 0, "topstart" to 0, "topend" to 1)
+    @com.morpho.annot.MorphoInternalApi public val alignment = mapOf("center" to 0, "end" to 1)
+    @com.morpho.annot.MorphoInternalApi public val anchor = mapOf("embed" to 0, "cradle" to 1, "none" to 2)
+    @com.morpho.annot.MorphoInternalApi public val animationMode = mapOf("scale" to 0, "slide" to 1, "fade" to 2)
+    @com.morpho.annot.MorphoInternalApi public val behavior = mapOf("none" to 0, "outward" to 1, "inward" to 2, "escape" to 3)
+
+    @com.morpho.annot.MorphoInternalApi public val shapeStyle: (ViewBlueprint, Int) -> ((View) -> Unit)? = { bp, id ->
+        bp.string(id)?.let { ref ->
+            val overlay = id == Attr.SHAPE_APPEARANCE_OVERLAY
+            val apply: (View) -> Unit = { v ->
+                val sid = styleId(v.context, ref)
+                if (sid != 0 && v is com.google.android.material.shape.Shapeable) {
+                    v.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder(v.context, if (overlay) 0 else sid, if (overlay) sid else 0).build()
+                }
+            }
+            apply
+        }
+    }
+    @com.morpho.annot.MorphoInternalApi public val shapeSnapshot: (View) -> ((View) -> Unit)? = { v ->
+        (v as? com.google.android.material.shape.Shapeable)?.shapeAppearanceModel?.let { m -> { t: View -> (t as? com.google.android.material.shape.Shapeable)?.shapeAppearanceModel = m } }
+    }
+    /** NavigationView only reads itemShapeAppearance from XML; this builds the same item background (a shape drawable) itself. */
+    @com.morpho.annot.MorphoInternalApi public val itemShape: (ViewBlueprint, Int) -> ((NavigationView) -> Unit)? = { bp, id ->
+        bp.string(id)?.let { ref ->
+            val apply: (NavigationView) -> Unit = { v ->
+                val sid = styleId(v.context, ref)
+                if (sid != 0) {
+                    val model = com.google.android.material.shape.ShapeAppearanceModel.builder(v.context, sid, 0).build()
+                    val d = com.google.android.material.shape.MaterialShapeDrawable(model)
+                    d.fillColor = ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+                    v.itemBackground = android.graphics.drawable.InsetDrawable(d, 0)
+                }
+            }
+            apply
+        }
+    }
+    @com.morpho.annot.MorphoInternalApi public val itemShapeSnapshot: (NavigationView) -> ((NavigationView) -> Unit)? = { v ->
+        val old = v.itemBackground
+        { t: NavigationView -> t.itemBackground = old }
+    }
+
+    @com.morpho.annot.MorphoInternalApi public fun inset(id: Int, side: Int) =
+        row<NavigationBarView, Boolean>(id, flag, { false }, { v, x -> InsetPadding.set(v, side, x) })
+
+
+    val rows: List<FamilyAttr<*, *>> = listOf(
+        row<MaterialToolbar, Boolean>(Attr.TITLE_CENTERED, flag, { it.isTitleCentered }, { v, x -> v.isTitleCentered = x }),
+        row<FloatingActionButton, Int>(Attr.FAB_MAX_IMAGE_SIZE, int, { null }, { v, x -> v.setMaxImageSize(x) }),
+        row<AppBarLayout, Boolean>(Attr.APPBAR_LIFT_ON_SCROLL, flag, { null }, { v, x -> v.isLiftOnScroll = x }),
+        row<NavigationView, (NavigationView) -> Unit>(Attr.ITEM_SHAPE_APPEARANCE, itemShape, itemShapeSnapshot, { v, f -> f(v) }),
+        row<com.google.android.material.slider.Slider, Boolean>(Attr.SW_CENTERED, flag, { it.isCentered }, { v, x -> v.setCentered(x) }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_CONTINUOUS_MODE_TICK_COUNT, int, { it.continuousModeTickCount }, { v, x -> v.continuousModeTickCount = x }),
+        row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_HALO_COLOR, csl, { it.haloTintList }, { v, x -> v.haloTintList = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_HALO_RADIUS, int, { it.haloRadius }, { v, x -> v.haloRadius = x }),
+        row<com.google.android.material.slider.Slider, Float>(Attr.SW_THUMB_ELEVATION, flt, { it.thumbElevation }, { v, x -> v.thumbElevation = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_THUMB_HEIGHT, int, { it.thumbHeight }, { v, x -> v.thumbHeight = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_THUMB_WIDTH, int, { it.thumbWidth }, { v, x -> v.thumbWidth = x }),
+        row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_THUMB_STROKE_COLOR, csl, { it.thumbStrokeColor }, { v, x -> v.thumbStrokeColor = x }),
+        row<com.google.android.material.slider.Slider, Float>(Attr.SW_THUMB_STROKE_WIDTH, flt, { it.thumbStrokeWidth }, { v, x -> v.thumbStrokeWidth = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_THUMB_TRACK_GAP_SIZE, int, { it.thumbTrackGapSize }, { v, x -> v.thumbTrackGapSize = x }),
+        row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_TICK_COLOR, csl, { try { it.tickTintList } catch (e: IllegalStateException) { it.tickInactiveTintList } }, { v, x -> v.tickTintList = x }),
+        row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_TICK_COLOR_ACTIVE, csl, { it.tickActiveTintList }, { v, x -> v.tickActiveTintList = x }),
+        row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_TICK_COLOR_INACTIVE, csl, { it.tickInactiveTintList }, { v, x -> v.tickInactiveTintList = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_TICK_RADIUS_ACTIVE, int, { it.tickActiveRadius }, { v, x -> v.tickActiveRadius = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_TICK_RADIUS_INACTIVE, int, { it.tickInactiveRadius }, { v, x -> v.tickInactiveRadius = x }),
+        row<com.google.android.material.slider.Slider, Boolean>(Attr.SW_TICK_VISIBLE, flag, { it.isTickVisible }, { v, x -> v.isTickVisible = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_TICK_VISIBILITY_MODE, named(mapOf("autolimit" to 0, "autohide" to 1, "hidden" to 2)), { it.tickVisibilityMode }, { v, x -> v.tickVisibilityMode = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_TRACK_CORNER_SIZE, int, { it.trackCornerSize }, { v, x -> v.trackCornerSize = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_TRACK_INSIDE_CORNER_SIZE, int, { it.trackInsideCornerSize }, { v, x -> v.trackInsideCornerSize = x }),
+        row<com.google.android.material.slider.Slider, Int>(Attr.SW_TRACK_ICON_SIZE, int, { it.trackIconSize }, { v, x -> v.trackIconSize = x }),
+        row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_TRACK_ICON_ACTIVE_COLOR, csl, { it.trackIconActiveColor }, { v, x -> v.trackIconActiveColor = x }),
+        row<com.google.android.material.slider.Slider, ColorStateList>(Attr.SW_TRACK_ICON_INACTIVE_COLOR, csl, { it.trackIconInactiveColor }, { v, x -> v.trackIconInactiveColor = x }),
+        row<com.google.android.material.slider.RangeSlider, Boolean>(Attr.SW_CENTERED, flag, { it.isCentered }, { v, x -> v.setCentered(x) }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_CONTINUOUS_MODE_TICK_COUNT, int, { it.continuousModeTickCount }, { v, x -> v.continuousModeTickCount = x }),
+        row<com.google.android.material.slider.RangeSlider, ColorStateList>(Attr.SW_HALO_COLOR, csl, { it.haloTintList }, { v, x -> v.haloTintList = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_HALO_RADIUS, int, { it.haloRadius }, { v, x -> v.haloRadius = x }),
+        row<com.google.android.material.slider.RangeSlider, Float>(Attr.SW_THUMB_ELEVATION, flt, { it.thumbElevation }, { v, x -> v.thumbElevation = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_THUMB_HEIGHT, int, { it.thumbHeight }, { v, x -> v.thumbHeight = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_THUMB_WIDTH, int, { it.thumbWidth }, { v, x -> v.thumbWidth = x }),
+        row<com.google.android.material.slider.RangeSlider, ColorStateList>(Attr.SW_THUMB_STROKE_COLOR, csl, { it.thumbStrokeColor }, { v, x -> v.thumbStrokeColor = x }),
+        row<com.google.android.material.slider.RangeSlider, Float>(Attr.SW_THUMB_STROKE_WIDTH, flt, { it.thumbStrokeWidth }, { v, x -> v.thumbStrokeWidth = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_THUMB_TRACK_GAP_SIZE, int, { it.thumbTrackGapSize }, { v, x -> v.thumbTrackGapSize = x }),
+        row<com.google.android.material.slider.RangeSlider, ColorStateList>(Attr.SW_TICK_COLOR, csl, { try { it.tickTintList } catch (e: IllegalStateException) { it.tickInactiveTintList } }, { v, x -> v.tickTintList = x }),
+        row<com.google.android.material.slider.RangeSlider, ColorStateList>(Attr.SW_TICK_COLOR_ACTIVE, csl, { it.tickActiveTintList }, { v, x -> v.tickActiveTintList = x }),
+        row<com.google.android.material.slider.RangeSlider, ColorStateList>(Attr.SW_TICK_COLOR_INACTIVE, csl, { it.tickInactiveTintList }, { v, x -> v.tickInactiveTintList = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_TICK_RADIUS_ACTIVE, int, { it.tickActiveRadius }, { v, x -> v.tickActiveRadius = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_TICK_RADIUS_INACTIVE, int, { it.tickInactiveRadius }, { v, x -> v.tickInactiveRadius = x }),
+        row<com.google.android.material.slider.RangeSlider, Boolean>(Attr.SW_TICK_VISIBLE, flag, { it.isTickVisible }, { v, x -> v.isTickVisible = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_TICK_VISIBILITY_MODE, named(mapOf("autolimit" to 0, "autohide" to 1, "hidden" to 2)), { it.tickVisibilityMode }, { v, x -> v.tickVisibilityMode = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_TRACK_CORNER_SIZE, int, { it.trackCornerSize }, { v, x -> v.trackCornerSize = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_TRACK_INSIDE_CORNER_SIZE, int, { it.trackInsideCornerSize }, { v, x -> v.trackInsideCornerSize = x }),
+        row<com.google.android.material.slider.RangeSlider, Int>(Attr.SW_TRACK_ICON_SIZE, int, { it.trackIconSize }, { v, x -> v.trackIconSize = x }),
+        row<com.google.android.material.slider.RangeSlider, ColorStateList>(Attr.SW_TRACK_ICON_ACTIVE_COLOR, csl, { it.trackIconActiveColor }, { v, x -> v.trackIconActiveColor = x }),
+        row<com.google.android.material.slider.RangeSlider, ColorStateList>(Attr.SW_TRACK_ICON_INACTIVE_COLOR, csl, { it.trackIconInactiveColor }, { v, x -> v.trackIconInactiveColor = x }),
+        row<com.google.android.material.chip.Chip, Float>(Attr.SW_CHIP_ICON_SIZE, flt, { it.chipIconSize }, { v, x -> v.chipIconSize = x }),
+        row<com.google.android.material.chip.Chip, Boolean>(Attr.SW_CHIP_ICON_VISIBLE, flag, { it.isChipIconVisible }, { v, x -> v.isChipIconVisible = x }),
+        row<com.google.android.material.chip.Chip, Boolean>(Attr.SW_CLOSE_ICON_VISIBLE, flag, { it.isCloseIconVisible }, { v, x -> v.isCloseIconVisible = x }),
+        row<com.google.android.material.chip.Chip, ColorStateList>(Attr.SW_CLOSE_ICON_TINT, csl, { it.closeIconTint }, { v, x -> v.closeIconTint = x }),
+        row<com.google.android.material.chip.Chip, Boolean>(Attr.SW_CHECKED_ICON_ENABLED, flag, { it.isCheckedIconEnabled }, { v, x -> v.isCheckedIconEnabled = x }),
+        row<com.google.android.material.chip.Chip, Float>(Attr.SW_ICON_START_PADDING, flt, { it.iconStartPadding }, { v, x -> v.iconStartPadding = x }),
+        row<com.google.android.material.chip.Chip, Float>(Attr.SW_ICON_END_PADDING, flt, { it.iconEndPadding }, { v, x -> v.iconEndPadding = x }),
+        row<com.google.android.material.floatingactionbutton.FloatingActionButton, Boolean>(Attr.SW_USE_COMPAT_PADDING, flag, { it.useCompatPadding }, { v, x -> v.useCompatPadding = x }),
+        row<com.google.android.material.floatingactionbutton.FloatingActionButton, Int>(Attr.SW_FAB_CUSTOM_SIZE, int, { it.customSize }, { v, x -> v.customSize = x }),
+        row<com.google.android.material.button.MaterialButton, Int>(Attr.SW_ICON_PADDING, int, { it.iconPadding }, { v, x -> v.iconPadding = x }),
+        row<com.google.android.material.button.MaterialButton, Boolean>(Attr.SW_OPTICAL_CENTER_ENABLED, flag, { it.isOpticalCenterEnabled }, { v, x -> v.isOpticalCenterEnabled = x }),
+        row<com.google.android.material.button.MaterialButton, Boolean>(Attr.SW_TOGGLE_CHECKED_STATE_ON_CLICK, flag, { it.isToggleCheckedStateOnClick }, { v, x -> v.isToggleCheckedStateOnClick = x }),
+        row<com.google.android.material.tabs.TabLayout, ColorStateList>(Attr.SW_TAB_ICON_TINT, csl, { it.tabIconTint }, { v, x -> v.tabIconTint = x }),
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.SW_TAB_INDICATOR_ANIMATION_MODE, named(mapOf("linear" to 0, "elastic" to 1, "fade" to 2)), { it.tabIndicatorAnimationMode }, { v, x -> v.tabIndicatorAnimationMode = x }),
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.SW_TAB_INDICATOR_GRAVITY, named(mapOf("bottom" to 0, "center" to 1, "top" to 2, "stretch" to 3)), { it.tabIndicatorGravity }, { v, x -> v.setSelectedTabIndicatorGravity(x) }),
+        inset(Attr.PADDING_TOP_SYSTEM_INSETS, InsetPadding.TOP),
+        inset(Attr.PADDING_BOTTOM_SYSTEM_INSETS, InsetPadding.BOTTOM),
+        inset(Attr.PADDING_START_SYSTEM_INSETS, InsetPadding.START),
+        inset(Attr.PADDING_END_SYSTEM_INSETS, InsetPadding.END),
+        row<View, (View) -> Unit>(Attr.SHAPE_APPEARANCE, shapeStyle, shapeSnapshot, { v, f -> f(v) }),
+        row<View, (View) -> Unit>(Attr.SHAPE_APPEARANCE_OVERLAY, shapeStyle, shapeSnapshot, { v, f -> f(v) }),
+        row<MaterialButton, Boolean>(Attr.FAMILY_CHECKABLE, flag, { it.isCheckable }, { v, x -> v.isCheckable = x }),
+        row<MaterialButton, Int>(Attr.INSET_TOP, int, { it.insetTop }, { v, x -> v.insetTop = x }),
+        row<MaterialButton, Int>(Attr.INSET_BOTTOM, int, { it.insetBottom }, { v, x -> v.insetBottom = x }),
+        row<MaterialButton, Int>(Attr.INSET_LEFT, int, { it.insetLeft }, { v, x -> v.setInsetLeft(x) }),
+        row<MaterialButton, Int>(Attr.INSET_RIGHT, int, { it.insetRight }, { v, x -> v.setInsetRight(x) }),
+        row<MaterialButton, PorterDuff.Mode>(Attr.ICON_TINT_MODE, tintMode, { it.iconTintMode }, { v, x -> v.iconTintMode = x }),
+        row<MaterialButton, PorterDuff.Mode>(Attr.BACKGROUND_TINT_MODE, tintMode, { it.backgroundTintMode }, { v, x -> v.backgroundTintMode = x }),
+        row<MaterialButton, Int>(Attr.SECONDARY_ICON_GRAVITY, named(mapOf("start" to 1, "textstart" to 2, "end" to 3, "textend" to 4)), { it.secondaryIconGravity }, { v, x -> v.secondaryIconGravity = x }),
+        row<MaterialButton, PorterDuff.Mode>(Attr.SECONDARY_ICON_TINT_MODE, tintMode, { it.secondaryIconTintMode }, { v, x -> v.secondaryIconTintMode = x }),
+        row<MaterialButtonGroup, Int>(Attr.GROUP_SPACING, int, { it.spacing }, { v, x -> v.spacing = x }),
+        row<MaterialCardView, Boolean>(Attr.FAMILY_CHECKABLE, flag, { it.isCheckable }, { v, x -> v.isCheckable = x }),
+        row<MaterialCardView, Int>(Attr.CHECKED_ICON_GRAVITY, named(mapOf("topstart" to 8388659, "topend" to 8388661, "bottomstart" to 8388691, "bottomend" to 8388693)), { it.checkedIconGravity }, { v, x -> v.checkedIconGravity = x }),
+        row<MaterialCheckBox, Boolean>(Attr.USE_MATERIAL_THEME_COLORS, flag, { it.isUseMaterialThemeColors }, { v, x -> v.isUseMaterialThemeColors = x }),
+        row<MaterialCheckBox, Int>(Attr.CHECKED_STATE, named(mapOf("unchecked" to 0, "checked" to 1, "indeterminate" to 2)), { it.checkedState }, { v, x -> v.checkedState = x }),
+        row<MaterialCheckBox, PorterDuff.Mode>(Attr.BUTTON_ICON_TINT_MODE, tintMode, { it.buttonIconTintMode }, { v, x -> v.buttonIconTintMode = x }),
+        row<MaterialRadioButton, Boolean>(Attr.USE_MATERIAL_THEME_COLORS, flag, { it.isUseMaterialThemeColors }, { v, x -> v.isUseMaterialThemeColors = x }),
+        row<MaterialDivider, Int>(Attr.DIVIDER_INSET_START, int, { it.dividerInsetStart }, { v, x -> v.dividerInsetStart = x }),
+        row<MaterialDivider, Int>(Attr.DIVIDER_INSET_END, int, { it.dividerInsetEnd }, { v, x -> v.dividerInsetEnd = x }),
+        row<NavigationView, Int>(Attr.DIVIDER_INSET_START, int, { it.dividerInsetStart }, { v, x -> v.dividerInsetStart = x }),
+        row<NavigationView, Int>(Attr.DIVIDER_INSET_END, int, { it.dividerInsetEnd }, { v, x -> v.dividerInsetEnd = x }),
+        row<MaterialSwitch, PorterDuff.Mode>(Attr.THUMB_ICON_TINT_MODE, tintMode, { it.thumbIconTintMode }, { v, x -> v.thumbIconTintMode = x }),
+        row<MaterialSwitch, PorterDuff.Mode>(Attr.TRACK_DECORATION_TINT_MODE, tintMode, { it.trackDecorationTintMode }, { v, x -> v.trackDecorationTintMode = x }),
+        row<BaseProgressIndicator<*>, Int>(Attr.INDICATOR_COLOR, color, { it.indicatorColor.firstOrNull() }, { v, x -> v.setIndicatorColor(x) }),
+        row<BaseProgressIndicator<*>, Int>(Attr.TRACK_COLOR, color, { it.trackColor }, { v, x -> v.trackColor = x }),
+        row<BaseProgressIndicator<*>, Int>(Attr.SHOW_ANIMATION_BEHAVIOR, named(behavior), { it.showAnimationBehavior }, { v, x -> v.showAnimationBehavior = x }),
+        row<BaseProgressIndicator<*>, Int>(Attr.HIDE_ANIMATION_BEHAVIOR, named(behavior), { it.hideAnimationBehavior }, { v, x -> v.hideAnimationBehavior = x }),
+        row<CircularProgressIndicator, Int>(Attr.INDICATOR_SIZE, int, { it.indicatorSize }, { v, x -> v.indicatorSize = x }),
+        row<CircularProgressIndicator, Int>(Attr.INDICATOR_DIRECTION, named(mapOf("clockwise" to 0, "counterclockwise" to 1)), { it.indicatorDirection }, { v, x -> v.indicatorDirection = x }),
+        row<LinearProgressIndicator, Int>(Attr.INDICATOR_DIRECTION, named(mapOf("lefttoright" to 0, "righttoleft" to 1, "starttoend" to 2, "endtostart" to 3)), { it.indicatorDirection }, { v, x -> v.indicatorDirection = x }),
+        row<LinearProgressIndicator, Int>(Attr.TRACK_STOP_INDICATOR_SIZE, int, { it.trackStopIndicatorSize }, { v, x -> v.trackStopIndicatorSize = x }),
+        row<FloatingActionButton, PorterDuff.Mode>(Attr.BACKGROUND_TINT_MODE, tintMode, { it.backgroundTintMode }, { v, x -> v.backgroundTintMode = x }),
+        row<Slider, Int>(Attr.LABEL_BEHAVIOR, named(mapOf("floating" to 0, "withinbounds" to 1, "gone" to 2, "visible" to 3)), { it.labelBehavior }, { v, x -> v.labelBehavior = x }),
+        row<Slider, Int>(Attr.TRACK_STOP_INDICATOR_SIZE, int, { it.trackStopIndicatorSize }, { v, x -> v.trackStopIndicatorSize = x }),
+        row<RangeSlider, Int>(Attr.LABEL_BEHAVIOR, named(mapOf("floating" to 0, "withinbounds" to 1, "gone" to 2, "visible" to 3)), { it.labelBehavior }, { v, x -> v.labelBehavior = x }),
+        row<RangeSlider, Int>(Attr.TRACK_STOP_INDICATOR_SIZE, int, { it.trackStopIndicatorSize }, { v, x -> v.trackStopIndicatorSize = x }),
+        row<NavigationBarView, Int>(Attr.ITEM_ICON_SIZE, int, { it.itemIconSize }, { v, x -> v.itemIconSize = x }),
+        row<NavigationBarView, Boolean>(Attr.ITEM_ACTIVE_BOLD, flag, { false }, { v, x -> v.setItemTextAppearanceActiveBoldEnabled(x) }),
+        row<NavigationBarView, Int>(Attr.ITEM_ICON_GRAVITY, named(mapOf("top" to 0, "start" to 1)), { it.itemIconGravity }, { v, x -> v.itemIconGravity = x }),
+        row<NavigationRailView, Int>(Attr.MENU_GRAVITY, named(mapOf("top" to 49, "center" to 17, "bottom" to 81)), { it.menuGravity }, { v, x -> v.menuGravity = x }),
+        row<NavigationRailView, Boolean>(Attr.RAIL_EXPANDED, flag, { it.isExpanded }, { v, x -> if (x) v.expand() else v.collapse() }),
+        row<BottomAppBar, Int>(Attr.FAB_ALIGNMENT_MODE, named(alignment), { it.fabAlignmentMode }, { v, x -> v.fabAlignmentMode = x }),
+        row<BottomAppBar, Int>(Attr.FAB_ANCHOR_MODE, named(anchor), { it.fabAnchorMode }, { v, x -> v.fabAnchorMode = x }),
+        row<BottomAppBar, Int>(Attr.FAB_ANIMATION_MODE, named(animationMode), { it.fabAnimationMode }, { v, x -> v.fabAnimationMode = x }),
+        row<BottomAppBar, Int>(Attr.MENU_ALIGNMENT_MODE, named(mapOf("auto" to 0, "start" to 1)), { it.menuAlignmentMode }, { v, x -> v.menuAlignmentMode = x }),
+        row<Chip, Boolean>(Attr.FAMILY_CHECKABLE, flag, { it.isCheckable }, { v, x -> v.isCheckable = x }),
+        row<MaterialToolbar, Int>(Attr.NAVIGATION_ICON_TINT, color, { it.navigationIconTint }, { v, x -> v.setNavigationIconTint(x) }, { it.clearNavigationIconTint() }),
+        row<MaterialToolbar, ImageView.ScaleType>(Attr.LOGO_SCALE_TYPE, scaleType, { it.logoScaleType }, { v, x -> v.setLogoScaleType(x) }),
+        row<AppBarLayout, Boolean>(Attr.RAIL_EXPANDED, flag, { true }, { v, x -> v.setExpanded(x, false) }),
+        row<CollapsingToolbarLayout, Boolean>(Attr.CTL_TITLE_ENABLED, flag, { it.isTitleEnabled }, { v, x -> v.isTitleEnabled = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_TITLE_COLLAPSE_MODE, int, { it.titleCollapseMode }, { v, x -> v.titleCollapseMode = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_EXPANDED_TITLE_GRAVITY, int, { it.expandedTitleGravity }, { v, x -> v.expandedTitleGravity = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_COLLAPSED_TITLE_GRAVITY, int, { it.collapsedTitleGravity }, { v, x -> v.collapsedTitleGravity = x }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_EXPANDED_TITLE_TEXT_SIZE, int, { it.expandedTitleTextSize.toInt() }, { v, x -> v.expandedTitleTextSize = x.toFloat() }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_COLLAPSED_TITLE_TEXT_SIZE, int, { it.collapsedTitleTextSize.toInt() }, { v, x -> v.collapsedTitleTextSize = x.toFloat() }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_CONTENT_SCRIM, color, { 0 }, { v, x -> v.setContentScrimColor(x) }, { it.contentScrim = null }),
+        row<CollapsingToolbarLayout, Int>(Attr.CTL_STATUS_BAR_SCRIM, color, { 0 }, { v, x -> v.setStatusBarScrimColor(x) }, { it.statusBarScrim = null }),
+        row<CollapsingToolbarLayout, ColorStateList>(Attr.CTL_EXPANDED_TITLE_COLOR, csl, { null }, { v, x -> v.setExpandedTitleTextColor(x) }),
+        row<CollapsingToolbarLayout, ColorStateList>(Attr.CTL_COLLAPSED_TITLE_COLOR, csl, { null }, { v, x -> v.setCollapsedTitleTextColor(x) }),
+        row<DelayedCircularProgress, Int>(Attr.SHOW_DELAY, int, { 0 }, { v, x -> v.delayer.showDelay = x }),
+        row<DelayedCircularProgress, Int>(Attr.MIN_HIDE_DELAY, int, { 0 }, { v, x -> v.delayer.minHideDelay = x }),
+        row<DelayedLinearProgress, Int>(Attr.SHOW_DELAY, int, { 0 }, { v, x -> v.delayer.showDelay = x }),
+        row<DelayedLinearProgress, Int>(Attr.MIN_HIDE_DELAY, int, { 0 }, { v, x -> v.delayer.minHideDelay = x }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_BOX_STROKE_ERROR_COLOR, csl, { it.boxStrokeErrorColor }, { v, x -> v.setBoxStrokeErrorColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_HINT_TEXT_COLOR, csl, { it.hintTextColor }, { v, x -> v.setHintTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_ERROR_TEXT_COLOR, csl, { null }, { v, x -> v.setErrorTextColor(x) }, { it.setErrorTextColor(null) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_HELPER_TEXT_COLOR, csl, { null }, { v, x -> v.setHelperTextColor(x) }, { it.setHelperTextColor(null) }),
+        row<TextInputLayout, CharSequence>(Attr.TIL_ERROR_CONTENT_DESC, text, { it.errorContentDescription }, { v, x -> v.setErrorContentDescription(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_ERROR_ICON_TINT, csl, { null }, { v, x -> v.setErrorIconTintList(x) }, { it.setErrorIconTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_ERROR_ICON_TINT_MODE, tintMode, { null }, { v, x -> v.setErrorIconTintMode(x) }, { it.setErrorIconTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_COUNTER_TEXT_COLOR, csl, { it.counterTextColor }, { v, x -> v.setCounterTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_COUNTER_OVERFLOW_TEXT_COLOR, csl, { it.counterOverflowTextColor }, { v, x -> v.setCounterOverflowTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_PLACEHOLDER_TEXT_COLOR, csl, { it.placeholderTextColor }, { v, x -> v.setPlaceholderTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_CURSOR_COLOR, csl, { it.cursorColor }, { v, x -> v.setCursorColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_CURSOR_ERROR_COLOR, csl, { it.cursorErrorColor }, { v, x -> v.setCursorErrorColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_PREFIX_TEXT_COLOR, csl, { it.prefixTextColor }, { v, x -> v.setPrefixTextColor(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_SUFFIX_TEXT_COLOR, csl, { it.suffixTextColor }, { v, x -> v.setSuffixTextColor(x) }),
+        row<TextInputLayout, Boolean>(Attr.TIL_EXPANDED_HINT_ENABLED, flag, { it.isExpandedHintEnabled }, { v, x -> v.setExpandedHintEnabled(x) }),
+        row<TextInputLayout, Boolean>(Attr.TIL_START_ICON_CHECKABLE, flag, { it.isStartIconCheckable }, { v, x -> v.setStartIconCheckable(x) }),
+        row<TextInputLayout, CharSequence>(Attr.TIL_START_ICON_DESC, text, { it.startIconContentDescription }, { v, x -> v.setStartIconContentDescription(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_START_ICON_TINT, csl, { null }, { v, x -> v.setStartIconTintList(x) }, { it.setStartIconTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_START_ICON_TINT_MODE, tintMode, { null }, { v, x -> v.setStartIconTintMode(x) }, { it.setStartIconTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<TextInputLayout, ImageView.ScaleType>(Attr.TIL_START_ICON_SCALE_TYPE, scaleType, { it.startIconScaleType }, { v, x -> v.setStartIconScaleType(x) }),
+        row<TextInputLayout, Boolean>(Attr.TIL_END_ICON_CHECKABLE, flag, { it.isEndIconCheckable }, { v, x -> v.setEndIconCheckable(x) }),
+        row<TextInputLayout, CharSequence>(Attr.TIL_END_ICON_DESC, text, { it.endIconContentDescription }, { v, x -> v.setEndIconContentDescription(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_END_ICON_TINT, csl, { null }, { v, x -> v.setEndIconTintList(x) }, { it.setEndIconTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_END_ICON_TINT_MODE, tintMode, { null }, { v, x -> v.setEndIconTintMode(x) }, { it.setEndIconTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<TextInputLayout, ImageView.ScaleType>(Attr.TIL_END_ICON_SCALE_TYPE, scaleType, { it.endIconScaleType }, { v, x -> v.setEndIconScaleType(x) }),
+        row<TextInputLayout, ColorStateList>(Attr.TIL_PASSWORD_TOGGLE_TINT, csl, { null }, { v, x -> v.setPasswordVisibilityToggleTintList(x) }, { it.setPasswordVisibilityToggleTintList(null) }),
+        row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_PASSWORD_TOGGLE_TINT_MODE, tintMode, { null }, { v, x -> v.setPasswordVisibilityToggleTintMode(x) }, { it.setPasswordVisibilityToggleTintMode(PorterDuff.Mode.SRC_IN) }),
+        row<AppBarLayout, ColorStateList>(Attr.LIFT_ON_SCROLL_COLOR, csl, { null }, { v, x -> v.setLiftOnScrollColor(x) }, { it.setLiftOnScrollColor(null) }),
+        row<NavigationView, String>(Attr.NAV_HEADER_LAYOUT, { bp, id -> bp.string(id) }, { null }, { v, x -> com.morpho.core.render.MorphoResources.idOf(v.context, x, "layout").takeIf { it != 0 }?.let { v.inflateHeaderView(it) } }, { v -> while (v.headerCount > 0) v.removeHeaderView(v.getHeaderView(0)) }),
+        row<com.google.android.material.search.SearchBar, CharSequence>(Attr.TEXT, text, { it.text }, { v, x -> v.setText(x) }),
+        row<com.google.android.material.search.SearchBar, CharSequence>(Attr.HINT, text, { it.hint }, { v, x -> v.setHint(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.SB_TEXT_CENTERED, flag, { it.textCentered }, { v, x -> v.setTextCentered(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.APPBAR_LIFT_ON_SCROLL, flag, { it.isLiftOnScroll }, { v, x -> v.setLiftOnScroll(x) }),
+        row<com.google.android.material.search.SearchBar, Int>(Attr.STROKE_COLOR, color, { try { it.strokeColor } catch (e: NullPointerException) { null } }, { v, x -> searchBarStroke(v, x) }, { it.setStrokeColor(0) }),
+        row<com.google.android.material.search.SearchBar, Int>(Attr.STROKE_WIDTH, int, { try { it.strokeWidth.toInt() } catch (e: NullPointerException) { null } }, { v, x -> v.setStrokeWidth(x.toFloat()) }, { it.setStrokeWidth(0f) }),
+        row<com.google.android.material.search.SearchBar, Int>(Attr.MAX_WIDTH, int, { it.maxWidth }, { v, x -> v.setMaxWidth(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.SB_DEFAULT_SCROLL_FLAGS, flag, { it.isDefaultScrollFlagsEnabled }, { v, x -> v.setDefaultScrollFlagsEnabled(x) }),
+        row<com.google.android.material.search.SearchBar, Boolean>(Attr.SB_ONLOAD_FADE_IN, flag, { it.isOnLoadAnimationFadeInEnabled }, { v, x -> v.setOnLoadAnimationFadeInEnabled(x) }),
+        row<com.google.android.material.search.SearchView, CharSequence>(Attr.TEXT, text, { it.text?.toString() }, { v, x -> v.setText(x) }),
+        row<com.google.android.material.search.SearchView, CharSequence>(Attr.HINT, text, { it.hint }, { v, x -> v.setHint(x) }),
+        row<com.google.android.material.search.SearchView, CharSequence>(Attr.SV_SEARCH_PREFIX, text, { it.searchPrefixText }, { v, x -> v.setSearchPrefixText(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_ANIMATED_NAV_ICON, flag, { it.isAnimatedNavigationIcon }, { v, x -> v.setAnimatedNavigationIcon(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_MENU_ITEMS_ANIMATED, flag, { it.isMenuItemsAnimated }, { v, x -> v.setMenuItemsAnimated(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_AUTO_SHOW_KEYBOARD, flag, { it.isAutoShowKeyboard }, { v, x -> v.setAutoShowKeyboard(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_USE_WINDOW_INSETS, flag, { it.isUseWindowInsetsController }, { v, x -> v.setUseWindowInsetsController(x) }),
+        row<com.google.android.material.search.SearchView, Boolean>(Attr.SV_STATUS_BAR_SPACER, flag, { true }, { v, x -> v.setStatusBarSpacerEnabled(x) }),
+        row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.NAVBAR_ITEM_GRAVITY, { bp, id -> when (bp.string(id)?.trim()?.lowercase()?.replace("-", "_")) { "top_center" -> com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_TOP_CENTER; "center" -> com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_CENTER; "start_center" -> com.google.android.material.navigation.NavigationBarView.ITEM_GRAVITY_START_CENTER; else -> null } }, { it.itemGravity }, { v, x -> v.itemGravity = x }),
+        row<com.google.android.material.navigation.NavigationBarView, String>(Attr.NAVBAR_MENU, { bp, id -> bp.string(id) }, { null }, { v, x -> com.morpho.core.render.MorphoResources.idOf(v.context, x, "menu").takeIf { it != 0 }?.let { v.inflateMenu(it) } }, { it.menu.clear() }),
+    )
+}
+
+/** SearchBar.setStrokeColor reads the current stroke colour first and throws when the theme gave none, so fall back to its background shape. */
+private fun searchBarStroke(v: com.google.android.material.search.SearchBar, color: Int) {
+    try {
+        v.setStrokeColor(color)
+    } catch (e: NullPointerException) {
+        val f = com.google.android.material.search.SearchBar::class.java.getDeclaredField("backgroundShape").apply { isAccessible = true }
+        (f.get(v) as com.google.android.material.shape.MaterialShapeDrawable).strokeColor = android.content.res.ColorStateList.valueOf(color)
+    }
+}

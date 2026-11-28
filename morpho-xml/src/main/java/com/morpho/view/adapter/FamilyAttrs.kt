@@ -1,0 +1,132 @@
+package com.morpho.view.adapter
+
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.PorterDuff
+import android.view.View
+import android.widget.CompoundButton
+import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
+import android.widget.ImageView
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.CheckedTextView
+import android.widget.AbsSeekBar
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Rare AppCompat and Material attributes, one table. Each row names the attr, the view class it applies to, how to parse
+ * the value, and the view's own getter and setter. The getter lets a pooled view go back to its original value on reset,
+ * so nothing leaks between screens. A bad value or a setter that throws is skipped, never thrown.
+ */
+@com.morpho.annot.MorphoInternalApi public class FamilyAttr<V : View, T : Any>(
+    val attrId: Int,
+    val type: Class<V>,
+    private val parse: (ViewBlueprint, Int) -> T?,
+    private val get: (V) -> T?,
+    private val set: (V, T) -> Unit,
+    private val clear: ((V) -> Unit)? = null
+) {
+    /** Rows apply in ascending priority. A row that must run after a subclass row (a tint after useMaterialThemeColors) gets a higher one. */
+    var priority: Int = 0
+    @Suppress("UNCHECKED_CAST")
+    fun applyTo(view: View, bp: ViewBlueprint, originals: HashMap<Int, Any?>) {
+        val v = view as V
+        val value = parse(bp, attrId) ?: return
+        if (!originals.containsKey(attrId)) originals[attrId] = get(v)
+        set(v, value)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun restore(view: View, original: Any?) {
+        if (original != null) set(view as V, original as T) else clear?.invoke(view as V)
+    }
+}
+
+
+@com.morpho.annot.MorphoInternalApi public fun mode(bp: ViewBlueprint, id: Int): PorterDuff.Mode? = when (bp.string(id)?.trim()?.lowercase()?.replace("_", "")) {
+    "srcover" -> PorterDuff.Mode.SRC_OVER; "srcin" -> PorterDuff.Mode.SRC_IN; "srcatop" -> PorterDuff.Mode.SRC_ATOP
+    "multiply" -> PorterDuff.Mode.MULTIPLY; "screen" -> PorterDuff.Mode.SCREEN; "add" -> PorterDuff.Mode.ADD
+    else -> null
+}
+
+/** An int attr that also takes a name from [names] (case and underscores ignored). */
+@com.morpho.annot.MorphoInternalApi public fun named(names: Map<String, Int>): (ViewBlueprint, Int) -> Int? = { bp, id ->
+    bp.string(id)?.trim()?.lowercase()?.replace("_", "")?.let { names[it] } ?: bp.string(id)?.trim()?.toIntOrNull()
+}
+
+@com.morpho.annot.MorphoInternalApi public val text: (ViewBlueprint, Int) -> CharSequence? = { bp, id -> bp.string(id) }
+@com.morpho.annot.MorphoInternalApi public val scaleTypes = mapOf("fitxy" to ImageView.ScaleType.FIT_XY, "fitstart" to ImageView.ScaleType.FIT_START, "fitcenter" to ImageView.ScaleType.FIT_CENTER, "fitend" to ImageView.ScaleType.FIT_END, "center" to ImageView.ScaleType.CENTER, "centercrop" to ImageView.ScaleType.CENTER_CROP, "centerinside" to ImageView.ScaleType.CENTER_INSIDE, "matrix" to ImageView.ScaleType.MATRIX)
+@com.morpho.annot.MorphoInternalApi public val scaleType: (ViewBlueprint, Int) -> ImageView.ScaleType? = { bp, id -> bp.string(id)?.trim()?.lowercase()?.replace("_", "")?.let { scaleTypes[it] } }
+@com.morpho.annot.MorphoInternalApi public val entries: (ViewBlueprint, Int) -> List<String>? = { bp, id -> bp.string(id)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() } }
+@com.morpho.annot.MorphoInternalApi public val flag: (ViewBlueprint, Int) -> Boolean? = { bp, id -> bp.flag(id) }
+@com.morpho.annot.MorphoInternalApi public val int: (ViewBlueprint, Int) -> Int? = { bp, id -> bp.floatOrNull(id)?.takeIf { it.isFinite() }?.toInt() }
+@com.morpho.annot.MorphoInternalApi public val flt: (ViewBlueprint, Int) -> Float? = { bp, id -> bp.floatOrNull(id)?.takeIf { it.isFinite() } }
+@com.morpho.annot.MorphoInternalApi public val csl: (ViewBlueprint, Int) -> ColorStateList? = { bp, id -> bp.colorStateList(id) }
+@com.morpho.annot.MorphoInternalApi public val tintMode: (ViewBlueprint, Int) -> PorterDuff.Mode? = { bp, id -> mode(bp, id) }
+@com.morpho.annot.MorphoInternalApi public val color: (ViewBlueprint, Int) -> Int? = { bp, id -> bp.colorStateList(id)?.defaultColor }
+
+@com.morpho.annot.MorphoInternalApi public fun styleId(ctx: Context, ref: String): Int = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "style")
+
+@com.morpho.annot.MorphoInternalApi public val textStyle: (ViewBlueprint, Int) -> ((TextView) -> Unit)? = { bp, id ->
+    bp.string(id)?.let { ref ->
+        val apply: (TextView) -> Unit = { v -> styleId(v.context, ref).takeIf { it != 0 }?.let { v.setTextAppearance(it) } }
+        apply
+    }
+}
+@com.morpho.annot.MorphoInternalApi public val textSnapshot: (TextView) -> ((TextView) -> Unit)? = { v ->
+    val size = v.textSize; val colors = v.textColors; val face = v.typeface; val spacing = v.letterSpacing
+    val link = v.linkTextColors; val shadow = floatArrayOf(v.shadowRadius, v.shadowDx, v.shadowDy); val shadowColor = v.shadowColor
+    val caps = v.isAllCaps
+    { t: TextView ->
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size); t.setTextColor(colors); t.typeface = face
+        t.letterSpacing = spacing; t.setLinkTextColor(link); t.setShadowLayer(shadow[0], shadow[1], shadow[2], shadowColor); t.isAllCaps = caps
+    }
+}
+
+@com.morpho.annot.MorphoInternalApi public inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit, noinline clear: ((V) -> Unit)? = null) =
+    FamilyAttr(id, V::class.java, parse, get, set, clear)
+
+
+/** Engine behind the attr rows. Each view set registers its own rows; rows resolve once per view class. */
+@com.morpho.annot.MorphoInternalApi public object FamilyAttrs {
+    private const val TAG_KEY = 0x7A0B1C31
+    private val table = java.util.concurrent.CopyOnWriteArrayList<FamilyAttr<*, *>>()
+    private val byClass = ConcurrentHashMap<Class<*>, Array<FamilyAttr<*, *>>>()
+
+    /** Adds [rows] (once per list instance) and drops the per-class cache. */
+    @Synchronized
+    fun register(rows: List<FamilyAttr<*, *>>) {
+        if (table.any { it === rows.firstOrNull() }) return
+        table.addAll(rows)
+        byClass.clear()
+    }
+
+    private fun rowsFor(cls: Class<*>): Array<FamilyAttr<*, *>> = byClass.getOrPut(cls) {
+        table.filter { it.type.isAssignableFrom(cls) }.sortedBy { it.priority }.toTypedArray()
+    }
+
+    /** Applies every table attr the blueprint carries that fits [view]. Rows are resolved once per view class, so a class with no rows returns at once. */
+    fun apply(view: View, bp: ViewBlueprint) {
+        val rows = rowsFor(view.javaClass)
+        if (rows.isEmpty()) return
+        @Suppress("UNCHECKED_CAST")
+        var originals = view.getTag(TAG_KEY) as? HashMap<Int, Any?>
+        for (r in rows) {
+            if (!bp.hasAttr(r.attrId)) continue
+            if (originals == null) { originals = HashMap(); view.setTag(TAG_KEY, originals) }
+            try { r.applyTo(view, bp, originals) } catch (e: RuntimeException) { android.util.Log.w("Morpho", "attr ${r.attrId} skipped on ${view.javaClass.simpleName}", e) }
+        }
+    }
+
+    /** Puts back what [apply] changed, for a view returning to the pool. */
+    fun restore(view: View) {
+        @Suppress("UNCHECKED_CAST")
+        val originals = view.getTag(TAG_KEY) as? HashMap<Int, Any?> ?: return
+        view.setTag(TAG_KEY, null)
+        for (r in rowsFor(view.javaClass)) if (originals.containsKey(r.attrId)) {
+            try { r.restore(view, originals[r.attrId]) } catch (e: RuntimeException) { android.util.Log.w("Morpho", "restore ${r.attrId} failed", e) }
+        }
+    }
+}
+

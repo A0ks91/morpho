@@ -5,3 +5,18 @@ plugins {
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.ktlint) apply false
 }
+
+// Keep every Morpho module on the same versions of the libraries they share, so a module built alone resolves
+// exactly what the full graph does. gradle/morpho-versions.txt lists group:name:version, one per line.
+val pinned: Map<String, String> = rootProject.file("gradle/morpho-versions.txt").readLines()
+    .filter { it.isNotBlank() && !it.startsWith("#") }
+    .associate { l -> val p = l.split(":"); "${p[0]}:${p[1]}" to p[2] }
+subprojects {
+    if (name.startsWith("morpho-") && name != "morpho-bom" && name != "morpho-gradle-plugin") {
+        configurations.configureEach {
+            resolutionStrategy.eachDependency {
+                pinned["${requested.group}:${requested.name}"]?.let { useVersion(it) }
+            }
+        }
+    }
+}
