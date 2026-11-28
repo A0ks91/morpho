@@ -109,6 +109,16 @@ import com.morpho.core.render.Attr
 
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING_START, int, { null }, { v, x -> TabSizing.setStart(v, x) }),
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING_TOP, int, { null }, { v, x -> TabSizing.setTop(v, x) }),
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING_END, int, { null }, { v, x -> TabSizing.setEnd(v, x) }),
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING_BOTTOM, int, { null }, { v, x -> TabSizing.setBottom(v, x) }),
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING, int, { null }, { v, x -> TabSizing.setAll(v, x) }),
+        row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_MIN_WIDTH, int, { null }, { v, x -> TabSizing.setMinWidth(v, x) }),
+        row<com.google.android.material.navigationrail.NavigationRailView, Int>(Attr.S8_ITEM_MIN_HEIGHT, int, { it.itemMinimumHeight }, { v, x -> v.itemMinimumHeight = x }),
+        row<com.google.android.material.navigationrail.NavigationRailView, Int>(Attr.S8_COLLAPSED_ITEM_MIN_HEIGHT, int, { it.collapsedItemMinimumHeight }, { v, x -> v.collapsedItemMinimumHeight = x }),
+        row<com.google.android.material.navigationrail.NavigationRailView, Int>(Attr.S8_EXPANDED_ITEM_MIN_HEIGHT, int, { it.expandedItemMinimumHeight }, { v, x -> v.expandedItemMinimumHeight = x }),
+        row<com.google.android.material.bottomappbar.BottomAppBar, Float>(Attr.S8_FAB_CRADLE_VERTICAL_OFFSET, flt, { it.cradleVerticalOffset }, { v, x -> v.cradleVerticalOffset = x }),
         row<com.google.android.material.materialswitch.MaterialSwitch, String>(Attr.S7_THUMB_ICON, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.thumbIconDrawable = it } }),
         row<com.google.android.material.materialswitch.MaterialSwitch, String>(Attr.S7_TRACK_DECORATION, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.trackDecorationDrawable = it } }),
         row<com.google.android.material.checkbox.MaterialCheckBox, String>(Attr.S7_BUTTON_ICON, ref, { null }, { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.buttonIconDrawable = it } }),

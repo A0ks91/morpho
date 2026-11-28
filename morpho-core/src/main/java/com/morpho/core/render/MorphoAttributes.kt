@@ -226,6 +226,16 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val S8_TAB_PADDING_START: Int = 1923
+    public const val S8_TAB_PADDING_TOP: Int = 1924
+    public const val S8_TAB_PADDING_END: Int = 1925
+    public const val S8_TAB_PADDING_BOTTOM: Int = 1926
+    public const val S8_TAB_PADDING: Int = 1927
+    public const val S8_TAB_MIN_WIDTH: Int = 1928
+    public const val S8_ITEM_MIN_HEIGHT: Int = 1919
+    public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
+    public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
+    public const val S8_FAB_CRADLE_VERTICAL_OFFSET: Int = 1922
     public const val S7_THUMB: Int = 1917
     public const val S7_TRACK: Int = 1918
     public const val S7_THUMB_ICON: Int = 1891
@@ -1128,6 +1138,16 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            S8_TAB_PADDING_START to "tabPaddingStart",
+            S8_TAB_PADDING_TOP to "tabPaddingTop",
+            S8_TAB_PADDING_END to "tabPaddingEnd",
+            S8_TAB_PADDING_BOTTOM to "tabPaddingBottom",
+            S8_TAB_PADDING to "tabPadding",
+            S8_TAB_MIN_WIDTH to "tabMinWidth",
+            S8_ITEM_MIN_HEIGHT to "itemMinHeight",
+            S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
+            S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
+            S8_FAB_CRADLE_VERTICAL_OFFSET to "fabCradleVerticalOffset",
             S7_THUMB to "thumb",
             S7_TRACK to "track",
             S7_THUMB_ICON to "thumbIcon",

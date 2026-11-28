@@ -37,5 +37,6 @@ import com.morpho.core.render.Attr
         bp.intOrNull(Attr.SELECTED_TAB)?.let { selected = it }
         if (selected !in 0 until tl.tabCount) selected = 0
         if (tl.tabCount > 0) tl.getTabAt(selected)?.select()
+        TabSizing.apply(tl)
     }
 }
