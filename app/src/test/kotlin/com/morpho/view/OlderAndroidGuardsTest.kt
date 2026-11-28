@@ -83,6 +83,31 @@ class Android28GuardsTest {
     }
 }
 
+/** Android 8 (API 26): autoSize works; baseline attrs (API 28) and cursor colors (API 29) are skipped. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [26])
+class Android26GuardsTest {
+    private val ctx = ContextThemeWrapper(RuntimeEnvironment24.app(), com.google.android.material.R.style.Theme_Material3_DayNight)
+
+    init {
+        BuiltinAdapters.registerAll(ctx)
+    }
+
+    @Test fun autoSizeAppliesButBaselineAttrsAreSkipped() {
+        val v = TextView(ctx)
+        FamilyAttrs.apply(v, blueprint("TextView", TEXT_ATTRS))
+        assertEquals(1, v.autoSizeTextType)
+        FamilyAttrs.restore(v)
+        assertNotNull(textSnapshot(v))
+    }
+
+    @Test fun cursorColorsAreStillSkippedBelowAndroid10() {
+        val til = TextInputLayout(ctx)
+        FamilyAttrs.apply(til, blueprint("TextInputLayout", CURSOR_ATTRS))
+        FamilyAttrs.restore(til)
+    }
+}
+
 private object RuntimeEnvironment24 {
     fun app(): android.app.Application = org.robolectric.RuntimeEnvironment.getApplication()
 }
