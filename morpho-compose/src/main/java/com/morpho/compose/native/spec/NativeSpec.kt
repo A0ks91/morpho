@@ -52,6 +52,8 @@ public sealed interface NativeSpec {
         val action: String? = null,
         val enabled: Boolean = true,
         override val paddingDp: Float = 0f,
+        val containerArgb: Int? = null,
+        val textArgb: Int? = null,
     ) : NativeSpec
 
     public data class TextField(
@@ -157,6 +159,7 @@ public sealed interface NativeSpec {
         val widthDp: Float = 0f,
         val heightDp: Float = 0f,
         override val paddingDp: Float = 0f,
+        val tintArgb: Int? = null,
     ) : NativeSpec
 
     /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */

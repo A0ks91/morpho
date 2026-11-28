@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.morpho.compose.nativeui.MorphoNative
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.compose.nativeui.NativeSpec
@@ -87,5 +88,28 @@ class NativeMoreViewsTest {
         val h1 = rule.onNodeWithText("alpha").fetchSemanticsNode().size.height
         val h3 = rule.onNodeWithText("beta").fetchSemanticsNode().size.height
         assertTrue("lines=3 must be about three times lines=1: $h1 vs $h3", h3 >= h1 * 2.5f)
+    }
+
+    @Test fun themeTintAndShapeAttrsReachTheNativeSpecs() {
+        val img = map("""{"type":"ImageView","attributes":{"src":"@drawable/ic","tint":"#FF0000"}}""") as NativeSpec.Image
+        assertEquals(0xFFFF0000.toInt(), img.tintArgb)
+        assertEquals(null, (map("""{"type":"ImageView","attributes":{"src":"@drawable/ic"}}""") as NativeSpec.Image).tintArgb)
+        val btn = map("""{"type":"MaterialButton","attributes":{"text":"Go","backgroundTint":"#00FF00","textColor":"#000000"}}""") as NativeSpec.Button
+        assertEquals(0xFF00FF00.toInt(), btn.containerArgb)
+        assertEquals(0xFF000000.toInt(), btn.textArgb)
+        val card = map("""{"type":"MaterialCardView","attributes":{"cardCornerRadius":"12dp","cardBackgroundColor":"#EEEEEE"}}""")
+        val style = (card as? NativeSpec.Styled)?.style
+        assertEquals(12f, style?.cornerDp ?: -1f, 0f)
+        assertEquals(0xFFEEEEEE.toInt(), style?.backgroundArgb)
+        val plain = map("""{"type":"MaterialCardView","attributes":{"radius":"8dp"}}""") as? NativeSpec.Styled
+        assertEquals(8f, plain?.style?.cornerDp ?: -1f, 0f)
+    }
+
+    @Test fun tintedButtonStillRendersAndClicks() {
+        val actions = mutableListOf<String>()
+        val spec = map("""{"type":"MaterialButton","attributes":{"text":"Go","backgroundTint":"#00FF00"},"interaction":{"onClick":{"action":"go"}}}""")
+        rule.setContent { MorphoNative(spec, onAction = { actions += it }) }
+        rule.onNodeWithText("Go").performClick()
+        assertEquals(listOf("go"), actions)
     }
 }

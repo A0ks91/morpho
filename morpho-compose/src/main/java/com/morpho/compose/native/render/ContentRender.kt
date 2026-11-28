@@ -109,6 +109,7 @@ internal fun RenderImage(
                 androidx.compose.ui.res
                     .painterResource(resId),
             contentDescription = spec.contentDescription,
+            colorFilter = spec.tintArgb?.let { androidx.compose.ui.graphics.ColorFilter.tint(Color(it)) },
             modifier = if (spec.widthDp > 0f || spec.heightDp > 0f) m.size(spec.widthDp.dp, spec.heightDp.dp) else m,
         )
     }

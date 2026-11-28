@@ -17,7 +17,9 @@ public object NativeMapper {
         val visibility = (a["visibility"] as? String)?.lowercase()
         val style =
             NativeSpec.Style(
-                backgroundArgb = color(a["background"]),
+                backgroundArgb =
+                    color(a["background"])
+                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") color(a["cardBackgroundColor"]) else null,
                 alpha = (a["alpha"] as? Number)?.toFloat() ?: (a["alpha"] as? String)?.toFloatOrNull() ?: 1f,
                 visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
                 fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
@@ -28,7 +30,13 @@ public object NativeMapper {
                 marginDp = dp(p("margin")),
                 margin = insets("margin", ::p),
                 padding = insets("padding", ::p),
-                cornerDp = dp(a["cornerRadius"]),
+                cornerDp =
+                    dp(a["cornerRadius"]).takeIf { it > 0f }
+                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") {
+                            dp(a["cardCornerRadius"]).takeIf { it > 0f } ?: dp(a["radius"])
+                        } else {
+                            0f
+                        },
                 strokeArgb = color(a["strokeColor"]),
                 strokeDp = dp(a["strokeWidth"]),
                 elevationDp = dp(a["elevation"]),
@@ -178,6 +186,8 @@ public object NativeMapper {
                     action = node.interaction?.get("onClick")?.action,
                     enabled = enabled,
                     paddingDp = pad,
+                    containerArgb = color(a["backgroundTint"]),
+                    textArgb = color(a["textColor"]),
                 )
             "EditText", "TextInputEditText", "AppCompatEditText" ->
                 NativeSpec.TextField(
@@ -373,6 +383,7 @@ public object NativeMapper {
                     widthDp = dp(a["width"]),
                     heightDp = dp(a["height"]),
                     paddingDp = pad,
+                    tintArgb = color(a["tint"]),
                 )
             else -> {
                 onUnsupported(node.type)

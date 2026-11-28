@@ -182,6 +182,16 @@ internal fun RenderButton(
         onClick = { spec.action?.let(onAction) },
         enabled = spec.enabled,
         modifier = m,
+        colors =
+            if (spec.containerArgb != null || spec.textArgb != null) {
+                val d = androidx.compose.material3.ButtonDefaults.buttonColors()
+                androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = spec.containerArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: d.containerColor,
+                    contentColor = spec.textArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: d.contentColor,
+                )
+            } else {
+                androidx.compose.material3.ButtonDefaults.buttonColors()
+            },
     ) { Text(spec.text) }
 }
 
