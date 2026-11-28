@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- XML importer keeps an invalid numeric entity (such as `&#99999999;`) as literal text instead of throwing.
 - TabPagerLink no longer keeps a linked TabLayout (and its Activity) alive through its side tables.
 - Pooled Chip and MaterialButton views no longer keep their icons from the previous screen (new `ViewAdapter.resetForPool` hook).
 - KSP: generated `PrecompiledBlueprints` is split into small private functions, so a large layout no longer hits the JVM 64 KB method limit.

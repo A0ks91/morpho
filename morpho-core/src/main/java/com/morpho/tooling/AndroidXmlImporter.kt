@@ -239,7 +239,7 @@ public object AndroidXmlImporter {
                         } else {
                             null
                         }
-                    if (cp != null) sb.appendCodePoint(cp) else sb.append('&').append(ent).append(';')
+                    if (cp != null && Character.isValidCodePoint(cp)) sb.appendCodePoint(cp) else sb.append('&').append(ent).append(';')
                 }
             }
             i = e + 1

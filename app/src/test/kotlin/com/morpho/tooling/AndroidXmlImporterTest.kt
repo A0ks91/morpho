@@ -148,4 +148,9 @@ class AndroidXmlImporterTest {
         // far deeper than any stack could handle later: must fail cleanly, not overflow
         try { AndroidXmlImporter.import(nested(50_000)); fail("expected a depth error") } catch (e: IllegalArgumentException) { assertNotNull(e.message) }
     }
+
+    @Test fun badNumericEntityStaysLiteralInsteadOfCrashing() {
+        val r = AndroidXmlImporter.import("<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"a&#99999999;b &#65;\" />")
+        assertEquals("a&#99999999;b A", r.root.attributes?.get("text"))
+    }
 }
