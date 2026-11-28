@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- A Compose ConstraintLayout with no size bound (inside a scroll, or wrap_content) now takes the size of its children instead of collapsing to zero.
 - Compose WebView no longer reloads the page after a redirect, and it is destroyed when it leaves the screen. Color and theme references on styled boxes and buttons are resolved once per spec and configuration, not on every recomposition.
 - A view whose class has no adapter no longer crashes the adapter lookup (a concurrent map cannot hold null). A disk-cache validator longer than 32 KB is dropped instead of corrupting the entry.
 - A recycled ProgressBar, RatingBar or ImageView goes back to the settings a fresh one has (max, progress, stars, step size, scale type, size limits), so one layout never leaks into the next.

@@ -75,15 +75,18 @@ internal fun RenderConstraintBox(
                 val c =
                     androidx.compose.ui.unit.Constraints(
                         minWidth = ew ?: 0,
-                        maxWidth = ew ?: parentW.coerceAtLeast(0),
+                        maxWidth = ew ?: if (constraints.hasBoundedWidth) parentW.coerceAtLeast(0) else androidx.compose.ui.unit.Constraints.Infinity,
                         minHeight = eh ?: 0,
-                        maxHeight = eh ?: parentH.coerceAtLeast(0),
+                        maxHeight = eh ?: if (constraints.hasBoundedHeight) parentH.coerceAtLeast(0) else androidx.compose.ui.unit.Constraints.Infinity,
                     )
                 val pl = measurables[i].measure(c)
                 cache[i] = pl
                 pl.width to pl.height
             }
-        layout(parentW, parentH) {
+        // With no bound (inside a scroll, or wrap_content) the box takes the extent of what was placed, not zero.
+        val outW = if (constraints.hasBoundedWidth) parentW else placed.maxOfOrNull { it.x + it.w }?.coerceIn(constraints.minWidth, constraints.maxWidth) ?: parentW
+        val outH = if (constraints.hasBoundedHeight) parentH else placed.maxOfOrNull { it.y + it.h }?.coerceIn(constraints.minHeight, constraints.maxHeight) ?: parentH
+        layout(outW, outH) {
             placed.forEachIndexed { i, p -> cache[i]?.place(p.x, p.y) }
         }
     }

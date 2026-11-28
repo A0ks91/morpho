@@ -128,6 +128,14 @@ class ComposeRenderTest {
         assertTrue("B sits left of A", right("B") <= left("A") + 0.5f)
     }
 
+    @Test fun constraintLayoutInAScrollSizesToItsChildren() {
+        show("""{"type":"ScrollView","layoutParams":{"width":"match_parent","height":"200dp"},"children":[
+            {"type":"ConstraintLayout","layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[
+            {"type":"TextView","id":"a","attributes":{"text":"tall"},"layoutParams":{"width":"wrap_content","height":"60dp","layout_constraintStart_toStartOf":"parent","layout_constraintTop_toTopOf":"parent"}}]}]}""")
+        rule.onNodeWithText("tall").assertIsDisplayed()
+        assertTrue(rule.onNodeWithText("tall").getBoundsInRoot().let { it.bottom.value - it.top.value } > 20f)
+    }
+
     @Test fun pagerShowsOnlyTheFirstPage() {
         show("""{"type":"ViewPager2","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
             {"type":"TextView","attributes":{"text":"page one"}},{"type":"TextView","attributes":{"text":"page two"}}]}""")

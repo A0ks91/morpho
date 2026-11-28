@@ -306,7 +306,7 @@ public object ConstraintSolver {
             remaining = next
         }
         // Baseline alignment: shift the view so its baseline matches the target's. Repeat so baseline-of-baseline chains settle.
-        repeat(rules.size) {
+        if (rules.any { it.baseline != null }) repeat(rules.size) {
             for (i in rules.indices) {
                 val t = rules[i].baseline?.let { byId[it] } ?: continue
                 if (t == i) continue
