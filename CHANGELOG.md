@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Three pairs of view tag keys shared one value (pool original background and event listeners, pool overlay and inset padding, tab sizing and post-children attrs), so each overwrote the other's data on the same view. Each now has its own key, and a test checks that all tag keys stay different.
 - A recycled view no longer keeps values set with `MorphoView.set` on the screen it came from (`MorphoView.get` returned the old value).
 - `MorphoEngine.clearCache()` now also clears the compiled layouts kept for async inflate (it served the old layout after a clear). Layout streams are closed on a cache hit too (they were left open).
 - Bound text no longer rewrites a TextView when the bound value equals what it already shows. This keeps the cursor in place while typing in a two-way bound EditText and stops extra text watcher calls.

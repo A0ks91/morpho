@@ -467,8 +467,8 @@ public data class PoolMetricsSnapshot(
     val hitRate: Float,
 )
 
-private const val ORIGINAL_LOOK_TAG = 0x7A0B1C2E
-private const val OVERLAY_TAG = 0x7A0B1C41
+private const val ORIGINAL_LOOK_TAG = 0x7A0B1C61
+private const val OVERLAY_TAG = 0x7A0B1C63
 
 /** The Activity (or other non-wrapper context) behind [c]; theme wrappers made per inflate are looked through. */
 internal fun ownerOf(c: Context): Context {

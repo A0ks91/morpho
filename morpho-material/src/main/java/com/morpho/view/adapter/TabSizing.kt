@@ -8,7 +8,7 @@ import com.google.android.material.tabs.TabLayout
  * after tabs are added, so the attr order and the order of the tab children do not matter.
  */
 @com.morpho.annot.MorphoInternalApi public object TabSizing {
-    private const val TAG_KEY = 0x7A0B1C32
+    private const val TAG_KEY = 0x7A0B1C62
     private const val START = 0
     private const val TOP = 1
     private const val END = 2
