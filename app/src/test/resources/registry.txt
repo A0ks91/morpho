@@ -1,5 +1,11 @@
+ActionBarContainer SubclassAdapter androidx.appcompat.widget.ActionBarContainer
+ActionBarContextView SimpleViewAdapter androidx.appcompat.widget.ActionBarContextView
+ActionBarOverlayLayout SimpleViewAdapter androidx.appcompat.widget.ActionBarOverlayLayout
+ActionMenuItemView TextWidgetAdapter androidx.appcompat.view.menu.ActionMenuItemView
 ActionMenuView SimpleViewAdapter androidx.appcompat.widget.ActionMenuView
+ActivityChooserView SimpleViewAdapter androidx.appcompat.widget.ActivityChooserView
 AdapterViewFlipper SimpleViewAdapter android.widget.AdapterViewFlipper
+AlertDialogLayout SubclassAdapter androidx.appcompat.widget.AlertDialogLayout
 AnalogClock SimpleViewAdapter android.widget.AnalogClock
 AppBarLayout SubclassAdapter com.google.android.material.appbar.AppBarLayout
 AppCompatAutoCompleteTextView SubclassAdapter androidx.appcompat.widget.AppCompatAutoCompleteTextView
@@ -45,10 +51,12 @@ ConstraintLayout ConstraintLayoutAdapter androidx.constraintlayout.widget.Constr
 ContentFrameLayout SubclassAdapter androidx.appcompat.widget.ContentFrameLayout
 CoordinatorLayout CoordinatorLayoutAdapter androidx.coordinatorlayout.widget.CoordinatorLayout
 DatePicker DatePickerAdapter android.widget.DatePicker
+DialogTitle TextWidgetAdapter androidx.appcompat.widget.DialogTitle
 DockedToolbarLayout SubclassAdapter com.google.android.material.dockedtoolbar.DockedToolbarLayout
 DrawerLayout DrawerLayoutAdapter androidx.drawerlayout.widget.DrawerLayout
 EditText TextWidgetAdapter android.widget.EditText
 ExpandableListView SubclassAdapter android.widget.ExpandableListView
+ExpandedMenuView SubclassAdapter androidx.appcompat.view.menu.ExpandedMenuView
 ExtendedFloatingActionButton ExtendedFloatingActionButtonAdapter com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 FitWindowsFrameLayout SubclassAdapter androidx.appcompat.widget.FitWindowsFrameLayout
 FitWindowsLinearLayout SubclassAdapter androidx.appcompat.widget.FitWindowsLinearLayout
@@ -72,6 +80,7 @@ LinearProgressIndicator SubclassAdapter com.morpho.view.adapter.DelayedLinearPro
 ListItemCardView SubclassAdapter com.google.android.material.listitem.ListItemCardView
 ListItemLayout SubclassAdapter com.google.android.material.listitem.ListItemLayout
 ListItemRevealLayout SimpleViewAdapter com.google.android.material.listitem.ListItemRevealLayout
+ListMenuItemView SubclassAdapter androidx.appcompat.view.menu.ListMenuItemView
 ListView ListViewAdapter android.widget.ListView
 LoadingIndicator SimpleViewAdapter com.google.android.material.loadingindicator.LoadingIndicator
 MaskableFrameLayout SubclassAdapter com.google.android.material.carousel.MaskableFrameLayout
@@ -109,6 +118,7 @@ RatingBar RatingBarAdapter android.widget.RatingBar
 RecyclerView RecyclerViewAdapter androidx.recyclerview.widget.RecyclerView
 RelativeLayout RelativeLayoutAdapter android.widget.RelativeLayout
 ScrollView ScrollViewAdapter android.widget.ScrollView
+ScrollingTabContainerView SubclassAdapter androidx.appcompat.widget.ScrollingTabContainerView
 SearchBar SubclassAdapter com.google.android.material.search.SearchBar
 SearchView SearchViewAdapter android.widget.SearchView
 SeekBar SeekBarAdapter android.widget.SeekBar

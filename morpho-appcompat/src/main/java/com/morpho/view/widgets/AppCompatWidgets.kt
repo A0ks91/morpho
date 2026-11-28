@@ -2,6 +2,16 @@ package com.morpho.view.widgets
 
 import android.content.Context
 import android.view.View
+import androidx.appcompat.view.menu.ActionMenuItemView
+import androidx.appcompat.view.menu.ExpandedMenuView
+import androidx.appcompat.view.menu.ListMenuItemView
+import androidx.appcompat.widget.ActionBarContainer
+import androidx.appcompat.widget.ActionBarContextView
+import androidx.appcompat.widget.ActionBarOverlayLayout
+import androidx.appcompat.widget.ActivityChooserView
+import androidx.appcompat.widget.AlertDialogLayout
+import androidx.appcompat.widget.DialogTitle
+import androidx.appcompat.widget.ScrollingTabContainerView
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
 import androidx.appcompat.widget.AppCompatButton
@@ -66,6 +76,17 @@ import com.morpho.view.adapter.ViewAdapter
         reg("ActionMenuView", SimpleViewAdapter { c: Context -> ActionMenuView(c) })
         reg("ContentFrameLayout", sub({ c: Context -> ContentFrameLayout(c) }, frame))
         reg("FitWindowsFrameLayout", sub({ c: Context -> FitWindowsFrameLayout(c) }, frame))
+        // Internal AppCompat views: they appear in inflated action bars and dialogs, so layouts may name them.
+        reg("ActionBarContainer", sub({ c: Context -> ActionBarContainer(c) }, frame))
+        reg("ActionBarContextView", SimpleViewAdapter { c: Context -> ActionBarContextView(c) })
+        reg("ActionBarOverlayLayout", SimpleViewAdapter { c: Context -> ActionBarOverlayLayout(c) })
+        reg("DialogTitle", TextWidgetAdapter { c: Context -> DialogTitle(c) })
+        reg("ListMenuItemView", sub({ c: Context -> ListMenuItemView(c, null) }, linear))
+        reg("ExpandedMenuView", sub({ c: Context -> ExpandedMenuView(c, null) }, ListViewAdapter()))
+        reg("ActionMenuItemView", TextWidgetAdapter { c: Context -> ActionMenuItemView(c) })
+        reg("ActivityChooserView", SimpleViewAdapter { c: Context -> ActivityChooserView(c) })
+        reg("AlertDialogLayout", sub({ c: Context -> AlertDialogLayout(c) }, LinearLayoutCompatAdapter()))
+        reg("ScrollingTabContainerView", sub({ c: Context -> ScrollingTabContainerView(c) }, HorizontalScrollViewAdapter()))
         reg("LinearLayoutCompat", LinearLayoutCompatAdapter())
     }
 }
