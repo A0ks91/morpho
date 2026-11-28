@@ -34,7 +34,7 @@ public object ConstraintRules {
         var bottom: Anchor? = null
         for ((key, v) in c) {
             if (v == null) continue
-            val m = Regex("""^(left|right|start|end|top|bottom)to(left|right|start|end|top|bottom)$""").find(key) ?: continue
+            val m = EDGE_PAIR.find(key) ?: continue
             val t = target(key) ?: continue
             val from = edgeOf(m.groupValues[1], rtl)
             val to = edgeOf(m.groupValues[2], rtl)
@@ -150,3 +150,5 @@ public object ConstraintRules {
         )
     }
 }
+
+private val EDGE_PAIR = Regex("""^(left|right|start|end|top|bottom)to(left|right|start|end|top|bottom)$""")

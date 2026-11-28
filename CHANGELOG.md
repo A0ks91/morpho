@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose constraint rules compile the edge-pair regex once, not on every key.
 - Compose: `ViewPager2` and `ViewPager` map to a new `NativeSpec.Pager` (HorizontalPager, only the visible page is composed, `userInputEnabled=false` stops swiping).
 - 5 more View attrs: `foregroundGravity`, `foregroundTint`, `autofillHints`, `importantForAutofill`, `scrollbars`.
 - Baseline profile rules for morpho-core and morpho-xml (hand-written wildcards, not measured on a device) and docs/BASELINE_PROFILE.md with the steps to measure a real one.
