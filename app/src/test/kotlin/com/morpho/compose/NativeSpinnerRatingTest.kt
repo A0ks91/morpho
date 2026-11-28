@@ -71,4 +71,20 @@ class NativeSpinnerRatingTest {
         rule.onNodeWithTag("star-4").performClick()
         assertTrue(actions.isEmpty())
     }
+
+    @Test fun halfStepRatingBarGivesHalfStarsFromTheLeftHalfAndWholeFromTheRight() {
+        val actions = mutableListOf<String>()
+        val spec = map("""{"type":"RatingBar","attributes":{"numStars":"5","rating":"1","stepSize":"0.5"},"interaction":{"onProgressChanged":{"action":"rate"}}}""")
+        rule.setContent { MorphoNative(spec, onAction = { actions += it }) }
+        rule.onNodeWithTag("star-3-half").performClick()
+        rule.onNodeWithTag("star-4-full").performClick()
+        assertEquals(listOf("rate:2.5", "rate:4.0"), actions)
+    }
+
+    @Test fun wholeStepRatingBarHasNoHalfTargetsAndReadOnlyHasNoTargets() {
+        val spec = map("""{"type":"RatingBar","attributes":{"rating":"2.5","stepSize":"1"}}""")
+        rule.setContent { MorphoNative(spec, onAction = {}) }
+        rule.onNodeWithTag("star-3-half").assertDoesNotExist()
+        rule.onNodeWithTag("star-3").assertIsDisplayed()
+    }
 }

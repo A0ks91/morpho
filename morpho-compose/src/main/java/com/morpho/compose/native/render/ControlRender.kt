@@ -1,7 +1,12 @@
 package com.morpho.compose.nativeui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -249,23 +254,56 @@ internal fun RenderRating(
     onAction: (String) -> Unit,
 ) {
     var value by remember(spec) { mutableStateOf(spec.rating) }
+    // stepSize 0.5 (or finer) lets a tap on the left half of a star give a half star, like Android's RatingBar.
+    val halves = spec.step > 0f && spec.step <= 0.5f
+    fun pick(v: Float) {
+        value = v
+        spec.action?.let { a -> onAction("$a:$value") }
+    }
     Row(m) {
         for (i in 1..spec.stars) {
-            Text(
-                text = if (value >= i - 0.25f) "\u2605" else "\u2606",
-                modifier =
-                    Modifier.testTag("star-$i").let { base ->
-                        if (spec.readOnly) {
-                            base
-                        } else {
-                            base.clickable {
-                                value = i.toFloat()
-                                spec.action?.let { a -> onAction("$a:$value") }
-                            }
-                        }
-                    },
-                fontSize = androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp),
-            )
+            val fill = (value - (i - 1)).coerceIn(0f, 1f).let { if (halves) (Math.round(it * 2) / 2f) else if (it >= 0.75f) 1f else 0f }
+            val star = Modifier.size(28.dp).testTag("star-$i")
+            if (spec.readOnly) {
+                RatingStar(fill, star)
+            } else if (halves) {
+                Box(star) {
+                    RatingStar(fill, Modifier.fillMaxSize())
+                    Row(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f).fillMaxHeight().testTag("star-$i-half").clickable { pick(i - 0.5f) })
+                        Box(Modifier.weight(1f).fillMaxHeight().testTag("star-$i-full").clickable { pick(i.toFloat()) })
+                    }
+                }
+            } else {
+                RatingStar(fill, star.clickable { pick(i.toFloat()) })
+            }
+        }
+    }
+}
+
+/** A vector star (drawn, not a text glyph): outline always, filled for [fill] of its width (0, 0.5 or 1). */
+@Composable
+private fun RatingStar(
+    fill: Float,
+    modifier: Modifier,
+) {
+    val color = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    androidx.compose.foundation.Canvas(modifier) {
+        val r = size.minDimension / 2f
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val path = androidx.compose.ui.graphics.Path()
+        for (k in 0 until 10) {
+            val radius = if (k % 2 == 0) r else r * 0.45f
+            val angle = Math.PI / 5 * k - Math.PI / 2
+            val x = cx + (radius * Math.cos(angle)).toFloat()
+            val y = cy + (radius * Math.sin(angle)).toFloat()
+            if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
+        if (fill > 0f) {
+            clipRect(right = size.width * fill) { drawPath(path, color) }
         }
     }
 }
