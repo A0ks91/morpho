@@ -49,7 +49,7 @@ import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
 
 /** Same attributes as [TextViewAdapter] plus `checked` for toggles, for the AppCompat and Material text widgets. */
-private fun <T : View> sub(create: (Context) -> T, base: ViewAdapter<out View>): ViewAdapter<T> {
+internal fun <T : View> sub(create: (Context) -> T, base: ViewAdapter<out View>): ViewAdapter<T> {
     @Suppress("UNCHECKED_CAST")
     return SubclassAdapter(create, base as ViewAdapter<View>) as ViewAdapter<T>
 }
@@ -71,94 +71,9 @@ internal class ButtonGroupAdapter<T : MaterialButtonGroup>(private val create: (
 }
 
 /** Registers every AppCompat and Material widget that is a plain view or layout. Called from the built-in registry. */
-internal fun registerFamilyWidgets() {
-    fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
-    val text = TextWidgetAdapter { c: Context -> AppCompatTextView(c) }
-    reg("AppCompatTextView", text)
-    reg("MaterialTextView", TextWidgetAdapter { c: Context -> MaterialTextView(c) })
-    reg("AppCompatCheckBox", TextWidgetAdapter { c: Context -> AppCompatCheckBox(c) })
-    reg("MaterialCheckBox", TextWidgetAdapter { c: Context -> MaterialCheckBox(c) })
-    reg("AppCompatRadioButton", TextWidgetAdapter { c: Context -> AppCompatRadioButton(c) })
-    reg("MaterialRadioButton", TextWidgetAdapter { c: Context -> MaterialRadioButton(c) })
-    reg("AppCompatToggleButton", TextWidgetAdapter { c: Context -> AppCompatToggleButton(c) })
-    reg("CheckedTextView", TextWidgetAdapter { c: Context -> CheckedTextView(c) })
-    reg("AppCompatCheckedTextView", TextWidgetAdapter { c: Context -> AppCompatCheckedTextView(c) })
-    reg("AppCompatButton", sub({ c: Context -> AppCompatButton(c) }, ButtonAdapter()))
-    reg("AppCompatImageView", sub({ c: Context -> AppCompatImageView(c) }, ImageViewAdapter()))
-    reg("AppCompatImageButton", sub({ c: Context -> AppCompatImageButton(c) }, ImageViewAdapter()))
-    reg("ShapeableImageView", sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter()))
-    reg("BottomSheetDragHandleView", sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter()))
-    reg("AppCompatSeekBar", sub({ c: Context -> AppCompatSeekBar(c) }, SeekBarAdapter()))
-    reg("AppCompatRatingBar", sub({ c: Context -> AppCompatRatingBar(c) }, RatingBarAdapter()))
-    reg("AppCompatSpinner", SimpleViewAdapter { c: Context -> AppCompatSpinner(c) })
-    reg("AppCompatAutoCompleteTextView", sub({ c: Context -> AppCompatAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-    reg("MaterialAutoCompleteTextView", sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-    reg("MultiAutoCompleteTextView", sub({ c: Context -> MultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-    reg("AppCompatMultiAutoCompleteTextView", sub({ c: Context -> AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-    reg("LoadingIndicator", SimpleViewAdapter { c: Context -> LoadingIndicator(c) })
-    reg("MaterialButtonGroup", ButtonGroupAdapter { c: Context -> MaterialButtonGroup(c) })
-    reg("MaterialSplitButton", ButtonGroupAdapter { c: Context -> com.google.android.material.button.MaterialSplitButton(c) })
-    reg("MaterialButtonToggleGroup", ButtonGroupAdapter { c: Context -> MaterialButtonToggleGroup(c) })
 
-    reg("SearchBar", sub({ c: Context -> com.google.android.material.search.SearchBar(c) }, ToolbarAdapter()))
-    reg("MaterialSearchView", sub({ c: Context -> com.google.android.material.search.SearchView(c) }, FrameLayoutAdapter()))
-    reg("TabItem", SimpleViewAdapter { c: Context -> com.google.android.material.tabs.TabItem(c) })
 
-    val linear = LinearLayoutAdapter()
-    reg("ButtonBarLayout", sub({ c: Context -> ButtonBarLayout(c, null) }, linear))
-    reg("FitWindowsLinearLayout", sub({ c: Context -> FitWindowsLinearLayout(c) }, linear))
-    reg("OverflowLinearLayout", sub({ c: Context -> OverflowLinearLayout(c) }, linear))
-    reg("CircularRevealLinearLayout", sub({ c: Context -> CircularRevealLinearLayout(c) }, linear))
-    reg("ActionMenuView", SimpleViewAdapter { c: Context -> ActionMenuView(c) })
-    val frame = FrameLayoutAdapter()
-    reg("ContentFrameLayout", sub({ c: Context -> ContentFrameLayout(c) }, frame))
-    reg("FitWindowsFrameLayout", sub({ c: Context -> FitWindowsFrameLayout(c) }, frame))
-    reg("MaskableFrameLayout", sub({ c: Context -> MaskableFrameLayout(c) }, frame))
-    reg("CircularRevealFrameLayout", sub({ c: Context -> CircularRevealFrameLayout(c) }, frame))
-    reg("DockedToolbarLayout", sub({ c: Context -> DockedToolbarLayout(c) }, frame))
-    reg("FloatingToolbarLayout", sub({ c: Context -> FloatingToolbarLayout(c) }, frame))
-    reg("ListItemLayout", sub({ c: Context -> ListItemLayout(c) }, frame))
-    reg("ListItemRevealLayout", SimpleViewAdapter { c: Context -> ListItemRevealLayout(c) })
-    reg("CircularRevealGridLayout", sub({ c: Context -> CircularRevealGridLayout(c) }, GridLayoutAdapter()))
-    reg("CircularRevealRelativeLayout", SimpleViewAdapter { c: Context -> CircularRevealRelativeLayout(c) })
-    reg("CircularRevealCardView", sub({ c: Context -> CircularRevealCardView(c) }, CardViewAdapter()))
-    reg("ListItemCardView", sub({ c: Context -> ListItemCardView(c) }, CardViewAdapter()))
-    reg("CircularRevealCoordinatorLayout", sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()))
-    registerFrameworkContainers(::reg, linear, frame)
-}
 
-/** Framework and AppCompat containers and simple widgets that were missing from the registry. */
-private fun registerFrameworkContainers(reg: (String, ViewAdapter<out View>) -> Unit, linear: LinearLayoutAdapter, frame: FrameLayoutAdapter) {
-    reg("RelativeLayout", RelativeLayoutAdapter())
-    reg("TableLayout", sub({ c: Context -> android.widget.TableLayout(c) }, linear))
-    reg("TableRow", sub({ c: Context -> android.widget.TableRow(c) }, linear))
-    reg("TabWidget", sub({ c: Context -> android.widget.TabWidget(c) }, linear))
-    reg("ZoomControls", sub({ c: Context -> android.widget.ZoomControls(c) }, linear))
-    reg("LinearLayoutCompat", LinearLayoutCompatAdapter())
-    reg("ViewAnimator", sub({ c: Context -> android.widget.ViewAnimator(c) }, frame))
-    reg("ViewSwitcher", sub({ c: Context -> android.widget.ViewSwitcher(c) }, frame))
-    reg("TextSwitcher", sub({ c: Context -> android.widget.TextSwitcher(c) }, frame))
-    reg("ImageSwitcher", sub({ c: Context -> android.widget.ImageSwitcher(c) }, frame))
-    reg("AdapterViewFlipper", SimpleViewAdapter { c: Context -> android.widget.AdapterViewFlipper(c) })
-    reg("StackView", SimpleViewAdapter { c: Context -> android.widget.StackView(c) })
-    reg("ZoomButton", sub({ c: Context -> android.widget.ZoomButton(c) }, ImageViewAdapter()))
-    reg("QuickContactBadge", sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter()))
-    reg("CheckableImageButton", sub({ c: Context -> com.google.android.material.internal.CheckableImageButton(c) }, ImageViewAdapter()))
-    reg("ExpandableListView", sub({ c: Context -> android.widget.ExpandableListView(c) }, ListViewAdapter()))
-    reg("SurfaceView", SimpleViewAdapter { c: Context -> android.view.SurfaceView(c) })
-    reg("TextureView", SimpleViewAdapter { c: Context -> android.view.TextureView(c) })
-    reg("Group", SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Group(c) })
-    reg("Flow", SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Flow(c) })
-    reg("Layer", SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Layer(c) })
-    reg("Placeholder", SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Placeholder(c) })
-    reg("ViewStub", SimpleViewAdapter { c: Context -> android.view.ViewStub(c) })
-    reg("MediaController", sub({ c: Context -> android.widget.MediaController(c, false) }, frame))
-    reg("TabHost", sub({ c: Context -> android.widget.TabHost(c) }, frame))
-    @Suppress("DEPRECATION")
-    reg("AnalogClock", SimpleViewAdapter { c: Context -> android.widget.AnalogClock(c) })
-    reg("MotionLayout", sub({ c: Context -> androidx.constraintlayout.motion.widget.MotionLayout(c) }, ConstraintLayoutAdapter()))
-    registerOptionalViews(reg)
-}
 
 /**
  * Views from androidx libraries the host app may or may not ship. Morpho adds no dependency: when the class is on the
@@ -172,7 +87,7 @@ private val OPTIONAL_VIEWS = listOf(
     "CircularProgressDrawableView" to "androidx.swiperefreshlayout.widget.CircularProgressDrawable"
 )
 
-private fun registerOptionalViews(reg: (String, ViewAdapter<out View>) -> Unit) {
+internal fun registerOptionalViews(reg: (String, ViewAdapter<out View>) -> Unit) {
     for ((name, cls) in OPTIONAL_VIEWS) {
         val ctor = try {
             Class.forName(cls).takeIf { View::class.java.isAssignableFrom(it) }?.getConstructor(Context::class.java)
