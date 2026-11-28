@@ -6,13 +6,13 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -39,13 +39,18 @@ public fun MorphoShimmerPlaceholder(
         animationSpec = infiniteRepeatable(tween(durationMillis, easing = LinearEasing), RepeatMode.Restart),
         label = "morphoShimmerShift",
     )
+    // The animated value is read inside the draw block, so each frame redraws the box and does not recompose it.
     Box(
-        modifier.background(
-            Brush.linearGradient(
-                colors = listOf(baseColor, highlightColor, baseColor),
-                start = Offset(shift * 2f * width.value * 3f - width.value * 3f, 0f),
-                end = Offset(shift * 2f * width.value * 3f, 0f),
-            ),
-        ),
+        modifier.drawBehind {
+            val w = width.toPx()
+            val s = shift
+            drawRect(
+                Brush.linearGradient(
+                    colors = listOf(baseColor, highlightColor, baseColor),
+                    start = Offset(s * 2f * w * 3f - w * 3f, 0f),
+                    end = Offset(s * 2f * w * 3f, 0f),
+                ),
+            )
+        },
     )
 }
