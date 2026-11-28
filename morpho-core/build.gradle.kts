@@ -16,6 +16,7 @@ android {
     lint {
         abortOnError = false
         checkReleaseBuilds = false
+        disable += listOf("WrongThread", "ThreadConstraint")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

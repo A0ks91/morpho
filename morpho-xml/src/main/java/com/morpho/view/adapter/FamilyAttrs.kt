@@ -170,7 +170,7 @@ import java.util.concurrent.ConcurrentHashMap
     val link = v.linkTextColors
     val shadow = floatArrayOf(v.shadowRadius, v.shadowDx, v.shadowDy)
     val shadowColor = v.shadowColor
-    val caps = v.isAllCaps
+    val caps = if (android.os.Build.VERSION.SDK_INT >= 28) v.isAllCaps else null
     { t: TextView ->
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
         t.setTextColor(colors)
@@ -178,8 +178,7 @@ import java.util.concurrent.ConcurrentHashMap
         t.letterSpacing = spacing
         t.setLinkTextColor(link)
         t.setShadowLayer(shadow[0], shadow[1], shadow[2], shadowColor)
-        t.isAllCaps =
-            caps
+        if (caps != null) t.isAllCaps = caps
     }
 }
 
