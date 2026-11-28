@@ -77,6 +77,7 @@ internal fun RenderText(
         fontWeight = if (spec.bold) androidx.compose.ui.text.font.FontWeight.Bold else null,
         fontStyle = if (spec.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
         maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
+        minLines = if (spec.minLines > 0) minOf(spec.minLines, if (spec.maxLines > 0) spec.maxLines else spec.minLines) else 1,
         textAlign = textAlignFor(spec.gravity),
     )
 }

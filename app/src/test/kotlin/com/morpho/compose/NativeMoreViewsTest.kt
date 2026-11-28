@@ -74,4 +74,18 @@ class NativeMoreViewsTest {
         rule.onNodeWithText("Alias").assertIsDisplayed()
         rule.onNodeWithText("Off").assertIsNotEnabled()
     }
+
+    @Test fun linesIsExactSoAShortTextReservesThatManyLines() {
+        val three = map("""{"type":"TextView","attributes":{"text":"x","lines":"3"}}""") as NativeSpec.Text
+        assertEquals(3, three.minLines)
+        assertEquals(3, three.maxLines)
+        assertEquals(0, (map("""{"type":"TextView","attributes":{"text":"x","maxLines":"3"}}""") as NativeSpec.Text).minLines)
+        assertEquals(2, (map("""{"type":"TextView","attributes":{"text":"x","minLines":"2"}}""") as NativeSpec.Text).minLines)
+        val both = map("""{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
+            {"type":"TextView","attributes":{"text":"alpha","lines":"1"}},{"type":"TextView","attributes":{"text":"beta","lines":"3"}}]}""")
+        rule.setContent { MorphoNative(both) }
+        val h1 = rule.onNodeWithText("alpha").fetchSemanticsNode().size.height
+        val h3 = rule.onNodeWithText("beta").fetchSemanticsNode().size.height
+        assertTrue("lines=3 must be about three times lines=1: $h1 vs $h3", h3 >= h1 * 2.5f)
+    }
 }

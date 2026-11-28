@@ -166,6 +166,7 @@ public object NativeMapper {
                     bold = a["textStyle"]?.toString()?.contains("bold") == true,
                     italic = a["textStyle"]?.toString()?.contains("italic") == true,
                     maxLines = dp(a["maxLines"]).toInt().takeIf { it > 0 } ?: dp(a["lines"]).toInt(),
+                    minLines = dp(a["minLines"]).toInt().takeIf { it > 0 } ?: dp(a["lines"]).toInt(),
                     gravity = gravity,
                     allCaps = flag("textAllCaps"),
                     letterSpacing = dp(a["letterSpacing"]),

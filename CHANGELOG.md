@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose native TextView `lines` is now exact (it reserves that many lines, not only a maximum), and `minLines` is read.
 - Compose native ChipGroup no longer uses the experimental FlowRow and FilterChip: it has its own wrapping layout and a selectable chip made from stable APIs (same selection and action behavior).
 - Rare attrs (Material, AppCompat, framework extras) are now looked up only for the attrs a node holds, and the matched handlers are remembered on the blueprint. JVM microbench, ns per apply for a blueprint inflated again: TextView 205 to about 80, MaterialButton 278 to about 20, TextInputLayout 559 to about 15. First inflate of a new blueprint is about equal to before.
 

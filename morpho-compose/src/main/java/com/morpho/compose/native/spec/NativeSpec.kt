@@ -44,6 +44,7 @@ public sealed interface NativeSpec {
         val allCaps: Boolean = false,
         val letterSpacing: Float = 0f,
         val ellipsize: Boolean = false,
+        val minLines: Int = 0,
     ) : NativeSpec
 
     public data class Button(
