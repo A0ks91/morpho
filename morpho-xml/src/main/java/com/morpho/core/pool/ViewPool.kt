@@ -59,6 +59,25 @@ public object ViewPool {
         }
 
         @Synchronized fun size(): Int = count
+
+        /** Takes the oldest view usable for [owner]; views built for another Activity are dropped, they carry its theme and would keep it alive. */
+        @Synchronized fun pollFor(owner: Context): View? {
+            while (count > 0) {
+                val v = poll() ?: return null
+                val o = ownerOf(v.context)
+                // Views made with the application context (warmup) hold no Activity and stay shareable.
+                if (o === owner || o !is android.app.Activity) return v
+            }
+            return null
+        }
+
+        /** Removes every view built for [owner]. */
+        @Synchronized fun removeOwnedBy(owner: Context) {
+            val keep = ArrayList<View>(count)
+            while (count > 0) poll()?.let { if (ownerOf(it.context) !== owner) keep.add(it) }
+            head = 0
+            for (v in keep) offer(v)
+        }
     }
 
     public data class PoolMetrics(
@@ -169,8 +188,9 @@ public object ViewPool {
         childCount: Int = 0,
         overlay: Int = 0,
     ): View {
+        val owner = ownerOf(context)
         if (isPersistent && id != null) {
-            synchronized(persistentLock) { persistentPool[id] }?.let {
+            synchronized(persistentLock) { persistentPool[id] }?.takeIf { ownerOf(it.context).let { o -> o === owner || o !is android.app.Activity } }?.let {
                 (it.parent as? ViewGroup)?.removeView(it)
                 metrics.hits.incrementAndGet()
                 return it
@@ -182,9 +202,9 @@ public object ViewPool {
         val base = if (overlay != 0) "$type~o$overlay" else type
         var view: View? = null
         if (baselineIndex in 0 until childCount) {
-            view = typePool[com.morpho.view.adapter.PostChildrenAttrs.poolKey(base, baselineIndex)]?.poll()
+            view = typePool[com.morpho.view.adapter.PostChildrenAttrs.poolKey(base, baselineIndex)]?.pollFor(owner)
         }
-        if (view == null) view = typePool[base]?.poll()
+        if (view == null) view = typePool[base]?.pollFor(owner)
 
         if (view != null) {
             metrics.hits.incrementAndGet()
@@ -388,6 +408,25 @@ public object ViewPool {
         return PoolStats(totalViews, synchronized(persistentLock) { persistentPool.size }, typePool.size)
     }
 
+    /**
+     * Drops every pooled view built for [owner] (an Activity that is going away). Without this, the pool would
+     * keep the Activity alive and hand its views, with its theme and configuration, to the next Activity.
+     */
+    public fun dropViewsOf(owner: Context) {
+        val o = ownerOf(owner)
+        for (e in typePool.values) e.removeOwnedBy(o)
+        synchronized(persistentLock) {
+            val it = persistentPool.entries.iterator()
+            while (it.hasNext()) {
+                val e = it.next()
+                if (ownerOf(e.value.context) === o) {
+                    persistentViews.remove(e.value)
+                    it.remove()
+                }
+            }
+        }
+    }
+
     public fun clearTransient() {
         typePool.clear()
     }
@@ -428,3 +467,13 @@ public data class PoolMetricsSnapshot(
 
 private const val ORIGINAL_LOOK_TAG = 0x7A0B1C2E
 private const val OVERLAY_TAG = 0x7A0B1C41
+
+/** The Activity (or other non-wrapper context) behind [c]; theme wrappers made per inflate are looked through. */
+internal fun ownerOf(c: Context): Context {
+    var x = c
+    while (x is android.content.ContextWrapper && x !is android.app.Activity) {
+        val b = x.baseContext ?: return x
+        x = b
+    }
+    return x
+}

@@ -62,6 +62,23 @@ public object MorphoInitializer {
         // Registered once per process, no matter how often initialize() runs.
         if (callbacksRegistered.compareAndSet(false, true)) {
             try {
+                (context.applicationContext as? android.app.Application)?.registerActivityLifecycleCallbacks(
+                    object : android.app.Application.ActivityLifecycleCallbacks {
+                        override fun onActivityDestroyed(activity: android.app.Activity) = com.morpho.core.pool.ViewPool.dropViewsOf(activity)
+
+                        override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) {}
+
+                        override fun onActivityStarted(activity: android.app.Activity) {}
+
+                        override fun onActivityResumed(activity: android.app.Activity) {}
+
+                        override fun onActivityPaused(activity: android.app.Activity) {}
+
+                        override fun onActivityStopped(activity: android.app.Activity) {}
+
+                        override fun onActivitySaveInstanceState(activity: android.app.Activity, outState: android.os.Bundle) {}
+                    },
+                )
                 context.applicationContext.registerComponentCallbacks(
                     object : ComponentCallbacks2 {
                         // Resolved dimens, colors and tokens depend on locale, theme and night mode.
