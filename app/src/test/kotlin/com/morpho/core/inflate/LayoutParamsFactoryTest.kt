@@ -13,12 +13,16 @@ import com.morpho.core.parser.LayoutParamsBlueprint
 import com.morpho.core.render.GravityParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 
 @org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 class LayoutParamsFactoryTest {
     private val ctx get() = RuntimeEnvironment.getApplication()
+
+    // The constraint hook comes from the widget sets; without this the test only passed when an earlier test in the same JVM had registered them.
+    @Before fun registerWidgets() = com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
     private val id = { name: String -> ViewInflatorIds.of(name) }
 
     private fun compile(vararg p: Pair<String, Any>): LayoutParamsBlueprint =

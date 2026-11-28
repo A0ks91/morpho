@@ -480,9 +480,9 @@ Per type, only the attributes beyond the common ones are listed.
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `isIndicator`, `numStars`, `rating`, `shapeAppearance`, `shapeAppearanceOverlay`, `stepSize`, `strokeColor`, `strokeWidth`, `tickMarkTintMode`
 
-## RecyclerView (17)
+## RecyclerView (21)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `hasFixedSize`, `itemAnimator`, `layoutManager`, `orientation`, `reverseLayout`, `shapeAppearance`, `shapeAppearanceOverlay`, `spanCount`, `strokeColor`, `strokeWidth`
+`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `hasFixedSize`, `itemAnimator`, `itemViewCacheSize`, `layoutManager`, `listItemSpacing`, `orientation`, `reverseLayout`, `shapeAppearance`, `shapeAppearanceOverlay`, `snap`, `spanCount`, `stackFromEnd`, `strokeColor`, `strokeWidth`
 
 ## RelativeLayout (12)
 

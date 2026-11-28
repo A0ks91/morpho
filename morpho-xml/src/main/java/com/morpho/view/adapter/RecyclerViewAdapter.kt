@@ -56,6 +56,58 @@ import com.morpho.core.render.Attr
         }
         blueprint.flag(Attr.RV_FIXED_SIZE)?.let { view.setHasFixedSize(it) }
         if (blueprint.string(Attr.RV_ITEM_ANIMATOR)?.lowercase() == "none") view.itemAnimator = null
+        applySnap(view, blueprint.string(Attr.RV_SNAP))
+        applySpacing(view, blueprint.floatOrNull(Attr.RV_ITEM_SPACING)?.takeIf { it.isFinite() }?.toInt() ?: 0)
+        blueprint.intOrNull(Attr.RV_ITEM_VIEW_CACHE_SIZE)?.let { view.setItemViewCacheSize(it.coerceAtLeast(0)) }
+        val fromEnd = blueprint.flag(Attr.RV_STACK_FROM_END)
+        val lm = view.layoutManager
+        if (lm is LinearLayoutManager && (fromEnd != null || lm.stackFromEnd)) lm.stackFromEnd = fromEnd ?: false
+    }
+
+    /** "linear" snaps to the nearest item edge, "pager" one page per fling; anything else (or none) detaches. */
+    private fun applySnap(
+        view: RecyclerView,
+        value: String?,
+    ) {
+        val kind = value?.trim()?.lowercase()?.takeIf { it == "linear" || it == "pager" }
+        val old = view.getTag(SNAP_TAG) as? androidx.recyclerview.widget.SnapHelper
+        val oldKind = view.getTag(SNAP_KIND_TAG) as? String
+        if (kind == oldKind) return
+        old?.attachToRecyclerView(null)
+        val helper: androidx.recyclerview.widget.SnapHelper? =
+            when (kind) {
+                "linear" -> androidx.recyclerview.widget.LinearSnapHelper()
+                "pager" -> androidx.recyclerview.widget.PagerSnapHelper()
+                else -> null
+            }
+        helper?.attachToRecyclerView(view)
+        view.setTag(SNAP_TAG, helper)
+        view.setTag(SNAP_KIND_TAG, kind)
+    }
+
+    private fun applySpacing(
+        view: RecyclerView,
+        px: Int,
+    ) {
+        val old = view.getTag(SPACING_TAG) as? SpacingDecoration
+        if (old?.px == px.coerceAtLeast(0).takeIf { it > 0 }) return
+        old?.let { view.removeItemDecoration(it) }
+        val next = if (px > 0) SpacingDecoration(px) else null
+        next?.let { view.addItemDecoration(it) }
+        view.setTag(SPACING_TAG, next)
+    }
+
+    /** Equal space between items on both axes (half on each side, so grids stay even). */
+    internal class SpacingDecoration(val px: Int) : RecyclerView.ItemDecoration() {
+        override fun getItemOffsets(
+            outRect: android.graphics.Rect,
+            view: android.view.View,
+            parent: RecyclerView,
+            state: RecyclerView.State,
+        ) {
+            val half = px / 2
+            outRect.set(half, half, half, half)
+        }
     }
 
     /** Reuses [current] when it already matches, so a patch does not reset scroll state. */
@@ -84,5 +136,16 @@ import com.morpho.core.render.Attr
 
     override fun reset(view: RecyclerView) {
         view.adapter = null
+        applySnap(view, null)
+        applySpacing(view, 0)
+        view.setItemViewCacheSize(DEFAULT_CACHE)
+        (view.layoutManager as? LinearLayoutManager)?.stackFromEnd = false
+    }
+
+    private companion object {
+        const val SNAP_TAG = 0x7A0B1C51
+        const val SNAP_KIND_TAG = 0x7A0B1C52
+        const val SPACING_TAG = 0x7A0B1C53
+        const val DEFAULT_CACHE = 2
     }
 }

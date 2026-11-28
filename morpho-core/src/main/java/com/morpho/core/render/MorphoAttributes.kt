@@ -239,6 +239,10 @@ public object Attr {
     public const val S9_SCROLLING_ENABLED: Int = 1933
     public const val S9_MEASURE_BOTTOM_PADDING_FROM_LABEL_BASELINE: Int = 1934
     public const val S9_CONTENT_MARGIN_TOP: Int = 1935
+    public const val RV_SNAP: Int = 1936
+    public const val RV_ITEM_SPACING: Int = 1937
+    public const val RV_ITEM_VIEW_CACHE_SIZE: Int = 1938
+    public const val RV_STACK_FROM_END: Int = 1939
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1158,6 +1162,10 @@ public object Attr {
             S9_SCROLLING_ENABLED to "scrollingEnabled",
             S9_MEASURE_BOTTOM_PADDING_FROM_LABEL_BASELINE to "measureBottomPaddingFromLabelBaseline",
             S9_CONTENT_MARGIN_TOP to "contentMarginTop",
+            RV_SNAP to "snap",
+            RV_ITEM_SPACING to "listItemSpacing",
+            RV_ITEM_VIEW_CACHE_SIZE to "itemViewCacheSize",
+            RV_STACK_FROM_END to "stackFromEnd",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
