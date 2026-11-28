@@ -98,6 +98,9 @@ public object MorphoMlWriter {
                 return quote(s)
             }
         }
+        // "int:5" would be read back as a typed literal, so text with a type prefix is quoted.
+        val colon = s.indexOf(':')
+        if (colon in 3..5 && (s.startsWith("str:") || s.startsWith("int:") || s.startsWith("float:") || s.startsWith("bool:"))) return quote(s)
         val c = s[0]
         if ((c.isDigit() || c == '-' || c == '.') &&
             (s.toIntOrNull() != null || (s.contains('.') && s.toFloatOrNull() != null))

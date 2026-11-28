@@ -70,6 +70,7 @@ public object MorphoProfiler {
         val result = block()
         val end = System.nanoTime()
         markers.add(Marker(name, start, end))
+        if (markers.size > 1000) markers.poll()
         return result
     }
 
@@ -90,7 +91,7 @@ public object MorphoProfiler {
             totalFrames = frameDurations.size,
             averageFrameTimeNs = avgFrame.toLong(),
             maxFrameTimeNs = frameDurations.maxOrNull() ?: 0,
-            p95FrameTimeNs = frameDurations.sorted().let { it[(it.size * 0.95).toInt().coerceAtMost(it.size - 1)] },
+            p95FrameTimeNs = if (frameDurations.isEmpty()) 0 else frameDurations.sorted().let { it[(it.size * 0.95).toInt().coerceAtMost(it.size - 1)] },
             jankyFrames = frameDurations.count { it > 16_666_666 },
             markersCollected = markersList.size,
             slowOperations = slowMarkers.size,

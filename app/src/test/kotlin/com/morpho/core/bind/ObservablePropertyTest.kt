@@ -55,4 +55,9 @@ class ObservablePropertyTest {
         assertEquals(1, c.calls)
         assertNull(observerSlot(p, 2))
     }
+
+    @Test fun floatPropertyGetIntIsTheWholeNumberNotTheRawBits() {
+        assertEquals(2, FloatProperty(3, 2.75f).getInt())
+        assertEquals(-3, FloatProperty(4, -3.5f).getInt())
+    }
 }

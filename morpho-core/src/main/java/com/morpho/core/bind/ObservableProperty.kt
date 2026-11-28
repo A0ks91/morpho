@@ -98,7 +98,7 @@ public class FloatProperty(
     private var observers: Array<PropertyObserver>? = null
     private var observerCount = 0
 
-    override fun getInt(): Int = bits
+    override fun getInt(): Int = getFloat().toInt()
 
     override fun getFloat(): Float = java.lang.Float.intBitsToFloat(bits)
 

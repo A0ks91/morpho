@@ -104,4 +104,9 @@ class MorphoMlTest {
         try { parser.parse("Text(a=int:abc)"); fail("expected failure") }
         catch (e: Exception) { assertTrue(e.message!!.contains("int")) }
     }
+
+    @Test fun textThatLooksLikeATypedLiteralRoundTrips() {
+        val tree = LayoutNode(type = "TextView", attributes = mapOf("text" to "int:5", "hint" to "str:x", "tag" to "bool:true", "label" to "float:1.5"))
+        assertEquals(tree, parser.parse(MorphoMlWriter.write(tree)))
+    }
 }
