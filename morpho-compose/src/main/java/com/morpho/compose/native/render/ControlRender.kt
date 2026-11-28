@@ -2,6 +2,7 @@ package com.morpho.compose.nativeui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,17 +51,66 @@ internal fun RenderRadioButton(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        var selected by remember(spec) { mutableStateOf(spec.checked) }
-        androidx.compose.material3.RadioButton(
-            enabled = spec.enabled,
-            selected = selected,
-            onClick = {
-                selected = true
-                spec.action?.let { a -> onAction("$a:true") }
-            },
-        )
-        if (spec.text.isNotEmpty()) Text(spec.text)
+    var selected by remember(spec) { mutableStateOf(spec.checked) }
+    RadioRow(spec.text, selected, spec.enabled, m) {
+        selected = true
+        spec.action?.let { a -> onAction("$a:true") }
+    }
+}
+
+@Composable
+private fun RadioRow(
+    text: String,
+    selected: Boolean,
+    enabled: Boolean,
+    m: Modifier,
+    onSelect: () -> Unit,
+) {
+    Row(m.selectable(selected = selected, enabled = enabled, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onSelect), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.compose.material3.RadioButton(enabled = enabled, selected = selected, onClick = null)
+        if (text.isNotEmpty()) Text(text)
+    }
+}
+
+/** Exactly one option is selected at a time; the group owns the selection (state hoisted out of the options). */
+@Composable
+internal fun RenderRadioGroup(
+    spec: NativeSpec.RadioGroup,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    var selected by remember(spec) { mutableStateOf(spec.checked) }
+    val options: @Composable () -> Unit = {
+        spec.options.forEachIndexed { i, option ->
+            RadioRow(option.text, i == selected, option.enabled, Modifier) {
+                selected = i
+                spec.action?.let { a -> onAction("$a:$i") }
+            }
+        }
+    }
+    if (spec.vertical) androidx.compose.foundation.layout.Column(m) { options() } else Row(m) { options() }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun RenderChipGroup(
+    spec: NativeSpec.ChipGroup,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    var checked by remember(spec) { mutableStateOf(spec.checked) }
+    androidx.compose.foundation.layout.FlowRow(m, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        spec.labels.forEachIndexed { i, label ->
+            androidx.compose.material3.FilterChip(
+                selected = i in checked,
+                onClick = {
+                    val on = i !in checked
+                    checked = if (spec.singleSelection) setOf(i) else if (on) checked + i else checked - i
+                    spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:$i" else "$a:$i:$on") }
+                },
+                label = { Text(label) },
+            )
+        }
     }
 }
 

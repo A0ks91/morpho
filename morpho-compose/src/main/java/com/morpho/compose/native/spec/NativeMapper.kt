@@ -289,6 +289,35 @@ public object NativeMapper {
                     suffix = a["suffixText"]?.toString()?.takeIf { it.isNotEmpty() },
                 )
             }
+            "RadioGroup" -> {
+                val options = kids().filterIsInstance<NativeSpec.RadioButton>()
+                NativeSpec.RadioGroup(
+                    options = options,
+                    checked = options.indexOfFirst { it.checked },
+                    vertical = (a["orientation"] as? String)?.lowercase() != "horizontal",
+                    action = node.interaction?.get("onCheckedChanged")?.action,
+                    paddingDp = pad,
+                )
+            }
+            "ChipGroup" -> {
+                val chips = node.children.orEmpty().filter { it.type == "Chip" }
+                NativeSpec.ChipGroup(
+                    labels = chips.map { it.attributes?.get("text")?.toString().orEmpty() },
+                    checked = chips.indices.filter { i -> chips[i].attributes?.get("checked").let { it == true || it == "true" } }.toSet(),
+                    singleSelection = flag("singleSelection"),
+                    action = node.interaction?.get("onCheckedChanged")?.action,
+                    paddingDp = pad,
+                )
+            }
+            "SearchView", "MaterialSearchView" ->
+                NativeSpec.TextField(
+                    text = a["query"]?.toString().orEmpty(),
+                    hint = a["queryHint"]?.toString() ?: a["hint"]?.toString(),
+                    action = node.interaction?.get("onTextChanged")?.action,
+                    paddingDp = pad,
+                    enabled = enabled,
+                    singleLine = true,
+                )
             "TabLayout" -> {
                 val tabs = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
                 NativeSpec.Tabs(

@@ -90,6 +90,8 @@ internal fun RenderSpec(
         is NativeSpec.TextField -> RenderTextField(spec, m, onAction)
         is NativeSpec.CheckBox -> RenderCheckBox(spec, m, onAction)
         is NativeSpec.Switch -> RenderSwitch(spec, m, onAction)
+        is NativeSpec.RadioGroup -> RenderRadioGroup(spec, m, onAction)
+        is NativeSpec.ChipGroup -> RenderChipGroup(spec, m, onAction)
         is NativeSpec.Tabs -> RenderTabs(spec, m, onAction)
         is NativeSpec.Divider -> RenderDivider(spec, m)
         is NativeSpec.Dropdown -> RenderDropdown(spec, m, onAction)

@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose native path: RadioGroup (single selection), ChipGroup (single or multi selection) and SearchView.
 - Compose native path: TextInputLayout (hint, helper, error, prefix, suffix), TabLayout and MaterialDivider.
 - Compose native path: Spinner (dropdown) and RatingBar.
 - Compose native path: AppCompat and Material aliases (TextView, Button, CheckBox, RadioButton, ImageView, cards, CoordinatorLayout, LinearLayoutCompat, ToggleButton), text attributes `lines`, `textAllCaps`, `letterSpacing`, `ellipsize`, EditText `inputType` password, `singleLine`, `maxLines`, and `enabled` on Button, EditText, CheckBox, Switch and RadioButton.

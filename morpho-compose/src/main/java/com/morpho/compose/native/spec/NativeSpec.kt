@@ -68,6 +68,22 @@ public sealed interface NativeSpec {
         val suffix: String? = null,
     ) : NativeSpec
 
+    public data class RadioGroup(
+        val options: List<RadioButton>,
+        val checked: Int = -1,
+        val vertical: Boolean = true,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    public data class ChipGroup(
+        val labels: List<String>,
+        val checked: Set<Int> = emptySet(),
+        val singleSelection: Boolean = false,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class Tabs(
         val tabs: List<String>,
         val selected: Int = 0,
