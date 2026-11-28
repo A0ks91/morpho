@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Binding expressions nested deeper than 32 parentheses are rejected instead of overflowing the stack.
 - State files: a corrupt compressed size is rejected and inflated state is capped at 32 MB.
 - Compose constraint rules compile the edge-pair regex once, not on every key.
 - Compose: `ViewPager2` and `ViewPager` map to a new `NativeSpec.Pager` (HorizontalPager, only the visible page is composed, `userInputEnabled=false` stops swiping).

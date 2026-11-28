@@ -70,4 +70,15 @@ class MethodReferenceSyntaxTest {
         val ex = runCatching { com.morpho.core.bind.ExpressionParser.parse("a.b.c::run") }.exceptionOrNull()
         assert(ex is IllegalArgumentException) { "expected IllegalArgumentException, got $ex" }
     }
+
+    @Test fun deepNestingIsRejectedNotCrashed() {
+        val deep = "(".repeat(5000) + "1" + ")".repeat(5000)
+        val ex = runCatching { ExpressionParser.parse(deep) }.exceptionOrNull()
+        assertTrue("expected IllegalArgumentException, got $ex", ex is IllegalArgumentException)
+    }
+
+    @Test fun moderateNestingStillWorks() {
+        assertEquals(1, ExpressionParser.evaluateValue(ExpressionParser.parse("(".repeat(20) + "1" + ")".repeat(20)), SimpleBindable()))
+        assertEquals(21, ExpressionParser.evaluateValue(ExpressionParser.parse("1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+1))))))))))))))))))))"), SimpleBindable()))
+    }
 }

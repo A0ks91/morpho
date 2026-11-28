@@ -70,6 +70,7 @@ private const val VAL_PROP = 110
 /** [count, id1..idN]: property path (user.address.city); resolves each segment through maps/getters/fields. */
 private const val VAL_PATH = 111
 private const val VAL_METHOD = 120
+private const val MAX_NESTING = 32
 
 @com.morpho.annot.MorphoInternalApi public object ExpressionParser {
     /** Id for a variable name: a built-in attribute id, or a registered custom id. Never 0. */
@@ -558,10 +559,14 @@ private const val VAL_METHOD = 120
         val c = cur.peek()
         when {
             c == '(' -> {
+                // Layouts come from a server: unbounded nesting would overflow the compiler stack
+                // (and the 64-slot evaluation stack), so it is rejected.
+                require(++out.depth <= MAX_NESTING) { "Binding expression is nested deeper than $MAX_NESTING levels" }
                 cur.advance()
                 compile(cur, out)
                 cur.skipWs()
                 if (cur.match(")")) cur.advance()
+                out.depth--
             }
             c == '\'' || c == '"' -> {
                 cur.advance()
@@ -726,6 +731,7 @@ private const val VAL_METHOD = 120
     private class ExprOutput {
         var buf = IntArray(64)
         var size = 0
+        var depth = 0
 
         fun write(v: Int) {
             if (size >= buf.size) buf = buf.copyOf(buf.size * 2)
