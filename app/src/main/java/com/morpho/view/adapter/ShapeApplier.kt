@@ -49,7 +49,10 @@ internal object ShapeApplier {
 
     private fun isMaterialShapeOwner(v: View): Boolean {
         val n = v.javaClass.name
-        return n.startsWith("com.google.android.material.") || v is androidx.cardview.widget.CardView
+        if (n.startsWith("com.google.android.material.")) return true
+        var c: Class<*>? = v.javaClass
+        while (c != null) { if (c.name == "androidx.cardview.widget.CardView") return true; c = c.superclass }
+        return false
     }
 
     /** `linear(#c1, #c2, ..., angleDegrees)`; the angle is optional and 0 runs left to right. */

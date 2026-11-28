@@ -2,6 +2,7 @@ package com.morpho.view.widgets
 
 import android.content.Context
 import android.view.View
+import com.morpho.core.render.Attr
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.appbar.MaterialToolbar
@@ -61,7 +62,18 @@ import com.morpho.view.adapter.ViewAdapter
 
 /** Material3 views: every type this set adds to the registry. */
 internal object MaterialWidgets : WidgetSet {
+    private val tabChildren = com.morpho.core.view.ViewHooks.ChildrenHook { view, blueprint ->
+        if (view is com.google.android.material.tabs.TabLayout) {
+            // TabLayout only accepts TabItem children, so tabs are built from the blueprint instead.
+            com.morpho.view.adapter.TabChildren.populate(view, blueprint)
+            com.morpho.view.adapter.TabPagerLink.remember(view, blueprint.getStringAttr(Attr.VIEW_PAGER), blueprint.flag(Attr.TAB_AUTO_REFRESH) ?: true, blueprint.flag(Attr.TAB_SMOOTH_SCROLL) ?: true)
+            true
+        } else false
+    }
+
     override fun register() {
+        com.morpho.core.view.ViewHooks.addChildren(tabChildren)
+        com.morpho.view.adapter.FamilyAttrs.register(com.morpho.view.adapter.MaterialAttrRows.rows)
         fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
         val editText = editTextAdapter()
         val linear = LinearLayoutAdapter()

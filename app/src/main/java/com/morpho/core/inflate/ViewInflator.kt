@@ -90,10 +90,8 @@ internal class ViewInflator(private val context: Context) {
             }
             MorphoTags.removeMorphoChildren(view)
 
-            if (view is com.google.android.material.tabs.TabLayout) {
-                // TabLayout only accepts TabItem children, so tabs are built from the blueprint instead.
-                com.morpho.view.adapter.TabChildren.populate(view, blueprint)
-                com.morpho.view.adapter.TabPagerLink.remember(view, blueprint.getStringAttr(Attr.VIEW_PAGER), blueprint.flag(Attr.TAB_AUTO_REFRESH) ?: true, blueprint.flag(Attr.TAB_SMOOTH_SCROLL) ?: true)
+            if (com.morpho.core.view.ViewHooks.buildChildren(view, blueprint)) {
+                // a view set built the children itself (TabLayout builds tabs from the blueprint)
             } else for (childBlueprint in blueprint.children) {
                 val childView = inflateInternal(childBlueprint)
                 val layoutParams = createLayoutParams(view, childBlueprint.layoutParams)

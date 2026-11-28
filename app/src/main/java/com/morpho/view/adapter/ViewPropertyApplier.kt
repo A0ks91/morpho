@@ -59,8 +59,6 @@ internal object ViewPropertyApplier {
                 else -> android.widget.AbsListView.TRANSCRIPT_MODE_DISABLED
             }
         }
-        if (view is com.google.android.material.floatingactionbutton.FloatingActionButton) blueprint.floatOrNull(Attr.FAB_MAX_IMAGE_SIZE)?.let { view.setMaxImageSize(it.toInt()) }
-        if (view is com.google.android.material.appbar.AppBarLayout) blueprint.flag(Attr.APPBAR_LIFT_ON_SCROLL)?.let { view.isLiftOnScroll = it }
         blueprint.string(Attr.LAYOUT_DIRECTION)?.let { name ->
             val dir = when (name.trim().lowercase()) {
                 "rtl" -> View.LAYOUT_DIRECTION_RTL

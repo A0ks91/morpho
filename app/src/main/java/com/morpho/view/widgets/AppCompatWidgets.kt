@@ -34,6 +34,7 @@ import com.morpho.view.adapter.ViewAdapter
 /** AppCompat views: every type this set adds to the registry. */
 internal object AppCompatWidgets : WidgetSet {
     override fun register() {
+        com.morpho.view.adapter.FamilyAttrs.register(com.morpho.view.adapter.AppCompatAttrRows.rows)
         fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
         val editText = editTextAdapter()
         val familyText = TextWidgetAdapter { c: Context -> AppCompatTextView(c) }

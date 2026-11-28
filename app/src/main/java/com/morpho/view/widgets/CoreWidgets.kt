@@ -35,6 +35,7 @@ import com.morpho.view.adapter.WebViewAdapter
 /** Framework views: every type this set adds to the registry. */
 internal object CoreWidgets : WidgetSet {
     override fun register() {
+        com.morpho.view.adapter.FamilyAttrs.register(com.morpho.view.adapter.CoreAttrRows.rows)
         fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
         val editText = editTextAdapter()
         val linear = LinearLayoutAdapter()

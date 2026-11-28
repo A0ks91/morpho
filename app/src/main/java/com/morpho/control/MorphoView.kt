@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.inflate.ViewInflator
 import com.morpho.core.render.Attr
@@ -109,19 +108,21 @@ public object MorphoView {
         return true
     }
 
-    /** Runs [action] on pull-to-refresh of the [SwipeRefreshLayout] with layout id [id]. */
+    /** Runs [action] on pull-to-refresh of the SwipeRefreshLayout with layout id [id]. */
     @JvmStatic
     public fun onRefresh(root: View, id: String, action: () -> Unit): Boolean {
-        val v = find(root, id) as? SwipeRefreshLayout ?: return false
-        v.setOnRefreshListener { action() }
+        val hook = com.morpho.core.view.ViewHooks.refresh ?: return false
+        val v = find(root, id)?.takeIf { hook.isRefreshLayout(it) } ?: return false
+        hook.setListener(v) { action() }
         return true
     }
 
-    /** Shows or hides the refresh indicator of the [SwipeRefreshLayout] with layout id [id]. */
+    /** Shows or hides the refresh indicator of the SwipeRefreshLayout with layout id [id]. */
     @JvmStatic
     public fun setRefreshing(root: View, id: String, refreshing: Boolean): Boolean {
-        val v = find(root, id) as? SwipeRefreshLayout ?: return false
-        v.isRefreshing = refreshing
+        val hook = com.morpho.core.view.ViewHooks.refresh ?: return false
+        val v = find(root, id)?.takeIf { hook.isRefreshLayout(it) } ?: return false
+        hook.setRefreshing(v, refreshing)
         return true
     }
 

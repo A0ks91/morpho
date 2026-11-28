@@ -14,6 +14,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ActionBinding
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
+import com.morpho.core.view.ViewHooks
 
 /**
  * Binds every declarative event (Attr.ON_*) of a blueprint to the matching Android listener.
@@ -111,8 +112,8 @@ internal class InteractionController {
                     fire(v, Attr.ON_LAYOUT_CHANGE, MorphoEvent("onLayoutChange", value = intArrayOf(l, t, r, b)))
                 }.also { view.addOnLayoutChangeListener(it) }
             }
-            if (tag.has(Attr.ON_REFRESH) && view is androidx.swiperefreshlayout.widget.SwipeRefreshLayout) {
-                view.setOnRefreshListener { fire(view, Attr.ON_REFRESH, MorphoEvent("onRefresh")) }
+            if (tag.has(Attr.ON_REFRESH) && ViewHooks.refresh?.isRefreshLayout(view) == true) {
+                ViewHooks.refresh?.setListener(view) { fire(view, Attr.ON_REFRESH, MorphoEvent("onRefresh")) }
             }
         }
 
@@ -149,7 +150,7 @@ internal class InteractionController {
             if (view is SeekBar) view.setOnSeekBarChangeListener(null)
             if (view is RatingBar) view.setOnRatingBarChangeListener(null)
             if (view is AdapterView<*>) view.onItemSelectedListener = null
-            if (view is androidx.swiperefreshlayout.widget.SwipeRefreshLayout) view.setOnRefreshListener(null)
+            ViewHooks.refresh?.let { if (it.isRefreshLayout(view)) it.setListener(view, null) }
         }
 
         private val CLICK = View.OnClickListener { v -> fire(v, Attr.ON_CLICK, MorphoEvent("onClick")) }
