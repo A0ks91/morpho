@@ -16,7 +16,7 @@ import java.io.DataOutputStream
     private const val TYPE_TEXT_LONG = 5
     private const val UTF_LIMIT = 0xFFFF
 
-    fun write(dos: DataOutputStream, state: ViewState) {
+    public fun write(dos: DataOutputStream, state: ViewState) {
         when (state) {
             is TextState -> {
                 // writeUTF throws past 65535 encoded bytes, which long EditText content can reach.
@@ -46,7 +46,7 @@ import java.io.DataOutputStream
         }
     }
 
-    fun read(dis: DataInputStream): ViewState? {
+    public fun read(dis: DataInputStream): ViewState? {
         if (dis.available() <= 0) return null
         return when (dis.readByte().toInt()) {
             TYPE_TEXT -> TextState(dis.readUTF())

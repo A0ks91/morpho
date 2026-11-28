@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
      * Parses the given [InputStream] into a [LayoutNode].
      * @throws Exception if parsing fails or schema validation fails.
      */
-    fun parse(inputStream: InputStream): LayoutNode
+    public fun parse(inputStream: InputStream): LayoutNode
 }
 
 /**

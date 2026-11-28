@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 /** Attr rows for plain framework views. */
 @com.morpho.annot.MorphoInternalApi public object CoreAttrRows {
 
-    val rows: List<FamilyAttr<*, *>> = listOf(
+    public val rows: List<FamilyAttr<*, *>> = listOf(
         row<android.view.ViewStub, String>(Attr.STUB_LAYOUT, { bp, id -> bp.string(id) }, { null }, { v, x -> com.morpho.core.render.MorphoResources.idOf(v.context, x, "layout").takeIf { it != 0 }?.let { v.layoutResource = it } }, { it.layoutResource = 0 }),
         row<TextView, (TextView) -> Unit>(Attr.TEXT_APPEARANCE, textStyle, textSnapshot, { v, f -> f(v) }),
         row<CompoundButton, ColorStateList>(Attr.BUTTON_TINT, csl, { androidx.core.widget.CompoundButtonCompat.getButtonTintList(it) }, { v, x -> androidx.core.widget.CompoundButtonCompat.setButtonTintList(v, x) }),

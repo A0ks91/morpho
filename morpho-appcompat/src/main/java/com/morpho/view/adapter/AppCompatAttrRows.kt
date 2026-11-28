@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
 /** Attr rows for AppCompat views. */
 @com.morpho.annot.MorphoInternalApi public object AppCompatAttrRows {
 
-    val rows: List<FamilyAttr<*, *>> = listOf(
+    public val rows: List<FamilyAttr<*, *>> = listOf(
         row<SwitchCompat, PorterDuff.Mode>(Attr.THUMB_TINT_MODE, tintMode, { it.thumbTintMode }, { v, x -> v.thumbTintMode = x }),
         row<SwitchCompat, PorterDuff.Mode>(Attr.TRACK_TINT_MODE, tintMode, { it.trackTintMode }, { v, x -> v.trackTintMode = x }),
         row<SwitchCompat, CharSequence>(Attr.TEXT_ON, text, { it.textOn }, { v, x -> v.textOn = x }),

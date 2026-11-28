@@ -15,7 +15,7 @@ import android.view.ViewGroup
     /** Key used for storing interaction data */
     private const val KEY_INTERACTION_DATA = 0x87654321.toInt()
     /** Holds the additive event listeners InteractionController installed, so recycling can remove them. */
-    @com.morpho.annot.MorphoInternalApi public const val KEY_INSTALLED_EVENTS = 0x7A0B1C2E
+    @com.morpho.annot.MorphoInternalApi public const val KEY_INSTALLED_EVENTS: Int = 0x7A0B1C2E
 
     /** Key used for storing state checksum */
     private const val KEY_STATE_CHECKSUM = 0xABCDEF01.toInt()
@@ -29,7 +29,7 @@ import android.view.ViewGroup
      * @param view The view to tag
      * @param blueprintId The blueprint ID to associate, or null to clear
      */
-    fun setBlueprintId(view: View?, blueprintId: String?) {
+    public fun setBlueprintId(view: View?, blueprintId: String?) {
         view?.setTag(KEY_BLUEPRINT_ID, blueprintId)
     }
 
@@ -39,7 +39,7 @@ import android.view.ViewGroup
      * @param view The view to query
      * @return The associated blueprint ID, or null if none
      */
-    fun getBlueprintId(view: View?): String? {
+    public fun getBlueprintId(view: View?): String? {
         return view?.getTag(KEY_BLUEPRINT_ID) as? String
     }
 
@@ -49,7 +49,7 @@ import android.view.ViewGroup
      * @param view The view to tag
      * @param data The interaction data to associate, or null to clear
      */
-    fun setInteractionData(view: View?, data: Any?) {
+    public fun setInteractionData(view: View?, data: Any?) {
         view?.setTag(KEY_INTERACTION_DATA, data)
     }
 
@@ -59,7 +59,7 @@ import android.view.ViewGroup
      * @param view The view to query
      * @return The associated interaction data, or null if none
      */
-    fun getInteractionData(view: View?): Any? {
+    public fun getInteractionData(view: View?): Any? {
         return view?.getTag(KEY_INTERACTION_DATA)
     }
 
@@ -69,7 +69,7 @@ import android.view.ViewGroup
      * @param view The view to tag
      * @param checksum The state checksum to associate, or 0 to clear
      */
-    fun setStateChecksum(view: View?, checksum: Int) {
+    public fun setStateChecksum(view: View?, checksum: Int) {
         view?.setTag(KEY_STATE_CHECKSUM, checksum)
     }
 
@@ -79,7 +79,7 @@ import android.view.ViewGroup
      * @param view The view to query
      * @return The associated state checksum, or 0 if none
      */
-    fun getStateChecksum(view: View?): Int {
+    public fun getStateChecksum(view: View?): Int {
         return view?.getTag(KEY_STATE_CHECKSUM) as? Int ?: 0
     }
 
@@ -95,30 +95,30 @@ import android.view.ViewGroup
      * are Morpho's and may be removed on re-inflate or recycling; the baseline
      * ones never are (full review F7: removeAllViews stripped pickers bare).
      */
-    fun setChildBaseline(view: View?, baseline: Int) {
+    public fun setChildBaseline(view: View?, baseline: Int) {
         view?.setTag(KEY_CHILD_BASELINE, baseline)
     }
 
-    fun getChildBaseline(view: View?): Int? = view?.getTag(KEY_CHILD_BASELINE) as? Int
+    public fun getChildBaseline(view: View?): Int? = view?.getTag(KEY_CHILD_BASELINE) as? Int
 
     /** Removes only the children Morpho inflated into [view], keeping its internal ones. */
-    fun removeMorphoChildren(view: ViewGroup) {
+    public fun removeMorphoChildren(view: ViewGroup) {
         val baseline = getChildBaseline(view) ?: return
         while (view.childCount > baseline) view.removeViewAt(view.childCount - 1)
     }
 
-    fun setAppliedBlueprint(view: View?, blueprint: Any?) {
+    public fun setAppliedBlueprint(view: View?, blueprint: Any?) {
         view?.setTag(KEY_APPLIED_BLUEPRINT, blueprint)
     }
 
-    fun getAppliedBlueprint(view: View?): com.morpho.core.parser.ViewBlueprint? =
+    public fun getAppliedBlueprint(view: View?): com.morpho.core.parser.ViewBlueprint? =
         view?.getTag(KEY_APPLIED_BLUEPRINT) as? com.morpho.core.parser.ViewBlueprint
 
-    fun setViewType(view: View?, type: String?) {
+    public fun setViewType(view: View?, type: String?) {
         view?.setTag(KEY_VIEW_TYPE, type)
     }
 
-    fun getViewType(view: View?): String? {
+    public fun getViewType(view: View?): String? {
         return view?.getTag(KEY_VIEW_TYPE) as? String
     }
 
@@ -127,7 +127,7 @@ import android.view.ViewGroup
      *
      * @param view The view to clear
      */
-    fun clear(view: View?) {
+    public fun clear(view: View?) {
         view?.let {
             it.setTag(KEY_BLUEPRINT_ID, null)
             it.setTag(KEY_INTERACTION_DATA, null)

@@ -4,14 +4,14 @@ import com.morpho.core.render.Attr
 import java.util.LinkedHashMap
 
 @com.morpho.annot.MorphoInternalApi public interface Bindable {
-    fun get(propId: Int): Any?
-    fun set(propId: Int, value: Any?)
+    public fun get(propId: Int): Any?
+    public fun set(propId: Int, value: Any?)
 }
 
 /** A [Bindable] that tells its observers when any property changes. */
 @com.morpho.annot.MorphoInternalApi public interface ObservableBindable : Bindable {
     /** Registers [listener]; returns a function that removes it. */
-    fun addObserver(listener: () -> Unit): () -> Unit
+    public fun addObserver(listener: () -> Unit): () -> Unit
 }
 
 public data class BindingDeclaration(
@@ -68,7 +68,7 @@ private const val VAL_METHOD = 120
 
 @com.morpho.annot.MorphoInternalApi public object ExpressionParser {
     /** Id for a variable name: a built-in attribute id, or a registered custom id. Never 0. */
-    fun idFor(name: String): Int = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+    public fun idFor(name: String): Int = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
 
     // Pre-compiled patterns - Regex is compiled lazily on first use
     private val exprPattern = Regex("""@\{(.+?)\}""")
@@ -80,18 +80,18 @@ private const val VAL_METHOD = 120
     }
 
     /** True for one-way (@{...}) and two-way (@={...}) expressions. */
-    fun hasExpression(value: String): Boolean =
+    public fun hasExpression(value: String): Boolean =
         exprPattern.containsMatchIn(value) || twoWayPattern.containsMatchIn(value)
 
-    fun hasTwoWayExpression(value: String): Boolean = twoWayPattern.containsMatchIn(value)
+    public fun hasTwoWayExpression(value: String): Boolean = twoWayPattern.containsMatchIn(value)
 
-    fun isTwoWay(value: String): Boolean = value.startsWith("@={")
+    public fun isTwoWay(value: String): Boolean = value.startsWith("@={")
 
-    fun stripTwoWay(value: String): String {
+    public fun stripTwoWay(value: String): String {
         return if (isTwoWay(value)) "@{" + value.substring(3) else value
     }
 
-    fun extractExpressions(value: String): List<IntArray> {
+    public fun extractExpressions(value: String): List<IntArray> {
         concatenation(value)?.let { return listOf(it) }
         return exprPattern.findAll(value).map {
             getOrParse(it.groupValues[1])
@@ -103,7 +103,7 @@ private const val VAL_METHOD = 120
      * so the literal parts are kept. A value that is exactly one `@{...}` returns null and keeps its plain form,
      * so its type is preserved (a number stays a number).
      */
-    fun concatenation(value: String): IntArray? {
+    public fun concatenation(value: String): IntArray? {
         val matches = exprPattern.findAll(value).toList()
         if (matches.isEmpty()) return null
         if (matches.size == 1 && matches[0].range.first == 0 && matches[0].range.last == value.length - 1) return null
@@ -121,7 +121,7 @@ private const val VAL_METHOD = 120
         return try { getOrParse(sb.toString()) } catch (e: Exception) { null }
     }
 
-    fun extractDeclarations(value: String): List<Pair<IntArray, Boolean>> {
+    public fun extractDeclarations(value: String): List<Pair<IntArray, Boolean>> {
         val oneWay = concatenation(value)?.let { sequenceOf(it to false) } ?: exprPattern.findAll(value).map {
             getOrParse(it.groupValues[1]) to false
         }
@@ -131,12 +131,12 @@ private const val VAL_METHOD = 120
         return (oneWay + twoWay).toList()
     }
 
-    fun extractPropertyId(expr: IntArray): Int {
+    public fun extractPropertyId(expr: IntArray): Int {
         if (expr.size >= 2 && expr[0] == VAL_PROP) return expr[1]
         return -1
     }
 
-    fun getOrParse(source: String): IntArray {
+    public fun getOrParse(source: String): IntArray {
         synchronized(cache) {
             cache[source]?.let { return it }
         }
@@ -147,7 +147,7 @@ private const val VAL_METHOD = 120
         return result
     }
 
-    fun parse(source: String): IntArray {
+    public fun parse(source: String): IntArray {
         val trimmed = source.trim()
         val methodIdx = trimmed.indexOf("::")
         if (methodIdx > 0 && methodIdx < trimmed.length - 2) {
@@ -169,7 +169,7 @@ private const val VAL_METHOD = 120
      * types (Int, Float, Boolean, String, null) from the scope to the result.
      * Returns the number of values left on the stack above [sp].
      */
-    fun evaluate(expr: IntArray, start: Int, len: Int, scope: Bindable, stack: Array<Any?>, sp: Int = 0): Int {
+    public fun evaluate(expr: IntArray, start: Int, len: Int, scope: Bindable, stack: Array<Any?>, sp: Int = 0): Int {
         val end = start + len
         var p = start
         var s = sp
@@ -219,13 +219,13 @@ private const val VAL_METHOD = 120
     }
 
     /** Evaluates [expr] and returns its single result value, or null. */
-    fun evaluateValue(expr: IntArray, scope: Bindable): Any? {
+    public fun evaluateValue(expr: IntArray, scope: Bindable): Any? {
         val stack = arrayOfNulls<Any?>(64)
         val n = evaluate(expr, 0, expr.size, scope, stack, 0)
         return if (n > 0) stack[n - 1] else null
     }
 
-    fun truthy(v: Any?): Boolean = when (v) {
+    public fun truthy(v: Any?): Boolean = when (v) {
         null -> false
         is Boolean -> v
         is Number -> v.toDouble() != 0.0
@@ -535,7 +535,7 @@ private const val VAL_METHOD = 120
     private val index = HashMap<String, Int>()
 
     @Synchronized
-    fun intern(value: String): Int = index.getOrPut(value) {
+    public fun intern(value: String): Int = index.getOrPut(value) {
         check(list.size < MAX_ENTRIES) {
             "Expression string table is full ($MAX_ENTRIES unique strings); too many distinct expression literals"
         }
@@ -543,7 +543,7 @@ private const val VAL_METHOD = 120
     }
 
     @Synchronized
-    fun get(id: Int): String = list.getOrElse(id) { "" }
+    public fun get(id: Int): String = list.getOrElse(id) { "" }
 
     @Synchronized
     @com.morpho.annot.MorphoInternalApi public fun resetForTests() { list.clear(); index.clear() }

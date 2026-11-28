@@ -50,7 +50,7 @@ public fun interface LayoutHttpClient {
 
     @com.morpho.annot.MorphoInternalApi public companion object {
         /** Layouts are UI descriptions; anything past this is a server bug or attack (full review F12). */
-        @com.morpho.annot.MorphoInternalApi public const val MAX_LAYOUT_BYTES = 8 * 1024 * 1024
+        @com.morpho.annot.MorphoInternalApi public const val MAX_LAYOUT_BYTES: Int = 8 * 1024 * 1024
 
         @com.morpho.annot.MorphoInternalApi public fun readBodyLimited(input: java.io.InputStream): String {
             val out = java.io.ByteArrayOutputStream(64 * 1024)

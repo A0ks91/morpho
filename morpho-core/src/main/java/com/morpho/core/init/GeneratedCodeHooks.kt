@@ -24,7 +24,7 @@ import java.lang.reflect.Method
      * Returns the build-time compiled blueprint for [name], or null when the
      * consumer has no generated blueprints or none under that name.
      */
-    fun precompiledBlueprint(name: String): ViewBlueprint? {
+    public fun precompiledBlueprint(name: String): ViewBlueprint? {
         val method = getBlueprint ?: return null
         return try {
             method.invoke(null, name) as? ViewBlueprint
@@ -43,7 +43,7 @@ import java.lang.reflect.Method
      * so precompiled layouts bind like runtime-compiled ones. Built once per name.
      */
     @Suppress("UNCHECKED_CAST")
-    fun precompiledLayout(name: String): com.morpho.core.parser.CompiledLayout? {
+    public fun precompiledLayout(name: String): com.morpho.core.parser.CompiledLayout? {
         layouts[name]?.let { return it }
         val blueprint = precompiledBlueprint(name) ?: return null
         return try {
@@ -60,7 +60,7 @@ import java.lang.reflect.Method
      * Runs generated registrations (adapters, direct attribute setters) when
      * the consuming module produced them. Called once from initialization.
      */
-    fun registerAll() {
+    public fun registerAll() {
         invokeStatic("$PKG.CompiledAdapters", "registerAll")
         invokeStatic("$PKG.CompiledAttributeSetters", "registerAll")
     }

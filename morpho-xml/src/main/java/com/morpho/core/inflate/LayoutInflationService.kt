@@ -47,20 +47,20 @@ import java.util.concurrent.ConcurrentHashMap
      * Parsing runs off the main thread; [onComplete] / [onError] are invoked
      * on the main thread. The stream is always closed.
      */
-    fun inflateAsync(
+    public fun inflateAsync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
         onComplete: (View) -> Unit,
         onError: (Exception) -> Unit = {}
-    ) = inflateAsync(container, inputStream, cacheKey, null, onComplete, onError)
+    ): Unit = inflateAsync(container, inputStream, cacheKey, null, onComplete, onError)
 
     /**
      * Asynchronously inflates and, when the layout declares bindings (or a [viewModel]
      * is given), applies them. [onBound] receives the inflated view and its compiled
      * layout on the main thread so the caller can register a binder.
      */
-    fun inflateAsync(
+    public fun inflateAsync(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
@@ -170,7 +170,7 @@ import java.util.concurrent.ConcurrentHashMap
         if (type != null) ViewPool.release(type, view)
     }
 
-    fun inflateBlocking(
+    public fun inflateBlocking(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null
@@ -194,7 +194,7 @@ import java.util.concurrent.ConcurrentHashMap
      * Prefetches and caches a layout for later inflation. Parsing happens on
      * the service scope; no views are created.
      */
-    fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
+    public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
         scope.launch {
             try {
                 if (blueprintCache.contains(cacheKey)) return@launch
@@ -212,7 +212,7 @@ import java.util.concurrent.ConcurrentHashMap
      * Prefetches multiple layouts in parallel. Each item gets its own parser
      * and compiler instances because the parser keeps instance-level buffers.
      */
-    fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
+    public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
         for ((key, stream) in inputs) {
             scope.launch {
                 try {
@@ -231,7 +231,7 @@ import java.util.concurrent.ConcurrentHashMap
     /**
      * Parses a blueprint without inflating.
      */
-    fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
+    public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
         return try {
             Result.success(parseFresh(inputStream).blueprint)
         } catch (e: Exception) {
@@ -239,18 +239,18 @@ import java.util.concurrent.ConcurrentHashMap
         }
     }
 
-    fun parseBlueprint(json: String): Result<ViewBlueprint> =
+    public fun parseBlueprint(json: String): Result<ViewBlueprint> =
         parseBlueprint(json.byteInputStream())
 
     /**
      * Returns cached blueprint if available.
      */
-    fun getCachedBlueprint(key: String): ViewBlueprint? = blueprintCache.get(key)
+    public fun getCachedBlueprint(key: String): ViewBlueprint? = blueprintCache.get(key)
 
     /**
      * Clears all caches.
      */
-    fun clearCache() {
+    public fun clearCache() {
         blueprintCache.clear()
         synchronized(compiledCacheLock) { compiledCache.clear() }
     }
@@ -264,26 +264,26 @@ import java.util.concurrent.ConcurrentHashMap
  * Simple cache interface for blueprints - enables testing and swapping implementations.
  */
 @com.morpho.annot.MorphoInternalApi public interface BlueprintCache {
-    fun get(key: String): ViewBlueprint?
-    fun put(key: String, blueprint: ViewBlueprint)
-    fun contains(key: String): Boolean
-    fun clear()
+    public fun get(key: String): ViewBlueprint?
+    public fun put(key: String, blueprint: ViewBlueprint)
+    public fun contains(key: String): Boolean
+    public fun clear()
 }
 
 /**
  * Result wrapper for inflation operations.
  */
 @com.morpho.annot.MorphoInternalApi public sealed class InflationResult {
-    data class Success(val view: View) : InflationResult()
-    data class Failure(val exception: Exception) : InflationResult()
+    public data class Success(val view: View) : InflationResult()
+    public data class Failure(val exception: Exception) : InflationResult()
 
-    companion object {
-        fun success(view: View) = Success(view)
-        fun failure(e: Exception) = Failure(e)
+    public companion object {
+        public fun success(view: View): Success = Success(view)
+        public fun failure(e: Exception): Failure = Failure(e)
     }
 
-    val isSuccess: Boolean get() = this is Success
-    val isFailure: Boolean get() = this is Failure
-    val viewOrNull: View? get() = if (this is Success) view else null
-    val exceptionOrNull: Exception? get() = if (this is Failure) exception else null
+    public val isSuccess: Boolean get() = this is Success
+    public val isFailure: Boolean get() = this is Failure
+    public val viewOrNull: View? get() = if (this is Success) view else null
+    public val exceptionOrNull: Exception? get() = if (this is Failure) exception else null
 }

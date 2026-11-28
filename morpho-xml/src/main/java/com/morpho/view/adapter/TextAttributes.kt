@@ -12,7 +12,7 @@ import com.morpho.core.render.Attr
  * other TextView subclasses. Only attributes present in the blueprint are applied.
  */
 @com.morpho.annot.MorphoInternalApi public object TextAttributes {
-    fun apply(view: TextView, bp: ViewBlueprint) {
+    public fun apply(view: TextView, bp: ViewBlueprint) {
         // First: setInputType resets single-line state, so maxLines/singleLine must come after it.
         if (bp.hasAttr(Attr.INPUT_TYPE)) {
             val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
@@ -86,7 +86,7 @@ import com.morpho.core.render.Attr
         bp.floatOrNull(Attr.LINE_HEIGHT)?.let { if (android.os.Build.VERSION.SDK_INT >= 28) view.lineHeight = it.toInt() }
     }
 
-    fun parseStyle(s: String): Int {
+    public fun parseStyle(s: String): Int {
         var style = Typeface.NORMAL
         for (part in s.split('|')) when (part.trim().lowercase()) {
             "bold" -> style = style or Typeface.BOLD
@@ -96,7 +96,7 @@ import com.morpho.core.render.Attr
     }
 
     /** Accepts XML names joined by `|`, for example `textEmailAddress` or `number|numberDecimal`. */
-    fun parseInputType(s: String): Int? {
+    public fun parseInputType(s: String): Int? {
         var type = 0
         var known = false
         for (part in s.split('|')) {

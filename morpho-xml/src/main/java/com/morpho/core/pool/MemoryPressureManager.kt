@@ -8,15 +8,15 @@ import android.content.Context
     private var onLowMemory: (() -> Unit)? = null
     private var onTrimMemory: ((Int) -> Unit)? = null
 
-    fun setLowMemoryListener(callback: () -> Unit) {
+    public fun setLowMemoryListener(callback: () -> Unit) {
         onLowMemory = callback
     }
 
-    fun setTrimMemoryListener(callback: (Int) -> Unit) {
+    public fun setTrimMemoryListener(callback: (Int) -> Unit) {
         onTrimMemory = callback
     }
 
-    fun onTrim(level: Int) {
+    public fun onTrim(level: Int) {
         // Actually free memory: previously this cleared ViewTemplateCache,
         // which nothing ever populated (deep review D21).
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
@@ -25,23 +25,23 @@ import android.content.Context
         onTrimMemory?.invoke(level)
     }
 
-    fun onLowMemory() {
+    public fun onLowMemory() {
         ViewPool.clearTransient()
         onLowMemory?.invoke()
     }
 
-    fun clearAllCaches() {
+    public fun clearAllCaches() {
         ViewPool.clearTransient()
     }
 
-    fun getAvailableMemory(context: Context): Long {
+    public fun getAvailableMemory(context: Context): Long {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memInfo = ActivityManager.MemoryInfo()
         am.getMemoryInfo(memInfo)
         return memInfo.availMem
     }
 
-    fun isLowMemory(context: Context): Boolean {
+    public fun isLowMemory(context: Context): Boolean {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memInfo = ActivityManager.MemoryInfo()
         am.getMemoryInfo(memInfo)

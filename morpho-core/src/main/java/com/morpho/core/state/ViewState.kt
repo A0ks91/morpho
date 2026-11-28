@@ -16,6 +16,6 @@ import java.io.Serializable
  * Interface for strategies that know how to extract and restore state for specific Views.
  */
 @com.morpho.annot.MorphoInternalApi public interface ViewStateSerializer<T : android.view.View> {
-    fun serialize(view: T): ViewState?
-    fun deserialize(view: T, state: ViewState)
+    public fun serialize(view: T): ViewState?
+    public fun deserialize(view: T, state: ViewState)
 }

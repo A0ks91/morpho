@@ -4,11 +4,11 @@ import android.content.Context
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
-@com.morpho.annot.MorphoInternalApi public fun guidelineAdapter() = SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Guideline(c) }
+@com.morpho.annot.MorphoInternalApi public fun guidelineAdapter(): SimpleViewAdapter<androidx.constraintlayout.widget.Guideline> = SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Guideline(c) }
 
 /** `Barrier`: `barrierDirection` (start, end, left, right, top, bottom) and `referencedIds` (comma-separated node ids). */
 @com.morpho.annot.MorphoInternalApi public class BarrierAdapter : ViewAdapter<androidx.constraintlayout.widget.Barrier> {
-    override fun createView(context: Context) = androidx.constraintlayout.widget.Barrier(context)
+    override fun createView(context: Context): androidx.constraintlayout.widget.Barrier = androidx.constraintlayout.widget.Barrier(context)
     override fun applyAttributes(view: androidx.constraintlayout.widget.Barrier, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.string(Attr.BARRIER_DIRECTION)?.let { name ->

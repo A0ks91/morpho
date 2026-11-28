@@ -27,10 +27,10 @@ import com.morpho.core.lifecycle.PersistenceMode
         depth++
     }
 
-    var dataBlock: MoshiStreamingParser.DataBlock? = null
+    public var dataBlock: MoshiStreamingParser.DataBlock? = null
         private set
 
-    fun parseDocument(): LayoutNode {
+    public fun parseDocument(): LayoutNode {
         var root: LayoutNode? = null
         expect('{')
         if (!peekIs('}')) {

@@ -13,7 +13,7 @@ import com.morpho.core.parser.ViewBlueprint
  */
 @com.morpho.annot.MorphoInternalApi public object AccessibilityInjector {
 
-    fun inject(view: View, blueprint: ViewBlueprint) {
+    public fun inject(view: View, blueprint: ViewBlueprint) {
         blueprint.getAccess(Attr.CONTENT_DESCRIPTION)?.let {
             view.contentDescription = it
         }

@@ -30,17 +30,17 @@ import com.morpho.view.adapter.ViewAdapter
     private val interactionController = InteractionController()
 
     /** Counters of the last [patch] call, for tests and diagnostics. */
-    class Stats {
-        var reused = 0
-        var rebuilt = 0
-        var skipped = 0
+    public class Stats {
+        public var reused: Int = 0
+        public var rebuilt: Int = 0
+        public var skipped: Int = 0
     }
 
     /**
      * Patches [root] to [new]. Returns the view to show (the same instance when it was
      * patched in place), or `null` when the tree cannot be patched and must be rebuilt.
      */
-    fun patch(root: View, new: ViewBlueprint, stats: Stats = Stats()): View? {
+    public fun patch(root: View, new: ViewBlueprint, stats: Stats = Stats()): View? {
         val old = MorphoTags.getAppliedBlueprint(root) ?: return null
         return patchNode(root, old, new, stats, parent = root.parent as? ViewGroup)
     }

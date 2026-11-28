@@ -9,9 +9,9 @@ import com.morpho.core.render.Attr
 
 /** A container that becomes a standard bottom sheet once it sits inside a CoordinatorLayout. */
 @com.morpho.annot.MorphoInternalApi public class MorphoBottomSheet(context: Context) : FrameLayout(context) {
-    var peekHeight: Int = -1
-    var hideable: Boolean = false
-    var initialState: Int = BottomSheetBehavior.STATE_COLLAPSED
+    public var peekHeight: Int = -1
+    public var hideable: Boolean = false
+    public var initialState: Int = BottomSheetBehavior.STATE_COLLAPSED
 
     override fun setLayoutParams(params: android.view.ViewGroup.LayoutParams?) {
         super.setLayoutParams(params)
@@ -23,7 +23,7 @@ import com.morpho.core.render.Attr
         install()
     }
 
-    fun install() {
+    public fun install() {
         val lp = layoutParams as? CoordinatorLayout.LayoutParams ?: return
         val b = (lp.behavior as? BottomSheetBehavior<*>) ?: BottomSheetBehavior<MorphoBottomSheet>().also { lp.behavior = it }
         @Suppress("UNCHECKED_CAST") val sb = b as BottomSheetBehavior<android.view.View>
@@ -35,7 +35,7 @@ import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class BottomSheetAdapter : ViewAdapter<MorphoBottomSheet> {
     private val base = FrameLayoutAdapter()
-    override fun createView(context: Context) = MorphoBottomSheet(context)
+    override fun createView(context: Context): MorphoBottomSheet = MorphoBottomSheet(context)
     override fun applyAttributes(view: MorphoBottomSheet, blueprint: ViewBlueprint) {
         base.applyAttributes(view, blueprint)
         view.peekHeight = blueprint.floatOrNull(Attr.PEEK_HEIGHT)?.toInt() ?: -1
@@ -52,9 +52,9 @@ import com.morpho.core.render.Attr
 
 /** A container that becomes a Material side sheet once it sits inside a CoordinatorLayout. `sheetState` (expanded, hidden), `draggable`, `hideFriction`. */
 @com.morpho.annot.MorphoInternalApi public class MorphoSideSheet(context: Context) : FrameLayout(context) {
-    var initialState: Int = com.google.android.material.sidesheet.SideSheetBehavior.STATE_HIDDEN
-    var draggable: Boolean = true
-    var hideFriction: Float = 0.1f
+    public var initialState: Int = com.google.android.material.sidesheet.SideSheetBehavior.STATE_HIDDEN
+    public var draggable: Boolean = true
+    public var hideFriction: Float = 0.1f
 
     override fun setLayoutParams(params: android.view.ViewGroup.LayoutParams?) {
         super.setLayoutParams(params)
@@ -66,7 +66,7 @@ import com.morpho.core.render.Attr
         install()
     }
 
-    fun install() {
+    public fun install() {
         val lp = layoutParams as? CoordinatorLayout.LayoutParams ?: return
         val b = (lp.behavior as? com.google.android.material.sidesheet.SideSheetBehavior<*>)
             ?: com.google.android.material.sidesheet.SideSheetBehavior<MorphoSideSheet>().also { lp.behavior = it }
@@ -78,7 +78,7 @@ import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class SideSheetAdapter : ViewAdapter<MorphoSideSheet> {
     private val base = FrameLayoutAdapter()
-    override fun createView(context: Context) = MorphoSideSheet(context)
+    override fun createView(context: Context): MorphoSideSheet = MorphoSideSheet(context)
     override fun applyAttributes(view: MorphoSideSheet, blueprint: ViewBlueprint) {
         base.applyAttributes(view, blueprint)
         view.initialState = when (blueprint.string(Attr.SHEET_STATE)?.trim()?.lowercase()) {

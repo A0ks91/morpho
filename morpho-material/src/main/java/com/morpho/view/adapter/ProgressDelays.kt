@@ -17,7 +17,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
     private val doHide: () -> Unit,
     private val applyVisibility: (Int) -> Unit = { }
 ) {
-    var showDelay: Int = 0
+    public var showDelay: Int = 0
         set(value) {
             val old = field
             field = value.coerceAtLeast(0)
@@ -28,7 +28,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
                 visShowPending = true; handler.postDelayed(visShow, field.toLong())
             }
         }
-    var minHideDelay: Int = 0
+    public var minHideDelay: Int = 0
         set(value) { field = value.coerceAtLeast(0); cancel() }
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private var shownAt = 0L
@@ -50,7 +50,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
     }
 
     /** Detach or screen close during a wait: drop the timers but land the view in the state it was heading to, so a re-attach never finds it stuck invisible. */
-    fun detach() {
+    public fun detach() {
         val wasShowing = visShowPending
         val hiding = visHidePending
         cancel()
@@ -58,7 +58,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
         else if (hiding) { shown = false; applyVisibility(pendingHide) }
     }
 
-    fun cancel() {
+    public fun cancel() {
         handler.removeCallbacks(showTask)
         handler.removeCallbacks(hideTask)
         handler.removeCallbacks(visShow)
@@ -68,7 +68,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
     }
 
     /** Plain visibility changes (setVisibility, layout attrs) get the same delays as show() and hide(). */
-    fun setVisibility(target: Int) {
+    public fun setVisibility(target: Int) {
         if (bypass) { applyVisibility(target); return }
         if (showDelay == 0 && minHideDelay == 0) {
             handler.removeCallbacks(visShow); visShowPending = false
@@ -93,7 +93,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
         }
     }
 
-    fun show() {
+    public fun show() {
         handler.removeCallbacks(hideTask)
         if (showDelay > 0) {
             handler.removeCallbacks(showTask)
@@ -101,7 +101,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
         } else showTask.run()
     }
 
-    fun hide() {
+    public fun hide() {
         handler.removeCallbacks(showTask)
         val wait = if (shown) minHideDelay - (SystemClock.uptimeMillis() - shownAt) else 0L
         if (wait > 0) {
@@ -112,17 +112,17 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 }
 
 @com.morpho.annot.MorphoInternalApi public class DelayedCircularProgress(context: Context) : CircularProgressIndicator(context) {
-    val delayer = ProgressDelayer(this, { super.show() }, { super.hide() }, { super.setVisibility(it) })
-    override fun show() = delayer.show()
-    override fun hide() = delayer.hide()
-    override fun setVisibility(visibility: Int) = delayer.setVisibility(visibility)
+    public val delayer: ProgressDelayer = ProgressDelayer(this, { super.show() }, { super.hide() }, { super.setVisibility(it) })
+    override fun show(): Unit = delayer.show()
+    override fun hide(): Unit = delayer.hide()
+    override fun setVisibility(visibility: Int): Unit = delayer.setVisibility(visibility)
     override fun onDetachedFromWindow() { delayer.detach(); super.onDetachedFromWindow() }
 }
 
 @com.morpho.annot.MorphoInternalApi public class DelayedLinearProgress(context: Context) : LinearProgressIndicator(context) {
-    val delayer = ProgressDelayer(this, { super.show() }, { super.hide() }, { super.setVisibility(it) })
-    override fun show() = delayer.show()
-    override fun hide() = delayer.hide()
-    override fun setVisibility(visibility: Int) = delayer.setVisibility(visibility)
+    public val delayer: ProgressDelayer = ProgressDelayer(this, { super.show() }, { super.hide() }, { super.setVisibility(it) })
+    override fun show(): Unit = delayer.show()
+    override fun hide(): Unit = delayer.hide()
+    override fun setVisibility(visibility: Int): Unit = delayer.setVisibility(visibility)
     override fun onDetachedFromWindow() { delayer.detach(); super.onDetachedFromWindow() }
 }

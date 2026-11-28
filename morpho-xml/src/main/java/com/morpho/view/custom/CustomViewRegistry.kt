@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 @com.morpho.annot.MorphoInternalApi public object CustomViewRegistry {
     
-    fun register(type: String, adapter: ViewAdapter<out View>) {
+    public fun register(type: String, adapter: ViewAdapter<out View>) {
         ViewFactoryRegistry.register(type, adapter)
     }
 }

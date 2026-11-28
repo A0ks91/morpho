@@ -16,7 +16,7 @@ public enum class ResourcesTypes(public val typeName: String) {
     ARRAY("array");
 
     @com.morpho.annot.MorphoInternalApi public companion object {
-        fun fromTypeName(name: String): ResourcesTypes? = entries.firstOrNull { it.typeName == name }
+        public fun fromTypeName(name: String): ResourcesTypes? = entries.firstOrNull { it.typeName == name }
     }
 }
 

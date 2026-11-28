@@ -17,7 +17,7 @@ import com.morpho.core.render.ResourceResolver
 @com.morpho.annot.MorphoInternalApi public object ShapeApplier {
     private val STATE_ATTRS = intArrayOf(Attr.BACKGROUND_DISABLED, Attr.BACKGROUND_PRESSED, Attr.BACKGROUND_FOCUSED, Attr.BACKGROUND_SELECTED, Attr.BACKGROUND_CHECKED)
 
-    fun apply(view: View, bp: ViewBlueprint): Boolean {
+    public fun apply(view: View, bp: ViewBlueprint): Boolean {
         val gradient = bp.string(Attr.GRADIENT)?.let { parseGradient(it) }
         val states = STATE_ATTRS.map { if (bp.hasAttr(it)) bp.getIntAttr(it) else null }
         val owns = !isMaterialShapeOwner(view)
@@ -56,7 +56,7 @@ import com.morpho.core.render.ResourceResolver
     }
 
     /** `linear(#c1, #c2, ..., angleDegrees)`; the angle is optional and 0 runs left to right. */
-    fun parseGradient(s: String): Pair<IntArray, Float>? {
+    public fun parseGradient(s: String): Pair<IntArray, Float>? {
         val t = s.trim()
         if (!t.startsWith("linear(") || !t.endsWith(")")) return null
         val parts = t.substring(7, t.length - 1).split(',').map { it.trim() }
@@ -66,7 +66,7 @@ import com.morpho.core.render.ResourceResolver
         return colors.toIntArray() to angle
     }
 
-    fun orientationFor(angle: Float): GradientDrawable.Orientation {
+    public fun orientationFor(angle: Float): GradientDrawable.Orientation {
         val a = ((Math.round(angle / 45f) * 45) % 360 + 360) % 360
         return when (a) {
             0 -> GradientDrawable.Orientation.LEFT_RIGHT

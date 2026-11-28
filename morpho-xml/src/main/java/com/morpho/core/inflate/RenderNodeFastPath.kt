@@ -23,17 +23,17 @@ import com.morpho.core.render.Attr
 
     private var enabled = true
 
-    fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 11
+    public fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 11
 
     /** Applies the hardware layer when [blueprint] is marked with cacheLayer. */
-    fun applyIfMarked(view: View, blueprint: ViewBlueprint) {
+    public fun applyIfMarked(view: View, blueprint: ViewBlueprint) {
         if (!isSupported()) return
         if (blueprint.getBooleanAttr(Attr.CACHE_LAYER, false)) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         }
     }
 
-    fun setEnabled(enabled: Boolean) {
+    public fun setEnabled(enabled: Boolean) {
         this.enabled = enabled
     }
 }

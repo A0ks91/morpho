@@ -16,14 +16,14 @@ import java.security.MessageDigest
  * (with its data block) when the text parsed, so a warm start decodes about 8x faster than it parses text. Legacy `.json` wrapper files are ignored (treated as a miss).
  */
 @com.morpho.annot.MorphoInternalApi public class DiskLayoutCache(private val dir: File) {
-    fun read(key: String): SduiEngine.CachedLayout? = try {
+    public fun read(key: String): SduiEngine.CachedLayout? = try {
         val f = file(key)
         if (!f.exists()) null else DataInputStream(FileInputStream(f).buffered()).use { decode(it) }
     } catch (e: Exception) {
         null // corrupt entry behaves like a miss
     }
 
-    fun write(key: String, v: SduiEngine.CachedLayout) {
+    public fun write(key: String, v: SduiEngine.CachedLayout) {
         try {
             dir.mkdirs()
             val target = file(key)
@@ -35,7 +35,7 @@ import java.security.MessageDigest
         }
     }
 
-    fun clear() { dir.listFiles()?.forEach { it.delete() } }
+    public fun clear() { dir.listFiles()?.forEach { it.delete() } }
 
     // getInstance does a provider lookup every call; the digest is not
     // thread-safe, so it lives in a ThreadLocal. (write() also hashed the
@@ -54,7 +54,7 @@ import java.security.MessageDigest
         private const val FORMAT = 2
         private val HEX = "0123456789abcdef".toCharArray()
 
-        fun encode(out: DataOutputStream, v: SduiEngine.CachedLayout) {
+        public fun encode(out: DataOutputStream, v: SduiEngine.CachedLayout) {
             out.writeInt(MAGIC); out.writeByte(FORMAT)
             out.writeInt(v.version); out.writeLong(v.cachedAt)
             writeOpt(out, v.etag); writeOpt(out, v.lastModified)
@@ -64,7 +64,7 @@ import java.security.MessageDigest
             if (bin == null) out.writeInt(-1) else { out.writeInt(bin.size); out.write(bin) }
         }
 
-        fun decode(inp: DataInputStream): SduiEngine.CachedLayout {
+        public fun decode(inp: DataInputStream): SduiEngine.CachedLayout {
             require(inp.readInt() == MAGIC && inp.readUnsignedByte() == FORMAT) { "not an MRPC entry" }
             val version = inp.readInt(); val at = inp.readLong()
             val etag = readOpt(inp); val lm = readOpt(inp)

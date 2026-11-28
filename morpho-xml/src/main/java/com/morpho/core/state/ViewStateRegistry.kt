@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicReference
     private val initialized = AtomicReference(false)
 
     @Suppress("UNCHECKED_CAST")
-    fun <T : View> getSerializer(clazz: Class<T>): ViewStateSerializer<T>? {
+    public fun <T : View> getSerializer(clazz: Class<T>): ViewStateSerializer<T>? {
         if (!initialized.get()) {
             synchronized(this) {
                 if (!initialized.get()) {
@@ -46,7 +46,7 @@ import java.util.concurrent.atomic.AtomicReference
         register(ProgressBar::class.java, ProgressBarSerializer())
     }
 
-    fun <T : View> register(clazz: Class<T>, serializer: ViewStateSerializer<T>) {
+    public fun <T : View> register(clazz: Class<T>, serializer: ViewStateSerializer<T>) {
         serializers[clazz] = serializer
     }
 }

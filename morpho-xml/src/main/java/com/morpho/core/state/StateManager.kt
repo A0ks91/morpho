@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
         return cachedMap.get() ?: HashMap<String, ViewState>(128).also { cachedMap.set(it) }
     }
 
-    fun saveState(context: Context, scope: String, root: View) {
+    public fun saveState(context: Context, scope: String, root: View) {
         val scopeStore = memoryStore.getOrPut(scope) { SparseArray() }
         synchronized(scopeStore) {
             traverseAndSave(root, scopeStore)
@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap
         }
     }
 
-    fun restoreState(context: Context, scope: String, root: View) {
+    public fun restoreState(context: Context, scope: String, root: View) {
         val scopeStore = memoryStore.getOrPut(scope) { SparseArray() }
         synchronized(scopeStore) {
             if (scopeStore.size() == 0) {
@@ -84,7 +84,7 @@ import java.util.concurrent.ConcurrentHashMap
         }
     }
 
-    fun clearState(scope: String) {
+    public fun clearState(scope: String) {
         memoryStore.remove(scope)
     }
 }

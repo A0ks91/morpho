@@ -10,7 +10,7 @@ import com.morpho.core.render.Attr
  * ignored, since TabLayout throws on anything but a TabItem.
  */
 @com.morpho.annot.MorphoInternalApi public object TabChildren {
-    fun populate(tl: TabLayout, bp: ViewBlueprint) {
+    public fun populate(tl: TabLayout, bp: ViewBlueprint) {
         tl.removeAllTabs()
         var selected = -1
         bp.string(Attr.TAB_TITLES)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach {

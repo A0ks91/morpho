@@ -20,7 +20,7 @@ import com.morpho.core.render.Attr
         view.setTextColor(0xFF000000.toInt())
     }
 
-    companion object {
+    public companion object {
         /** Text, size, color and the extended text attributes. */
         @com.morpho.annot.MorphoInternalApi public fun applyText(view: TextView, bp: ViewBlueprint) {
             view.text = bp.string(Attr.TEXT) ?: ""

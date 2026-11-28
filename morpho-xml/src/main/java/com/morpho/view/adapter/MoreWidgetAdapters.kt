@@ -32,10 +32,10 @@ import com.morpho.core.render.Attr
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public fun editTextAdapter() = TextWidgetAdapter(::EditText)
-@com.morpho.annot.MorphoInternalApi public fun checkBoxAdapter() = TextWidgetAdapter(::CheckBox)
-@com.morpho.annot.MorphoInternalApi public fun radioButtonAdapter() = TextWidgetAdapter(::RadioButton)
-@com.morpho.annot.MorphoInternalApi public fun toggleButtonAdapter() = TextWidgetAdapter(::ToggleButton)
+@com.morpho.annot.MorphoInternalApi public fun editTextAdapter(): TextWidgetAdapter<EditText> = TextWidgetAdapter(::EditText)
+@com.morpho.annot.MorphoInternalApi public fun checkBoxAdapter(): TextWidgetAdapter<CheckBox> = TextWidgetAdapter(::CheckBox)
+@com.morpho.annot.MorphoInternalApi public fun radioButtonAdapter(): TextWidgetAdapter<RadioButton> = TextWidgetAdapter(::RadioButton)
+@com.morpho.annot.MorphoInternalApi public fun toggleButtonAdapter(): TextWidgetAdapter<ToggleButton> = TextWidgetAdapter(::ToggleButton)
 
 /** Plain View, Space and other attribute-only views. */
 @com.morpho.annot.MorphoInternalApi public class SimpleViewAdapter<T : View>(private val create: (Context) -> T) : ViewAdapter<T> {
@@ -45,17 +45,17 @@ import com.morpho.core.render.Attr
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public fun plainViewAdapter() = SimpleViewAdapter(::View)
-@com.morpho.annot.MorphoInternalApi public fun spaceAdapter() = SimpleViewAdapter(::Space)
+@com.morpho.annot.MorphoInternalApi public fun plainViewAdapter(): SimpleViewAdapter<View> = SimpleViewAdapter(::View)
+@com.morpho.annot.MorphoInternalApi public fun spaceAdapter(): SimpleViewAdapter<Space> = SimpleViewAdapter(::Space)
 
 @com.morpho.annot.MorphoInternalApi public class ImageButtonAdapter : ViewAdapter<ImageButton> {
     private val image = ImageViewAdapter()
-    override fun createView(context: Context) = ImageButton(context)
-    override fun applyAttributes(view: ImageButton, blueprint: ViewBlueprint) = image.applyAttributes(view, blueprint)
+    override fun createView(context: Context): ImageButton = ImageButton(context)
+    override fun applyAttributes(view: ImageButton, blueprint: ViewBlueprint): Unit = image.applyAttributes(view, blueprint)
 }
 
 @com.morpho.annot.MorphoInternalApi public class RadioGroupAdapter : ViewAdapter<RadioGroup> {
-    override fun createView(context: Context) = RadioGroup(context)
+    override fun createView(context: Context): RadioGroup = RadioGroup(context)
     override fun applyAttributes(view: RadioGroup, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.intOrNull(Attr.ORIENTATION)?.let { view.orientation = it }
@@ -63,7 +63,7 @@ import com.morpho.core.render.Attr
 }
 
 @com.morpho.annot.MorphoInternalApi public class SeekBarAdapter : ViewAdapter<SeekBar> {
-    override fun createView(context: Context) = SeekBar(context)
+    override fun createView(context: Context): SeekBar = SeekBar(context)
     override fun applyAttributes(view: SeekBar, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.intOrNull(Attr.PROGRESS_MAX)?.let { view.max = it }
@@ -77,6 +77,6 @@ import com.morpho.core.render.Attr
     private val base: ViewAdapter<B>
 ) : ViewAdapter<T> {
     override fun createView(context: Context): T = create(context)
-    override fun applyAttributes(view: T, blueprint: ViewBlueprint) = base.applyAttributes(view, blueprint)
-    override fun reset(view: T) = base.reset(view)
+    override fun applyAttributes(view: T, blueprint: ViewBlueprint): Unit = base.applyAttributes(view, blueprint)
+    override fun reset(view: T): Unit = base.reset(view)
 }

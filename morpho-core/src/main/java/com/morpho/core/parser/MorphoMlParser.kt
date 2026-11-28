@@ -3,7 +3,7 @@ package com.morpho.core.parser
 import java.io.InputStream
 
 /** Syntax error in a MorphoML document, with a 1-based position. */
-@com.morpho.annot.MorphoInternalApi public class MorphoMlException(message: String, val line: Int, val column: Int) :
+@com.morpho.annot.MorphoInternalApi public class MorphoMlException(message: String, public val line: Int, public val column: Int) :
     IllegalArgumentException("$message (line $line, column $column)")
 
 /**
@@ -24,7 +24,7 @@ import java.io.InputStream
     override fun parse(inputStream: InputStream): LayoutNode =
         parse(String(inputStream.readBytes(), Charsets.UTF_8))
 
-    fun parse(source: String): LayoutNode = Cursor(source).document()
+    public fun parse(source: String): LayoutNode = Cursor(source).document()
 
     private class Cursor(private val s: String) {
         private var i = 0
@@ -242,9 +242,9 @@ import java.io.InputStream
     )
     private val ATTR_ALIASES = mapOf("size" to "textSize", "color" to "textColor")
 
-    val LAYOUT_PARAMS = setOf("width", "height", "margin", "marginLeft", "marginTop", "marginRight", "marginBottom", "weight",
+    public val LAYOUT_PARAMS: Set<String> = setOf("width", "height", "margin", "marginLeft", "marginTop", "marginRight", "marginBottom", "weight",
         "marginStart", "marginEnd", "marginHorizontal", "marginVertical", "layoutGravity")
-    val EVENTS = setOf(
+    public val EVENTS: Set<String> = setOf(
         "onClick", "onLongClick", "onFocusChange", "onTextChanged", "onTouch", "onKey", "onScrollChanged",
         "onDoubleClick", "onDrag", "onHover", "onGenericMotion", "onCheckedChanged", "onEditorAction",
         "onProgressChanged", "onItemSelected", "onBlur", "onFocusGained", "onAttach", "onDetach",
@@ -258,13 +258,13 @@ import java.io.InputStream
         "alignBaseline", "row", "column", "rowSpan", "columnSpan")
 
     /** Parent-specific layout params: constraints, relative rules, grid cells. */
-    fun isParentParam(name: String): Boolean = name in PARENT_PARAMS || PARENT_PARAM_PREFIXES.any { name.startsWith(it) }
+    public fun isParentParam(name: String): Boolean = name in PARENT_PARAMS || PARENT_PARAM_PREFIXES.any { name.startsWith(it) }
 
-    fun typeFor(name: String): String = TYPES[name] ?: name
-    fun attrFor(name: String): String = ATTR_ALIASES[name] ?: name
+    public fun typeFor(name: String): String = TYPES[name] ?: name
+    public fun attrFor(name: String): String = ATTR_ALIASES[name] ?: name
     private val COLUMN_DEFAULT = "orientation" to "vertical"
     private val ROW_DEFAULT = "orientation" to "horizontal"
-    fun defaultsFor(name: String): Pair<String, Any>? = when (name) {
+    public fun defaultsFor(name: String): Pair<String, Any>? = when (name) {
         "Column" -> COLUMN_DEFAULT
         "Row" -> ROW_DEFAULT
         else -> null

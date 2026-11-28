@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap
 @com.morpho.annot.MorphoInternalApi public object ResourceResolver {
     private val resolvedCache = ConcurrentHashMap<String, Any>(128)
 
-    fun resolve(context: Context, value: String): Any? {
+    public fun resolve(context: Context, value: String): Any? {
         // Tokens depend on the active theme and night mode, so they are never cached.
         if (value.startsWith("@token/")) return MorphoTheme.resolveToken(context, value.substring(7))
         resolvedCache[value]?.let { return it }
@@ -99,13 +99,13 @@ import java.util.concurrent.ConcurrentHashMap
         return Pair(num, unit)
     }
 
-    fun clearCache() { resolvedCache.clear() }
+    public fun clearCache() { resolvedCache.clear() }
 
     /**
      * Parses a color literal without a Context: #RRGGBB, #AARRGGBB, #RGB,
      * #RGBA (alpha-first expansion). Returns null when unparseable.
      */
-    fun resolveColorLiteral(value: String): Int? {
+    public fun resolveColorLiteral(value: String): Int? {
         if (!value.startsWith("#")) return null
         val hex = value.substring(1)
         val expanded = when (hex.length) {
@@ -121,7 +121,7 @@ import java.util.concurrent.ConcurrentHashMap
      * Resolves a dimension string ("16dp", "8sp", ...) to whole pixels using
      * the system display metrics - usable at compile time, no Context needed.
      */
-    fun resolveDimensionPx(value: String): Int? {
+    public fun resolveDimensionPx(value: String): Int? {
         val (num, unit) = parseDimension(value.trim()) ?: return null
         val unitEnum = when (unit) {
             "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP

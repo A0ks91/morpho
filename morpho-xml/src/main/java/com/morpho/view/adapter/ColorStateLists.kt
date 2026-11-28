@@ -23,7 +23,7 @@ import com.morpho.core.render.ResourceResolver
         "activated" to intArrayOf(android.R.attr.state_activated),
     )
 
-    fun from(value: Any?): ColorStateList? {
+    public fun from(value: Any?): ColorStateList? {
         val single = color(value)
         if (single != null) return ColorStateList.valueOf(single)
         val map = value as? Map<*, *> ?: return null

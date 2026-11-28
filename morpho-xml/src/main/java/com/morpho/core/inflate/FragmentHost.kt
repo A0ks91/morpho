@@ -11,7 +11,7 @@ import com.morpho.core.parser.IncludeResolver
  */
 @com.morpho.annot.MorphoInternalApi public object FragmentHost {
     /** The class name of each fragment slot under [root], with its container view, in tree order. */
-    fun slots(root: View): List<Pair<ViewGroup, String>> {
+    public fun slots(root: View): List<Pair<ViewGroup, String>> {
         val out = ArrayList<Pair<ViewGroup, String>>()
         fun walk(v: View) {
             val tag = v.tag as? String
@@ -25,7 +25,7 @@ import com.morpho.core.parser.IncludeResolver
     }
 
     /** One result per slot: the attached fragment, or why it could not be attached. */
-    fun attach(root: View, activity: Any): List<Result<Any>> {
+    public fun attach(root: View, activity: Any): List<Result<Any>> {
         val slots = slots(root)
         if (slots.isEmpty()) return emptyList()
         return try {

@@ -8,7 +8,7 @@ package com.morpho.core.parser
  */
 @com.morpho.annot.MorphoInternalApi public object MorphoMlWriter {
 
-    fun write(node: LayoutNode, pretty: Boolean = true): String =
+    public fun write(node: LayoutNode, pretty: Boolean = true): String =
         StringBuilder(256).also { append(it, node, 0, pretty) }.toString()
 
     private fun append(sb: StringBuilder, n: LayoutNode, depth: Int, pretty: Boolean) {

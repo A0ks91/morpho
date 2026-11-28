@@ -56,7 +56,7 @@ import java.util.concurrent.atomic.AtomicInteger
         @Synchronized fun size(): Int = count
     }
 
-    data class PoolMetrics(
+    public data class PoolMetrics(
         val hits: AtomicInteger = AtomicInteger(0),
         val misses: AtomicInteger = AtomicInteger(0),
         val evictions: AtomicInteger = AtomicInteger(0)
@@ -64,32 +64,32 @@ import java.util.concurrent.atomic.AtomicInteger
 
     private val metrics = PoolMetrics()
 
-    var poolSize: Int
+    public var poolSize: Int
         get() = defaultPoolSize
         set(value) { defaultPoolSize = value.coerceIn(1, maxPoolSize); sizeConfigured = true }
 
-    var maxSize: Int
+    public var maxSize: Int
         get() = maxPoolSize
         set(value) { maxPoolSize = value.coerceAtLeast(1) }
 
-    var warmupEnabled: Boolean
+    public var warmupEnabled: Boolean
         get() = enableWarmup
         set(value) { enableWarmup = value }
 
-    var metricsEnabled: Boolean
+    public var metricsEnabled: Boolean
         get() = enableMetrics
         set(value) { enableMetrics = value }
 
-    fun configure(config: PoolConfig) {
+    public fun configure(config: PoolConfig) {
         defaultPoolSize = config.defaultSize.coerceIn(1, config.maxSize)
         sizeConfigured = true
         maxPoolSize = config.maxSize
         enableWarmup = config.enableWarmup
     }
 
-    fun getConfig(): PoolConfig = PoolConfig(defaultPoolSize, maxPoolSize, enableWarmup)
+    public fun getConfig(): PoolConfig = PoolConfig(defaultPoolSize, maxPoolSize, enableWarmup)
 
-    fun warmup(context: Context, types: List<String>, size: Int = defaultPoolSize) {
+    public fun warmup(context: Context, types: List<String>, size: Int = defaultPoolSize) {
         if (!enableWarmup) return
         val clampedSize = size.coerceAtMost(maxPoolSize)
         types.forEach { type ->
@@ -104,7 +104,7 @@ import java.util.concurrent.atomic.AtomicInteger
         }
     }
 
-    fun warmupFromBlueprints(context: Context, blueprints: Map<String, ViewBlueprint>, countPerType: Int = 2) {
+    public fun warmupFromBlueprints(context: Context, blueprints: Map<String, ViewBlueprint>, countPerType: Int = 2) {
         if (!enableWarmup) return
         val typeCounts = mutableMapOf<String, Int>()
         for (bp in blueprints.values) {
@@ -138,7 +138,7 @@ import java.util.concurrent.atomic.AtomicInteger
         return result
     }
 
-    fun acquire(context: Context, type: String, id: String? = null, isPersistent: Boolean = false): View {
+    public fun acquire(context: Context, type: String, id: String? = null, isPersistent: Boolean = false): View {
         if (isPersistent && id != null) {
             synchronized(persistentLock) { persistentPool[id] }?.let {
                 (it.parent as? ViewGroup)?.removeView(it)
@@ -167,7 +167,7 @@ import java.util.concurrent.atomic.AtomicInteger
         return createdView
     }
 
-    fun release(type: String, view: View) {
+    public fun release(type: String, view: View) {
         if (synchronized(persistentLock) { persistentViews.contains(view) }) return
 
         // Detach first: a pooled view that still has a parent corrupts both
@@ -183,11 +183,11 @@ import java.util.concurrent.atomic.AtomicInteger
         }
     }
 
-    fun putPersistent(id: String, view: View) {
+    public fun putPersistent(id: String, view: View) {
         synchronized(persistentLock) { persistentPool[id] = view; persistentViews.add(view) }
     }
 
-    fun removePersistent(id: String): View? {
+    public fun removePersistent(id: String): View? {
         return synchronized(persistentLock) {
             val view = persistentPool.remove(id)
             view?.let { persistentViews.remove(it) }
@@ -195,7 +195,7 @@ import java.util.concurrent.atomic.AtomicInteger
         }
     }
 
-    fun getMetrics(): PoolMetricsSnapshot {
+    public fun getMetrics(): PoolMetricsSnapshot {
         val totalViews = typePool.values.sumOf { it.count }
         val hits = metrics.hits.get()
         val misses = metrics.misses.get()
@@ -212,7 +212,7 @@ import java.util.concurrent.atomic.AtomicInteger
         )
     }
 
-    fun resetMetrics() {
+    public fun resetMetrics() {
         metrics.hits.set(0)
         metrics.misses.set(0)
         metrics.evictions.set(0)
@@ -242,7 +242,7 @@ import java.util.concurrent.atomic.AtomicInteger
         view.background?.jumpToCurrentState()
     }
 
-    fun reset(view: View) {
+    public fun reset(view: View) {
         // Full reset (review round 1 #11): a recycled view must not keep a
         // stale click listener (ghost taps), text, padding or background from
         // the layout it came from.
@@ -308,21 +308,21 @@ import java.util.concurrent.atomic.AtomicInteger
         }
     }
 
-    fun getStats(): PoolStats {
+    public fun getStats(): PoolStats {
         var totalViews = 0
         typePool.values.forEach { totalViews += it.count }
         return PoolStats(totalViews, synchronized(persistentLock) { persistentPool.size }, typePool.size)
     }
 
-    fun clearTransient() {
+    public fun clearTransient() {
         typePool.clear()
     }
 
-    fun clearPersistent(id: String) {
+    public fun clearPersistent(id: String) {
         synchronized(persistentLock) { persistentPool.remove(id)?.let { persistentViews.remove(it) } }
     }
 
-    fun reset() {
+    public fun reset() {
         clearTransient()
         synchronized(persistentLock) { persistentPool.clear(); persistentViews.clear() }
     }

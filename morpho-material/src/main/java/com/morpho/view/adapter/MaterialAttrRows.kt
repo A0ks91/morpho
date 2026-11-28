@@ -40,11 +40,11 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Attr rows for Material views. */
 @com.morpho.annot.MorphoInternalApi public object MaterialAttrRows {
-    @com.morpho.annot.MorphoInternalApi public val gravityTopEnd = mapOf("top" to 0, "topstart" to 0, "topend" to 1)
-    @com.morpho.annot.MorphoInternalApi public val alignment = mapOf("center" to 0, "end" to 1)
-    @com.morpho.annot.MorphoInternalApi public val anchor = mapOf("embed" to 0, "cradle" to 1, "none" to 2)
-    @com.morpho.annot.MorphoInternalApi public val animationMode = mapOf("scale" to 0, "slide" to 1, "fade" to 2)
-    @com.morpho.annot.MorphoInternalApi public val behavior = mapOf("none" to 0, "outward" to 1, "inward" to 2, "escape" to 3)
+    @com.morpho.annot.MorphoInternalApi public val gravityTopEnd: Map<String, Int> = mapOf("top" to 0, "topstart" to 0, "topend" to 1)
+    @com.morpho.annot.MorphoInternalApi public val alignment: Map<String, Int> = mapOf("center" to 0, "end" to 1)
+    @com.morpho.annot.MorphoInternalApi public val anchor: Map<String, Int> = mapOf("embed" to 0, "cradle" to 1, "none" to 2)
+    @com.morpho.annot.MorphoInternalApi public val animationMode: Map<String, Int> = mapOf("scale" to 0, "slide" to 1, "fade" to 2)
+    @com.morpho.annot.MorphoInternalApi public val behavior: Map<String, Int> = mapOf("none" to 0, "outward" to 1, "inward" to 2, "escape" to 3)
 
     @com.morpho.annot.MorphoInternalApi public val shapeStyle: (ViewBlueprint, Int) -> ((View) -> Unit)? = { bp, id ->
         bp.string(id)?.let { ref ->
@@ -81,11 +81,11 @@ import java.util.concurrent.ConcurrentHashMap
         { t: NavigationView -> t.itemBackground = old }
     }
 
-    @com.morpho.annot.MorphoInternalApi public fun inset(id: Int, side: Int) =
+    @com.morpho.annot.MorphoInternalApi public fun inset(id: Int, side: Int): FamilyAttr<NavigationBarView, Boolean> =
         row<NavigationBarView, Boolean>(id, flag, { false }, { v, x -> InsetPadding.set(v, side, x) })
 
 
-    val rows: List<FamilyAttr<*, *>> = listOf(
+    public val rows: List<FamilyAttr<*, *>> = listOf(
         row<MaterialToolbar, Boolean>(Attr.TITLE_CENTERED, flag, { it.isTitleCentered }, { v, x -> v.isTitleCentered = x }),
         row<FloatingActionButton, Int>(Attr.FAB_MAX_IMAGE_SIZE, int, { null }, { v, x -> v.setMaxImageSize(x) }),
         row<AppBarLayout, Boolean>(Attr.APPBAR_LIFT_ON_SCROLL, flag, { null }, { v, x -> v.isLiftOnScroll = x }),

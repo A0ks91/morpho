@@ -5,16 +5,16 @@ import android.os.Looper
 import java.util.concurrent.atomic.AtomicInteger
 
 @com.morpho.annot.MorphoInternalApi public interface PropertyObserver {
-    fun onChanged(sender: Int, propertyId: Int)
+    public fun onChanged(sender: Int, propertyId: Int)
 }
 
 @com.morpho.annot.MorphoInternalApi public interface ObservableValue {
-    val id: Int
-    fun getInt(): Int
-    fun getFloat(): Float
-    fun getString(): String
-    fun addObserver(observer: PropertyObserver)
-    fun removeObserver(observer: PropertyObserver)
+    public val id: Int
+    public fun getInt(): Int
+    public fun getFloat(): Float
+    public fun getString(): String
+    public fun addObserver(observer: PropertyObserver)
+    public fun removeObserver(observer: PropertyObserver)
 }
 
 @com.morpho.annot.MorphoInternalApi public class IntProperty(
@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger
     override fun getFloat(): Float = value.toFloat()
     override fun getString(): String = value.toString()
 
-    fun set(newValue: Int) {
+    public fun set(newValue: Int) {
         if (newValue != value) {
             value = newValue
             notifyChange()
@@ -92,7 +92,7 @@ import java.util.concurrent.atomic.AtomicInteger
     override fun getFloat(): Float = java.lang.Float.intBitsToFloat(bits)
     override fun getString(): String = getFloat().toString()
 
-    fun set(newValue: Float) {
+    public fun set(newValue: Float) {
         val newBits = java.lang.Float.floatToRawIntBits(newValue)
         if (newBits != bits) {
             bits = newBits

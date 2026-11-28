@@ -28,25 +28,25 @@ import java.io.ByteArrayInputStream
         visibility = GONE
     }
     
-    fun setLayout(layout: String, cacheKey: String? = null) {
+    public fun setLayout(layout: String, cacheKey: String? = null) {
         this.layoutResource = layout
         this.cacheKey = cacheKey
     }
     
-    fun setLayoutStream(stream: InputStream, cacheKey: String? = null) {
+    public fun setLayoutStream(stream: InputStream, cacheKey: String? = null) {
         this.layoutStream = stream
         this.cacheKey = cacheKey
     }
     
-    fun setInflateOnInit(inflate: Boolean) {
+    public fun setInflateOnInit(inflate: Boolean) {
         this.inflateOnInit = inflate
     }
     
-    fun setOnInflatedListener(listener: (View) -> Unit) {
+    public fun setOnInflatedListener(listener: (View) -> Unit) {
         this.onInflated = listener
     }
     
-    fun inflate(): View {
+    public fun inflate(): View {
         if (inflated) {
             return getChildAt(0) ?: throw IllegalStateException("No child after inflate")
         }
@@ -70,9 +70,9 @@ import java.io.ByteArrayInputStream
         return view
     }
     
-    fun isInflated(): Boolean = inflated
+    public fun isInflated(): Boolean = inflated
     
-    fun getInflatedView(): View? = if (inflated) getChildAt(0) else null
+    public fun getInflatedView(): View? = if (inflated) getChildAt(0) else null
     
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()

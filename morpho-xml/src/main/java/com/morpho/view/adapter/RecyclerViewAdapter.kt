@@ -10,8 +10,8 @@ import com.morpho.core.render.Attr
 
 /** Layout manager kinds a layout can request by name. */
 @com.morpho.annot.MorphoInternalApi public enum class ListLayout { LINEAR, GRID, STAGGERED;
-    companion object {
-        fun parse(v: String?): ListLayout? = when (v?.lowercase()?.replace("_", "")?.replace("-", "")) {
+    public companion object {
+        public fun parse(v: String?): ListLayout? = when (v?.lowercase()?.replace("_", "")?.replace("-", "")) {
             "linear", "list" -> LINEAR
             "grid" -> GRID
             "staggered", "staggeredgrid" -> STAGGERED

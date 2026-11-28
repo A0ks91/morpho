@@ -66,7 +66,7 @@ import com.morpho.view.adapter.WebViewAdapter
      * Called automatically by [Morpho.initialize()].
      */
     @JvmStatic
-    fun registerAll(context: Context) {
+    public fun registerAll(context: Context) {
         com.morpho.view.widgets.WidgetSets.registerAll()
     }
 
@@ -95,7 +95,7 @@ import com.morpho.view.adapter.WebViewAdapter
      * Useful for debugging and validation.
      */
     @JvmStatic
-    fun getRegisteredTypes(): List<String> = listOf(
+    public fun getRegisteredTypes(): List<String> = listOf(
         // Basic views
         "TextView", "LinearLayout", "ImageView", "Button",
         "ScrollView", "RecyclerView", "FrameLayout", "MorphoTextureView",
@@ -123,7 +123,7 @@ import com.morpho.view.adapter.WebViewAdapter
      * Returns the count of built-in adapters per category.
      */
     @JvmStatic
-    fun getAdapterCounts(): Map<String, Int> = mapOf(
+    public fun getAdapterCounts(): Map<String, Int> = mapOf(
         BASIC_VIEWS to 8,
         LAYOUT_CONTAINERS to 8,
         MATERIAL_WIDGETS to 8,

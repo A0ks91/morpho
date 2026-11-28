@@ -14,20 +14,20 @@ package com.morpho.core.parser
  * warning, so one bad reference cannot break the screen.
  */
 @com.morpho.annot.MorphoInternalApi public object IncludeResolver {
-    const val STUB_TAG_PREFIX = "morpho.viewstub:"
-    const val FRAGMENT_TAG_PREFIX = "morpho.fragment:"
-    const val MAX_DEPTH = 16
+    public const val STUB_TAG_PREFIX: String = "morpho.viewstub:"
+    public const val FRAGMENT_TAG_PREFIX: String = "morpho.fragment:"
+    public const val MAX_DEPTH: Int = 16
 
-    class Result(val root: LayoutNode, val warnings: List<String>)
+    public class Result(public val root: LayoutNode, public val warnings: List<String>)
 
-    fun needsExpansion(node: LayoutNode): Boolean =
+    public fun needsExpansion(node: LayoutNode): Boolean =
         node.type == "Include" || node.type == "ViewStub" || node.type == "Fragment" ||
             node.children?.any { needsExpansion(it) } == true
 
-    fun layoutName(raw: Any?): String? =
+    public fun layoutName(raw: Any?): String? =
         (raw as? String)?.trim()?.removePrefix("@layout/")?.takeIf { it.isNotEmpty() }
 
-    fun expand(root: LayoutNode, loader: (String) -> LayoutNode?): Result {
+    public fun expand(root: LayoutNode, loader: (String) -> LayoutNode?): Result {
         val warnings = ArrayList<String>()
         return Result(walk(root, loader, ArrayList(), warnings), warnings)
     }

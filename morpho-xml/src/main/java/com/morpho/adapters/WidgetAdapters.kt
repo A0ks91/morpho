@@ -13,7 +13,7 @@ import com.morpho.view.adapter.ViewPropertyApplier
 @com.morpho.annot.MorphoInternalApi public class NumberPickerAdapter : ViewAdapter<NumberPicker> {
     override fun createView(context: Context): NumberPicker = NumberPicker(context)
 
-    companion object {
+    public companion object {
         private val MIN_VALUE = Attr.registerCustomAttr("minValue")
         private val MAX_VALUE = Attr.registerCustomAttr("maxValue")
     }

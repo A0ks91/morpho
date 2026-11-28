@@ -24,7 +24,7 @@ import com.morpho.core.view.ViewHooks
  */
 @com.morpho.annot.MorphoInternalApi public class InteractionController {
 
-    fun bind(view: View, blueprint: ViewBlueprint) {
+    public fun bind(view: View, blueprint: ViewBlueprint) {
         val keys = blueprint.interactKeys
         if (keys.isEmpty()) { clearEvents(view); return }
         // Fresh blueprint: start from its events only (a patched view drops events it no longer has).
@@ -51,7 +51,7 @@ import com.morpho.core.view.ViewHooks
         scrub(view)
     }
 
-    companion object {
+    public companion object {
         private val EVENT_IDS: Set<Int> = (Attr.ON_CLICK..Attr.ON_REFRESH).toHashSet()
 
         /** Streaming-friendly: the id of the event, looked up at event time. */
@@ -243,7 +243,7 @@ import com.morpho.core.view.ViewHooks
 
         /** Wires one event programmatically, keeping every event already bound. */
         @JvmStatic
-        fun bindDirect(view: View, eventAttrId: Int, actionName: String?) {
+        public fun bindDirect(view: View, eventAttrId: Int, actionName: String?) {
             if (eventAttrId !in EVENT_IDS) return
             val old = tagOf(view) ?: InteractionTag.EMPTY
             val tag = old.with(eventAttrId, ActionBinding(actionName ?: ""))
@@ -258,14 +258,14 @@ import com.morpho.core.view.ViewHooks
     private val ids: IntArray,
     private val bindings: Array<ActionBinding>
 ) {
-    fun get(id: Int): ActionBinding? {
+    public fun get(id: Int): ActionBinding? {
         for (i in ids.indices) if (ids[i] == id) return bindings[i]
         return null
     }
 
-    fun has(id: Int): Boolean = get(id) != null
+    public fun has(id: Int): Boolean = get(id) != null
 
-    fun with(id: Int, binding: ActionBinding): InteractionTag {
+    public fun with(id: Int, binding: ActionBinding): InteractionTag {
         for (i in ids.indices) if (ids[i] == id) {
             val b = bindings.copyOf(); b[i] = binding
             return InteractionTag(ids, b)
@@ -273,5 +273,5 @@ import com.morpho.core.view.ViewHooks
         return InteractionTag(ids + id, bindings + binding)
     }
 
-    companion object { val EMPTY = InteractionTag(IntArray(0), emptyArray()) }
+    public companion object { public val EMPTY: InteractionTag = InteractionTag(IntArray(0), emptyArray()) }
 }

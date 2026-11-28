@@ -19,7 +19,7 @@ import com.morpho.core.parser.PackedAttributeArray
      * Called for each packed attr NOT handled by ViewPropertyApplier.
      * [packed] is the full packed array for direct O(1) access if needed.
      */
-    fun handleAttr(view: View, attrId: Int, value: Int, packed: PackedAttributeArray)
+    public fun handleAttr(view: View, attrId: Int, value: Int, packed: PackedAttributeArray)
 }
 
 /**
@@ -42,7 +42,7 @@ import com.morpho.core.parser.PackedAttributeArray
 @com.morpho.annot.MorphoInternalApi public object ViewPropertyApplier {
 
     @JvmStatic
-    fun applyCommonAttributes(view: View, blueprint: ViewBlueprint): Boolean {
+    public fun applyCommonAttributes(view: View, blueprint: ViewBlueprint): Boolean {
         val changed = applyAll(view, blueprint, null)
         applyLayoutTransition(view, blueprint)
         applyResourceBackedAttrs(view, blueprint)
@@ -107,7 +107,7 @@ import com.morpho.core.parser.PackedAttributeArray
      * Core single-pass: handles all common attrs AND delegates type-specific to [handler].
      * ONE loop over packed.keys[] — zero extra iterations.
      */
-    fun applyAll(view: View, blueprint: ViewBlueprint, handler: AttrHandler?): Boolean {
+    public fun applyAll(view: View, blueprint: ViewBlueprint, handler: AttrHandler?): Boolean {
         val changed = applyAllAttrs(view, blueprint, handler)
         FamilyAttrs.apply(view, blueprint)
         return ShapeApplier.apply(view, blueprint) || changed

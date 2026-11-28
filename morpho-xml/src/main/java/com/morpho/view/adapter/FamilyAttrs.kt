@@ -20,17 +20,17 @@ import java.util.concurrent.ConcurrentHashMap
  * so nothing leaks between screens. A bad value or a setter that throws is skipped, never thrown.
  */
 @com.morpho.annot.MorphoInternalApi public class FamilyAttr<V : View, T : Any>(
-    val attrId: Int,
-    val type: Class<V>,
+    public val attrId: Int,
+    public val type: Class<V>,
     private val parse: (ViewBlueprint, Int) -> T?,
     private val get: (V) -> T?,
     private val set: (V, T) -> Unit,
     private val clear: ((V) -> Unit)? = null
 ) {
     /** Rows apply in ascending priority. A row that must run after a subclass row (a tint after useMaterialThemeColors) gets a higher one. */
-    var priority: Int = 0
+    public var priority: Int = 0
     @Suppress("UNCHECKED_CAST")
-    fun applyTo(view: View, bp: ViewBlueprint, originals: HashMap<Int, Any?>) {
+    public fun applyTo(view: View, bp: ViewBlueprint, originals: HashMap<Int, Any?>) {
         val v = view as V
         val value = parse(bp, attrId) ?: return
         if (!originals.containsKey(attrId)) originals[attrId] = get(v)
@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun restore(view: View, original: Any?) {
+    public fun restore(view: View, original: Any?) {
         if (original != null) set(view as V, original as T) else clear?.invoke(view as V)
     }
 }
@@ -56,7 +56,7 @@ import java.util.concurrent.ConcurrentHashMap
 }
 
 @com.morpho.annot.MorphoInternalApi public val text: (ViewBlueprint, Int) -> CharSequence? = { bp, id -> bp.string(id) }
-@com.morpho.annot.MorphoInternalApi public val scaleTypes = mapOf("fitxy" to ImageView.ScaleType.FIT_XY, "fitstart" to ImageView.ScaleType.FIT_START, "fitcenter" to ImageView.ScaleType.FIT_CENTER, "fitend" to ImageView.ScaleType.FIT_END, "center" to ImageView.ScaleType.CENTER, "centercrop" to ImageView.ScaleType.CENTER_CROP, "centerinside" to ImageView.ScaleType.CENTER_INSIDE, "matrix" to ImageView.ScaleType.MATRIX)
+@com.morpho.annot.MorphoInternalApi public val scaleTypes: Map<String, ImageView.ScaleType> = mapOf("fitxy" to ImageView.ScaleType.FIT_XY, "fitstart" to ImageView.ScaleType.FIT_START, "fitcenter" to ImageView.ScaleType.FIT_CENTER, "fitend" to ImageView.ScaleType.FIT_END, "center" to ImageView.ScaleType.CENTER, "centercrop" to ImageView.ScaleType.CENTER_CROP, "centerinside" to ImageView.ScaleType.CENTER_INSIDE, "matrix" to ImageView.ScaleType.MATRIX)
 @com.morpho.annot.MorphoInternalApi public val scaleType: (ViewBlueprint, Int) -> ImageView.ScaleType? = { bp, id -> bp.string(id)?.trim()?.lowercase()?.replace("_", "")?.let { scaleTypes[it] } }
 @com.morpho.annot.MorphoInternalApi public val entries: (ViewBlueprint, Int) -> List<String>? = { bp, id -> bp.string(id)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() } }
 @com.morpho.annot.MorphoInternalApi public val flag: (ViewBlueprint, Int) -> Boolean? = { bp, id -> bp.flag(id) }
@@ -84,7 +84,7 @@ import java.util.concurrent.ConcurrentHashMap
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit, noinline clear: ((V) -> Unit)? = null) =
+@com.morpho.annot.MorphoInternalApi public inline fun <reified V : View, T : Any> row(id: Int, noinline parse: (ViewBlueprint, Int) -> T?, noinline get: (V) -> T?, noinline set: (V, T) -> Unit, noinline clear: ((V) -> Unit)? = null): FamilyAttr<V, T> =
     FamilyAttr(id, V::class.java, parse, get, set, clear)
 
 
@@ -96,7 +96,7 @@ import java.util.concurrent.ConcurrentHashMap
 
     /** Adds [rows] (once per list instance) and drops the per-class cache. */
     @Synchronized
-    fun register(rows: List<FamilyAttr<*, *>>) {
+    public fun register(rows: List<FamilyAttr<*, *>>) {
         if (table.any { it === rows.firstOrNull() }) return
         table.addAll(rows)
         byClass.clear()
@@ -107,7 +107,7 @@ import java.util.concurrent.ConcurrentHashMap
     }
 
     /** Applies every table attr the blueprint carries that fits [view]. Rows are resolved once per view class, so a class with no rows returns at once. */
-    fun apply(view: View, bp: ViewBlueprint) {
+    public fun apply(view: View, bp: ViewBlueprint) {
         val rows = rowsFor(view.javaClass)
         if (rows.isEmpty()) return
         @Suppress("UNCHECKED_CAST")
@@ -120,7 +120,7 @@ import java.util.concurrent.ConcurrentHashMap
     }
 
     /** Puts back what [apply] changed, for a view returning to the pool. */
-    fun restore(view: View) {
+    public fun restore(view: View) {
         @Suppress("UNCHECKED_CAST")
         val originals = view.getTag(TAG_KEY) as? HashMap<Int, Any?> ?: return
         view.setTag(TAG_KEY, null)

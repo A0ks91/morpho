@@ -23,12 +23,12 @@ import java.util.concurrent.ConcurrentHashMap
         if (value == null) values.remove(propId) else values[propId] = value
     }
 
-    fun setInt(propId: Int, value: Int) = set(propId, value)
-    fun setString(propId: Int, value: String) = set(propId, value)
-    fun getString(propId: Int): String? = get(propId) as? String
+    public fun setInt(propId: Int, value: Int): Unit = set(propId, value)
+    public fun setString(propId: Int, value: String): Unit = set(propId, value)
+    public fun getString(propId: Int): String? = get(propId) as? String
 
     @Synchronized
-    fun clear() = values.clear()
+    public fun clear(): Unit = values.clear()
 }
 
 public class ViewDataBinder {
@@ -58,7 +58,7 @@ private const val STACK_SIZE = 64
  * a binding installed, so a re-bind replaces it instead of stacking a new one and
  * [com.morpho.core.pool.ViewPool.reset] can strip it (review round 4 F9).
  */
-@com.morpho.annot.MorphoInternalApi public const val INVERSE_WATCHER_TAG = 0x7A0B1C2D
+@com.morpho.annot.MorphoInternalApi public const val INVERSE_WATCHER_TAG: Int = 0x7A0B1C2D
 
 private class ViewDataBinderImpl : PropertyObserver {
     /**

@@ -11,20 +11,20 @@ import java.util.concurrent.CopyOnWriteArrayList
  * core knowing those libraries. A set registers its hooks from its [com.morpho.view.widgets.WidgetSet].
  */
 @com.morpho.annot.MorphoInternalApi public object ViewHooks {
-    fun interface LayoutParamsHook {
+    public fun interface LayoutParamsHook {
         /** Returns LayoutParams for [parent], or null when this hook does not handle that parent. */
-        fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams?
+        public fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams?
     }
 
-    fun interface ChildrenHook {
+    public fun interface ChildrenHook {
         /** Builds the children of [view] itself and returns true, or returns false to let the core inflate them. */
-        fun build(view: ViewGroup, blueprint: ViewBlueprint): Boolean
+        public fun build(view: ViewGroup, blueprint: ViewBlueprint): Boolean
     }
 
-    interface RefreshHook {
-        fun isRefreshLayout(view: View): Boolean
-        fun setListener(view: View, listener: (() -> Unit)?)
-        fun setRefreshing(view: View, refreshing: Boolean)
+    public interface RefreshHook {
+        public fun isRefreshLayout(view: View): Boolean
+        public fun setListener(view: View, listener: (() -> Unit)?)
+        public fun setRefreshing(view: View, refreshing: Boolean)
     }
 
     private val afterInflateHooks = CopyOnWriteArrayList<(View) -> Unit>()
@@ -32,19 +32,19 @@ import java.util.concurrent.CopyOnWriteArrayList
     private val childrenHooks = CopyOnWriteArrayList<ChildrenHook>()
 
     @Volatile
-    var refresh: RefreshHook? = null
+    public var refresh: RefreshHook? = null
 
-    fun addLayoutParams(h: LayoutParamsHook) { layoutParamHooks.addIfAbsent(h) }
-    fun addAfterInflate(h: (View) -> Unit) { if (h !in afterInflateHooks) afterInflateHooks.add(h) }
-    fun afterInflate(view: View) { for (h in afterInflateHooks) h(view) }
-    fun addChildren(h: ChildrenHook) { childrenHooks.addIfAbsent(h) }
+    public fun addLayoutParams(h: LayoutParamsHook) { layoutParamHooks.addIfAbsent(h) }
+    public fun addAfterInflate(h: (View) -> Unit) { if (h !in afterInflateHooks) afterInflateHooks.add(h) }
+    public fun afterInflate(view: View) { for (h in afterInflateHooks) h(view) }
+    public fun addChildren(h: ChildrenHook) { childrenHooks.addIfAbsent(h) }
 
-    fun layoutParams(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams? {
+    public fun layoutParams(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams? {
         for (h in layoutParamHooks) h.create(parent, bp, extras, idOf)?.let { return it }
         return null
     }
 
-    fun buildChildren(view: ViewGroup, blueprint: ViewBlueprint): Boolean {
+    public fun buildChildren(view: ViewGroup, blueprint: ViewBlueprint): Boolean {
         for (h in childrenHooks) if (h.build(view, blueprint)) return true
         return false
     }

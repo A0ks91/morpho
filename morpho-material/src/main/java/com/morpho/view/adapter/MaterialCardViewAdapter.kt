@@ -21,5 +21,5 @@ import com.morpho.core.render.Attr
         base.applyAttributes(view, blueprint)
     }
 
-    override fun reset(view: CardView) = base.reset(view)
+    override fun reset(view: CardView): Unit = base.reset(view)
 }

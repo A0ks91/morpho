@@ -25,7 +25,7 @@ android {
     }
     kotlin {
         compilerOptions {
-            freeCompilerArgs.addAll("-jvm-default=no-compatibility", "-opt-in=com.morpho.annot.MorphoInternalApi")
+            freeCompilerArgs.addAll("-jvm-default=no-compatibility", "-Xexplicit-api=strict", "-opt-in=com.morpho.annot.MorphoInternalApi")
         }
     }
 }

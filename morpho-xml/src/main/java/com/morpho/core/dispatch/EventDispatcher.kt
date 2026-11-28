@@ -45,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap
         "onItemSelected", "onAttach", "onDetach"
     )
 
-    fun dispatch(context: Context, view: View, eventType: String, binding: ActionBinding, event: MorphoEvent? = null) {
+    public fun dispatch(context: Context, view: View, eventType: String, binding: ActionBinding, event: MorphoEvent? = null) {
         val debounceMs = binding.debounceMs?.toLong() ?: if (eventType in STREAMING) 0L else DEFAULT_DEBOUNCE_MS
         if (debounceMs > 0) {
             val now = android.os.SystemClock.elapsedRealtime() // monotonic: wall-clock changes cannot break debounce
@@ -69,7 +69,7 @@ import java.util.concurrent.ConcurrentHashMap
         }
     }
 
-    fun evictView(view: View) {
+    public fun evictView(view: View) {
         val iter = lastExecutionMap.entries.iterator()
         while (iter.hasNext()) {
             val key = iter.next().key

@@ -16,7 +16,7 @@ import android.view.Gravity
         "start" to Gravity.START, "end" to Gravity.END
     )
 
-    fun parse(value: Any?): Int = when (value) {
+    public fun parse(value: Any?): Int = when (value) {
         is Number -> value.toInt()
         is String -> value.toIntOrNull() ?: parseNames(value)
         else -> Gravity.NO_GRAVITY

@@ -70,7 +70,7 @@ public class LoadedModule internal constructor(
         disposers += block
     }
 
-    fun dispose() {
+    public fun dispose() {
         for (d in disposers.asReversed()) runCatching(d).onFailure { android.util.Log.w("MorphoModules", "A module disposer failed; continuing with the rest", it) }
         disposers.clear()
     }

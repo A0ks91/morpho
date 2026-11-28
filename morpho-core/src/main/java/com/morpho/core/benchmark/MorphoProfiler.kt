@@ -26,19 +26,19 @@ import java.util.concurrent.atomic.AtomicLong
         if (android.os.Build.VERSION.SDK_INT >= 36) Thread.currentThread().threadId()
         else Thread.currentThread().id
 
-    fun start() { enabled = true }
-    fun stop() { enabled = false }
+    public fun start() { enabled = true }
+    public fun stop() { enabled = false }
 
-    fun beginFrame() { frameStartTime = System.nanoTime() }
+    public fun beginFrame() { frameStartTime = System.nanoTime() }
 
-    fun endFrame() {
+    public fun endFrame() {
         if (!enabled) return
         val elapsed = System.nanoTime() - frameStartTime
         frameTimes.add(elapsed)
         if (frameTimes.size > 120) frameTimes.poll()
     }
 
-    fun mark(name: String, block: () -> Unit) {
+    public fun mark(name: String, block: () -> Unit) {
         if (!enabled) { block(); return }
         val start = System.nanoTime()
         block()
@@ -47,7 +47,7 @@ import java.util.concurrent.atomic.AtomicLong
         if (markers.size > 1000) markers.poll()
     }
 
-    fun <T> measure(name: String, block: () -> T): T {
+    public fun <T> measure(name: String, block: () -> T): T {
         if (!enabled) return block()
         val start = System.nanoTime()
         val result = block()
@@ -56,13 +56,13 @@ import java.util.concurrent.atomic.AtomicLong
         return result
     }
 
-    fun recordAllocation(bytes: Long) {
+    public fun recordAllocation(bytes: Long) {
         if (!enabled) return
         allocations.add(bytes)
         if (allocations.size > 1000) allocations.poll()
     }
 
-    fun getMetrics(): ProfilingMetrics {
+    public fun getMetrics(): ProfilingMetrics {
         val frameDurations = frameTimes.toList()
         val avgFrame = if (frameDurations.isNotEmpty()) frameDurations.average() else 0.0
         val markersList = markers.toList()
@@ -82,7 +82,7 @@ import java.util.concurrent.atomic.AtomicLong
         )
     }
 
-    fun logMetrics(tag: String = "MorphoProfiler") {
+    public fun logMetrics(tag: String = "MorphoProfiler") {
         val m = getMetrics()
         Log.d(tag, "=== Morpho Performance Metrics ===")
         Log.d(tag, "Frames: ${m.totalFrames} | Avg: ${m.averageFrameTimeNs / 1_000_000}ms | Max: ${m.maxFrameTimeNs / 1_000_000}ms")
@@ -91,7 +91,7 @@ import java.util.concurrent.atomic.AtomicLong
         Log.d(tag, "Total alloc: ${m.totalAllocationsBytes / 1024}KB")
     }
 
-    fun reset() {
+    public fun reset() {
         markers.clear()
         frameTimes.clear()
         allocations.clear()

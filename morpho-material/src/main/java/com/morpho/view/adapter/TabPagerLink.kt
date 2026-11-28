@@ -23,11 +23,11 @@ import java.util.WeakHashMap
     private val linked = WeakHashMap<TabLayout, ViewPager2>()
     private val mediators = WeakHashMap<TabLayout, TabLayoutMediator>()
 
-    fun remember(tl: TabLayout, id: String?, autoRefresh: Boolean = true, smoothScroll: Boolean = true) {
+    public fun remember(tl: TabLayout, id: String?, autoRefresh: Boolean = true, smoothScroll: Boolean = true) {
         if (id.isNullOrBlank()) targets.remove(tl) else targets[tl] = Target(id.trim(), autoRefresh, smoothScroll)
     }
 
-    fun linkAll(root: View) {
+    public fun linkAll(root: View) {
         if (targets.isEmpty()) return
         val tabs = ArrayList<TabLayout>()
         collect(root, tabs)

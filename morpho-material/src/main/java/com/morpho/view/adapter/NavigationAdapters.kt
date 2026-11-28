@@ -9,7 +9,7 @@ import com.morpho.core.render.Attr
 /** NavigationView: container attrs plus a `menuItems` list. */
 @com.morpho.annot.MorphoInternalApi public class NavigationViewAdapter : ViewAdapter<NavigationView> {
     private val base = FrameLayoutAdapter()
-    override fun createView(context: Context) = NavigationView(context)
+    override fun createView(context: Context): NavigationView = NavigationView(context)
     override fun applyAttributes(view: NavigationView, blueprint: ViewBlueprint) {
         base.applyAttributes(view, blueprint)
         MenuItems.populate(view.menu, blueprint, checkable = true)
@@ -20,7 +20,7 @@ import com.morpho.core.render.Attr
 
 /** NavigationRailView: menu (up to 7 items), selection and the shared bar colors. */
 @com.morpho.annot.MorphoInternalApi public class NavigationRailViewAdapter : ViewAdapter<NavigationRailView> {
-    override fun createView(context: Context) = NavigationRailView(context)
+    override fun createView(context: Context): NavigationRailView = NavigationRailView(context)
     override fun applyAttributes(view: NavigationRailView, blueprint: ViewBlueprint) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         MenuItems.populate(view.menu, blueprint, max = view.maxItemCount)

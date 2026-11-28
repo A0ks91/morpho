@@ -9,15 +9,15 @@ import androidx.core.view.WindowInsetsCompat
  * captured once, so a repeated inset pass never stacks. Turning every side off removes the listener and restores the padding.
  */
 @com.morpho.annot.MorphoInternalApi public object InsetPadding {
-    const val TOP = 1
-    const val BOTTOM = 2
-    const val START = 4
-    const val END = 8
+    public const val TOP: Int = 1
+    public const val BOTTOM: Int = 2
+    public const val START: Int = 4
+    public const val END: Int = 8
     private const val TAG = 0x7A0B1C41
 
     private class State(val start: Int, val top: Int, val end: Int, val bottom: Int, var flags: Int)
 
-    fun set(view: View, side: Int, on: Boolean) {
+    public fun set(view: View, side: Int, on: Boolean) {
         val old = view.getTag(TAG) as? State
         val flags = if (on) (old?.flags ?: 0) or side else (old?.flags ?: 0) and side.inv()
         if (old == null && flags == 0) return

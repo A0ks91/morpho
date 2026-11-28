@@ -39,29 +39,29 @@ public object MorphoBinary {
     }
 
     // Node flag bits
-    @com.morpho.annot.MorphoInternalApi public const val F_ID = 1
-    @com.morpho.annot.MorphoInternalApi public const val F_ATTRS = 2
-    @com.morpho.annot.MorphoInternalApi public const val F_PARAMS = 4
-    @com.morpho.annot.MorphoInternalApi public const val F_CHILDREN = 8
-    @com.morpho.annot.MorphoInternalApi public const val F_INTERACTION = 16
-    @com.morpho.annot.MorphoInternalApi public const val F_ACCESS = 32
-    @com.morpho.annot.MorphoInternalApi public const val F_BINDINGS = 64
-    @com.morpho.annot.MorphoInternalApi public const val F_PERSIST = 128
-    @com.morpho.annot.MorphoInternalApi public const val F_FOCUSABLE = 256
-    @com.morpho.annot.MorphoInternalApi public const val F_TOUCH = 512
+    @com.morpho.annot.MorphoInternalApi public const val F_ID: Int = 1
+    @com.morpho.annot.MorphoInternalApi public const val F_ATTRS: Int = 2
+    @com.morpho.annot.MorphoInternalApi public const val F_PARAMS: Int = 4
+    @com.morpho.annot.MorphoInternalApi public const val F_CHILDREN: Int = 8
+    @com.morpho.annot.MorphoInternalApi public const val F_INTERACTION: Int = 16
+    @com.morpho.annot.MorphoInternalApi public const val F_ACCESS: Int = 32
+    @com.morpho.annot.MorphoInternalApi public const val F_BINDINGS: Int = 64
+    @com.morpho.annot.MorphoInternalApi public const val F_PERSIST: Int = 128
+    @com.morpho.annot.MorphoInternalApi public const val F_FOCUSABLE: Int = 256
+    @com.morpho.annot.MorphoInternalApi public const val F_TOUCH: Int = 512
 
     // Value tags
-    @com.morpho.annot.MorphoInternalApi public const val T_INT = 0
-    @com.morpho.annot.MorphoInternalApi public const val T_FLOAT = 1
-    @com.morpho.annot.MorphoInternalApi public const val T_FALSE = 2
-    @com.morpho.annot.MorphoInternalApi public const val T_TRUE = 3
-    @com.morpho.annot.MorphoInternalApi public const val T_STRING = 4
-    @com.morpho.annot.MorphoInternalApi public const val T_LIST = 5
-    @com.morpho.annot.MorphoInternalApi public const val T_MAP = 6
-    @com.morpho.annot.MorphoInternalApi public const val T_DOUBLE = 7
-    @com.morpho.annot.MorphoInternalApi public const val T_LONG = 8
+    @com.morpho.annot.MorphoInternalApi public const val T_INT: Int = 0
+    @com.morpho.annot.MorphoInternalApi public const val T_FLOAT: Int = 1
+    @com.morpho.annot.MorphoInternalApi public const val T_FALSE: Int = 2
+    @com.morpho.annot.MorphoInternalApi public const val T_TRUE: Int = 3
+    @com.morpho.annot.MorphoInternalApi public const val T_STRING: Int = 4
+    @com.morpho.annot.MorphoInternalApi public const val T_LIST: Int = 5
+    @com.morpho.annot.MorphoInternalApi public const val T_MAP: Int = 6
+    @com.morpho.annot.MorphoInternalApi public const val T_DOUBLE: Int = 7
+    @com.morpho.annot.MorphoInternalApi public const val T_LONG: Int = 8
 
-    @com.morpho.annot.MorphoInternalApi public val MAGIC_BYTES get() = MAGIC
+    @com.morpho.annot.MorphoInternalApi public val MAGIC_BYTES: ByteArray get() = MAGIC
 }
 
 /** LayoutParser for MRPH data. */

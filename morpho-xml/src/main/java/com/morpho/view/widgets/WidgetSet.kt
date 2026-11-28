@@ -5,7 +5,7 @@ package com.morpho.view.widgets
  * are separate sets in separate modules, so a host that never uses a group never loads its classes.
  */
 @com.morpho.annot.MorphoInternalApi public interface WidgetSet {
-    fun register()
+    public fun register()
 }
 
 /**
@@ -20,7 +20,7 @@ package com.morpho.view.widgets
         "com.morpho.view.widgets.ComposeWidgets"
     )
 
-    fun registerAll() {
+    public fun registerAll() {
         CoreWidgets.register()
         for (name in optional) {
             val set = try {

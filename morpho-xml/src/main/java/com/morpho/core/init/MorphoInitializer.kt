@@ -32,7 +32,7 @@ import com.morpho.core.pool.MemoryPressureManager
      * @param enableRenderNodeFastPath Enable RenderNode fast path (default false).
      *   Returns false from the status when the fast path is not available.
      */
-    fun initialize(
+    public fun initialize(
         context: Context,
         enableRenderNodeFastPath: Boolean = false
     ): InitializationStatus {
@@ -84,9 +84,9 @@ import com.morpho.core.pool.MemoryPressureManager
     /**
      * Status returned after initialization, reflecting what actually happened.
      */
-    data class InitializationStatus(
+    public data class InitializationStatus(
         val renderNodeEnabled: Boolean = false
     ) {
-        fun isFullyEnabled(): Boolean = renderNodeEnabled
+        public fun isFullyEnabled(): Boolean = renderNodeEnabled
     }
 }

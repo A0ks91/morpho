@@ -33,7 +33,7 @@ public object MorphoResources {
     public fun resetLookup() { lookup = default }
 
     /** A parsed `@[package:]type/name` reference. */
-    @com.morpho.annot.MorphoInternalApi public class Ref(val pkg: String?, val type: String, val name: String)
+    @com.morpho.annot.MorphoInternalApi public class Ref(public val pkg: String?, public val type: String, public val name: String)
 
     @com.morpho.annot.MorphoInternalApi public fun parse(value: String): Ref? {
         val v = value.trim()

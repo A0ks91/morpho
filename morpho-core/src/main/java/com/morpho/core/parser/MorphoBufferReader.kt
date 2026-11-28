@@ -8,10 +8,10 @@ import com.morpho.core.lifecycle.PersistenceMode
     private lateinit var strings: Array<String>
 
     /** Data block of a version 3 document, set by [readRoot]. */
-    var dataBlock: MoshiStreamingParser.DataBlock? = null
+    public var dataBlock: MoshiStreamingParser.DataBlock? = null
         private set
 
-    fun readRoot(): LayoutNode {
+    public fun readRoot(): LayoutNode {
         try {
             if (!MorphoBinary.isBinary(b, b.size)) throw MorphoBinaryException("Not a Morpho binary (bad magic or version)")
             p = 5

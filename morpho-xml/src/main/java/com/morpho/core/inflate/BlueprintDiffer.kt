@@ -25,10 +25,10 @@ import com.morpho.core.parser.ViewBlueprint
 @com.morpho.annot.MorphoInternalApi public object BlueprintDiffer {
 
     /** Action constant: create a new view for this child. */
-    const val ACTION_CREATE = 0
+    public const val ACTION_CREATE: Int = 0
 
     /** Action constant: update the existing view in-place. */
-    const val ACTION_UPDATE = 1
+    public const val ACTION_UPDATE: Int = 1
 
     /**
      * Result of comparing two [ViewBlueprint] instances.
@@ -39,12 +39,12 @@ import com.morpho.core.parser.ViewBlueprint
      * @property oldChildren The previous blueprint's children list (for positional matching).
      * @property newChildren The new blueprint's children list.
      */
-    class DiffResult(
-        val typeChanged: Boolean,
-        val attrsChanged: Boolean,
-        val childCountChanged: Boolean,
-        val oldChildren: List<ViewBlueprint>,
-        val newChildren: List<ViewBlueprint>
+    public class DiffResult(
+        public val typeChanged: Boolean,
+        public val attrsChanged: Boolean,
+        public val childCountChanged: Boolean,
+        public val oldChildren: List<ViewBlueprint>,
+        public val newChildren: List<ViewBlueprint>
     )
 
     /**
@@ -54,9 +54,9 @@ import com.morpho.core.parser.ViewBlueprint
      * @property actions Flat [IntArray] of action codes ([ACTION_CREATE] or [ACTION_UPDATE]),
      *   one per new child. Parallel to [children].
      */
-    class ChildDiffResult(
-        val children: List<ViewBlueprint>,
-        val actions: IntArray
+    public class ChildDiffResult(
+        public val children: List<ViewBlueprint>,
+        public val actions: IntArray
     )
 
     /**
@@ -70,7 +70,7 @@ import com.morpho.core.parser.ViewBlueprint
      * @param newBlueprint The new blueprint to apply.
      * @return A [DiffResult] describing the differences.
      */
-    fun diff(oldBlueprint: ViewBlueprint, newBlueprint: ViewBlueprint): DiffResult {
+    public fun diff(oldBlueprint: ViewBlueprint, newBlueprint: ViewBlueprint): DiffResult {
         val typeChanged = oldBlueprint.type != newBlueprint.type
         val attrsChanged = if (typeChanged) true else hasAttrsChanged(oldBlueprint, newBlueprint)
         val childCountChanged = oldBlueprint.children.size != newBlueprint.children.size
@@ -152,7 +152,7 @@ import com.morpho.core.parser.ViewBlueprint
      * @param newChildren The new blueprint's children list.
      * @return [ChildDiffResult] with actions encoded as [IntArray] for zero-allocation iteration.
      */
-    fun diffChildren(
+    public fun diffChildren(
         oldChildren: List<ViewBlueprint>,
         newChildren: List<ViewBlueprint>
     ): ChildDiffResult {

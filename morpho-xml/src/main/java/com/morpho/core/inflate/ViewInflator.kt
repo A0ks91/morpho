@@ -23,15 +23,15 @@ import com.morpho.view.adapter.ViewAdapter
 @com.morpho.annot.MorphoInternalApi public class ViewInflator(private val context: Context) {
     private val interactionController = InteractionController()
 
-    fun inflate(blueprint: ViewBlueprint): View {
+    public fun inflate(blueprint: ViewBlueprint): View {
         val view = inflateInternal(blueprint)
         com.morpho.core.view.ViewHooks.afterInflate(view)
         return view
     }
 
-    companion object {
+    public companion object {
         /** Stable, positive View.id derived from a blueprint id string. */
-        fun stableViewId(blueprintId: String): Int {
+        public fun stableViewId(blueprintId: String): Int {
             val h = blueprintId.hashCode() and 0x7FFFFFFF
             return if (h == 0) 1 else h
         }

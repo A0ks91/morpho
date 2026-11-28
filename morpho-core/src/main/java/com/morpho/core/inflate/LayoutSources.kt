@@ -13,9 +13,9 @@ import java.io.InputStream
  */
 @com.morpho.annot.MorphoInternalApi public object LayoutSources {
     /** Opens the layout called `name`, or returns null. */
-    @Volatile var opener: ((String) -> InputStream?)? = null
+    @Volatile public var opener: ((String) -> InputStream?)? = null
 
-    fun installAssets(context: Context) {
+    public fun installAssets(context: Context) {
         if (opener != null) return
         val assets = context.applicationContext.assets
         opener = { name ->
@@ -25,7 +25,7 @@ import java.io.InputStream
         }
     }
 
-    fun load(name: String): LayoutNode? {
+    public fun load(name: String): LayoutNode? {
         val open = opener ?: return null
         val bytes = open(name)?.use { it.readBytes() } ?: return null
         return try { MoshiStreamingParser().parse(bytes.inputStream()) }
@@ -33,7 +33,7 @@ import java.io.InputStream
     }
 
     /** Expands include, ViewStub and fragment nodes. Returns [node] itself when it has none. */
-    fun expand(node: LayoutNode): LayoutNode {
+    public fun expand(node: LayoutNode): LayoutNode {
         if (!IncludeResolver.needsExpansion(node)) return node
         val r = IncludeResolver.expand(node, ::load)
         r.warnings.forEach { android.util.Log.w("Morpho", it) }

@@ -8,7 +8,7 @@ import com.morpho.core.parser.LayoutParamsBlueprint
 
 /** LayoutParams for FlexboxLayout and ConstraintLayout parents, plugged into the core factory. */
 @com.morpho.annot.MorphoInternalApi public object ExtrasLayoutParams {
-    fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams? = when (parent) {
+    public fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams? = when (parent) {
         is FlexboxLayout -> FlexboxLayout.LayoutParams(bp.width, bp.height).also { applyFlex(it, extras) }
         is ConstraintLayout -> ConstraintLayout.LayoutParams(bp.width, bp.height).also { applyConstraints(it, extras, idOf) }
         is androidx.coordinatorlayout.widget.CoordinatorLayout -> androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams(bp.width, bp.height).also { it.gravity = bp.gravity }

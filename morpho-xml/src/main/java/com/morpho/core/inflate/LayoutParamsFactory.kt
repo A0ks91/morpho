@@ -14,7 +14,7 @@ import com.morpho.core.parser.LayoutParamsBlueprint
  * `constrainTopToBottom` and `topToBottom` all mean the same thing.
  */
 @com.morpho.annot.MorphoInternalApi public object LayoutParamsFactory {
-    fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, idOf: (String) -> Int): ViewGroup.LayoutParams {
+    public fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, idOf: (String) -> Int): ViewGroup.LayoutParams {
         val extras = bp.extras?.entries?.associate { normalize(it.key) to it.value } ?: emptyMap()
         val lp: ViewGroup.LayoutParams = com.morpho.core.view.ViewHooks.layoutParams(parent, bp, extras, idOf) ?: when (parent) {
             is LinearLayout -> LinearLayout.LayoutParams(bp.width, bp.height).also {
@@ -37,7 +37,7 @@ import com.morpho.core.parser.LayoutParamsBlueprint
         return lp
     }
 
-    const val NO_MARGIN = Int.MIN_VALUE
+    public const val NO_MARGIN: Int = Int.MIN_VALUE
 
     @com.morpho.annot.MorphoInternalApi public fun normalize(key: String): String = com.morpho.core.parser.LayoutKeys.normalize(key)
 

@@ -20,11 +20,11 @@ import com.morpho.core.render.Attr
     private var end = UNSET
 
     /** True when at least one padding attribute was seen. */
-    var present: Boolean = false
+    public var present: Boolean = false
         private set
 
     /** Records [attrId] if it is a padding attribute. Returns whether it was one. */
-    fun accept(attrId: Int, value: Int): Boolean {
+    public fun accept(attrId: Int, value: Int): Boolean {
         when (attrId) {
             Attr.PADDING -> all = value
             Attr.PADDING_HORIZONTAL -> horizontal = value
@@ -42,14 +42,14 @@ import com.morpho.core.render.Attr
     }
 
     /** Left padding as seen in left-to-right layouts (start counts as left there). */
-    val resolvedLeft: Int get() = if (start != UNSET && left == UNSET) start else pick(left, horizontal)
-    val resolvedTop: Int get() = pick(top, vertical)
+    public val resolvedLeft: Int get() = if (start != UNSET && left == UNSET) start else pick(left, horizontal)
+    public val resolvedTop: Int get() = pick(top, vertical)
     /** Right padding as seen in left-to-right layouts (end counts as right there). */
-    val resolvedRight: Int get() = if (end != UNSET && right == UNSET) end else pick(right, horizontal)
-    val resolvedBottom: Int get() = pick(bottom, vertical)
+    public val resolvedRight: Int get() = if (end != UNSET && right == UNSET) end else pick(right, horizontal)
+    public val resolvedBottom: Int get() = pick(bottom, vertical)
 
     /** Applies the resolved padding; returns true if the view's padding changed. */
-    fun applyTo(view: View): Boolean {
+    public fun applyTo(view: View): Boolean {
         if (!present) return false
         val t = resolvedTop; val b = resolvedBottom
         if (start != UNSET || end != UNSET) {
@@ -72,7 +72,7 @@ import com.morpho.core.render.Attr
     @com.morpho.annot.MorphoInternalApi public companion object {
         private const val UNSET = Int.MIN_VALUE
 
-        fun from(packed: PackedAttributeArray?): PaddingResolver {
+        public fun from(packed: PackedAttributeArray?): PaddingResolver {
             val r = PaddingResolver()
             if (packed != null) for (i in 0 until packed.size) r.accept(packed.keyAt(i), packed.rawValueAt(i))
             return r

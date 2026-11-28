@@ -31,7 +31,7 @@ import java.util.HashMap
         return bufferThreadLocal.get() ?: HashMap<String, ViewState>(64).also { bufferThreadLocal.set(it) }
     }
 
-    fun flushToDisk(context: Context, scopeName: String, state: Map<String, ViewState>) {
+    public fun flushToDisk(context: Context, scopeName: String, state: Map<String, ViewState>) {
         // Snapshot now: callers reuse and clear their map right after this returns, and the write
         // below runs later on another thread (it used to see an emptied map).
         val snapshot = HashMap(state)
@@ -63,7 +63,7 @@ import java.util.HashMap
         if (!tmp.renameTo(file)) { file.delete(); if (!tmp.renameTo(file)) tmp.delete() }
     }
 
-    fun readFromDisk(context: Context, scopeName: String): MutableMap<String, ViewState>? =
+    public fun readFromDisk(context: Context, scopeName: String): MutableMap<String, ViewState>? =
         readFile(File(context.filesDir, "$STATE_DIR/$scopeName.state"))
 
     @com.morpho.annot.MorphoInternalApi public fun readFile(file: File): MutableMap<String, ViewState>? {
