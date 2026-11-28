@@ -1,5 +1,7 @@
 # Performance
 
+**This file is a dated history of optimization rounds.** Each round was run on a different day on a shared VM, so numbers differ between rounds (the first table is older than the code in later rounds). For current numbers and how to rerun every benchmark, use `docs/BENCHMARKS.md`. Only compare rows inside one table.
+
 These are measured numbers from a JVM microbenchmark, not estimates. Reproduce with:
 
 ```
@@ -38,7 +40,7 @@ Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 40.2
 - Parse: binary is the fastest at every size measured, about 8x faster than JSON at 601 nodes and 6x to 17x at the smaller sizes. MorphoML is faster than JSON at every size, by a small margin at 601 nodes.
 - Compile to `ViewBlueprint` costs more than parsing the binary form, so the in-memory blueprint cache (reopen without parsing at all) and the incremental patch matter more than shaving more off parsing.
 - Diff: walking a 601-node tree with `BlueprintDiffer` takes about 40 us, so deciding what changed is cheap next to rebuilding views.
-- A bug found while measuring: `TypedAttributeArray` had no structural equality, so the differ reported every node as changed. Fixed in this PR.
+- A bug found while measuring: `TypedAttributeArray` had no structural equality, so the differ reported every node as changed. Fixed since.
 
 ## Round 2: faster compile (same method, same run, 601 nodes)
 

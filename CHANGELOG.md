@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- docs/PERFORMANCE.md is marked as a dated history; current numbers live in docs/BENCHMARKS.md.
 - README: update paths (layout patches vs code modules), CLI, speed and docs index; API_REFERENCE: patches, deltas and CLI; RUNTIME_MODULES: loadSigned.
 - Added docs/BENCHMARKS.md and a gated RuntimeBenchmark (inflate, pool, id hashing, module hashing). Run with MORPHO_BENCH=1.
 - Pool reset of a SearchBar stroke colour no longer throws when the theme gave the bar no stroke (it now uses the same safe path as applying one).
