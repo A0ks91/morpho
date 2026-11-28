@@ -134,11 +134,15 @@ import com.morpho.core.render.Attr
                 } ?: StaggeredGridLayoutManager(spans, orientation).also { it.reverseLayout = reverse }
         }
 
+    /** Puts a RecyclerView back to its fresh state; the view pool calls it when a RecyclerView is recycled. */
     override fun reset(view: RecyclerView) {
         view.adapter = null
         applySnap(view, null)
         applySpacing(view, 0)
         view.setItemViewCacheSize(DEFAULT_CACHE)
+        // itemAnimator="none" and a fixed size belong to the layout the view came from.
+        if (view.itemAnimator == null) view.itemAnimator = androidx.recyclerview.widget.DefaultItemAnimator()
+        view.setHasFixedSize(false)
         (view.layoutManager as? LinearLayoutManager)?.stackFromEnd = false
     }
 

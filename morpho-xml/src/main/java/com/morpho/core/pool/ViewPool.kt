@@ -305,6 +305,8 @@ public object ViewPool {
         val tint: android.content.res.ColorStateList?,
     )
 
+    private val recyclerReset by lazy { com.morpho.view.adapter.RecyclerViewAdapter() }
+
     private fun fresh(view: View): View {
         view.background?.let { view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(it, view.backgroundTintList)) }
         if (view is android.widget.TextView) view.setTag(TEXT_DEFAULTS_TAG, TextDefaults(view))
@@ -453,6 +455,7 @@ public object ViewPool {
         if (view is android.widget.RatingBar) {
             view.setOnRatingBarChangeListener(null)
         }
+        if (view is androidx.recyclerview.widget.RecyclerView) recyclerReset.reset(view)
         if (view is ViewGroup) {
             // Only children Morpho inflated: a pooled picker must keep its
             // internal spinner (full review F7).
