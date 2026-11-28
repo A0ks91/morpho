@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.morpho.core.render.WebUrls
 
 @Composable
 internal fun RenderWebView(
@@ -22,8 +23,8 @@ internal fun RenderWebView(
     m: Modifier,
 ) {
     androidx.compose.ui.viewinterop.AndroidView(
-        factory = { ctx -> android.webkit.WebView(ctx).apply { if (spec.url.isNotEmpty()) loadUrl(spec.url) } },
-        update = { w -> if (spec.url.isNotEmpty() && w.url != spec.url) w.loadUrl(spec.url) },
+        factory = { ctx -> android.webkit.WebView(ctx).apply { if (WebUrls.isAllowed(spec.url)) loadUrl(spec.url.trim()) } },
+        update = { w -> if (WebUrls.isAllowed(spec.url) && w.url != spec.url.trim()) w.loadUrl(spec.url.trim()) },
         modifier = m,
     )
 }

@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose WebView now loads only http, https, about and app asset or res URLs, same as the View adapter. The check is one shared helper (`WebUrls`) with a test.
 - ViewPager2 gets `userInputEnabled` (false stops swiping; code can still change the page). Absent means swiping works, so a reused pager is restored. Tested; full suite green.
 - RecyclerView gets four attrs: `snap` (`linear` or `pager`, attaches the matching snap helper), `listItemSpacing` (equal space around items through one item decoration), `itemViewCacheSize`, and `stackFromEnd`. A reused list is put back to plain on reset (no snap helper, no decoration, default cache size). Tests cover each, including reset. Also fixed a test that only passed when an earlier test in the same JVM had registered the widget sets (`LayoutParamsFactoryTest`); the new test file changed the class order and exposed it.
 - `MorphoModules.cleanup(context)` deletes stored module files that no loaded module uses (old versions, unloaded modules, leftover temporary copies) and returns how many it removed. Test: with v1 then v2 loaded plus a leftover temp file and an unloaded module's copy, three files go and the loaded copy stays; a second call removes nothing.

@@ -61,10 +61,7 @@ import com.morpho.core.render.Attr
             view.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
         } else if (!url.isNullOrEmpty() && url != view.url) {
             // Only web, file and asset schemes: no javascript: or intent: URLs from a layout.
-            val ok =
-                listOf("https://", "http://", "about:", "file:///android_asset/", "file:///android_res/").any {
-                    url.startsWith(it, ignoreCase = true)
-                }
+            val ok = com.morpho.core.render.WebUrls.isAllowed(url)
             if (ok) view.loadUrl(url)
         }
     }
