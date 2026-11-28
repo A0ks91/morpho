@@ -806,12 +806,12 @@ import com.morpho.core.render.Attr
             row<TextInputLayout, ColorStateList>(Attr.TIL_PLACEHOLDER_TEXT_COLOR, csl, {
                 it.placeholderTextColor
             }, { v, x -> v.setPlaceholderTextColor(x) }),
-            row<TextInputLayout, ColorStateList>(Attr.TIL_CURSOR_COLOR, csl, { it.cursorColor }, { v, x -> v.setCursorColor(x) }),
+            row<TextInputLayout, ColorStateList>(Attr.TIL_CURSOR_COLOR, csl, { if (android.os.Build.VERSION.SDK_INT >= 29) it.cursorColor else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 29) v.setCursorColor(x) }),
             row<TextInputLayout, ColorStateList>(
                 Attr.TIL_CURSOR_ERROR_COLOR,
                 csl,
-                { it.cursorErrorColor },
-                { v, x -> v.setCursorErrorColor(x) },
+                { if (android.os.Build.VERSION.SDK_INT >= 29) it.cursorErrorColor else null },
+                { v, x -> if (android.os.Build.VERSION.SDK_INT >= 29) v.setCursorErrorColor(x) },
             ),
             row<TextInputLayout, ColorStateList>(
                 Attr.TIL_PREFIX_TEXT_COLOR,
@@ -990,8 +990,8 @@ private fun searchBarStroke(
 }
 
 // Slider tick visibility modes (BaseSlider.TICK_VISIBILITY_AUTO_LIMIT = 0, TICK_VISIBILITY_HIDDEN = 2). The old boolean accessors are deprecated in favour of the mode.
-private const val TICK_AUTO_LIMIT = 0
-private const val TICK_HIDDEN = 2
+private const val TICK_AUTO_LIMIT = com.google.android.material.slider.TickVisibilityMode.TICK_VISIBILITY_AUTO_LIMIT
+private const val TICK_HIDDEN = com.google.android.material.slider.TickVisibilityMode.TICK_VISIBILITY_HIDDEN
 
 // The password-toggle tint has no non-deprecated setter: setEndIconTintList tints whichever end icon is showing, not only the toggle.
 // The deprecated pair stays, isolated here so the suppression covers two calls and nothing else.
