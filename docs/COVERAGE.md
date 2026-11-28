@@ -2,6 +2,8 @@
 
 Generated from the registry golden (`app/src/test/resources/registry.txt`, pinned by `RegistrySnapshotTest`) and the attribute name table in `MorphoAttributes`. If either changes, regenerate this file.
 
+Per-view attribute table (generated from the adapters, kept in step by a test): `docs/COVERAGE_ATTRS.md`.
+
 Every registered view type is created by its own adapter and covered by a test that checks the inflated class (`FamilyWidgetsTest` and the registry snapshot). Unknown types never crash: they become a plain container (View path) or draw nothing (Compose path).
 
 ## View types (162)
