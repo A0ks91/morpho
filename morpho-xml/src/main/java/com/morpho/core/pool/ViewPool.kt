@@ -307,7 +307,63 @@ public object ViewPool {
 
     private fun fresh(view: View): View {
         view.background?.let { view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(it, view.backgroundTintList)) }
+        if (view is android.widget.TextView) view.setTag(TEXT_DEFAULTS_TAG, TextDefaults(view))
         return view
+    }
+
+    /**
+     * The text settings a TextView came with. A recycled view goes back to them, so `maxLines`, `hint`, a length
+     * limit, spacing and the like from one layout never show up in the next one. Only values that differ are set.
+     */
+    private class TextDefaults(
+        v: android.widget.TextView,
+    ) {
+        val inputType = v.inputType
+        val maxLines = v.maxLines
+        val minLines = v.minLines
+        val ellipsize = v.ellipsize
+        val letterSpacing = v.letterSpacing
+        val scaleX = v.textScaleX
+        val lineExtra = v.lineSpacingExtra
+        val lineMult = v.lineSpacingMultiplier
+        val sizePx = v.textSize
+        val colors = v.textColors
+        val hintColors = v.hintTextColors
+        val linkColors = v.linkTextColors
+        val typeface = v.typeface
+        val shadowRadius = v.shadowRadius
+        val shadowDx = v.shadowDx
+        val shadowDy = v.shadowDy
+        val shadowColor = v.shadowColor
+        val filters: Array<android.text.InputFilter> = v.filters
+        val imeOptions = v.imeOptions
+        val autoLink = v.autoLinkMask
+        val cursor = v.isCursorVisible
+        val caps = if (android.os.Build.VERSION.SDK_INT >= 28) v.isAllCaps else false
+
+        fun restore(v: android.widget.TextView) {
+            if (v.inputType != inputType) v.inputType = inputType
+            v.hint = null
+            if (v.maxLines != maxLines) v.maxLines = maxLines
+            if (v.minLines != minLines) v.minLines = minLines
+            if (v.ellipsize != ellipsize) v.ellipsize = ellipsize
+            if (v.letterSpacing != letterSpacing) v.letterSpacing = letterSpacing
+            if (v.textScaleX != scaleX) v.textScaleX = scaleX
+            if (v.lineSpacingExtra != lineExtra || v.lineSpacingMultiplier != lineMult) v.setLineSpacing(lineExtra, lineMult)
+            if (v.textSize != sizePx) v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx)
+            if (v.textColors !== colors) v.setTextColor(colors)
+            if (v.hintTextColors !== hintColors) v.setHintTextColor(hintColors)
+            if (v.linkTextColors !== linkColors) v.setLinkTextColor(linkColors)
+            if (v.typeface !== typeface) v.typeface = typeface
+            if (v.shadowRadius != shadowRadius || v.shadowDx != shadowDx || v.shadowDy != shadowDy || v.shadowColor != shadowColor) {
+                v.setShadowLayer(shadowRadius, shadowDx, shadowDy, shadowColor)
+            }
+            if (!v.filters.contentEquals(filters)) v.filters = filters
+            if (v.imeOptions != imeOptions) v.imeOptions = imeOptions
+            if (v.autoLinkMask != autoLink) v.autoLinkMask = autoLink
+            if (v.isCursorVisible != cursor) v.isCursorVisible = cursor
+            if (android.os.Build.VERSION.SDK_INT >= 28 && v.isAllCaps != caps) v.isAllCaps = caps
+        }
     }
 
     private fun restoreBackground(view: View) {
@@ -373,6 +429,7 @@ public object ViewPool {
         view.setLayerType(View.LAYER_TYPE_NONE, null)
 
         if (view is android.widget.TextView) {
+            (view.getTag(TEXT_DEFAULTS_TAG) as? TextDefaults)?.restore(view)
             view.text = ""
             // Two-way binding watcher: TextWatchers are additive, so a recycled
             // view would keep writing into the binder it came from (F9).
@@ -469,6 +526,7 @@ public data class PoolMetricsSnapshot(
 
 private const val ORIGINAL_LOOK_TAG = 0x7A0B1C61
 private const val OVERLAY_TAG = 0x7A0B1C63
+private const val TEXT_DEFAULTS_TAG = 0x7A0B1C64
 
 /** The Activity (or other non-wrapper context) behind [c]; theme wrappers made per inflate are looked through. */
 internal fun ownerOf(c: Context): Context {
