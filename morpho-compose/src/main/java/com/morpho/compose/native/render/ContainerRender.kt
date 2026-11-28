@@ -156,3 +156,18 @@ internal fun RenderScroll(
 ) {
     Box(m.verticalScroll(rememberScrollState())) { RenderSpec(spec.child, Modifier, onAction) }
 }
+
+@Composable
+internal fun RenderPager(
+    spec: NativeSpec.Pager,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    if (spec.pages.isEmpty()) return
+    val state = androidx.compose.foundation.pager.rememberPagerState { spec.pages.size }
+    androidx.compose.foundation.pager.HorizontalPager(
+        state = state,
+        modifier = m,
+        userScrollEnabled = spec.swipeEnabled,
+    ) { page -> RenderSpec(spec.pages[page], Modifier, onAction) }
+}

@@ -218,6 +218,13 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    /** ViewPager2: swipeable pages, only the visible page is composed. */
+    public data class Pager(
+        val pages: List<NativeSpec>,
+        val swipeEnabled: Boolean = true,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class HScroll(
         val child: NativeSpec,
         override val paddingDp: Float = 0f,

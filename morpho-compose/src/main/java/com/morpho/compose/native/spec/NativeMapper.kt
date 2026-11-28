@@ -382,6 +382,8 @@ public object NativeMapper {
             "Chip" -> NativeSpec.Chip(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
             "FloatingActionButton", "ExtendedFloatingActionButton" ->
                 NativeSpec.Fab(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
+            "ViewPager2", "ViewPager" ->
+                NativeSpec.Pager(kids(), swipeEnabled = a["userInputEnabled"]?.toString() != "false", paddingDp = pad)
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
             "Guideline", "Barrier" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))

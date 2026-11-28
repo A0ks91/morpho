@@ -127,4 +127,18 @@ class ComposeRenderTest {
         assertTrue("A pinned to the right edge", right("A") > 295f)
         assertTrue("B sits left of A", right("B") <= left("A") + 0.5f)
     }
+
+    @Test fun pagerShowsOnlyTheFirstPage() {
+        show("""{"type":"ViewPager2","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+            {"type":"TextView","attributes":{"text":"page one"}},{"type":"TextView","attributes":{"text":"page two"}}]}""")
+        rule.onNodeWithText("page one").assertIsDisplayed()
+        rule.onNodeWithText("page two").assertDoesNotExist()
+    }
+
+    @Test fun pagerMapsToPagerSpecWithSwipeSetting() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ViewPager2","attributes":{"userInputEnabled":false},"children":[{"type":"TextView","attributes":{"text":"a"}}]}}""".byteInputStream())
+        val spec = NativeMapper.map(node) as com.morpho.compose.nativeui.NativeSpec.Pager
+        assertEquals(1, spec.pages.size)
+        assertEquals(false, spec.swipeEnabled)
+    }
 }

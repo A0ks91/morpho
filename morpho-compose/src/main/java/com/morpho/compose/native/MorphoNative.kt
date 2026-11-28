@@ -80,6 +80,7 @@ internal fun RenderSpec(
         is NativeSpec.Chip -> RenderChip(spec, m, onAction)
         is NativeSpec.Fab -> RenderFab(spec, m, onAction)
         is NativeSpec.HScroll -> RenderHScroll(spec, m, onAction)
+        is NativeSpec.Pager -> RenderPager(spec, m, onAction)
         is NativeSpec.Progress -> RenderProgress(spec, m)
         is NativeSpec.AppBar -> RenderAppBar(spec, m, onAction)
         is NativeSpec.RadioButton -> RenderRadioButton(spec, m, onAction)
