@@ -71,8 +71,10 @@ public class LayoutInflationService(
             try {
                 val compiled: com.morpho.core.parser.CompiledLayout =
                     if (cacheKey != null) {
-                        synchronized(compiledCacheLock) { compiledCache[cacheKey] }
-                            ?: GeneratedCodeHooks.precompiledLayout(cacheKey)
+                        (
+                            synchronized(compiledCacheLock) { compiledCache[cacheKey] }
+                                ?: GeneratedCodeHooks.precompiledLayout(cacheKey)
+                        )?.also { closeQuietly(inputStream) }
                             ?: parseAndCacheCompiled(inputStream, cacheKey)
                     } else {
                         parseFresh(inputStream)
@@ -192,8 +194,8 @@ public class LayoutInflationService(
         try {
             val blueprint: ViewBlueprint =
                 if (cacheKey != null) {
-                    blueprintCache.get(cacheKey)
-                        ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
+                    (blueprintCache.get(cacheKey) ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey))
+                        ?.also { closeQuietly(inputStream) }
                         ?: parseAndCache(inputStream, cacheKey)
                 } else {
                     parseFresh(inputStream).blueprint
@@ -215,9 +217,11 @@ public class LayoutInflationService(
     ) {
         scope.launch {
             try {
-                if (blueprintCache.contains(cacheKey)) return@launch
-                // Precompiled blueprints are already in memory; no parse needed.
-                if (GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null) return@launch
+                // Already cached or precompiled: no parse needed, but the stream is still ours to close.
+                if (blueprintCache.contains(cacheKey) || GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null) {
+                    closeQuietly(inputStream)
+                    return@launch
+                }
                 parseFresh(inputStream)
                     .blueprint
                     .let { blueprintCache.put(cacheKey, it) }
@@ -238,7 +242,10 @@ public class LayoutInflationService(
         for ((key, stream) in inputs) {
             scope.launch {
                 try {
-                    if (blueprintCache.contains(key)) return@launch
+                    if (blueprintCache.contains(key)) {
+                        closeQuietly(stream)
+                        return@launch
+                    }
                     val itemParser = MoshiStreamingParser()
                     val itemCompiler = BlueprintCompiler()
                     stream
@@ -274,6 +281,13 @@ public class LayoutInflationService(
     public fun clearCache() {
         blueprintCache.clear()
         synchronized(compiledCacheLock) { compiledCache.clear() }
+    }
+
+    private fun closeQuietly(stream: InputStream) {
+        try {
+            stream.close()
+        } catch (_: java.io.IOException) {
+        }
     }
 
     private companion object {

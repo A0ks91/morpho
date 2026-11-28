@@ -423,6 +423,8 @@ public class MorphoEngine(
     // =========================================================================
 
     public fun clearCache() {
+        // The service keeps its own compiled layouts (with bindings); leaving them served stale layouts after a clear.
+        inflationService.clearCache()
         blueprintCache.clear()
     }
 }

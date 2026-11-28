@@ -55,4 +55,33 @@ class AsyncInflateCacheTest {
         assertEquals(null, error2)
         assertEquals("cached", (second.getChildAt(0) as TextView).text.toString())
     }
+
+    private class ClosingStream(bytes: ByteArray) : java.io.ByteArrayInputStream(bytes) {
+        var closed = false
+        override fun close() { closed = true; super.close() }
+    }
+
+    @Test fun cacheHitStillClosesTheStream() {
+        com.morpho.core.view.ViewFactoryRegistry.clear()
+        com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
+        val engine = MorphoEngine()
+        val json = """{"version":1,"root":{"type":"TextView","attributes":{"text":"cached"}}}""".toByteArray()
+        inflate(engine, FrameLayout(ctx), ClosingStream(json))
+        val second = ClosingStream(json)
+        inflate(engine, FrameLayout(ctx), second)
+        assertEquals(true, second.closed)
+    }
+
+    @Test fun clearCacheMakesTheNextAsyncInflateReadTheNewLayout() {
+        com.morpho.core.view.ViewFactoryRegistry.clear()
+        com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
+        val engine = MorphoEngine()
+        val old = """{"version":1,"root":{"type":"TextView","attributes":{"text":"old"}}}"""
+        val new = """{"version":1,"root":{"type":"TextView","attributes":{"text":"new"}}}"""
+        inflate(engine, FrameLayout(ctx), old.byteInputStream())
+        engine.clearCache()
+        val c = FrameLayout(ctx)
+        inflate(engine, c, new.byteInputStream())
+        assertEquals("new", (c.getChildAt(0) as TextView).text.toString())
+    }
 }
