@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- ConstraintLayout (and MotionLayout) now apply every common attribute: alpha, visibility, side padding, content description, elevation and the rest. Before, only `background` and `padding` were read.
 - Compose: a Chip with `checkable` toggles and reports `action:true` or `action:false`; star counts above 50 and grid spans above 64 are capped so a hostile layout cannot stall the screen.
 - Compose text fields now use the right keyboard for `inputType` (number, decimal, phone, email, uri, password) and cut the text at `maxLength`.
 - Compose: a slider with an empty or backwards value range, or a tab bar with no tabs, no longer crashes the screen.

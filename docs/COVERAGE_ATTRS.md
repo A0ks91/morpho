@@ -208,9 +208,9 @@ Per type, only the attributes beyond the common ones are listed.
 
 `accessibilityHeading`, `autofillHints`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `foregroundGravity`, `foregroundTint`, `gradient`, `importantForAutofill`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrollbars`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## ConstraintLayout (15)
+## ConstraintLayout (24)
 
-`accessibilityHeading`, `autofillHints`, `clipToOutline`, `focusedByDefault`, `foregroundGravity`, `foregroundTint`, `importantForAutofill`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrollbars`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
+`accessibilityHeading`, `autofillHints`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `foregroundGravity`, `foregroundTint`, `gradient`, `importantForAutofill`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrollbars`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
 ## ContentFrameLayout (25)
 
@@ -416,9 +416,9 @@ Per type, only the attributes beyond the common ones are listed.
 
 `accessibilityHeading`, `autofillHints`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `foregroundGravity`, `foregroundTint`, `gradient`, `importantForAutofill`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrollbars`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
-## MotionLayout (15)
+## MotionLayout (24)
 
-`accessibilityHeading`, `autofillHints`, `clipToOutline`, `focusedByDefault`, `foregroundGravity`, `foregroundTint`, `importantForAutofill`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrollbars`, `shapeAppearance`, `shapeAppearanceOverlay`, `tooltipText`
+`accessibilityHeading`, `autofillHints`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `clipToOutline`, `cornerRadius`, `focusedByDefault`, `foregroundGravity`, `foregroundTint`, `gradient`, `importantForAutofill`, `keyboardNavigationCluster`, `pivotX`, `pivotY`, `screenReaderFocusable`, `scrollbars`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `tooltipText`
 
 ## MultiAutoCompleteTextView (68)
 
