@@ -282,9 +282,10 @@ import com.morpho.core.render.Attr
                 v.tickInactiveRadius =
                     x
             }),
-            row<com.google.android.material.slider.Slider, Boolean>(Attr.SW_TICK_VISIBLE, flag, { it.isTickVisible }, { v, x ->
-                v.isTickVisible =
-                    x
+            row<com.google.android.material.slider.Slider, Boolean>(Attr.SW_TICK_VISIBLE, flag, {
+                it.tickVisibilityMode != TICK_HIDDEN
+            }, { v, x ->
+                v.tickVisibilityMode = if (x) TICK_AUTO_LIMIT else TICK_HIDDEN
             }),
             row<com.google.android.material.slider.Slider, Int>(
                 Attr.SW_TICK_VISIBILITY_MODE,
@@ -408,9 +409,10 @@ import com.morpho.core.render.Attr
                 v.tickInactiveRadius =
                     x
             }),
-            row<com.google.android.material.slider.RangeSlider, Boolean>(Attr.SW_TICK_VISIBLE, flag, { it.isTickVisible }, { v, x ->
-                v.isTickVisible =
-                    x
+            row<com.google.android.material.slider.RangeSlider, Boolean>(Attr.SW_TICK_VISIBLE, flag, {
+                it.tickVisibilityMode != TICK_HIDDEN
+            }, { v, x ->
+                v.tickVisibilityMode = if (x) TICK_AUTO_LIMIT else TICK_HIDDEN
             }),
             row<com.google.android.material.slider.RangeSlider, Int>(
                 Attr.SW_TICK_VISIBILITY_MODE,
@@ -468,8 +470,8 @@ import com.morpho.core.render.Attr
                 v.closeIconTint =
                     x
             }),
-            row<com.google.android.material.chip.Chip, Boolean>(Attr.SW_CHECKED_ICON_ENABLED, flag, { it.isCheckedIconEnabled }, { v, x ->
-                v.isCheckedIconEnabled =
+            row<com.google.android.material.chip.Chip, Boolean>(Attr.SW_CHECKED_ICON_ENABLED, flag, { it.isCheckedIconVisible }, { v, x ->
+                v.isCheckedIconVisible =
                     x
             }),
             row<com.google.android.material.chip.Chip, Float>(Attr.SW_ICON_START_PADDING, flt, { it.iconStartPadding }, { v, x ->
@@ -864,10 +866,10 @@ import com.morpho.core.render.Attr
             }, { v, x -> v.setEndIconScaleType(x) }),
             row<TextInputLayout, ColorStateList>(Attr.TIL_PASSWORD_TOGGLE_TINT, csl, {
                 null
-            }, { v, x -> v.setPasswordVisibilityToggleTintList(x) }, { it.setPasswordVisibilityToggleTintList(null) }),
+            }, { v, x -> setPasswordToggleTint(v, x) }, { setPasswordToggleTint(it, null) }),
             row<TextInputLayout, PorterDuff.Mode>(Attr.TIL_PASSWORD_TOGGLE_TINT_MODE, tintMode, {
                 null
-            }, { v, x -> v.setPasswordVisibilityToggleTintMode(x) }, { it.setPasswordVisibilityToggleTintMode(PorterDuff.Mode.SRC_IN) }),
+            }, { v, x -> setPasswordToggleTintMode(v, x) }, { setPasswordToggleTintMode(it, PorterDuff.Mode.SRC_IN) }),
             row<AppBarLayout, ColorStateList>(Attr.LIFT_ON_SCROLL_COLOR, csl, {
                 null
             }, { v, x -> v.setLiftOnScrollColor(x) }, { it.setLiftOnScrollColor(null) }),
@@ -983,3 +985,21 @@ private fun searchBarStroke(
                 .valueOf(color)
     }
 }
+
+// Slider tick visibility modes (BaseSlider.TICK_VISIBILITY_AUTO_LIMIT = 0, TICK_VISIBILITY_HIDDEN = 2). The old boolean accessors are deprecated in favour of the mode.
+private const val TICK_AUTO_LIMIT = 0
+private const val TICK_HIDDEN = 2
+
+// The password-toggle tint has no non-deprecated setter: setEndIconTintList tints whichever end icon is showing, not only the toggle.
+// The deprecated pair stays, isolated here so the suppression covers two calls and nothing else.
+@Suppress("DEPRECATION")
+private fun setPasswordToggleTint(
+    v: TextInputLayout,
+    x: ColorStateList?,
+) = v.setPasswordVisibilityToggleTintList(x)
+
+@Suppress("DEPRECATION")
+private fun setPasswordToggleTintMode(
+    v: TextInputLayout,
+    x: PorterDuff.Mode?,
+) = v.setPasswordVisibilityToggleTintMode(x)

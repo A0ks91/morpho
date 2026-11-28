@@ -96,7 +96,7 @@ private fun autoSize(
     max: Int? = null,
     step: Int? = null,
 ) {
-    val sp = v.resources.displayMetrics.scaledDensity
+    val sp = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1f, v.resources.displayMetrics)
     val uniform = v.autoSizeTextType == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM
     val lo = min ?: if (uniform && v.autoSizeMinTextSize > 0) v.autoSizeMinTextSize else (12 * sp).toInt()
     val hi = max ?: if (uniform && v.autoSizeMaxTextSize > 0) v.autoSizeMaxTextSize else maxOf(lo, (112 * sp).toInt())

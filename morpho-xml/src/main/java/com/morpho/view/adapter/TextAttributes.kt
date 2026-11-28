@@ -91,8 +91,8 @@ import com.morpho.core.render.Attr
                         "web" -> android.text.util.Linkify.WEB_URLS
                         "email" -> android.text.util.Linkify.EMAIL_ADDRESSES
                         "phone" -> android.text.util.Linkify.PHONE_NUMBERS
-                        "map" -> android.text.util.Linkify.MAP_ADDRESSES
-                        "all" -> android.text.util.Linkify.ALL
+                        "map" -> LINKIFY_MAP
+                        "all" -> LINKIFY_ALL
                         else -> 0
                     }
             }
@@ -141,3 +141,11 @@ import com.morpho.core.render.Attr
         return if (known) type else null
     }
 }
+
+// Linkify.MAP_ADDRESSES and ALL are deprecated (API 28) in favour of TextClassifier, which has no flag-based equivalent for a layout attribute.
+// They stay as the fallback, isolated here so the suppression covers these two constants only.
+@Suppress("DEPRECATION")
+private const val LINKIFY_MAP: Int = android.text.util.Linkify.MAP_ADDRESSES
+
+@Suppress("DEPRECATION")
+private const val LINKIFY_ALL: Int = android.text.util.Linkify.ALL

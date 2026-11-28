@@ -89,7 +89,9 @@ import com.morpho.view.adapter.WebViewAdapter
         reg("RelativeLayout", RelativeLayoutAdapter())
         reg("TableLayout", sub({ c: Context -> android.widget.TableLayout(c) }, linear))
         reg("TableRow", sub({ c: Context -> android.widget.TableRow(c) }, linear))
+        @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
         reg("TabWidget", sub({ c: Context -> android.widget.TabWidget(c) }, linear))
+        @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
         reg("ZoomControls", sub({ c: Context -> android.widget.ZoomControls(c) }, linear))
         reg("ViewAnimator", sub({ c: Context -> android.widget.ViewAnimator(c) }, frame))
         reg("ViewSwitcher", sub({ c: Context -> android.widget.ViewSwitcher(c) }, frame))
@@ -97,14 +99,16 @@ import com.morpho.view.adapter.WebViewAdapter
         reg("ImageSwitcher", sub({ c: Context -> android.widget.ImageSwitcher(c) }, frame))
         reg("AdapterViewFlipper", SimpleViewAdapter { c: Context -> android.widget.AdapterViewFlipper(c) })
         reg("StackView", SimpleViewAdapter { c: Context -> android.widget.StackView(c) })
+        @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
         reg("ZoomButton", sub({ c: Context -> android.widget.ZoomButton(c) }, ImageViewAdapter()))
         reg("ExpandableListView", sub({ c: Context -> android.widget.ExpandableListView(c) }, ListViewAdapter()))
         reg("SurfaceView", SimpleViewAdapter { c: Context -> android.view.SurfaceView(c) })
         reg("TextureView", SimpleViewAdapter { c: Context -> android.view.TextureView(c) })
         reg("ViewStub", SimpleViewAdapter { c: Context -> android.view.ViewStub(c) })
         reg("MediaController", sub({ c: Context -> android.widget.MediaController(c, false) }, frame))
+        @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
         reg("TabHost", sub({ c: Context -> android.widget.TabHost(c) }, frame))
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION") // platform widget deprecated in API 31, no replacement; still creatable
         reg("AnalogClock", SimpleViewAdapter { c: Context -> android.widget.AnalogClock(c) })
     }
 }
