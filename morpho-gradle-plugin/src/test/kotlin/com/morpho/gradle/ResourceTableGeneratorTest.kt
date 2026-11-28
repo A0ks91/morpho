@@ -35,4 +35,11 @@ class ResourceTableGeneratorTest {
         assertTrue(ResourceTableGenerator.isQualifiedName("com.morpho.generated"))
         assertFalse(ResourceTableGenerator.isQualifiedName("a.b; evil()"))
     }
+
+    @Test fun kotlinKeywordNamesAreQuoted() {
+        val out = ResourceTableGenerator.render("p", "p", ResourceTableGenerator.scan(listOf(xml("""<string name="fun"/><string name="when"/><string name="plain"/>"""))) { })
+        assertTrue(out.contains("\"fun\" -> R.string.`fun`"))
+        assertTrue(out.contains("\"when\" -> R.string.`when`"))
+        assertTrue(out.contains("\"plain\" -> R.string.plain"))
+    }
 }

@@ -27,6 +27,17 @@ internal object ResourceTableGenerator {
         Triple("style", "STYLE", "style")
     )
 
+    /** Kotlin keywords that Java allows as field names, so `R.string.fun` exists but needs backticks in Kotlin. */
+    private val KOTLIN_KEYWORDS = setOf(
+        "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in", "interface", "is", "null",
+        "object", "package", "return", "super", "this", "throw", "true", "try", "typealias", "typeof", "val", "var", "when", "while"
+    )
+
+    private fun field(name: String): String {
+        val n = name.replace('.', '_')
+        return if (n in KOTLIN_KEYWORDS) "`$n`" else n
+    }
+
     fun isQualifiedName(value: String): Boolean = QUALIFIED.matches(value)
 
     fun isValidName(value: String): Boolean = NAME.matches(value)
@@ -75,7 +86,7 @@ internal object ResourceTableGenerator {
             val list = names[tag].orEmpty()
             if (list.isEmpty()) continue
             appendLine("        ResourcesTypes.$enumName -> when (name) {")
-            for (n in list) appendLine("            \"$n\" -> R.$rClass.${n.replace('.', '_')}")
+            for (n in list) appendLine("            \"$n\" -> R.$rClass.${field(n)}")
             appendLine("            else -> 0")
             appendLine("        }")
         }

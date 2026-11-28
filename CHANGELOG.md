@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- The Gradle plugin quotes resource names that are Kotlin keywords (for example `fun` or `when`) in the generated table, so the generated file compiles.
 - A reused AppCompat Toolbar no longer keeps the old title, subtitle, menu items, navigation icon, logo or navigation description when the next layout does not set them.
 - ConstraintLayout (and MotionLayout) now apply every common attribute: alpha, visibility, side padding, content description, elevation and the rest. Before, only `background` and `padding` were read.
 - Compose: a Chip with `checkable` toggles and reports `action:true` or `action:false`; star counts above 50 and grid spans above 64 are capped so a hostile layout cannot stall the screen.
