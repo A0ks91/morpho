@@ -68,6 +68,41 @@ class RuntimeBenchmark {
         val bytes = ByteArray(2_000_000) { (it * 31).toByte() }
         val sha = measure { MessageDigest.getInstance("SHA-256").digest(bytes) }
         out.append("| modules | SHA-256 of 2 MB | %.1f |\n".format(sha))
+        // binding expressions
+        val scope = object : com.morpho.core.bind.Bindable {
+            val values = HashMap<Int, Any?>()
+            override fun get(propId: Int): Any? = values[propId]
+            override fun set(propId: Int, value: Any?) { values[propId] = value }
+        }
+        val countId = com.morpho.core.bind.ExpressionParser.idFor("count")
+        scope.set(countId, 3)
+        val src = "count > 0 ? count + 1 : 0"
+        val parseUs = measure { com.morpho.core.bind.ExpressionParser.parse(src) }
+        val expr = com.morpho.core.bind.ExpressionParser.getOrParse(src)
+        val cachedUs = measure { com.morpho.core.bind.ExpressionParser.getOrParse(src) }
+        val evalUs = measure { repeat(100) { com.morpho.core.bind.ExpressionParser.evaluateValue(expr, scope) } }
+        out.append("| binding | parse one expression | %.2f |\n".format(parseUs))
+        out.append("| binding | cached lookup (getOrParse hit) | %.2f |\n".format(cachedUs))
+        out.append("| binding | evaluate x100 | %.1f |\n".format(evalUs))
+        // layout text patches
+        val oldText = com.morpho.core.parser.MorphoMlWriter.write(tree(100), pretty = true)
+        val newTree = tree(100).let { t -> t.copy(children = t.children!!.mapIndexed { i, c -> if (i == 50) c.copy(attributes = (c.attributes ?: emptyMap()) + ("padding" to 24)) else c }) }
+        val newText = com.morpho.core.parser.MorphoMlWriter.write(newTree, pretty = true)
+        val patch = com.morpho.core.patch.LayoutDiff.diff(oldText, newText)
+        val diffUs = measure { com.morpho.core.patch.LayoutDiff.diff(oldText, newText) }
+        val applyUs = measure { com.morpho.core.patch.LayoutPatcher.apply(oldText, patch) }
+        out.append("| patch | LayoutDiff.diff, %d chars, one card changed | %.1f |\n".format(oldText.length, diffUs))
+        out.append("| patch | LayoutPatcher.apply (hash checks included) | %.1f |\n".format(applyUs))
+        // disk cache
+        val dir = java.nio.file.Files.createTempDirectory("morphobench").toFile()
+        val cache = com.morpho.sdui.DiskLayoutCache(dir)
+        val json = "{\"version\":1,\"root\":{\"type\":\"TextView\"}}".repeat(1)
+        val entry = com.morpho.sdui.SduiEngine.CachedLayout(json, 1)
+        val w = measure { cache.write("bench", entry) }
+        val r = measure { cache.read("bench") }
+        dir.deleteRecursively()
+        out.append("| cache | DiskLayoutCache write (tiny entry, includes file IO) | %.1f |\n".format(w))
+        out.append("| cache | DiskLayoutCache read | %.1f |\n".format(r))
         println(out)
         File("build").mkdirs()
         File("build/benchmark-results-runtime.md").writeText(out.toString())

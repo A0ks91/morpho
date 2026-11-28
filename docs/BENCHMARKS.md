@@ -34,11 +34,18 @@ Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 212.
 
 | area | case | median us/op |
 |---|---|---|
-| inflate | 13 views, Robolectric | 4360.8 |
-| inflate | 121 views, Robolectric | 9260.4 |
-| pool | acquire + release TextView | 76.4 |
-| ids | stableViewId x1000 | 16.4 |
-| modules | SHA-256 of 2 MB | 1150.7 |
+| inflate | 13 views, Robolectric | 4108.2 |
+| inflate | 121 views, Robolectric | 9033.3 |
+| pool | acquire + release TextView | 79.5 |
+| ids | stableViewId x1000 | 16.3 |
+| modules | SHA-256 of 2 MB | 1150.9 |
+| binding | parse one expression | 4.95 |
+| binding | cached lookup (getOrParse hit) | 0.09 |
+| binding | evaluate x100 | 12.8 |
+| patch | LayoutDiff.diff, 32787 chars, one card changed | 236.3 |
+| patch | LayoutPatcher.apply (hash checks included) | 276.0 |
+| cache | DiskLayoutCache write (tiny entry, includes file IO) | 35.7 |
+| cache | DiskLayoutCache read | 6.1 |
 
 ### Module delta (one-off run, synthetic 2 MB file, no real dex)
 Full 2,000,500 B, delta 61,437 B (about 33x smaller). Diff 10.6 ms, apply 0.76 ms.
