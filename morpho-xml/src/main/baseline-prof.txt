@@ -1,0 +1,9 @@
+# Baseline profile rules for Morpho xml: the inflate path every screen takes.
+# These are hand-written rules (wildcards), not measured on a device. See docs/BASELINE_PROFILE.md.
+HSPLcom/morpho/core/inflate/**;->**(**)**
+HSPLcom/morpho/core/pool/**;->**(**)**
+HSPLcom/morpho/core/view/**;->**(**)**
+HSPLcom/morpho/view/adapter/**;->**(**)**
+HSPLcom/morpho/api/**;->**(**)**
+Lcom/morpho/core/inflate/**;
+Lcom/morpho/view/adapter/**;

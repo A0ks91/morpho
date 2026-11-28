@@ -1,0 +1,8 @@
+# Baseline profile rules for Morpho core: classes used on every layout load.
+# These are hand-written rules (wildcards), not measured on a device. See docs/BASELINE_PROFILE.md.
+HSPLcom/morpho/core/parser/**;->**(**)**
+HSPLcom/morpho/core/render/**;->**(**)**
+HSPLcom/morpho/core/bind/**;->**(**)**
+HSPLcom/morpho/core/patch/**;->**(**)**
+Lcom/morpho/core/parser/**;
+Lcom/morpho/core/render/**;
