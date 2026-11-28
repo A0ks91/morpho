@@ -34,6 +34,7 @@ Library aliases map to the same renderer as their base view: AppCompatTextView, 
 AppCompatCheckBox, MaterialCheckBox (CheckBox), AppCompatRadioButton, MaterialRadioButton (RadioButton), ToggleButton (Switch),
 AppCompatImageView, AppCompatImageButton, ShapeableImageView (ImageView), MaterialCardView, CoordinatorLayout (Box), LinearLayoutCompat (Row or Column).
 Native attributes beyond the common style ones: TextView `lines`, `textAllCaps`, `letterSpacing`, `ellipsize`; EditText `inputType` (password), `singleLine`, `maxLines`; `enabled` on Button, EditText, CheckBox, Switch and RadioButton.
+Spinner (dropdown from `entries` "a,b,c", `selectedItem`, `prompt`, `onItemSelected` reports `action:index`) and RatingBar (`numStars`, `rating`, `isIndicator`; `onProgressChanged` reports `action:rating`; whole-star taps, `stepSize` is mapped but not used for half stars).
 Types not listed here are reported as unsupported and skipped.
 
 ## Attributes

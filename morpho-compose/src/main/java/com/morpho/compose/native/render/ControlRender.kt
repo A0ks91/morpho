@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -9,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 
 @Composable
 internal fun RenderChip(
@@ -155,5 +157,60 @@ internal fun RenderSlider(
             valueRange = spec.valueFrom..spec.valueTo,
             modifier = m,
         )
+    }
+}
+
+@Composable
+internal fun RenderDropdown(
+    spec: NativeSpec.Dropdown,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    var selected by remember(spec) { mutableStateOf(spec.selected) }
+    var open by remember { mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box(m) {
+        androidx.compose.material3.OutlinedButton(onClick = { open = true }, enabled = spec.enabled && spec.entries.isNotEmpty()) {
+            Text(spec.entries.getOrNull(selected) ?: spec.prompt.orEmpty())
+        }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            spec.entries.forEachIndexed { i, entry ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(entry) },
+                    onClick = {
+                        selected = i
+                        open = false
+                        spec.action?.let { a -> onAction("$a:$i") }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun RenderRating(
+    spec: NativeSpec.Rating,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    var value by remember(spec) { mutableStateOf(spec.rating) }
+    Row(m) {
+        for (i in 1..spec.stars) {
+            Text(
+                text = if (value >= i - 0.25f) "\u2605" else "\u2606",
+                modifier =
+                    Modifier.testTag("star-$i").let { base ->
+                        if (spec.readOnly) {
+                            base
+                        } else {
+                            base.clickable {
+                                value = i.toFloat()
+                                spec.action?.let { a -> onAction("$a:$value") }
+                            }
+                        }
+                    },
+                fontSize = androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp),
+            )
+        }
     }
 }

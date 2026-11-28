@@ -270,6 +270,26 @@ public object NativeMapper {
                     paddingDp = pad,
                 )
             }
+            "Spinner" -> {
+                val entries = a["entries"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+                NativeSpec.Dropdown(
+                    entries = entries,
+                    selected = dp(a["selectedItem"]).toInt().takeIf { it in entries.indices } ?: 0,
+                    prompt = a["prompt"]?.toString(),
+                    action = node.interaction?.get("onItemSelected")?.action,
+                    paddingDp = pad,
+                    enabled = enabled,
+                )
+            }
+            "RatingBar" ->
+                NativeSpec.Rating(
+                    stars = dp(a["numStars"]).toInt().takeIf { it > 0 } ?: 5,
+                    rating = dp(a["rating"]),
+                    step = dp(a["stepSize"]),
+                    readOnly = flag("isIndicator") || !enabled,
+                    action = node.interaction?.get("onProgressChanged")?.action,
+                    paddingDp = pad,
+                )
             "WebView" -> NativeSpec.WebView(a["url"]?.toString().orEmpty(), pad)
             "Chip" -> NativeSpec.Chip(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
             "FloatingActionButton", "ExtendedFloatingActionButton" ->

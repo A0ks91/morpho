@@ -90,6 +90,8 @@ internal fun RenderSpec(
         is NativeSpec.TextField -> RenderTextField(spec, m, onAction)
         is NativeSpec.CheckBox -> RenderCheckBox(spec, m, onAction)
         is NativeSpec.Switch -> RenderSwitch(spec, m, onAction)
+        is NativeSpec.Dropdown -> RenderDropdown(spec, m, onAction)
+        is NativeSpec.Rating -> RenderRating(spec, m, onAction)
         is NativeSpec.Slider -> RenderSlider(spec, m, onAction)
         is NativeSpec.Spacer -> RenderSpacer(spec, modifier)
         is NativeSpec.Image -> RenderImage(spec, m)

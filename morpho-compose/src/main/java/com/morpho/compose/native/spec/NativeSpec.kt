@@ -88,6 +88,24 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    public data class Dropdown(
+        val entries: List<String>,
+        val selected: Int = 0,
+        val prompt: String? = null,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+        val enabled: Boolean = true,
+    ) : NativeSpec
+
+    public data class Rating(
+        val stars: Int = 5,
+        val rating: Float = 0f,
+        val step: Float = 0f,
+        val readOnly: Boolean = false,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class Spacer(
         val widthDp: Float = 0f,
         val heightDp: Float = 0f,
