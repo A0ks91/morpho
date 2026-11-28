@@ -109,6 +109,21 @@ import com.morpho.core.render.Attr
 
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
+        row<com.google.android.material.navigationrail.NavigationRailView, Boolean>(Attr.S2_SUBMENU_DIVIDERS_ENABLED, flag, { it.submenuDividersEnabled }, { v, x -> v.submenuDividersEnabled = x }),
+        row<com.google.android.material.navigationrail.NavigationRailView, Int>(Attr.S2_ITEM_SPACING, int, { it.itemSpacing }, { v, x -> v.itemSpacing = x }),
+        row<com.google.android.material.bottomappbar.BottomAppBar, Float>(Attr.S2_FAB_CRADLE_MARGIN, flt, { it.fabCradleMargin }, { v, x -> v.fabCradleMargin = x }),
+        row<com.google.android.material.bottomappbar.BottomAppBar, Float>(Attr.S2_FAB_CRADLE_ROUNDED_CORNER_RADIUS, flt, { it.fabCradleRoundedCornerRadius }, { v, x -> v.fabCradleRoundedCornerRadius = x }),
+        row<com.google.android.material.bottomappbar.BottomAppBar, Int>(Attr.S2_FAB_ALIGNMENT_MODE_END_MARGIN, int, { it.fabAlignmentModeEndMargin }, { v, x -> v.fabAlignmentModeEndMargin = x }),
+        row<com.google.android.material.bottomappbar.BottomAppBar, Boolean>(Attr.S2_HIDE_ON_SCROLL, flag, { it.hideOnScroll }, { v, x -> v.hideOnScroll = x }),
+        row<com.google.android.material.card.MaterialCardView, ColorStateList>(Attr.S2_CARD_FOREGROUND_COLOR, csl, { it.cardForegroundColor }, { v, x -> v.setCardForegroundColor(x) }),
+        row<com.google.android.material.card.MaterialCardView, Int>(Attr.S2_CHECKED_ICON_SIZE, int, { it.checkedIconSize }, { v, x -> v.checkedIconSize = x }),
+        row<com.google.android.material.card.MaterialCardView, Int>(Attr.S2_CHECKED_ICON_MARGIN, int, { it.checkedIconMargin }, { v, x -> v.checkedIconMargin = x }),
+        row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.S2_ITEM_PADDING_TOP, int, { it.itemPaddingTop }, { v, x -> v.itemPaddingTop = x }),
+        row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.S2_ITEM_PADDING_BOTTOM, int, { it.itemPaddingBottom }, { v, x -> v.itemPaddingBottom = x }),
+        row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.S2_LABEL_MAX_LINES, int, { null }, { v, x -> v.setLabelMaxLines(x) }),
+        row<com.google.android.material.navigation.NavigationBarView, Boolean>(Attr.S2_LABEL_FONT_SCALING_ENABLED, flag, { null }, { v, x -> v.setLabelFontScalingEnabled(x) }),
+        row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.S2_ACTIVE_INDICATOR_LABEL_PADDING, int, { it.activeIndicatorLabelPadding }, { v, x -> v.activeIndicatorLabelPadding = x }),
+        row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.S2_ICON_LABEL_HORIZONTAL_SPACING, int, { it.iconLabelHorizontalSpacing }, { v, x -> v.iconLabelHorizontalSpacing = x }),
             row<MaterialToolbar, Boolean>(Attr.TITLE_CENTERED, flag, { it.isTitleCentered }, { v, x -> v.isTitleCentered = x }),
             row<FloatingActionButton, Int>(Attr.FAB_MAX_IMAGE_SIZE, int, { null }, { v, x -> v.setMaxImageSize(x) }),
             row<AppBarLayout, Boolean>(Attr.APPBAR_LIFT_ON_SCROLL, flag, { null }, { v, x -> v.isLiftOnScroll = x }),

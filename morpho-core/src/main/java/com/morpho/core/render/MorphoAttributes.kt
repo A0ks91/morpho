@@ -226,6 +226,21 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val S2_SUBMENU_DIVIDERS_ENABLED: Int = 1814
+    public const val S2_ITEM_SPACING: Int = 1815
+    public const val S2_FAB_CRADLE_MARGIN: Int = 1816
+    public const val S2_FAB_CRADLE_ROUNDED_CORNER_RADIUS: Int = 1817
+    public const val S2_FAB_ALIGNMENT_MODE_END_MARGIN: Int = 1818
+    public const val S2_HIDE_ON_SCROLL: Int = 1819
+    public const val S2_CARD_FOREGROUND_COLOR: Int = 1820
+    public const val S2_CHECKED_ICON_SIZE: Int = 1821
+    public const val S2_CHECKED_ICON_MARGIN: Int = 1822
+    public const val S2_ITEM_PADDING_TOP: Int = 1823
+    public const val S2_ITEM_PADDING_BOTTOM: Int = 1824
+    public const val S2_LABEL_MAX_LINES: Int = 1825
+    public const val S2_LABEL_FONT_SCALING_ENABLED: Int = 1826
+    public const val S2_ACTIVE_INDICATOR_LABEL_PADDING: Int = 1827
+    public const val S2_ICON_LABEL_HORIZONTAL_SPACING: Int = 1828
     public const val STUB_LAYOUT: Int = 1813
     public const val ITEM_SHAPE_APPEARANCE: Int = 1812
     public const val SW_CENTERED: Int = 1775
@@ -1024,6 +1039,21 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            S2_SUBMENU_DIVIDERS_ENABLED to "submenuDividersEnabled",
+            S2_ITEM_SPACING to "itemSpacing",
+            S2_FAB_CRADLE_MARGIN to "fabCradleMargin",
+            S2_FAB_CRADLE_ROUNDED_CORNER_RADIUS to "fabCradleRoundedCornerRadius",
+            S2_FAB_ALIGNMENT_MODE_END_MARGIN to "fabAlignmentModeEndMargin",
+            S2_HIDE_ON_SCROLL to "hideOnScroll",
+            S2_CARD_FOREGROUND_COLOR to "cardForegroundColor",
+            S2_CHECKED_ICON_SIZE to "checkedIconSize",
+            S2_CHECKED_ICON_MARGIN to "checkedIconMargin",
+            S2_ITEM_PADDING_TOP to "itemPaddingTop",
+            S2_ITEM_PADDING_BOTTOM to "itemPaddingBottom",
+            S2_LABEL_MAX_LINES to "labelMaxLines",
+            S2_LABEL_FONT_SCALING_ENABLED to "labelFontScalingEnabled",
+            S2_ACTIVE_INDICATOR_LABEL_PADDING to "activeIndicatorLabelPadding",
+            S2_ICON_LABEL_HORIZONTAL_SPACING to "iconLabelHorizontalSpacing",
             STUB_LAYOUT to "stubLayout",
             ITEM_SHAPE_APPEARANCE to "itemShapeAppearance",
             SW_CENTERED to "centered",
