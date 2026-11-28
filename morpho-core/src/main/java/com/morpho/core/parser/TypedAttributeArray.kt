@@ -134,7 +134,12 @@ public class TypedAttributeArray(
                     }
                 }
             }
-            // Stable insertion sort: attribute counts per view are small.
+            // Stable insertion sort: attribute counts per view are small. A node with many attributes
+            // (a hostile layout can have thousands) takes the O(n log n) path below instead.
+            if (maxOf(maxOf(ni, nf), maxOf(ns, nb)) > BIG_SORT) {
+                sortBig(intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+                return TypedAttributeArray(intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+            }
             for (i in 1 until ni) {
                 val k = intK[i]
                 val v = intV[i]
@@ -184,6 +189,48 @@ public class TypedAttributeArray(
                 boolV[j + 1] = v
             }
             return TypedAttributeArray(intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+        }
+
+        private const val BIG_SORT = 48
+
+        /** Stable sort of each parallel key and value pair by key, for large attribute counts. */
+        private fun sortBig(
+            intK: IntArray,
+            intV: IntArray,
+            floatK: IntArray,
+            floatV: FloatArray,
+            stringK: IntArray,
+            stringV: Array<String?>,
+            boolK: IntArray,
+            boolV: BooleanArray,
+        ) {
+            val pi = order(intK)
+            val iv = IntArray(intV.size) { intV[pi[it]] }
+            val ik = IntArray(intK.size) { intK[pi[it]] }
+            iv.copyInto(intV)
+            ik.copyInto(intK)
+            val pf = order(floatK)
+            val fv = FloatArray(floatV.size) { floatV[pf[it]] }
+            val fk = IntArray(floatK.size) { floatK[pf[it]] }
+            fv.copyInto(floatV)
+            fk.copyInto(floatK)
+            val ps = order(stringK)
+            val sv = Array(stringV.size) { stringV[ps[it]] }
+            val sk = IntArray(stringK.size) { stringK[ps[it]] }
+            sv.copyInto(stringV)
+            sk.copyInto(stringK)
+            val pb = order(boolK)
+            val bv = BooleanArray(boolV.size) { boolV[pb[it]] }
+            val bk = IntArray(boolK.size) { boolK[pb[it]] }
+            bv.copyInto(boolV)
+            bk.copyInto(boolK)
+        }
+
+        private fun order(keys: IntArray): IntArray {
+            val idx = arrayOfNulls<Int>(keys.size)
+            for (i in keys.indices) idx[i] = i
+            java.util.Arrays.sort(idx) { x, y -> Integer.compare(keys[x!!], keys[y!!]) } // stable merge sort
+            return IntArray(keys.size) { idx[it]!! }
         }
 
         public fun fromAttributes(attrs: Map<String, Any>): TypedAttributeArray {

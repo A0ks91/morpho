@@ -292,7 +292,8 @@ public class BlueprintCompiler {
     // In-place quicksort on LongArray by upper 32 bits (key)
     private fun sortPairsByKey(pairs: LongArray) {
         if (pairs.size <= 1) return
-        val stack = IntArray(32)
+        // Pending ranges are disjoint and hold two or more pairs, so size + 2 ints always fit (a fixed 32 could overflow).
+        val stack = IntArray(maxOf(32, pairs.size + 2))
         var top = 0
         stack[top++] = 0
         stack[top++] = pairs.size - 1

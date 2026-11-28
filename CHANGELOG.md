@@ -5,6 +5,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Typed attribute arrays sort large attribute counts in O(n log n); small counts keep the insertion sort.
+- Blueprint attribute sorting sizes its work stack from the attribute count, so many attributes in an unlucky order cannot overflow it.
 - `MorphoProfiler.getMetrics()` no longer crashes before any frame is recorded, and `measure` keeps at most 1000 markers like `mark`.
 - `FloatProperty.getInt()` returns the whole number (2.75 gives 2), not the raw float bits.
 - MorphoML writer quotes text that starts with `str:`, `int:`, `float:` or `bool:`, so it reads back as the same text.
