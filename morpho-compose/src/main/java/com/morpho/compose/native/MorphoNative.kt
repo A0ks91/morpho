@@ -13,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.morpho.core.parser.LayoutNode
-import com.morpho.core.parser.MoshiStreamingParser
 
 /**
  * Draws a Morpho layout with real Compose elements instead of hosting Android
@@ -35,7 +34,9 @@ public fun MorphoNative(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit = {},
 ) {
-    val spec = remember(json) { NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()) /* expects {"root":{...}} */) }
+    val parser = LocalNativeLayoutParser.current
+    val mapper = LocalNativeSpecMapper.current
+    val spec = remember(json, parser, mapper) { mapper.map(parser.parse(json)) /* expects {"root":{...}} */ }
     MorphoNative(spec, modifier, onAction)
 }
 
@@ -45,7 +46,8 @@ public fun MorphoNative(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit = {},
 ) {
-    val spec = remember(node) { NativeMapper.map(node) }
+    val mapper = LocalNativeSpecMapper.current
+    val spec = remember(node, mapper) { mapper.map(node) }
     MorphoNative(spec, modifier, onAction)
 }
 

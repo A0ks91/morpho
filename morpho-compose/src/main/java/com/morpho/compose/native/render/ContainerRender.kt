@@ -97,9 +97,10 @@ internal fun RenderItemList(
 ) {
     val items = LocalMorphoLists.current[spec.listId].orEmpty()
     val tpl = spec.template
+    val mapper = LocalNativeSpecMapper.current
     val itemContent: @Composable (Map<String, Any?>) -> Unit = { item ->
         if (tpl != null) {
-            val itemSpec = remember(tpl, item) { NativeMapper.map(NativeItemBinder.bind(tpl, item)) }
+            val itemSpec = remember(tpl, item, mapper) { mapper.map(NativeItemBinder.bind(tpl, item)) }
             MorphoNative(itemSpec, Modifier, onAction)
         }
     }
