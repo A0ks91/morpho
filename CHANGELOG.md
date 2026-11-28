@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `docs/COVERAGE_LAYOUT.md`: every `layout_*` key per parent type, generated from the layout-param sources by `LayoutParamAttributeTableTest`, which also checks that each key really changes the LayoutParams.
 - `autoSizePresetSizes` on TextView as an inline sp list ("12,14,18"), since a layout cannot reference an array resource. Navigation bar `labelMaxLines` and `labelFontScalingEnabled` now have real test assertions.
 - Compose native path: RadioGroup (single selection), ChipGroup (single or multi selection) and SearchView.
 - Compose native path: TextInputLayout (hint, helper, error, prefix, suffix), TabLayout and MaterialDivider.
