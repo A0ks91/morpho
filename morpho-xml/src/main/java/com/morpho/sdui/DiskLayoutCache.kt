@@ -15,15 +15,21 @@ import java.security.MessageDigest
  * wrapper parse, one sequential read. An entry also carries the layout pre-compiled to MRPH binary
  * (with its data block) when the text parsed, so a warm start decodes about 8x faster than it parses text. Legacy `.json` wrapper files are ignored (treated as a miss).
  */
-public class DiskLayoutCache(private val dir: File) {
-    public fun read(key: String): SduiEngine.CachedLayout? = try {
-        val f = file(key)
-        if (!f.exists()) null else DataInputStream(FileInputStream(f).buffered()).use { decode(it) }
-    } catch (e: Exception) {
-        null // corrupt entry behaves like a miss
-    }
+public class DiskLayoutCache(
+    private val dir: File,
+) {
+    public fun read(key: String): SduiEngine.CachedLayout? =
+        try {
+            val f = file(key)
+            if (!f.exists()) null else DataInputStream(FileInputStream(f).buffered()).use { decode(it) }
+        } catch (e: Exception) {
+            null // corrupt entry behaves like a miss
+        }
 
-    public fun write(key: String, v: SduiEngine.CachedLayout) {
+    public fun write(
+        key: String,
+        v: SduiEngine.CachedLayout,
+    ) {
         try {
             dir.mkdirs()
             val target = file(key)
@@ -35,7 +41,9 @@ public class DiskLayoutCache(private val dir: File) {
         }
     }
 
-    public fun clear() { dir.listFiles()?.forEach { it.delete() } }
+    public fun clear() {
+        dir.listFiles()?.forEach { it.delete() }
+    }
 
     // getInstance does a provider lookup every call; the digest is not
     // thread-safe, so it lives in a ThreadLocal. (write() also hashed the
@@ -45,7 +53,10 @@ public class DiskLayoutCache(private val dir: File) {
     private fun file(key: String): File {
         val d = sha256.get()!!.digest(key.toByteArray())
         val sb = StringBuilder(d.size * 2)
-        for (b in d) { val i = b.toInt() and 0xff; sb.append(HEX[i ushr 4]).append(HEX[i and 15]) }
+        for (b in d) {
+            val i = b.toInt() and 0xff
+            sb.append(HEX[i ushr 4]).append(HEX[i and 15])
+        }
         return File(dir, sb.append(".mrpc").toString())
     }
 
@@ -54,20 +65,34 @@ public class DiskLayoutCache(private val dir: File) {
         private const val FORMAT = 2
         private val HEX = "0123456789abcdef".toCharArray()
 
-        public fun encode(out: DataOutputStream, v: SduiEngine.CachedLayout) {
-            out.writeInt(MAGIC); out.writeByte(FORMAT)
-            out.writeInt(v.version); out.writeLong(v.cachedAt)
-            writeOpt(out, v.etag); writeOpt(out, v.lastModified)
+        public fun encode(
+            out: DataOutputStream,
+            v: SduiEngine.CachedLayout,
+        ) {
+            out.writeInt(MAGIC)
+            out.writeByte(FORMAT)
+            out.writeInt(v.version)
+            out.writeLong(v.cachedAt)
+            writeOpt(out, v.etag)
+            writeOpt(out, v.lastModified)
             val body = v.json.toByteArray(Charsets.UTF_8)
-            out.writeInt(body.size); out.write(body)
+            out.writeInt(body.size)
+            out.write(body)
             val bin = v.binary
-            if (bin == null) out.writeInt(-1) else { out.writeInt(bin.size); out.write(bin) }
+            if (bin == null) {
+                out.writeInt(-1)
+            } else {
+                out.writeInt(bin.size)
+                out.write(bin)
+            }
         }
 
         public fun decode(inp: DataInputStream): SduiEngine.CachedLayout {
             require(inp.readInt() == MAGIC && inp.readUnsignedByte() == FORMAT) { "not an MRPC entry" }
-            val version = inp.readInt(); val at = inp.readLong()
-            val etag = readOpt(inp); val lm = readOpt(inp)
+            val version = inp.readInt()
+            val at = inp.readLong()
+            val etag = readOpt(inp)
+            val lm = readOpt(inp)
             val body = ByteArray(boundedSize(inp, inp.readInt())).also { inp.readFully(it) }
             val binLen = inp.readInt()
             val bin = if (binLen < 0) null else ByteArray(boundedSize(inp, binLen)).also { inp.readFully(it) }
@@ -75,14 +100,25 @@ public class DiskLayoutCache(private val dir: File) {
         }
 
         /** A corrupt length must not allocate beyond what the entry actually holds (full review F12). */
-        private fun boundedSize(inp: DataInputStream, n: Int): Int {
+        private fun boundedSize(
+            inp: DataInputStream,
+            n: Int,
+        ): Int {
             require(n >= 0 && n <= inp.available()) { "corrupt length $n" }
             return n
         }
 
-        private fun writeOpt(out: DataOutputStream, s: String?) {
-            if (s == null) { out.writeShort(-1); return }
-            val b = s.toByteArray(Charsets.UTF_8); out.writeShort(b.size); out.write(b)
+        private fun writeOpt(
+            out: DataOutputStream,
+            s: String?,
+        ) {
+            if (s == null) {
+                out.writeShort(-1)
+                return
+            }
+            val b = s.toByteArray(Charsets.UTF_8)
+            out.writeShort(b.size)
+            out.write(b)
         }
 
         private fun readOpt(inp: DataInputStream): String? {

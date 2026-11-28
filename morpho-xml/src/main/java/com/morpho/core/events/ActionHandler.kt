@@ -8,13 +8,22 @@ import com.morpho.core.parser.ActionBinding
  * Interface for executable logic triggered by an event.
  */
 public interface ActionHandler {
-    public fun handle(context: Context, view: View, binding: ActionBinding)
+    public fun handle(
+        context: Context,
+        view: View,
+        binding: ActionBinding,
+    )
 
     /**
      * Same as [handle] but also receives the event details (touch position, key code, new text,
      * checked state, ...). Override this when you need them; the default forwards to [handle].
      */
-    public fun handle(context: Context, view: View, binding: ActionBinding, event: MorphoEvent) {
+    public fun handle(
+        context: Context,
+        view: View,
+        binding: ActionBinding,
+        event: MorphoEvent,
+    ) {
         handle(context, view, binding)
     }
 }
@@ -36,12 +45,18 @@ public class MorphoEvent(
     public val x: Float = 0f,
     public val y: Float = 0f,
     public val motionEvent: android.view.MotionEvent? = null,
-    public val keyEvent: android.view.KeyEvent? = null
+    public val keyEvent: android.view.KeyEvent? = null,
 )
 
 public class ToastAction : ActionHandler {
-    override fun handle(context: Context, view: View, binding: ActionBinding) {
+    override fun handle(
+        context: Context,
+        view: View,
+        binding: ActionBinding,
+    ) {
         val message = binding.target ?: "Action Triggered"
-        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast
+            .makeText(context, message, android.widget.Toast.LENGTH_SHORT)
+            .show()
     }
 }

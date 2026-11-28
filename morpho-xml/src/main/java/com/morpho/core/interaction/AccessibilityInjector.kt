@@ -1,8 +1,8 @@
 package com.morpho.core.interaction
 
 import android.view.View
-import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
 
 /**
  * Applies accessibility metadata declared in the blueprint.
@@ -12,8 +12,10 @@ import com.morpho.core.parser.ViewBlueprint
  * delegates.
  */
 @com.morpho.annot.MorphoInternalApi public object AccessibilityInjector {
-
-    public fun inject(view: View, blueprint: ViewBlueprint) {
+    public fun inject(
+        view: View,
+        blueprint: ViewBlueprint,
+    ) {
         blueprint.getAccess(Attr.CONTENT_DESCRIPTION)?.let {
             view.contentDescription = it
         }

@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.view.ViewFactoryRegistry
-import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -17,22 +16,28 @@ public object ViewPool {
     // Guarded by persistentLock: acquire/release can be called from background prefetch threads too.
     private val persistentLock = Any()
     private val persistentPool = mutableMapOf<String, View>()
+
     // Track persistent view identities for O(1) lookup
     private val persistentViews = mutableSetOf<View>()
 
     @Volatile private var defaultPoolSize = 5
+
     @Volatile private var maxPoolSize = 128
+
     /** True once the app set a pool size itself; otherwise released views are kept up to [maxPoolSize]
      *  per type so reopening a big screen reuses every view (measured: warm inflate 0.35 ms vs 5 to 12 ms). */
     @Volatile private var sizeConfigured = false
+
     private fun retainCapacity(): Int = if (sizeConfigured) defaultPoolSize else maxPoolSize
+
     @Volatile private var enableWarmup = true
+
     @Volatile private var enableMetrics = false
 
     // Simplified pool entry - just an array with head/tail indices
     private class TypePoolEntry(
         val maxSize: Int,
-        val views: Array<View?> // Circular buffer
+        val views: Array<View?>, // Circular buffer
     ) {
         var head = 0
         var count = 0
@@ -59,26 +64,35 @@ public object ViewPool {
     public data class PoolMetrics(
         val hits: AtomicInteger = AtomicInteger(0),
         val misses: AtomicInteger = AtomicInteger(0),
-        val evictions: AtomicInteger = AtomicInteger(0)
+        val evictions: AtomicInteger = AtomicInteger(0),
     )
 
     private val metrics = PoolMetrics()
 
     public var poolSize: Int
         get() = defaultPoolSize
-        set(value) { defaultPoolSize = value.coerceIn(1, maxPoolSize); sizeConfigured = true }
+        set(value) {
+            defaultPoolSize = value.coerceIn(1, maxPoolSize)
+            sizeConfigured = true
+        }
 
     public var maxSize: Int
         get() = maxPoolSize
-        set(value) { maxPoolSize = value.coerceAtLeast(1) }
+        set(value) {
+            maxPoolSize = value.coerceAtLeast(1)
+        }
 
     public var warmupEnabled: Boolean
         get() = enableWarmup
-        set(value) { enableWarmup = value }
+        set(value) {
+            enableWarmup = value
+        }
 
     public var metricsEnabled: Boolean
         get() = enableMetrics
-        set(value) { enableMetrics = value }
+        set(value) {
+            enableMetrics = value
+        }
 
     public fun configure(config: PoolConfig) {
         defaultPoolSize = config.defaultSize.coerceIn(1, config.maxSize)
@@ -89,7 +103,11 @@ public object ViewPool {
 
     public fun getConfig(): PoolConfig = PoolConfig(defaultPoolSize, maxPoolSize, enableWarmup)
 
-    public fun warmup(context: Context, types: List<String>, size: Int = defaultPoolSize) {
+    public fun warmup(
+        context: Context,
+        types: List<String>,
+        size: Int = defaultPoolSize,
+    ) {
         if (!enableWarmup) return
         val clampedSize = size.coerceAtMost(maxPoolSize)
         types.forEach { type ->
@@ -104,7 +122,11 @@ public object ViewPool {
         }
     }
 
-    public fun warmupFromBlueprints(context: Context, blueprints: Map<String, ViewBlueprint>, countPerType: Int = 2) {
+    public fun warmupFromBlueprints(
+        context: Context,
+        blueprints: Map<String, ViewBlueprint>,
+        countPerType: Int = 2,
+    ) {
         if (!enableWarmup) return
         val typeCounts = mutableMapOf<String, Int>()
         for (bp in blueprints.values) {
@@ -138,7 +160,12 @@ public object ViewPool {
         return result
     }
 
-    public fun acquire(context: Context, type: String, id: String? = null, isPersistent: Boolean = false): View {
+    public fun acquire(
+        context: Context,
+        type: String,
+        id: String? = null,
+        isPersistent: Boolean = false,
+    ): View {
         if (isPersistent && id != null) {
             synchronized(persistentLock) { persistentPool[id] }?.let {
                 (it.parent as? ViewGroup)?.removeView(it)
@@ -156,18 +183,25 @@ public object ViewPool {
         }
 
         metrics.misses.incrementAndGet()
-        val createdView = (ViewFactoryRegistry.getAdapterOrFallback(type))?.createView(context)?.let { fresh(it) }
-            ?: throw IllegalArgumentException("No adapter registered for type: $type")
+        val createdView =
+            (ViewFactoryRegistry.getAdapterOrFallback(type))?.createView(context)?.let { fresh(it) }
+                ?: throw IllegalArgumentException("No adapter registered for type: $type")
 
         // If persistent, store in persistent pool
         if (isPersistent && id != null) {
-            synchronized(persistentLock) { persistentPool[id] = createdView; persistentViews.add(createdView) }
+            synchronized(persistentLock) {
+                persistentPool[id] = createdView
+                persistentViews.add(createdView)
+            }
         }
 
         return createdView
     }
 
-    public fun release(type: String, view: View) {
+    public fun release(
+        type: String,
+        view: View,
+    ) {
         if (synchronized(persistentLock) { persistentViews.contains(view) }) return
 
         // Detach first: a pooled view that still has a parent corrupts both
@@ -183,32 +217,40 @@ public object ViewPool {
         }
     }
 
-    public fun putPersistent(id: String, view: View) {
-        synchronized(persistentLock) { persistentPool[id] = view; persistentViews.add(view) }
+    public fun putPersistent(
+        id: String,
+        view: View,
+    ) {
+        synchronized(persistentLock) {
+            persistentPool[id] = view
+            persistentViews.add(view)
+        }
     }
 
-    public fun removePersistent(id: String): View? {
-        return synchronized(persistentLock) {
+    public fun removePersistent(id: String): View? =
+        synchronized(persistentLock) {
             val view = persistentPool.remove(id)
             view?.let { persistentViews.remove(it) }
             view
         }
-    }
 
     public fun getMetrics(): PoolMetricsSnapshot {
         val totalViews = typePool.values.sumOf { it.count }
         val hits = metrics.hits.get()
         val misses = metrics.misses.get()
-        val hitRate = if (hits + misses > 0) {
-            hits.toFloat() / (hits + misses)
-        } else 0f
+        val hitRate =
+            if (hits + misses > 0) {
+                hits.toFloat() / (hits + misses)
+            } else {
+                0f
+            }
         return PoolMetricsSnapshot(
             hits = hits,
             misses = misses,
             evictions = metrics.evictions.get(),
             totalPooledViews = totalViews,
             poolTypes = typePool.size,
-            hitRate = hitRate
+            hitRate = hitRate,
         )
     }
 
@@ -219,7 +261,10 @@ public object ViewPool {
     }
 
     /** What a fresh view came with (theme background and tint), so a reset can put it back instead of leaving the view bare. */
-    private class OriginalLook(val background: android.graphics.drawable.Drawable, val tint: android.content.res.ColorStateList?)
+    private class OriginalLook(
+        val background: android.graphics.drawable.Drawable,
+        val tint: android.content.res.ColorStateList?,
+    )
 
     private fun fresh(view: View): View {
         view.background?.let { view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(it, view.backgroundTintList)) }
@@ -233,7 +278,10 @@ public object ViewPool {
             return
         }
         if (view.background !== look.background) {
-            val copy = look.background.constantState?.newDrawable(view.resources)?.mutate()
+            val copy =
+                look.background.constantState
+                    ?.newDrawable(view.resources)
+                    ?.mutate()
             view.background = copy ?: look.background
             // setBackground on a Material view may carry the old tint; the fresh copy starts clean.
             view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(view.background, look.tint))
@@ -247,20 +295,26 @@ public object ViewPool {
         // stale click listener (ghost taps), text, padding or background from
         // the layout it came from.
         view.tag = null
-        com.morpho.core.inflate.MorphoTags.clear(view)
+        com.morpho.core.inflate.MorphoTags
+            .clear(view)
         // First: some Material setters (MaterialButton.setCheckable) do nothing once the background is cleared below.
-        com.morpho.view.adapter.FamilyAttrs.restore(view)
+        com.morpho.view.adapter.FamilyAttrs
+            .restore(view)
         view.setOnClickListener(null)
         view.isClickable = false
         view.setOnLongClickListener(null)
         view.isLongClickable = false
         view.setOnFocusChangeListener(null)
         view.setOnTouchListener(null)
-        com.morpho.core.interaction.InteractionController.scrub(view)
+        com.morpho.core.interaction.InteractionController
+            .scrub(view)
         restoreBackground(view)
         view.setPadding(0, 0, 0, 0)
         view.layoutDirection = View.LAYOUT_DIRECTION_INHERIT
-        (view as? android.widget.TextView)?.let { it.setCompoundDrawables(null, null, null, null); it.compoundDrawablePadding = 0 }
+        (view as? android.widget.TextView)?.let {
+            it.setCompoundDrawables(null, null, null, null)
+            it.compoundDrawablePadding = 0
+        }
         view.contentDescription = null
         view.visibility = View.VISIBLE
         view.alpha = 1f
@@ -304,7 +358,8 @@ public object ViewPool {
         if (view is ViewGroup) {
             // Only children Morpho inflated: a pooled picker must keep its
             // internal spinner (full review F7).
-            com.morpho.core.inflate.MorphoTags.removeMorphoChildren(view)
+            com.morpho.core.inflate.MorphoTags
+                .removeMorphoChildren(view)
         }
     }
 
@@ -324,20 +379,23 @@ public object ViewPool {
 
     public fun reset() {
         clearTransient()
-        synchronized(persistentLock) { persistentPool.clear(); persistentViews.clear() }
+        synchronized(persistentLock) {
+            persistentPool.clear()
+            persistentViews.clear()
+        }
     }
 }
 
 public data class PoolConfig(
     val defaultSize: Int = 5,
     val maxSize: Int = 20,
-    val enableWarmup: Boolean = true
+    val enableWarmup: Boolean = true,
 )
 
 public data class PoolStats(
     val totalViews: Int,
     val persistentViews: Int,
-    val totalPoolTypes: Int
+    val totalPoolTypes: Int,
 )
 
 public data class PoolMetricsSnapshot(
@@ -346,7 +404,7 @@ public data class PoolMetricsSnapshot(
     val evictions: Int,
     val totalPooledViews: Int,
     val poolTypes: Int,
-    val hitRate: Float
+    val hitRate: Float,
 )
 
 private const val ORIGINAL_LOOK_TAG = 0x7A0B1C2E

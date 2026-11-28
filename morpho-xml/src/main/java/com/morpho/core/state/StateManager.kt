@@ -14,11 +14,13 @@ public object StateManager {
     private val memoryStore = ConcurrentHashMap<String, SparseArray<ViewState>>()
     private val cachedMap = ThreadLocal<HashMap<String, ViewState>>()
 
-    private fun getCachedMap(): HashMap<String, ViewState> {
-        return cachedMap.get() ?: HashMap<String, ViewState>(128).also { cachedMap.set(it) }
-    }
+    private fun getCachedMap(): HashMap<String, ViewState> = cachedMap.get() ?: HashMap<String, ViewState>(128).also { cachedMap.set(it) }
 
-    public fun saveState(context: Context, scope: String, root: View) {
+    public fun saveState(
+        context: Context,
+        scope: String,
+        root: View,
+    ) {
         val scopeStore = memoryStore.getOrPut(scope) { SparseArray() }
         synchronized(scopeStore) {
             traverseAndSave(root, scopeStore)
@@ -30,7 +32,11 @@ public object StateManager {
         }
     }
 
-    public fun restoreState(context: Context, scope: String, root: View) {
+    public fun restoreState(
+        context: Context,
+        scope: String,
+        root: View,
+    ) {
         val scopeStore = memoryStore.getOrPut(scope) { SparseArray() }
         synchronized(scopeStore) {
             if (scopeStore.size() == 0) {
@@ -45,7 +51,10 @@ public object StateManager {
         }
     }
 
-    private fun traverseAndSave(view: View, store: SparseArray<ViewState>) {
+    private fun traverseAndSave(
+        view: View,
+        store: SparseArray<ViewState>,
+    ) {
         val id = view.id
         if (id != View.NO_ID) {
             val serializer = ViewStateRegistry.getSerializer(view.javaClass)
@@ -61,7 +70,10 @@ public object StateManager {
         }
     }
 
-    private fun traverseAndRestore(view: View, store: SparseArray<ViewState>) {
+    private fun traverseAndRestore(
+        view: View,
+        store: SparseArray<ViewState>,
+    ) {
         val id = view.id
         if (id != View.NO_ID) {
             store.get(id)?.let { state ->
@@ -77,7 +89,10 @@ public object StateManager {
         }
     }
 
-    private fun convertToMap(store: SparseArray<ViewState>, reuse: HashMap<String, ViewState>) {
+    private fun convertToMap(
+        store: SparseArray<ViewState>,
+        reuse: HashMap<String, ViewState>,
+    ) {
         reuse.clear()
         for (i in 0 until store.size()) {
             reuse[store.keyAt(i).toString()] = store.valueAt(i)

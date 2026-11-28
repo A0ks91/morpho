@@ -4,29 +4,24 @@ import android.content.Context
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import com.morpho.core.bind.ViewDataBinder
 import com.morpho.core.concurrent.DefaultMorphoDispatchers
 import com.morpho.core.concurrent.MorphoDispatchers
-import com.morpho.core.bind.ViewDataBinder
-import com.morpho.core.init.MorphoInitializer
-import com.morpho.core.inflate.LayoutInflationService
-import com.morpho.core.inflate.BlueprintCache
-import com.morpho.core.inflate.InflationResult
-import com.morpho.core.parser.BlueprintCompiler
-import com.morpho.core.parser.MoshiStreamingParser
-import com.morpho.core.parser.ViewBlueprint
-import com.morpho.core.parser.PackedAttributeArray
-import com.morpho.core.parser.CompiledLayout
 import com.morpho.core.events.ActionRegistry
 import com.morpho.core.events.ToastAction
+import com.morpho.core.inflate.BlueprintCache
+import com.morpho.core.inflate.InflationResult
+import com.morpho.core.inflate.LayoutInflationService
+import com.morpho.core.init.MorphoInitializer
+import com.morpho.core.parser.BlueprintCompiler
+import com.morpho.core.parser.CompiledLayout
+import com.morpho.core.parser.MoshiStreamingParser
+import com.morpho.core.parser.PackedAttributeArray
+import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.view.BuiltinAdapters
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.launch
 import java.io.ByteArrayInputStream
 import java.io.InputStream
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Main entry point for the Morpho JSON-to-View inflation engine.
@@ -51,9 +46,8 @@ import java.util.concurrent.ConcurrentHashMap
 public class MorphoEngine(
     private val dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
     @PublishedApi internal val parser: MoshiStreamingParser = MoshiStreamingParser(),
-    @PublishedApi internal val compiler: BlueprintCompiler = BlueprintCompiler()
+    @PublishedApi internal val compiler: BlueprintCompiler = BlueprintCompiler(),
 ) {
-
     // =========================================================================
     // Core Components (Published for advanced usage)
     // =========================================================================
@@ -70,20 +64,21 @@ public class MorphoEngine(
     @Volatile public var enableRenderNodeFastPath: Boolean = true
         set(value) {
             field = value
-            com.morpho.core.inflate.RenderNodeFastPath.setEnabled(value)
+            com.morpho.core.inflate.RenderNodeFastPath
+                .setEnabled(value)
         }
+
     @Volatile private var fallbackEnabled = true
-
-
 
     // =========================================================================
     // Internal State
     // =========================================================================
 
     // Bounded (review memory notes): least-recently-used binder evicted at 64.
-    private val binders = object : LinkedHashMap<String, ViewDataBinder>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ViewDataBinder>?): Boolean = size > 64
-    }
+    private val binders =
+        object : LinkedHashMap<String, ViewDataBinder>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ViewDataBinder>?): Boolean = size > 64
+        }
     private val bindersLock = Any()
     private val scope = CoroutineScope(dispatchers.default)
 
@@ -94,11 +89,14 @@ public class MorphoEngine(
     // are applied elsewhere (RenderNodeFastPath via its setter) or unused, so
     // the per-call rebuild only threw away the cache and every async inflate
     // re-parsed the stream (full review F2).
-    private val inflationService = LayoutInflationService(
-        compiler, blueprintCache,
-        dispatchers = dispatchers,
-        scope = scope
-    )
+    private val inflationService =
+        LayoutInflationService(
+            compiler,
+            blueprintCache,
+            dispatchers = dispatchers,
+            scope = scope,
+        )
+
     @Volatile private var isInitialized = false
 
     // =========================================================================
@@ -120,7 +118,8 @@ public class MorphoEngine(
             try {
                 // Register all 35 built-in view adapters
                 BuiltinAdapters.registerAll(context)
-                com.morpho.core.inflate.LayoutSources.installAssets(context)
+                com.morpho.core.inflate.LayoutSources
+                    .installAssets(context)
 
                 // Register built-in actions
                 ActionRegistry.register("toast", ToastAction())
@@ -128,7 +127,7 @@ public class MorphoEngine(
                 // Initialize subsystems (binary cache, precompiled blueprints, MIR, RenderNode, memory pressure)
                 MorphoInitializer.initialize(
                     context,
-                    enableRenderNodeFastPath = enableRenderNodeFastPath
+                    enableRenderNodeFastPath = enableRenderNodeFastPath,
                 )
 
                 isInitialized = true
@@ -151,6 +150,7 @@ public class MorphoEngine(
      * @param onComplete Callback when inflation completes
      * @return Result containing View on success, Exception on failure
      */
+
     /**
      * Asynchronously inflates a layout from JSON input stream.
      * Parsing runs on a background thread; callbacks run on the main thread.
@@ -167,7 +167,7 @@ public class MorphoEngine(
         inputStream: InputStream,
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
-        onComplete: (View) -> Unit = {}
+        onComplete: (View) -> Unit = {},
     ): Unit = inflateAsync(container, inputStream, cacheKey, null, onError, onComplete)
 
     /**
@@ -182,7 +182,7 @@ public class MorphoEngine(
         cacheKey: String? = null,
         viewModel: Any?,
         onError: (Exception) -> Unit = {},
-        onComplete: (View) -> Unit = {}
+        onComplete: (View) -> Unit = {},
     ) {
         inflationService.inflateAsync(container, inputStream, cacheKey, viewModel, onComplete, onError) { view, compiled, key ->
             if (viewModel != null || compiled.bindings.isNotEmpty()) {
@@ -207,7 +207,7 @@ public class MorphoEngine(
     public fun inflateSync(
         container: ViewGroup,
         inputStream: InputStream,
-        cacheKey: String? = null
+        cacheKey: String? = null,
     ): Result<View> {
         val result = inflationService.inflateBlocking(container, inputStream, cacheKey)
         return when (result) {
@@ -233,12 +233,14 @@ public class MorphoEngine(
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
-        viewModel: Any? = null
-    ): Result<View> {
-        return try {
+        viewModel: Any? = null,
+    ): Result<View> =
+        try {
             val compiled = compileWithData(inputStream)
             val blueprint = compiled.blueprint
-            val inflater = com.morpho.core.inflate.ViewInflator(container.context)
+            val inflater =
+                com.morpho.core.inflate
+                    .ViewInflator(container.context)
             val view = inflater.inflate(blueprint)
 
             cacheKey?.let { blueprintCache.put(it, blueprint) }
@@ -259,22 +261,24 @@ public class MorphoEngine(
             Log.e(TAG, "Binding inflation failed", e)
             Result.failure(e)
         }
-    }
 
-    private fun defaultFor(type: String): Any? = when (type.lowercase()) {
-        "int", "integer", "long" -> 0
-        "float", "double", "number" -> 0f
-        "bool", "boolean" -> false
-        "string", "text" -> ""
-        else -> null
-    }
+    private fun defaultFor(type: String): Any? =
+        when (type.lowercase()) {
+            "int", "integer", "long" -> 0
+            "float", "double", "number" -> 0f
+            "bool", "boolean" -> false
+            "string", "text" -> ""
+            else -> null
+        }
 
     private fun compileWithData(inputStream: InputStream): CompiledLayout {
         // Fresh parser per call: the data block lives on the parser instance,
         // so the shared engine parser races under parallel parses (full review F11).
         val p = MoshiStreamingParser()
         // Includes, ViewStubs and Fragments are expanded here too, so bindings reach nested includes.
-        val node = com.morpho.core.inflate.LayoutSources.expand(p.parse(inputStream))
+        val node =
+            com.morpho.core.inflate.LayoutSources
+                .expand(p.parse(inputStream))
         val dataVars = p.getDataBlock()?.variables ?: emptyMap()
         return compiler.compileWithBindings(node, dataVars)
     }
@@ -283,7 +287,10 @@ public class MorphoEngine(
     // Data Binding Management
     // =========================================================================
 
-    public fun setViewModel(cacheKey: String, viewModel: Any) {
+    public fun setViewModel(
+        cacheKey: String,
+        viewModel: Any,
+    ) {
         synchronized(bindersLock) { binders[cacheKey] }?.bindViewModel(viewModel)
     }
 
@@ -293,7 +300,11 @@ public class MorphoEngine(
         synchronized(bindersLock) { binders[cacheKey] }?.rebindAll()
     }
 
-    public fun setBindingVariable(cacheKey: String, name: String, value: Any?) {
+    public fun setBindingVariable(
+        cacheKey: String,
+        name: String,
+        value: Any?,
+    ) {
         synchronized(bindersLock) { binders[cacheKey] }?.setVariable(name, value)
     }
 
@@ -304,7 +315,11 @@ public class MorphoEngine(
      * made child text bindings no-op and let a child's visibility/enabled
      * binding change the whole layout.
      */
-    private fun bindEachDeclaredView(root: View, compiled: CompiledLayout, binder: ViewDataBinder) {
+    private fun bindEachDeclaredView(
+        root: View,
+        compiled: CompiledLayout,
+        binder: ViewDataBinder,
+    ) {
         compiled.bindings.forEach { (key, decls) ->
             val target = resolveBindingTarget(root, compiled.blueprint, key)
             if (target != null) {
@@ -315,10 +330,16 @@ public class MorphoEngine(
         }
     }
 
-    private fun resolveBindingTarget(root: View, rootBlueprint: ViewBlueprint, key: String): View? {
+    private fun resolveBindingTarget(
+        root: View,
+        rootBlueprint: ViewBlueprint,
+        key: String,
+    ): View? {
         if (key == "root") return root
         if (!key.contains('/')) {
-            val id = com.morpho.core.inflate.ViewInflator.stableViewId(key)
+            val id =
+                com.morpho.core.inflate.ViewInflator
+                    .stableViewId(key)
             return if (root.id == id) root else root.findViewById(id)
         }
         // Path key: walk the blueprint tree and the view tree in lockstep.
@@ -352,25 +373,28 @@ public class MorphoEngine(
     /**
      * Parses a blueprint without inflating.
      */
-    public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
-        return inflationService.parseBlueprint(inputStream)
-    }
+    public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> = inflationService.parseBlueprint(inputStream)
 
-    public fun parseBlueprint(json: String): Result<ViewBlueprint> {
-        return parseBlueprint(ByteArrayInputStream(json.toByteArray()))
-    }
+    public fun parseBlueprint(json: String): Result<ViewBlueprint> = parseBlueprint(ByteArrayInputStream(json.toByteArray()))
 
     /**
      * Prefetches and caches a layout for later inflation.
      */
-    public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
+    public fun prefetch(
+        context: Context,
+        inputStream: InputStream,
+        cacheKey: String,
+    ) {
         inflationService.prefetch(context, inputStream, cacheKey)
     }
 
     /**
      * Prefetches multiple layouts in parallel.
      */
-    public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
+    public fun prefetchAll(
+        context: Context,
+        inputs: List<Pair<String, InputStream>>,
+    ) {
         inflationService.prefetchAll(context, inputs)
     }
 
@@ -384,15 +408,15 @@ public class MorphoEngine(
     /**
      * Returns packed attributes for a cached blueprint.
      */
-    public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? {
-        return blueprintCache.get(cacheKey)?.packedAttrs
-    }
+    public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? = blueprintCache.get(cacheKey)?.packedAttrs
 
     // =========================================================================
     // Configuration Setters
     // =========================================================================
 
-    public fun setFallbackEnabled(enabled: Boolean) { fallbackEnabled = enabled }
+    public fun setFallbackEnabled(enabled: Boolean) {
+        fallbackEnabled = enabled
+    }
 
     // =========================================================================
     // Cache Management
@@ -412,8 +436,14 @@ private class LruBlueprintCache : BlueprintCache {
     private val map = LruMap<String, ViewBlueprint>(128)
 
     override fun get(key: String): ViewBlueprint? = synchronized(map) { map[key] }
-    override fun put(key: String, blueprint: ViewBlueprint) = synchronized(map) { map[key] = blueprint }
+
+    override fun put(
+        key: String,
+        blueprint: ViewBlueprint,
+    ) = synchronized(map) { map[key] = blueprint }
+
     override fun contains(key: String): Boolean = synchronized(map) { map.containsKey(key) }
+
     override fun clear() = synchronized(map) { map.clear() }
 }
 
@@ -421,12 +451,17 @@ private class LruBlueprintCache : BlueprintCache {
  * Simple LRU map implementation using LinkedHashMap internally.
  * Avoids the removeEldestEntry override signature issue in Kotlin.
  */
-private class LruMap<K, V>(private val maxSize: Int) {
+private class LruMap<K, V>(
+    private val maxSize: Int,
+) {
     private val map = java.util.LinkedHashMap<K, V>(16, 0.75f, true)
 
     operator fun get(key: K): V? = synchronized(map) { map[key] }
 
-    operator fun set(key: K, value: V) = synchronized(map) {
+    operator fun set(
+        key: K,
+        value: V,
+    ) = synchronized(map) {
         map[key] = value
         if (map.size > maxSize) {
             map.remove(map.keys.first())
@@ -441,4 +476,9 @@ private class LruMap<K, V>(private val maxSize: Int) {
 /**
  * Exception thrown during inflation failures.
  */
-public class InflateException @JvmOverloads constructor(message: String, cause: Throwable? = null) : Exception(message, cause)
+public class InflateException
+    @JvmOverloads
+    constructor(
+        message: String,
+        cause: Throwable? = null,
+    ) : Exception(message, cause)

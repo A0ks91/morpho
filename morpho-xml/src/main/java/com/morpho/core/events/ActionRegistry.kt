@@ -9,7 +9,10 @@ import java.util.concurrent.ConcurrentHashMap
 public object ActionRegistry {
     private val handlers = ConcurrentHashMap<String, ActionHandler>()
 
-    public fun register(name: String, handler: ActionHandler) {
+    public fun register(
+        name: String,
+        handler: ActionHandler,
+    ) {
         handlers[name] = handler
     }
 
@@ -17,7 +20,5 @@ public object ActionRegistry {
         handlers.remove(name)
     }
 
-    public fun getHandler(name: String): ActionHandler? {
-        return handlers[name]
-    }
+    public fun getHandler(name: String): ActionHandler? = handlers[name]
 }

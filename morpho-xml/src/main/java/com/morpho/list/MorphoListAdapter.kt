@@ -23,29 +23,57 @@ public class MorphoListAdapter<T : Any>(
     private val createItemView: (parent: ViewGroup, viewType: Int) -> View,
     private val bindItem: (view: View, item: T, position: Int) -> Unit,
 ) : RecyclerView.Adapter<MorphoListAdapter.Holder>() {
-
-    public class Holder internal constructor(view: View) : RecyclerView.ViewHolder(view)
+    public class Holder internal constructor(
+        view: View,
+    ) : RecyclerView.ViewHolder(view)
 
     private val headers = ArrayList<View>()
     private val footers = ArrayList<View>()
+
     // A header's or footer's view type follows the view, not its position: RecyclerView pools holders by type.
     private val headerTypes = ArrayList<Int>()
     private val footerTypes = ArrayList<Int>()
     private var nextExtraType = 0
 
-    private val differ = AsyncListDiffer(
-        object : ListUpdateCallback {
-            override fun onInserted(position: Int, count: Int) = notifyItemRangeInserted(position + headers.size, count)
-            override fun onRemoved(position: Int, count: Int) = notifyItemRangeRemoved(position + headers.size, count)
-            override fun onMoved(from: Int, to: Int) = notifyItemMoved(from + headers.size, to + headers.size)
-            override fun onChanged(position: Int, count: Int, payload: Any?) =
-                notifyItemRangeChanged(position + headers.size, count, payload)
-        },
-        androidx.recyclerview.widget.AsyncDifferConfig.Builder(object : DiffUtil.ItemCallback<T>() {
-            override fun areItemsTheSame(o: T, n: T): Boolean = sameItem(o, n)
-            override fun areContentsTheSame(o: T, n: T): Boolean = sameContents(o, n)
-        }).build(),
-    )
+    private val differ =
+        AsyncListDiffer(
+            object : ListUpdateCallback {
+                override fun onInserted(
+                    position: Int,
+                    count: Int,
+                ) = notifyItemRangeInserted(position + headers.size, count)
+
+                override fun onRemoved(
+                    position: Int,
+                    count: Int,
+                ) = notifyItemRangeRemoved(position + headers.size, count)
+
+                override fun onMoved(
+                    from: Int,
+                    to: Int,
+                ) = notifyItemMoved(from + headers.size, to + headers.size)
+
+                override fun onChanged(
+                    position: Int,
+                    count: Int,
+                    payload: Any?,
+                ) = notifyItemRangeChanged(position + headers.size, count, payload)
+            },
+            androidx.recyclerview.widget.AsyncDifferConfig
+                .Builder(
+                    object : DiffUtil.ItemCallback<T>() {
+                        override fun areItemsTheSame(
+                            o: T,
+                            n: T,
+                        ): Boolean = sameItem(o, n)
+
+                        override fun areContentsTheSame(
+                            o: T,
+                            n: T,
+                        ): Boolean = sameContents(o, n)
+                    },
+                ).build(),
+        )
 
     /** Called with (item, position in the data list, item view) on click. Null disables clicks. */
     public var onItemClick: ((item: T, position: Int, view: View) -> Unit)? = null
@@ -58,55 +86,99 @@ public class MorphoListAdapter<T : Any>(
     /** Current data (headers and footers excluded). */
     public val items: List<T> get() = differ.currentList
 
-    public fun submitList(list: List<T>?, onCommitted: Runnable? = null) {
+    public fun submitList(
+        list: List<T>?,
+        onCommitted: Runnable? = null,
+    ) {
         differ.submitList(list, onCommitted)
     }
 
     public fun itemAt(position: Int): T? = items.getOrNull(position)
 
     /** Re-arms [onLoadMore] after a page finished loading. */
-    public fun loadMoreDone() { loadMoreArmed = true }
-
-    public fun addHeader(view: View) { headers.add(view); headerTypes.add(nextExtraType++); notifyItemInserted(headers.size - 1) }
-    public fun addFooter(view: View) { footers.add(view); footerTypes.add(nextExtraType++); notifyItemInserted(itemCount - 1) }
-    public fun removeHeader(view: View) {
-        val i = headers.indexOf(view); if (i >= 0) { headers.removeAt(i); headerTypes.removeAt(i); notifyItemRemoved(i) }
+    public fun loadMoreDone() {
+        loadMoreArmed = true
     }
+
+    public fun addHeader(view: View) {
+        headers.add(view)
+        headerTypes.add(nextExtraType++)
+        notifyItemInserted(headers.size - 1)
+    }
+
+    public fun addFooter(view: View) {
+        footers.add(view)
+        footerTypes.add(nextExtraType++)
+        notifyItemInserted(itemCount - 1)
+    }
+
+    public fun removeHeader(view: View) {
+        val i = headers.indexOf(view)
+        if (i >= 0) {
+            headers.removeAt(i)
+            headerTypes.removeAt(i)
+            notifyItemRemoved(i)
+        }
+    }
+
     public fun removeFooter(view: View) {
-        val i = footers.indexOf(view); if (i < 0) return
+        val i = footers.indexOf(view)
+        if (i < 0) return
         val pos = headers.size + items.size + i
-        footers.removeAt(i); footerTypes.removeAt(i); notifyItemRemoved(pos)
+        footers.removeAt(i)
+        footerTypes.removeAt(i)
+        notifyItemRemoved(pos)
     }
 
     override fun getItemCount(): Int = headers.size + items.size + footers.size
 
-    override fun getItemViewType(position: Int): Int = when {
-        position < headers.size -> HEADER_BASE + headerTypes[position]
-        position >= headers.size + items.size -> FOOTER_BASE + footerTypes[position - headers.size - items.size]
-        else -> viewTypeOf(items[position - headers.size]).also { require(it >= 0 && it < HEADER_BASE) { "view type out of range" } }
-    }
+    override fun getItemViewType(position: Int): Int =
+        when {
+            position < headers.size -> HEADER_BASE + headerTypes[position]
+            position >= headers.size + items.size -> FOOTER_BASE + footerTypes[position - headers.size - items.size]
+            else -> viewTypeOf(items[position - headers.size]).also { require(it >= 0 && it < HEADER_BASE) { "view type out of range" } }
+        }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder = when {
-        viewType >= FOOTER_BASE -> Holder(footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { check(it >= 0) { "Footer was removed" } }])
-        viewType >= HEADER_BASE -> Holder(headers[headerTypes.indexOf(viewType - HEADER_BASE).also { check(it >= 0) { "Header was removed" } }])
-        else -> Holder(createItemView(parent, viewType))
-    }
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int,
+    ): Holder =
+        when {
+            viewType >= FOOTER_BASE ->
+                Holder(
+                    footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { check(it >= 0) { "Footer was removed" } }],
+                )
+            viewType >= HEADER_BASE ->
+                Holder(
+                    headers[headerTypes.indexOf(viewType - HEADER_BASE).also { check(it >= 0) { "Header was removed" } }],
+                )
+            else -> Holder(createItemView(parent, viewType))
+        }
 
-    override fun onBindViewHolder(holder: Holder, position: Int) {
+    override fun onBindViewHolder(
+        holder: Holder,
+        position: Int,
+    ) {
         val index = position - headers.size
         if (index !in items.indices) return
         val item = items[index]
         bindItem(holder.itemView, item, index)
         holder.itemView.setOnClickListener(
-            if (onItemClick == null) null
-            else View.OnClickListener { v ->
-                val i = holder.bindingAdapterPosition - headers.size
-                if (i in items.indices) onItemClick?.invoke(items[i], i, v)
+            if (onItemClick == null) {
+                null
+            } else {
+                View.OnClickListener { v ->
+                    val i = holder.bindingAdapterPosition - headers.size
+                    if (i in items.indices) onItemClick?.invoke(items[i], i, v)
+                }
             },
         )
         if (loadMoreArmed && index >= items.size - loadMoreThreshold) {
             val cb = onLoadMore
-            if (cb != null) { loadMoreArmed = false; holder.itemView.post { cb() } }
+            if (cb != null) {
+                loadMoreArmed = false
+                holder.itemView.post { cb() }
+            }
         }
     }
 

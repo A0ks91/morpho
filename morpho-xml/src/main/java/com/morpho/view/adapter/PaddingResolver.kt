@@ -24,7 +24,10 @@ import com.morpho.core.render.Attr
         private set
 
     /** Records [attrId] if it is a padding attribute. Returns whether it was one. */
-    public fun accept(attrId: Int, value: Int): Boolean {
+    public fun accept(
+        attrId: Int,
+        value: Int,
+    ): Boolean {
         when (attrId) {
             Attr.PADDING -> all = value
             Attr.PADDING_HORIZONTAL -> horizontal = value
@@ -44,6 +47,7 @@ import com.morpho.core.render.Attr
     /** Left padding as seen in left-to-right layouts (start counts as left there). */
     public val resolvedLeft: Int get() = if (start != UNSET && left == UNSET) start else pick(left, horizontal)
     public val resolvedTop: Int get() = pick(top, vertical)
+
     /** Right padding as seen in left-to-right layouts (end counts as right there). */
     public val resolvedRight: Int get() = if (end != UNSET && right == UNSET) end else pick(right, horizontal)
     public val resolvedBottom: Int get() = pick(bottom, vertical)
@@ -51,7 +55,8 @@ import com.morpho.core.render.Attr
     /** Applies the resolved padding; returns true if the view's padding changed. */
     public fun applyTo(view: View): Boolean {
         if (!present) return false
-        val t = resolvedTop; val b = resolvedBottom
+        val t = resolvedTop
+        val b = resolvedBottom
         if (start != UNSET || end != UNSET) {
             // start/end follow the layout direction (right-to-left languages), so they must go
             // through the relative setter instead of being pinned to left/right.
@@ -61,13 +66,24 @@ import com.morpho.core.render.Attr
             view.setPaddingRelative(s, t, e, b)
             return true
         }
-        val l = resolvedLeft; val r = resolvedRight
+        val l = resolvedLeft
+        val r = resolvedRight
         if (l == view.paddingLeft && t == view.paddingTop && r == view.paddingRight && b == view.paddingBottom) return false
         view.setPadding(l, t, r, b)
         return true
     }
 
-    private fun pick(side: Int, axis: Int): Int = if (side != UNSET) side else if (axis != UNSET) axis else all
+    private fun pick(
+        side: Int,
+        axis: Int,
+    ): Int =
+        if (side != UNSET) {
+            side
+        } else if (axis != UNSET) {
+            axis
+        } else {
+            all
+        }
 
     @com.morpho.annot.MorphoInternalApi public companion object {
         private const val UNSET = Int.MIN_VALUE

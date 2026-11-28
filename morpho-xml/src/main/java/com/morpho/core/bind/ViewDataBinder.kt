@@ -3,11 +3,9 @@ package com.morpho.core.bind
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
-import com.morpho.core.parser.ViewBlueprint
 import com.morpho.view.adapter.ViewAdapter
 import java.util.concurrent.ConcurrentHashMap
 
@@ -19,12 +17,23 @@ import java.util.concurrent.ConcurrentHashMap
     override fun get(propId: Int): Any? = values[propId]
 
     @Synchronized
-    override fun set(propId: Int, value: Any?) {
+    override fun set(
+        propId: Int,
+        value: Any?,
+    ) {
         if (value == null) values.remove(propId) else values[propId] = value
     }
 
-    public fun setInt(propId: Int, value: Int): Unit = set(propId, value)
-    public fun setString(propId: Int, value: String): Unit = set(propId, value)
+    public fun setInt(
+        propId: Int,
+        value: Int,
+    ): Unit = set(propId, value)
+
+    public fun setString(
+        propId: Int,
+        value: String,
+    ): Unit = set(propId, value)
+
     public fun getString(propId: Int): String? = get(propId) as? String
 
     @Synchronized
@@ -33,22 +42,47 @@ import java.util.concurrent.ConcurrentHashMap
 
 public class ViewDataBinder {
     private val binder = ViewDataBinderImpl()
+
     public fun bindViewModel(vm: Any): Unit = binder.bindViewModel(vm)
-    public fun bind(view: View, expressions: IntArray, attrIds: IntArray): Unit = binder.bind(view, expressions, attrIds)
-    public fun bind(view: View, declarations: List<BindingDeclaration>) {
+
+    public fun bind(
+        view: View,
+        expressions: IntArray,
+        attrIds: IntArray,
+    ): Unit = binder.bind(view, expressions, attrIds)
+
+    public fun bind(
+        view: View,
+        declarations: List<BindingDeclaration>,
+    ) {
         if (declarations.isEmpty()) return
         binder.bindWithTwoWay(view, declarations)
     }
-    public fun bindRecursive(view: View, boundViews: Map<View, BindingSet>): Unit = binder.bindRecursive(view, boundViews)
+
+    public fun bindRecursive(
+        view: View,
+        boundViews: Map<View, BindingSet>,
+    ): Unit = binder.bindRecursive(view, boundViews)
+
     public fun rebindAll(): Unit = binder.rebindAll()
-    public fun applyTwoWay(view: View, attrId: Int, value: Any?): Unit = binder.applyTwoWay(view, attrId, value)
+
+    public fun applyTwoWay(
+        view: View,
+        attrId: Int,
+        value: Any?,
+    ): Unit = binder.applyTwoWay(view, attrId, value)
+
     public fun clear(): Unit = binder.clear()
-    public fun setVariable(name: String, value: Any?): Unit = binder.setVariable(name, value)
+
+    public fun setVariable(
+        name: String,
+        value: Any?,
+    ): Unit = binder.setVariable(name, value)
 }
 
 public data class BindingSet(
     val expressions: IntArray,
-    val attrIds: IntArray
+    val attrIds: IntArray,
 )
 
 private const val STACK_SIZE = 64
@@ -68,16 +102,20 @@ private class ViewDataBinderImpl : PropertyObserver {
      * because a view may override equals/hashCode; null referents compare
      * unequal so dead keys never match live ones.
      */
-    private class WeakViewKey(view: View) {
+    private class WeakViewKey(
+        view: View,
+    ) {
         private val identity = System.identityHashCode(view)
         private val ref = java.lang.ref.WeakReference(view)
         val view: View? get() = ref.get()
+
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
             if (other !is WeakViewKey) return false
             val v = ref.get()
             return v != null && v === other.ref.get()
         }
+
         override fun hashCode(): Int = identity
     }
 
@@ -86,13 +124,18 @@ private class ViewDataBinderImpl : PropertyObserver {
     private var simpleScope = SimpleBindable()
 
     /** View model values win over plain variables. */
-    private val scope = object : Bindable {
-        override fun get(propId: Int): Any? = viewModel?.get(propId) ?: simpleScope.get(propId)
-        override fun set(propId: Int, value: Any?) {
-            val vm = viewModel
-            if (vm != null) vm.set(propId, value) else simpleScope.set(propId, value)
+    private val scope =
+        object : Bindable {
+            override fun get(propId: Int): Any? = viewModel?.get(propId) ?: simpleScope.get(propId)
+
+            override fun set(
+                propId: Int,
+                value: Any?,
+            ) {
+                val vm = viewModel
+                if (vm != null) vm.set(propId, value) else simpleScope.set(propId, value)
+            }
         }
-    }
 
     private var removeVmObserver: (() -> Unit)? = null
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -108,13 +151,21 @@ private class ViewDataBinderImpl : PropertyObserver {
         rebindAll()
     }
 
-    fun bind(view: View, expressions: IntArray, attrIds: IntArray) {
+    fun bind(
+        view: View,
+        expressions: IntArray,
+        attrIds: IntArray,
+    ) {
         val set = BindingSet(expressions, attrIds)
         active[WeakViewKey(view)] = set
         applyBindings(view, set, arrayOfNulls(STACK_SIZE))
     }
 
-    private fun applyBindings(view: View, set: BindingSet, stack: Array<Any?>) {
+    private fun applyBindings(
+        view: View,
+        set: BindingSet,
+        stack: Array<Any?>,
+    ) {
         val expressions = set.expressions
         for (i in set.attrIds.indices) {
             val n = ExpressionParser.evaluate(expressions, expressions[i * 2], expressions[i * 2 + 1], scope, stack, 0)
@@ -122,7 +173,10 @@ private class ViewDataBinderImpl : PropertyObserver {
         }
     }
 
-    fun bindWithTwoWay(view: View, declarations: List<BindingDeclaration>) {
+    fun bindWithTwoWay(
+        view: View,
+        declarations: List<BindingDeclaration>,
+    ) {
         val (oneWayDecls, twoWayDecls) = declarations.partition { !it.isTwoWay }
         twoWayDecls.forEach { decl ->
             val attrId = decl.attrId
@@ -139,7 +193,10 @@ private class ViewDataBinderImpl : PropertyObserver {
         bindImpl(view, declarations)
     }
 
-    private fun bindImpl(view: View, declarations: List<BindingDeclaration>) {
+    private fun bindImpl(
+        view: View,
+        declarations: List<BindingDeclaration>,
+    ) {
         if (declarations.isEmpty()) return
         val n = declarations.size
         val attrIds = IntArray(n)
@@ -157,7 +214,10 @@ private class ViewDataBinderImpl : PropertyObserver {
         bind(view, merged, attrIds)
     }
 
-    fun bindRecursive(view: View, boundViews: Map<View, BindingSet>) {
+    fun bindRecursive(
+        view: View,
+        boundViews: Map<View, BindingSet>,
+    ) {
         boundViews.forEach { (v, bs) -> bind(v, bs.expressions, bs.attrIds) }
     }
 
@@ -172,31 +232,54 @@ private class ViewDataBinderImpl : PropertyObserver {
         }
     }
 
-    private fun registerInverseListener(view: View, attrId: Int, propId: Int) {
+    private fun registerInverseListener(
+        view: View,
+        attrId: Int,
+        propId: Int,
+    ) {
         when (attrId) {
             Attr.TEXT -> {
                 if (view is TextView) {
                     // Replace, never stack: every watcher keeps writing into the
                     // binder that installed it, so stale ones corrupt new scopes.
                     (view.getTag(INVERSE_WATCHER_TAG) as? TextWatcher)?.let { view.removeTextChangedListener(it) }
-                    val watcher = object : TextWatcher {
-                        private var suppress = false
-                        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                        override fun afterTextChanged(s: Editable?) {
-                            if (suppress) return
-                            suppress = true
-                            applyTwoWay(view, propId, s?.toString() ?: "")
-                            suppress = false
+                    val watcher =
+                        object : TextWatcher {
+                            private var suppress = false
+
+                            override fun beforeTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                count: Int,
+                                after: Int,
+                            ) {}
+
+                            override fun onTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                before: Int,
+                                count: Int,
+                            ) {}
+
+                            override fun afterTextChanged(s: Editable?) {
+                                if (suppress) return
+                                suppress = true
+                                applyTwoWay(view, propId, s?.toString() ?: "")
+                                suppress = false
+                            }
                         }
-                    }
                     view.setTag(INVERSE_WATCHER_TAG, watcher)
                     view.addTextChangedListener(watcher)
                 }
             }
             Attr.CLICKABLE, Attr.ENABLED -> {
                 view.setOnClickListener {
-                    com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CLICK, com.morpho.core.events.MorphoEvent("onClick"))
+                    com.morpho.core.interaction.InteractionController.emit(
+                        view,
+                        Attr.ON_CLICK,
+                        com.morpho.core.events
+                            .MorphoEvent("onClick"),
+                    )
                     val vm = viewModel ?: return@setOnClickListener
                     // Write back the property the attribute names (full review F6):
                     // a clickable binding used to store isEnabled.
@@ -205,36 +288,67 @@ private class ViewDataBinderImpl : PropertyObserver {
             }
             Attr.CHECKED -> {
                 (view as? android.widget.CompoundButton)?.setOnCheckedChangeListener { _, isChecked ->
-                    com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CHECKED_CHANGED, com.morpho.core.events.MorphoEvent("onCheckedChanged", value = isChecked))
+                    com.morpho.core.interaction.InteractionController.emit(
+                        view,
+                        Attr.ON_CHECKED_CHANGED,
+                        com.morpho.core.events
+                            .MorphoEvent("onCheckedChanged", value = isChecked),
+                    )
                     scope.set(propId, isChecked)
                 }
             }
             Attr.PROGRESS -> {
                 // ProgressBar only dispatches on actual changes, so a
                 // same-value write-back cannot loop.
-                (view as? android.widget.SeekBar)?.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-                    override fun onProgressChanged(seekBar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
-                        com.morpho.core.interaction.InteractionController.emit(seekBar, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = progress, action = if (fromUser) 1 else 0))
-                        scope.set(propId, progress)
-                    }
-                    override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
-                    override fun onStopTrackingTouch(seekBar: android.widget.SeekBar) {}
-                })
+                (view as? android.widget.SeekBar)?.setOnSeekBarChangeListener(
+                    object : android.widget.SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(
+                            seekBar: android.widget.SeekBar,
+                            progress: Int,
+                            fromUser: Boolean,
+                        ) {
+                            com.morpho.core.interaction.InteractionController.emit(
+                                seekBar,
+                                Attr.ON_PROGRESS_CHANGED,
+                                com.morpho.core.events
+                                    .MorphoEvent("onProgressChanged", value = progress, action = if (fromUser) 1 else 0),
+                            )
+                            scope.set(propId, progress)
+                        }
+
+                        override fun onStartTrackingTouch(seekBar: android.widget.SeekBar) {}
+
+                        override fun onStopTrackingTouch(seekBar: android.widget.SeekBar) {}
+                    },
+                )
             }
             Attr.RATING -> {
                 (view as? android.widget.RatingBar)?.setOnRatingBarChangeListener { _, rating, fromUser ->
-                    com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0))
+                    com.morpho.core.interaction.InteractionController.emit(
+                        view,
+                        Attr.ON_PROGRESS_CHANGED,
+                        com.morpho.core.events
+                            .MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0),
+                    )
                     scope.set(propId, rating)
                 }
             }
         }
     }
 
-    fun applyTwoWay(view: View, attrId: Int, value: Any?) {
+    fun applyTwoWay(
+        view: View,
+        attrId: Int,
+        value: Any?,
+    ) {
         if (value != null) scope.set(attrId, value)
     }
 
-    private fun applyToView(view: View, attrId: Int, value: Any?) {
+    private fun applyToView(
+        view: View,
+        attrId: Int,
+        value: Any?,
+    ) {
         when (attrId) {
             Attr.TEXT -> (view as? TextView)?.text = value?.let(::textOf) ?: ""
             Attr.VISIBILITY -> view.visibility = visibilityOf(value)
@@ -254,19 +368,26 @@ private class ViewDataBinderImpl : PropertyObserver {
         }
     }
 
-    private fun textOf(v: Any): String = when (v) {
-        is Float -> if (v % 1f == 0f && kotlin.math.abs(v) < 1e9f) v.toInt().toString() else v.toString()
-        is Double -> if (v % 1.0 == 0.0 && kotlin.math.abs(v) < 1e9) v.toInt().toString() else v.toString()
-        else -> v.toString()
-    }
+    private fun textOf(v: Any): String =
+        when (v) {
+            is Float -> if (v % 1f == 0f && kotlin.math.abs(v) < 1e9f) v.toInt().toString() else v.toString()
+            is Double -> if (v % 1.0 == 0.0 && kotlin.math.abs(v) < 1e9) v.toInt().toString() else v.toString()
+            else -> v.toString()
+        }
 
-    private fun visibilityOf(v: Any?): Int = when (v) {
-        is Boolean -> if (v) View.VISIBLE else View.GONE
-        is Number -> when (v.toInt()) { 0 -> View.VISIBLE; 1 -> View.INVISIBLE; else -> View.GONE }
-        "visible" -> View.VISIBLE
-        "invisible" -> View.INVISIBLE
-        else -> View.GONE
-    }
+    private fun visibilityOf(v: Any?): Int =
+        when (v) {
+            is Boolean -> if (v) View.VISIBLE else View.GONE
+            is Number ->
+                when (v.toInt()) {
+                    0 -> View.VISIBLE
+                    1 -> View.INVISIBLE
+                    else -> View.GONE
+                }
+            "visible" -> View.VISIBLE
+            "invisible" -> View.INVISIBLE
+            else -> View.GONE
+        }
 
     /**
      * Adapters and KSP-generated setters receive values with their real types
@@ -275,14 +396,15 @@ private class ViewDataBinderImpl : PropertyObserver {
      * attribute id (0 when unknown) and floats/booleans became int bits that
      * generated setters (`value as Float` / `value as Boolean`) could not cast.
      */
-    private fun rawOf(v: Any?): Any = when (v) {
-        null -> 0
-        is Double -> v.toFloat()
-        is Long -> v.toInt()
-        is Float, is Int, is Boolean, is String -> v
-        is Number -> v.toFloat()
-        else -> v
-    }
+    private fun rawOf(v: Any?): Any =
+        when (v) {
+            null -> 0
+            is Double -> v.toFloat()
+            is Long -> v.toInt()
+            is Float, is Int, is Boolean, is String -> v
+            is Number -> v.toFloat()
+            else -> v
+        }
 
     fun clear() {
         active.clear()
@@ -290,12 +412,18 @@ private class ViewDataBinderImpl : PropertyObserver {
         viewModel = null
     }
 
-    fun setVariable(name: String, value: Any?) {
+    fun setVariable(
+        name: String,
+        value: Any?,
+    ) {
         simpleScope.set(ExpressionParser.idFor(name), value)
         rebindAll()
     }
 
-    override fun onChanged(sender: Int, propertyId: Int) {
+    override fun onChanged(
+        sender: Int,
+        propertyId: Int,
+    ) {
         rebindAll()
     }
 }

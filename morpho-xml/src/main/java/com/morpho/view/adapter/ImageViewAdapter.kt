@@ -2,8 +2,8 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import android.widget.ImageView
-import com.morpho.core.render.Attr
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class ImageViewAdapter : ViewAdapter<ImageView> {
     private companion object {
@@ -11,11 +11,12 @@ import com.morpho.core.parser.ViewBlueprint
         private val SCALE_TYPE_MAP = ImageView.ScaleType.values().associateBy { it.name.replace("_", "").lowercase() }
     }
 
-    override fun createView(context: Context): ImageView {
-        return ImageView(context)
-    }
+    override fun createView(context: Context): ImageView = ImageView(context)
 
-    override fun applyAttributes(view: ImageView, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: ImageView,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
 
         val src = blueprint.getIntAttr(Attr.SRC)

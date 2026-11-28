@@ -21,9 +21,10 @@ import com.morpho.core.pool.MemoryPressureManager
  * caches are only cleared in response to real memory pressure.
  */
 public object MorphoInitializer {
-
     private const val TAG = "MorphoInitializer"
-    private val callbacksRegistered = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val callbacksRegistered =
+        java.util.concurrent.atomic
+            .AtomicBoolean(false)
 
     /**
      * Initializes Morpho subsystems.
@@ -34,25 +35,26 @@ public object MorphoInitializer {
      */
     public fun initialize(
         context: Context,
-        enableRenderNodeFastPath: Boolean = false
+        enableRenderNodeFastPath: Boolean = false,
     ): InitializationStatus {
         var renderNodeEnabled = false
 
         // RenderNode fast path: off by default and never reported as enabled
         // when the underlying support is missing (review round 1 #22).
         if (enableRenderNodeFastPath) {
-            renderNodeEnabled = try {
-                if (RenderNodeFastPath.isSupported()) {
-                    RenderNodeFastPath.setEnabled(true)
-                    true
-                } else {
-                    Log.i(TAG, "RenderNode fast path not supported; staying on standard path")
+            renderNodeEnabled =
+                try {
+                    if (RenderNodeFastPath.isSupported()) {
+                        RenderNodeFastPath.setEnabled(true)
+                        true
+                    } else {
+                        Log.i(TAG, "RenderNode fast path not supported; staying on standard path")
+                        false
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to enable RenderNode fast path", e)
                     false
                 }
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to enable RenderNode fast path", e)
-                false
-            }
         }
 
         // Wire real memory pressure handling: forward ComponentCallbacks2 events
@@ -60,14 +62,19 @@ public object MorphoInitializer {
         // Registered once per process, no matter how often initialize() runs.
         if (callbacksRegistered.compareAndSet(false, true)) {
             try {
-                context.applicationContext.registerComponentCallbacks(object : ComponentCallbacks2 {
-                    // Resolved dimens, colors and tokens depend on locale, theme and night mode.
-                    override fun onConfigurationChanged(newConfig: Configuration) =
-                        com.morpho.core.render.ResourceResolver.clearCache()
-                    @Suppress("OVERRIDE_DEPRECATION")
-                    override fun onLowMemory() = MemoryPressureManager.onLowMemory()
-                    override fun onTrimMemory(level: Int) = MemoryPressureManager.onTrim(level)
-                })
+                context.applicationContext.registerComponentCallbacks(
+                    object : ComponentCallbacks2 {
+                        // Resolved dimens, colors and tokens depend on locale, theme and night mode.
+                        override fun onConfigurationChanged(newConfig: Configuration) =
+                            com.morpho.core.render.ResourceResolver
+                                .clearCache()
+
+                        @Suppress("OVERRIDE_DEPRECATION")
+                        override fun onLowMemory() = MemoryPressureManager.onLowMemory()
+
+                        override fun onTrimMemory(level: Int) = MemoryPressureManager.onTrim(level)
+                    },
+                )
             } catch (e: Exception) {
                 callbacksRegistered.set(false)
                 Log.w(TAG, "Failed to register memory callbacks", e)
@@ -85,7 +92,7 @@ public object MorphoInitializer {
      * Status returned after initialization, reflecting what actually happened.
      */
     public data class InitializationStatus(
-        val renderNodeEnabled: Boolean = false
+        val renderNodeEnabled: Boolean = false,
     ) {
         public fun isFullyEnabled(): Boolean = renderNodeEnabled
     }

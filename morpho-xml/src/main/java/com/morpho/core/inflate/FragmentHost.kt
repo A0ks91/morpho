@@ -13,6 +13,7 @@ import com.morpho.core.parser.IncludeResolver
     /** The class name of each fragment slot under [root], with its container view, in tree order. */
     public fun slots(root: View): List<Pair<ViewGroup, String>> {
         val out = ArrayList<Pair<ViewGroup, String>>()
+
         fun walk(v: View) {
             val tag = v.tag as? String
             if (v is ViewGroup && tag != null && tag.startsWith(IncludeResolver.FRAGMENT_TAG_PREFIX)) {
@@ -25,17 +26,24 @@ import com.morpho.core.parser.IncludeResolver
     }
 
     /** One result per slot: the attached fragment, or why it could not be attached. */
-    public fun attach(root: View, activity: Any): List<Result<Any>> {
+    public fun attach(
+        root: View,
+        activity: Any,
+    ): List<Result<Any>> {
         val slots = slots(root)
         if (slots.isEmpty()) return emptyList()
         return try {
             attachWith(slots, activity as androidx.fragment.app.FragmentActivity)
-        } catch (t: Throwable) { // NoClassDefFoundError when androidx.fragment is absent, ClassCastException for a plain Activity
+        } catch (t: Throwable) {
+            // NoClassDefFoundError when androidx.fragment is absent, ClassCastException for a plain Activity
             slots.map { Result.failure(IllegalStateException("fragments are not available: ${t.javaClass.simpleName}", t)) }
         }
     }
 
-    private fun attachWith(slots: List<Pair<ViewGroup, String>>, activity: androidx.fragment.app.FragmentActivity): List<Result<Any>> {
+    private fun attachWith(
+        slots: List<Pair<ViewGroup, String>>,
+        activity: androidx.fragment.app.FragmentActivity,
+    ): List<Result<Any>> {
         val fm = activity.supportFragmentManager
         return slots.mapIndexed { index, (container, cls) ->
             try {
@@ -51,7 +59,13 @@ import com.morpho.core.parser.IncludeResolver
                     return@mapIndexed Result.success<Any>(existing)
                 }
                 val fragment = fm.fragmentFactory.instantiate(activity.classLoader, cls)
-                fm.beginTransaction().replace(container.id, fragment, IncludeResolver.FRAGMENT_TAG_PREFIX + cls).commitNowAllowingStateLoss()
+                fm
+                    .beginTransaction()
+                    .replace(
+                        container.id,
+                        fragment,
+                        IncludeResolver.FRAGMENT_TAG_PREFIX + cls,
+                    ).commitNowAllowingStateLoss()
                 Result.success<Any>(fragment)
             } catch (t: Exception) {
                 Result.failure(t)

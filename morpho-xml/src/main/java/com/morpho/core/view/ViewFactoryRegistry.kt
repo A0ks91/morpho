@@ -11,10 +11,16 @@ public object ViewFactoryRegistry {
     private val dynamic = ConcurrentHashMap<String, ViewAdapter<out View>>()
     private val classAdapters = ConcurrentHashMap<Class<*>, ViewAdapter<out View>>()
 
-    public fun register(type: String, adapter: ViewAdapter<out View>) {
+    public fun register(
+        type: String,
+        adapter: ViewAdapter<out View>,
+    ) {
         val idx = builtinIndex(type)
-        if (idx >= 0) builtin[idx] = adapter
-        else dynamic[type] = adapter
+        if (idx >= 0) {
+            builtin[idx] = adapter
+        } else {
+            dynamic[type] = adapter
+        }
         // Per-class resolutions cached before this registration are stale now.
         classLookupCache.clear()
     }
@@ -75,52 +81,53 @@ public object ViewFactoryRegistry {
         classLookupCache.clear()
     }
 
-    private fun builtinIndex(type: String): Int = when (type) {
-        // Basic views (0-7)
-        "TextView" -> 0
-        "LinearLayout" -> 1
-        "ImageView" -> 2
-        "Button" -> 3
-        "ScrollView" -> 4
-        "RecyclerView" -> 5
-        "FrameLayout" -> 6
-        "MorphoTextureView" -> 7
+    private fun builtinIndex(type: String): Int =
+        when (type) {
+            // Basic views (0-7)
+            "TextView" -> 0
+            "LinearLayout" -> 1
+            "ImageView" -> 2
+            "Button" -> 3
+            "ScrollView" -> 4
+            "RecyclerView" -> 5
+            "FrameLayout" -> 6
+            "MorphoTextureView" -> 7
 
-        // Layout containers (8-15)
-        "ConstraintLayout" -> 8
-        "CoordinatorLayout" -> 9
-        "GridLayout" -> 10
-        "HorizontalScrollView" -> 11
-        "NestedScrollView" -> 12
-        "ViewPager2" -> 13
-        "Toolbar" -> 14
-        "TabLayout" -> 15
+            // Layout containers (8-15)
+            "ConstraintLayout" -> 8
+            "CoordinatorLayout" -> 9
+            "GridLayout" -> 10
+            "HorizontalScrollView" -> 11
+            "NestedScrollView" -> 12
+            "ViewPager2" -> 13
+            "Toolbar" -> 14
+            "TabLayout" -> 15
 
-        // Material & advanced widgets (16-23)
-        "CardView" -> 16
-        "Chip" -> 17
-        "ChipGroup" -> 18
-        "MaterialButton" -> 19
-        "ExtendedFloatingActionButton" -> 20
-        "BottomNavigationView" -> 21
-        "SwitchCompat" -> 22
-        "ProgressBar" -> 23
+            // Material & advanced widgets (16-23)
+            "CardView" -> 16
+            "Chip" -> 17
+            "ChipGroup" -> 18
+            "MaterialButton" -> 19
+            "ExtendedFloatingActionButton" -> 20
+            "BottomNavigationView" -> 21
+            "SwitchCompat" -> 22
+            "ProgressBar" -> 23
 
-        // Legacy & specialized (24-31)
-        "ListView" -> 24
-        "GridView" -> 25
-        "RatingBar" -> 26
-        "WebView" -> 27
-        "TextInputLayout" -> 28
-        "ComposeView" -> 29
-        "MorphoOptimizedViewGroup" -> 30
-        // Index 31 reserved for future use
+            // Legacy & specialized (24-31)
+            "ListView" -> 24
+            "GridView" -> 25
+            "RatingBar" -> 26
+            "WebView" -> 27
+            "TextInputLayout" -> 28
+            "ComposeView" -> 29
+            "MorphoOptimizedViewGroup" -> 30
+            // Index 31 reserved for future use
 
-        // Additional widget adapters (32-34)
-        "NumberPicker" -> 32
-        "TimePicker" -> 33
-        "DatePicker" -> 34
+            // Additional widget adapters (32-34)
+            "NumberPicker" -> 32
+            "TimePicker" -> 33
+            "DatePicker" -> 34
 
-        else -> -1
-    }
+            else -> -1
+        }
 }

@@ -3,60 +3,79 @@ package com.morpho.compose.nativeui
 import com.morpho.core.parser.LayoutNode
 
 public object NativeMapper {
-    public fun map(node: LayoutNode, onUnsupported: (String) -> Unit = {}): NativeSpec {
+    public fun map(
+        node: LayoutNode,
+        onUnsupported: (String) -> Unit = {},
+    ): NativeSpec {
         val a = node.attributes.orEmpty()
         val lp = node.layoutParams.orEmpty()
+
         fun p(key: String): Any? = lp[key] ?: a[key]
         val visibility = (a["visibility"] as? String)?.lowercase()
-        val style = NativeSpec.Style(
-            backgroundArgb = color(a["background"]),
-            alpha = (a["alpha"] as? Number)?.toFloat() ?: (a["alpha"] as? String)?.toFloatOrNull() ?: 1f,
-            visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
-            fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
-            fillHeight = (p("height") as? String)?.lowercase() == "match_parent",
-            widthDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("width")),
-            heightDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("height")),
-            weight = dp(p("weight")),
-            marginDp = dp(p("margin")),
-            margin = insets("margin", ::p),
-            padding = insets("padding", ::p),
-            cornerDp = dp(a["cornerRadius"]),
-            strokeArgb = color(a["strokeColor"]),
-            strokeDp = dp(a["strokeWidth"]),
-            elevationDp = dp(a["elevation"]),
-            gradient = gradient(a["gradient"]),
-            pressedBackgroundArgb = color(a["backgroundPressed"]),
-            stateBackgrounds = StateSelector.STATES.mapNotNull { st ->
-                color(a["background" + st.replaceFirstChar { it.uppercase() }])?.let { st to it }
-            }.toMap(),
-            staticStates = if (StateSelector.STATES.none { a["background" + it.replaceFirstChar { c -> c.uppercase() }] != null }) emptySet() else buildSet {
-                if (a["enabled"] == false || a["enabled"] == "false") add("disabled")
-                if (a["selected"] == true || a["selected"] == "true") add("selected")
-                if (a["checked"] == true || a["checked"] == "true") add("checked")
-            },
-            direction = when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
-                "rtl" -> NativeSpec.Direction.RTL
-                "ltr" -> NativeSpec.Direction.LTR
-                else -> NativeSpec.Direction.INHERIT
-            }
-        )
+        val style =
+            NativeSpec.Style(
+                backgroundArgb = color(a["background"]),
+                alpha = (a["alpha"] as? Number)?.toFloat() ?: (a["alpha"] as? String)?.toFloatOrNull() ?: 1f,
+                visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
+                fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
+                fillHeight = (p("height") as? String)?.lowercase() == "match_parent",
+                widthDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("width")),
+                heightDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("height")),
+                weight = dp(p("weight")),
+                marginDp = dp(p("margin")),
+                margin = insets("margin", ::p),
+                padding = insets("padding", ::p),
+                cornerDp = dp(a["cornerRadius"]),
+                strokeArgb = color(a["strokeColor"]),
+                strokeDp = dp(a["strokeWidth"]),
+                elevationDp = dp(a["elevation"]),
+                gradient = gradient(a["gradient"]),
+                pressedBackgroundArgb = color(a["backgroundPressed"]),
+                stateBackgrounds =
+                    StateSelector.STATES
+                        .mapNotNull { st ->
+                            color(a["background" + st.replaceFirstChar { it.uppercase() }])?.let { st to it }
+                        }.toMap(),
+                staticStates =
+                    if (StateSelector.STATES.none { a["background" + it.replaceFirstChar { c -> c.uppercase() }] != null }) {
+                        emptySet()
+                    } else {
+                        buildSet {
+                            if (a["enabled"] == false || a["enabled"] == "false") add("disabled")
+                            if (a["selected"] == true || a["selected"] == "true") add("selected")
+                            if (a["checked"] == true || a["checked"] == "true") add("checked")
+                        }
+                    },
+                direction =
+                    when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
+                        "rtl" -> NativeSpec.Direction.RTL
+                        "ltr" -> NativeSpec.Direction.LTR
+                        else -> NativeSpec.Direction.INHERIT
+                    },
+            )
         if (visibility == "gone") return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
         return if (style.isDefault || base is NativeSpec.Unsupported) base else NativeSpec.Styled(base, style)
     }
 
     /** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */
-    private fun insets(prefix: String, p: (String) -> Any?): NativeSpec.Insets {
+    private fun insets(
+        prefix: String,
+        p: (String) -> Any?,
+    ): NativeSpec.Insets {
         fun side(vararg keys: String): Float = keys.firstNotNullOfOrNull { k -> p(prefix + k)?.let(::dp) } ?: 0f
-        val h = side("Horizontal"); val v = side("Vertical")
-        val start = side("Start"); val end = side("End")
+        val h = side("Horizontal")
+        val v = side("Vertical")
+        val start = side("Start")
+        val end = side("End")
         // Horizontal is a symmetric shorthand; a logical side replaces it on that edge so it is not counted twice.
         return NativeSpec.Insets(
             left = side("Left").takeIf { it != 0f } ?: if (start != 0f) 0f else h,
             top = side("Top").takeIf { it != 0f } ?: v,
             right = side("Right").takeIf { it != 0f } ?: if (end != 0f) 0f else h,
             bottom = side("Bottom").takeIf { it != 0f } ?: v,
-            start = start, end = end
+            start = start,
+            end = end,
         )
     }
 
@@ -71,96 +90,137 @@ public object NativeMapper {
         return NativeSpec.Gradient(colors, angle)
     }
 
-    private fun mapBase(node: LayoutNode, onUnsupported: (String) -> Unit): NativeSpec {
+    private fun mapBase(
+        node: LayoutNode,
+        onUnsupported: (String) -> Unit,
+    ): NativeSpec {
         val a = node.attributes.orEmpty()
         val pad = dp(a["padding"])
         val gravity = a["gravity"]?.toString()?.lowercase().orEmpty()
-        fun kids() = node.children.orEmpty().map { map(it, onUnsupported) }
-            .filterNot { it is NativeSpec.Unsupported && it.type == "gone" }
+
+        fun kids() =
+            node.children
+                .orEmpty()
+                .map { map(it, onUnsupported) }
+                .filterNot { it is NativeSpec.Unsupported && it.type == "gone" }
         return when (node.type) {
             "LinearLayout" ->
-                if ((a["orientation"] as? String)?.lowercase() == "horizontal") NativeSpec.Row(kids(), pad, gravity)
-                else NativeSpec.Column(kids(), pad, gravity)
-            "ConstraintLayout" -> NativeSpec.ConstraintBox(
-                node.children.orEmpty().mapIndexedNotNull { i, child ->
-                    val spec = map(child, onUnsupported)
-                    if (spec is NativeSpec.Unsupported && spec.type == "gone") return@mapIndexedNotNull null
-                    val raw = child.layoutParams.orEmpty() + child.attributes.orEmpty()
-                    val norm = raw.entries.associate { (k, v) -> com.morpho.core.parser.LayoutKeys.normalize(k) to v }
-                    NativeSpec.ConstraintChild(
-                        id = child.id ?: "#$i",
-                        spec = spec,
-                        constraints = norm,
-                        matchWidth = (child.layoutParams?.get("width") ?: child.attributes?.get("width"))?.toString()?.trim()?.removeSuffix("dp") == "0",
-                        matchHeight = (child.layoutParams?.get("height") ?: child.attributes?.get("height"))?.toString()?.trim()?.removeSuffix("dp") == "0",
-                        kind = child.type
-                    )
-                },
-                pad
-            )
+                if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
+                    NativeSpec.Row(kids(), pad, gravity)
+                } else {
+                    NativeSpec.Column(kids(), pad, gravity)
+                }
+            "ConstraintLayout" ->
+                NativeSpec.ConstraintBox(
+                    node.children.orEmpty().mapIndexedNotNull { i, child ->
+                        val spec = map(child, onUnsupported)
+                        if (spec is NativeSpec.Unsupported && spec.type == "gone") return@mapIndexedNotNull null
+                        val raw = child.layoutParams.orEmpty() + child.attributes.orEmpty()
+                        val norm =
+                            raw.entries.associate { (k, v) ->
+                                com.morpho.core.parser.LayoutKeys
+                                    .normalize(k) to v
+                            }
+                        NativeSpec.ConstraintChild(
+                            id = child.id ?: "#$i",
+                            spec = spec,
+                            constraints = norm,
+                            matchWidth =
+                                (
+                                    child.layoutParams?.get(
+                                        "width",
+                                    ) ?: child.attributes?.get("width")
+                                )?.toString()?.trim()?.removeSuffix("dp") ==
+                                    "0",
+                            matchHeight =
+                                (
+                                    child.layoutParams?.get(
+                                        "height",
+                                    ) ?: child.attributes?.get("height")
+                                )?.toString()?.trim()?.removeSuffix("dp") ==
+                                    "0",
+                            kind = child.type,
+                        )
+                    },
+                    pad,
+                )
             "FrameLayout", "CardView" -> NativeSpec.Box(kids(), pad, gravity)
             "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad)
-            "TextView" -> NativeSpec.Text(
-                text = a["text"]?.toString().orEmpty(),
-                sizeSp = dp(a["textSize"]).takeIf { it > 0f },
-                colorArgb = color(a["textColor"]),
-                paddingDp = pad,
-                bold = a["textStyle"]?.toString()?.contains("bold") == true,
-                italic = a["textStyle"]?.toString()?.contains("italic") == true,
-                maxLines = dp(a["maxLines"]).toInt(),
-                gravity = gravity
-            )
-            "Button", "MaterialButton" -> NativeSpec.Button(
-                text = a["text"]?.toString().orEmpty(),
-                action = node.interaction?.get("onClick")?.action,
-                paddingDp = pad
-            )
-            "EditText", "TextInputEditText", "AppCompatEditText" -> NativeSpec.TextField(
-                text = a["text"]?.toString().orEmpty(),
-                hint = a["hint"]?.toString(),
-                action = node.interaction?.get("onTextChanged")?.action,
-                paddingDp = pad
-            )
-            "CheckBox" -> NativeSpec.CheckBox(
-                text = a["text"]?.toString().orEmpty(),
-                checked = a["checked"] == true || a["checked"] == "true",
-                action = node.interaction?.get("onCheckedChanged")?.action,
-                paddingDp = pad
-            )
-            "Switch", "SwitchCompat", "MaterialSwitch" -> NativeSpec.Switch(
-                text = a["text"]?.toString().orEmpty(),
-                checked = a["checked"] == true || a["checked"] == "true",
-                action = node.interaction?.get("onCheckedChanged")?.action,
-                paddingDp = pad
-            )
-            "SeekBar", "Slider" -> NativeSpec.Slider(
-                value = dp(a["progress"]).takeIf { it > 0f } ?: dp(a["value"]),
-                valueFrom = dp(a["valueFrom"]),
-                valueTo = dp(a["valueTo"]).takeIf { it > 0f } ?: dp(a["max"]).takeIf { it > 0f } ?: 100f,
-                action = node.interaction?.get("onProgressChanged")?.action,
-                paddingDp = pad
-            )
+            "TextView" ->
+                NativeSpec.Text(
+                    text = a["text"]?.toString().orEmpty(),
+                    sizeSp = dp(a["textSize"]).takeIf { it > 0f },
+                    colorArgb = color(a["textColor"]),
+                    paddingDp = pad,
+                    bold = a["textStyle"]?.toString()?.contains("bold") == true,
+                    italic = a["textStyle"]?.toString()?.contains("italic") == true,
+                    maxLines = dp(a["maxLines"]).toInt(),
+                    gravity = gravity,
+                )
+            "Button", "MaterialButton" ->
+                NativeSpec.Button(
+                    text = a["text"]?.toString().orEmpty(),
+                    action = node.interaction?.get("onClick")?.action,
+                    paddingDp = pad,
+                )
+            "EditText", "TextInputEditText", "AppCompatEditText" ->
+                NativeSpec.TextField(
+                    text = a["text"]?.toString().orEmpty(),
+                    hint = a["hint"]?.toString(),
+                    action = node.interaction?.get("onTextChanged")?.action,
+                    paddingDp = pad,
+                )
+            "CheckBox" ->
+                NativeSpec.CheckBox(
+                    text = a["text"]?.toString().orEmpty(),
+                    checked = a["checked"] == true || a["checked"] == "true",
+                    action = node.interaction?.get("onCheckedChanged")?.action,
+                    paddingDp = pad,
+                )
+            "Switch", "SwitchCompat", "MaterialSwitch" ->
+                NativeSpec.Switch(
+                    text = a["text"]?.toString().orEmpty(),
+                    checked = a["checked"] == true || a["checked"] == "true",
+                    action = node.interaction?.get("onCheckedChanged")?.action,
+                    paddingDp = pad,
+                )
+            "SeekBar", "Slider" ->
+                NativeSpec.Slider(
+                    value = dp(a["progress"]).takeIf { it > 0f } ?: dp(a["value"]),
+                    valueFrom = dp(a["valueFrom"]),
+                    valueTo = dp(a["valueTo"]).takeIf { it > 0f } ?: dp(a["max"]).takeIf { it > 0f } ?: 100f,
+                    action = node.interaction?.get("onProgressChanged")?.action,
+                    paddingDp = pad,
+                )
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
                 val max = dp(a["max"]).takeIf { it > 0f } ?: 100f
                 NativeSpec.Progress(
                     fraction = (dp(a["progress"]) / max).coerceIn(0f, 1f),
-                    indeterminate = a["indeterminate"] == true || a["indeterminate"] == "true"
+                    indeterminate = a["indeterminate"] == true || a["indeterminate"] == "true",
                 )
             }
-            "RadioButton" -> NativeSpec.RadioButton(
-                text = a["text"]?.toString().orEmpty(),
-                checked = a["checked"] == true || a["checked"] == "true",
-                action = node.interaction?.get("onCheckedChanged")?.action,
-                paddingDp = pad
-            )
-            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" -> NativeSpec.AppBar(
-                title = a["title"]?.toString().orEmpty(),
-                subtitle = a["subtitle"]?.toString(),
-                items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
-                bottom = node.type == "BottomAppBar",
-                action = node.interaction?.get("onMenuItemClick")?.action,
-                paddingDp = pad
-            )
+            "RadioButton" ->
+                NativeSpec.RadioButton(
+                    text = a["text"]?.toString().orEmpty(),
+                    checked = a["checked"] == true || a["checked"] == "true",
+                    action = node.interaction?.get("onCheckedChanged")?.action,
+                    paddingDp = pad,
+                )
+            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->
+                NativeSpec.AppBar(
+                    title = a["title"]?.toString().orEmpty(),
+                    subtitle = a["subtitle"]?.toString(),
+                    items =
+                        a["menuItems"]
+                            ?.toString()
+                            ?.split(',')
+                            ?.map { it.trim() }
+                            ?.filter { it.isNotEmpty() }
+                            .orEmpty(),
+                    bottom = node.type == "BottomAppBar",
+                    action = node.interaction?.get("onMenuItemClick")?.action,
+                    paddingDp = pad,
+                )
             "View" -> NativeSpec.Box(emptyList(), pad)
             "RecyclerView", "ListView", "GridView" -> {
                 val manager = a["layoutManager"]?.toString()?.lowercase().orEmpty()
@@ -170,10 +230,23 @@ public object NativeMapper {
                     listId = node.id.orEmpty(),
                     template = node.children?.firstOrNull(),
                     kind = if (grid) NativeSpec.ListKind.GRID else NativeSpec.ListKind.LINEAR,
-                    spans = if (grid) (if (node.type == "GridView") dp(a["numColumns"]).toInt().coerceAtLeast(1).takeIf { a.containsKey("numColumns") } ?: spans else spans) else 1,
+                    spans =
+                        if (grid) {
+                            (
+                                if (node.type ==
+                                    "GridView"
+                                ) {
+                                    dp(a["numColumns"]).toInt().coerceAtLeast(1).takeIf { a.containsKey("numColumns") } ?: spans
+                                } else {
+                                    spans
+                                }
+                            )
+                        } else {
+                            1
+                        },
                     vertical = (a["orientation"]?.toString()?.lowercase() ?: "vertical") != "horizontal",
                     reverse = a["reverseLayout"] == true || a["reverseLayout"] == "true",
-                    paddingDp = pad
+                    paddingDp = pad,
                 )
             }
             "WebView" -> NativeSpec.WebView(a["url"]?.toString().orEmpty(), pad)
@@ -183,28 +256,44 @@ public object NativeMapper {
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
             "Guideline", "Barrier" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
-            "ImageView", "ImageButton" -> NativeSpec.Image(
-                drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),
-                contentDescription = a["contentDescription"]?.toString(),
-                widthDp = dp(a["width"]), heightDp = dp(a["height"]),
-                paddingDp = pad
-            )
-            else -> { onUnsupported(node.type); NativeSpec.Unsupported(node.type) }
+            "ImageView", "ImageButton" ->
+                NativeSpec.Image(
+                    drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),
+                    contentDescription = a["contentDescription"]?.toString(),
+                    widthDp = dp(a["width"]),
+                    heightDp = dp(a["height"]),
+                    paddingDp = pad,
+                )
+            else -> {
+                onUnsupported(node.type)
+                NativeSpec.Unsupported(node.type)
+            }
         }
     }
 
     /** "16", "16dp", "16sp", 16 -> 16f. Anything else, including NaN and Infinity, -> 0f. */
     @com.morpho.annot.MorphoInternalApi public fun dp(v: Any?): Float {
-        val raw = if (v is Number) v.toFloat() else {
-            val s = (v as? String)?.trim()?.lowercase() ?: return 0f
-            s.removeSuffix("dp").removeSuffix("sp").removeSuffix("dip").toFloatOrNull() ?: 0f
-        }
+        val raw =
+            if (v is Number) {
+                v.toFloat()
+            } else {
+                val s = (v as? String)?.trim()?.lowercase() ?: return 0f
+                s
+                    .removeSuffix("dp")
+                    .removeSuffix("sp")
+                    .removeSuffix("dip")
+                    .toFloatOrNull() ?: 0f
+            }
         return if (raw.isFinite()) raw else 0f
     }
 
     @com.morpho.annot.MorphoInternalApi public fun color(v: Any?): Int? {
         val s = (v as? String)?.trim() ?: return null
         if (!s.startsWith("#")) return null
-        return try { android.graphics.Color.parseColor(s) } catch (e: IllegalArgumentException) { null }
+        return try {
+            android.graphics.Color.parseColor(s)
+        } catch (e: IllegalArgumentException) {
+            null
+        }
     }
 }

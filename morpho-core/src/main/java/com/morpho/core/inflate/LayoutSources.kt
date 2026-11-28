@@ -20,7 +20,11 @@ import java.io.InputStream
         val assets = context.applicationContext.assets
         opener = { name ->
             listOf(name, "$name.json", "$name.mml", "$name.xml").firstNotNullOfOrNull { n ->
-                try { assets.open(n) } catch (e: java.io.IOException) { null }
+                try {
+                    assets.open(n)
+                } catch (e: java.io.IOException) {
+                    null
+                }
             }
         }
     }
@@ -28,8 +32,13 @@ import java.io.InputStream
     public fun load(name: String): LayoutNode? {
         val open = opener ?: return null
         val bytes = open(name)?.use { it.readBytes() } ?: return null
-        return try { MoshiStreamingParser().parse(bytes.inputStream()) }
-        catch (e: Exception) { MorphoMlParser().parse(String(bytes, Charsets.UTF_8)) }
+        return try {
+            MoshiStreamingParser().parse(bytes.inputStream())
+        } catch (
+            e: Exception,
+        ) {
+            MorphoMlParser().parse(String(bytes, Charsets.UTF_8))
+        }
     }
 
     /** Expands include, ViewStub and fragment nodes. Returns [node] itself when it has none. */

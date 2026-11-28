@@ -18,21 +18,32 @@ package com.morpho.core.parser
     public const val FRAGMENT_TAG_PREFIX: String = "morpho.fragment:"
     public const val MAX_DEPTH: Int = 16
 
-    public class Result(public val root: LayoutNode, public val warnings: List<String>)
+    public class Result(
+        public val root: LayoutNode,
+        public val warnings: List<String>,
+    )
 
     public fun needsExpansion(node: LayoutNode): Boolean =
-        node.type == "Include" || node.type == "ViewStub" || node.type == "Fragment" ||
+        node.type == "Include" ||
+            node.type == "ViewStub" ||
+            node.type == "Fragment" ||
             node.children?.any { needsExpansion(it) } == true
 
-    public fun layoutName(raw: Any?): String? =
-        (raw as? String)?.trim()?.removePrefix("@layout/")?.takeIf { it.isNotEmpty() }
+    public fun layoutName(raw: Any?): String? = (raw as? String)?.trim()?.removePrefix("@layout/")?.takeIf { it.isNotEmpty() }
 
-    public fun expand(root: LayoutNode, loader: (String) -> LayoutNode?): Result {
+    public fun expand(
+        root: LayoutNode,
+        loader: (String) -> LayoutNode?,
+    ): Result {
         val warnings = ArrayList<String>()
         return Result(walk(root, loader, ArrayList(), warnings), warnings)
     }
 
-    private fun placeholder(from: LayoutNode, tag: String?, hidden: Boolean): LayoutNode {
+    private fun placeholder(
+        from: LayoutNode,
+        tag: String?,
+        hidden: Boolean,
+    ): LayoutNode {
         val attrs = HashMap<String, Any>()
         if (tag != null) attrs["tag"] = tag
         if (hidden) attrs["visibility"] = "gone"
@@ -40,7 +51,12 @@ package com.morpho.core.parser
         return LayoutNode(type = "FrameLayout", id = from.id, attributes = attrs.ifEmpty { null }, layoutParams = from.layoutParams)
     }
 
-    private fun walk(node: LayoutNode, loader: (String) -> LayoutNode?, stack: ArrayList<String>, warnings: MutableList<String>): LayoutNode {
+    private fun walk(
+        node: LayoutNode,
+        loader: (String) -> LayoutNode?,
+        stack: ArrayList<String>,
+        warnings: MutableList<String>,
+    ): LayoutNode {
         when (node.type) {
             "ViewStub" -> {
                 val name = layoutName(node.attributes?.get("layout"))
@@ -54,21 +70,52 @@ package com.morpho.core.parser
             }
             "Include" -> {
                 val name = layoutName(node.attributes?.get("layout"))
-                if (name == null) { warnings.add("Include has no layout"); return placeholder(node, null, false) }
-                if (name in stack) { warnings.add("Include cycle: ${(stack + name).joinToString(" -> ")}"); return placeholder(node, null, false) }
-                if (stack.size >= MAX_DEPTH) { warnings.add("Include nesting deeper than $MAX_DEPTH at '$name'"); return placeholder(node, null, false) }
-                val loaded = try { loader(name) } catch (e: Exception) { null }
-                if (loaded == null) { warnings.add("Include '$name' could not be loaded"); return placeholder(node, null, false) }
+                if (name == null) {
+                    warnings.add("Include has no layout")
+                    return placeholder(node, null, false)
+                }
+                if (name in
+                    stack
+                ) {
+                    warnings.add("Include cycle: ${(stack + name).joinToString(" -> ")}")
+                    return placeholder(node, null, false)
+                }
+                if (stack.size >=
+                    MAX_DEPTH
+                ) {
+                    warnings.add("Include nesting deeper than $MAX_DEPTH at '$name'")
+                    return placeholder(node, null, false)
+                }
+                val loaded =
+                    try {
+                        loader(name)
+                    } catch (e: Exception) {
+                        null
+                    }
+                if (loaded == null) {
+                    warnings.add("Include '$name' could not be loaded")
+                    return placeholder(node, null, false)
+                }
                 stack.add(name)
                 try {
                     val inner = walk(loaded, loader, stack, warnings)
                     val vis = node.attributes?.get("visibility")
                     return inner.copy(
                         id = node.id ?: inner.id,
-                        layoutParams = if (node.layoutParams.isNullOrEmpty()) inner.layoutParams else (inner.layoutParams.orEmpty() + node.layoutParams),
-                        attributes = if (vis != null) inner.attributes.orEmpty() + ("visibility" to vis) else inner.attributes
+                        layoutParams =
+                            if (node.layoutParams.isNullOrEmpty()) {
+                                inner.layoutParams
+                            } else {
+                                (
+                                    inner.layoutParams.orEmpty() +
+                                        node.layoutParams
+                                )
+                            },
+                        attributes = if (vis != null) inner.attributes.orEmpty() + ("visibility" to vis) else inner.attributes,
                     )
-                } finally { stack.removeAt(stack.size - 1) }
+                } finally {
+                    stack.removeAt(stack.size - 1)
+                }
             }
         }
         val kids = node.children ?: return node

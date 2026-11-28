@@ -15,9 +15,19 @@ import com.morpho.core.render.ResourceResolver
  * chips, text fields) keep their own handling, except for gradient and state colors.
  */
 @com.morpho.annot.MorphoInternalApi public object ShapeApplier {
-    private val STATE_ATTRS = intArrayOf(Attr.BACKGROUND_DISABLED, Attr.BACKGROUND_PRESSED, Attr.BACKGROUND_FOCUSED, Attr.BACKGROUND_SELECTED, Attr.BACKGROUND_CHECKED)
+    private val STATE_ATTRS =
+        intArrayOf(
+            Attr.BACKGROUND_DISABLED,
+            Attr.BACKGROUND_PRESSED,
+            Attr.BACKGROUND_FOCUSED,
+            Attr.BACKGROUND_SELECTED,
+            Attr.BACKGROUND_CHECKED,
+        )
 
-    public fun apply(view: View, bp: ViewBlueprint): Boolean {
+    public fun apply(
+        view: View,
+        bp: ViewBlueprint,
+    ): Boolean {
         val gradient = bp.string(Attr.GRADIENT)?.let { parseGradient(it) }
         val states = STATE_ATTRS.map { if (bp.hasAttr(it)) bp.getIntAttr(it) else null }
         val owns = !isMaterialShapeOwner(view)
@@ -28,14 +38,27 @@ import com.morpho.core.render.ResourceResolver
         val corner = if (bp.hasAttr(Attr.CORNER_RADIUS)) bp.getIntAttr(Attr.CORNER_RADIUS).toFloat() else 0f
         val strokeW = if (bp.hasAttr(Attr.STROKE_WIDTH)) bp.getIntAttr(Attr.STROKE_WIDTH) else 0
         val strokeC = if (bp.hasAttr(Attr.STROKE_COLOR)) bp.getIntAttr(Attr.STROKE_COLOR) else null
-        fun shape(color: Int?, g: Pair<IntArray, Float>?): Drawable = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = corner
-            if (g != null) { orientation = orientationFor(g.second); colors = g.first } else if (color != null) setColor(color)
-            if (strokeW > 0 && strokeC != null) setStroke(strokeW, strokeC)
-        }
+
+        fun shape(
+            color: Int?,
+            g: Pair<IntArray, Float>?,
+        ): Drawable =
+            GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = corner
+                if (g != null) {
+                    orientation = orientationFor(g.second)
+                    colors = g.first
+                } else if (color != null) {
+                    setColor(color)
+                }
+                if (strokeW > 0 && strokeC != null) setStroke(strokeW, strokeC)
+            }
         val base = shape(fill, gradient)
-        if (states.all { it == null }) { view.background = base; return true }
+        if (states.all { it == null }) {
+            view.background = base
+            return true
+        }
         val list = StateListDrawable()
         states[0]?.let { list.addState(intArrayOf(-android.R.attr.state_enabled), shape(it, null)) }
         states[1]?.let { list.addState(intArrayOf(android.R.attr.state_pressed), shape(it, null)) }
@@ -51,7 +74,10 @@ import com.morpho.core.render.ResourceResolver
         val n = v.javaClass.name
         if (n.startsWith("com.google.android.material.")) return true
         var c: Class<*>? = v.javaClass
-        while (c != null) { if (c.name == "androidx.cardview.widget.CardView") return true; c = c.superclass }
+        while (c != null) {
+            if (c.name == "androidx.cardview.widget.CardView") return true
+            c = c.superclass
+        }
         return false
     }
 

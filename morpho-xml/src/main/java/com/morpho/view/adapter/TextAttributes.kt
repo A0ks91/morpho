@@ -12,7 +12,10 @@ import com.morpho.core.render.Attr
  * other TextView subclasses. Only attributes present in the blueprint are applied.
  */
 @com.morpho.annot.MorphoInternalApi public object TextAttributes {
-    public fun apply(view: TextView, bp: ViewBlueprint) {
+    public fun apply(
+        view: TextView,
+        bp: ViewBlueprint,
+    ) {
         // First: setInputType resets single-line state, so maxLines/singleLine must come after it.
         if (bp.hasAttr(Attr.INPUT_TYPE)) {
             val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
@@ -33,7 +36,7 @@ import com.morpho.core.render.Attr
         if (bp.hasAttr(Attr.LINE_SPACING_EXTRA) || bp.hasAttr(Attr.LINE_SPACING_MULTIPLIER)) {
             view.setLineSpacing(
                 bp.floatOrNull(Attr.LINE_SPACING_EXTRA) ?: view.lineSpacingExtra,
-                bp.floatOrNull(Attr.LINE_SPACING_MULTIPLIER) ?: view.lineSpacingMultiplier
+                bp.floatOrNull(Attr.LINE_SPACING_MULTIPLIER) ?: view.lineSpacingMultiplier,
             )
         }
         bp.string(Attr.TEXT_STYLE)?.let { view.setTypeface(view.typeface, parseStyle(it)) }
@@ -43,7 +46,7 @@ import com.morpho.core.render.Attr
                 bp.floatOrNull(Attr.SHADOW_RADIUS) ?: 0f,
                 bp.floatOrNull(Attr.SHADOW_DX) ?: 0f,
                 bp.floatOrNull(Attr.SHADOW_DY) ?: 0f,
-                bp.intOrNull(Attr.SHADOW_COLOR) ?: 0
+                bp.intOrNull(Attr.SHADOW_COLOR) ?: 0,
             )
         }
         bp.intOrNull(Attr.MAX_LENGTH)?.let { max ->
@@ -53,12 +56,19 @@ import com.morpho.core.render.Attr
         bp.flag(Attr.CURSOR_VISIBLE)?.let { view.isCursorVisible = it }
         bp.string(Attr.IME_OPTIONS)?.let { v ->
             var o = 0
-            for (p in v.split('|')) o = o or when (p.trim()) {
-                "actionNone" -> android.view.inputmethod.EditorInfo.IME_ACTION_NONE; "actionGo" -> android.view.inputmethod.EditorInfo.IME_ACTION_GO
-                "actionSearch" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH; "actionSend" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEND
-                "actionNext" -> android.view.inputmethod.EditorInfo.IME_ACTION_NEXT; "actionDone" -> android.view.inputmethod.EditorInfo.IME_ACTION_DONE
-                "flagNoExtractUi" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI; "flagNoFullscreen" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
-                else -> 0
+            for (p in v.split('|')) {
+                o = o or
+                    when (p.trim()) {
+                        "actionNone" -> android.view.inputmethod.EditorInfo.IME_ACTION_NONE
+                        "actionGo" -> android.view.inputmethod.EditorInfo.IME_ACTION_GO
+                        "actionSearch" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+                        "actionSend" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+                        "actionNext" -> android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+                        "actionDone" -> android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                        "flagNoExtractUi" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                        "flagNoFullscreen" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
+                        else -> 0
+                    }
             }
             if (o != 0) view.imeOptions = o
         }
@@ -75,10 +85,16 @@ import com.morpho.core.render.Attr
         bp.intOrNull(Attr.LINES)?.let { view.setLines(it) }
         bp.string(Attr.AUTO_LINK)?.let { v ->
             var mask = 0
-            for (p in v.split('|')) mask = mask or when (p.trim().lowercase()) {
-                "web" -> android.text.util.Linkify.WEB_URLS; "email" -> android.text.util.Linkify.EMAIL_ADDRESSES
-                "phone" -> android.text.util.Linkify.PHONE_NUMBERS; "map" -> android.text.util.Linkify.MAP_ADDRESSES
-                "all" -> android.text.util.Linkify.ALL; else -> 0
+            for (p in v.split('|')) {
+                mask = mask or
+                    when (p.trim().lowercase()) {
+                        "web" -> android.text.util.Linkify.WEB_URLS
+                        "email" -> android.text.util.Linkify.EMAIL_ADDRESSES
+                        "phone" -> android.text.util.Linkify.PHONE_NUMBERS
+                        "map" -> android.text.util.Linkify.MAP_ADDRESSES
+                        "all" -> android.text.util.Linkify.ALL
+                        else -> 0
+                    }
             }
             if (mask != 0) view.autoLinkMask = mask
         }
@@ -88,9 +104,11 @@ import com.morpho.core.render.Attr
 
     public fun parseStyle(s: String): Int {
         var style = Typeface.NORMAL
-        for (part in s.split('|')) when (part.trim().lowercase()) {
-            "bold" -> style = style or Typeface.BOLD
-            "italic" -> style = style or Typeface.ITALIC
+        for (part in s.split('|')) {
+            when (part.trim().lowercase()) {
+                "bold" -> style = style or Typeface.BOLD
+                "italic" -> style = style or Typeface.ITALIC
+            }
         }
         return style
     }
@@ -100,22 +118,23 @@ import com.morpho.core.render.Attr
         var type = 0
         var known = false
         for (part in s.split('|')) {
-            val v = when (part.trim()) {
-                "text" -> InputType.TYPE_CLASS_TEXT
-                "textEmailAddress" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-                "textPassword" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                "textMultiLine" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                "textPersonName" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
-                "textUri" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-                "number" -> InputType.TYPE_CLASS_NUMBER
-                "numberDecimal" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-                "numberSigned" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
-                "numberPassword" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-                "phone" -> InputType.TYPE_CLASS_PHONE
-                "datetime" -> InputType.TYPE_CLASS_DATETIME
-                "none" -> InputType.TYPE_NULL
-                else -> continue
-            }
+            val v =
+                when (part.trim()) {
+                    "text" -> InputType.TYPE_CLASS_TEXT
+                    "textEmailAddress" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                    "textPassword" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    "textMultiLine" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    "textPersonName" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+                    "textUri" -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+                    "number" -> InputType.TYPE_CLASS_NUMBER
+                    "numberDecimal" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    "numberSigned" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED
+                    "numberPassword" -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                    "phone" -> InputType.TYPE_CLASS_PHONE
+                    "datetime" -> InputType.TYPE_CLASS_DATETIME
+                    "none" -> InputType.TYPE_NULL
+                    else -> continue
+                }
             known = true
             type = type or v
         }

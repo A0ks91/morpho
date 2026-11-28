@@ -3,8 +3,11 @@ package com.morpho.core.parser
 import java.io.InputStream
 
 /** Syntax error in a MorphoML document, with a 1-based position. */
-public class MorphoMlException(message: String, public val line: Int, public val column: Int) :
-    IllegalArgumentException("$message (line $line, column $column)")
+public class MorphoMlException(
+    message: String,
+    public val line: Int,
+    public val column: Int,
+) : IllegalArgumentException("$message (line $line, column $column)")
 
 /**
  * Parser for MorphoML, Morpho's own layout language (see docs/LANGUAGE.md).
@@ -20,13 +23,13 @@ public class MorphoMlException(message: String, public val line: Int, public val
  * objects. The only allocations are the nodes and their small maps.
  */
 public class MorphoMlParser : LayoutParser {
-
-    override fun parse(inputStream: InputStream): LayoutNode =
-        parse(String(inputStream.readBytes(), Charsets.UTF_8))
+    override fun parse(inputStream: InputStream): LayoutNode = parse(String(inputStream.readBytes(), Charsets.UTF_8))
 
     public fun parse(source: String): LayoutNode = Cursor(source).document()
 
-    private class Cursor(private val s: String) {
+    private class Cursor(
+        private val s: String,
+    ) {
         private var i = 0
 
         fun document(): LayoutNode {
@@ -43,27 +46,35 @@ public class MorphoMlParser : LayoutParser {
             if (depth >= MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max $MAX_LAYOUT_DEPTH)")
             depth++
             try {
-            val name = identifier() ?: fail("Expected a view type such as Column or Text")
-            val b = NodeBuilder(MorphoMlVocabulary.typeFor(name))
-            MorphoMlVocabulary.defaultsFor(name)?.let { (k, v) -> b.attributes[k] = v }
-            skipTrivia()
-            if (peek() == '(') { i++; args(b) }
-            skipTrivia()
-            if (peek() == '{') {
-                i++
-                val kids = ArrayList<LayoutNode>(4)
-                while (true) {
-                    skipTrivia()
-                    when (peek()) {
-                        '}' -> { i++; break }
-                        EOF -> fail("Missing '}' for the block opened by $name")
-                        else -> kids += node()
-                    }
+                val name = identifier() ?: fail("Expected a view type such as Column or Text")
+                val b = NodeBuilder(MorphoMlVocabulary.typeFor(name))
+                MorphoMlVocabulary.defaultsFor(name)?.let { (k, v) -> b.attributes[k] = v }
+                skipTrivia()
+                if (peek() == '(') {
+                    i++
+                    args(b)
                 }
-                b.children = kids
+                skipTrivia()
+                if (peek() == '{') {
+                    i++
+                    val kids = ArrayList<LayoutNode>(4)
+                    while (true) {
+                        skipTrivia()
+                        when (peek()) {
+                            '}' -> {
+                                i++
+                                break
+                            }
+                            EOF -> fail("Missing '}' for the block opened by $name")
+                            else -> kids += node()
+                        }
+                    }
+                    b.children = kids
+                }
+                return b.build()
+            } finally {
+                depth--
             }
-            return b.build()
-            } finally { depth-- }
         }
 
         private fun args(b: NodeBuilder) {
@@ -71,9 +82,15 @@ public class MorphoMlParser : LayoutParser {
             while (true) {
                 skipTrivia()
                 when (peek()) {
-                    ')' -> { i++; return }
+                    ')' -> {
+                        i++
+                        return
+                    }
                     EOF -> fail("Missing ')'")
-                    ',' -> { i++; continue }
+                    ',' -> {
+                        i++
+                        continue
+                    }
                 }
                 val start = i
                 val maybeName = if (peek() != '"') identifier() else null
@@ -99,9 +116,13 @@ public class MorphoMlParser : LayoutParser {
             var depth = 0
             while (i < s.length) {
                 val ch = s[i]
-                if (ch == '{' && i > start && s[i - 1] == '@') depth++
-                else if (ch == '}' && depth > 0) depth--
-                else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || ch.isWhitespace())) break
+                if (ch == '{' && i > start && s[i - 1] == '@') {
+                    depth++
+                } else if (ch == '}' && depth > 0) {
+                    depth--
+                } else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || ch.isWhitespace())) {
+                    break
+                }
                 i++
             }
             if (depth != 0) fail("Missing '}' in binding expression")
@@ -115,7 +136,11 @@ public class MorphoMlParser : LayoutParser {
             var j = i
             while (j < s.length) {
                 val ch = s[j]
-                if (ch == '"') { val out = s.substring(i, j); i = j + 1; return out }
+                if (ch == '"') {
+                    val out = s.substring(i, j)
+                    i = j + 1
+                    return out
+                }
                 if (ch == '\\') break
                 j++
             }
@@ -148,7 +173,11 @@ public class MorphoMlParser : LayoutParser {
                     "str" -> return body
                     "int" -> return body.toIntOrNull() ?: fail("'$body' is not a valid int")
                     "float" -> return body.toFloatOrNull() ?: fail("'$body' is not a valid float")
-                    "bool" -> return when (body) { "true" -> true; "false" -> false; else -> fail("'$body' is not a valid bool") }
+                    "bool" -> return when (body) {
+                        "true" -> true
+                        "false" -> false
+                        else -> fail("'$body' is not a valid bool")
+                    }
                 }
             }
             if (w == "true") return true
@@ -170,16 +199,21 @@ public class MorphoMlParser : LayoutParser {
 
         private fun peek(): Char = if (i < s.length) s[i] else EOF
 
-        private fun skipSpaces() { while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++ }
+        private fun skipSpaces() {
+            while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+        }
 
         /** Whitespace and // comments. */
         private fun skipTrivia() {
             while (i < s.length) {
                 val ch = s[i]
-                if (ch.isWhitespace()) i++
-                else if (ch == '/' && i + 1 < s.length && s[i + 1] == '/') {
+                if (ch.isWhitespace()) {
+                    i++
+                } else if (ch == '/' && i + 1 < s.length && s[i + 1] == '/') {
                     while (i < s.length && s[i] != '\n') i++
-                } else break
+                } else {
+                    break
+                }
             }
         }
 
@@ -187,13 +221,22 @@ public class MorphoMlParser : LayoutParser {
             var line = 1
             var col = 1
             val end = minOf(i, s.length)
-            for (k in 0 until end) { if (s[k] == '\n') { line++; col = 1 } else col++ }
+            for (k in 0 until end) {
+                if (s[k] == '\n') {
+                    line++
+                    col = 1
+                } else {
+                    col++
+                }
+            }
             throw MorphoMlException(msg, line, col)
         }
     }
 
     /** Routes each named argument to the right part of the node. */
-    private class NodeBuilder(val type: String) {
+    private class NodeBuilder(
+        val type: String,
+    ) {
         val attributes = HashMap<String, Any>(8)
         var layoutParams: HashMap<String, Any>? = null
         var bindings: HashMap<String, String>? = null
@@ -202,12 +245,20 @@ public class MorphoMlParser : LayoutParser {
         var id: String? = null
         var children: List<LayoutNode>? = null
 
-        fun put(rawName: String, v: Any) {
+        fun put(
+            rawName: String,
+            v: Any,
+        ) {
             val name = MorphoMlVocabulary.attrFor(rawName)
             when {
                 name == "id" -> id = v.toString()
                 name == "contentDescription" -> accessibilityDescription = v.toString()
-                name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) -> (layoutParams ?: HashMap<String, Any>().also { layoutParams = it })[name] = v
+                name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) ->
+                    (
+                        layoutParams
+                            ?: HashMap<String, Any>().also { layoutParams = it }
+                    )[name] =
+                        v
                 name in MorphoMlVocabulary.EVENTS -> {
                     val text = v.toString()
                     val colon = text.indexOf(':')
@@ -219,54 +270,122 @@ public class MorphoMlParser : LayoutParser {
             }
         }
 
-        fun build() = LayoutNode(
-            type = type,
-            id = id,
-            attributes = attributes.takeIf { it.isNotEmpty() },
-            layoutParams = layoutParams,
-            children = children,
-            interaction = interaction,
-            accessibility = accessibilityDescription?.let { AccessibilityMetadata(contentDescription = it) },
-            bindings = bindings
-        )
+        fun build() =
+            LayoutNode(
+                type = type,
+                id = id,
+                attributes = attributes.takeIf { it.isNotEmpty() },
+                layoutParams = layoutParams,
+                children = children,
+                interaction = interaction,
+                accessibility = accessibilityDescription?.let { AccessibilityMetadata(contentDescription = it) },
+                bindings = bindings,
+            )
     }
 
-    private companion object { const val EOF = '\u0000' }
+    private companion object {
+        const val EOF = '\u0000'
+    }
 }
 
 /** Names the language adds on top of the JSON format. */
 public object MorphoMlVocabulary {
-    private val TYPES = mapOf(
-        "Column" to "LinearLayout", "Row" to "LinearLayout", "Box" to "FrameLayout",
-        "Text" to "TextView", "Image" to "ImageView", "Scroll" to "ScrollView"
-    )
+    private val TYPES =
+        mapOf(
+            "Column" to "LinearLayout",
+            "Row" to "LinearLayout",
+            "Box" to "FrameLayout",
+            "Text" to "TextView",
+            "Image" to "ImageView",
+            "Scroll" to "ScrollView",
+        )
     private val ATTR_ALIASES = mapOf("size" to "textSize", "color" to "textColor")
 
-    public val LAYOUT_PARAMS: Set<String> = setOf("width", "height", "margin", "marginLeft", "marginTop", "marginRight", "marginBottom", "weight",
-        "marginStart", "marginEnd", "marginHorizontal", "marginVertical", "layoutGravity")
-    public val EVENTS: Set<String> = setOf(
-        "onClick", "onLongClick", "onFocusChange", "onTextChanged", "onTouch", "onKey", "onScrollChanged",
-        "onDoubleClick", "onDrag", "onHover", "onGenericMotion", "onCheckedChanged", "onEditorAction",
-        "onProgressChanged", "onItemSelected", "onBlur", "onFocusGained", "onAttach", "onDetach",
-        "onLayoutChange", "onContextClick", "onRefresh"
-    )
+    public val LAYOUT_PARAMS: Set<String> =
+        setOf(
+            "width",
+            "height",
+            "margin",
+            "marginLeft",
+            "marginTop",
+            "marginRight",
+            "marginBottom",
+            "weight",
+            "marginStart",
+            "marginEnd",
+            "marginHorizontal",
+            "marginVertical",
+            "layoutGravity",
+        )
+    public val EVENTS: Set<String> =
+        setOf(
+            "onClick",
+            "onLongClick",
+            "onFocusChange",
+            "onTextChanged",
+            "onTouch",
+            "onKey",
+            "onScrollChanged",
+            "onDoubleClick",
+            "onDrag",
+            "onHover",
+            "onGenericMotion",
+            "onCheckedChanged",
+            "onEditorAction",
+            "onProgressChanged",
+            "onItemSelected",
+            "onBlur",
+            "onFocusGained",
+            "onAttach",
+            "onDetach",
+            "onLayoutChange",
+            "onContextClick",
+            "onRefresh",
+        )
 
     private val PARENT_PARAM_PREFIXES = listOf("constraint", "constrain", "layout_")
-    private val PARENT_PARAMS = setOf("below", "above", "toLeftOf", "toRightOf", "toStartOf", "toEndOf", "alignParentTop",
-        "alignParentBottom", "alignParentLeft", "alignParentRight", "alignParentStart", "alignParentEnd",
-        "centerInParent", "centerHorizontal", "centerVertical", "alignTop", "alignBottom", "alignLeft", "alignRight",
-        "alignBaseline", "row", "column", "rowSpan", "columnSpan")
+    private val PARENT_PARAMS =
+        setOf(
+            "below",
+            "above",
+            "toLeftOf",
+            "toRightOf",
+            "toStartOf",
+            "toEndOf",
+            "alignParentTop",
+            "alignParentBottom",
+            "alignParentLeft",
+            "alignParentRight",
+            "alignParentStart",
+            "alignParentEnd",
+            "centerInParent",
+            "centerHorizontal",
+            "centerVertical",
+            "alignTop",
+            "alignBottom",
+            "alignLeft",
+            "alignRight",
+            "alignBaseline",
+            "row",
+            "column",
+            "rowSpan",
+            "columnSpan",
+        )
 
     /** Parent-specific layout params: constraints, relative rules, grid cells. */
     public fun isParentParam(name: String): Boolean = name in PARENT_PARAMS || PARENT_PARAM_PREFIXES.any { name.startsWith(it) }
 
     public fun typeFor(name: String): String = TYPES[name] ?: name
+
     public fun attrFor(name: String): String = ATTR_ALIASES[name] ?: name
+
     private val COLUMN_DEFAULT = "orientation" to "vertical"
     private val ROW_DEFAULT = "orientation" to "horizontal"
-    public fun defaultsFor(name: String): Pair<String, Any>? = when (name) {
-        "Column" -> COLUMN_DEFAULT
-        "Row" -> ROW_DEFAULT
-        else -> null
-    }
+
+    public fun defaultsFor(name: String): Pair<String, Any>? =
+        when (name) {
+            "Column" -> COLUMN_DEFAULT
+            "Row" -> ROW_DEFAULT
+            else -> null
+        }
 }

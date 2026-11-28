@@ -1,20 +1,19 @@
 package com.morpho.core.state
 
-import com.morpho.core.concurrent.DefaultMorphoDispatchers
 import android.content.Context
 import android.util.Log
+import com.morpho.core.concurrent.DefaultMorphoDispatchers
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
+import java.util.HashMap
 import java.util.zip.Deflater
 import java.util.zip.Inflater
-import java.util.HashMap
 
 /**
  * Persists state to disk as a Deflate-compressed stream, written to a temp file and renamed so a crash never leaves a truncated file.
@@ -23,15 +22,20 @@ import java.util.HashMap
     private val scope = CoroutineScope(DefaultMorphoDispatchers.io + SupervisorJob())
     private const val STATE_DIR = "morpho_state"
     private const val COMPRESSION_ENABLED = true
-    
+
     private val bufferThreadLocal = ThreadLocal<HashMap<String, ViewState>>()
     private val byteBufferThreadLocal = ThreadLocal<ByteArrayOutputStream>()
-    
-    private fun getBufferMap(): HashMap<String, ViewState> {
-        return bufferThreadLocal.get() ?: HashMap<String, ViewState>(64).also { bufferThreadLocal.set(it) }
-    }
 
-    public fun flushToDisk(context: Context, scopeName: String, state: Map<String, ViewState>) {
+    private fun getBufferMap(): HashMap<String, ViewState> =
+        bufferThreadLocal.get() ?: HashMap<String, ViewState>(64).also {
+            bufferThreadLocal.set(it)
+        }
+
+    public fun flushToDisk(
+        context: Context,
+        scopeName: String,
+        state: Map<String, ViewState>,
+    ) {
         // Snapshot now: callers reuse and clear their map right after this returns, and the write
         // below runs later on another thread (it used to see an emptied map).
         val snapshot = HashMap(state)
@@ -44,7 +48,10 @@ import java.util.HashMap
     }
 
     /** Writes to a temp file and renames, so a crash mid-write never leaves a truncated state file. */
-    @com.morpho.annot.MorphoInternalApi public fun writeAtomically(file: File, state: Map<String, ViewState>) {
+    @com.morpho.annot.MorphoInternalApi public fun writeAtomically(
+        file: File,
+        state: Map<String, ViewState>,
+    ) {
         val tmp = File(file.parentFile, file.name + ".tmp")
         DataOutputStream(tmp.outputStream().buffered()).use { dos ->
             if (COMPRESSION_ENABLED) {
@@ -60,11 +67,16 @@ import java.util.HashMap
                 }
             }
         }
-        if (!tmp.renameTo(file)) { file.delete(); if (!tmp.renameTo(file)) tmp.delete() }
+        if (!tmp.renameTo(file)) {
+            file.delete()
+            if (!tmp.renameTo(file)) tmp.delete()
+        }
     }
 
-    public fun readFromDisk(context: Context, scopeName: String): MutableMap<String, ViewState>? =
-        readFile(File(context.filesDir, "$STATE_DIR/$scopeName.state"))
+    public fun readFromDisk(
+        context: Context,
+        scopeName: String,
+    ): MutableMap<String, ViewState>? = readFile(File(context.filesDir, "$STATE_DIR/$scopeName.state"))
 
     @com.morpho.annot.MorphoInternalApi public fun readFile(file: File): MutableMap<String, ViewState>? {
         if (!file.exists()) return null

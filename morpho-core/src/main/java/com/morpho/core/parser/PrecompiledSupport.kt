@@ -9,7 +9,6 @@ import com.morpho.core.render.ResourceResolver
  * the runtime compiler exactly; keep them in sync with [BlueprintCompiler].
  */
 public object PrecompiledSupport {
-
     /** Same as BlueprintCompiler: GravityParser.parse, accepting names joined by `|`, numbers, or flags. */
     public fun gravity(value: Any?): Int = GravityParser.parse(value)
 
@@ -28,7 +27,7 @@ public object PrecompiledSupport {
     public fun compiled(
         blueprint: ViewBlueprint,
         table: Map<String, List<Array<String>>>?,
-        dataVariables: Map<String, String>?
+        dataVariables: Map<String, String>?,
     ): CompiledLayout {
         val out = LinkedHashMap<String, List<com.morpho.core.bind.BindingDeclaration>>()
         table?.forEach { (key, entries) ->
@@ -37,18 +36,36 @@ public object PrecompiledSupport {
                 if (e.size < 3) continue
                 val raw = e[1]
                 if (e[2] == "a") {
-                    if (!com.morpho.core.bind.ExpressionParser.hasExpression(raw)) continue
-                    val id = com.morpho.core.bind.ExpressionParser.idFor(e[0])
+                    if (!com.morpho.core.bind.ExpressionParser
+                            .hasExpression(raw)
+                    ) {
+                        continue
+                    }
+                    val id =
+                        com.morpho.core.bind.ExpressionParser
+                            .idFor(e[0])
                     com.morpho.core.bind.ExpressionParser.extractDeclarations(raw).forEach { (expr, twoWay) ->
-                        decls.add(com.morpho.core.bind.BindingDeclaration(id, expr, twoWay))
+                        decls.add(
+                            com.morpho.core.bind
+                                .BindingDeclaration(id, expr, twoWay),
+                        )
                     }
                 } else {
-                    val id = com.morpho.core.render.Attr.fromString(e[0])
+                    val id =
+                        com.morpho.core.render.Attr
+                            .fromString(e[0])
                     if (id == 0) continue
-                    val twoWay = com.morpho.core.bind.ExpressionParser.isTwoWay(raw)
-                    val clean = com.morpho.core.bind.ExpressionParser.stripTwoWay(raw)
+                    val twoWay =
+                        com.morpho.core.bind.ExpressionParser
+                            .isTwoWay(raw)
+                    val clean =
+                        com.morpho.core.bind.ExpressionParser
+                            .stripTwoWay(raw)
                     com.morpho.core.bind.ExpressionParser.extractExpressions(clean).forEach { expr ->
-                        decls.add(com.morpho.core.bind.BindingDeclaration(id, expr, twoWay))
+                        decls.add(
+                            com.morpho.core.bind
+                                .BindingDeclaration(id, expr, twoWay),
+                        )
                     }
                 }
             }

@@ -9,22 +9,43 @@ import kotlin.math.roundToInt
 
 /** Range access shared by Slider and RangeSlider (their common base class is package-private). */
 private class SliderOps(
-    val from: () -> Float, val setFrom: (Float) -> Unit,
-    val to: () -> Float, val setTo: (Float) -> Unit,
-    val step: () -> Float, val setStep: (Float) -> Unit,
+    val from: () -> Float,
+    val setFrom: (Float) -> Unit,
+    val to: () -> Float,
+    val setTo: (Float) -> Unit,
+    val step: () -> Float,
+    val setStep: (Float) -> Unit,
 )
 
-private fun ops(s: Slider) = SliderOps({ s.valueFrom }, { s.valueFrom = it }, { s.valueTo }, { s.valueTo = it }, { s.stepSize }, { s.stepSize = it })
-private fun ops(s: RangeSlider) = SliderOps({ s.valueFrom }, { s.valueFrom = it }, { s.valueTo }, { s.valueTo = it }, { s.stepSize }, { s.stepSize = it })
+private fun ops(s: Slider) =
+    SliderOps({ s.valueFrom }, { s.valueFrom = it }, { s.valueTo }, { s.valueTo = it }, { s.stepSize }, {
+        s.stepSize =
+            it
+    })
+
+private fun ops(s: RangeSlider) =
+    SliderOps({ s.valueFrom }, { s.valueFrom = it }, { s.valueTo }, { s.valueTo = it }, { s.stepSize }, {
+        s.stepSize =
+            it
+    })
 
 /** Material throws on a value outside the range or off a step, so clamp and snap first. */
 private object SliderRules {
-    fun applyRange(o: SliderOps, bp: ViewBlueprint) {
+    fun applyRange(
+        o: SliderOps,
+        bp: ViewBlueprint,
+    ) {
         val from = bp.getFloatOrNull(Attr.SLIDER_VALUE_FROM)
         val to = bp.getFloatOrNull(Attr.SLIDER_VALUE_TO)
         if (from != null && to != null) {
             // Order the writes so the intermediate range is never inverted.
-            if (from >= o.to()) { o.setTo(to); o.setFrom(from) } else { o.setFrom(from); o.setTo(to) }
+            if (from >= o.to()) {
+                o.setTo(to)
+                o.setFrom(from)
+            } else {
+                o.setFrom(from)
+                o.setTo(to)
+            }
         } else {
             from?.let { o.setFrom(it) }
             to?.let { o.setTo(it) }
@@ -33,8 +54,12 @@ private object SliderRules {
     }
 
     /** Clamps [v] into the slider's range and snaps it to the step grid. */
-    fun fit(o: SliderOps, v: Float): Float {
-        val from = o.from(); val to = o.to()
+    fun fit(
+        o: SliderOps,
+        v: Float,
+    ): Float {
+        val from = o.from()
+        val to = o.to()
         val c = v.coerceIn(from, to)
         val step = o.step()
         if (step <= 0f) return c
@@ -47,7 +72,11 @@ private fun ViewBlueprint.getFloatOrNull(id: Int): Float? =
 
 @com.morpho.annot.MorphoInternalApi public class SliderAdapter : ViewAdapter<Slider> {
     override fun createView(context: Context): Slider = Slider(context)
-    override fun applyAttributes(view: Slider, blueprint: ViewBlueprint) {
+
+    override fun applyAttributes(
+        view: Slider,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         val o = ops(view)
         SliderRules.applyRange(o, blueprint)
@@ -62,7 +91,11 @@ private fun ViewBlueprint.getFloatOrNull(id: Int): Float? =
 
 @com.morpho.annot.MorphoInternalApi public class RangeSliderAdapter : ViewAdapter<RangeSlider> {
     override fun createView(context: Context): RangeSlider = RangeSlider(context)
-    override fun applyAttributes(view: RangeSlider, blueprint: ViewBlueprint) {
+
+    override fun applyAttributes(
+        view: RangeSlider,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         val o = ops(view)
         SliderRules.applyRange(o, blueprint)

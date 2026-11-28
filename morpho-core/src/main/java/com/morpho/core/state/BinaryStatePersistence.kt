@@ -12,11 +12,15 @@ import java.io.DataOutputStream
     private const val TYPE_CHECK = 2
     private const val TYPE_SCROLL = 3
     private const val TYPE_PROGRESS = 4
+
     /** Text over the 65535-byte writeUTF limit: int length plus UTF-8 bytes. */
     private const val TYPE_TEXT_LONG = 5
     private const val UTF_LIMIT = 0xFFFF
 
-    public fun write(dos: DataOutputStream, state: ViewState) {
+    public fun write(
+        dos: DataOutputStream,
+        state: ViewState,
+    ) {
         when (state) {
             is TextState -> {
                 // writeUTF throws past 65535 encoded bytes, which long EditText content can reach.

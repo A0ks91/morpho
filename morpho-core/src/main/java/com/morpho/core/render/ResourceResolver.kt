@@ -9,7 +9,10 @@ import java.util.concurrent.ConcurrentHashMap
 @com.morpho.annot.MorphoInternalApi public object ResourceResolver {
     private val resolvedCache = ConcurrentHashMap<String, Any>(128)
 
-    public fun resolve(context: Context, value: String): Any? {
+    public fun resolve(
+        context: Context,
+        value: String,
+    ): Any? {
         // Tokens depend on the active theme and night mode, so they are never cached.
         if (value.startsWith("@token/")) return MorphoTheme.resolveToken(context, value.substring(7))
         resolvedCache[value]?.let { return it }
@@ -21,7 +24,10 @@ import java.util.concurrent.ConcurrentHashMap
         return result
     }
 
-    private fun resolveImpl(context: Context, value: String): Any? {
+    private fun resolveImpl(
+        context: Context,
+        value: String,
+    ): Any? {
         val trimmed = value.trim()
 
         // Check for resource reference: @type/name
@@ -45,28 +51,30 @@ import java.util.concurrent.ConcurrentHashMap
         val dimResult = parseDimension(trimmed)
         if (dimResult != null) {
             val (num, unit) = dimResult
-            val unitEnum = when (unit) {
-                "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
-                "sp" -> TypedValue.COMPLEX_UNIT_SP
-                "px" -> TypedValue.COMPLEX_UNIT_PX
-                "mm" -> TypedValue.COMPLEX_UNIT_MM
-                "in" -> TypedValue.COMPLEX_UNIT_IN
-                "pt" -> TypedValue.COMPLEX_UNIT_PT
-                else -> return value
-            }
+            val unitEnum =
+                when (unit) {
+                    "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
+                    "sp" -> TypedValue.COMPLEX_UNIT_SP
+                    "px" -> TypedValue.COMPLEX_UNIT_PX
+                    "mm" -> TypedValue.COMPLEX_UNIT_MM
+                    "in" -> TypedValue.COMPLEX_UNIT_IN
+                    "pt" -> TypedValue.COMPLEX_UNIT_PT
+                    else -> return value
+                }
             return TypedValue.applyDimension(unitEnum, num, context.resources.displayMetrics)
         }
 
         if (trimmed.startsWith("#")) {
             val hex = trimmed.substring(1)
-            val expanded = when (hex.length) {
-                // #RGB -> #RRGGBB
-                3 -> hex.map { "$it$it" }.joinToString("")
-                // #RGBA -> #AARRGGBB: Color.parseColor wants alpha first
-                // (the old digit-by-digit expansion produced RRGGBBAA).
-                4 -> "" + hex[3] + hex[3] + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
-                else -> hex
-            }
+            val expanded =
+                when (hex.length) {
+                    // #RGB -> #RRGGBB
+                    3 -> hex.map { "$it$it" }.joinToString("")
+                    // #RGBA -> #AARRGGBB: Color.parseColor wants alpha first
+                    // (the old digit-by-digit expansion produced RRGGBBAA).
+                    4 -> "" + hex[3] + hex[3] + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
+                    else -> hex
+                }
             return try {
                 Color.parseColor("#$expanded")
             } catch (e: Exception) {
@@ -99,7 +107,9 @@ import java.util.concurrent.ConcurrentHashMap
         return Pair(num, unit)
     }
 
-    public fun clearCache() { resolvedCache.clear() }
+    public fun clearCache() {
+        resolvedCache.clear()
+    }
 
     /**
      * Parses a color literal without a Context: #RRGGBB, #AARRGGBB, #RGB,
@@ -108,13 +118,18 @@ import java.util.concurrent.ConcurrentHashMap
     public fun resolveColorLiteral(value: String): Int? {
         if (!value.startsWith("#")) return null
         val hex = value.substring(1)
-        val expanded = when (hex.length) {
-            3 -> hex.map { "$it$it" }.joinToString("")
-            4 -> "" + hex[3] + hex[3] + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
-            6, 8 -> hex
-            else -> return null
+        val expanded =
+            when (hex.length) {
+                3 -> hex.map { "$it$it" }.joinToString("")
+                4 -> "" + hex[3] + hex[3] + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
+                6, 8 -> hex
+                else -> return null
+            }
+        return try {
+            Color.parseColor("#$expanded")
+        } catch (e: Exception) {
+            null
         }
-        return try { Color.parseColor("#$expanded") } catch (e: Exception) { null }
     }
 
     /**
@@ -123,15 +138,23 @@ import java.util.concurrent.ConcurrentHashMap
      */
     public fun resolveDimensionPx(value: String): Int? {
         val (num, unit) = parseDimension(value.trim()) ?: return null
-        val unitEnum = when (unit) {
-            "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
-            "sp" -> TypedValue.COMPLEX_UNIT_SP
-            "px" -> return num.toInt()
-            "mm" -> TypedValue.COMPLEX_UNIT_MM
-            "in" -> TypedValue.COMPLEX_UNIT_IN
-            "pt" -> TypedValue.COMPLEX_UNIT_PT
-            else -> return null
-        }
-        return TypedValue.applyDimension(unitEnum, num, android.content.res.Resources.getSystem().displayMetrics).toInt()
+        val unitEnum =
+            when (unit) {
+                "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
+                "sp" -> TypedValue.COMPLEX_UNIT_SP
+                "px" -> return num.toInt()
+                "mm" -> TypedValue.COMPLEX_UNIT_MM
+                "in" -> TypedValue.COMPLEX_UNIT_IN
+                "pt" -> TypedValue.COMPLEX_UNIT_PT
+                else -> return null
+            }
+        return TypedValue
+            .applyDimension(
+                unitEnum,
+                num,
+                android.content.res.Resources
+                    .getSystem()
+                    .displayMetrics,
+            ).toInt()
     }
 }

@@ -15,9 +15,19 @@ import androidx.core.view.WindowInsetsCompat
     public const val END: Int = 8
     private const val TAG = 0x7A0B1C41
 
-    private class State(val start: Int, val top: Int, val end: Int, val bottom: Int, var flags: Int)
+    private class State(
+        val start: Int,
+        val top: Int,
+        val end: Int,
+        val bottom: Int,
+        var flags: Int,
+    )
 
-    public fun set(view: View, side: Int, on: Boolean) {
+    public fun set(
+        view: View,
+        side: Int,
+        on: Boolean,
+    ) {
         val old = view.getTag(TAG) as? State
         val flags = if (on) (old?.flags ?: 0) or side else (old?.flags ?: 0) and side.inv()
         if (old == null && flags == 0) return
@@ -41,7 +51,7 @@ import androidx.core.view.WindowInsetsCompat
                 st.start + if (f and START != 0) startInset else 0,
                 st.top + if (f and TOP != 0) bars.top else 0,
                 st.end + if (f and END != 0) endInset else 0,
-                st.bottom + if (f and BOTTOM != 0) bars.bottom else 0
+                st.bottom + if (f and BOTTOM != 0) bars.bottom else 0,
             )
             insets
         }

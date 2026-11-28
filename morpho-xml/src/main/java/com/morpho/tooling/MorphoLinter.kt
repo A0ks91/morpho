@@ -1,16 +1,20 @@
 package com.morpho.tooling
 
-import com.morpho.core.render.Attr
-import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.core.parser.LayoutNode
 import com.morpho.core.parser.MorphoMlException
 import com.morpho.core.parser.MorphoMlParser
+import com.morpho.core.render.Attr
+import com.morpho.core.view.ViewFactoryRegistry
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
 /** One problem found in a layout. [path] points at the node, e.g. `$.children[1]`. */
-public data class LintIssue(val severity: Severity, val path: String, val message: String) {
+public data class LintIssue(
+    val severity: Severity,
+    val path: String,
+    val message: String,
+) {
     public enum class Severity { ERROR, WARNING }
 }
 
@@ -21,19 +25,30 @@ public data class LintIssue(val severity: Severity, val path: String, val messag
  * names resolve.
  */
 public object MorphoLinter {
-    private val nodeKeys = setOf(
-        "type", "id", "persistence", "children", "attributes", "layoutParams",
-        "interaction", "accessibility", "focusable", "touchMode", "bindings"
-    )
+    private val nodeKeys =
+        setOf(
+            "type",
+            "id",
+            "persistence",
+            "children",
+            "attributes",
+            "layoutParams",
+            "interaction",
+            "accessibility",
+            "focusable",
+            "touchMode",
+            "bindings",
+        )
 
     /** Lints JSON (starts with `{`) or MorphoML source. */
     public fun lint(source: String): List<LintIssue> {
         if (source.trimStart().startsWith("{")) return lintJson(source)
-        val node = try {
-            MorphoMlParser().parse(source)
-        } catch (e: MorphoMlException) {
-            return listOf(LintIssue(LintIssue.Severity.ERROR, "line ${e.line}, column ${e.column}", e.message ?: "Syntax error"))
-        }
+        val node =
+            try {
+                MorphoMlParser().parse(source)
+            } catch (e: MorphoMlException) {
+                return listOf(LintIssue(LintIssue.Severity.ERROR, "line ${e.line}, column ${e.column}", e.message ?: "Syntax error"))
+            }
         return lintJson(JSONObject().put("version", 1).put("root", toJson(node)).toString())
     }
 
@@ -48,16 +63,18 @@ public object MorphoLinter {
     }
 
     private fun lintJson(json: String): List<LintIssue> {
-        val root = try {
-            JSONObject(json)
-        } catch (e: JSONException) {
-            return listOf(LintIssue(LintIssue.Severity.ERROR, "$", "Invalid JSON: ${e.message}"))
-        }
+        val root =
+            try {
+                JSONObject(json)
+            } catch (e: JSONException) {
+                return listOf(LintIssue(LintIssue.Severity.ERROR, "$", "Invalid JSON: ${e.message}"))
+            }
         val issues = mutableListOf<LintIssue>()
         val ids = HashMap<String, String>()
         val rootNode = root.optJSONObject("root")
         if (rootNode == null) {
-            issues += LintIssue(LintIssue.Severity.ERROR, "$", "Missing \"root\" object (layout files look like {\"version\":1,\"root\":{...}})")
+            issues +=
+                LintIssue(LintIssue.Severity.ERROR, "$", "Missing \"root\" object (layout files look like {\"version\":1,\"root\":{...}})")
         } else {
             val envelope = root.keys()
             while (envelope.hasNext()) {
@@ -71,7 +88,12 @@ public object MorphoLinter {
         return issues
     }
 
-    private fun visit(node: JSONObject, path: String, out: MutableList<LintIssue>, ids: MutableMap<String, String>) {
+    private fun visit(
+        node: JSONObject,
+        path: String,
+        out: MutableList<LintIssue>,
+        ids: MutableMap<String, String>,
+    ) {
         val type = node.optString("type", "")
         if (type.isEmpty()) {
             out += LintIssue(LintIssue.Severity.ERROR, path, "Missing \"type\"")
@@ -111,8 +133,11 @@ public object MorphoLinter {
                 for (i in 0 until children.length()) {
                     val child = children.optJSONObject(i)
                     val p = "$path.children[$i]"
-                    if (child == null) out += LintIssue(LintIssue.Severity.ERROR, p, "Child must be an object")
-                    else visit(child, p, out, ids)
+                    if (child == null) {
+                        out += LintIssue(LintIssue.Severity.ERROR, p, "Child must be an object")
+                    } else {
+                        visit(child, p, out, ids)
+                    }
                 }
             }
         }

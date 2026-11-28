@@ -34,8 +34,13 @@ import com.morpho.view.adapter.ViewAdapter
 /** AppCompat views: every type this set adds to the registry. */
 @com.morpho.annot.MorphoInternalApi public object AppCompatWidgets : WidgetSet {
     override fun register() {
-        com.morpho.view.adapter.FamilyAttrs.register(com.morpho.view.adapter.AppCompatAttrRows.rows)
-        fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
+        com.morpho.view.adapter.FamilyAttrs
+            .register(com.morpho.view.adapter.AppCompatAttrRows.rows)
+
+        fun reg(
+            name: String,
+            a: ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.register(name, a)
         val editText = editTextAdapter()
         val familyText = TextWidgetAdapter { c: Context -> AppCompatTextView(c) }
         val linear = LinearLayoutAdapter()

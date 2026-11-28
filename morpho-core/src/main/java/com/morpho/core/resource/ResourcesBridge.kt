@@ -3,7 +3,9 @@ package com.morpho.core.resource
 import com.morpho.core.render.ResourceLookup
 
 /** Resource kinds a generated [ResourcesBridge] can answer. */
-public enum class ResourcesTypes(public val typeName: String) {
+public enum class ResourcesTypes(
+    public val typeName: String,
+) {
     COLOR("color"),
     STRING("string"),
     DIMEN("dimen"),
@@ -13,7 +15,8 @@ public enum class ResourcesTypes(public val typeName: String) {
     DRAWABLE("drawable"),
     ANIM("anim"),
     MIPMAP("mipmap"),
-    ARRAY("array");
+    ARRAY("array"),
+    ;
 
     @com.morpho.annot.MorphoInternalApi public companion object {
         public fun fromTypeName(name: String): ResourcesTypes? = entries.firstOrNull { it.typeName == name }
@@ -25,7 +28,10 @@ public enum class ResourcesTypes(public val typeName: String) {
  * Returns the `R` id, or 0 when the name is not in the table.
  */
 public fun interface ResourcesBridge {
-    public fun getResId(type: ResourcesTypes, name: String): Int
+    public fun getResId(
+        type: ResourcesTypes,
+        name: String,
+    ): Int
 }
 
 /**

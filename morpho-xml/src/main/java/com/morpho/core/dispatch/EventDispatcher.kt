@@ -5,7 +5,6 @@ import android.view.View
 import com.morpho.core.events.ActionRegistry
 import com.morpho.core.events.MorphoEvent
 import com.morpho.core.parser.ActionBinding
-
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 
@@ -23,7 +22,10 @@ import java.util.concurrent.ConcurrentHashMap
      * collected must never NPE in hashCode (review round 1 #24), and identity
      * survives a view that overrides hashCode.
      */
-    private class ViewKey(view: View, val action: String) {
+    private class ViewKey(
+        view: View,
+        val action: String,
+    ) {
         private val identity = System.identityHashCode(view)
         val viewRef = WeakReference(view)
 
@@ -39,13 +41,31 @@ import java.util.concurrent.ConcurrentHashMap
     }
 
     /** Continuous events must not be debounced unless the layout asks for it. */
-    private val STREAMING = setOf(
-        "onTouch", "onKey", "onScrollChanged", "onDrag", "onHover", "onGenericMotion",
-        "onTextChanged", "onProgressChanged", "onLayoutChange", "onCheckedChanged", "onEditorAction",
-        "onItemSelected", "onAttach", "onDetach"
-    )
+    private val STREAMING =
+        setOf(
+            "onTouch",
+            "onKey",
+            "onScrollChanged",
+            "onDrag",
+            "onHover",
+            "onGenericMotion",
+            "onTextChanged",
+            "onProgressChanged",
+            "onLayoutChange",
+            "onCheckedChanged",
+            "onEditorAction",
+            "onItemSelected",
+            "onAttach",
+            "onDetach",
+        )
 
-    public fun dispatch(context: Context, view: View, eventType: String, binding: ActionBinding, event: MorphoEvent? = null) {
+    public fun dispatch(
+        context: Context,
+        view: View,
+        eventType: String,
+        binding: ActionBinding,
+        event: MorphoEvent? = null,
+    ) {
         val debounceMs = binding.debounceMs?.toLong() ?: if (eventType in STREAMING) 0L else DEFAULT_DEBOUNCE_MS
         if (debounceMs > 0) {
             val now = android.os.SystemClock.elapsedRealtime() // monotonic: wall-clock changes cannot break debounce
@@ -65,7 +85,13 @@ import java.util.concurrent.ConcurrentHashMap
     private fun sweepDeadKeys() {
         val iter = lastExecutionMap.entries.iterator()
         while (iter.hasNext()) {
-            if (iter.next().key.viewRef.get() == null) iter.remove()
+            if (iter
+                    .next()
+                    .key.viewRef
+                    .get() == null
+            ) {
+                iter.remove()
+            }
         }
     }
 

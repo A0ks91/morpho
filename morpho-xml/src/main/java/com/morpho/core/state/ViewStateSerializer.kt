@@ -5,5 +5,9 @@ package com.morpho.core.state
  */
 public interface ViewStateSerializer<T : android.view.View> {
     public fun serialize(view: T): ViewState?
-    public fun deserialize(view: T, state: ViewState)
+
+    public fun deserialize(
+        view: T,
+        state: ViewState,
+    )
 }

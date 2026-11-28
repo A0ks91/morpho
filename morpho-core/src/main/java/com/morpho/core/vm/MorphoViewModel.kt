@@ -6,16 +6,16 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import com.morpho.core.bind.Bindable
 import com.morpho.core.bind.ObservableBindable
+import com.morpho.core.render.Attr
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import com.morpho.core.render.Attr
 
 /** Immutable snapshot of everything the UI reads from [MorphoViewModel]. */
 public data class MorphoUiState(
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
 )
 
 /**
@@ -23,8 +23,10 @@ public data class MorphoUiState(
  * [StateFlow]. Callers change it only through the methods below (unidirectional
  * data flow). The [Bindable] view reads the same snapshot for layout bindings.
  */
-public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
-
+public class MorphoViewModel :
+    ViewModel(),
+    Bindable,
+    ObservableBindable {
     private val _state = MutableStateFlow(MorphoUiState())
     public val state: StateFlow<MorphoUiState> = _state.asStateFlow()
 
@@ -41,7 +43,10 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
         }
     }
 
-    override fun set(propId: Int, value: Any?) {
+    override fun set(
+        propId: Int,
+        value: Any?,
+    ) {
         // Reserved keys write the same store get() reads (full review F4):
         // setValue("isLoading", ...) used to land in props and stay invisible
         // to getValue, which reads the UiState flow.
@@ -58,7 +63,10 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
     }
 
     /** Sets the property a layout binds to as `@{name}` (or two-way `@={name}`). */
-    public fun setValue(name: String, value: Any?): Unit = set(Attr.registerCustomAttr(name), value)
+    public fun setValue(
+        name: String,
+        value: Any?,
+    ): Unit = set(Attr.registerCustomAttr(name), value)
 
     /** Reads a property set through [setValue] or a two-way binding. */
     public fun getValue(name: String): Any? = get(Attr.registerCustomAttr(name))
@@ -73,9 +81,15 @@ public class MorphoViewModel : ViewModel(), Bindable, ObservableBindable {
         for (observer in observers) runCatching(observer).onFailure { android.util.Log.w("MorphoViewModel", "Observer failed", it) }
     }
 
-    public fun setLoading(loading: Boolean) { _state.update { it.copy(isLoading = loading) }; notifyChanged() }
+    public fun setLoading(loading: Boolean) {
+        _state.update { it.copy(isLoading = loading) }
+        notifyChanged()
+    }
 
-    public fun setError(error: String?) { _state.update { it.copy(error = error) }; notifyChanged() }
+    public fun setError(error: String?) {
+        _state.update { it.copy(error = error) }
+        notifyChanged()
+    }
 
     public fun getError(): String? = _state.value.error
 

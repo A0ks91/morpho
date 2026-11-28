@@ -14,7 +14,6 @@ import java.lang.reflect.Method
  * cost beyond one failed Class.forName per class, cached on first use.
  */
 @com.morpho.annot.MorphoInternalApi public object GeneratedCodeHooks {
-
     private const val TAG = "GeneratedCodeHooks"
     private const val PKG = "com.morpho.generated"
 
@@ -49,10 +48,13 @@ import java.lang.reflect.Method
         return try {
             val table = getBindingTable?.invoke(null, name) as? Map<String, List<Array<String>>>
             val vars = getDataVariables?.invoke(null, name) as? Map<String, String>
-            com.morpho.core.parser.PrecompiledSupport.compiled(blueprint, table, vars).also { layouts[name] = it }
+            com.morpho.core.parser.PrecompiledSupport
+                .compiled(blueprint, table, vars)
+                .also { layouts[name] = it }
         } catch (e: Exception) {
             Log.w(TAG, "Precompiled binding table failed for $name; using blueprint only", e)
-            com.morpho.core.parser.CompiledLayout(blueprint)
+            com.morpho.core.parser
+                .CompiledLayout(blueprint)
         }
     }
 
@@ -65,7 +67,10 @@ import java.lang.reflect.Method
         invokeStatic("$PKG.CompiledAttributeSetters", "registerAll")
     }
 
-    private fun invokeStatic(className: String, method: String) {
+    private fun invokeStatic(
+        className: String,
+        method: String,
+    ) {
         try {
             Class.forName(className).getMethod(method).invoke(null)
             Log.i(TAG, "Registered $className")
@@ -76,9 +81,13 @@ import java.lang.reflect.Method
         }
     }
 
-    private fun staticMethod(className: String, method: String): Method? = try {
-        Class.forName(className).getMethod(method, String::class.java)
-    } catch (e: Exception) {
-        null
-    }
+    private fun staticMethod(
+        className: String,
+        method: String,
+    ): Method? =
+        try {
+            Class.forName(className).getMethod(method, String::class.java)
+        } catch (e: Exception) {
+            null
+        }
 }

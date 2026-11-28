@@ -17,13 +17,22 @@ import java.util.WeakHashMap
  * Missing or wrong targets are ignored.
  */
 @com.morpho.annot.MorphoInternalApi public object TabPagerLink {
-    private class Target(val id: String, val autoRefresh: Boolean, val smoothScroll: Boolean)
+    private class Target(
+        val id: String,
+        val autoRefresh: Boolean,
+        val smoothScroll: Boolean,
+    )
 
     private val targets = WeakHashMap<TabLayout, Target>()
     private val linked = WeakHashMap<TabLayout, ViewPager2>()
     private val mediators = WeakHashMap<TabLayout, TabLayoutMediator>()
 
-    public fun remember(tl: TabLayout, id: String?, autoRefresh: Boolean = true, smoothScroll: Boolean = true) {
+    public fun remember(
+        tl: TabLayout,
+        id: String?,
+        autoRefresh: Boolean = true,
+        smoothScroll: Boolean = true,
+    ) {
         if (id.isNullOrBlank()) targets.remove(tl) else targets[tl] = Target(id.trim(), autoRefresh, smoothScroll)
     }
 
@@ -40,42 +49,81 @@ import java.util.WeakHashMap
         }
     }
 
-    private fun link(tl: TabLayout, pager: ViewPager2, target: Target) {
+    private fun link(
+        tl: TabLayout,
+        pager: ViewPager2,
+        target: Target,
+    ) {
         val titles = (0 until tl.tabCount).map { tl.getTabAt(it)?.text }
         val icons = (0 until tl.tabCount).map { tl.getTabAt(it)?.icon }
-        val provisional = object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) { if (pager.currentItem != tab.position) pager.setCurrentItem(tab.position, true) }
-            override fun onTabUnselected(tab: TabLayout.Tab) {}
-            override fun onTabReselected(tab: TabLayout.Tab) {}
-        }
-        val syncFromPager = object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) { if (position < tl.tabCount && tl.selectedTabPosition != position) tl.selectTab(tl.getTabAt(position)) }
-        }
+        val provisional =
+            object : TabLayout.OnTabSelectedListener {
+                override fun onTabSelected(tab: TabLayout.Tab) {
+                    if (pager.currentItem !=
+                        tab.position
+                    ) {
+                        pager.setCurrentItem(tab.position, true)
+                    }
+                }
+
+                override fun onTabUnselected(tab: TabLayout.Tab) {}
+
+                override fun onTabReselected(tab: TabLayout.Tab) {}
+            }
+        val syncFromPager =
+            object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    if (position < tl.tabCount &&
+                        tl.selectedTabPosition != position
+                    ) {
+                        tl.selectTab(tl.getTabAt(position))
+                    }
+                }
+            }
         tl.addOnTabSelectedListener(provisional)
         pager.registerOnPageChangeCallback(syncFromPager)
 
         fun tryAttach(): Boolean {
             if (mediators.containsKey(tl) || pager.adapter == null) return mediators.containsKey(tl)
-            val ok = runCatching {
-                val m = TabLayoutMediator(tl, pager, target.autoRefresh, target.smoothScroll) { tab, pos ->
-                    tab.text = titles.getOrNull(pos) ?: "Tab ${pos + 1}"
-                    icons.getOrNull(pos)?.let { tab.icon = it }
-                }
-                tl.removeOnTabSelectedListener(provisional)
-                pager.unregisterOnPageChangeCallback(syncFromPager)
-                m.attach()
-                mediators[tl] = m
-            }.isSuccess
+            val ok =
+                runCatching {
+                    val m =
+                        TabLayoutMediator(tl, pager, target.autoRefresh, target.smoothScroll) { tab, pos ->
+                            tab.text = titles.getOrNull(pos) ?: "Tab ${pos + 1}"
+                            icons.getOrNull(pos)?.let { tab.icon = it }
+                        }
+                    tl.removeOnTabSelectedListener(provisional)
+                    pager.unregisterOnPageChangeCallback(syncFromPager)
+                    m.attach()
+                    mediators[tl] = m
+                }.isSuccess
             return ok
         }
-        if (!tryAttach()) pager.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
-            override fun onLayoutChange(v: View?, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
-                if (tryAttach()) pager.removeOnLayoutChangeListener(this)
-            }
-        })
+        if (!tryAttach()) {
+            pager.addOnLayoutChangeListener(
+                object : View.OnLayoutChangeListener {
+                    override fun onLayoutChange(
+                        v: View?,
+                        l: Int,
+                        t: Int,
+                        r: Int,
+                        b: Int,
+                        ol: Int,
+                        ot: Int,
+                        or: Int,
+                        ob: Int,
+                    ) {
+                        if (tryAttach()) pager.removeOnLayoutChangeListener(this)
+                    }
+                },
+            )
+        }
     }
 
-    private fun collect(v: View, out: MutableList<TabLayout>) {
+    private fun collect(
+        v: View,
+        out: MutableList<TabLayout>,
+    ) {
         if (v is TabLayout) out += v
         if (v is ViewGroup) for (i in 0 until v.childCount) collect(v.getChildAt(i), out)
     }

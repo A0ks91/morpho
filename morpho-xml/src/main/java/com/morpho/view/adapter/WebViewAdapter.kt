@@ -27,9 +27,7 @@ import com.morpho.core.render.Attr
      * @param context The Android [Context] used to instantiate the WebView.
      * @return A new, uninitialized [WebView].
      */
-    override fun createView(context: Context): WebView {
-        return WebView(context)
-    }
+    override fun createView(context: Context): WebView = WebView(context)
 
     /**
      * Applies blueprint attributes to the [WebView].
@@ -41,7 +39,10 @@ import com.morpho.core.render.Attr
      * @param view The [WebView] to configure.
      * @param blueprint The blueprint containing attribute values to apply.
      */
-    override fun applyAttributes(view: WebView, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: WebView,
+        blueprint: ViewBlueprint,
+    ) {
         /** Apply shared view properties: visibility, alpha, background, padding. */
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         val st = view.settings
@@ -49,14 +50,21 @@ import com.morpho.core.render.Attr
         blueprint.flag(Attr.JAVASCRIPT_ENABLED)?.let { st.javaScriptEnabled = it }
         blueprint.flag(Attr.DOM_STORAGE)?.let { st.domStorageEnabled = it }
         blueprint.string(Attr.USER_AGENT)?.let { if (it.isNotBlank()) st.userAgentString = it }
-        blueprint.flag(Attr.SUPPORT_ZOOM)?.let { st.setSupportZoom(it); st.builtInZoomControls = it; st.displayZoomControls = false }
+        blueprint.flag(Attr.SUPPORT_ZOOM)?.let {
+            st.setSupportZoom(it)
+            st.builtInZoomControls = it
+            st.displayZoomControls = false
+        }
         val html = blueprint.string(Attr.WEB_HTML)
         val url = blueprint.string(Attr.WEB_URL)?.trim()
         if (html != null) {
             view.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
         } else if (!url.isNullOrEmpty() && url != view.url) {
             // Only web, file and asset schemes: no javascript: or intent: URLs from a layout.
-            val ok = listOf("https://", "http://", "about:", "file:///android_asset/", "file:///android_res/").any { url.startsWith(it, ignoreCase = true) }
+            val ok =
+                listOf("https://", "http://", "about:", "file:///android_asset/", "file:///android_res/").any {
+                    url.startsWith(it, ignoreCase = true)
+                }
             if (ok) view.loadUrl(url)
         }
     }

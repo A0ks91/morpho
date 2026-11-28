@@ -18,7 +18,7 @@ public data class LayoutNode(
     val accessibility: AccessibilityMetadata? = null,
     val focusable: Boolean? = null,
     val touchMode: TouchMode? = null,
-    val bindings: Map<String, String>? = null
+    val bindings: Map<String, String>? = null,
 )
 
 public data class ActionBinding(
@@ -27,7 +27,7 @@ public data class ActionBinding(
     val debounceMs: Int? = null,
     val preventDoubleTap: Boolean? = null,
     val doubleTapWindowMs: Int? = null,
-    val validator: String? = null
+    val validator: String? = null,
 )
 
 public data class AccessibilityMetadata(
@@ -36,9 +36,11 @@ public data class AccessibilityMetadata(
     val nextFocusUp: String? = null,
     val nextFocusLeft: String? = null,
     val nextFocusRight: String? = null,
-    val nextFocusForward: String? = null
+    val nextFocusForward: String? = null,
 )
 
 public enum class TouchMode {
-    CONSUME, PROPAGATE, INTERCEPT
+    CONSUME,
+    PROPAGATE,
+    INTERCEPT,
 }

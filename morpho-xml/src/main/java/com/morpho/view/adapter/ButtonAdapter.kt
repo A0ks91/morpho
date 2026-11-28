@@ -7,7 +7,10 @@ import com.morpho.core.parser.ViewBlueprint
 @com.morpho.annot.MorphoInternalApi public class ButtonAdapter : ViewAdapter<Button> {
     override fun createView(context: Context): Button = Button(context)
 
-    override fun applyAttributes(view: Button, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: Button,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         TextViewAdapter.applyText(view, blueprint)
     }

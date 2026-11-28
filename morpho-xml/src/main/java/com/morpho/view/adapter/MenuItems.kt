@@ -8,10 +8,20 @@ import com.morpho.core.render.Attr
 /** Builds menu entries from a comma separated `menuItems` attr ("Home,Search,Me"). Item ids are the positions. */
 @com.morpho.annot.MorphoInternalApi public object MenuItems {
     public fun titles(bp: ViewBlueprint): List<String> =
-        bp.string(Attr.MENU_ITEMS)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() } ?: emptyList()
+        bp
+            .string(Attr.MENU_ITEMS)
+            ?.split(',')
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() } ?: emptyList()
 
     /** [max] caps the count for widgets that reject more (BottomNavigationView allows 5). Never throws. */
-    public fun populate(menu: Menu, bp: ViewBlueprint, max: Int = Int.MAX_VALUE, showAsAction: Boolean = false, checkable: Boolean = false) {
+    public fun populate(
+        menu: Menu,
+        bp: ViewBlueprint,
+        max: Int = Int.MAX_VALUE,
+        showAsAction: Boolean = false,
+        checkable: Boolean = false,
+    ) {
         val items = titles(bp).take(max)
         if (items.isEmpty()) return
         menu.clear()

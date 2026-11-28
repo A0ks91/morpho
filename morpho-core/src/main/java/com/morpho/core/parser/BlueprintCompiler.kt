@@ -1,18 +1,17 @@
 package com.morpho.core.parser
 
 import android.util.SparseArray
-import com.morpho.core.render.Attr
-import com.morpho.core.bind.ExpressionParser
 import com.morpho.core.bind.BindingDeclaration
+import com.morpho.core.bind.ExpressionParser
+import com.morpho.core.render.Attr
 
 public data class CompiledLayout(
     val blueprint: ViewBlueprint,
     val dataVariables: Map<String, String> = emptyMap(),
-    val bindings: Map<String, List<BindingDeclaration>> = emptyMap()
+    val bindings: Map<String, List<BindingDeclaration>> = emptyMap(),
 )
 
 public class BlueprintCompiler {
-
     /**
      * Compiles [node] to a [ViewBlueprint] without collecting binding declarations
      * (they are not part of the blueprint; use [compileWithBindings] when you need them).
@@ -29,25 +28,36 @@ public class BlueprintCompiler {
         var flags = 0
         if (n.focusable == true) flags = flags or 1
         if (n.interaction != null && n.interaction.isNotEmpty()) flags = flags or 2
-        val visibility = when (attributes?.get("visibility")) {
-            "invisible" -> 1
-            "gone" -> 2
-            else -> 0
-        }
+        val visibility =
+            when (attributes?.get("visibility")) {
+                "invisible" -> 1
+                "gone" -> 2
+                else -> 0
+            }
         flags = flags or (visibility shl 2)
         val kids = n.children
-        val children = if (kids == null) emptyList() else {
-            val out = ArrayList<ViewBlueprint>(kids.size)
-            for (c in kids) out.add(compile(c))
-            out
-        }
+        val children =
+            if (kids == null) {
+                emptyList()
+            } else {
+                val out = ArrayList<ViewBlueprint>(kids.size)
+                for (c in kids) out.add(compile(c))
+                out
+            }
         return ViewBlueprint(
-            type = n.type, id = n.id, persistence = n.persistence,
-            attrs = stores.sparse, typedAttrs = stores.typed, packedAttrs = stores.packed,
-            interactKeys = iKeys, interactActions = iActions,
-            accessKeys = aKeys, accessValues = aValues,
+            type = n.type,
+            id = n.id,
+            persistence = n.persistence,
+            attrs = stores.sparse,
+            typedAttrs = stores.typed,
+            packedAttrs = stores.packed,
+            interactKeys = iKeys,
+            interactActions = iActions,
+            accessKeys = aKeys,
+            accessValues = aValues,
             layoutParams = compileLayoutParams(n.layoutParams ?: emptyMap()),
-            children = children, flags = flags
+            children = children,
+            flags = flags,
         )
     }
 
@@ -55,7 +65,7 @@ public class BlueprintCompiler {
     private class AttrStores(
         val sparse: SparseArray<Any?>,
         val typed: TypedAttributeArray?,
-        val packed: PackedAttributeArray?
+        val packed: PackedAttributeArray?,
     )
 
     private fun compileAttrStores(attributes: Map<String, Any>?): AttrStores {
@@ -63,7 +73,7 @@ public class BlueprintCompiler {
             return AttrStores(
                 SparseArray(),
                 if (attributes != null) TypedAttributeArray.fromIdsAndValues(IntArray(0), arrayOfNulls(0), 0) else null,
-                null
+                null,
             )
         }
         val size = attributes.size
@@ -73,27 +83,33 @@ public class BlueprintCompiler {
         var i = 0
         for ((k, v) in attributes) {
             val id = attrIdFor(k)
-            ids[i] = id; vals[i] = v
+            ids[i] = id
+            vals[i] = v
             sparse.put(id, v)
             i++
         }
         return AttrStores(sparse, TypedAttributeArray.fromIdsAndValues(ids, vals, size), packFrom(ids, vals, size))
     }
 
-    private fun packFrom(ids: IntArray, vals: Array<Any?>, size: Int): PackedAttributeArray? {
+    private fun packFrom(
+        ids: IntArray,
+        vals: Array<Any?>,
+        size: Int,
+    ): PackedAttributeArray? {
         val pairs = LongArray(size)
         var count = 0
         for (i in 0 until size) {
             val id = ids[i]
-            val packed: Long? = when (val v = vals[i]) {
-                is Int -> PackedAttributeArray.packPair(id, 0, v)
-                is Float -> PackedAttributeArray.packPair(id, 1, v.toRawBits())
-                is Boolean -> PackedAttributeArray.packPair(id, 2, if (v) 1 else 0)
-                is Double -> PackedAttributeArray.packPair(id, 1, v.toFloat().toRawBits())
-                is Long -> PackedAttributeArray.packPair(id, 0, v.toInt())
-                is String -> packStringValue(id, v)
-                else -> null
-            }
+            val packed: Long? =
+                when (val v = vals[i]) {
+                    is Int -> PackedAttributeArray.packPair(id, 0, v)
+                    is Float -> PackedAttributeArray.packPair(id, 1, v.toRawBits())
+                    is Boolean -> PackedAttributeArray.packPair(id, 2, if (v) 1 else 0)
+                    is Double -> PackedAttributeArray.packPair(id, 1, v.toFloat().toRawBits())
+                    is Long -> PackedAttributeArray.packPair(id, 0, v.toInt())
+                    is String -> packStringValue(id, v)
+                    else -> null
+                }
             if (packed != null) pairs[count++] = packed
         }
         if (count == 0) return null
@@ -105,7 +121,7 @@ public class BlueprintCompiler {
     public fun compileWithBindings(
         node: LayoutNode,
         dataVariables: Map<String, String> = emptyMap(),
-        path: String = "root"
+        path: String = "root",
     ): CompiledLayout {
         if (canFlatten(node)) {
             return compileWithBindings(node.children!![0], dataVariables, path)
@@ -147,18 +163,20 @@ public class BlueprintCompiler {
         var flags = 0
         if (node.focusable == true) flags = flags or 1
         if (node.interaction != null && node.interaction.isNotEmpty()) flags = flags or 2
-        val visibility = when (node.attributes?.get("visibility")) {
-            "invisible" -> 1
-            "gone" -> 2
-            else -> 0
-        }
+        val visibility =
+            when (node.attributes?.get("visibility")) {
+                "invisible" -> 1
+                "gone" -> 2
+                else -> 0
+            }
         flags = flags or (visibility shl 2)
 
-        val children = node.children?.mapIndexed { i, child ->
-            // Unique key per node (review round 1 #9): every node used to
-            // store under "root", so siblings overwrote each other's bindings.
-            compileWithBindings(child, dataVariables, "$path/${child.type}[$i]")
-        } ?: emptyList()
+        val children =
+            node.children?.mapIndexed { i, child ->
+                // Unique key per node (review round 1 #9): every node used to
+                // store under "root", so siblings overwrote each other's bindings.
+                compileWithBindings(child, dataVariables, "$path/${child.type}[$i]")
+            } ?: emptyList()
         val childBindings = children.flatMap { it.bindings.entries }
 
         val allBindings = mutableMapOf<String, List<BindingDeclaration>>()
@@ -176,23 +194,24 @@ public class BlueprintCompiler {
         }
 
         return CompiledLayout(
-            blueprint = ViewBlueprint(
-                type = node.type,
-                id = node.id,
-                persistence = node.persistence,
-                attrs = attrs,
-                typedAttrs = typedAttrs,
-                packedAttrs = packedAttrs,
-                interactKeys = iKeys,
-                interactActions = iActions,
-                accessKeys = aKeys,
-                accessValues = aValues,
-                layoutParams = compileLayoutParams(node.layoutParams ?: emptyMap()),
-                children = children.map { it.blueprint },
-                flags = flags
-            ),
+            blueprint =
+                ViewBlueprint(
+                    type = node.type,
+                    id = node.id,
+                    persistence = node.persistence,
+                    attrs = attrs,
+                    typedAttrs = typedAttrs,
+                    packedAttrs = packedAttrs,
+                    interactKeys = iKeys,
+                    interactActions = iActions,
+                    accessKeys = aKeys,
+                    accessValues = aValues,
+                    layoutParams = compileLayoutParams(node.layoutParams ?: emptyMap()),
+                    children = children.map { it.blueprint },
+                    flags = flags,
+                ),
             dataVariables = dataVariables,
-            bindings = allBindings
+            bindings = allBindings,
         )
     }
 
@@ -202,7 +221,10 @@ public class BlueprintCompiler {
      * ("16dp", "8sp" -> px ints via system metrics), and plain numeric
      * strings. Unresolvable strings stay out of the packed array as before.
      */
-    private fun packStringValue(id: Int, v: String): Long? {
+    private fun packStringValue(
+        id: Int,
+        v: String,
+    ): Long? {
         val t = v.trim()
         if (t.isEmpty()) return null
         val c = t[0]
@@ -215,12 +237,15 @@ public class BlueprintCompiler {
             // Colors are density-independent, so their resolution is cached.
             // (Dimensions are NOT cached: they depend on the system display
             // metrics, which can change.)
-            val encoded = colorCache[t] ?: run {
-                val color = com.morpho.core.render.ResourceResolver.resolveColorLiteral(t)
-                val e = if (color == null) UNRESOLVABLE else (1L shl 32) or (color.toLong() and 0xFFFFFFFFL)
-                if (colorCache.size < MAX_COLOR_CACHE) colorCache[t] = e
-                e
-            }
+            val encoded =
+                colorCache[t] ?: run {
+                    val color =
+                        com.morpho.core.render.ResourceResolver
+                            .resolveColorLiteral(t)
+                    val e = if (color == null) UNRESOLVABLE else (1L shl 32) or (color.toLong() and 0xFFFFFFFFL)
+                    if (colorCache.size < MAX_COLOR_CACHE) colorCache[t] = e
+                    e
+                }
             if (encoded == UNRESOLVABLE) return null
             return PackedAttributeArray.packPair(id, 0, encoded.toInt())
         }
@@ -277,12 +302,21 @@ public class BlueprintCompiler {
                 while ((pairs[i] ushr 32) < (pivot ushr 32)) i++
                 while ((pairs[j] ushr 32) > (pivot ushr 32)) j--
                 if (i <= j) {
-                    val tmp = pairs[i]; pairs[i] = pairs[j]; pairs[j] = tmp
-                    i++; j--
+                    val tmp = pairs[i]
+                    pairs[i] = pairs[j]
+                    pairs[j] = tmp
+                    i++
+                    j--
                 }
             }
-            if (low < j) { stack[top++] = low; stack[top++] = j }
-            if (i < high) { stack[top++] = i; stack[top++] = high }
+            if (low < j) {
+                stack[top++] = low
+                stack[top++] = j
+            }
+            if (i < high) {
+                stack[top++] = i
+                stack[top++] = high
+            }
         }
     }
 
@@ -311,9 +345,21 @@ public class BlueprintCompiler {
         val keys = IntArray(count)
         val values = arrayOfNulls<String>(count)
         var i = 0
-        acc.contentDescription?.let { keys[i] = Attr.CONTENT_DESCRIPTION; values[i] = it; i++ }
-        acc.nextFocusDown?.let { keys[i] = Attr.NEXT_FOCUS_DOWN; values[i] = it; i++ }
-        acc.nextFocusUp?.let { keys[i] = Attr.NEXT_FOCUS_UP; values[i] = it; i++ }
+        acc.contentDescription?.let {
+            keys[i] = Attr.CONTENT_DESCRIPTION
+            values[i] = it
+            i++
+        }
+        acc.nextFocusDown?.let {
+            keys[i] = Attr.NEXT_FOCUS_DOWN
+            values[i] = it
+            i++
+        }
+        acc.nextFocusUp?.let {
+            keys[i] = Attr.NEXT_FOCUS_UP
+            values[i] = it
+            i++
+        }
         return Pair(keys, values)
     }
 
@@ -335,9 +381,11 @@ public class BlueprintCompiler {
         val start = px(params["marginStart"]) ?: Int.MIN_VALUE
         val end = px(params["marginEnd"]) ?: Int.MIN_VALUE
         val margins =
-            if (left == 0 && top == 0 && right == 0 && bottom == 0 && start == Int.MIN_VALUE && end == Int.MIN_VALUE)
+            if (left == 0 && top == 0 && right == 0 && bottom == 0 && start == Int.MIN_VALUE && end == Int.MIN_VALUE) {
                 Margins.ZERO
-            else Margins(left = left, top = top, right = right, bottom = bottom, start = start, end = end)
+            } else {
+                Margins(left = left, top = top, right = right, bottom = bottom, start = start, end = end)
+            }
         val gravityValue = params["layoutGravity"] ?: params["layout_gravity"] ?: params["gravity"]
         var extras: HashMap<String, Any>? = null
         for ((k, v) in params) if (k !in CORE_PARAMS) (extras ?: HashMap<String, Any>().also { extras = it })[k] = v
@@ -347,37 +395,62 @@ public class BlueprintCompiler {
             height = height,
             margins = margins,
             weight = (params["weight"] as? Number)?.toFloat() ?: 0f,
-            gravity = if (gravityValue == null) -1 else com.morpho.core.render.GravityParser.parse(gravityValue),
-            extras = extras
+            gravity =
+                if (gravityValue == null) {
+                    -1
+                } else {
+                    com.morpho.core.render.GravityParser
+                        .parse(gravityValue)
+                },
+            extras = extras,
         )
     }
 
-    private fun parseDimension(value: Any?): Int? {
-        return when (value) {
+    private fun parseDimension(value: Any?): Int? =
+        when (value) {
             "match_parent" -> LayoutParamsBlueprint.MATCH_PARENT
             "wrap_content" -> LayoutParamsBlueprint.WRAP_CONTENT
             is Number -> value.toInt()
-            is String -> com.morpho.core.render.ResourceResolver.resolveDimensionPx(value) ?: value.toIntOrNull()
+            is String ->
+                com.morpho.core.render.ResourceResolver
+                    .resolveDimensionPx(value) ?: value.toIntOrNull()
             else -> null
         }
-    }
 
     /** Pixels from a number or a dimension string such as "16dp" (needed by MorphoML and XML imports). */
-    private fun px(value: Any?): Int? = when (value) {
-        is Number -> value.toInt()
-        is String -> com.morpho.core.render.ResourceResolver.resolveDimensionPx(value) ?: value.toIntOrNull()
-        else -> null
-    }
+    private fun px(value: Any?): Int? =
+        when (value) {
+            is Number -> value.toInt()
+            is String ->
+                com.morpho.core.render.ResourceResolver
+                    .resolveDimensionPx(value) ?: value.toIntOrNull()
+            else -> null
+        }
 
     private companion object {
         const val TAG = "BlueprintCompiler"
         val EMPTY_INT_ARRAY = IntArray(0)
         val EMPTY_ACTIONS: Array<ActionBinding> = emptyArray()
         val EMPTY_STRINGS: Array<String?> = emptyArray()
-        val CORE_PARAMS = setOf(
-            "width", "height", "margin", "marginHorizontal", "marginVertical", "marginLeft", "marginTop",
-            "marginRight", "marginBottom", "marginStart", "marginEnd", "weight", "gravity", "layoutGravity", "layout_gravity"
-        )
+        val CORE_PARAMS =
+            setOf(
+                "width",
+                "height",
+                "margin",
+                "marginHorizontal",
+                "marginVertical",
+                "marginLeft",
+                "marginTop",
+                "marginRight",
+                "marginBottom",
+                "marginStart",
+                "marginEnd",
+                "weight",
+                "gravity",
+                "layoutGravity",
+                "layout_gravity",
+            )
+
         // Bounded cache of resolved color literals: (1L shl 32) | argb, or UNRESOLVABLE.
         const val MAX_COLOR_CACHE = 512
         const val UNRESOLVABLE = 0L

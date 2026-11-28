@@ -2,9 +2,8 @@ package com.morpho.core.parser
 
 import com.morpho.core.concurrent.DefaultMorphoDispatchers
 import com.morpho.core.concurrent.MorphoDispatchers
-import java.io.InputStream
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.InputStream
 
 /**
  * Interface for parsing raw layout source into a LayoutNode tree.
@@ -23,7 +22,7 @@ public interface LayoutParser {
  */
 public suspend fun LayoutParser.parseAsync(
     inputStream: InputStream,
-    dispatchers: MorphoDispatchers = DefaultMorphoDispatchers
+    dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
 ): LayoutNode =
     withContext(dispatchers.default) {
         parse(inputStream)

@@ -27,9 +27,7 @@ import com.morpho.core.render.Attr
      * @param context The Android [Context] used to instantiate the ListView.
      * @return A new, uninitialized [ListView].
      */
-    override fun createView(context: Context): ListView {
-        return ListView(context)
-    }
+    override fun createView(context: Context): ListView = ListView(context)
 
     /**
      * Applies blueprint attributes to the [ListView].
@@ -41,18 +39,22 @@ import com.morpho.core.render.Attr
      * @param view The [ListView] to configure.
      * @param blueprint The blueprint containing attribute values to apply.
      */
-    override fun applyAttributes(view: ListView, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: ListView,
+        blueprint: ViewBlueprint,
+    ) {
         /** Apply shared view properties: visibility, alpha, background, padding. */
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.intOrNull(Attr.LIST_DIVIDER_HEIGHT)?.let { view.dividerHeight = it }
         blueprint.string(Attr.LIST_CHOICE_MODE)?.let { name ->
-            view.choiceMode = when (name.lowercase().replace("_", "")) {
-                "single" -> ListView.CHOICE_MODE_SINGLE
-                "multiple" -> ListView.CHOICE_MODE_MULTIPLE
-                "multiplemodal" -> ListView.CHOICE_MODE_MULTIPLE_MODAL
-                "none" -> ListView.CHOICE_MODE_NONE
-                else -> name.toIntOrNull() ?: view.choiceMode
-            }
+            view.choiceMode =
+                when (name.lowercase().replace("_", "")) {
+                    "single" -> ListView.CHOICE_MODE_SINGLE
+                    "multiple" -> ListView.CHOICE_MODE_MULTIPLE
+                    "multiplemodal" -> ListView.CHOICE_MODE_MULTIPLE_MODAL
+                    "none" -> ListView.CHOICE_MODE_NONE
+                    else -> name.toIntOrNull() ?: view.choiceMode
+                }
         }
         blueprint.flag(Attr.LIST_FAST_SCROLL)?.let { view.isFastScrollEnabled = it }
         blueprint.flag(Attr.LIST_STACK_FROM_BOTTOM)?.let { view.isStackFromBottom = it }

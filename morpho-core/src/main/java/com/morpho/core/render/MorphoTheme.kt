@@ -15,23 +15,31 @@ import java.util.concurrent.atomic.AtomicReference
  */
 public class MorphoThemeTokens(
     public val light: Map<String, String>,
-    public val dark: Map<String, String> = emptyMap()
+    public val dark: Map<String, String> = emptyMap(),
 ) {
-    public fun value(name: String, night: Boolean): String? =
-        (if (night) dark[name] else null) ?: light[name]
+    public fun value(
+        name: String,
+        night: Boolean,
+    ): String? = (if (night) dark[name] else null) ?: light[name]
 }
 
 public object MorphoTheme {
     private val tokens = AtomicReference(MorphoThemeTokens(emptyMap()))
 
     /** Replaces the active theme. Layouts inflated afterwards use it. */
-    public fun set(theme: MorphoThemeTokens) { tokens.set(theme) }
+    public fun set(theme: MorphoThemeTokens) {
+        tokens.set(theme)
+    }
 
     public fun current(): MorphoThemeTokens = tokens.get()
 
-    public fun resolveToken(context: Context, name: String): Any? {
-        val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+    public fun resolveToken(
+        context: Context,
+        name: String,
+    ): Any? {
+        val night =
+            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
         val raw = tokens.get().value(name, night) ?: return null
         // A token may not point at another token (avoids cycles).
         if (raw.trim().startsWith("@token/")) return null

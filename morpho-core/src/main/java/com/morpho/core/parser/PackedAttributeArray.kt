@@ -9,12 +9,13 @@ package com.morpho.core.parser
  * Tags: 0 = int, 1 = float bits, 2 = boolean (1/0).
  */
 public class PackedAttributeArray private constructor(
-    @property:com.morpho.annot.MorphoInternalApi public val pairs: LongArray
+    @property:com.morpho.annot.MorphoInternalApi public val pairs: LongArray,
 ) {
     public val size: Int get() = pairs.size
 
     // Structural equality (ViewBlueprint.equals relies on it; it used to compare references).
     override fun equals(other: Any?): Boolean = other is PackedAttributeArray && pairs.contentEquals(other.pairs)
+
     override fun hashCode(): Int = pairs.contentHashCode()
 
     public fun copy(): PackedAttributeArray = PackedAttributeArray(pairs.copyOf())
@@ -83,17 +84,26 @@ public class PackedAttributeArray private constructor(
         return -1
     }
 
-    public fun getInt(key: Int, default: Int = 0): Int {
+    public fun getInt(
+        key: Int,
+        default: Int = 0,
+    ): Int {
         val i = findIndex(key)
         return if (i >= 0) intValueAt(i) else default
     }
 
-    public fun getFloat(key: Int, default: Float = 0f): Float {
+    public fun getFloat(
+        key: Int,
+        default: Float = 0f,
+    ): Float {
         val i = findIndex(key)
         return if (i >= 0) floatValueAt(i) else default
     }
 
-    public fun getBoolean(key: Int, default: Boolean = false): Boolean {
+    public fun getBoolean(
+        key: Int,
+        default: Boolean = false,
+    ): Boolean {
         val i = findIndex(key)
         return if (i >= 0) pairs[i].toInt() != 0 else default
     }
@@ -115,10 +125,16 @@ public class PackedAttributeArray private constructor(
         private const val TAG_FLOAT = 1
         private const val TAG_BOOL = 2
 
-        @com.morpho.annot.MorphoInternalApi public fun packPair(key: Int, tag: Int, value: Int): Long =
-            (((key shl 2) or tag).toLong() shl 32) or (value.toLong() and 0xFFFFFFFFL)
+        @com.morpho.annot.MorphoInternalApi public fun packPair(
+            key: Int,
+            tag: Int,
+            value: Int,
+        ): Long = (((key shl 2) or tag).toLong() shl 32) or (value.toLong() and 0xFFFFFFFFL)
 
-        public fun from(keys: IntArray, values: IntArray): PackedAttributeArray {
+        public fun from(
+            keys: IntArray,
+            values: IntArray,
+        ): PackedAttributeArray {
             val n = keys.size
             val sorted = Array(n) { i -> packPair(keys[i], TAG_INT, values[i]) }
             sortPairs(sorted)
@@ -126,9 +142,7 @@ public class PackedAttributeArray private constructor(
         }
 
         // Factory method for pre-sorted LongArray (already sorted by upper 32 bits)
-        @com.morpho.annot.MorphoInternalApi public fun fromSortedPairs(pairs: LongArray): PackedAttributeArray {
-            return PackedAttributeArray(pairs)
-        }
+        @com.morpho.annot.MorphoInternalApi public fun fromSortedPairs(pairs: LongArray): PackedAttributeArray = PackedAttributeArray(pairs)
 
         public fun fromSparseArray(sparse: android.util.SparseArray<Any?>): PackedAttributeArray? {
             if (sparse.size() == 0) return null
@@ -140,15 +154,28 @@ public class PackedAttributeArray private constructor(
             return PackedAttributeArray(arr)
         }
 
-        private fun packTyped(key: Int, value: Any?): Long = when (value) {
-            is Int -> packPair(key, TAG_INT, value)
-            is Float -> packPair(key, TAG_FLOAT, value.toRawBits())
-            is Boolean -> packPair(key, TAG_BOOL, if (value) 1 else 0)
-            is Double -> packPair(key, TAG_FLOAT, value.toFloat().toRawBits())
-            is Long -> packPair(key, TAG_INT, value.toInt())
-            is String -> packPair(key, TAG_INT, try { value.toInt() } catch (_: NumberFormatException) { 0 })
-            else -> packPair(key, TAG_INT, 0)
-        }
+        private fun packTyped(
+            key: Int,
+            value: Any?,
+        ): Long =
+            when (value) {
+                is Int -> packPair(key, TAG_INT, value)
+                is Float -> packPair(key, TAG_FLOAT, value.toRawBits())
+                is Boolean -> packPair(key, TAG_BOOL, if (value) 1 else 0)
+                is Double -> packPair(key, TAG_FLOAT, value.toFloat().toRawBits())
+                is Long -> packPair(key, TAG_INT, value.toInt())
+                is String ->
+                    packPair(
+                        key,
+                        TAG_INT,
+                        try {
+                            value.toInt()
+                        } catch (_: NumberFormatException) {
+                            0
+                        },
+                    )
+                else -> packPair(key, TAG_INT, 0)
+            }
 
         private fun sortPairs(pairs: Array<Long>) {
             if (pairs.size <= 1) return
@@ -167,12 +194,21 @@ public class PackedAttributeArray private constructor(
                     while (pairs[i] ushr 32 < pivot ushr 32) i++
                     while (pairs[j] ushr 32 > pivot ushr 32) j--
                     if (i <= j) {
-                        val tmp = pairs[i]; pairs[i] = pairs[j]; pairs[j] = tmp
-                        i++; j--
+                        val tmp = pairs[i]
+                        pairs[i] = pairs[j]
+                        pairs[j] = tmp
+                        i++
+                        j--
                     }
                 }
-                if (low < j) { stack[top++] = low; stack[top++] = j }
-                if (i < high) { stack[top++] = i; stack[top++] = high }
+                if (low < j) {
+                    stack[top++] = low
+                    stack[top++] = j
+                }
+                if (i < high) {
+                    stack[top++] = i
+                    stack[top++] = high
+                }
             }
         }
     }

@@ -14,7 +14,10 @@ import com.morpho.core.render.ResourceResolver
 @com.morpho.annot.MorphoInternalApi public class SwipeRefreshLayoutAdapter : ViewAdapter<SwipeRefreshLayout> {
     override fun createView(context: Context): SwipeRefreshLayout = SwipeRefreshLayout(context)
 
-    override fun applyAttributes(view: SwipeRefreshLayout, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: SwipeRefreshLayout,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.intOrNull(Attr.SWIPE_DISTANCE_TO_TRIGGER)?.let { view.setDistanceToTriggerSync(it) }
         colorOf(blueprint.getAttr(Attr.SWIPE_PROGRESS_BACKGROUND))?.let { view.setProgressBackgroundColorSchemeColor(it) }
@@ -28,15 +31,19 @@ import com.morpho.core.render.ResourceResolver
         return if (list.isEmpty()) null else list.toIntArray()
     }
 
-    private fun colorOf(v: Any?): Int? = when (v) {
-        is Int -> v
-        is Long -> v.toInt()
-        is String -> ResourceResolver.resolveColorLiteral(v)
-        else -> null
-    }
+    private fun colorOf(v: Any?): Int? =
+        when (v) {
+            is Int -> v
+            is Long -> v.toInt()
+            is String -> ResourceResolver.resolveColorLiteral(v)
+            else -> null
+        }
 
     override fun reset(view: SwipeRefreshLayout) {
-        MorphoTags.setBlueprintId(view, null); MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0); view.isRefreshing = false; view.removeAllViews()
+        MorphoTags.setBlueprintId(view, null)
+        MorphoTags.setInteractionData(view, null)
+        MorphoTags.setStateChecksum(view, 0)
+        view.isRefreshing = false
+        view.removeAllViews()
     }
 }

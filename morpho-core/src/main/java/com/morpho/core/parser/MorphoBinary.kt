@@ -16,18 +16,24 @@ import java.io.InputStream
  */
 public object MorphoBinary {
     public const val VERSION: Int = 2
+
     /** Version written when the document carries a data block (imports and variables). */
     public const val VERSION_WITH_DATA: Int = 3
     private val MAGIC = byteArrayOf('M'.code.toByte(), 'R'.code.toByte(), 'P'.code.toByte(), 'H'.code.toByte())
 
     /** True when [head] (at least 5 bytes) starts a MRPH document. */
-    public fun isBinary(head: ByteArray, length: Int): Boolean =
-        length >= 5 && head[0] == MAGIC[0] && head[1] == MAGIC[1] && head[2] == MAGIC[2] && head[3] == MAGIC[3] && head[4] in 1..8
+    public fun isBinary(
+        head: ByteArray,
+        length: Int,
+    ): Boolean = length >= 5 && head[0] == MAGIC[0] && head[1] == MAGIC[1] && head[2] == MAGIC[2] && head[3] == MAGIC[3] && head[4] in 1..8
 
     public fun encode(root: LayoutNode): ByteArray = MorphoBufferWriter().write(root)
 
     /** Encodes [root] together with its data block (version 3) so the layout round-trips losslessly. */
-    public fun encode(root: LayoutNode, data: MoshiStreamingParser.DataBlock?): ByteArray = MorphoBufferWriter().write(root, data)
+    public fun encode(
+        root: LayoutNode,
+        data: MoshiStreamingParser.DataBlock?,
+    ): ByteArray = MorphoBufferWriter().write(root, data)
 
     public fun decode(bytes: ByteArray): LayoutNode = MorphoBufferReader(bytes).readRoot()
 
@@ -40,25 +46,42 @@ public object MorphoBinary {
 
     // Node flag bits
     @com.morpho.annot.MorphoInternalApi public const val F_ID: Int = 1
+
     @com.morpho.annot.MorphoInternalApi public const val F_ATTRS: Int = 2
+
     @com.morpho.annot.MorphoInternalApi public const val F_PARAMS: Int = 4
+
     @com.morpho.annot.MorphoInternalApi public const val F_CHILDREN: Int = 8
+
     @com.morpho.annot.MorphoInternalApi public const val F_INTERACTION: Int = 16
+
     @com.morpho.annot.MorphoInternalApi public const val F_ACCESS: Int = 32
+
     @com.morpho.annot.MorphoInternalApi public const val F_BINDINGS: Int = 64
+
     @com.morpho.annot.MorphoInternalApi public const val F_PERSIST: Int = 128
+
     @com.morpho.annot.MorphoInternalApi public const val F_FOCUSABLE: Int = 256
+
     @com.morpho.annot.MorphoInternalApi public const val F_TOUCH: Int = 512
 
     // Value tags
     @com.morpho.annot.MorphoInternalApi public const val T_INT: Int = 0
+
     @com.morpho.annot.MorphoInternalApi public const val T_FLOAT: Int = 1
+
     @com.morpho.annot.MorphoInternalApi public const val T_FALSE: Int = 2
+
     @com.morpho.annot.MorphoInternalApi public const val T_TRUE: Int = 3
+
     @com.morpho.annot.MorphoInternalApi public const val T_STRING: Int = 4
+
     @com.morpho.annot.MorphoInternalApi public const val T_LIST: Int = 5
+
     @com.morpho.annot.MorphoInternalApi public const val T_MAP: Int = 6
+
     @com.morpho.annot.MorphoInternalApi public const val T_DOUBLE: Int = 7
+
     @com.morpho.annot.MorphoInternalApi public const val T_LONG: Int = 8
 
     @com.morpho.annot.MorphoInternalApi public val MAGIC_BYTES: ByteArray get() = MAGIC
@@ -69,7 +92,9 @@ public class MorphoBinaryParser : LayoutParser {
     override fun parse(inputStream: InputStream): LayoutNode = MorphoBinary.decode(inputStream.readBytes())
 }
 
-public class MorphoBinaryException(message: String) : IllegalArgumentException(message)
+public class MorphoBinaryException(
+    message: String,
+) : IllegalArgumentException(message)
 
 /** Encodes a [LayoutNode] tree as MRPH bytes. */
 public class MorphoBufferWriter {
@@ -78,14 +103,22 @@ public class MorphoBufferWriter {
     private val strings = LinkedHashMap<String, Int>()
     private val stringBytes = ArrayList<ByteArray>()
 
-    public fun write(root: LayoutNode, data: MoshiStreamingParser.DataBlock? = null): ByteArray {
-        len = 0; strings.clear(); stringBytes.clear()
+    public fun write(
+        root: LayoutNode,
+        data: MoshiStreamingParser.DataBlock? = null,
+    ): ByteArray {
+        len = 0
+        strings.clear()
+        stringBytes.clear()
         val withData = data != null && (data.imports.isNotEmpty() || data.variables.isNotEmpty())
         if (withData) {
             varint(data.imports.size)
             for (i in data.imports) varint(str(i))
             varint(data.variables.size)
-            for ((k, v) in data.variables) { varint(str(k)); varint(str(v)) }
+            for ((k, v) in data.variables) {
+                varint(str(k))
+                varint(str(v))
+            }
         }
         node(root)
         val body = buf.copyOf(len)
@@ -94,7 +127,10 @@ public class MorphoBufferWriter {
         for (b in MorphoBinary.MAGIC_BYTES) byte(b.toInt())
         byte(if (withData) MorphoBinary.VERSION_WITH_DATA else MorphoBinary.VERSION)
         varint(stringBytes.size)
-        for (b in stringBytes) { varint(b.size); bytes(b) }
+        for (b in stringBytes) {
+            varint(b.size)
+            bytes(b)
+        }
         bytes(body)
         return buf.copyOf(len)
     }
@@ -124,13 +160,19 @@ public class MorphoBufferWriter {
         if (f and MorphoBinary.F_INTERACTION != 0) {
             val m = n.interaction!!
             varint(m.size)
-            for ((k, b) in m) { varint(str(k)); action(b) }
+            for ((k, b) in m) {
+                varint(str(k))
+                action(b)
+            }
         }
         n.accessibility?.let { access(it) }
         if (f and MorphoBinary.F_BINDINGS != 0) {
             val m = n.bindings!!
             varint(m.size)
-            for ((k, v) in m) { varint(str(k)); varint(str(v)) }
+            for ((k, v) in m) {
+                varint(str(k))
+                varint(str(v))
+            }
         }
         if (f and MorphoBinary.F_PERSIST != 0) byte(n.persistence.ordinal)
         n.focusable?.let { byte(if (it) 1 else 0) }
@@ -163,37 +205,99 @@ public class MorphoBufferWriter {
 
     private fun map(m: Map<String, Any>) {
         varint(m.size)
-        for ((k, v) in m) { varint(str(k)); value(v) }
+        for ((k, v) in m) {
+            varint(str(k))
+            value(v)
+        }
     }
 
     private fun value(v: Any?) {
         when (v) {
-            is Int -> { byte(MorphoBinary.T_INT); svarint(v.toLong()) }
-            is Long -> { byte(MorphoBinary.T_LONG); svarint(v) }
-            is Float -> { byte(MorphoBinary.T_FLOAT); fixed32(java.lang.Float.floatToRawIntBits(v)) }
-            is Double -> { byte(MorphoBinary.T_DOUBLE); fixed64(java.lang.Double.doubleToRawLongBits(v)) }
-            is Boolean -> byte(if (v) MorphoBinary.T_TRUE else MorphoBinary.T_FALSE)
-            is String -> { byte(MorphoBinary.T_STRING); varint(str(v)) }
-            is List<*> -> { byte(MorphoBinary.T_LIST); varint(v.size); for (x in v) value(x) }
-            is Map<*, *> -> {
-                byte(MorphoBinary.T_MAP); varint(v.size)
-                for ((k, x) in v) { varint(str(k.toString())); value(x) }
+            is Int -> {
+                byte(MorphoBinary.T_INT)
+                svarint(v.toLong())
             }
-            else -> { byte(MorphoBinary.T_STRING); varint(str(v.toString())) }
+            is Long -> {
+                byte(MorphoBinary.T_LONG)
+                svarint(v)
+            }
+            is Float -> {
+                byte(MorphoBinary.T_FLOAT)
+                fixed32(java.lang.Float.floatToRawIntBits(v))
+            }
+            is Double -> {
+                byte(MorphoBinary.T_DOUBLE)
+                fixed64(java.lang.Double.doubleToRawLongBits(v))
+            }
+            is Boolean -> byte(if (v) MorphoBinary.T_TRUE else MorphoBinary.T_FALSE)
+            is String -> {
+                byte(MorphoBinary.T_STRING)
+                varint(str(v))
+            }
+            is List<*> -> {
+                byte(MorphoBinary.T_LIST)
+                varint(v.size)
+                for (x in v) value(x)
+            }
+            is Map<*, *> -> {
+                byte(MorphoBinary.T_MAP)
+                varint(v.size)
+                for ((k, x) in v) {
+                    varint(str(k.toString()))
+                    value(x)
+                }
+            }
+            else -> {
+                byte(MorphoBinary.T_STRING)
+                varint(str(v.toString()))
+            }
         }
     }
 
-    private fun str(s: String): Int = strings.getOrPut(s) { stringBytes.add(s.toByteArray(Charsets.UTF_8)); stringBytes.size - 1 }
+    private fun str(s: String): Int =
+        strings.getOrPut(s) {
+            stringBytes.add(s.toByteArray(Charsets.UTF_8))
+            stringBytes.size - 1
+        }
 
-    private fun ensure(extra: Int) { if (len + extra > buf.size) buf = buf.copyOf(maxOf(buf.size * 2, len + extra)) }
-    private fun byte(b: Int) { ensure(1); buf[len++] = b.toByte() }
-    private fun bytes(b: ByteArray) { ensure(b.size); System.arraycopy(b, 0, buf, len, b.size); len += b.size }
-    private fun varint(value: Int) { var v = value; while (v and 0x7F.inv() != 0) { byte((v and 0x7F) or 0x80); v = v ushr 7 }; byte(v) }
+    private fun ensure(extra: Int) {
+        if (len + extra > buf.size) buf = buf.copyOf(maxOf(buf.size * 2, len + extra))
+    }
+
+    private fun byte(b: Int) {
+        ensure(1)
+        buf[len++] = b.toByte()
+    }
+
+    private fun bytes(b: ByteArray) {
+        ensure(b.size)
+        System.arraycopy(b, 0, buf, len, b.size)
+        len += b.size
+    }
+
+    private fun varint(value: Int) {
+        var v = value
+        while (v and 0x7F.inv() != 0) {
+            byte((v and 0x7F) or 0x80)
+            v = v ushr 7
+        }
+        byte(v)
+    }
+
     private fun svarint(value: Long) {
         var v = (value shl 1) xor (value shr 63)
-        while (v and 0x7FL.inv() != 0L) { byte(((v and 0x7F) or 0x80).toInt()); v = v ushr 7 }
+        while (v and 0x7FL.inv() != 0L) {
+            byte(((v and 0x7F) or 0x80).toInt())
+            v = v ushr 7
+        }
         byte(v.toInt())
     }
-    private fun fixed32(v: Int) { for (i in 0..3) byte((v ushr (8 * i)) and 0xFF) }
-    private fun fixed64(v: Long) { for (i in 0..7) byte(((v ushr (8 * i)) and 0xFF).toInt()) }
+
+    private fun fixed32(v: Int) {
+        for (i in 0..3) byte((v ushr (8 * i)) and 0xFF)
+    }
+
+    private fun fixed64(v: Long) {
+        for (i in 0..7) byte(((v ushr (8 * i)) and 0xFF).toInt())
+    }
 }

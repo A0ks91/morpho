@@ -13,18 +13,26 @@ public interface WidgetSet {
  * found by name, so core has no compile-time link to them. Later sets win when two register the same type.
  */
 public object WidgetSets {
-    private val optional = listOf(
-        "com.morpho.view.widgets.AppCompatWidgets",
-        "com.morpho.view.widgets.MaterialWidgets",
-        "com.morpho.view.widgets.ExtrasWidgets"
-    )
+    private val optional =
+        listOf(
+            "com.morpho.view.widgets.AppCompatWidgets",
+            "com.morpho.view.widgets.MaterialWidgets",
+            "com.morpho.view.widgets.ExtrasWidgets",
+        )
 
     public fun registerAll() {
         CoreWidgets.register()
         for (name in optional) {
-            val set = try {
-                Class.forName(name).getField("INSTANCE").get(null) as? WidgetSet
-            } catch (e: ClassNotFoundException) { null } catch (e: NoSuchFieldException) { null } catch (e: LinkageError) { null }
+            val set =
+                try {
+                    Class.forName(name).getField("INSTANCE").get(null) as? WidgetSet
+                } catch (e: ClassNotFoundException) {
+                    null
+                } catch (e: NoSuchFieldException) {
+                    null
+                } catch (e: LinkageError) {
+                    null
+                }
             set?.register()
         }
     }

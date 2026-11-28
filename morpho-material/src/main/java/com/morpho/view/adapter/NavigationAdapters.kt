@@ -9,19 +9,32 @@ import com.morpho.core.render.Attr
 /** NavigationView: container attrs plus a `menuItems` list. */
 @com.morpho.annot.MorphoInternalApi public class NavigationViewAdapter : ViewAdapter<NavigationView> {
     private val base = FrameLayoutAdapter()
+
     override fun createView(context: Context): NavigationView = NavigationView(context)
-    override fun applyAttributes(view: NavigationView, blueprint: ViewBlueprint) {
+
+    override fun applyAttributes(
+        view: NavigationView,
+        blueprint: ViewBlueprint,
+    ) {
         base.applyAttributes(view, blueprint)
         MenuItems.populate(view.menu, blueprint, checkable = true)
         blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size()) view.setCheckedItem(i) }
     }
-    override fun reset(view: NavigationView) { base.reset(view); view.menu.clear() }
+
+    override fun reset(view: NavigationView) {
+        base.reset(view)
+        view.menu.clear()
+    }
 }
 
 /** NavigationRailView: menu (up to 7 items), selection and the shared bar colors. */
 @com.morpho.annot.MorphoInternalApi public class NavigationRailViewAdapter : ViewAdapter<NavigationRailView> {
     override fun createView(context: Context): NavigationRailView = NavigationRailView(context)
-    override fun applyAttributes(view: NavigationRailView, blueprint: ViewBlueprint) {
+
+    override fun applyAttributes(
+        view: NavigationRailView,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         MenuItems.populate(view.menu, blueprint, max = view.maxItemCount)
         blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size()) view.selectedItemId = i }
@@ -29,5 +42,8 @@ import com.morpho.core.render.Attr
         blueprint.colorStateList(Attr.ITEM_TEXT_COLOR)?.let { view.itemTextColor = it }
         blueprint.intOrNull(Attr.LABEL_VISIBILITY_MODE)?.let { view.labelVisibilityMode = it }
     }
-    override fun reset(view: NavigationRailView) { view.menu.clear() }
+
+    override fun reset(view: NavigationRailView) {
+        view.menu.clear()
+    }
 }

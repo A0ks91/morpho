@@ -1,31 +1,7 @@
 package com.morpho.core.view
 
 import android.content.Context
-import android.widget.Chronometer
-import android.widget.Spinner
-import android.widget.Switch
-import android.widget.TextClock
-import android.widget.ViewFlipper
-import com.morpho.adapters.DatePickerAdapter
-import com.morpho.adapters.NumberPickerAdapter
-import com.morpho.adapters.TimePickerAdapter
 import com.morpho.view.adapter.*
-import com.morpho.view.adapter.ButtonAdapter
-import com.morpho.view.adapter.FrameLayoutAdapter
-import com.morpho.view.adapter.GridLayoutAdapter
-import com.morpho.view.adapter.GridViewAdapter
-import com.morpho.view.adapter.HorizontalScrollViewAdapter
-import com.morpho.view.adapter.ImageViewAdapter
-import com.morpho.view.adapter.LinearLayoutAdapter
-import com.morpho.view.adapter.ListViewAdapter
-import com.morpho.view.adapter.MorphoOptimizedViewGroupAdapter
-import com.morpho.view.adapter.NestedScrollViewAdapter
-import com.morpho.view.adapter.ProgressBarAdapter
-import com.morpho.view.adapter.RatingBarAdapter
-import com.morpho.view.adapter.RecyclerViewAdapter
-import com.morpho.view.adapter.ScrollViewAdapter
-import com.morpho.view.adapter.TextViewAdapter
-import com.morpho.view.adapter.WebViewAdapter
 
 /**
  * Centralized registry for all built-in Morpho view adapters.
@@ -45,7 +21,6 @@ import com.morpho.view.adapter.WebViewAdapter
  * ```
  */
 @com.morpho.annot.MorphoInternalApi public object BuiltinAdapters {
-
     /** Category: Basic view types (8 adapters) */
     private const val BASIC_VIEWS = "basic_views"
 
@@ -67,67 +42,112 @@ import com.morpho.view.adapter.WebViewAdapter
      */
     @JvmStatic
     public fun registerAll(context: Context) {
-        com.morpho.view.widgets.WidgetSets.registerAll()
+        com.morpho.view.widgets.WidgetSets
+            .registerAll()
     }
 
-
-
-
-
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
     /** Widgets backed by the shared text/simple adapters (dynamic registry, no fixed index). */
-    
 
     /**
      * Returns the list of all registered view type names.
      * Useful for debugging and validation.
      */
     @JvmStatic
-    public fun getRegisteredTypes(): List<String> = listOf(
-        // Basic views
-        "TextView", "LinearLayout", "ImageView", "Button",
-        "ScrollView", "RecyclerView", "FrameLayout", "MorphoTextureView",
-        // Layout containers
-        "ConstraintLayout", "CoordinatorLayout", "GridLayout", "HorizontalScrollView",
-        "NestedScrollView", "ViewPager2", "Toolbar", "TabLayout",
-        // Material widgets
-        "CardView", "Chip", "ChipGroup", "MaterialButton",
-        "ExtendedFloatingActionButton", "BottomNavigationView", "SwitchCompat", "ProgressBar",
-        // Legacy & specialized
-        "ListView", "GridView", "RatingBar", "WebView",
-        "TextInputLayout", "ComposeView", "MorphoOptimizedViewGroup",
-        // Additional widgets
-        "NumberPicker", "TimePicker", "DatePicker",
-        // Shared-adapter widgets
-        "EditText", "AppCompatEditText", "TextInputEditText", "CheckBox", "RadioButton", "RadioGroup",
-        "ToggleButton", "SeekBar", "ImageButton", "View", "Space", "Guideline", "Barrier", "Switch", "TextClock", "Chronometer",
-        "CalendarView", "SearchView", "AutoCompleteTextView", "VideoView",
-        "Spinner", "ViewFlipper", "MaterialDivider", "FloatingActionButton", "MaterialCardView", "MaterialToolbar", "AppBarLayout",
-        "Slider", "RangeSlider", "DrawerLayout", "NavigationView", "NavigationRailView", "BottomSheet", "Snackbar", "CollapsingToolbarLayout", "BottomAppBar",
-        "MaterialSwitch", "LinearProgressIndicator", "CircularProgressIndicator", "FlexboxLayout", "SwipeRefreshLayout"
-    )
+    public fun getRegisteredTypes(): List<String> =
+        listOf(
+            // Basic views
+            "TextView",
+            "LinearLayout",
+            "ImageView",
+            "Button",
+            "ScrollView",
+            "RecyclerView",
+            "FrameLayout",
+            "MorphoTextureView",
+            // Layout containers
+            "ConstraintLayout",
+            "CoordinatorLayout",
+            "GridLayout",
+            "HorizontalScrollView",
+            "NestedScrollView",
+            "ViewPager2",
+            "Toolbar",
+            "TabLayout",
+            // Material widgets
+            "CardView",
+            "Chip",
+            "ChipGroup",
+            "MaterialButton",
+            "ExtendedFloatingActionButton",
+            "BottomNavigationView",
+            "SwitchCompat",
+            "ProgressBar",
+            // Legacy & specialized
+            "ListView",
+            "GridView",
+            "RatingBar",
+            "WebView",
+            "TextInputLayout",
+            "ComposeView",
+            "MorphoOptimizedViewGroup",
+            // Additional widgets
+            "NumberPicker",
+            "TimePicker",
+            "DatePicker",
+            // Shared-adapter widgets
+            "EditText",
+            "AppCompatEditText",
+            "TextInputEditText",
+            "CheckBox",
+            "RadioButton",
+            "RadioGroup",
+            "ToggleButton",
+            "SeekBar",
+            "ImageButton",
+            "View",
+            "Space",
+            "Guideline",
+            "Barrier",
+            "Switch",
+            "TextClock",
+            "Chronometer",
+            "CalendarView",
+            "SearchView",
+            "AutoCompleteTextView",
+            "VideoView",
+            "Spinner",
+            "ViewFlipper",
+            "MaterialDivider",
+            "FloatingActionButton",
+            "MaterialCardView",
+            "MaterialToolbar",
+            "AppBarLayout",
+            "Slider",
+            "RangeSlider",
+            "DrawerLayout",
+            "NavigationView",
+            "NavigationRailView",
+            "BottomSheet",
+            "Snackbar",
+            "CollapsingToolbarLayout",
+            "BottomAppBar",
+            "MaterialSwitch",
+            "LinearProgressIndicator",
+            "CircularProgressIndicator",
+            "FlexboxLayout",
+            "SwipeRefreshLayout",
+        )
 
     /**
      * Returns the count of built-in adapters per category.
      */
     @JvmStatic
-    public fun getAdapterCounts(): Map<String, Int> = mapOf(
-        BASIC_VIEWS to 8,
-        LAYOUT_CONTAINERS to 8,
-        MATERIAL_WIDGETS to 8,
-        LEGACY_VIEWS to 7,
-        ADDITIONAL_WIDGETS to 24
-    )
+    public fun getAdapterCounts(): Map<String, Int> =
+        mapOf(
+            BASIC_VIEWS to 8,
+            LAYOUT_CONTAINERS to 8,
+            MATERIAL_WIDGETS to 8,
+            LEGACY_VIEWS to 7,
+            ADDITIONAL_WIDGETS to 24,
+        )
 }

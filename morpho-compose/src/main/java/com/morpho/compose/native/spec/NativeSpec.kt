@@ -9,10 +9,29 @@ import com.morpho.core.parser.LayoutNode
 public sealed interface NativeSpec {
     public val paddingDp: Float
 
-    public data class Column(val children: List<NativeSpec>, override val paddingDp: Float = 0f, val gravity: String = "") : NativeSpec
-    public data class Row(val children: List<NativeSpec>, override val paddingDp: Float = 0f, val gravity: String = "") : NativeSpec
-    public data class Box(val children: List<NativeSpec>, override val paddingDp: Float = 0f, val gravity: String = "") : NativeSpec
-    public data class Scroll(val child: NativeSpec, override val paddingDp: Float = 0f) : NativeSpec
+    public data class Column(
+        val children: List<NativeSpec>,
+        override val paddingDp: Float = 0f,
+        val gravity: String = "",
+    ) : NativeSpec
+
+    public data class Row(
+        val children: List<NativeSpec>,
+        override val paddingDp: Float = 0f,
+        val gravity: String = "",
+    ) : NativeSpec
+
+    public data class Box(
+        val children: List<NativeSpec>,
+        override val paddingDp: Float = 0f,
+        val gravity: String = "",
+    ) : NativeSpec
+
+    public data class Scroll(
+        val child: NativeSpec,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class Text(
         val text: String,
         val sizeSp: Float? = null,
@@ -21,34 +40,35 @@ public sealed interface NativeSpec {
         val bold: Boolean = false,
         val italic: Boolean = false,
         val maxLines: Int = 0,
-        val gravity: String = ""
+        val gravity: String = "",
     ) : NativeSpec
+
     public data class Button(
         val text: String,
         val action: String? = null,
         val enabled: Boolean = true,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     public data class TextField(
         val text: String,
         val hint: String? = null,
         val action: String? = null,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     public data class CheckBox(
         val text: String,
         val checked: Boolean = false,
         val action: String? = null,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     public data class Switch(
         val text: String,
         val checked: Boolean = false,
         val action: String? = null,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     public data class Slider(
@@ -56,10 +76,13 @@ public sealed interface NativeSpec {
         val valueFrom: Float = 0f,
         val valueTo: Float = 100f,
         val action: String? = null,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
-    public data class Spacer(val widthDp: Float = 0f, val heightDp: Float = 0f) : NativeSpec {
+    public data class Spacer(
+        val widthDp: Float = 0f,
+        val heightDp: Float = 0f,
+    ) : NativeSpec {
         override val paddingDp: Float = 0f
     }
 
@@ -68,7 +91,7 @@ public sealed interface NativeSpec {
         val contentDescription: String? = null,
         val widthDp: Float = 0f,
         val heightDp: Float = 0f,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */
@@ -79,11 +102,14 @@ public sealed interface NativeSpec {
         val matchWidth: Boolean,
         val matchHeight: Boolean,
         /** The view type of the node ("Guideline" and "Barrier" are layout helpers, not drawn). */
-        val kind: String = ""
+        val kind: String = "",
     )
 
     /** ConstraintLayout: children are placed by [ConstraintSolver] (chains, ratio, percent, guidelines, barriers; baseline is not handled). */
-    public data class ConstraintBox(val children: List<ConstraintChild>, override val paddingDp: Float = 0f) : NativeSpec
+    public data class ConstraintBox(
+        val children: List<ConstraintChild>,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
 
     public enum class ListKind { LINEAR, GRID }
 
@@ -98,16 +124,36 @@ public sealed interface NativeSpec {
         val spans: Int = 1,
         val vertical: Boolean = true,
         val reverse: Boolean = false,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
-    public data class WebView(val url: String, override val paddingDp: Float = 0f) : NativeSpec
-    public data class Chip(val text: String, val action: String? = null, override val paddingDp: Float = 0f) : NativeSpec
-    public data class Fab(val text: String, val action: String? = null, override val paddingDp: Float = 0f) : NativeSpec
-    public data class HScroll(val child: NativeSpec, override val paddingDp: Float = 0f) : NativeSpec
+    public data class WebView(
+        val url: String,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    public data class Chip(
+        val text: String,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    public data class Fab(
+        val text: String,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    public data class HScroll(
+        val child: NativeSpec,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
 
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */
-    public data class Progress(val fraction: Float = 0f, val indeterminate: Boolean = false) : NativeSpec {
+    public data class Progress(
+        val fraction: Float = 0f,
+        val indeterminate: Boolean = false,
+    ) : NativeSpec {
         override val paddingDp: Float = 0f
     }
 
@@ -118,14 +164,14 @@ public sealed interface NativeSpec {
         val items: List<String> = emptyList(),
         val bottom: Boolean = false,
         val action: String? = null,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     public data class RadioButton(
         val text: String,
         val checked: Boolean = false,
         val action: String? = null,
-        override val paddingDp: Float = 0f
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     /**
@@ -133,15 +179,22 @@ public sealed interface NativeSpec {
      * (start is the left edge in LTR and the right edge in RTL). They add to the absolute sides.
      */
     public data class Insets(
-        val left: Float = 0f, val top: Float = 0f, val right: Float = 0f, val bottom: Float = 0f,
-        val start: Float = 0f, val end: Float = 0f
+        val left: Float = 0f,
+        val top: Float = 0f,
+        val right: Float = 0f,
+        val bottom: Float = 0f,
+        val start: Float = 0f,
+        val end: Float = 0f,
     )
 
     /** Layout direction override for a subtree. INHERIT keeps the surrounding direction. */
     public enum class Direction { INHERIT, LTR, RTL }
 
     /** A linear gradient: [colors] from first to last at [angle] degrees (0 = left to right, 90 = top to bottom). */
-    public data class Gradient(val colors: List<Int>, val angle: Float = 0f)
+    public data class Gradient(
+        val colors: List<Int>,
+        val angle: Float = 0f,
+    )
 
     public enum class Visibility { VISIBLE, INVISIBLE }
 
@@ -172,16 +225,23 @@ public sealed interface NativeSpec {
         /** States the view is in without user input: from the enabled, selected and checked attrs. */
         val staticStates: Set<String> = emptySet(),
         /** `layoutDirection` attr: forces LTR or RTL for this view and its subtree. */
-        val direction: Direction = Direction.INHERIT
+        val direction: Direction = Direction.INHERIT,
     ) {
         val isDefault: Boolean get() = this == Style()
     }
 
     /** [child] drawn with [style]; only created when some style value differs from the default. */
-    public data class Styled(val child: NativeSpec, val style: Style) : NativeSpec {
+    public data class Styled(
+        val child: NativeSpec,
+        val style: Style,
+    ) : NativeSpec {
         override val paddingDp: Float = 0f
     }
 
     /** A view type the native renderer does not know. Drawn as nothing; reported via [NativeMapper]. */
-    public data class Unsupported(val type: String) : NativeSpec { override val paddingDp: Float = 0f }
+    public data class Unsupported(
+        val type: String,
+    ) : NativeSpec {
+        override val paddingDp: Float = 0f
+    }
 }

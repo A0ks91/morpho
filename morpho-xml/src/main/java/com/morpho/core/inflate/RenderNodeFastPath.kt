@@ -20,13 +20,15 @@ import com.morpho.core.render.Attr
  * layer. That is why the marker belongs on views that stay visually static.
  */
 @com.morpho.annot.MorphoInternalApi public object RenderNodeFastPath {
-
     private var enabled = true
 
     public fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 11
 
     /** Applies the hardware layer when [blueprint] is marked with cacheLayer. */
-    public fun applyIfMarked(view: View, blueprint: ViewBlueprint) {
+    public fun applyIfMarked(
+        view: View,
+        blueprint: ViewBlueprint,
+    ) {
         if (!isSupported()) return
         if (blueprint.getBooleanAttr(Attr.CACHE_LAYER, false)) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null)

@@ -22,20 +22,23 @@ public data class ViewBlueprint(
     val layoutParams: LayoutParamsBlueprint = LayoutParamsBlueprint.DEFAULT,
     val children: List<ViewBlueprint> = emptyList(),
     val flags: Int = 0,
-    val preloadTargets: IntArray? = null
+    val preloadTargets: IntArray? = null,
 ) {
     public fun deepCopy(): ViewBlueprint {
         val newAttrs = attrs.clone()
         return copy(
             attrs = newAttrs,
             typedAttrs = typedAttrs?.copy(),
-            packedAttrs = packedAttrs?.copy()
+            packedAttrs = packedAttrs?.copy(),
         )
     }
 
     public fun isFocusable(): Boolean = (flags and 1) != 0
+
     public fun isClickable(): Boolean = (flags and 2) != 0
+
     public fun getVisibility(): Int = (flags shr 2) and 0x3
+
     public fun isOpaque(): Boolean = (flags and (1 shl 4)) != 0
 
     public fun getAttr(keyId: Int): Any? {
@@ -43,7 +46,10 @@ public data class ViewBlueprint(
         return if (value === MISSING_SENTINEL) null else value
     }
 
-    public fun getIntAttr(keyId: Int, default: Int = 0): Int {
+    public fun getIntAttr(
+        keyId: Int,
+        default: Int = 0,
+    ): Int {
         packedAttrs?.let { return it.getInt(keyId, default) }
         typedAttrs?.let { return it.getInt(keyId, default) }
         val v = getAttr(keyId)
@@ -53,7 +59,10 @@ public data class ViewBlueprint(
         }
     }
 
-    public fun getFloatAttr(keyId: Int, default: Float = 0f): Float {
+    public fun getFloatAttr(
+        keyId: Int,
+        default: Float = 0f,
+    ): Float {
         packedAttrs?.let { return it.getFloat(keyId, default) }
         typedAttrs?.let { return it.getFloat(keyId, default) }
         val v = getAttr(keyId)
@@ -63,7 +72,10 @@ public data class ViewBlueprint(
         }
     }
 
-    public fun getBooleanAttr(keyId: Int, default: Boolean = false): Boolean {
+    public fun getBooleanAttr(
+        keyId: Int,
+        default: Boolean = false,
+    ): Boolean {
         packedAttrs?.let { return it.getBoolean(keyId, default) }
         typedAttrs?.let { return it.getBoolean(keyId, default) }
         val v = getAttr(keyId)
@@ -81,14 +93,24 @@ public data class ViewBlueprint(
         return v?.toString()
     }
 
-    public fun setAttr(keyId: Int, value: Any?) { attrs.put(keyId, value) }
+    public fun setAttr(
+        keyId: Int,
+        value: Any?,
+    ) {
+        attrs.put(keyId, value)
+    }
 
     /** True when any store (packed, typed or sparse) holds [keyId]. */
     public fun hasAttr(keyId: Int): Boolean {
         if (packedAttrs?.hasKey(keyId) == true) return true
         typedAttrs?.let {
-            if (it.intKeys.binarySearch(keyId) >= 0 || it.floatKeys.binarySearch(keyId) >= 0 ||
-                it.boolKeys.binarySearch(keyId) >= 0 || it.stringKeys.binarySearch(keyId) >= 0) return true
+            if (it.intKeys.binarySearch(keyId) >= 0 ||
+                it.floatKeys.binarySearch(keyId) >= 0 ||
+                it.boolKeys.binarySearch(keyId) >= 0 ||
+                it.stringKeys.binarySearch(keyId) >= 0
+            ) {
+                return true
+            }
         }
         return attrs.indexOfKey(keyId) >= 0
     }
@@ -101,7 +123,8 @@ public data class ViewBlueprint(
         return value
     }
 
-    public fun getAttrCount(): Int = packedAttrs?.size
+    public fun getAttrCount(): Int =
+        packedAttrs?.size
             ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
             ?: attrs.size()
 
@@ -191,9 +214,7 @@ public data class ViewBlueprint(
         return result
     }
 
-    override fun toString(): String {
-        return "ViewBlueprint(type='$type', id=$id, attrs=$attrs)"
-    }
+    override fun toString(): String = "ViewBlueprint(type='$type', id=$id, attrs=$attrs)"
 }
 
 public data class LayoutParamsBlueprint(
@@ -203,7 +224,7 @@ public data class LayoutParamsBlueprint(
     val weight: Float = 0f,
     val gravity: Int = -1,
     /** Parent-specific values (constraints, relative rules, grid cells), see LayoutParamsFactory. */
-    val extras: Map<String, Any>? = null
+    val extras: Map<String, Any>? = null,
 ) {
     public companion object {
         public const val MATCH_PARENT: Int = -1
@@ -222,7 +243,7 @@ public data class Margins(
     val bottom: Int = 0,
     /** Relative start/end margins; Int.MIN_VALUE means not set. */
     val start: Int = Int.MIN_VALUE,
-    val end: Int = Int.MIN_VALUE
+    val end: Int = Int.MIN_VALUE,
 ) {
     public companion object {
         /** Shared all-zero margins; immutable, safe to reuse. */

@@ -21,14 +21,21 @@ public interface ViewAdapter<T : View> {
      * type-specific handling. (Previously routed to DirectAttributeSetters,
      * which has no registered setters and applied nothing.)
      */
-    public fun applyAttributes(view: T, blueprint: ViewBlueprint) {
+    public fun applyAttributes(
+        view: T,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }
-    
+
     /**
      * Applies a single attribute by ID (used by data binding).
      */
-    public fun applyAttribute(view: T, attrId: Int, value: Any) {
+    public fun applyAttribute(
+        view: T,
+        attrId: Int,
+        value: Any,
+    ) {
         DirectAttributeSetters.apply(view, attrId, value)
     }
 

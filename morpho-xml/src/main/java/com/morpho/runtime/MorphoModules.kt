@@ -11,7 +11,11 @@ import java.security.MessageDigest
 
 /** Creates the class loader for a module file. Replace it to change how code is loaded (tests, other runtimes). */
 public fun interface ModuleClassLoaderFactory {
-    public fun create(file: File, optimizedDir: File, parent: ClassLoader): ClassLoader
+    public fun create(
+        file: File,
+        optimizedDir: File,
+        parent: ClassLoader,
+    ): ClassLoader
 }
 
 /** A module that is currently installed. */
@@ -36,7 +40,10 @@ public class Scope(
 ) : ModuleScope {
     private val disposers = ArrayList<() -> Unit>()
 
-    override fun registerAdapter(type: String, adapter: ViewAdapter<out View>) {
+    override fun registerAdapter(
+        type: String,
+        adapter: ViewAdapter<out View>,
+    ) {
         val previous = ViewFactoryRegistry.getAdapter(type)
         ViewFactoryRegistry.register(type, adapter)
         disposers += {
@@ -46,7 +53,10 @@ public class Scope(
         }
     }
 
-    override fun registerAction(name: String, handler: ActionHandler) {
+    override fun registerAction(
+        name: String,
+        handler: ActionHandler,
+    ) {
         val previous = ActionRegistry.getHandler(name)
         ActionRegistry.register(name, handler)
         disposers += {
@@ -56,7 +66,10 @@ public class Scope(
         }
     }
 
-    override fun registerService(key: String, service: Any) {
+    override fun registerService(
+        key: String,
+        service: Any,
+    ) {
         val hadPrevious = MorphoModules.services.containsKey(key)
         val previous = MorphoModules.services.put(key, service)
         disposers += {
@@ -71,7 +84,11 @@ public class Scope(
     }
 
     public fun dispose() {
-        for (d in disposers.asReversed()) runCatching(d).onFailure { android.util.Log.w("MorphoModules", "A module disposer failed; continuing with the rest", it) }
+        for (d in disposers.asReversed()) {
+            runCatching(d).onFailure {
+                android.util.Log.w("MorphoModules", "A module disposer failed; continuing with the rest", it)
+            }
+        }
         disposers.clear()
     }
 }
@@ -88,21 +105,28 @@ public class Scope(
  *
  * Views that were already inflated keep using the old classes until they are inflated again.
  */
+
 /** What happened to a module, reported to [ModuleListener]s. */
 public enum class ModuleEvent {
     /** A module loaded where none was loaded before. */
     LOADED,
+
     /** A module replaced an older version. */
     REPLACED,
+
     /** A replacement failed to install and the previous version was put back. */
     ROLLED_BACK,
+
     /** A module was unloaded and its registrations removed. */
-    UNLOADED
+    UNLOADED,
 }
 
 /** Observes module loads, replacements, rollbacks and unloads. */
 public fun interface ModuleListener {
-    public fun onEvent(event: ModuleEvent, name: String)
+    public fun onEvent(
+        event: ModuleEvent,
+        name: String,
+    )
 }
 
 public object MorphoModules {
@@ -115,9 +139,10 @@ public object MorphoModules {
     private val listeners = java.util.concurrent.CopyOnWriteArrayList<ModuleListener>()
 
     /** Default factory: Android's DexClassLoader. */
-    public val dexClassLoaderFactory: ModuleClassLoaderFactory = ModuleClassLoaderFactory { file, dir, parent ->
-        dalvik.system.DexClassLoader(file.absolutePath, dir.absolutePath, null, parent)
-    }
+    public val dexClassLoaderFactory: ModuleClassLoaderFactory =
+        ModuleClassLoaderFactory { file, dir, parent ->
+            dalvik.system.DexClassLoader(file.absolutePath, dir.absolutePath, null, parent)
+        }
 
     @Synchronized
     @JvmOverloads
@@ -162,7 +187,10 @@ public object MorphoModules {
             module.install(scope)
         } catch (t: Throwable) {
             scope.dispose()
-            old?.let { restore(app, it); fire(ModuleEvent.ROLLED_BACK, name) }
+            old?.let {
+                restore(app, it)
+                fire(ModuleEvent.ROLLED_BACK, name)
+            }
             throw t
         }
         fire(if (old != null) ModuleEvent.REPLACED else ModuleEvent.LOADED, name)
@@ -186,7 +214,10 @@ public object MorphoModules {
      * Registers a host-side default implementation under [key]. Modules override it with
      * [ModuleScope.registerService]; the default comes back when the module is unloaded.
      */
-    public fun registerService(key: String, service: Any) {
+    public fun registerService(
+        key: String,
+        service: Any,
+    ) {
         services[key] = service
     }
 
@@ -206,10 +237,16 @@ public object MorphoModules {
     // =========================================================================
 
     /** Loads [className] from a loaded module, or null when the module is not loaded. */
-    public fun loadClass(module: String, className: String): Class<*>? = modules[module]?.loadClass(className)
+    public fun loadClass(
+        module: String,
+        className: String,
+    ): Class<*>? = modules[module]?.loadClass(className)
 
     /** Creates an instance of [className] from a loaded module (public no-arg constructor), or null. */
-    public fun newInstance(module: String, className: String): Any? = modules[module]?.newInstance(className)
+    public fun newInstance(
+        module: String,
+        className: String,
+    ): Any? = modules[module]?.newInstance(className)
 
     // =========================================================================
     // Listeners
@@ -223,17 +260,31 @@ public object MorphoModules {
         listeners.remove(listener)
     }
 
-    private fun fire(event: ModuleEvent, name: String) {
-        for (l in listeners) runCatching { l.onEvent(event, name) }.onFailure { android.util.Log.w("MorphoModules", "A module listener threw for $event $name", it) }
+    private fun fire(
+        event: ModuleEvent,
+        name: String,
+    ) {
+        for (l in listeners) {
+            runCatching {
+                l.onEvent(event, name)
+            }.onFailure { android.util.Log.w("MorphoModules", "A module listener threw for $event $name", it) }
+        }
     }
 
     public fun get(name: String): LoadedModule? = modules[name]
 
     public fun loadedNames(): Set<String> = modules.keys.toSet()
 
-    private fun restore(app: Context, old: LoadedModule) {
+    private fun restore(
+        app: Context,
+        old: LoadedModule,
+    ) {
         val scope = Scope(app, old.classLoader)
-        runCatching { old.module.install(scope) }.onFailure { android.util.Log.e("MorphoModules", "Rollback of module ${old.name} failed", it) }
+        runCatching {
+            old.module.install(
+                scope,
+            )
+        }.onFailure { android.util.Log.e("MorphoModules", "Rollback of module ${old.name} failed", it) }
         modules[old.name] = LoadedModule(old.name, old.entryClass, old.sha256, old.classLoader, old.module, scope)
     }
 

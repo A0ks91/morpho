@@ -18,9 +18,8 @@ public class MorphoDelegate(
     private val context: Context,
     private val container: ViewGroup,
     private val layoutSource: InputStream,
-    private val cacheKey: String
+    private val cacheKey: String,
 ) : DefaultLifecycleObserver {
-
     private var rootView: View? = null
     private val scopeName = context.javaClass.simpleName
 
@@ -40,7 +39,8 @@ public class MorphoDelegate(
         // The transient view pool is process-wide and shared by every screen: clearing it here would
         // evict other screens' warm views. It is size-bounded and trimmed by MemoryPressureManager.
         StateManager.clearState(scopeName)
-        com.morpho.core.dispatch.EventDispatcher.evictView(rootView ?: return)
+        com.morpho.core.dispatch.EventDispatcher
+            .evictView(rootView ?: return)
         rootView = null
     }
 
@@ -52,8 +52,13 @@ public class MorphoDelegate(
     }
 
     public companion object {
-        public fun inflateBlueprint(context: Context, blueprint: ViewBlueprint): View {
-            val inflater = com.morpho.core.inflate.ViewInflator(context)
+        public fun inflateBlueprint(
+            context: Context,
+            blueprint: ViewBlueprint,
+        ): View {
+            val inflater =
+                com.morpho.core.inflate
+                    .ViewInflator(context)
             return inflater.inflate(blueprint)
         }
 

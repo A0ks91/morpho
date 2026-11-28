@@ -2,7 +2,6 @@ package com.morpho.view.widgets
 
 import android.content.Context
 import android.view.View
-import com.morpho.core.render.Attr
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.appbar.MaterialToolbar
@@ -29,19 +28,14 @@ import com.google.android.material.listitem.ListItemLayout
 import com.google.android.material.listitem.ListItemRevealLayout
 import com.google.android.material.loadingindicator.LoadingIndicator
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.google.android.material.navigation.NavigationView
 import com.google.android.material.overflow.OverflowLinearLayout
-import com.google.android.material.progressindicator.CircularProgressIndicator
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.radiobutton.MaterialRadioButton
-import com.google.android.material.slider.RangeSlider
-import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textview.MaterialTextView
+import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.view.adapter.*
 import com.morpho.view.adapter.BottomNavigationViewAdapter
-import com.morpho.view.adapter.MaterialCardViewAdapter
 import com.morpho.view.adapter.ChipAdapter
 import com.morpho.view.adapter.ChipGroupAdapter
 import com.morpho.view.adapter.CoordinatorLayoutAdapter
@@ -53,6 +47,7 @@ import com.morpho.view.adapter.GridLayoutAdapter
 import com.morpho.view.adapter.ImageViewAdapter
 import com.morpho.view.adapter.LinearLayoutAdapter
 import com.morpho.view.adapter.MaterialButtonAdapter
+import com.morpho.view.adapter.MaterialCardViewAdapter
 import com.morpho.view.adapter.ProgressBarAdapter
 import com.morpho.view.adapter.SwitchCompatAdapter
 import com.morpho.view.adapter.TabLayoutAdapter
@@ -62,20 +57,39 @@ import com.morpho.view.adapter.ViewAdapter
 
 /** Material3 views: every type this set adds to the registry. */
 @com.morpho.annot.MorphoInternalApi public object MaterialWidgets : WidgetSet {
-    private val tabChildren = com.morpho.core.view.ViewHooks.ChildrenHook { view, blueprint ->
-        if (view is com.google.android.material.tabs.TabLayout) {
-            // TabLayout only accepts TabItem children, so tabs are built from the blueprint instead.
-            com.morpho.view.adapter.TabChildren.populate(view, blueprint)
-            com.morpho.view.adapter.TabPagerLink.remember(view, blueprint.getStringAttr(Attr.VIEW_PAGER), blueprint.flag(Attr.TAB_AUTO_REFRESH) ?: true, blueprint.flag(Attr.TAB_SMOOTH_SCROLL) ?: true)
-            true
-        } else false
-    }
+    private val tabChildren =
+        com.morpho.core.view.ViewHooks.ChildrenHook { view, blueprint ->
+            if (view is com.google.android.material.tabs.TabLayout) {
+                // TabLayout only accepts TabItem children, so tabs are built from the blueprint instead.
+                com.morpho.view.adapter.TabChildren
+                    .populate(view, blueprint)
+                com.morpho.view.adapter.TabPagerLink.remember(
+                    view,
+                    blueprint.getStringAttr(Attr.VIEW_PAGER),
+                    blueprint.flag(Attr.TAB_AUTO_REFRESH) ?: true,
+                    blueprint.flag(Attr.TAB_SMOOTH_SCROLL) ?: true,
+                )
+                true
+            } else {
+                false
+            }
+        }
 
     override fun register() {
-        com.morpho.core.view.ViewHooks.addChildren(tabChildren)
-        com.morpho.core.view.ViewHooks.addAfterInflate { com.morpho.view.adapter.TabPagerLink.linkAll(it) }
-        com.morpho.view.adapter.FamilyAttrs.register(com.morpho.view.adapter.MaterialAttrRows.rows)
-        fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
+        com.morpho.core.view.ViewHooks
+            .addChildren(tabChildren)
+        com.morpho.core.view.ViewHooks
+            .addAfterInflate {
+                com.morpho.view.adapter.TabPagerLink
+                    .linkAll(it)
+            }
+        com.morpho.view.adapter.FamilyAttrs
+            .register(com.morpho.view.adapter.MaterialAttrRows.rows)
+
+        fun reg(
+            name: String,
+            a: ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.register(name, a)
         val editText = editTextAdapter()
         val linear = LinearLayoutAdapter()
         val frame = FrameLayoutAdapter()
@@ -92,13 +106,41 @@ import com.morpho.view.adapter.ViewAdapter
         reg("MaterialCardView", SubclassAdapter(::MaterialCardView, MaterialCardViewAdapter()))
         reg("MaterialToolbar", SubclassAdapter(::MaterialToolbar, ToolbarAdapter()))
         reg("AppBarLayout", SubclassAdapter(::AppBarLayout, LinearLayoutAdapter()))
-        reg("Slider", com.morpho.view.adapter.SliderAdapter())
-        reg("RangeSlider", com.morpho.view.adapter.RangeSliderAdapter())
-        reg("Snackbar", com.morpho.view.adapter.SnackbarAdapter())
-        reg("SideSheet", com.morpho.view.adapter.SideSheetAdapter())
-        reg("BottomSheet", com.morpho.view.adapter.BottomSheetAdapter())
-        reg("NavigationView", com.morpho.view.adapter.NavigationViewAdapter())
-        reg("NavigationRailView", com.morpho.view.adapter.NavigationRailViewAdapter())
+        reg(
+            "Slider",
+            com.morpho.view.adapter
+                .SliderAdapter(),
+        )
+        reg(
+            "RangeSlider",
+            com.morpho.view.adapter
+                .RangeSliderAdapter(),
+        )
+        reg(
+            "Snackbar",
+            com.morpho.view.adapter
+                .SnackbarAdapter(),
+        )
+        reg(
+            "SideSheet",
+            com.morpho.view.adapter
+                .SideSheetAdapter(),
+        )
+        reg(
+            "BottomSheet",
+            com.morpho.view.adapter
+                .BottomSheetAdapter(),
+        )
+        reg(
+            "NavigationView",
+            com.morpho.view.adapter
+                .NavigationViewAdapter(),
+        )
+        reg(
+            "NavigationRailView",
+            com.morpho.view.adapter
+                .NavigationRailViewAdapter(),
+        )
         reg("CollapsingToolbarLayout", SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()))
         reg("BottomAppBar", SubclassAdapter(::BottomAppBar, ToolbarAdapter()))
         reg("MaterialSwitch", SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()))
@@ -112,11 +154,35 @@ import com.morpho.view.adapter.ViewAdapter
         reg("MaterialAutoCompleteTextView", sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()))
         reg("LoadingIndicator", SimpleViewAdapter { c: Context -> LoadingIndicator(c) })
         reg("MaterialButtonGroup", ButtonGroupAdapter { c: Context -> MaterialButtonGroup(c) })
-        reg("MaterialSplitButton", ButtonGroupAdapter { c: Context -> com.google.android.material.button.MaterialSplitButton(c) })
+        reg(
+            "MaterialSplitButton",
+            ButtonGroupAdapter { c: Context ->
+                com.google.android.material.button
+                    .MaterialSplitButton(c)
+            },
+        )
         reg("MaterialButtonToggleGroup", ButtonGroupAdapter { c: Context -> MaterialButtonToggleGroup(c) })
-        reg("SearchBar", sub({ c: Context -> com.google.android.material.search.SearchBar(c) }, ToolbarAdapter()))
-        reg("MaterialSearchView", sub({ c: Context -> com.google.android.material.search.SearchView(c) }, FrameLayoutAdapter()))
-        reg("TabItem", SimpleViewAdapter { c: Context -> com.google.android.material.tabs.TabItem(c) })
+        reg(
+            "SearchBar",
+            sub({ c: Context ->
+                com.google.android.material.search
+                    .SearchBar(c)
+            }, ToolbarAdapter()),
+        )
+        reg(
+            "MaterialSearchView",
+            sub({ c: Context ->
+                com.google.android.material.search
+                    .SearchView(c)
+            }, FrameLayoutAdapter()),
+        )
+        reg(
+            "TabItem",
+            SimpleViewAdapter { c: Context ->
+                com.google.android.material.tabs
+                    .TabItem(c)
+            },
+        )
         reg("OverflowLinearLayout", sub({ c: Context -> OverflowLinearLayout(c) }, linear))
         reg("CircularRevealLinearLayout", sub({ c: Context -> CircularRevealLinearLayout(c) }, linear))
         reg("MaskableFrameLayout", sub({ c: Context -> MaskableFrameLayout(c) }, frame))
@@ -131,6 +197,12 @@ import com.morpho.view.adapter.ViewAdapter
         reg("ListItemCardView", sub({ c: Context -> ListItemCardView(c) }, MaterialCardViewAdapter()))
         reg("CircularRevealCoordinatorLayout", sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()))
         reg("QuickContactBadge", sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter()))
-        reg("CheckableImageButton", sub({ c: Context -> com.google.android.material.internal.CheckableImageButton(c) }, ImageViewAdapter()))
+        reg(
+            "CheckableImageButton",
+            sub({ c: Context ->
+                com.google.android.material.internal
+                    .CheckableImageButton(c)
+            }, ImageViewAdapter()),
+        )
     }
 }

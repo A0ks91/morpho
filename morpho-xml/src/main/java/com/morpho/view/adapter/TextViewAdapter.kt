@@ -9,7 +9,10 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public open class TextViewAdapter : ViewAdapter<TextView> {
     override fun createView(context: Context): TextView = TextView(context)
 
-    override fun applyAttributes(view: TextView, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: TextView,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         applyText(view, blueprint)
     }
@@ -22,7 +25,10 @@ import com.morpho.core.render.Attr
 
     public companion object {
         /** Text, size, color and the extended text attributes. */
-        @com.morpho.annot.MorphoInternalApi public fun applyText(view: TextView, bp: ViewBlueprint) {
+        @com.morpho.annot.MorphoInternalApi public fun applyText(
+            view: TextView,
+            bp: ViewBlueprint,
+        ) {
             view.text = bp.string(Attr.TEXT) ?: ""
             val textSize = bp.getFloatAttr(Attr.TEXT_SIZE)
             if (textSize != 0f) view.textSize = textSize

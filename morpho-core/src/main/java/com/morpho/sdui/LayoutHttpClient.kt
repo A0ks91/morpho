@@ -8,9 +8,10 @@ public class LayoutHttpResponse(
     public val code: Int,
     public val message: String?,
     public val body: String?,
-    headers: Map<String, String> = emptyMap()
+    headers: Map<String, String> = emptyMap(),
 ) {
     private val headers: Map<String, String> = headers.mapKeys { it.key.lowercase() }
+
     public fun header(name: String): String? = headers[name.lowercase()]
 }
 
@@ -20,15 +21,21 @@ public class LayoutHttpResponse(
  * engine can fall back to the cached layout.
  */
 public fun interface LayoutHttpClient {
-    public fun get(url: String, headers: Map<String, String>): LayoutHttpResponse
+    public fun get(
+        url: String,
+        headers: Map<String, String>,
+    ): LayoutHttpResponse
 }
 
 /** Default transport based on HttpURLConnection (no extra dependencies). */
 public class UrlConnectionLayoutClient(
     private val connectTimeoutMs: Int = 5000,
-    private val readTimeoutMs: Int = 10000
+    private val readTimeoutMs: Int = 10000,
 ) : LayoutHttpClient {
-    override fun get(url: String, headers: Map<String, String>): LayoutHttpResponse {
+    override fun get(
+        url: String,
+        headers: Map<String, String>,
+    ): LayoutHttpResponse {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = connectTimeoutMs
@@ -36,9 +43,12 @@ public class UrlConnectionLayoutClient(
             c.requestMethod = "GET"
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             val code = c.responseCode
-            val body = if (code == HttpURLConnection.HTTP_OK) {
-                c.inputStream.use { readBodyLimited(it) }
-            } else null
+            val body =
+                if (code == HttpURLConnection.HTTP_OK) {
+                    c.inputStream.use { readBodyLimited(it) }
+                } else {
+                    null
+                }
             val h = HashMap<String, String>()
             c.getHeaderField("ETag")?.let { h["etag"] = it }
             c.getHeaderField("Last-Modified")?.let { h["last-modified"] = it }

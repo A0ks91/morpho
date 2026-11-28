@@ -7,8 +7,11 @@ public object LayoutKeys {
     public fun normalize(key: String): String {
         var k = key.lowercase().replace("_", "")
         if (k.startsWith("layout")) k = k.removePrefix("layout")
-        if (k.startsWith("constraint")) k = k.removePrefix("constraint")
-        else if (k.startsWith("constrain")) k = k.removePrefix("constrain")
+        if (k.startsWith("constraint")) {
+            k = k.removePrefix("constraint")
+        } else if (k.startsWith("constrain")) {
+            k = k.removePrefix("constrain")
+        }
         if (k.endsWith("of")) k = k.removeSuffix("of")
         return k
     }

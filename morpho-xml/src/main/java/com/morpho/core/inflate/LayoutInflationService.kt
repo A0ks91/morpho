@@ -1,22 +1,20 @@
 package com.morpho.core.inflate
 
-import com.morpho.core.concurrent.DefaultMorphoDispatchers
-import com.morpho.core.concurrent.MorphoDispatchers
 import android.content.Context
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
+import com.morpho.core.concurrent.DefaultMorphoDispatchers
+import com.morpho.core.concurrent.MorphoDispatchers
 import com.morpho.core.init.GeneratedCodeHooks
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.pool.ViewPool
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.InputStream
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Service responsible for layout inflation logic.
@@ -39,9 +37,8 @@ public class LayoutInflationService(
     private val compiler: BlueprintCompiler,
     private val blueprintCache: BlueprintCache,
     private val dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
-    private val scope: CoroutineScope = CoroutineScope(dispatchers.default)
+    private val scope: CoroutineScope = CoroutineScope(dispatchers.default),
 ) {
-
     /**
      * Asynchronously inflates a layout from an input stream.
      * Parsing runs off the main thread; [onComplete] / [onError] are invoked
@@ -52,7 +49,7 @@ public class LayoutInflationService(
         inputStream: InputStream,
         cacheKey: String? = null,
         onComplete: (View) -> Unit,
-        onError: (Exception) -> Unit = {}
+        onError: (Exception) -> Unit = {},
     ): Unit = inflateAsync(container, inputStream, cacheKey, null, onComplete, onError)
 
     /**
@@ -67,18 +64,19 @@ public class LayoutInflationService(
         viewModel: Any?,
         onComplete: (View) -> Unit,
         onError: (Exception) -> Unit = {},
-        onBound: ((View, com.morpho.core.parser.CompiledLayout, String?) -> Unit)? = null
+        onBound: ((View, com.morpho.core.parser.CompiledLayout, String?) -> Unit)? = null,
     ) {
         val context = container.context
         scope.launch {
             try {
-                val compiled: com.morpho.core.parser.CompiledLayout = if (cacheKey != null) {
-                    synchronized(compiledCacheLock) { compiledCache[cacheKey] }
-                        ?: GeneratedCodeHooks.precompiledLayout(cacheKey)
-                        ?: parseAndCacheCompiled(inputStream, cacheKey)
-                } else {
-                    parseFresh(inputStream)
-                }
+                val compiled: com.morpho.core.parser.CompiledLayout =
+                    if (cacheKey != null) {
+                        synchronized(compiledCacheLock) { compiledCache[cacheKey] }
+                            ?: GeneratedCodeHooks.precompiledLayout(cacheKey)
+                            ?: parseAndCacheCompiled(inputStream, cacheKey)
+                    } else {
+                        parseFresh(inputStream)
+                    }
                 withContext(dispatchers.main) {
                     val view = show(container, compiled.blueprint)
                     onBound?.invoke(view, compiled, cacheKey)
@@ -96,12 +94,17 @@ public class LayoutInflationService(
     // Bindings are part of the compiled layout, so both are cached together.
     // Synchronized: the service is a shared engine-level instance and async
     // inflates hit this map from background threads (full review F2).
-    private val compiledCache = object : LinkedHashMap<String, com.morpho.core.parser.CompiledLayout>(32, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, com.morpho.core.parser.CompiledLayout>?): Boolean = size > 64
-    }
+    private val compiledCache =
+        object : LinkedHashMap<String, com.morpho.core.parser.CompiledLayout>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, com.morpho.core.parser.CompiledLayout>?): Boolean =
+                size > 64
+        }
     private val compiledCacheLock = Any()
 
-    private fun parseAndCacheCompiled(inputStream: InputStream, cacheKey: String): com.morpho.core.parser.CompiledLayout {
+    private fun parseAndCacheCompiled(
+        inputStream: InputStream,
+        cacheKey: String,
+    ): com.morpho.core.parser.CompiledLayout {
         val compiled = parseFresh(inputStream)
         blueprintCache.put(cacheKey, compiled.blueprint)
         synchronized(compiledCacheLock) { compiledCache[cacheKey] = compiled }
@@ -121,26 +124,33 @@ public class LayoutInflationService(
         return compiler.compileWithBindings(node, p.getDataBlock()?.variables ?: emptyMap())
     }
 
-    private fun parseAndCache(inputStream: InputStream, cacheKey: String): ViewBlueprint =
-        parseAndCacheCompiled(inputStream, cacheKey).blueprint
+    private fun parseAndCache(
+        inputStream: InputStream,
+        cacheKey: String,
+    ): ViewBlueprint = parseAndCacheCompiled(inputStream, cacheKey).blueprint
 
     /**
      * Synchronously inflates a layout on the calling thread.
      * Intended for tests and background precompute; never call on the main
      * thread for user-facing layouts.
      */
+
     /**
      * Shows [blueprint] in [container]. When the container already holds a tree that
      * Morpho inflated, the tree is patched in place with only the changes (incremental
      * reload: same view instances, no flicker, no state loss). Otherwise it is inflated
      * from scratch. Must run on the main thread.
      */
-    private fun show(container: ViewGroup, blueprint: ViewBlueprint): View {
+    private fun show(
+        container: ViewGroup,
+        blueprint: ViewBlueprint,
+    ): View {
         if (container.childCount == 1) {
             val existing = container.getChildAt(0)
-            val patched = runCatching { ViewPatcher(container.context).patch(existing, blueprint) }
-                .onFailure { Log.w(TAG, "Incremental patch failed, rebuilding", it) }
-                .getOrNull()
+            val patched =
+                runCatching { ViewPatcher(container.context).patch(existing, blueprint) }
+                    .onFailure { Log.w(TAG, "Incremental patch failed, rebuilding", it) }
+                    .getOrNull()
             if (patched != null) return patched
         }
         val view = ViewInflator(container.context).inflate(blueprint)
@@ -161,11 +171,15 @@ public class LayoutInflationService(
         if (view is ViewGroup) {
             // Only children Morpho inflated (past the baseline); a view's own
             // internal children, like a picker's spinner, stay (full review F7).
-            val baseline = com.morpho.core.inflate.MorphoTags.getChildBaseline(view) ?: view.childCount
+            val baseline =
+                com.morpho.core.inflate.MorphoTags
+                    .getChildBaseline(view) ?: view.childCount
             for (i in view.childCount - 1 downTo baseline) releaseRecursive(view.getChildAt(i))
-            com.morpho.core.inflate.MorphoTags.removeMorphoChildren(view)
+            com.morpho.core.inflate.MorphoTags
+                .removeMorphoChildren(view)
         }
-        com.morpho.core.dispatch.EventDispatcher.evictView(view)
+        com.morpho.core.dispatch.EventDispatcher
+            .evictView(view)
         val type = MorphoTags.getViewType(view)
         if (type != null) ViewPool.release(type, view)
     }
@@ -173,35 +187,40 @@ public class LayoutInflationService(
     public fun inflateBlocking(
         container: ViewGroup,
         inputStream: InputStream,
-        cacheKey: String? = null
-    ): InflationResult {
-        return try {
-            val blueprint: ViewBlueprint = if (cacheKey != null) {
-                blueprintCache.get(cacheKey)
-                    ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
-                    ?: parseAndCache(inputStream, cacheKey)
-            } else {
-                parseFresh(inputStream).blueprint
-            }
+        cacheKey: String? = null,
+    ): InflationResult =
+        try {
+            val blueprint: ViewBlueprint =
+                if (cacheKey != null) {
+                    blueprintCache.get(cacheKey)
+                        ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey)
+                        ?: parseAndCache(inputStream, cacheKey)
+                } else {
+                    parseFresh(inputStream).blueprint
+                }
             InflationResult.success(show(container, blueprint))
         } catch (e: Exception) {
             Log.e(TAG, "Inflation failed", e)
             InflationResult.failure(e)
         }
-    }
 
     /**
      * Prefetches and caches a layout for later inflation. Parsing happens on
      * the service scope; no views are created.
      */
-    public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String) {
+    public fun prefetch(
+        context: Context,
+        inputStream: InputStream,
+        cacheKey: String,
+    ) {
         scope.launch {
             try {
                 if (blueprintCache.contains(cacheKey)) return@launch
                 // Precompiled blueprints are already in memory; no parse needed.
                 if (GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null) return@launch
                 parseFresh(inputStream)
-                    .blueprint.let { blueprintCache.put(cacheKey, it) }
+                    .blueprint
+                    .let { blueprintCache.put(cacheKey, it) }
             } catch (e: Exception) {
                 Log.w(TAG, "Prefetch failed for key: $cacheKey", e)
             }
@@ -212,14 +231,18 @@ public class LayoutInflationService(
      * Prefetches multiple layouts in parallel. Each item gets its own parser
      * and compiler instances because the parser keeps instance-level buffers.
      */
-    public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>) {
+    public fun prefetchAll(
+        context: Context,
+        inputs: List<Pair<String, InputStream>>,
+    ) {
         for ((key, stream) in inputs) {
             scope.launch {
                 try {
                     if (blueprintCache.contains(key)) return@launch
                     val itemParser = MoshiStreamingParser()
                     val itemCompiler = BlueprintCompiler()
-                    stream.use { itemCompiler.compile(itemParser.parse(it)) }
+                    stream
+                        .use { itemCompiler.compile(itemParser.parse(it)) }
                         .let { blueprintCache.put(key, it) }
                 } catch (e: Exception) {
                     Log.w(TAG, "Prefetch failed for key: $key", e)
@@ -231,16 +254,14 @@ public class LayoutInflationService(
     /**
      * Parses a blueprint without inflating.
      */
-    public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> {
-        return try {
+    public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> =
+        try {
             Result.success(parseFresh(inputStream).blueprint)
         } catch (e: Exception) {
             Result.failure(e)
         }
-    }
 
-    public fun parseBlueprint(json: String): Result<ViewBlueprint> =
-        parseBlueprint(json.byteInputStream())
+    public fun parseBlueprint(json: String): Result<ViewBlueprint> = parseBlueprint(json.byteInputStream())
 
     /**
      * Returns cached blueprint if available.
@@ -265,8 +286,14 @@ public class LayoutInflationService(
  */
 public interface BlueprintCache {
     public fun get(key: String): ViewBlueprint?
-    public fun put(key: String, blueprint: ViewBlueprint)
+
+    public fun put(
+        key: String,
+        blueprint: ViewBlueprint,
+    )
+
     public fun contains(key: String): Boolean
+
     public fun clear()
 }
 
@@ -274,11 +301,17 @@ public interface BlueprintCache {
  * Result wrapper for inflation operations.
  */
 public sealed class InflationResult {
-    public data class Success(val view: View) : InflationResult()
-    public data class Failure(val exception: Exception) : InflationResult()
+    public data class Success(
+        val view: View,
+    ) : InflationResult()
+
+    public data class Failure(
+        val exception: Exception,
+    ) : InflationResult()
 
     public companion object {
         public fun success(view: View): Success = Success(view)
+
         public fun failure(e: Exception): Failure = Failure(e)
     }
 

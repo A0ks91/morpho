@@ -23,10 +23,16 @@ public interface ModuleScope {
     public val classLoader: ClassLoader
 
     /** Adds or replaces the adapter for [type] (a view tag such as "MyChart"). */
-    public fun registerAdapter(type: String, adapter: ViewAdapter<out View>)
+    public fun registerAdapter(
+        type: String,
+        adapter: ViewAdapter<out View>,
+    )
 
     /** Adds or replaces a layout action handler named [name]. */
-    public fun registerAction(name: String, handler: ActionHandler)
+    public fun registerAction(
+        name: String,
+        handler: ActionHandler,
+    )
 
     /**
      * Adds or replaces the service registered under [key]. This is how a module changes
@@ -36,7 +42,10 @@ public interface ModuleScope {
      * The previous implementation (often a default the host registered with
      * [MorphoModules.registerService]) is restored when the module is replaced or unloaded.
      */
-    public fun registerService(key: String, service: Any)
+    public fun registerService(
+        key: String,
+        service: Any,
+    )
 
     /** Runs [block] when the module is replaced or unloaded. */
     public fun onDispose(block: () -> Unit)

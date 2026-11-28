@@ -16,4 +16,5 @@ import com.morpho.core.parser.ViewBlueprint
 }
 
 @com.morpho.annot.MorphoInternalApi public fun ViewBlueprint.intOrNull(id: Int): Int? = if (hasAttr(id)) getIntAttr(id) else null
+
 @com.morpho.annot.MorphoInternalApi public fun ViewBlueprint.floatOrNull(id: Int): Float? = if (hasAttr(id)) getFloatAttr(id) else null

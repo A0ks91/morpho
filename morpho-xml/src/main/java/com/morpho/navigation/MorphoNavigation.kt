@@ -8,7 +8,10 @@ import com.morpho.core.parser.ActionBinding
 
 /** Implemented by the host app (Navigation Compose, fragments, activities...). */
 public fun interface MorphoNavigator {
-    public fun navigate(context: Context, route: String)
+    public fun navigate(
+        context: Context,
+        route: String,
+    )
 }
 
 /**
@@ -30,20 +33,31 @@ public object MorphoNavigation {
     public fun install(
         allowedRoutes: Set<String>?,
         onBack: (Context) -> Unit = { ctx -> (ctx as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed() },
-        navigator: MorphoNavigator
+        navigator: MorphoNavigator,
     ) {
         ActionRegistry.register(ACTION_NAVIGATE, NavigateAction(allowedRoutes, navigator))
-        ActionRegistry.register(ACTION_BACK, object : ActionHandler {
-            override fun handle(context: Context, view: View, binding: ActionBinding) = onBack(context)
-        })
+        ActionRegistry.register(
+            ACTION_BACK,
+            object : ActionHandler {
+                override fun handle(
+                    context: Context,
+                    view: View,
+                    binding: ActionBinding,
+                ) = onBack(context)
+            },
+        )
     }
 }
 
 public class NavigateAction(
     private val allowedRoutes: Set<String>?,
-    private val navigator: MorphoNavigator
+    private val navigator: MorphoNavigator,
 ) : ActionHandler {
-    override fun handle(context: Context, view: View, binding: ActionBinding) {
+    override fun handle(
+        context: Context,
+        view: View,
+        binding: ActionBinding,
+    ) {
         val route = binding.target?.takeIf { it.isNotBlank() } ?: return
         if (allowedRoutes != null && route !in allowedRoutes) return
         navigator.navigate(context, route)

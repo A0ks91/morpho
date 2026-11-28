@@ -10,7 +10,10 @@ import com.morpho.core.render.Attr
  * ignored, since TabLayout throws on anything but a TabItem.
  */
 @com.morpho.annot.MorphoInternalApi public object TabChildren {
-    public fun populate(tl: TabLayout, bp: ViewBlueprint) {
+    public fun populate(
+        tl: TabLayout,
+        bp: ViewBlueprint,
+    ) {
         tl.removeAllTabs()
         var selected = -1
         bp.string(Attr.TAB_TITLES)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.forEach {
@@ -21,7 +24,10 @@ import com.morpho.core.render.Attr
             val tab = tl.newTab()
             child.string(Attr.TEXT)?.let { tab.setText(it) }
             child.string(Attr.ICON)?.let { name ->
-                runCatching { com.morpho.core.render.MorphoResources.drawable(tl.context, name) }.getOrNull()?.let { tab.setIcon(it) }
+                runCatching {
+                    com.morpho.core.render.MorphoResources
+                        .drawable(tl.context, name)
+                }.getOrNull()?.let { tab.setIcon(it) }
             }
             child.string(Attr.CONTENT_DESCRIPTION)?.let { tab.setContentDescription(it) }
             val isSelected = child.flag(Attr.registerCustomAttr("selected")) == true

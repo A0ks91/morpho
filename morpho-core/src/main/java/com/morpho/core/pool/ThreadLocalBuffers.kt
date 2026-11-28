@@ -11,14 +11,20 @@ import java.nio.ByteBuffer
 
     public fun intArray(minSize: Int): IntArray {
         val arr = intArrayTL.get()!!
-        return if (arr.size >= minSize) arr
-        else IntArray(minSize).also { intArrayTL.set(it) }
+        return if (arr.size >= minSize) {
+            arr
+        } else {
+            IntArray(minSize).also { intArrayTL.set(it) }
+        }
     }
 
     public fun byteArray(minSize: Int): ByteArray {
         val arr = byteArrayTL.get()!!
-        return if (arr.size >= minSize) arr
-        else ByteArray(minSize).also { byteArrayTL.set(it) }
+        return if (arr.size >= minSize) {
+            arr
+        } else {
+            ByteArray(minSize).also { byteArrayTL.set(it) }
+        }
     }
 
     public fun byteBuffer(minSize: Int): ByteBuffer {
@@ -26,19 +32,27 @@ import java.nio.ByteBuffer
         return if (buf.capacity() >= minSize) {
             buf.clear()
             buf
-        } else ByteBuffer.allocateDirect(minSize).also { byteBufferTL.set(it) }
+        } else {
+            ByteBuffer.allocateDirect(minSize).also { byteBufferTL.set(it) }
+        }
     }
 
     public fun floatArray(minSize: Int): FloatArray {
         val arr = floatArrayTL.get()!!
-        return if (arr.size >= minSize) arr
-        else FloatArray(minSize).also { floatArrayTL.set(it) }
+        return if (arr.size >= minSize) {
+            arr
+        } else {
+            FloatArray(minSize).also { floatArrayTL.set(it) }
+        }
     }
 
     public fun objArray(minSize: Int): Array<Any?> {
         val arr = objArrayTL.get()!!
-        return if (arr.size >= minSize) arr
-        else arrayOfNulls<Any?>(minSize).also { objArrayTL.set(it) }
+        return if (arr.size >= minSize) {
+            arr
+        } else {
+            arrayOfNulls<Any?>(minSize).also { objArrayTL.set(it) }
+        }
     }
 
     public fun clearAll() {

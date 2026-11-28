@@ -7,11 +7,12 @@ import com.morpho.core.render.Attr
 import com.morpho.view.adapter.ViewPropertyApplier
 
 @com.morpho.annot.MorphoInternalApi public class NestedScrollViewAdapter : ViewAdapter<NestedScrollView> {
-    override fun createView(context: Context): NestedScrollView {
-        return NestedScrollView(context)
-    }
+    override fun createView(context: Context): NestedScrollView = NestedScrollView(context)
 
-    override fun applyAttributes(view: NestedScrollView, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: NestedScrollView,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
 
         view.setFillViewport(blueprint.getBooleanAttr(Attr.FILL_VIEWPORT))

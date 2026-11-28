@@ -1,10 +1,8 @@
 package com.morpho.core.benchmark
 
 import android.os.Build
-import android.os.Debug
 import android.util.Log
 import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicLong
 
 public object MorphoProfiler {
     @Volatile private var enabled = false
@@ -17,19 +15,29 @@ public object MorphoProfiler {
         val name: String,
         val startTime: Long,
         val endTime: Long,
-        val threadId: Long = currentThreadId()
+        val threadId: Long = currentThreadId(),
     )
 
     /** Thread.threadId() exists from API 36; older levels fall back to the deprecated Thread.getId(). */
     @Suppress("DEPRECATION")
     private fun currentThreadId(): Long =
-        if (android.os.Build.VERSION.SDK_INT >= 36) Thread.currentThread().threadId()
-        else Thread.currentThread().id
+        if (android.os.Build.VERSION.SDK_INT >= 36) {
+            Thread.currentThread().threadId()
+        } else {
+            Thread.currentThread().id
+        }
 
-    public fun start() { enabled = true }
-    public fun stop() { enabled = false }
+    public fun start() {
+        enabled = true
+    }
 
-    public fun beginFrame() { frameStartTime = System.nanoTime() }
+    public fun stop() {
+        enabled = false
+    }
+
+    public fun beginFrame() {
+        frameStartTime = System.nanoTime()
+    }
 
     public fun endFrame() {
         if (!enabled) return
@@ -38,8 +46,14 @@ public object MorphoProfiler {
         if (frameTimes.size > 120) frameTimes.poll()
     }
 
-    public fun mark(name: String, block: () -> Unit) {
-        if (!enabled) { block(); return }
+    public fun mark(
+        name: String,
+        block: () -> Unit,
+    ) {
+        if (!enabled) {
+            block()
+            return
+        }
         val start = System.nanoTime()
         block()
         val end = System.nanoTime()
@@ -47,7 +61,10 @@ public object MorphoProfiler {
         if (markers.size > 1000) markers.poll()
     }
 
-    public fun <T> measure(name: String, block: () -> T): T {
+    public fun <T> measure(
+        name: String,
+        block: () -> T,
+    ): T {
         if (!enabled) return block()
         val start = System.nanoTime()
         val result = block()
@@ -78,7 +95,7 @@ public object MorphoProfiler {
             markersCollected = markersList.size,
             slowOperations = slowMarkers.size,
             totalAllocationsBytes = totalAlloc,
-            avgMarkersPerFrame = if (frameDurations.isNotEmpty()) markersList.size.toDouble() / frameDurations.size else 0.0
+            avgMarkersPerFrame = if (frameDurations.isNotEmpty()) markersList.size.toDouble() / frameDurations.size else 0.0,
         )
     }
 
@@ -107,5 +124,5 @@ public data class ProfilingMetrics(
     val markersCollected: Int,
     val slowOperations: Int,
     val totalAllocationsBytes: Long,
-    val avgMarkersPerFrame: Double
+    val avgMarkersPerFrame: Double,
 )

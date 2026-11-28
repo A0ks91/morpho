@@ -26,61 +26,97 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun RenderStyled(spec: NativeSpec.Styled, modifier: Modifier, onAction: (String) -> Unit) {
-            val st = spec.style
-            var sm = modifier
-            // Alpha must come first: a modifier only affects what is drawn after it in the chain.
-            if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
-                sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
-            }
-            if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
-            if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
-            if (st.fillWidth) sm = sm.fillMaxWidth() else if (st.widthDp > 0f) sm = sm.width(st.widthDp.dp)
-            if (st.fillHeight) sm = sm.fillMaxHeight() else if (st.heightDp > 0f) sm = sm.height(st.heightDp.dp)
-            val shape = if (st.cornerDp > 0f) androidx.compose.foundation.shape.RoundedCornerShape(st.cornerDp.dp)
-                else androidx.compose.ui.graphics.RectangleShape
-            if (st.elevationDp > 0f) sm = sm.shadow(st.elevationDp.dp, shape)
-            var pressed = false
-            var focused = false
-            if (st.stateBackgrounds.containsKey("pressed")) {
-                val down = remember { androidx.compose.runtime.mutableStateOf(false) }
-                pressed = down.value
-                sm = sm.pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false)
-                        down.value = true
-                        waitForUpOrCancellation()
-                        down.value = false
-                    }
+internal fun RenderStyled(
+    spec: NativeSpec.Styled,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val st = spec.style
+    var sm = modifier
+    // Alpha must come first: a modifier only affects what is drawn after it in the chain.
+    if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
+        sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
+    }
+    if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
+    if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
+    if (st.fillWidth) {
+        sm = sm.fillMaxWidth()
+    } else if (st.widthDp > 0f) {
+        sm = sm.width(st.widthDp.dp)
+    }
+    if (st.fillHeight) {
+        sm = sm.fillMaxHeight()
+    } else if (st.heightDp > 0f) {
+        sm = sm.height(st.heightDp.dp)
+    }
+    val shape =
+        if (st.cornerDp > 0f) {
+            androidx.compose.foundation.shape
+                .RoundedCornerShape(st.cornerDp.dp)
+        } else {
+            androidx.compose.ui.graphics.RectangleShape
+        }
+    if (st.elevationDp > 0f) sm = sm.shadow(st.elevationDp.dp, shape)
+    var pressed = false
+    var focused = false
+    if (st.stateBackgrounds.containsKey("pressed")) {
+        val down = remember { androidx.compose.runtime.mutableStateOf(false) }
+        pressed = down.value
+        sm =
+            sm.pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    down.value = true
+                    waitForUpOrCancellation()
+                    down.value = false
                 }
             }
-            if (st.stateBackgrounds.containsKey("focused")) {
-                val foc = remember { androidx.compose.runtime.mutableStateOf(false) }
-                focused = foc.value
-                sm = sm.onFocusChanged { foc.value = it.isFocused }.focusable()
-            }
-            val active = buildSet { addAll(st.staticStates); if (pressed) add("pressed"); if (focused) add("focused") }
-            val fill = StateSelector.pick(st.backgroundArgb, st.stateBackgrounds, active)
-            if (st.gradient != null && fill == st.backgroundArgb) {
-                val rad = Math.toRadians(st.gradient.angle.toDouble())
-                val dx = Math.cos(rad).toFloat(); val dy = Math.sin(rad).toFloat()
-                sm = sm.background(
-                    object : androidx.compose.ui.graphics.ShaderBrush() {
-                        override fun createShader(size: androidx.compose.ui.geometry.Size) =
-                            androidx.compose.ui.graphics.LinearGradientShader(
-                                androidx.compose.ui.geometry.Offset(size.width / 2f * (1 - dx), size.height / 2f * (1 - dy)),
-                                androidx.compose.ui.geometry.Offset(size.width / 2f * (1 + dx), size.height / 2f * (1 + dy)),
-                                st.gradient.colors.map { Color(it) }
-                            )
-                    }, shape
-                )
-            } else if (fill != null) sm = sm.background(Color(fill), shape)
-            if (st.strokeArgb != null && st.strokeDp > 0f) sm = sm.border(st.strokeDp.dp, Color(st.strokeArgb), shape)
-            if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
-            if (st.direction == NativeSpec.Direction.INHERIT) MorphoNative(spec.child, sm, onAction)
-            else androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.ui.platform.LocalLayoutDirection provides
-                    if (st.direction == NativeSpec.Direction.RTL) androidx.compose.ui.unit.LayoutDirection.Rtl
-                    else androidx.compose.ui.unit.LayoutDirection.Ltr
-            ) { MorphoNative(spec.child, sm, onAction) }
+    }
+    if (st.stateBackgrounds.containsKey("focused")) {
+        val foc = remember { androidx.compose.runtime.mutableStateOf(false) }
+        focused = foc.value
+        sm = sm.onFocusChanged { foc.value = it.isFocused }.focusable()
+    }
+    val active =
+        buildSet {
+            addAll(st.staticStates)
+            if (pressed) add("pressed")
+            if (focused) add("focused")
+        }
+    val fill = StateSelector.pick(st.backgroundArgb, st.stateBackgrounds, active)
+    if (st.gradient != null && fill == st.backgroundArgb) {
+        val rad = Math.toRadians(st.gradient.angle.toDouble())
+        val dx = Math.cos(rad).toFloat()
+        val dy = Math.sin(rad).toFloat()
+        sm =
+            sm.background(
+                object : androidx.compose.ui.graphics.ShaderBrush() {
+                    override fun createShader(size: androidx.compose.ui.geometry.Size) =
+                        androidx.compose.ui.graphics.LinearGradientShader(
+                            androidx.compose.ui.geometry
+                                .Offset(size.width / 2f * (1 - dx), size.height / 2f * (1 - dy)),
+                            androidx.compose.ui.geometry
+                                .Offset(size.width / 2f * (1 + dx), size.height / 2f * (1 + dy)),
+                            st.gradient.colors.map { Color(it) },
+                        )
+                },
+                shape,
+            )
+    } else if (fill != null) {
+        sm = sm.background(Color(fill), shape)
+    }
+    if (st.strokeArgb != null && st.strokeDp > 0f) sm = sm.border(st.strokeDp.dp, Color(st.strokeArgb), shape)
+    if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
+    if (st.direction == NativeSpec.Direction.INHERIT) {
+        MorphoNative(spec.child, sm, onAction)
+    } else {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides
+                if (st.direction == NativeSpec.Direction.RTL) {
+                    androidx.compose.ui.unit.LayoutDirection.Rtl
+                } else {
+                    androidx.compose.ui.unit.LayoutDirection.Ltr
+                },
+        ) { MorphoNative(spec.child, sm, onAction) }
+    }
 }

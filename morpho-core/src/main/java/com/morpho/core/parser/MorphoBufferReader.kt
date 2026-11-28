@@ -3,7 +3,9 @@ package com.morpho.core.parser
 import com.morpho.core.lifecycle.PersistenceMode
 
 /** Decodes MRPH bytes (see [MorphoBinary]) into a [LayoutNode] tree in one forward pass. */
-@com.morpho.annot.MorphoInternalApi public class MorphoBufferReader(private val b: ByteArray) {
+@com.morpho.annot.MorphoInternalApi public class MorphoBufferReader(
+    private val b: ByteArray,
+) {
     private var p = 0
     private lateinit var strings: Array<String>
 
@@ -17,16 +19,23 @@ import com.morpho.core.lifecycle.PersistenceMode
             p = 5
             val count = varint()
             if (count < 0 || count > b.size) throw MorphoBinaryException("Corrupt string table")
-            strings = Array(count) {
-                val n = varint()
-                if (n < 0 || p + n > b.size) throw MorphoBinaryException("Corrupt string table")
-                String(b, p, n, Charsets.UTF_8).also { p += n }
-            }
+            strings =
+                Array(count) {
+                    val n = varint()
+                    if (n < 0 || p + n > b.size) throw MorphoBinaryException("Corrupt string table")
+                    String(b, p, n, Charsets.UTF_8).also { p += n }
+                }
             if (b[4].toInt() >= MorphoBinary.VERSION_WITH_DATA) {
                 val ic = count()
                 val imports = ArrayList<String>(ic).also { for (i in 0 until ic) it.add(str()) }
                 val vc = count()
-                val vars = LinkedHashMap<String, String>(vc * 2).also { for (i in 0 until vc) { val k = str(); it[k] = str() } }
+                val vars =
+                    LinkedHashMap<String, String>(vc * 2).also {
+                        for (i in 0 until vc) {
+                            val k = str()
+                            it[k] = str()
+                        }
+                    }
                 dataBlock = MoshiStreamingParser.DataBlock(imports, vars)
             }
             val root = node()
@@ -47,29 +56,50 @@ import com.morpho.core.lifecycle.PersistenceMode
     private fun node(): LayoutNode {
         enter()
         try {
-        val type = str()
-        val f = varint()
-        val id = if (f and MorphoBinary.F_ID != 0) str() else null
-        val attrs = if (f and MorphoBinary.F_ATTRS != 0) map() else null
-        val params = if (f and MorphoBinary.F_PARAMS != 0) map() else null
-        val kids = if (f and MorphoBinary.F_CHILDREN != 0) {
-            val n = count()
-            ArrayList<LayoutNode>(n).also { for (i in 0 until n) it.add(node()) }
-        } else null
-        val interaction = if (f and MorphoBinary.F_INTERACTION != 0) {
-            val n = count()
-            LinkedHashMap<String, ActionBinding>(n * 2).also { for (i in 0 until n) { val k = str(); it[k] = action() } }
-        } else null
-        val access = if (f and MorphoBinary.F_ACCESS != 0) access() else null
-        val bindings = if (f and MorphoBinary.F_BINDINGS != 0) {
-            val n = count()
-            LinkedHashMap<String, String>(n * 2).also { for (i in 0 until n) { val k = str(); it[k] = str() } }
-        } else null
-        val persistence = if (f and MorphoBinary.F_PERSIST != 0) enumByte<PersistenceMode>() else PersistenceMode.TRANSIENT
-        val focusable = if (f and MorphoBinary.F_FOCUSABLE != 0) b[p++].toInt() != 0 else null
-        val touch = if (f and MorphoBinary.F_TOUCH != 0) enumByte<TouchMode>() else null
-        return LayoutNode(type, id, persistence, attrs, params, kids, interaction, access, focusable, touch, bindings)
-        } finally { depth-- }
+            val type = str()
+            val f = varint()
+            val id = if (f and MorphoBinary.F_ID != 0) str() else null
+            val attrs = if (f and MorphoBinary.F_ATTRS != 0) map() else null
+            val params = if (f and MorphoBinary.F_PARAMS != 0) map() else null
+            val kids =
+                if (f and MorphoBinary.F_CHILDREN != 0) {
+                    val n = count()
+                    ArrayList<LayoutNode>(n).also { for (i in 0 until n) it.add(node()) }
+                } else {
+                    null
+                }
+            val interaction =
+                if (f and MorphoBinary.F_INTERACTION != 0) {
+                    val n = count()
+                    LinkedHashMap<String, ActionBinding>(n * 2).also {
+                        for (i in 0 until n) {
+                            val k = str()
+                            it[k] = action()
+                        }
+                    }
+                } else {
+                    null
+                }
+            val access = if (f and MorphoBinary.F_ACCESS != 0) access() else null
+            val bindings =
+                if (f and MorphoBinary.F_BINDINGS != 0) {
+                    val n = count()
+                    LinkedHashMap<String, String>(n * 2).also {
+                        for (i in 0 until n) {
+                            val k = str()
+                            it[k] = str()
+                        }
+                    }
+                } else {
+                    null
+                }
+            val persistence = if (f and MorphoBinary.F_PERSIST != 0) enumByte<PersistenceMode>() else PersistenceMode.TRANSIENT
+            val focusable = if (f and MorphoBinary.F_FOCUSABLE != 0) b[p++].toInt() != 0 else null
+            val touch = if (f and MorphoBinary.F_TOUCH != 0) enumByte<TouchMode>() else null
+            return LayoutNode(type, id, persistence, attrs, params, kids, interaction, access, focusable, touch, bindings)
+        } finally {
+            depth--
+        }
     }
 
     /** Reads one unsigned byte as an enum ordinal; out-of-range values fail cleanly (review round 4 F5). */
@@ -93,36 +123,53 @@ import com.morpho.core.lifecycle.PersistenceMode
 
     private fun access(): AccessibilityMetadata {
         val f = b[p++].toInt()
+
         fun s(bit: Int): String? = if (f and (1 shl bit) != 0) str() else null
-        val cd = s(0); val down = s(1); val up = s(2); val left = s(3); val right = s(4); val fwd = s(5)
+        val cd = s(0)
+        val down = s(1)
+        val up = s(2)
+        val left = s(3)
+        val right = s(4)
+        val fwd = s(5)
         return AccessibilityMetadata(cd, down, up, left, right, fwd)
     }
 
     private fun map(): Map<String, Any> {
         enter()
         try {
-        val n = count()
-        val m = LinkedHashMap<String, Any>(n * 2)
-        for (i in 0 until n) { val k = str(); m[k] = value() }
-        return m
-        } finally { depth-- }
+            val n = count()
+            val m = LinkedHashMap<String, Any>(n * 2)
+            for (i in 0 until n) {
+                val k = str()
+                m[k] = value()
+            }
+            return m
+        } finally {
+            depth--
+        }
     }
 
-    private fun value(): Any = when (val tag = b[p++].toInt()) {
-        MorphoBinary.T_INT -> svarint().toInt()
-        MorphoBinary.T_LONG -> svarint()
-        MorphoBinary.T_FLOAT -> java.lang.Float.intBitsToFloat(fixed32())
-        MorphoBinary.T_DOUBLE -> java.lang.Double.longBitsToDouble(fixed64())
-        MorphoBinary.T_TRUE -> true
-        MorphoBinary.T_FALSE -> false
-        MorphoBinary.T_STRING -> str()
-        MorphoBinary.T_LIST -> {
-            enter()
-            try { val n = count(); ArrayList<Any>(n).also { for (i in 0 until n) it.add(value()) } } finally { depth-- }
+    private fun value(): Any =
+        when (val tag = b[p++].toInt()) {
+            MorphoBinary.T_INT -> svarint().toInt()
+            MorphoBinary.T_LONG -> svarint()
+            MorphoBinary.T_FLOAT -> java.lang.Float.intBitsToFloat(fixed32())
+            MorphoBinary.T_DOUBLE -> java.lang.Double.longBitsToDouble(fixed64())
+            MorphoBinary.T_TRUE -> true
+            MorphoBinary.T_FALSE -> false
+            MorphoBinary.T_STRING -> str()
+            MorphoBinary.T_LIST -> {
+                enter()
+                try {
+                    val n = count()
+                    ArrayList<Any>(n).also { for (i in 0 until n) it.add(value()) }
+                } finally {
+                    depth--
+                }
+            }
+            MorphoBinary.T_MAP -> map()
+            else -> throw MorphoBinaryException("Unknown value tag $tag")
         }
-        MorphoBinary.T_MAP -> map()
-        else -> throw MorphoBinaryException("Unknown value tag $tag")
-    }
 
     private fun str(): String {
         val i = varint()
@@ -161,6 +208,15 @@ import com.morpho.core.lifecycle.PersistenceMode
         }
     }
 
-    private fun fixed32(): Int { var v = 0; for (i in 0..3) v = v or ((b[p++].toInt() and 0xFF) shl (8 * i)); return v }
-    private fun fixed64(): Long { var v = 0L; for (i in 0..7) v = v or ((b[p++].toLong() and 0xFF) shl (8 * i)); return v }
+    private fun fixed32(): Int {
+        var v = 0
+        for (i in 0..3) v = v or ((b[p++].toInt() and 0xFF) shl (8 * i))
+        return v
+    }
+
+    private fun fixed64(): Long {
+        var v = 0L
+        for (i in 0..7) v = v or ((b[p++].toLong() and 0xFF) shl (8 * i))
+        return v
+    }
 }

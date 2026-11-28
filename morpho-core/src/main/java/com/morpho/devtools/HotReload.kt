@@ -28,7 +28,7 @@ public class HotReload(
     private val url: String,
     private val intervalMs: Long = 1000,
     private val client: LayoutHttpClient = UrlConnectionLayoutClient(connectTimeoutMs = 1000, readTimeoutMs = 2000),
-    private val onChange: (String) -> Unit
+    private val onChange: (String) -> Unit,
 ) {
     private var lastBody: String? = null
     private var job: Job? = null
@@ -39,12 +39,13 @@ public class HotReload(
     /** One poll. Returns true when the layout changed and [onChange] ran. Network errors count as "no change"; so does an [onChange] that throws (logged). */
     public fun checkOnce(): Boolean {
         if (!enabled) return false
-        val body = try {
-            val r = client.get(url, mapOf("Accept" to "application/json", "Cache-Control" to "no-cache"))
-            if (r.code == 200) r.body else null
-        } catch (e: java.io.IOException) {
-            null
-        } ?: return false
+        val body =
+            try {
+                val r = client.get(url, mapOf("Accept" to "application/json", "Cache-Control" to "no-cache"))
+                if (r.code == 200) r.body else null
+            } catch (e: java.io.IOException) {
+                null
+            } ?: return false
         if (body == lastBody) return false
         val first = lastBody == null
         lastBody = body
@@ -62,13 +63,17 @@ public class HotReload(
 
     public fun start(scope: CoroutineScope) {
         if (!enabled || job?.isActive == true) return
-        job = scope.launch(Dispatchers.IO) {
-            while (isActive) {
-                checkOnce()
-                delay(intervalMs)
+        job =
+            scope.launch(Dispatchers.IO) {
+                while (isActive) {
+                    checkOnce()
+                    delay(intervalMs)
+                }
             }
-        }
     }
 
-    public fun stop() { job?.cancel(); job = null }
+    public fun stop() {
+        job?.cancel()
+        job = null
+    }
 }

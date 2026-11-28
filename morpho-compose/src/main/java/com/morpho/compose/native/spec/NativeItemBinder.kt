@@ -6,7 +6,10 @@ import com.morpho.core.parser.LayoutNode
 public object NativeItemBinder {
     private val PLACEHOLDER = Regex("""@\{item\.([A-Za-z0-9_.]+)\}""")
 
-    public fun bind(node: LayoutNode, item: Map<String, Any?>): LayoutNode {
+    public fun bind(
+        node: LayoutNode,
+        item: Map<String, Any?>,
+    ): LayoutNode {
         val filledBindings = node.bindings?.mapValues { (_, v) -> fill(v, item) }
         val attrs = node.attributes?.mapValues { (_, v) -> if (v is String) fill(v, item) else v }
         // A bound value (text="@{item.x}") is plain data here: fold it into the attributes the mapper reads.
@@ -14,7 +17,10 @@ public object NativeItemBinder {
         return node.copy(attributes = merged, bindings = filledBindings, children = node.children?.map { bind(it, item) })
     }
 
-    private fun fill(text: String, item: Map<String, Any?>): String {
+    private fun fill(
+        text: String,
+        item: Map<String, Any?>,
+    ): String {
         if (!text.contains("@{item.")) return text
         return PLACEHOLDER.replace(text) { m ->
             var cur: Any? = item

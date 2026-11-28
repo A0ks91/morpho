@@ -67,6 +67,7 @@ public object Attr {
     public const val FITS_SYSTEM_WINDOWS: Int = 26
     public const val CLIP_TO_PADDING: Int = 27
     public const val TAG: Int = 28
+
     /** Opt-in: mark a static view for the RenderNode fast path (hardware layer). */
     public const val CACHE_LAYER: Int = 29
 
@@ -666,7 +667,6 @@ public object Attr {
             CACHE_LAYER to "cacheLayer",
             FITS_SYSTEM_WINDOWS to "fitsSystemWindows",
             CLIP_TO_PADDING to "clipToPadding",
-
             // Text (100-121)
             TEXT to "text",
             TEXT_SIZE to "textSize",
@@ -690,7 +690,6 @@ public object Attr {
             CURSOR_VISIBLE to "cursorVisible",
             MAX_LENGTH to "maxLength",
             EDITABLE to "editable",
-
             // Image (200-205)
             SCALE_TYPE to "scaleType",
             SRC to "src",
@@ -698,7 +697,6 @@ public object Attr {
             CROP_TO_PADDING to "cropToPadding",
             MAX_WIDTH to "maxWidth",
             MAX_HEIGHT to "maxHeight",
-
             // Layout (300-312)
             ORIENTATION to "orientation",
             GRAVITY to "gravity",
@@ -713,7 +711,6 @@ public object Attr {
             WEIGHT to "weight",
             FILL_VIEWPORT to "fillViewport",
             MEASURE_ALL_CHILDREN to "measureAllChildren",
-
             // Events (400-403)
             ON_CLICK to "onClick",
             ON_LONG_CLICK to "onLongClick",
@@ -737,7 +734,6 @@ public object Attr {
             ON_LAYOUT_CHANGE to "onLayoutChange",
             ON_CONTEXT_CLICK to "onContextClick",
             ON_REFRESH to "onRefresh",
-
             CAL_DATE to "date",
             CAL_MIN_DATE to "minDate",
             CAL_MAX_DATE to "maxDate",
@@ -749,7 +745,6 @@ public object Attr {
             AC_COMPLETION_HINT to "completionHint",
             AC_THRESHOLD to "completionThreshold",
             VIDEO_URI to "videoUri",
-
             KEEP_SCREEN_ON to "keepScreenOn",
             SOUND_EFFECTS_ENABLED to "soundEffectsEnabled",
             HAPTIC_FEEDBACK_ENABLED to "hapticFeedbackEnabled",
@@ -950,7 +945,6 @@ public object Attr {
             JUSTIFICATION_MODE to "justificationMode",
             INDETERMINATE to "indeterminate",
             SECONDARY_PROGRESS to "secondaryProgress",
-
             // Accessibility (500-505)
             CONTENT_DESCRIPTION to "contentDescription",
             NEXT_FOCUS_DOWN to "nextFocusDown",
@@ -958,7 +952,6 @@ public object Attr {
             NEXT_FOCUS_LEFT to "nextFocusLeft",
             NEXT_FOCUS_RIGHT to "nextFocusRight",
             NEXT_FOCUS_FORWARD to "nextFocusForward",
-
             // Transforms (600-609)
             TRANSLATION_X to "translationX",
             TRANSLATION_Y to "translationY",
@@ -970,7 +963,6 @@ public object Attr {
             ROTATION_Y to "rotationY",
             TRANSFORM_PIVOT_X to "transformPivotX",
             TRANSFORM_PIVOT_Y to "transformPivotY",
-
             // ViewGroup (700-705)
             CLIP_CHILDREN to "clipChildren",
             ANIMATE_LAYOUT_CHANGES to "animateLayoutChanges",
@@ -978,7 +970,6 @@ public object Attr {
             LAYOUT_ANIMATION to "layoutAnimation",
             STATUS_BAR_BACKGROUND to "statusBarBackground",
             NESTED_SCROLLING_ENABLED to "nestedScrollingEnabled",
-
             // Widget (800-817)
             SWITCH_TEXT_ON to "switchTextOn",
             SWITCH_TEXT_OFF to "switchTextOff",
@@ -998,7 +989,6 @@ public object Attr {
             SUBTITLE_TEXT_COLOR to "subtitleTextColor",
             NAVIGATION_ICON to "navigationIcon",
             LOGO to "logo",
-
             // ConstraintLayout (900-921)
             CONSTRAIN_LEFT_TO_LEFT to "constrainLeftToLeft",
             CONSTRAIN_LEFT_TO_RIGHT to "constrainLeftToRight",
@@ -1022,7 +1012,6 @@ public object Attr {
             CONSTRAIN_VERTICAL_CHAIN_STYLE to "constrainVerticalChainStyle",
             CONSTRAIN_WIDTH to "constrainWidth",
             CONSTRAIN_HEIGHT to "constrainHeight",
-
             // Material (1300-1399)
             CORNER_RADIUS to "cornerRadius",
             RIPPLE_COLOR to "rippleColor",
@@ -1146,7 +1135,6 @@ public object Attr {
             TAB_INDICATOR_ANIMATION_DURATION to "tabIndicatorAnimationDuration",
             TAB_BACKGROUND to "tabBackground",
             TAB_UNBOUNDED_RIPPLE to "tabUnboundedRipple",
-
             // CardView (1400-1412)
             CARD_CORNER_RADIUS to "cardCornerRadius",
             CARD_ELEVATION to "cardElevation",
@@ -1161,7 +1149,6 @@ public object Attr {
             CONTENT_PADDING_START to "contentPaddingStart",
             CONTENT_PADDING_END to "contentPaddingEnd",
             CARD_MAX_ELEVATION to "cardMaxElevation",
-
             // SwipeRefreshLayout (1460-1463)
             SWIPE_REFRESHING to "refreshing",
             SWIPE_COLOR_SCHEME to "colorScheme",
@@ -1181,7 +1168,6 @@ public object Attr {
             SLIDER_STEP_SIZE to "stepSize",
             SLIDER_VALUE to "value",
             SLIDER_VALUES to "values",
-
             // FlexboxLayout (1420-1429)
             FLEX_DIRECTION to "flexDirection",
             FLEX_WRAP to "flexWrap",
@@ -1193,12 +1179,11 @@ public object Attr {
             FLEX_SHRINK to "flexShrink",
             ALIGN_SELF to "alignSelf",
             FLEX_BASIS_PERCENT to "flexBasisPercent",
-
             // GridLayout (1440-1443)
             GRID_COLUMN_COUNT to "gridColumnCount",
             GRID_ROW_COUNT to "gridRowCount",
             GRID_ALIGNMENT_MODE to "gridAlignmentMode",
-            USE_DEFAULT_MARGINS to "useDefaultMargins"
+            USE_DEFAULT_MARGINS to "useDefaultMargins",
         )
     }
 
@@ -1281,6 +1266,5 @@ public object Attr {
      * @return The integer attribute ID, or 0 if the attribute is unknown.
      */
     @JvmStatic
-    public fun fromStringInline(key: String): Int =
-        idMap[key] ?: CustomAttributes.getCustomAttrId(key) ?: 0
+    public fun fromStringInline(key: String): Int = idMap[key] ?: CustomAttributes.getCustomAttrId(key) ?: 0
 }

@@ -16,95 +16,144 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
 @Composable
-internal fun RenderColumn(spec: NativeSpec.Column, m: Modifier, onAction: (String) -> Unit) {
-        Column(
-            m,
-            verticalArrangement = vArrangement(spec.gravity),
-            horizontalAlignment = hAlign(spec.gravity)
-        ) {
-            spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
-        }
+internal fun RenderColumn(
+    spec: NativeSpec.Column,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    Column(
+        m,
+        verticalArrangement = vArrangement(spec.gravity),
+        horizontalAlignment = hAlign(spec.gravity),
+    ) {
+        spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
+    }
 }
 
 @Composable
-internal fun RenderRow(spec: NativeSpec.Row, m: Modifier, onAction: (String) -> Unit) {
-        Row(
-            m,
-            horizontalArrangement = hArrangement(spec.gravity),
-            verticalAlignment = vAlign(spec.gravity)
-        ) {
-            spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
-        }
+internal fun RenderRow(
+    spec: NativeSpec.Row,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    Row(
+        m,
+        horizontalArrangement = hArrangement(spec.gravity),
+        verticalAlignment = vAlign(spec.gravity),
+    ) {
+        spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
+    }
 }
 
 @Composable
-internal fun RenderConstraintBox(spec: NativeSpec.ConstraintBox, m: Modifier, modifier: Modifier, onAction: (String) -> Unit) {
-            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-            val density = androidx.compose.ui.platform.LocalDensity.current.density
-            val rules = remember(spec, rtl, density) {
-                spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight, it.kind, density) }
-            }
-            androidx.compose.ui.layout.Layout(
-                content = { spec.children.forEach { MorphoNative(it.spec, Modifier, onAction) } },
-                modifier = m
-            ) { measurables, constraints ->
-                val parentW = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
-                val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
-                val cache = arrayOfNulls<androidx.compose.ui.layout.Placeable>(measurables.size)
-                val placed = ConstraintSolver.solve(rules, parentW, parentH, baselineOf = { i ->
-                    cache[i]?.get(androidx.compose.ui.layout.FirstBaseline)?.takeIf { it != androidx.compose.ui.layout.AlignmentLine.Unspecified } ?: -1
-                }) { i, ew, eh ->
-                    val c = androidx.compose.ui.unit.Constraints(
-                        minWidth = ew ?: 0, maxWidth = ew ?: parentW.coerceAtLeast(0),
-                        minHeight = eh ?: 0, maxHeight = eh ?: parentH.coerceAtLeast(0)
+internal fun RenderConstraintBox(
+    spec: NativeSpec.ConstraintBox,
+    m: Modifier,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val rules =
+        remember(spec, rtl, density) {
+            spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight, it.kind, density) }
+        }
+    androidx.compose.ui.layout.Layout(
+        content = { spec.children.forEach { MorphoNative(it.spec, Modifier, onAction) } },
+        modifier = m,
+    ) { measurables, constraints ->
+        val parentW = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+        val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
+        val cache = arrayOfNulls<androidx.compose.ui.layout.Placeable>(measurables.size)
+        val placed =
+            ConstraintSolver.solve(rules, parentW, parentH, baselineOf = { i ->
+                cache[i]?.get(androidx.compose.ui.layout.FirstBaseline)?.takeIf {
+                    it !=
+                        androidx.compose.ui.layout.AlignmentLine.Unspecified
+                }
+                    ?: -1
+            }) { i, ew, eh ->
+                val c =
+                    androidx.compose.ui.unit.Constraints(
+                        minWidth = ew ?: 0,
+                        maxWidth = ew ?: parentW.coerceAtLeast(0),
+                        minHeight = eh ?: 0,
+                        maxHeight = eh ?: parentH.coerceAtLeast(0),
                     )
-                    val pl = measurables[i].measure(c)
-                    cache[i] = pl
-                    pl.width to pl.height
-                }
-                layout(parentW, parentH) {
-                    placed.forEachIndexed { i, p -> cache[i]?.place(p.x, p.y) }
-                }
+                val pl = measurables[i].measure(c)
+                cache[i] = pl
+                pl.width to pl.height
             }
+        layout(parentW, parentH) {
+            placed.forEachIndexed { i, p -> cache[i]?.place(p.x, p.y) }
+        }
+    }
 }
 
 @Composable
-internal fun RenderItemList(spec: NativeSpec.ItemList, m: Modifier, modifier: Modifier, onAction: (String) -> Unit) {
-            val items = LocalMorphoLists.current[spec.listId].orEmpty()
-            val tpl = spec.template
-            val itemContent: @Composable (Map<String, Any?>) -> Unit = { item ->
-                if (tpl != null) {
-                    val itemSpec = remember(tpl, item) { NativeMapper.map(NativeItemBinder.bind(tpl, item)) }
-                    MorphoNative(itemSpec, Modifier, onAction)
-                }
-            }
-            val data = if (spec.reverse) items.asReversed() else items
-            val keyOf = remember(data) { stableItemKeys(data) }
-            when {
-                spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
-                    androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-                        columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(spec.spans), modifier = m
-                    ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
-                spec.kind == NativeSpec.ListKind.GRID ->
-                    androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
-                        rows = androidx.compose.foundation.lazy.grid.GridCells.Fixed(spec.spans), modifier = m
-                    ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
-                spec.vertical -> androidx.compose.foundation.lazy.LazyColumn(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
-                else -> androidx.compose.foundation.lazy.LazyRow(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
-            }
+internal fun RenderItemList(
+    spec: NativeSpec.ItemList,
+    m: Modifier,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val items = LocalMorphoLists.current[spec.listId].orEmpty()
+    val tpl = spec.template
+    val itemContent: @Composable (Map<String, Any?>) -> Unit = { item ->
+        if (tpl != null) {
+            val itemSpec = remember(tpl, item) { NativeMapper.map(NativeItemBinder.bind(tpl, item)) }
+            MorphoNative(itemSpec, Modifier, onAction)
+        }
+    }
+    val data = if (spec.reverse) items.asReversed() else items
+    val keyOf = remember(data) { stableItemKeys(data) }
+    when {
+        spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                columns =
+                    androidx.compose.foundation.lazy.grid.GridCells
+                        .Fixed(spec.spans),
+                modifier = m,
+            ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+        spec.kind == NativeSpec.ListKind.GRID ->
+            androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
+                rows =
+                    androidx.compose.foundation.lazy.grid.GridCells
+                        .Fixed(spec.spans),
+                modifier = m,
+            ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+        spec.vertical ->
+            androidx.compose.foundation.lazy
+                .LazyColumn(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+        else ->
+            androidx.compose.foundation.lazy
+                .LazyRow(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+    }
 }
 
 @Composable
-internal fun RenderHScroll(spec: NativeSpec.HScroll, m: Modifier, onAction: (String) -> Unit) {
-        Box(m.horizontalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
+internal fun RenderHScroll(
+    spec: NativeSpec.HScroll,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    Box(m.horizontalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
 }
 
 @Composable
-internal fun RenderBox(spec: NativeSpec.Box, m: Modifier, onAction: (String) -> Unit) {
-        Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { MorphoNative(it, Modifier, onAction) } }
+internal fun RenderBox(
+    spec: NativeSpec.Box,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { MorphoNative(it, Modifier, onAction) } }
 }
 
 @Composable
-internal fun RenderScroll(spec: NativeSpec.Scroll, m: Modifier, onAction: (String) -> Unit) {
-        Box(m.verticalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
+internal fun RenderScroll(
+    spec: NativeSpec.Scroll,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    Box(m.verticalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
 }

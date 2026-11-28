@@ -18,7 +18,6 @@ import java.io.InputStream
  * their own [MorphoEngine] instead of sharing this global one.
  */
 public object Morpho {
-
     /** The default engine behind the static API. */
     @JvmStatic
     public val engine: MorphoEngine = MorphoEngine()
@@ -31,7 +30,9 @@ public object Morpho {
 
     @JvmStatic public var enableRenderNodeFastPath: Boolean
         get() = engine.enableRenderNodeFastPath
-        set(value) { engine.enableRenderNodeFastPath = value }
+        set(value) {
+            engine.enableRenderNodeFastPath = value
+        }
 
     @JvmStatic public fun initialize(context: Context): Unit = engine.initialize(context)
 
@@ -48,21 +49,29 @@ public object Morpho {
      * `FragmentActivity`. Returns one result per node (the fragment, or the reason it failed); a missing
      * class or a missing androidx.fragment never throws.
      */
-    @JvmStatic public fun attachFragments(root: View, activity: android.app.Activity): List<Result<Any>> =
-        com.morpho.core.inflate.FragmentHost.attach(root, activity)
+    @JvmStatic public fun attachFragments(
+        root: View,
+        activity: android.app.Activity,
+    ): List<Result<Any>> =
+        com.morpho.core.inflate.FragmentHost
+            .attach(root, activity)
 
     /**
      * Inflates a ViewStub left in the tree (a hidden container tagged with its layout), shows it, and
      * returns the inflated child. Fails if [stub] is not a stub or its layout cannot be opened.
      */
     @JvmStatic public fun inflateStub(stub: android.view.View): Result<View> {
-        val name = (stub.tag as? String)?.takeIf { it.startsWith(com.morpho.core.parser.IncludeResolver.STUB_TAG_PREFIX) }
-            ?.removePrefix(com.morpho.core.parser.IncludeResolver.STUB_TAG_PREFIX)
-            ?: return Result.failure(IllegalArgumentException("not a Morpho ViewStub"))
+        val name =
+            (stub.tag as? String)
+                ?.takeIf { it.startsWith(com.morpho.core.parser.IncludeResolver.STUB_TAG_PREFIX) }
+                ?.removePrefix(com.morpho.core.parser.IncludeResolver.STUB_TAG_PREFIX)
+                ?: return Result.failure(IllegalArgumentException("not a Morpho ViewStub"))
         val group = stub as? ViewGroup ?: return Result.failure(IllegalArgumentException("stub is not a container"))
         if (group.childCount > 0) return Result.success(group.getChildAt(0))
-        val stream = com.morpho.core.inflate.LayoutSources.opener?.invoke(name)
-            ?: return Result.failure(IllegalStateException("layout '$name' could not be opened"))
+        val stream =
+            com.morpho.core.inflate.LayoutSources.opener
+                ?.invoke(name)
+                ?: return Result.failure(IllegalStateException("layout '$name' could not be opened"))
         return inflateSync(group, stream).onSuccess { stub.visibility = View.VISIBLE }
     }
 
@@ -73,7 +82,7 @@ public object Morpho {
         inputStream: InputStream,
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
-        onComplete: (View) -> Unit = {}
+        onComplete: (View) -> Unit = {},
     ): Unit = engine.inflateAsync(container, inputStream, cacheKey, onError, onComplete)
 
     /** Async inflate with data bindings; see [MorphoEngine.inflateAsync]. */
@@ -84,7 +93,7 @@ public object Morpho {
         cacheKey: String?,
         viewModel: Any?,
         onError: (Exception) -> Unit = {},
-        onComplete: (View) -> Unit = {}
+        onComplete: (View) -> Unit = {},
     ): Unit = engine.inflateAsync(container, inputStream, cacheKey, viewModel, onError, onComplete)
 
     @JvmStatic
@@ -92,7 +101,7 @@ public object Morpho {
     public fun inflateSync(
         container: ViewGroup,
         inputStream: InputStream,
-        cacheKey: String? = null
+        cacheKey: String? = null,
     ): Result<View> = engine.inflateSync(container, inputStream, cacheKey)
 
     @JvmStatic
@@ -101,7 +110,7 @@ public object Morpho {
         container: ViewGroup,
         inputStream: InputStream,
         cacheKey: String? = null,
-        viewModel: Any? = null
+        viewModel: Any? = null,
     ): Result<View> = engine.inflateWithBindings(container, inputStream, cacheKey, viewModel)
 
     /**
@@ -110,8 +119,11 @@ public object Morpho {
      */
     @JvmStatic
     @JvmOverloads
-    public fun inflateSync(container: ViewGroup, bytes: ByteArray, cacheKey: String? = null): Result<View> =
-        engine.inflateSync(container, java.io.ByteArrayInputStream(bytes), cacheKey)
+    public fun inflateSync(
+        container: ViewGroup,
+        bytes: ByteArray,
+        cacheKey: String? = null,
+    ): Result<View> = engine.inflateSync(container, java.io.ByteArrayInputStream(bytes), cacheKey)
 
     @JvmStatic
     @JvmOverloads
@@ -120,31 +132,47 @@ public object Morpho {
         bytes: ByteArray,
         cacheKey: String? = null,
         onError: (Exception) -> Unit = {},
-        onComplete: (View) -> Unit = {}
+        onComplete: (View) -> Unit = {},
     ): Unit = engine.inflateAsync(container, java.io.ByteArrayInputStream(bytes), cacheKey, onError, onComplete)
 
-    public fun parseBlueprint(bytes: ByteArray): Result<ViewBlueprint> =
-        engine.parseBlueprint(java.io.ByteArrayInputStream(bytes))
+    public fun parseBlueprint(bytes: ByteArray): Result<ViewBlueprint> = engine.parseBlueprint(java.io.ByteArrayInputStream(bytes))
 
-    @JvmStatic public fun setViewModel(cacheKey: String, viewModel: Any): Unit = engine.setViewModel(cacheKey, viewModel)
+    @JvmStatic public fun setViewModel(
+        cacheKey: String,
+        viewModel: Any,
+    ): Unit = engine.setViewModel(cacheKey, viewModel)
+
     @JvmStatic public fun getBinder(cacheKey: String): ViewDataBinder? = engine.getBinder(cacheKey)
+
     @JvmStatic public fun rebind(cacheKey: String): Unit = engine.rebind(cacheKey)
-    @JvmStatic public fun setBindingVariable(cacheKey: String, name: String, value: Any?): Unit =
-        engine.setBindingVariable(cacheKey, name, value)
+
+    @JvmStatic public fun setBindingVariable(
+        cacheKey: String,
+        name: String,
+        value: Any?,
+    ): Unit = engine.setBindingVariable(cacheKey, name, value)
 
     public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> = engine.parseBlueprint(inputStream)
+
     public fun parseBlueprint(json: String): Result<ViewBlueprint> = engine.parseBlueprint(json)
 
-    @JvmStatic public fun prefetch(context: Context, inputStream: InputStream, cacheKey: String): Unit =
-        engine.prefetch(context, inputStream, cacheKey)
+    @JvmStatic public fun prefetch(
+        context: Context,
+        inputStream: InputStream,
+        cacheKey: String,
+    ): Unit = engine.prefetch(context, inputStream, cacheKey)
 
-    @JvmStatic public fun prefetchAll(context: Context, inputs: List<Pair<String, InputStream>>): Unit =
-        engine.prefetchAll(context, inputs)
+    @JvmStatic public fun prefetchAll(
+        context: Context,
+        inputs: List<Pair<String, InputStream>>,
+    ): Unit = engine.prefetchAll(context, inputs)
 
     @JvmStatic public fun getCachedBlueprint(key: String): ViewBlueprint? = engine.getCachedBlueprint(key)
+
     @JvmStatic public fun getPackedAttrs(cacheKey: String): PackedAttributeArray? = engine.getPackedAttrs(cacheKey)
 
     @JvmStatic public fun setFallbackEnabled(enabled: Boolean): Unit = engine.setFallbackEnabled(enabled)
+
     @JvmStatic public fun clearCache(): Unit = engine.clearCache()
 
     /** Replaces how `@drawable/x`, `@anim/x`, `@style/x`, `@string/x` and other references become ids. */
@@ -153,6 +181,11 @@ public object Morpho {
     }
 
     /** Builds a detached view tree from [blueprint], for example one list item per row. */
-    @JvmStatic public fun inflate(context: Context, blueprint: ViewBlueprint): View =
-        com.morpho.core.inflate.ViewInflator(context).inflate(blueprint)
+    @JvmStatic public fun inflate(
+        context: Context,
+        blueprint: ViewBlueprint,
+    ): View =
+        com.morpho.core.inflate
+            .ViewInflator(context)
+            .inflate(blueprint)
 }

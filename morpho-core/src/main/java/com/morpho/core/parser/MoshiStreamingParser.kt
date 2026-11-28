@@ -2,9 +2,6 @@ package com.morpho.core.parser
 
 import java.io.InputStream
 
-import com.morpho.core.lifecycle.PersistenceMode
-import java.util.HashMap
-
 public class MoshiStreamingParser : LayoutParser {
     // No instance-level parse buffers: readViewNode recurses, so shared
     // buffers corrupt every tree deeper than two levels and make the parser
@@ -15,7 +12,7 @@ public class MoshiStreamingParser : LayoutParser {
 
     public data class DataBlock(
         val imports: List<String> = emptyList(),
-        val variables: Map<String, String> = emptyMap()
+        val variables: Map<String, String> = emptyMap(),
     )
 
     public fun getDataBlock(): DataBlock? = dataBlock
@@ -59,10 +56,16 @@ public class MoshiStreamingParser : LayoutParser {
             var i = 0
             while (i < text.length) {
                 val ch = text[i]
-                if (ch.isWhitespace()) i++
-                else if (text.startsWith("//", i)) { while (i < text.length && text[i] != '\n') i++ }
-                else if (text.startsWith("/*", i)) { val e = text.indexOf("*/", i + 2); i = if (e < 0) text.length else e + 2 }
-                else break
+                if (ch.isWhitespace()) {
+                    i++
+                } else if (text.startsWith("//", i)) {
+                    while (i < text.length && text[i] != '\n') i++
+                } else if (text.startsWith("/*", i)) {
+                    val e = text.indexOf("*/", i + 2)
+                    i = if (e < 0) text.length else e + 2
+                } else {
+                    break
+                }
             }
             if (i < text.length && text[i] == '{') {
                 val scanner = JsonLayoutScanner(text)
@@ -76,7 +79,9 @@ public class MoshiStreamingParser : LayoutParser {
         if (first == '<'.code) {
             // Android layout XML: imported on the fly (one streaming pass).
             dataBlock = null
-            return com.morpho.tooling.AndroidXmlImporter.import(input).root
+            return com.morpho.tooling.AndroidXmlImporter
+                .import(input)
+                .root
         }
         if (first != '{'.code) {
             dataBlock = null

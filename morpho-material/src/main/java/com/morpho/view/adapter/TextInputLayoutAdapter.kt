@@ -1,38 +1,65 @@
 package com.morpho.view.adapter
 
 import android.content.Context
-import android.content.res.ColorStateList
 import com.google.android.material.textfield.TextInputLayout
 import com.morpho.core.inflate.MorphoTags
+import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import com.morpho.core.render.MorphoResources
-import com.morpho.core.parser.ViewBlueprint
 
 @com.morpho.annot.MorphoInternalApi public class TextInputLayoutAdapter : ViewAdapter<TextInputLayout> {
     override fun createView(context: Context): TextInputLayout = TextInputLayout(context)
 
-    override fun applyAttributes(view: TextInputLayout, blueprint: ViewBlueprint) {
-        var boxCTS = 0; var boxCTE = 0; var boxCBS = 0; var boxCBE = 0; var hasBoxRadii = false
-        ViewPropertyApplier.applyAll(view, blueprint, AttrHandler { v, attrId, value, _ ->
-            val til = v as TextInputLayout
-            when (attrId) {
-                Attr.COUNTER_ENABLED -> til.isCounterEnabled = value == 1
-                Attr.COUNTER_MAX_LENGTH -> til.counterMaxLength = value
-                Attr.BOX_BACKGROUND_MODE -> til.boxBackgroundMode = value
-                Attr.BOX_BACKGROUND_COLOR -> til.boxBackgroundColor = value
-                Attr.BOX_STROKE_COLOR -> til.boxStrokeColor = value
-                Attr.BOX_STROKE_WIDTH -> til.boxStrokeWidth = value
-                Attr.BOX_STROKE_WIDTH_FOCUSED -> til.boxStrokeWidthFocused = value
-                Attr.BOX_CORNER_RADIUS_TOP_START -> { boxCTS = value; hasBoxRadii = true }
-                Attr.BOX_CORNER_RADIUS_TOP_END -> { boxCTE = value; hasBoxRadii = true }
-                Attr.BOX_CORNER_RADIUS_BOTTOM_START -> { boxCBS = value; hasBoxRadii = true }
-                Attr.BOX_CORNER_RADIUS_BOTTOM_END -> { boxCBE = value; hasBoxRadii = true }
-                Attr.HINT_ENABLED -> til.isHintEnabled = value == 1
-                Attr.HINT_ANIMATION_ENABLED -> til.isHintAnimationEnabled = value == 1
-            }
-        })
+    override fun applyAttributes(
+        view: TextInputLayout,
+        blueprint: ViewBlueprint,
+    ) {
+        var boxCTS = 0
+        var boxCTE = 0
+        var boxCBS = 0
+        var boxCBE = 0
+        var hasBoxRadii = false
+        ViewPropertyApplier.applyAll(
+            view,
+            blueprint,
+            AttrHandler { v, attrId, value, _ ->
+                val til = v as TextInputLayout
+                when (attrId) {
+                    Attr.COUNTER_ENABLED -> til.isCounterEnabled = value == 1
+                    Attr.COUNTER_MAX_LENGTH -> til.counterMaxLength = value
+                    Attr.BOX_BACKGROUND_MODE -> til.boxBackgroundMode = value
+                    Attr.BOX_BACKGROUND_COLOR -> til.boxBackgroundColor = value
+                    Attr.BOX_STROKE_COLOR -> til.boxStrokeColor = value
+                    Attr.BOX_STROKE_WIDTH -> til.boxStrokeWidth = value
+                    Attr.BOX_STROKE_WIDTH_FOCUSED -> til.boxStrokeWidthFocused = value
+                    Attr.BOX_CORNER_RADIUS_TOP_START -> {
+                        boxCTS = value
+                        hasBoxRadii = true
+                    }
+                    Attr.BOX_CORNER_RADIUS_TOP_END -> {
+                        boxCTE = value
+                        hasBoxRadii = true
+                    }
+                    Attr.BOX_CORNER_RADIUS_BOTTOM_START -> {
+                        boxCBS = value
+                        hasBoxRadii = true
+                    }
+                    Attr.BOX_CORNER_RADIUS_BOTTOM_END -> {
+                        boxCBE = value
+                        hasBoxRadii = true
+                    }
+                    Attr.HINT_ENABLED -> til.isHintEnabled = value == 1
+                    Attr.HINT_ANIMATION_ENABLED -> til.isHintAnimationEnabled = value == 1
+                }
+            },
+        )
         if (hasBoxRadii) view.setBoxCornerRadii(boxCTS.toFloat(), boxCTE.toFloat(), boxCBS.toFloat(), boxCBE.toFloat())
-        blueprint.string(Attr.START_ICON_DRAWABLE)?.let { ref -> MorphoResources.drawable(view.context, ref)?.let { view.startIconDrawable = it } }
+        blueprint.string(Attr.START_ICON_DRAWABLE)?.let { ref ->
+            MorphoResources.drawable(view.context, ref)?.let {
+                view.startIconDrawable =
+                    it
+            }
+        }
         blueprint.string(Attr.END_ICON_MODE)?.trim()?.lowercase()?.let { m ->
             when (m) {
                 "password_toggle" -> com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
@@ -43,7 +70,9 @@ import com.morpho.core.parser.ViewBlueprint
                 else -> null
             }?.let { view.endIconMode = it }
         }
-        blueprint.string(Attr.END_ICON_DRAWABLE)?.let { ref -> MorphoResources.drawable(view.context, ref)?.let { view.endIconDrawable = it } }
+        blueprint.string(Attr.END_ICON_DRAWABLE)?.let { ref ->
+            MorphoResources.drawable(view.context, ref)?.let { view.endIconDrawable = it }
+        }
         blueprint.typedAttrs?.let { typed ->
             typed.getString(Attr.HINT)?.let { view.hint = it }
             typed.getString(Attr.ERROR_TEXT)?.let { view.error = it }
@@ -53,11 +82,17 @@ import com.morpho.core.parser.ViewBlueprint
             typed.getString(Attr.SUFFIX_TEXT)?.let { view.suffixText = it }
         }
     }
+
     override fun reset(view: TextInputLayout) {
-        MorphoTags.setBlueprintId(view, null); MorphoTags.setInteractionData(view, null)
+        MorphoTags.setBlueprintId(view, null)
+        MorphoTags.setInteractionData(view, null)
         MorphoTags.setStateChecksum(view, 0)
-        view.hint = null; view.error = null; view.helperText = null
-        view.isCounterEnabled = false; view.placeholderText = null
-        view.prefixText = null; view.suffixText = null
+        view.hint = null
+        view.error = null
+        view.helperText = null
+        view.isCounterEnabled = false
+        view.placeholderText = null
+        view.prefixText = null
+        view.suffixText = null
     }
 }

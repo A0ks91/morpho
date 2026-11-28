@@ -1,8 +1,8 @@
 package com.morpho.core.util
 
-import android.view.View
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.view.View
 
 /**
  * Extension to check if a view is truly opaque and covers its entire bounds.

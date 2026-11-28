@@ -1,15 +1,10 @@
 package com.morpho.core.inflate
 
-import com.morpho.view.adapter.flag
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.RelativeLayout
 import androidx.core.util.size
-import androidx.core.view.isNotEmpty
 import com.morpho.core.interaction.AccessibilityInjector
 import com.morpho.core.interaction.InteractionController
 import com.morpho.core.lifecycle.PersistenceMode
@@ -20,12 +15,15 @@ import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.view.adapter.ViewAdapter
 
-@com.morpho.annot.MorphoInternalApi public class ViewInflator(private val context: Context) {
+@com.morpho.annot.MorphoInternalApi public class ViewInflator(
+    private val context: Context,
+) {
     private val interactionController = InteractionController()
 
     public fun inflate(blueprint: ViewBlueprint): View {
         val view = inflateInternal(blueprint)
-        com.morpho.core.view.ViewHooks.afterInflate(view)
+        com.morpho.core.view.ViewHooks
+            .afterInflate(view)
         return view
     }
 
@@ -39,11 +37,13 @@ import com.morpho.view.adapter.ViewAdapter
 
     private fun inflateInternal(blueprint: ViewBlueprint): View {
         val resolvedContext = resolveThemeContext(blueprint)
-        val view = ViewPool.acquire(
-            resolvedContext,
-            blueprint.type, blueprint.id,
-            blueprint.persistence == PersistenceMode.PERSISTENT
-        )
+        val view =
+            ViewPool.acquire(
+                resolvedContext,
+                blueprint.type,
+                blueprint.id,
+                blueprint.persistence == PersistenceMode.PERSISTENT,
+            )
 
         // Pooled-view fast path: keyed by MorphoTags, never the default tag
         // slot (review round 1 #10). Requires a non-null id: with a null id the
@@ -70,8 +70,9 @@ import com.morpho.view.adapter.ViewAdapter
         view.id = blueprint.id?.let { stableViewId(it) } ?: View.NO_ID
 
         @Suppress("UNCHECKED_CAST")
-        val adapter = ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
-            ?: throw IllegalArgumentException("No adapter registered for type: ${blueprint.type}")
+        val adapter =
+            ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
+                ?: throw IllegalArgumentException("No adapter registered for type: ${blueprint.type}")
 
         // Simplified - both branches did the same thing
         adapter.applyAttributes(view, blueprint)
@@ -90,12 +91,16 @@ import com.morpho.view.adapter.ViewAdapter
             }
             MorphoTags.removeMorphoChildren(view)
 
-            if (com.morpho.core.view.ViewHooks.buildChildren(view, blueprint)) {
+            if (com.morpho.core.view.ViewHooks
+                    .buildChildren(view, blueprint)
+            ) {
                 // a view set built the children itself (TabLayout builds tabs from the blueprint)
-            } else for (childBlueprint in blueprint.children) {
-                val childView = inflateInternal(childBlueprint)
-                val layoutParams = createLayoutParams(view, childBlueprint.layoutParams)
-                view.addView(childView, layoutParams)
+            } else {
+                for (childBlueprint in blueprint.children) {
+                    val childView = inflateInternal(childBlueprint)
+                    val layoutParams = createLayoutParams(view, childBlueprint.layoutParams)
+                    view.addView(childView, layoutParams)
+                }
             }
         }
 
@@ -103,12 +108,16 @@ import com.morpho.view.adapter.ViewAdapter
         return view
     }
 
-    private fun applyStateFlags(view: View, blueprint: ViewBlueprint) {
-        val vis = when ((blueprint.flags shr 2) and 0x3) {
-            1 -> View.INVISIBLE
-            2 -> View.GONE
-            else -> View.VISIBLE
-        }
+    private fun applyStateFlags(
+        view: View,
+        blueprint: ViewBlueprint,
+    ) {
+        val vis =
+            when ((blueprint.flags shr 2) and 0x3) {
+                1 -> View.INVISIBLE
+                2 -> View.GONE
+                else -> View.VISIBLE
+            }
         // A ViewStub inflates when made visible and throws without a ViewGroup parent; it stays GONE until attached.
         if (view.visibility != vis && !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)) view.visibility = vis
         if (view.isFocusable != blueprint.isFocusable()) view.isFocusable = blueprint.isFocusable()
@@ -126,7 +135,9 @@ import com.morpho.view.adapter.ViewAdapter
         // Resolve @style/Name through the context's own resources
         // (review round 1: MorphoResources was KSP-generated, now gone).
         val name = themeRef.removePrefix("@style/")
-        val id = com.morpho.core.render.MorphoResources.idOf(context, "@style/$name")
+        val id =
+            com.morpho.core.render.MorphoResources
+                .idOf(context, "@style/$name")
         return if (id != 0) ContextThemeWrapper(context, id) else context
     }
 
@@ -138,19 +149,26 @@ import com.morpho.view.adapter.ViewAdapter
 
     @Volatile private var themeId = 0
 
-    @com.morpho.annot.MorphoInternalApi public fun createLayoutParams(parent: ViewGroup, blueprint: LayoutParamsBlueprint): ViewGroup.LayoutParams {
+    @com.morpho.annot.MorphoInternalApi public fun createLayoutParams(
+        parent: ViewGroup,
+        blueprint: LayoutParamsBlueprint,
+    ): ViewGroup.LayoutParams {
         // Default params case: fresh instance every time (review round 1 #12:
         // the old shared/cached LayoutParams were mutated in place by parents).
         if (blueprint.isDefaultShape()) {
             return ViewGroup.MarginLayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.WRAP_CONTENT,
             )
         }
         return LayoutParamsFactory.create(parent, blueprint, ::stableViewId)
     }
 
     private fun LayoutParamsBlueprint.isDefaultShape(): Boolean =
-        width == LayoutParamsBlueprint.WRAP_CONTENT && height == LayoutParamsBlueprint.WRAP_CONTENT &&
-            margins == com.morpho.core.parser.Margins.ZERO && weight == 0f && gravity == -1 && extras == null
+        width == LayoutParamsBlueprint.WRAP_CONTENT &&
+            height == LayoutParamsBlueprint.WRAP_CONTENT &&
+            margins == com.morpho.core.parser.Margins.ZERO &&
+            weight == 0f &&
+            gravity == -1 &&
+            extras == null
 }

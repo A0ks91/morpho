@@ -7,11 +7,12 @@ import com.morpho.core.render.Attr
 import com.morpho.view.adapter.ViewPropertyApplier
 
 @com.morpho.annot.MorphoInternalApi public class ToolbarAdapter : ViewAdapter<Toolbar> {
-    override fun createView(context: Context): Toolbar {
-        return Toolbar(context)
-    }
+    override fun createView(context: Context): Toolbar = Toolbar(context)
 
-    override fun applyAttributes(view: Toolbar, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: Toolbar,
+        blueprint: ViewBlueprint,
+    ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
 
         val title = blueprint.getStringAttr(Attr.TITLE)
@@ -34,7 +35,7 @@ import com.morpho.view.adapter.ViewPropertyApplier
         if (blueprint.hasAttr(Attr.CONTENT_INSET_START) || blueprint.hasAttr(Attr.CONTENT_INSET_END)) {
             view.setContentInsetsRelative(
                 blueprint.floatOrNull(Attr.CONTENT_INSET_START)?.toInt() ?: view.contentInsetStart,
-                blueprint.floatOrNull(Attr.CONTENT_INSET_END)?.toInt() ?: view.contentInsetEnd
+                blueprint.floatOrNull(Attr.CONTENT_INSET_END)?.toInt() ?: view.contentInsetEnd,
             )
         }
         blueprint.string(Attr.NAV_CONTENT_DESCRIPTION)?.let { view.navigationContentDescription = it }

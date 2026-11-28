@@ -1,7 +1,7 @@
 package com.morpho.core.render
 
-import android.view.View
 import android.util.SparseArray
+import android.view.View
 import com.morpho.core.parser.ViewBlueprint
 
 /**
@@ -14,7 +14,10 @@ public object DirectAttributeSetters {
     private val lock = Any()
 
     @JvmStatic
-    public fun register(attrId: Int, setter: (View, Any) -> Unit) {
+    public fun register(
+        attrId: Int,
+        setter: (View, Any) -> Unit,
+    ) {
         require(attrId >= 0) { "attrId must be >= 0" }
         synchronized(lock) {
             val next = setters.copyOf(maxOf(setters.size, attrId + 64))
@@ -24,7 +27,11 @@ public object DirectAttributeSetters {
     }
 
     @JvmStatic
-    public fun apply(view: View, attrId: Int, value: Any): Boolean {
+    public fun apply(
+        view: View,
+        attrId: Int,
+        value: Any,
+    ): Boolean {
         val table = setters
         if (attrId < 0 || attrId >= table.size) return false
         val setter = table[attrId] ?: return false
@@ -33,7 +40,10 @@ public object DirectAttributeSetters {
     }
 
     @JvmStatic
-    public fun applyAll(view: View, attrs: SparseArray<Any?>) {
+    public fun applyAll(
+        view: View,
+        attrs: SparseArray<Any?>,
+    ) {
         for (i in 0 until attrs.size()) {
             val key = attrs.keyAt(i)
             val value = attrs.valueAt(i) ?: continue
@@ -42,7 +52,10 @@ public object DirectAttributeSetters {
     }
 
     @JvmStatic
-    public fun applyAll(view: View, blueprint: ViewBlueprint) {
+    public fun applyAll(
+        view: View,
+        blueprint: ViewBlueprint,
+    ) {
         // Use packedAttrs if available for faster access
         blueprint.packedAttrs?.let {
             for (i in 0 until it.size) {

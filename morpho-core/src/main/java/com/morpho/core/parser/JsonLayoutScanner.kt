@@ -17,7 +17,9 @@ import com.morpho.core.lifecycle.PersistenceMode
  * Numbers keep their type: whole numbers are Int (or Long when they do not fit),
  * everything else is Float, matching what the adapters read.
  */
-@com.morpho.annot.MorphoInternalApi public class JsonLayoutScanner(private val s: String) {
+@com.morpho.annot.MorphoInternalApi public class JsonLayoutScanner(
+    private val s: String,
+) {
     private var p = 0
     private val n = s.length
     private var depth = 0
@@ -53,19 +55,25 @@ import com.morpho.core.lifecycle.PersistenceMode
         var imports: List<String> = emptyList()
         var variables: Map<String, String> = emptyMap()
         expect('{')
-        if (!peekIs('}')) do {
-            when (readKey()) {
-                "imports" -> {
-                    val list = ArrayList<String>()
-                    expect('[')
-                    if (!peekIs(']')) do { list.add(readString()) } while (next(','))
-                    expect(']')
-                    imports = list
+        if (!peekIs('}')) {
+            do {
+                when (readKey()) {
+                    "imports" -> {
+                        val list = ArrayList<String>()
+                        expect('[')
+                        if (!peekIs(']')) {
+                            do {
+                                list.add(readString())
+                            } while (next(','))
+                        }
+                        expect(']')
+                        imports = list
+                    }
+                    "variables" -> variables = readStringMap()
+                    else -> skipValue()
                 }
-                "variables" -> variables = readStringMap()
-                else -> skipValue()
-            }
-        } while (next(','))
+            } while (next(','))
+        }
         expect('}')
         return MoshiStreamingParser.DataBlock(imports, variables)
     }
@@ -73,55 +81,75 @@ import com.morpho.core.lifecycle.PersistenceMode
     private fun readNode(): LayoutNode {
         enter()
         try {
-        var type: String? = null
-        var id: String? = null
-        var persistence = PersistenceMode.TRANSIENT
-        var attributes: Map<String, Any>? = null
-        var layoutParams: Map<String, Any>? = null
-        var children: ArrayList<LayoutNode>? = null
-        var interaction: Map<String, ActionBinding>? = null
-        var accessibility: AccessibilityMetadata? = null
-        var focusable: Boolean? = null
-        var touchMode: TouchMode? = null
-        var bindings: Map<String, String>? = null
+            var type: String? = null
+            var id: String? = null
+            var persistence = PersistenceMode.TRANSIENT
+            var attributes: Map<String, Any>? = null
+            var layoutParams: Map<String, Any>? = null
+            var children: ArrayList<LayoutNode>? = null
+            var interaction: Map<String, ActionBinding>? = null
+            var accessibility: AccessibilityMetadata? = null
+            var focusable: Boolean? = null
+            var touchMode: TouchMode? = null
+            var bindings: Map<String, String>? = null
 
-        expect('{')
-        if (!peekIs('}')) do {
-            when (readKey()) {
-                "type" -> type = readString()
-                "id" -> id = readString()
-                "persistence" -> persistence = PersistenceMode.valueOf(readString().uppercase())
-                "attributes" -> attributes = readMap()
-                "layoutParams" -> layoutParams = readMap()
-                "children" -> {
-                    val list = ArrayList<LayoutNode>(8)
-                    expect('[')
-                    if (!peekIs(']')) do { list.add(readNode()) } while (next(','))
-                    expect(']')
-                    children = list
-                }
-                "interaction" -> interaction = readInteraction()
-                "accessibility" -> accessibility = readAccessibility()
-                "focusable" -> focusable = readBool()
-                "touchMode" -> touchMode = TouchMode.valueOf(readString().uppercase())
-                "bindings" -> bindings = readStringMap()
-                else -> skipValue()
+            expect('{')
+            if (!peekIs('}')) {
+                do {
+                    when (readKey()) {
+                        "type" -> type = readString()
+                        "id" -> id = readString()
+                        "persistence" -> persistence = PersistenceMode.valueOf(readString().uppercase())
+                        "attributes" -> attributes = readMap()
+                        "layoutParams" -> layoutParams = readMap()
+                        "children" -> {
+                            val list = ArrayList<LayoutNode>(8)
+                            expect('[')
+                            if (!peekIs(']')) {
+                                do {
+                                    list.add(readNode())
+                                } while (next(','))
+                            }
+                            expect(']')
+                            children = list
+                        }
+                        "interaction" -> interaction = readInteraction()
+                        "accessibility" -> accessibility = readAccessibility()
+                        "focusable" -> focusable = readBool()
+                        "touchMode" -> touchMode = TouchMode.valueOf(readString().uppercase())
+                        "bindings" -> bindings = readStringMap()
+                        else -> skipValue()
+                    }
+                } while (next(','))
             }
-        } while (next(','))
-        expect('}')
-        return LayoutNode(
-            type = type ?: throw IllegalArgumentException("ViewNode missing 'type'"),
-            id = id, persistence = persistence, attributes = attributes, layoutParams = layoutParams,
-            children = children, interaction = interaction, accessibility = accessibility,
-            focusable = focusable, touchMode = touchMode, bindings = bindings
-        )
-        } finally { depth-- }
+            expect('}')
+            return LayoutNode(
+                type = type ?: throw IllegalArgumentException("ViewNode missing 'type'"),
+                id = id,
+                persistence = persistence,
+                attributes = attributes,
+                layoutParams = layoutParams,
+                children = children,
+                interaction = interaction,
+                accessibility = accessibility,
+                focusable = focusable,
+                touchMode = touchMode,
+                bindings = bindings,
+            )
+        } finally {
+            depth--
+        }
     }
 
     private fun readStringMap(): Map<String, String> {
         val map = HashMap<String, String>()
         expect('{')
-        if (!peekIs('}')) do { val k = readKey(); map[k] = readString() } while (next(','))
+        if (!peekIs('}')) {
+            do {
+                val k = readKey()
+                map[k] = readString()
+            } while (next(','))
+        }
         expect('}')
         return map
     }
@@ -129,15 +157,19 @@ import com.morpho.core.lifecycle.PersistenceMode
     private fun readMap(): Map<String, Any> {
         enter()
         try {
-        val map = HashMap<String, Any>()
-        expect('{')
-        if (!peekIs('}')) do {
-            val k = readKey()
-            readValue()?.let { map[k] = it }
-        } while (next(','))
-        expect('}')
-        return map
-        } finally { depth-- }
+            val map = HashMap<String, Any>()
+            expect('{')
+            if (!peekIs('}')) {
+                do {
+                    val k = readKey()
+                    readValue()?.let { map[k] = it }
+                } while (next(','))
+            }
+            expect('}')
+            return map
+        } finally {
+            depth--
+        }
     }
 
     private fun readValue(): Any? {
@@ -151,14 +183,29 @@ import com.morpho.core.lifecycle.PersistenceMode
                 try {
                     val list = ArrayList<Any?>()
                     p++
-                    if (!peekIs(']')) do { readValue()?.let { list.add(it) } } while (next(','))
+                    if (!peekIs(']')) {
+                        do {
+                            readValue()?.let { list.add(it) }
+                        } while (next(','))
+                    }
                     expect(']')
                     list
-                } finally { depth-- }
+                } finally {
+                    depth--
+                }
             }
-            't' -> { literal("true"); true }
-            'f' -> { literal("false"); false }
-            'n' -> { literal("null"); null }
+            't' -> {
+                literal("true")
+                true
+            }
+            'f' -> {
+                literal("false")
+                false
+            }
+            'n' -> {
+                literal("null")
+                null
+            }
             else -> if (c == '-' || c in '0'..'9') readNumber() else fail("Unexpected character '$c'")
         }
     }
@@ -169,14 +216,20 @@ import com.morpho.core.lifecycle.PersistenceMode
         if (s[p] == '-') p++
         while (p < n) {
             val c = s[p]
-            if (c in '0'..'9') p++
-            else if (c == '.') { simple = false; p++ }
-            else if (c == 'e' || c == 'E') {
+            if (c in '0'..'9') {
+                p++
+            } else if (c == '.') {
+                simple = false
+                p++
+            } else if (c == 'e' || c == 'E') {
                 // Sign is only legal immediately after the exponent marker;
                 // a '-' elsewhere ends the token instead of poisoning toDouble().
-                simple = false; p++
+                simple = false
+                p++
                 if (p < n && (s[p] == '+' || s[p] == '-')) p++
-            } else break
+            } else {
+                break
+            }
         }
         if (simple) {
             val len = p - start
@@ -186,7 +239,10 @@ import com.morpho.core.lifecycle.PersistenceMode
                 if (neg) i++
                 if (i == p) fail("Bad number")
                 var v = 0
-                while (i < p) { v = v * 10 + (s[i] - '0'); i++ }
+                while (i < p) {
+                    v = v * 10 + (s[i] - '0')
+                    i++
+                }
                 return if (neg) -v else v
             }
             val t = s.substring(start, p)
@@ -201,49 +257,69 @@ import com.morpho.core.lifecycle.PersistenceMode
     private fun readInteraction(): Map<String, ActionBinding> {
         val map = HashMap<String, ActionBinding>(4)
         expect('{')
-        if (!peekIs('}')) do { val k = readKey(); map[k] = readAction() } while (next(','))
+        if (!peekIs('}')) {
+            do {
+                val k = readKey()
+                map[k] = readAction()
+            } while (next(','))
+        }
         expect('}')
         return map
     }
 
     private fun readAction(): ActionBinding {
-        var action: String? = null; var target: String? = null; var debounce: Int? = null
-        var prevent: Boolean? = null; var window: Int? = null; var validator: String? = null
+        var action: String? = null
+        var target: String? = null
+        var debounce: Int? = null
+        var prevent: Boolean? = null
+        var window: Int? = null
+        var validator: String? = null
         expect('{')
-        if (!peekIs('}')) do {
-            when (readKey()) {
-                "action" -> action = readString()
-                "target" -> target = readString()
-                "debounceMs" -> debounce = (readValue() as? Number)?.toInt()
-                "preventDoubleTap" -> prevent = readBool()
-                "doubleTapWindowMs" -> window = (readValue() as? Number)?.toInt()
-                "validator" -> validator = readString()
-                else -> skipValue()
-            }
-        } while (next(','))
+        if (!peekIs('}')) {
+            do {
+                when (readKey()) {
+                    "action" -> action = readString()
+                    "target" -> target = readString()
+                    "debounceMs" -> debounce = (readValue() as? Number)?.toInt()
+                    "preventDoubleTap" -> prevent = readBool()
+                    "doubleTapWindowMs" -> window = (readValue() as? Number)?.toInt()
+                    "validator" -> validator = readString()
+                    else -> skipValue()
+                }
+            } while (next(','))
+        }
         expect('}')
         return ActionBinding(
             action = action ?: throw IllegalArgumentException("ActionBinding missing 'action'"),
-            target = target, debounceMs = debounce, preventDoubleTap = prevent,
-            doubleTapWindowMs = window, validator = validator
+            target = target,
+            debounceMs = debounce,
+            preventDoubleTap = prevent,
+            doubleTapWindowMs = window,
+            validator = validator,
         )
     }
 
     private fun readAccessibility(): AccessibilityMetadata {
-        var cd: String? = null; var d: String? = null; var u: String? = null
-        var l: String? = null; var r: String? = null; var f: String? = null
+        var cd: String? = null
+        var d: String? = null
+        var u: String? = null
+        var l: String? = null
+        var r: String? = null
+        var f: String? = null
         expect('{')
-        if (!peekIs('}')) do {
-            when (readKey()) {
-                "contentDescription" -> cd = readString()
-                "nextFocusDown" -> d = readString()
-                "nextFocusUp" -> u = readString()
-                "nextFocusLeft" -> l = readString()
-                "nextFocusRight" -> r = readString()
-                "nextFocusForward" -> f = readString()
-                else -> skipValue()
-            }
-        } while (next(','))
+        if (!peekIs('}')) {
+            do {
+                when (readKey()) {
+                    "contentDescription" -> cd = readString()
+                    "nextFocusDown" -> d = readString()
+                    "nextFocusUp" -> u = readString()
+                    "nextFocusLeft" -> l = readString()
+                    "nextFocusRight" -> r = readString()
+                    "nextFocusForward" -> f = readString()
+                    else -> skipValue()
+                }
+            } while (next(','))
+        }
         expect('}')
         return AccessibilityMetadata(cd, d, u, l, r, f)
     }
@@ -253,8 +329,14 @@ import com.morpho.core.lifecycle.PersistenceMode
     private fun readBool(): Boolean {
         ws()
         return when (if (p < n) s[p] else ' ') {
-            't' -> { literal("true"); true }
-            'f' -> { literal("false"); false }
+            't' -> {
+                literal("true")
+                true
+            }
+            'f' -> {
+                literal("false")
+                false
+            }
             else -> fail("Expected a boolean")
         }
     }
@@ -277,7 +359,11 @@ import com.morpho.core.lifecycle.PersistenceMode
         val start = p
         while (p < n) {
             val c = s[p]
-            if (c == '"') { val r = s.substring(start, p); p++; return r }
+            if (c == '"') {
+                val r = s.substring(start, p)
+                p++
+                return r
+            }
             if (c == '\\') return readEscaped(start)
             p++
         }
@@ -293,11 +379,15 @@ import com.morpho.core.lifecycle.PersistenceMode
                 '\\' -> {
                     if (p >= n) fail("Unterminated string")
                     when (val e = s[p++]) {
-                        'n' -> sb.append('\n'); 't' -> sb.append('\t'); 'r' -> sb.append('\r')
-                        'b' -> sb.append('\b'); 'f' -> sb.append('\u000C')
+                        'n' -> sb.append('\n')
+                        't' -> sb.append('\t')
+                        'r' -> sb.append('\r')
+                        'b' -> sb.append('\b')
+                        'f' -> sb.append('\u000C')
                         'u' -> {
                             if (p + 4 > n) fail("Bad unicode escape")
-                            sb.append(s.substring(p, p + 4).toInt(16).toChar()); p += 4
+                            sb.append(s.substring(p, p + 4).toInt(16).toChar())
+                            p += 4
                         }
                         '"', '\\', '/' -> sb.append(e)
                         else -> fail("Bad escape")
@@ -316,11 +406,32 @@ import com.morpho.core.lifecycle.PersistenceMode
             '"' -> readString()
             '{' -> {
                 enter()
-                try { p++; if (!peekIs('}')) do { readKey(); skipValue() } while (next(',')); expect('}') } finally { depth-- }
+                try {
+                    p++
+                    if (!peekIs('}')) {
+                        do {
+                            readKey()
+                            skipValue()
+                        } while (next(','))
+                    }
+                    expect('}')
+                } finally {
+                    depth--
+                }
             }
             '[' -> {
                 enter()
-                try { p++; if (!peekIs(']')) do { skipValue() } while (next(',')); expect(']') } finally { depth-- }
+                try {
+                    p++
+                    if (!peekIs(']')) {
+                        do {
+                            skipValue()
+                        } while (next(','))
+                    }
+                    expect(']')
+                } finally {
+                    depth--
+                }
             }
             else -> readValue()
         }
@@ -329,16 +440,23 @@ import com.morpho.core.lifecycle.PersistenceMode
     private fun ws() {
         while (p < n) {
             val c = s[p]
-            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') p++
-            else if (c == '/' && p + 1 < n && s[p + 1] == '/') { while (p < n && s[p] != '\n') p++ }
-            else if (c == '/' && p + 1 < n && s[p + 1] == '*') {
+            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') {
+                p++
+            } else if (c == '/' && p + 1 < n && s[p + 1] == '/') {
+                while (p < n && s[p] != '\n') p++
+            } else if (c == '/' && p + 1 < n && s[p + 1] == '*') {
                 val end = s.indexOf("*/", p + 2)
                 p = if (end < 0) n else end + 2
-            } else break
+            } else {
+                break
+            }
         }
     }
 
-    private fun peekIs(c: Char): Boolean { ws(); return p < n && s[p] == c }
+    private fun peekIs(c: Char): Boolean {
+        ws()
+        return p < n && s[p] == c
+    }
 
     private fun next(c: Char): Boolean {
         ws()

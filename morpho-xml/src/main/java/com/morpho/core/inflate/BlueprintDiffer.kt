@@ -1,6 +1,5 @@
 package com.morpho.core.inflate
 
-import android.view.View
 import com.morpho.core.parser.ViewBlueprint
 
 /**
@@ -23,7 +22,6 @@ import com.morpho.core.parser.ViewBlueprint
  * @see ViewBlueprint
  */
 @com.morpho.annot.MorphoInternalApi public object BlueprintDiffer {
-
     /** Action constant: create a new view for this child. */
     public const val ACTION_CREATE: Int = 0
 
@@ -44,7 +42,7 @@ import com.morpho.core.parser.ViewBlueprint
         public val attrsChanged: Boolean,
         public val childCountChanged: Boolean,
         public val oldChildren: List<ViewBlueprint>,
-        public val newChildren: List<ViewBlueprint>
+        public val newChildren: List<ViewBlueprint>,
     )
 
     /**
@@ -56,7 +54,7 @@ import com.morpho.core.parser.ViewBlueprint
      */
     public class ChildDiffResult(
         public val children: List<ViewBlueprint>,
-        public val actions: IntArray
+        public val actions: IntArray,
     )
 
     /**
@@ -70,7 +68,10 @@ import com.morpho.core.parser.ViewBlueprint
      * @param newBlueprint The new blueprint to apply.
      * @return A [DiffResult] describing the differences.
      */
-    public fun diff(oldBlueprint: ViewBlueprint, newBlueprint: ViewBlueprint): DiffResult {
+    public fun diff(
+        oldBlueprint: ViewBlueprint,
+        newBlueprint: ViewBlueprint,
+    ): DiffResult {
         val typeChanged = oldBlueprint.type != newBlueprint.type
         val attrsChanged = if (typeChanged) true else hasAttrsChanged(oldBlueprint, newBlueprint)
         val childCountChanged = oldBlueprint.children.size != newBlueprint.children.size
@@ -79,7 +80,7 @@ import com.morpho.core.parser.ViewBlueprint
             attrsChanged = attrsChanged,
             childCountChanged = childCountChanged,
             oldChildren = oldBlueprint.children,
-            newChildren = newBlueprint.children
+            newChildren = newBlueprint.children,
         )
     }
 
@@ -92,13 +93,16 @@ import com.morpho.core.parser.ViewBlueprint
      *
      * @return `true` if any attribute value differs, `false` if all attributes are identical.
      */
-    private fun hasAttrsChanged(old: ViewBlueprint, new: ViewBlueprint): Boolean {
+    private fun hasAttrsChanged(
+        old: ViewBlueprint,
+        new: ViewBlueprint,
+    ): Boolean {
         // Compare packed attributes (int/float/boolean) — fastest path
         val oldPacked = old.packedAttrs
         val newPacked = new.packedAttrs
         if (oldPacked != null && newPacked != null) {
             if (oldPacked.size != newPacked.size) return true
-            val oldKeys = oldPacked.keys  // diff runs once per state change, allocation acceptable
+            val oldKeys = oldPacked.keys // diff runs once per state change, allocation acceptable
             val oldVals = oldPacked.values
             val newKeys = newPacked.keys
             val newVals = newPacked.values
@@ -154,7 +158,7 @@ import com.morpho.core.parser.ViewBlueprint
      */
     public fun diffChildren(
         oldChildren: List<ViewBlueprint>,
-        newChildren: List<ViewBlueprint>
+        newChildren: List<ViewBlueprint>,
     ): ChildDiffResult {
         if (oldChildren.isEmpty()) {
             val actions = IntArray(newChildren.size) { ACTION_CREATE }

@@ -26,9 +26,7 @@ import com.morpho.core.parser.ViewBlueprint
      * @param context The Android [Context] used to instantiate the HorizontalScrollView.
      * @return A new, uninitialized [HorizontalScrollView].
      */
-    override fun createView(context: Context): HorizontalScrollView {
-        return HorizontalScrollView(context)
-    }
+    override fun createView(context: Context): HorizontalScrollView = HorizontalScrollView(context)
 
     /**
      * Applies blueprint attributes to the [HorizontalScrollView].
@@ -40,7 +38,10 @@ import com.morpho.core.parser.ViewBlueprint
      * @param view The [HorizontalScrollView] to configure.
      * @param blueprint The blueprint containing attribute values to apply.
      */
-    override fun applyAttributes(view: HorizontalScrollView, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: HorizontalScrollView,
+        blueprint: ViewBlueprint,
+    ) {
         /** Apply shared view properties: visibility, alpha, background, padding. */
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }

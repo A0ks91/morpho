@@ -10,16 +10,20 @@ public class TypedAttributeArray(
     public val stringKeys: IntArray,
     public val stringValues: Array<String?>,
     public val boolKeys: IntArray,
-    public val boolValues: BooleanArray
+    public val boolValues: BooleanArray,
 ) {
     // Structural equality: BlueprintDiffer relies on it. Without it every comparison of two
     // separately compiled blueprints reported "changed" and incremental reload never skipped work.
     override fun equals(other: Any?): Boolean =
         other is TypedAttributeArray &&
-            intKeys.contentEquals(other.intKeys) && intValues.contentEquals(other.intValues) &&
-            floatKeys.contentEquals(other.floatKeys) && floatValues.contentEquals(other.floatValues) &&
-            stringKeys.contentEquals(other.stringKeys) && stringValues.contentEquals(other.stringValues) &&
-            boolKeys.contentEquals(other.boolKeys) && boolValues.contentEquals(other.boolValues)
+            intKeys.contentEquals(other.intKeys) &&
+            intValues.contentEquals(other.intValues) &&
+            floatKeys.contentEquals(other.floatKeys) &&
+            floatValues.contentEquals(other.floatValues) &&
+            stringKeys.contentEquals(other.stringKeys) &&
+            stringValues.contentEquals(other.stringValues) &&
+            boolKeys.contentEquals(other.boolKeys) &&
+            boolValues.contentEquals(other.boolValues)
 
     override fun hashCode(): Int {
         var h = intKeys.contentHashCode()
@@ -30,24 +34,38 @@ public class TypedAttributeArray(
         return h
     }
 
-    public fun copy(): TypedAttributeArray = TypedAttributeArray(
-        intKeys.copyOf(), intValues.copyOf(),
-        floatKeys.copyOf(), floatValues.copyOf(),
-        stringKeys.copyOf(), stringValues.copyOf(),
-        boolKeys.copyOf(), boolValues.copyOf()
-    )
+    public fun copy(): TypedAttributeArray =
+        TypedAttributeArray(
+            intKeys.copyOf(),
+            intValues.copyOf(),
+            floatKeys.copyOf(),
+            floatValues.copyOf(),
+            stringKeys.copyOf(),
+            stringValues.copyOf(),
+            boolKeys.copyOf(),
+            boolValues.copyOf(),
+        )
 
-    public fun getInt(key: Int, default: Int = 0): Int {
+    public fun getInt(
+        key: Int,
+        default: Int = 0,
+    ): Int {
         val idx = intKeys.binarySearch(key)
         return if (idx >= 0) intValues[idx] else default
     }
 
-    public fun getFloat(key: Int, default: Float = 0f): Float {
+    public fun getFloat(
+        key: Int,
+        default: Float = 0f,
+    ): Float {
         val idx = floatKeys.binarySearch(key)
         return if (idx >= 0) floatValues[idx] else default
     }
 
-    public fun getBoolean(key: Int, default: Boolean = false): Boolean {
+    public fun getBoolean(
+        key: Int,
+        default: Boolean = false,
+    ): Boolean {
         val idx = boolKeys.binarySearch(key)
         return if (idx >= 0) boolValues[idx] else default
     }
@@ -63,40 +81,108 @@ public class TypedAttributeArray(
          * (same order as the source map), so names are resolved once and no boxed lists
          * or Pair objects are created. Result is identical to [fromAttributes].
          */
-        public fun fromIdsAndValues(ids: IntArray, values: Array<Any?>, n: Int): TypedAttributeArray {
-            var ni = 0; var nf = 0; var ns = 0; var nb = 0
-            for (i in 0 until n) when (values[i]) {
-                is Int -> ni++
-                is Float -> nf++
-                is Boolean -> nb++
-                else -> ns++
+        public fun fromIdsAndValues(
+            ids: IntArray,
+            values: Array<Any?>,
+            n: Int,
+        ): TypedAttributeArray {
+            var ni = 0
+            var nf = 0
+            var ns = 0
+            var nb = 0
+            for (i in 0 until n) {
+                when (values[i]) {
+                    is Int -> ni++
+                    is Float -> nf++
+                    is Boolean -> nb++
+                    else -> ns++
+                }
             }
-            val intK = IntArray(ni); val intV = IntArray(ni)
-            val floatK = IntArray(nf); val floatV = FloatArray(nf)
-            val stringK = IntArray(ns); val stringV = arrayOfNulls<String>(ns)
-            val boolK = IntArray(nb); val boolV = BooleanArray(nb)
-            var a = 0; var b = 0; var c = 0; var d = 0
+            val intK = IntArray(ni)
+            val intV = IntArray(ni)
+            val floatK = IntArray(nf)
+            val floatV = FloatArray(nf)
+            val stringK = IntArray(ns)
+            val stringV = arrayOfNulls<String>(ns)
+            val boolK = IntArray(nb)
+            val boolV = BooleanArray(nb)
+            var a = 0
+            var b = 0
+            var c = 0
+            var d = 0
             for (i in 0 until n) {
                 when (val v = values[i]) {
-                    is Int -> { intK[a] = ids[i]; intV[a] = v; a++ }
-                    is Float -> { floatK[b] = ids[i]; floatV[b] = v; b++ }
-                    is Boolean -> { boolK[d] = ids[i]; boolV[d] = v; d++ }
-                    else -> { stringK[c] = ids[i]; stringV[c] = v.toString(); c++ }
+                    is Int -> {
+                        intK[a] = ids[i]
+                        intV[a] = v
+                        a++
+                    }
+                    is Float -> {
+                        floatK[b] = ids[i]
+                        floatV[b] = v
+                        b++
+                    }
+                    is Boolean -> {
+                        boolK[d] = ids[i]
+                        boolV[d] = v
+                        d++
+                    }
+                    else -> {
+                        stringK[c] = ids[i]
+                        stringV[c] = v.toString()
+                        c++
+                    }
                 }
             }
             // Stable insertion sort: attribute counts per view are small.
-            for (i in 1 until ni) { val k = intK[i]; val v = intV[i]; var j = i - 1
-                while (j >= 0 && intK[j] > k) { intK[j + 1] = intK[j]; intV[j + 1] = intV[j]; j-- }
-                intK[j + 1] = k; intV[j + 1] = v }
-            for (i in 1 until nf) { val k = floatK[i]; val v = floatV[i]; var j = i - 1
-                while (j >= 0 && floatK[j] > k) { floatK[j + 1] = floatK[j]; floatV[j + 1] = floatV[j]; j-- }
-                floatK[j + 1] = k; floatV[j + 1] = v }
-            for (i in 1 until ns) { val k = stringK[i]; val v = stringV[i]; var j = i - 1
-                while (j >= 0 && stringK[j] > k) { stringK[j + 1] = stringK[j]; stringV[j + 1] = stringV[j]; j-- }
-                stringK[j + 1] = k; stringV[j + 1] = v }
-            for (i in 1 until nb) { val k = boolK[i]; val v = boolV[i]; var j = i - 1
-                while (j >= 0 && boolK[j] > k) { boolK[j + 1] = boolK[j]; boolV[j + 1] = boolV[j]; j-- }
-                boolK[j + 1] = k; boolV[j + 1] = v }
+            for (i in 1 until ni) {
+                val k = intK[i]
+                val v = intV[i]
+                var j = i - 1
+                while (j >= 0 && intK[j] > k) {
+                    intK[j + 1] = intK[j]
+                    intV[j + 1] = intV[j]
+                    j--
+                }
+                intK[j + 1] = k
+                intV[j + 1] = v
+            }
+            for (i in 1 until nf) {
+                val k = floatK[i]
+                val v = floatV[i]
+                var j = i - 1
+                while (j >= 0 && floatK[j] > k) {
+                    floatK[j + 1] = floatK[j]
+                    floatV[j + 1] = floatV[j]
+                    j--
+                }
+                floatK[j + 1] = k
+                floatV[j + 1] = v
+            }
+            for (i in 1 until ns) {
+                val k = stringK[i]
+                val v = stringV[i]
+                var j = i - 1
+                while (j >= 0 && stringK[j] > k) {
+                    stringK[j + 1] = stringK[j]
+                    stringV[j + 1] = stringV[j]
+                    j--
+                }
+                stringK[j + 1] = k
+                stringV[j + 1] = v
+            }
+            for (i in 1 until nb) {
+                val k = boolK[i]
+                val v = boolV[i]
+                var j = i - 1
+                while (j >= 0 && boolK[j] > k) {
+                    boolK[j + 1] = boolK[j]
+                    boolV[j + 1] = boolV[j]
+                    j--
+                }
+                boolK[j + 1] = k
+                boolV[j + 1] = v
+            }
             return TypedAttributeArray(intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
         }
 
@@ -121,16 +207,18 @@ public class TypedAttributeArray(
             sortByKey(boolK, boolV)
 
             return TypedAttributeArray(
-                intK.toIntArray(), intV.toIntArray(),
-                floatK.toIntArray(), floatV.toFloatArray(),
-                stringK.toIntArray(), stringV.toTypedArray(),
-                boolK.toIntArray(), boolV.toBooleanArray()
+                intK.toIntArray(),
+                intV.toIntArray(),
+                floatK.toIntArray(),
+                floatV.toFloatArray(),
+                stringK.toIntArray(),
+                stringV.toTypedArray(),
+                boolK.toIntArray(),
+                boolV.toBooleanArray(),
             )
         }
 
-        public fun fromSparseArray(
-            sparse: android.util.SparseArray<Any?>
-        ): TypedAttributeArray? {
+        public fun fromSparseArray(sparse: android.util.SparseArray<Any?>): TypedAttributeArray? {
             val n = sparse.size()
             if (n == 0) return null
             val intK = mutableListOf<Int>()
@@ -154,29 +242,53 @@ public class TypedAttributeArray(
             sortByKey(boolK, boolV)
 
             return TypedAttributeArray(
-                intK.toIntArray(), intV.toIntArray(),
-                floatK.toIntArray(), floatV.toFloatArray(),
-                stringK.toIntArray(), stringV.toTypedArray(),
-                boolK.toIntArray(), boolV.toBooleanArray()
+                intK.toIntArray(),
+                intV.toIntArray(),
+                floatK.toIntArray(),
+                floatV.toFloatArray(),
+                stringK.toIntArray(),
+                stringV.toTypedArray(),
+                boolK.toIntArray(),
+                boolV.toBooleanArray(),
             )
         }
 
         private fun classify(
-            v: Any?, id: Int,
-            intK: MutableList<Int>, intV: MutableList<Int>,
-            floatK: MutableList<Int>, floatV: MutableList<Float>,
-            stringK: MutableList<Int>, stringV: MutableList<String>,
-            boolK: MutableList<Int>, boolV: MutableList<Boolean>
+            v: Any?,
+            id: Int,
+            intK: MutableList<Int>,
+            intV: MutableList<Int>,
+            floatK: MutableList<Int>,
+            floatV: MutableList<Float>,
+            stringK: MutableList<Int>,
+            stringV: MutableList<String>,
+            boolK: MutableList<Int>,
+            boolV: MutableList<Boolean>,
         ) {
             when (v) {
-                is Int -> { intK.add(id); intV.add(v) }
-                is Float -> { floatK.add(id); floatV.add(v) }
-                is Boolean -> { boolK.add(id); boolV.add(v) }
-                else -> { stringK.add(id); stringV.add(v.toString()) }
+                is Int -> {
+                    intK.add(id)
+                    intV.add(v)
+                }
+                is Float -> {
+                    floatK.add(id)
+                    floatV.add(v)
+                }
+                is Boolean -> {
+                    boolK.add(id)
+                    boolV.add(v)
+                }
+                else -> {
+                    stringK.add(id)
+                    stringV.add(v.toString())
+                }
             }
         }
 
-        private fun <T> sortByKey(keys: MutableList<Int>, values: MutableList<T>) {
+        private fun <T> sortByKey(
+            keys: MutableList<Int>,
+            values: MutableList<T>,
+        ) {
             if (keys.size <= 1) return
             // Use more efficient sort - convert to array, sort, copy back
             val n = keys.size
@@ -189,5 +301,3 @@ public class TypedAttributeArray(
         }
     }
 }
-
-

@@ -27,9 +27,7 @@ import com.morpho.core.render.Attr
      * @param context The Android [Context] used to instantiate the FrameLayout.
      * @return A new, uninitialized [FrameLayout].
      */
-    override fun createView(context: Context): FrameLayout {
-        return FrameLayout(context)
-    }
+    override fun createView(context: Context): FrameLayout = FrameLayout(context)
 
     /**
      * Applies blueprint attributes to the [FrameLayout].
@@ -41,7 +39,10 @@ import com.morpho.core.render.Attr
      * @param view The [FrameLayout] to configure.
      * @param blueprint The blueprint containing attribute values to apply.
      */
-    override fun applyAttributes(view: FrameLayout, blueprint: ViewBlueprint) {
+    override fun applyAttributes(
+        view: FrameLayout,
+        blueprint: ViewBlueprint,
+    ) {
         /** Apply shared view properties: visibility, alpha, background, padding. */
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.flag(Attr.MEASURE_ALL_CHILDREN)?.let { view.measureAllChildren = it }

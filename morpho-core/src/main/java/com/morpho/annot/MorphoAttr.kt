@@ -4,10 +4,10 @@ package com.morpho.annot
     AnnotationTarget.FUNCTION,
     AnnotationTarget.PROPERTY,
     AnnotationTarget.FIELD,
-    AnnotationTarget.CLASS
+    AnnotationTarget.CLASS,
 )
 @Retention(AnnotationRetention.BINARY)
 public annotation class MorphoAttr(
     val value: String,
-    val type: AttrType = AttrType.STRING
+    val type: AttrType = AttrType.STRING,
 )

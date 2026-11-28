@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Provides thread-safe registration and lookup.
  */
 @com.morpho.annot.MorphoInternalApi public object CustomAttributes {
-    public const val CUSTOM_ATTR_START: Int = 10000  // was 1000, inside the built-in ID range 1..1444 (review r3 attr-ids)
+    public const val CUSTOM_ATTR_START: Int = 10000 // was 1000, inside the built-in ID range 1..1444 (review r3 attr-ids)
 
     /** Layouts come from a server: names they invent must not grow this table forever. */
     public const val MAX_CUSTOM_ATTRS: Int = 16384
@@ -28,11 +28,16 @@ import java.util.concurrent.atomic.AtomicInteger
     public fun getCustomAttrCount(): Int = table.size
 
     @JvmStatic
-    public fun clearCustomAttrs() { table.clear() }
+    public fun clearCustomAttrs() {
+        table.clear()
+    }
 }
 
 /** Name to id table with a hard cap; registering an existing name never fails, a new name past the cap does. */
-@com.morpho.annot.MorphoInternalApi public class CustomAttrTable(private val start: Int, private val max: Int) {
+@com.morpho.annot.MorphoInternalApi public class CustomAttrTable(
+    private val start: Int,
+    private val max: Int,
+) {
     private val byName = ConcurrentHashMap<String, Int>()
     private val byId = ConcurrentHashMap<Int, String>()
     private val next = AtomicInteger(start)
@@ -53,9 +58,14 @@ import java.util.concurrent.atomic.AtomicInteger
     }
 
     public fun idOf(name: String): Int? = byName[name]
+
     public fun nameOf(id: Int): String? = byId[id]
 
     public fun clear() {
-        synchronized(this) { byName.clear(); byId.clear(); next.set(start) }
+        synchronized(this) {
+            byName.clear()
+            byId.clear()
+            next.set(start)
+        }
     }
 }
