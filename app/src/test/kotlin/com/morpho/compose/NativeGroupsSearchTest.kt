@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
 import com.morpho.compose.nativeui.MorphoNative
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.compose.nativeui.NativeSpec
@@ -53,6 +54,34 @@ class NativeGroupsSearchTest {
         assertEquals("Find", s.hint)
         assertTrue(s.singleLine)
         assertEquals("q", s.action)
+    }
+
+    private val search = """{"type":"SearchView","attributes":{"query":"abc","queryHint":"Find"},"interaction":{"onTextChanged":{"action":"q"}}}"""
+    private val pw = """{"type":"TextInputLayout","attributes":{"hint":"Password","endIconMode":"password_toggle"},"children":[{"type":"TextInputEditText","attributes":{"text":"secret","inputType":"textPassword"},"interaction":{"onTextChanged":{"action":"pw"}}}]}"""
+
+    @Test fun searchViewShowsSearchIconAndClearButtonThatEmptiesTheQuery() {
+        val actions = mutableListOf<String>()
+        rule.setContent { MorphoNative(map(search), onAction = { actions += it }) }
+        rule.onNodeWithTag("search-icon", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("search-clear", useUnmergedTree = true).assertExists().performClick()
+        assertEquals(listOf("q:"), actions)
+        rule.onNodeWithTag("search-clear", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    private fun shown(): String =
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction())
+            .fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
+
+    @Test fun passwordToggleMapsAndRevealsTheText() {
+        val s = map(pw) as NativeSpec.TextField
+        assertTrue(s.passwordToggle)
+        assertTrue(s.password)
+        rule.setContent { MorphoNative(s, onAction = { }) }
+        assertEquals("\u2022\u2022\u2022\u2022\u2022\u2022", shown())
+        rule.onNodeWithTag("password-toggle", useUnmergedTree = true).performClick()
+        assertEquals("secret", shown())
+        rule.onNodeWithTag("password-toggle", useUnmergedTree = true).performClick()
+        assertEquals("\u2022\u2022\u2022\u2022\u2022\u2022", shown())
     }
 
     @Test fun radioGroupKeepsExactlyOneSelectedAndReportsIt() {

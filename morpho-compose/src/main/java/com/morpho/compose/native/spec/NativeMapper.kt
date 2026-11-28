@@ -287,6 +287,7 @@ public object NativeMapper {
                     error = a["errorText"]?.toString()?.takeIf { it.isNotEmpty() },
                     prefix = a["prefixText"]?.toString()?.takeIf { it.isNotEmpty() },
                     suffix = a["suffixText"]?.toString()?.takeIf { it.isNotEmpty() },
+                    passwordToggle = a["endIconMode"] == "password_toggle",
                 )
             }
             "RadioGroup" -> {
@@ -317,6 +318,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                     singleLine = true,
+                    search = true,
                 )
             "TabLayout" -> {
                 val tabs = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()

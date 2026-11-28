@@ -66,6 +66,8 @@ public sealed interface NativeSpec {
         val error: String? = null,
         val prefix: String? = null,
         val suffix: String? = null,
+        val search: Boolean = false,
+        val passwordToggle: Boolean = false,
     ) : NativeSpec
 
     public data class RadioGroup(

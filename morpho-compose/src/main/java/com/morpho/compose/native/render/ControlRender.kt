@@ -139,6 +139,8 @@ internal fun RenderTextField(
     onAction: (String) -> Unit,
 ) {
     var value by remember(spec) { mutableStateOf(spec.text) }
+    var revealed by remember(spec) { mutableStateOf(false) }
+    val hidden = spec.password && !revealed
     androidx.compose.material3.OutlinedTextField(
         value = value,
         onValueChange = {
@@ -150,13 +152,79 @@ internal fun RenderTextField(
         isError = spec.error != null,
         prefix = spec.prefix?.let { p -> { Text(p) } },
         suffix = spec.suffix?.let { x -> { Text(x) } },
+        leadingIcon = if (spec.search) {
+            { FieldIcon(FieldIconKind.Search, Modifier.testTag("search-icon")) }
+        } else {
+            null
+        },
+        trailingIcon = when {
+            spec.search && value.isNotEmpty() -> {
+                {
+                    FieldIcon(
+                        FieldIconKind.Clear,
+                        Modifier.testTag("search-clear").clickable {
+                            value = ""
+                            spec.action?.let { a -> onAction("$a:") }
+                        },
+                    )
+                }
+            }
+            spec.passwordToggle -> {
+                {
+                    FieldIcon(
+                        if (revealed) FieldIconKind.EyeOff else FieldIconKind.Eye,
+                        Modifier.testTag("password-toggle").clickable { revealed = !revealed },
+                    )
+                }
+            }
+            else -> null
+        },
         enabled = spec.enabled,
         singleLine = spec.singleLine,
         maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE,
         visualTransformation =
-            if (spec.password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+            if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         modifier = m,
     )
+}
+
+private enum class FieldIconKind { Search, Clear, Eye, EyeOff }
+
+/** Small drawn icons (no icon library needed): magnifier, clear cross, eye and struck-through eye. */
+@Composable
+private fun FieldIcon(
+    kind: FieldIconKind,
+    modifier: Modifier,
+) {
+    val color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+    androidx.compose.foundation.Canvas(modifier.size(24.dp)) {
+        val w = size.width
+        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = w / 12f)
+        when (kind) {
+            FieldIconKind.Search -> {
+                drawCircle(color, radius = w * 0.28f, center = androidx.compose.ui.geometry.Offset(w * 0.42f, w * 0.42f), style = stroke)
+                drawLine(color, androidx.compose.ui.geometry.Offset(w * 0.62f, w * 0.62f), androidx.compose.ui.geometry.Offset(w * 0.86f, w * 0.86f), strokeWidth = w / 12f)
+            }
+            FieldIconKind.Clear -> {
+                drawLine(color, androidx.compose.ui.geometry.Offset(w * 0.25f, w * 0.25f), androidx.compose.ui.geometry.Offset(w * 0.75f, w * 0.75f), strokeWidth = w / 12f)
+                drawLine(color, androidx.compose.ui.geometry.Offset(w * 0.75f, w * 0.25f), androidx.compose.ui.geometry.Offset(w * 0.25f, w * 0.75f), strokeWidth = w / 12f)
+            }
+            FieldIconKind.Eye, FieldIconKind.EyeOff -> {
+                val c = androidx.compose.ui.geometry.Offset(w / 2f, w / 2f)
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.08f, w / 2f)
+                    quadraticTo(w / 2f, w * 0.1f, w * 0.92f, w / 2f)
+                    quadraticTo(w / 2f, w * 0.9f, w * 0.08f, w / 2f)
+                    close()
+                }
+                drawPath(path, color, style = stroke)
+                drawCircle(color, radius = w * 0.13f, center = c)
+                if (kind == FieldIconKind.EyeOff) {
+                    drawLine(color, androidx.compose.ui.geometry.Offset(w * 0.15f, w * 0.85f), androidx.compose.ui.geometry.Offset(w * 0.85f, w * 0.15f), strokeWidth = w / 12f)
+                }
+            }
+        }
+    }
 }
 
 @Composable
