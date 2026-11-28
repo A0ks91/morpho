@@ -2,6 +2,7 @@ package com.morpho.compose.nativeui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -360,8 +361,28 @@ internal fun RenderDropdown(
     var selected by remember(spec) { mutableStateOf(spec.selected) }
     var open by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box(m) {
-        androidx.compose.material3.OutlinedButton(onClick = { open = true }, enabled = spec.enabled && spec.entries.isNotEmpty()) {
-            Text(spec.entries.getOrNull(selected) ?: spec.prompt.orEmpty())
+        val active = spec.enabled && spec.entries.isNotEmpty()
+        val line = androidx.compose.material3.MaterialTheme.colorScheme.outline
+        val tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = if (active) 1f else 0.38f)
+        // Classic Spinner look: the current value, a small drop arrow and an underline (no button chrome).
+        Row(
+            Modifier
+                .clickable(enabled = active) { open = true }
+                .drawBehind {
+                    drawLine(line, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), strokeWidth = 1.dp.toPx())
+                }.padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            Text(spec.entries.getOrNull(selected) ?: spec.prompt.orEmpty(), color = tint, modifier = Modifier.padding(end = 8.dp))
+            androidx.compose.foundation.Canvas(Modifier.size(10.dp, 6.dp).testTag("spinner-arrow")) {
+                val arrow = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0f, 0f)
+                    lineTo(size.width, 0f)
+                    lineTo(size.width / 2f, size.height)
+                    close()
+                }
+                drawPath(arrow, tint)
+            }
         }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             spec.entries.forEachIndexed { i, entry ->

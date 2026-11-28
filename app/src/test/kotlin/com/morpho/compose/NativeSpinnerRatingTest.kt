@@ -87,4 +87,20 @@ class NativeSpinnerRatingTest {
         rule.onNodeWithTag("star-3-half").assertDoesNotExist()
         rule.onNodeWithTag("star-3").assertIsDisplayed()
     }
+
+    @Test fun spinnerHasADropArrowAndNoButtonChrome() {
+        val spec = map("""{"type":"Spinner","attributes":{"entries":"One,Two","selectedItem":"0"}}""")
+        rule.setContent { MorphoNative(spec) }
+        rule.onNodeWithTag("spinner-arrow", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("One").assertIsDisplayed()
+    }
+
+    @Test fun disabledSpinnerDoesNotOpen() {
+        val actions = mutableListOf<String>()
+        val spec = map("""{"type":"Spinner","attributes":{"entries":"One,Two","enabled":false},"interaction":{"onItemSelected":{"action":"pick"}}}""")
+        rule.setContent { MorphoNative(spec, onAction = { actions += it }) }
+        rule.onNodeWithText("One").performClick()
+        rule.onNodeWithText("Two").assertDoesNotExist()
+        assertEquals(emptyList<String>(), actions)
+    }
 }
