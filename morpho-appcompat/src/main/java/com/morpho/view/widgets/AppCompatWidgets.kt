@@ -2,16 +2,6 @@ package com.morpho.view.widgets
 
 import android.content.Context
 import android.view.View
-import androidx.appcompat.view.menu.ActionMenuItemView
-import androidx.appcompat.view.menu.ExpandedMenuView
-import androidx.appcompat.view.menu.ListMenuItemView
-import androidx.appcompat.widget.ActionBarContainer
-import androidx.appcompat.widget.ActionBarContextView
-import androidx.appcompat.widget.ActionBarOverlayLayout
-import androidx.appcompat.widget.ActivityChooserView
-import androidx.appcompat.widget.AlertDialogLayout
-import androidx.appcompat.widget.DialogTitle
-import androidx.appcompat.widget.ScrollingTabContainerView
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.AppCompatAutoCompleteTextView
 import androidx.appcompat.widget.AppCompatButton
@@ -26,10 +16,6 @@ import androidx.appcompat.widget.AppCompatSeekBar
 import androidx.appcompat.widget.AppCompatSpinner
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.appcompat.widget.AppCompatToggleButton
-import androidx.appcompat.widget.ButtonBarLayout
-import androidx.appcompat.widget.ContentFrameLayout
-import androidx.appcompat.widget.FitWindowsFrameLayout
-import androidx.appcompat.widget.FitWindowsLinearLayout
 import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.view.adapter.*
 import com.morpho.view.adapter.ButtonAdapter
@@ -54,6 +40,7 @@ import com.morpho.view.adapter.ViewAdapter
             name: String,
             a: ViewAdapter<out View>,
         ) = ViewFactoryRegistry.register(name, a)
+        AppCompatInternalWidgets.register()
         val editText = editTextAdapter()
         val familyText = TextWidgetAdapter { c: Context -> AppCompatTextView(c) }
         val linear = LinearLayoutAdapter()
@@ -74,22 +61,7 @@ import com.morpho.view.adapter.ViewAdapter
         reg("AppCompatSpinner", SimpleViewAdapter { c: Context -> AppCompatSpinner(c) })
         reg("AppCompatAutoCompleteTextView", sub({ c: Context -> AppCompatAutoCompleteTextView(c) }, AutoCompleteAdapter()))
         reg("AppCompatMultiAutoCompleteTextView", sub({ c: Context -> AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-        reg("ButtonBarLayout", sub({ c: Context -> ButtonBarLayout(c, null) }, linear))
-        reg("FitWindowsLinearLayout", sub({ c: Context -> FitWindowsLinearLayout(c) }, linear))
         reg("ActionMenuView", SimpleViewAdapter { c: Context -> ActionMenuView(c) })
-        reg("ContentFrameLayout", sub({ c: Context -> ContentFrameLayout(c) }, frame))
-        reg("FitWindowsFrameLayout", sub({ c: Context -> FitWindowsFrameLayout(c) }, frame))
-        // Internal AppCompat views: they appear in inflated action bars and dialogs, so layouts may name them.
-        reg("ActionBarContainer", sub({ c: Context -> ActionBarContainer(c) }, frame))
-        reg("ActionBarContextView", SimpleViewAdapter { c: Context -> ActionBarContextView(c) })
-        reg("ActionBarOverlayLayout", SimpleViewAdapter { c: Context -> ActionBarOverlayLayout(c) })
-        reg("DialogTitle", TextWidgetAdapter { c: Context -> DialogTitle(c) })
-        reg("ListMenuItemView", sub({ c: Context -> ListMenuItemView(c, null) }, linear))
-        reg("ExpandedMenuView", sub({ c: Context -> ExpandedMenuView(c, null) }, ListViewAdapter()))
-        reg("ActionMenuItemView", TextWidgetAdapter { c: Context -> ActionMenuItemView(c) })
-        reg("ActivityChooserView", SimpleViewAdapter { c: Context -> ActivityChooserView(c) })
-        reg("AlertDialogLayout", sub({ c: Context -> AlertDialogLayout(c) }, LinearLayoutCompatAdapter()))
-        reg("ScrollingTabContainerView", sub({ c: Context -> ScrollingTabContainerView(c) }, HorizontalScrollViewAdapter()))
         reg("LinearLayoutCompat", LinearLayoutCompatAdapter())
     }
 }
