@@ -1,0 +1,128 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:ConstraintSolver.kt:ConstraintSolver$j != i &amp;&amp; h.edge == wantLo &amp;&amp; l.target == r.id &amp;&amp; l.edge == wantHi &amp;&amp; chainNext[ax][i] == -1 &amp;&amp; chainPrev[ax][j] == -1</ID>
+    <ID>CyclomaticComplexMethod:ConstraintRules.kt:ConstraintRules$public fun resolve: ConstraintRule</ID>
+    <ID>CyclomaticComplexMethod:ConstraintSolver.kt:ConstraintSolver$public fun solve: List&lt;Placed&gt;</ID>
+    <ID>CyclomaticComplexMethod:MorphoNative.kt:@Composable public fun MorphoNative</ID>
+    <ID>CyclomaticComplexMethod:NativeAlignment.kt:@com.morpho.annot.MorphoInternalApi public fun boxAlign: androidx.compose.ui.Alignment</ID>
+    <ID>CyclomaticComplexMethod:NativeMapper.kt:NativeMapper$private fun mapBase: NativeSpec</ID>
+    <ID>CyclomaticComplexMethod:NativeMapper.kt:NativeMapper$public fun map: NativeSpec</ID>
+    <ID>CyclomaticComplexMethod:StyledRender.kt:@Composable internal fun RenderStyled</ID>
+    <ID>EmptyElseBlock:StyledRender.kt:if (pressed) add("pressed")</ID>
+    <ID>FunctionNaming:ContainerRender.kt:@Composable internal fun RenderBox</ID>
+    <ID>FunctionNaming:ContainerRender.kt:@Composable internal fun RenderColumn</ID>
+    <ID>FunctionNaming:ContainerRender.kt:@Composable internal fun RenderConstraintBox</ID>
+    <ID>FunctionNaming:ContainerRender.kt:@Composable internal fun RenderHScroll</ID>
+    <ID>FunctionNaming:ContainerRender.kt:@Composable internal fun RenderItemList</ID>
+    <ID>FunctionNaming:ContainerRender.kt:@Composable internal fun RenderRow</ID>
+    <ID>FunctionNaming:ContainerRender.kt:@Composable internal fun RenderScroll</ID>
+    <ID>FunctionNaming:ContentRender.kt:@Composable internal fun RenderAppBar</ID>
+    <ID>FunctionNaming:ContentRender.kt:@Composable internal fun RenderImage</ID>
+    <ID>FunctionNaming:ContentRender.kt:@Composable internal fun RenderProgress</ID>
+    <ID>FunctionNaming:ContentRender.kt:@Composable internal fun RenderSpacer</ID>
+    <ID>FunctionNaming:ContentRender.kt:@Composable internal fun RenderText</ID>
+    <ID>FunctionNaming:ContentRender.kt:@Composable internal fun RenderWebView</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderButton</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderCheckBox</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderChip</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderFab</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderRadioButton</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderSlider</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderSwitch</ID>
+    <ID>FunctionNaming:ControlRender.kt:@Composable internal fun RenderTextField</ID>
+    <ID>FunctionNaming:MorphoNative.kt:@Composable public fun MorphoNative</ID>
+    <ID>FunctionNaming:StyledRender.kt:@Composable internal fun RenderStyled</ID>
+    <ID>InvalidPackageDeclaration:ConstraintModel.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:ConstraintRules.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:ConstraintSolver.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:ContainerRender.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:ContentRender.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:ControlRender.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:MorphoNative.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:NativeAlignment.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:NativeInsets.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:NativeItemBinder.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:NativeMapper.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:NativeSpec.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:StableItemKeys.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:StateSelector.kt:package com.morpho.compose.nativeui</ID>
+    <ID>InvalidPackageDeclaration:StyledRender.kt:package com.morpho.compose.nativeui</ID>
+    <ID>LongMethod:ConstraintSolver.kt:ConstraintSolver$public fun solve: List&lt;Placed&gt;</ID>
+    <ID>LongMethod:NativeMapper.kt:NativeMapper$private fun mapBase: NativeSpec</ID>
+    <ID>LoopWithTooManyJumpStatements:ConstraintRules.kt:ConstraintRules$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ConstraintSolver.kt:ConstraintSolver$for</ID>
+    <ID>MagicNumber:ConstraintRules.kt:ConstraintRules$0.5f</ID>
+    <ID>MagicNumber:NativeAlignment.kt:3</ID>
+    <ID>MagicNumber:NativeAlignment.kt:4</ID>
+    <ID>MagicNumber:NativeAlignment.kt:5</ID>
+    <ID>MagicNumber:NativeAlignment.kt:6</ID>
+    <ID>MagicNumber:NativeAlignment.kt:7</ID>
+    <ID>MaxLineLength:ConstraintModel.kt:ConstraintRule$/** width / height. [ratioBy] 'H' derives the height from the width, 'W' the width from the height, ' ' picks by which side is match-constraint. */</ID>
+    <ID>MaxLineLength:ConstraintRules.kt:ConstraintRules$BarrierSpec(side, c["referencedids"]?.toString().orEmpty().split(',').map { it.trim().substringAfterLast('/') }.filter { it.isNotEmpty() })</ID>
+    <ID>MaxLineLength:ConstraintRules.kt:ConstraintRules$if (body.length &gt; 1 &amp;&amp; body[1] == ',' &amp;&amp; body[0].uppercaseChar() in "WH") { ratioBy = body[0].uppercaseChar(); body = body.substring(2) }</ID>
+    <ID>MaxLineLength:ConstraintRules.kt:ConstraintRules$ratio = if (parts.size == 2) (parts[0].toFloatOrNull() ?: 0f) / (parts[1].toFloatOrNull()?.takeIf { it != 0f } ?: 1f) else body.toFloatOrNull() ?: 0f</ID>
+    <ID>MaxLineLength:ConstraintRules.kt:ConstraintRules$val m = Regex("""^(left|right|start|end|top|bottom)to(left|right|start|end|top|bottom)$""").find(key) ?: continue</ID>
+    <ID>MaxLineLength:ConstraintRules.kt:ConstraintRules$widthPercent = f("widthpercent", 0f)</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$*</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$// Baseline alignment: shift the view so its baseline matches the target's. Repeat so baseline-of-baseline chains settle.</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$1 -&gt; { gap = if (m.size &gt; 1) free.toFloat() / (m.size - 1) else 0f; cursor = if (m.size &gt; 1) a.toFloat() else a + free * bias(head, ax) }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$else</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$for (ax in 0..1) { val ci = memberOf[ax][i]; if (ci &gt;= 0) chains[ax][ci].forEach { chainPos[ax][it] = chainPos[ax][it] ?: (0 to 0) } }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$for (k in sizes.indices) if (sizes[k] == -1) sizes[k] = (((avail - fixed).coerceAtLeast(0)) * weights[k] / wsum).toInt()</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$if</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$if (match) a to (b - a).coerceAtLeast(0) else (a + (((b - a) - wrapSize) * bias(r, ax)).toInt()) to null</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$out[i] = if (b.side == Edge.LEFT || b.side == Edge.RIGHT) Placed(pos, 0, 0, parentH) else Placed(0, pos, parentW, 0)</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$return when (a.edge) { Edge.LEFT -&gt; p.x; Edge.RIGHT -&gt; p.x + p.w; Edge.TOP -&gt; p.y; Edge.BOTTOM -&gt; p.y + p.h }</ID>
+    <ID>MaxLineLength:ConstraintSolver.kt:ConstraintSolver$val weights = FloatArray(m.size) { k -&gt; if (sizes[k] == -1) rules[m[k]].let { r -&gt; weight(r, ax).takeIf { it &gt; 0f } ?: 1f } else 0f }</ID>
+    <ID>MaxLineLength:ContainerRender.kt:Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { MorphoNative(it, Modifier, onAction) } }</ID>
+    <ID>MaxLineLength:ContainerRender.kt:cache[i]?.get(androidx.compose.ui.layout.FirstBaseline)?.takeIf { it != androidx.compose.ui.layout.AlignmentLine.Unspecified } ?: -1</ID>
+    <ID>MaxLineLength:ContainerRender.kt:else -&gt; androidx.compose.foundation.lazy.LazyRow(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }</ID>
+    <ID>MaxLineLength:ContainerRender.kt:internal</ID>
+    <ID>MaxLineLength:ContainerRender.kt:spec.children.forEach { c -&gt; MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }</ID>
+    <ID>MaxLineLength:ContainerRender.kt:spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight, it.kind, density) }</ID>
+    <ID>MaxLineLength:ContainerRender.kt:spec.vertical -&gt; androidx.compose.foundation.lazy.LazyColumn(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }</ID>
+    <ID>MaxLineLength:ContainerRender.kt:val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl</ID>
+    <ID>MaxLineLength:ContentRender.kt:Row</ID>
+    <ID>MaxLineLength:ContentRender.kt:androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -&gt; onAction("$a:$item") } }) { Text(item) }</ID>
+    <ID>MaxLineLength:ContentRender.kt:if (spec.title.isNotEmpty()) Text(spec.title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)</ID>
+    <ID>MaxLineLength:ContentRender.kt:modifier = if (spec.widthDp &gt; 0f || spec.heightDp &gt; 0f) m.size(spec.widthDp.dp, spec.heightDp.dp) else m</ID>
+    <ID>MaxLineLength:ContentRender.kt:spec.subtitle?.let { Text(it, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }</ID>
+    <ID>MaxLineLength:ControlRender.kt:if</ID>
+    <ID>MaxLineLength:MorphoNative.kt:*</ID>
+    <ID>MaxLineLength:MorphoNative.kt:val spec = remember(json) { NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()) /* expects {"root":{...}} */) }</ID>
+    <ID>MaxLineLength:NativeAlignment.kt:@com.morpho.annot.MorphoInternalApi public</ID>
+    <ID>MaxLineLength:NativeItemBinder.kt:NativeItemBinder$return node.copy(attributes = merged, bindings = filledBindings, children = node.children?.map { bind(it, item) })</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$/** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$heightDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("height"))</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$matchHeight = (child.layoutParams?.get("height") ?: child.attributes?.get("height"))?.toString()?.trim()?.removeSuffix("dp") == "0"</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$matchWidth = (child.layoutParams?.get("width") ?: child.attributes?.get("width"))?.toString()?.trim()?.removeSuffix("dp") == "0"</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$spans = if (grid) (if (node.type == "GridView") dp(a["numColumns"]).toInt().coerceAtLeast(1).takeIf { a.containsKey("numColumns") } ?: spans else spans) else 1</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$staticStates</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE</ID>
+    <ID>MaxLineLength:NativeMapper.kt:NativeMapper$widthDp = if (node.type == "Space" || node.type == "ImageView" || node.type == "ImageButton") 0f else dp(p("width"))</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Box : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Chip : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Column : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec$Row : NativeSpec</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec.ConstraintBox$/** ConstraintLayout: children are placed by [ConstraintSolver] (chains, ratio, percent, guidelines, barriers; baseline is not handled). */</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec.ConstraintBox$public data</ID>
+    <ID>MaxLineLength:NativeSpec.kt:NativeSpec.Style$/** Backgrounds per state: keys "disabled", "pressed", "focused", "selected", "checked" (see [StateSelector]). */</ID>
+    <ID>MaxLineLength:StateSelector.kt:StateSelector$/** Picks a background from per-state colors, like an Android state-list: the first matching state in priority order wins. */</ID>
+    <ID>MaxLineLength:StyledRender.kt:&lt;no name provided&gt;$androidx.compose.ui.geometry.Offset(size.width / 2f * (1 + dx), size.height / 2f * (1 + dy))</ID>
+    <ID>MaxLineLength:StyledRender.kt:&lt;no name provided&gt;$androidx.compose.ui.geometry.Offset(size.width / 2f * (1 - dx), size.height / 2f * (1 - dy))</ID>
+    <ID>NestedBlockDepth:ConstraintSolver.kt:ConstraintSolver$public fun solve: List&lt;Placed&gt;</ID>
+    <ID>ReturnCount:ConstraintRules.kt:ConstraintRules$fun px: Int?</ID>
+    <ID>ReturnCount:ConstraintSolver.kt:ConstraintSolver$fun axis: Pair&lt;Int, Int?&gt;?</ID>
+    <ID>ReturnCount:ConstraintSolver.kt:ConstraintSolver$fun edge: Int?</ID>
+    <ID>ReturnCount:ConstraintSolver.kt:ConstraintSolver$fun tryChain: Boolean</ID>
+    <ID>ReturnCount:NativeMapper.kt:NativeMapper$@com.morpho.annot.MorphoInternalApi public fun color: Int?</ID>
+    <ID>ReturnCount:NativeMapper.kt:NativeMapper$@com.morpho.annot.MorphoInternalApi public fun gradient: NativeSpec.Gradient?</ID>
+    <ID>ReturnCount:StableItemKeys.kt:@com.morpho.annot.MorphoInternalApi public fun stableItemKeys: ((Int) -&gt; Any)?</ID>
+    <ID>SwallowedException:NativeMapper.kt:NativeMapper$e: IllegalArgumentException</ID>
+    <ID>UnusedParameter:ContainerRender.kt:modifier: Modifier</ID>
+    <ID>UnusedParameter:ContentRender.kt:modifier: Modifier</ID>
+    <ID>UnusedParameter:ControlRender.kt:modifier: Modifier</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,38 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:CardViewAdapter.kt:CardViewAdapter$override fun applyAttributes</ID>
+    <ID>CyclomaticComplexMethod:ExtrasLayoutParams.kt:ExtrasLayoutParams$private fun applyConstraints</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:@com.morpho.annot.MorphoInternalApi public fun guidelineAdapter: SimpleViewAdapter&lt;androidx.constraintlayout.widget.Guideline&gt;</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:BarrierAdapter$"left" -&gt; androidx.constraintlayout.widget.Barrier.LEFT</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:BarrierAdapter$"start" -&gt; androidx.constraintlayout.widget.Barrier.START</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:BarrierAdapter$"top" -&gt; androidx.constraintlayout.widget.Barrier.TOP</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:BarrierAdapter$/** `Barrier`: `barrierDirection` (start, end, left, right, top, bottom) and `referencedIds` (comma-separated node ids). */</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:BarrierAdapter$@com.morpho.annot.MorphoInternalApi public</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:BarrierAdapter$override fun createView: androidx.constraintlayout.widget.Barrier</ID>
+    <ID>MaxLineLength:ConstraintHelperAdapters.kt:BarrierAdapter$val ids = list.split(',').map { it.trim() }.filter { it.isNotEmpty() }.map { com.morpho.core.inflate.ViewInflator.stableViewId(it) }</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$fun dflt: Int?</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$fun px: Int?</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$is ConstraintLayout -&gt; ConstraintLayout.LayoutParams(bp.width, bp.height).also { applyConstraints(it, extras, idOf) }</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$is androidx.coordinatorlayout.widget.CoordinatorLayout -&gt; androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams(bp.width, bp.height).also { it.gravity = bp.gravity }</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$lp.orientation</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$private fun targetId: Int?</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$public</ID>
+    <ID>MaxLineLength:ExtrasLayoutParams.kt:ExtrasLayoutParams$px("gonemargin")?.let { lp.goneLeftMargin = it; lp.goneTopMargin = it; lp.goneRightMargin = it; lp.goneBottomMargin = it }</ID>
+    <ID>MaxLineLength:ExtrasWidgets.kt:ExtrasWidgets$/** ConstraintLayout, ViewPager, flexbox, swipe-refresh, cardview and other androidx views: every type this set adds to the registry. */</ID>
+    <ID>MaxLineLength:ExtrasWidgets.kt:ExtrasWidgets$private val layoutParams = com.morpho.core.view.ViewHooks.LayoutParamsHook { p, bp, e, id -&gt; com.morpho.view.adapter.ExtrasLayoutParams.create(p, bp, e, id) }</ID>
+    <ID>MaxLineLength:ExtrasWidgets.kt:ExtrasWidgets$reg("MotionLayout", sub({ c: Context -&gt; androidx.constraintlayout.motion.widget.MotionLayout(c) }, ConstraintLayoutAdapter()))</ID>
+    <ID>MaxLineLength:ExtrasWidgets.kt:ExtrasWidgets.&lt;no name provided&gt;$(view as androidx.swiperefreshlayout.widget.SwipeRefreshLayout).setOnRefreshListener(listener?.let { l -&gt; androidx.swiperefreshlayout.widget.SwipeRefreshLayout.OnRefreshListener { l() } })</ID>
+    <ID>MaxLineLength:ExtrasWidgets.kt:ExtrasWidgets.&lt;no name provided&gt;$override fun setRefreshing</ID>
+    <ID>MaxLineLength:FlexboxLayoutAdapter.kt:FlexNames$public val WRAP: Map&lt;String, Int&gt; = mapOf("nowrap" to FlexWrap.NOWRAP, "wrap" to FlexWrap.WRAP, "wrapreverse" to FlexWrap.WRAP_REVERSE)</ID>
+    <ID>MaxLineLength:FlexboxLayoutAdapter.kt:FlexboxLayoutAdapter$FlexNames.resolve(blueprint.getAttr(Attr.ALIGN_CONTENT), FlexNames.ALIGN_CONTENT)?.let { view.alignContent = it }</ID>
+    <ID>MaxLineLength:SwipeRefreshLayoutAdapter.kt:SwipeRefreshLayoutAdapter$colorOf(blueprint.getAttr(Attr.SWIPE_PROGRESS_BACKGROUND))?.let { view.setProgressBackgroundColorSchemeColor(it) }</ID>
+    <ID>MaxLineLength:ViewPager2Adapter.kt:ViewPager2Adapter$else -&gt; blueprint.getIntAttr(Attr.ORIENTATION, ViewPager2.ORIENTATION_HORIZONTAL).let { if (it == ViewPager2.ORIENTATION_VERTICAL) it else ViewPager2.ORIENTATION_HORIZONTAL }</ID>
+    <ID>NewLineAtEndOfFile:CoordinatorLayoutAdapter.kt:com.morpho.view.adapter.CoordinatorLayoutAdapter.kt</ID>
+    <ID>NewLineAtEndOfFile:ViewPager2Adapter.kt:com.morpho.view.adapter.ViewPager2Adapter.kt</ID>
+    <ID>SwallowedException:OptionalViews.kt:e: LinkageError</ID>
+    <ID>SwallowedException:OptionalViews.kt:e: ReflectiveOperationException</ID>
+    <ID>WildcardImport:ExtrasWidgets.kt:import com.morpho.view.adapter.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

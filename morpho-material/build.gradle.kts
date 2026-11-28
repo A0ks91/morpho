@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
 }
 
 // Material Components views, on top of appcompat and extras.
@@ -30,4 +32,17 @@ dependencies {
     api(project(":morpho-appcompat"))
     api(project(":morpho-extras"))
     api(libs.material)
+}
+
+// Static analysis, run on demand: `gradle :morpho-<module>:detekt :morpho-<module>:ktlintCheck`. Existing findings live in
+// the baselines; new code is held to the rules.
+detekt {
+    buildUponDefaultConfig = true
+    baseline = file("detekt-baseline.xml")
+    parallel = false
+}
+ktlint {
+    android.set(true)
+    baseline.set(file("ktlint-baseline.xml"))
+    ignoreFailures.set(false)
 }

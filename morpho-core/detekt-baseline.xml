@@ -1,0 +1,235 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:BindingExpression.kt:ExpressionParser$cur.hasMore &amp;&amp; (cur.peek().isDigit() || cur.peek() == '.' || cur.peek() == 'e' || cur.peek() == 'E')</ID>
+    <ID>ComplexCondition:BindingExpression.kt:ExpressionParser$m.name == "get$suffix" || m.name == "is$suffix" || (isRecord &amp;&amp; m.name == name)</ID>
+    <ID>ComplexCondition:BlueprintCompiler.kt:BlueprintCompiler$c != '#' &amp;&amp; !c.isDigit() &amp;&amp; c != '-' &amp;&amp; c != '+' &amp;&amp; c != '.'</ID>
+    <ID>ComplexCondition:BlueprintCompiler.kt:BlueprintCompiler$left == 0 &amp;&amp; top == 0 &amp;&amp; right == 0 &amp;&amp; bottom == 0 &amp;&amp; start == Int.MIN_VALUE &amp;&amp; end == Int.MIN_VALUE</ID>
+    <ID>ComplexCondition:JsonLayoutScanner.kt:JsonLayoutScanner$c == ' ' || c == '\n' || c == '\r' || c == '\t'</ID>
+    <ID>ComplexCondition:MorphoMlParser.kt:MorphoMlParser.Cursor$depth == 0 &amp;&amp; (ch == ',' || ch == ')' || ch == '(' || ch == '"' || ch.isWhitespace())</ID>
+    <ID>ComplexCondition:MorphoMlParser.kt:MorphoMlParser.Cursor$i &lt; s.length &amp;&amp; (s[i].isLetterOrDigit() || s[i] == '_' || s[i] == '.')</ID>
+    <ID>ComplexCondition:MorphoMlWriter.kt:MorphoMlWriter$!(c.isLetterOrDigit() || c == '_' || c == '#' || c == '.' || c == '%' || c == '/' || c == '+' || c == '-' || c == ':' || c == '@')</ID>
+    <ID>ComplexCondition:MorphoMlWriter.kt:MorphoMlWriter$(c.isDigit() || c == '-' || c == '.') &amp;&amp; (s.toIntOrNull() != null || (s.contains('.') &amp;&amp; s.toFloatOrNull() != null))</ID>
+    <ID>ComplexCondition:MorphoMlWriter.kt:MorphoMlWriter$s.isEmpty() || s == "true" || s == "false" || s == "null" || s.contains("@{")</ID>
+    <ID>ComplexCondition:MoshiStreamingParser.kt:MoshiStreamingParser$first == ' '.code || first == '\n'.code || first == '\r'.code || first == '\t'.code</ID>
+    <ID>ComplexCondition:ViewBlueprint.kt:ViewBlueprint$it.intKeys.binarySearch(keyId) &gt;= 0 || it.floatKeys.binarySearch(keyId) &gt;= 0 || it.boolKeys.binarySearch(keyId) &gt;= 0 || it.stringKeys.binarySearch(keyId) &gt;= 0</ID>
+    <ID>CyclomaticComplexMethod:AndroidXmlImporter.kt:AndroidXmlImporter$private fun run: Result</ID>
+    <ID>CyclomaticComplexMethod:AndroidXmlImporter.kt:AndroidXmlImporter$private fun unescape: String</ID>
+    <ID>CyclomaticComplexMethod:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$fun put</ID>
+    <ID>CyclomaticComplexMethod:BindingExpression.kt:ExpressionParser$private fun arith: Any?</ID>
+    <ID>CyclomaticComplexMethod:BindingExpression.kt:ExpressionParser$private fun compilePrimary</ID>
+    <ID>CyclomaticComplexMethod:BindingExpression.kt:ExpressionParser$public fun evaluate: Int</ID>
+    <ID>CyclomaticComplexMethod:BlueprintCompiler.kt:BlueprintCompiler$private fun compileLayoutParams: LayoutParamsBlueprint</ID>
+    <ID>CyclomaticComplexMethod:BlueprintCompiler.kt:BlueprintCompiler$private fun packStringValue: Long?</ID>
+    <ID>CyclomaticComplexMethod:BlueprintCompiler.kt:BlueprintCompiler$public fun compileWithBindings: CompiledLayout</ID>
+    <ID>CyclomaticComplexMethod:IncludeResolver.kt:IncludeResolver$private fun walk: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readEscaped: String</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNode: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNumber: Any</ID>
+    <ID>CyclomaticComplexMethod:JsonLayoutScanner.kt:JsonLayoutScanner$private fun ws</ID>
+    <ID>CyclomaticComplexMethod:MorphoBinary.kt:MorphoBufferWriter$private fun node</ID>
+    <ID>CyclomaticComplexMethod:MorphoBufferReader.kt:MorphoBufferReader$private fun node: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun literal: Any</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun quoted: String</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun value: Any</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$fun put</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlWriter.kt:MorphoMlWriter$private fun append</ID>
+    <ID>CyclomaticComplexMethod:MorphoMlWriter.kt:MorphoMlWriter$private fun text: String</ID>
+    <ID>CyclomaticComplexMethod:MoshiStreamingParser.kt:MoshiStreamingParser$override fun parse: LayoutNode</ID>
+    <ID>CyclomaticComplexMethod:ResourceResolver.kt:ResourceResolver$private fun resolveImpl: Any?</ID>
+    <ID>CyclomaticComplexMethod:TypedAttributeArray.kt:TypedAttributeArray.Companion$public fun fromIdsAndValues: TypedAttributeArray</ID>
+    <ID>EmptyElseBlock:AndroidXmlImporter.kt:AndroidXmlImporter$if (e &lt; 0) fail("unterminated &lt;? ?&gt;", s, i)</ID>
+    <ID>EmptyElseBlock:AndroidXmlImporter.kt:AndroidXmlImporter$if (e &lt; 0) fail("unterminated CDATA", s, i)</ID>
+    <ID>EmptyElseBlock:AndroidXmlImporter.kt:AndroidXmlImporter$if (e &lt; 0) fail("unterminated comment", s, i)</ID>
+    <ID>EmptyElseBlock:BindingExpression.kt:ExpressionParser$if (sb.isNotEmpty()) sb.append(" + ")</ID>
+    <ID>EmptyElseBlock:JsonLayoutScanner.kt:JsonLayoutScanner$if (!peekIs(']')) do { skipValue() } while (next(','))</ID>
+    <ID>EmptyElseBlock:JsonLayoutScanner.kt:JsonLayoutScanner$if (!peekIs('}')) do { readKey(); skipValue() } while (next(','))</ID>
+    <ID>FunctionOnlyReturningConstant:PackedAttributeArray.kt:PackedAttributeArray$public fun getString: String?</ID>
+    <ID>InvalidPackageDeclaration:BlueprintReaders.kt:package com.morpho.view.adapter</ID>
+    <ID>LargeClass:MorphoAttributes.kt:Attr</ID>
+    <ID>LongMethod:AndroidXmlImporter.kt:AndroidXmlImporter$private fun run: Result</ID>
+    <ID>LongMethod:BindingExpression.kt:ExpressionParser$private fun compilePrimary</ID>
+    <ID>LongMethod:BlueprintCompiler.kt:BlueprintCompiler$public fun compileWithBindings: CompiledLayout</ID>
+    <ID>LoopWithTooManyJumpStatements:AndroidXmlImporter.kt:AndroidXmlImporter$while</ID>
+    <ID>LoopWithTooManyJumpStatements:BindingExpression.kt:ExpressionParser$while</ID>
+    <ID>LoopWithTooManyJumpStatements:MoshiStreamingParser.kt:MoshiStreamingParser$while</ID>
+    <ID>LoopWithTooManyJumpStatements:PrecompiledSupport.kt:PrecompiledSupport$for</ID>
+    <ID>MagicNumber:AndroidXmlImporter.kt:AndroidXmlImporter$3</ID>
+    <ID>MagicNumber:AndroidXmlImporter.kt:AndroidXmlImporter$6</ID>
+    <ID>MagicNumber:BindingExpression.kt:ExpressionParser$3</ID>
+    <ID>MagicNumber:BindingExpression.kt:ExpressionParser$31</ID>
+    <ID>MagicNumber:BlueprintCompiler.kt:BlueprintCompiler$32</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$10</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$16</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$4</ID>
+    <ID>MagicNumber:JsonLayoutScanner.kt:JsonLayoutScanner$9</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$3</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$4</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$5</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBinary$8</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$0x7F</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$0x80</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$0xFF</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$16</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$3</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$4</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$7</ID>
+    <ID>MagicNumber:MorphoBinary.kt:MorphoBufferWriter$8</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$0x7F</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$0x80</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$0xFF</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$28</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$3</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$4</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$5</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$63</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$7</ID>
+    <ID>MagicNumber:MorphoBufferReader.kt:MorphoBufferReader$8</ID>
+    <ID>MagicNumber:MorphoMlParser.kt:MorphoMlParser.Cursor$3</ID>
+    <ID>MagicNumber:MorphoMlParser.kt:MorphoMlParser.Cursor$5</ID>
+    <ID>MagicNumber:MorphoMlWriter.kt:MorphoMlWriter$256</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$0.95</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$1000</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$1024</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$120</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$16_666_666</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$1_000_000</ID>
+    <ID>MagicNumber:MorphoProfiler.kt:MorphoProfiler$36</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$0xBB</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$0xBF</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$0xEF</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$3</ID>
+    <ID>MagicNumber:MoshiStreamingParser.kt:MoshiStreamingParser$8192</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray$0x3</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray$32</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray.Companion$0xFFFFFFFFL</ID>
+    <ID>MagicNumber:PackedAttributeArray.kt:PackedAttributeArray.Companion$32</ID>
+    <ID>MagicNumber:PrecompiledSupport.kt:PrecompiledSupport$3</ID>
+    <ID>MagicNumber:ResourceResolver.kt:ResourceResolver$256</ID>
+    <ID>MagicNumber:ResourceResolver.kt:ResourceResolver$3</ID>
+    <ID>MagicNumber:ResourceResolver.kt:ResourceResolver$7</ID>
+    <ID>MagicNumber:StateSyncEngine.kt:StateSyncEngine$64</ID>
+    <ID>MagicNumber:ViewBlueprint.kt:ViewBlueprint$0x3</ID>
+    <ID>MagicNumber:ViewBlueprint.kt:ViewBlueprint$4</ID>
+    <ID>MatchingDeclarationName:MorphoAttributes.kt:Attr</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$else</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$if</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$if (c == '?') { val e = s.indexOf("?&gt;", i); if (e &lt; 0) fail("unterminated &lt;? ?&gt;", s, i); i = e + 2; continue }</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$if (ch == '/') { if (i + 1 &lt; n &amp;&amp; s[i + 1] == '&gt;') { selfClose = true; i += 2; break } else fail("bad tag &lt;$tag&gt;", s, i) }</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$val builder = if (skipThis) null else NodeBuilder(when (simple) { "merge" -&gt; "FrameLayout"; "include" -&gt; "Include"; "fragment" -&gt; "Fragment"; else -&gt; simple })</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter$val cp = if (ent.startsWith("#x")) ent.substring(2).toIntOrNull(16) else if (ent.startsWith("#")) ent.substring(1).toIntOrNull() else null</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$"onClick" -&gt; (interaction ?: HashMap&lt;String, ActionBinding&gt;().also { interaction = it })["onClick"] = ActionBinding(value)</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$else</ID>
+    <ID>MaxLineLength:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$fun</ID>
+    <ID>MaxLineLength:BindingExpression.kt:ExpressionParser$fun lit</ID>
+    <ID>MaxLineLength:BindingExpression.kt:ExpressionParser$while (cur.hasMore &amp;&amp; (cur.peek().isDigit() || cur.peek() == '.' || cur.peek() == 'e' || cur.peek() == 'E')) cur.advance()</ID>
+    <ID>MaxLineLength:BlueprintCompiler.kt:BlueprintCompiler.Companion$"marginRight"</ID>
+    <ID>MaxLineLength:BlueprintReaders.kt:@com.morpho.annot.MorphoInternalApi public fun ViewBlueprint.floatOrNull: Float?</ID>
+    <ID>MaxLineLength:BlueprintReaders.kt:@com.morpho.annot.MorphoInternalApi public fun ViewBlueprint.intOrNull: Int?</ID>
+    <ID>MaxLineLength:CustomAttributes.kt:CustomAttributes$public const val CUSTOM_ATTR_START: Int = 10000 // was 1000, inside the built-in ID range 1..1444 (review r3 attr-ids)</ID>
+    <ID>MaxLineLength:HotReload.kt:HotReload$/** One poll. Returns true when the layout changed and [onChange] ran. Network errors count as "no change"; so does an [onChange] that throws (logged). */</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$attributes = if (vis != null) inner.attributes.orEmpty() + ("visibility" to vis) else inner.attributes</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$if (loaded == null) { warnings.add("Include '$name' could not be loaded"); return placeholder(node, null, false) }</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$if (name in stack) { warnings.add("Include cycle: ${(stack + name).joinToString(" -&gt; ")}"); return placeholder(node, null, false) }</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$if (stack.size &gt;= MAX_DEPTH) { warnings.add("Include nesting deeper than $MAX_DEPTH at '$name'"); return placeholder(node, null, false) }</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$layoutParams = if (node.layoutParams.isNullOrEmpty()) inner.layoutParams else (inner.layoutParams.orEmpty() + node.layoutParams)</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$private</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$return LayoutNode(type = "FrameLayout", id = from.id, attributes = attrs.ifEmpty { null }, layoutParams = from.layoutParams)</ID>
+    <ID>MaxLineLength:IncludeResolver.kt:IncludeResolver$return placeholder(node, cls?.takeIf { it.isNotBlank() }?.let { FRAGMENT_TAG_PREFIX + it }, hidden = false)</ID>
+    <ID>MaxLineLength:JsonLayoutScanner.kt:JsonLayoutScanner$try { p++; if (!peekIs('}')) do { readKey(); skipValue() } while (next(',')); expect('}') } finally { depth-- }</ID>
+    <ID>MaxLineLength:MorphoAttributes.kt:Attr$*</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBinary$length &gt;= 5 &amp;&amp; head[0] == MAGIC[0] &amp;&amp; head[1] == MAGIC[1] &amp;&amp; head[2] == MAGIC[2] &amp;&amp; head[3] == MAGIC[3] &amp;&amp; head[4] in 1..8</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBinary$public</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBufferWriter$private fun str: Int</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBufferWriter$private fun varint</ID>
+    <ID>MaxLineLength:MorphoBinary.kt:MorphoBufferWriter$val vals = arrayOf(a.contentDescription, a.nextFocusDown, a.nextFocusUp, a.nextFocusLeft, a.nextFocusRight, a.nextFocusForward)</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$LinkedHashMap&lt;String, ActionBinding&gt;(n * 2).also { for (i in 0 until n) { val k = str(); it[k] = action() } }</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$if (!MorphoBinary.isBinary(b, b.size)) throw MorphoBinaryException("Not a Morpho binary (bad magic or version)")</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$private fun fixed64: Long</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$val persistence = if (f and MorphoBinary.F_PERSIST != 0) enumByte&lt;PersistenceMode&gt;() else PersistenceMode.TRANSIENT</ID>
+    <ID>MaxLineLength:MorphoBufferReader.kt:MorphoBufferReader$val vars = LinkedHashMap&lt;String, String&gt;(vc * 2).also { for (i in 0 until vc) { val k = str(); it[k] = str() } }</ID>
+    <ID>MaxLineLength:MorphoInternalApi.kt:MorphoInternalApi$AnnotationTarget.TYPEALIAS</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.Cursor$"bool" -&gt; return when (body) { "true" -&gt; true; "false" -&gt; false; else -&gt; fail("'$body' is not a valid bool") }</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) -&gt; (layoutParams ?: HashMap&lt;String, Any&gt;().also { layoutParams = it })[name] = v</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$v is String &amp;&amp; v.contains("@{") -&gt; (bindings ?: HashMap&lt;String, String&gt;().also { bindings = it })[name] = v</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlParser.NodeBuilder$val binding = if (colon &lt; 0) ActionBinding(text) else ActionBinding(text.substring(0, colon), text.substring(colon + 1))</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlVocabulary$private</ID>
+    <ID>MaxLineLength:MorphoMlParser.kt:MorphoMlVocabulary$public</ID>
+    <ID>MaxLineLength:MorphoMlWriter.kt:MorphoMlWriter$if (!(c.isLetterOrDigit() || c == '_' || c == '#' || c == '.' || c == '%' || c == '/' || c == '+' || c == '-' || c == ':' || c == '@')) return quote(s)</ID>
+    <ID>MaxLineLength:MorphoMlWriter.kt:MorphoMlWriter$if ((c.isDigit() || c == '-' || c == '.') &amp;&amp; (s.toIntOrNull() != null || (s.contains('.') &amp;&amp; s.toFloatOrNull() != null))) return quote(s)</ID>
+    <ID>MaxLineLength:MorphoProfiler.kt:MorphoProfiler$Log.d(tag, "Frames: ${m.totalFrames} | Avg: ${m.averageFrameTimeNs / 1_000_000}ms | Max: ${m.maxFrameTimeNs / 1_000_000}ms")</ID>
+    <ID>MaxLineLength:MorphoProfiler.kt:MorphoProfiler$avgMarkersPerFrame = if (frameDurations.isNotEmpty()) markersList.size.toDouble() / frameDurations.size else 0.0</ID>
+    <ID>MaxLineLength:MorphoViewModel.kt:MorphoViewModel$for (observer in observers) runCatching(observer).onFailure { android.util.Log.w("MorphoViewModel", "Observer failed", it) }</ID>
+    <ID>MaxLineLength:MoshiStreamingParser.kt:MoshiStreamingParser$else</ID>
+    <ID>MaxLineLength:ResourceResolver.kt:ResourceResolver$return TypedValue.applyDimension(unitEnum, num, android.content.res.Resources.getSystem().displayMetrics).toInt()</ID>
+    <ID>MaxLineLength:StateSyncEngine.kt:StateSyncEngine$* Persists state to disk as a Deflate-compressed stream, written to a temp file and renamed so a crash never leaves a truncated file.</ID>
+    <ID>MaxLineLength:ViewBlueprint.kt:LayoutParamsBlueprint.Companion$public val DEFAULT: LayoutParamsBlueprint = LayoutParamsBlueprint(WRAP_CONTENT, WRAP_CONTENT, Margins.ZERO, 0f, -1)</ID>
+    <ID>NestedBlockDepth:AndroidXmlImporter.kt:AndroidXmlImporter$private fun run: Result</ID>
+    <ID>NestedBlockDepth:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readDataBlock: MoshiStreamingParser.DataBlock</ID>
+    <ID>NestedBlockDepth:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNode: LayoutNode</ID>
+    <ID>NestedBlockDepth:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readValue: Any?</ID>
+    <ID>NewLineAtEndOfFile:ViewBlueprint.kt:com.morpho.core.parser.ViewBlueprint.kt</ID>
+    <ID>ReturnCount:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$private fun typed: Any</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$private fun arith: Any?</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$private fun findAccessor: ((Any) -&gt; Any?)?</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$private fun readMember: Any?</ID>
+    <ID>ReturnCount:BindingExpression.kt:ExpressionParser$public fun concatenation: IntArray?</ID>
+    <ID>ReturnCount:BlueprintCompiler.kt:BlueprintCompiler$private fun canFlatten: Boolean</ID>
+    <ID>ReturnCount:BlueprintCompiler.kt:BlueprintCompiler$private fun compileAccessibility: Pair&lt;IntArray, Array&lt;String?&gt;&gt;</ID>
+    <ID>ReturnCount:BlueprintCompiler.kt:BlueprintCompiler$private fun packStringValue: Long?</ID>
+    <ID>ReturnCount:BlueprintReaders.kt:@com.morpho.annot.MorphoInternalApi public fun ViewBlueprint.flag: Boolean?</ID>
+    <ID>ReturnCount:GeneratedCodeHooks.kt:GeneratedCodeHooks$@Suppress("UNCHECKED_CAST") public fun precompiledLayout: com.morpho.core.parser.CompiledLayout?</ID>
+    <ID>ReturnCount:HotReload.kt:HotReload$public fun checkOnce: Boolean</ID>
+    <ID>ReturnCount:IncludeResolver.kt:IncludeResolver$private fun walk: LayoutNode</ID>
+    <ID>ReturnCount:JsonLayoutScanner.kt:JsonLayoutScanner$private fun next: Boolean</ID>
+    <ID>ReturnCount:JsonLayoutScanner.kt:JsonLayoutScanner$private fun readNumber: Any</ID>
+    <ID>ReturnCount:LayoutSources.kt:LayoutSources$public fun load: LayoutNode?</ID>
+    <ID>ReturnCount:MorphoMlParser.kt:MorphoMlParser.Cursor$private fun literal: Any</ID>
+    <ID>ReturnCount:MorphoMlWriter.kt:MorphoMlWriter$private fun text: String</ID>
+    <ID>ReturnCount:MorphoResources.kt:MorphoResources$public fun idOf: Int</ID>
+    <ID>ReturnCount:MorphoResources.kt:MorphoResources$public fun parse: Ref?</ID>
+    <ID>ReturnCount:MorphoTheme.kt:MorphoTheme$public fun resolveToken: Any?</ID>
+    <ID>ReturnCount:MoshiStreamingParser.kt:MoshiStreamingParser$override fun parse: LayoutNode</ID>
+    <ID>ReturnCount:PackedAttributeArray.kt:PackedAttributeArray$private fun findIndex: Int</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$private fun parseDimension: Pair&lt;Float, String&gt;?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$private fun resolveImpl: Any?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$public fun resolve: Any?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$public fun resolveColorLiteral: Int?</ID>
+    <ID>ReturnCount:ResourceResolver.kt:ResourceResolver$public fun resolveDimensionPx: Int?</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$private fun attrsAreEqual: Boolean</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun getBooleanAttr: Boolean</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun getFloatAttr: Float</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun getIntAttr: Int</ID>
+    <ID>ReturnCount:ViewBlueprint.kt:ViewBlueprint$public fun hasAttr: Boolean</ID>
+    <ID>SwallowedException:BindingExpression.kt:ExpressionParser$e: Exception</ID>
+    <ID>SwallowedException:GeneratedCodeHooks.kt:GeneratedCodeHooks$e: ClassNotFoundException</ID>
+    <ID>SwallowedException:GeneratedCodeHooks.kt:GeneratedCodeHooks$e: Exception</ID>
+    <ID>SwallowedException:HotReload.kt:HotReload$e: java.io.IOException</ID>
+    <ID>SwallowedException:IncludeResolver.kt:IncludeResolver$e: Exception</ID>
+    <ID>SwallowedException:LayoutSources.kt:LayoutSources$e: Exception</ID>
+    <ID>SwallowedException:LayoutSources.kt:LayoutSources$e: java.io.IOException</ID>
+    <ID>SwallowedException:MorphoBufferReader.kt:MorphoBufferReader$e: IndexOutOfBoundsException</ID>
+    <ID>SwallowedException:ResourceResolver.kt:ResourceResolver$e: Exception</ID>
+    <ID>ThrowsCount:MorphoBufferReader.kt:MorphoBufferReader$public fun readRoot: LayoutNode</ID>
+    <ID>TooGenericExceptionCaught:BindingExpression.kt:ExpressionParser$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:GeneratedCodeHooks.kt:GeneratedCodeHooks$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:HotReload.kt:HotReload$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:IncludeResolver.kt:IncludeResolver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LayoutSources.kt:LayoutSources$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MorphoBufferReader.kt:MorphoBufferReader$e: IndexOutOfBoundsException</ID>
+    <ID>TooGenericExceptionCaught:ResourceResolver.kt:ResourceResolver$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StateSyncEngine.kt:StateSyncEngine$e: Exception</ID>
+    <ID>TooManyFunctions:BindingExpression.kt:ExpressionParser</ID>
+    <ID>TooManyFunctions:BlueprintCompiler.kt:BlueprintCompiler</ID>
+    <ID>TooManyFunctions:JsonLayoutScanner.kt:JsonLayoutScanner</ID>
+    <ID>TooManyFunctions:MorphoBinary.kt:MorphoBufferWriter</ID>
+    <ID>TooManyFunctions:MorphoBufferReader.kt:MorphoBufferReader</ID>
+    <ID>TooManyFunctions:PackedAttributeArray.kt:PackedAttributeArray</ID>
+    <ID>TooManyFunctions:ViewBlueprint.kt:ViewBlueprint</ID>
+    <ID>UnusedParameter:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$pos: Int</ID>
+    <ID>UnusedParameter:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$src: String</ID>
+    <ID>UnusedParameter:AndroidXmlImporter.kt:AndroidXmlImporter.NodeBuilder$warnings: MutableList&lt;String&gt;</ID>
+    <ID>UnusedParameter:PackedAttributeArray.kt:PackedAttributeArray$key: Int</ID>
+  </CurrentIssues>
+</SmellBaseline>
