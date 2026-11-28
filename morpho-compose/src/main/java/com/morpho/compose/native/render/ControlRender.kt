@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 internal fun RenderChip(
     spec: NativeSpec.Chip,
     m: Modifier,
-    modifier: Modifier,
     onAction: (String) -> Unit,
 ) {
     androidx.compose.material3.AssistChip(
@@ -28,7 +27,6 @@ internal fun RenderChip(
 internal fun RenderFab(
     spec: NativeSpec.Fab,
     m: Modifier,
-    modifier: Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.text.isEmpty()) {
@@ -66,7 +64,6 @@ internal fun RenderRadioButton(
 internal fun RenderButton(
     spec: NativeSpec.Button,
     m: Modifier,
-    modifier: Modifier,
     onAction: (String) -> Unit,
 ) {
     Button(
@@ -80,7 +77,6 @@ internal fun RenderButton(
 internal fun RenderTextField(
     spec: NativeSpec.TextField,
     m: Modifier,
-    modifier: Modifier,
     onAction: (String) -> Unit,
 ) {
     var value by remember(spec) { mutableStateOf(spec.text) }
@@ -138,7 +134,6 @@ internal fun RenderSwitch(
 internal fun RenderSlider(
     spec: NativeSpec.Slider,
     m: Modifier,
-    modifier: Modifier,
     onAction: (String) -> Unit,
 ) {
     run {

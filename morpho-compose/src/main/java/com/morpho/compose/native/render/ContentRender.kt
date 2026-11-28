@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.sp
 internal fun RenderWebView(
     spec: NativeSpec.WebView,
     m: Modifier,
-    modifier: Modifier,
 ) {
     androidx.compose.ui.viewinterop.AndroidView(
         factory = { ctx -> android.webkit.WebView(ctx).apply { if (spec.url.isNotEmpty()) loadUrl(spec.url) } },
@@ -32,7 +31,6 @@ internal fun RenderWebView(
 internal fun RenderProgress(
     spec: NativeSpec.Progress,
     m: Modifier,
-    modifier: Modifier,
 ) {
     if (spec.indeterminate) {
         androidx.compose.material3.CircularProgressIndicator(modifier = m)
@@ -67,7 +65,6 @@ internal fun RenderAppBar(
 internal fun RenderText(
     spec: NativeSpec.Text,
     m: Modifier,
-    modifier: Modifier,
 ) {
     Text(
         text = spec.text,
@@ -95,7 +92,6 @@ internal fun RenderSpacer(
 internal fun RenderImage(
     spec: NativeSpec.Image,
     m: Modifier,
-    modifier: Modifier,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // getIdentifier is a Resources lookup; do it once per spec, not per recomposition.

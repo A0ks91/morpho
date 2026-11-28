@@ -49,7 +49,6 @@ internal fun RenderRow(
 internal fun RenderConstraintBox(
     spec: NativeSpec.ConstraintBox,
     m: Modifier,
-    modifier: Modifier,
     onAction: (String) -> Unit,
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -94,7 +93,6 @@ internal fun RenderConstraintBox(
 internal fun RenderItemList(
     spec: NativeSpec.ItemList,
     m: Modifier,
-    modifier: Modifier,
     onAction: (String) -> Unit,
 ) {
     val items = LocalMorphoLists.current[spec.listId].orEmpty()

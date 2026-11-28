@@ -4,18 +4,9 @@
   <CurrentIssues>
     <ID>MaxLineLength:AppCompatAttrRows.kt:AppCompatAttrRows$row&lt;SwitchCompat, PorterDuff.Mode&gt;(Attr.THUMB_TINT_MODE, tintMode, { it.thumbTintMode }, { v, x -&gt; v.thumbTintMode = x })</ID>
     <ID>MaxLineLength:AppCompatAttrRows.kt:AppCompatAttrRows$row&lt;SwitchCompat, PorterDuff.Mode&gt;(Attr.TRACK_TINT_MODE, tintMode, { it.trackTintMode }, { v, x -&gt; v.trackTintMode = x })</ID>
-    <ID>MaxLineLength:AppCompatAttrRows.kt:AppCompatAttrRows$row&lt;Toolbar, Int&gt;(Attr.CONTENT_INSET_END_WITH_ACTIONS, int, { it.contentInsetEndWithActions }, { v, x -&gt; v.contentInsetEndWithActions = x })</ID>
-    <ID>MaxLineLength:AppCompatAttrRows.kt:AppCompatAttrRows$row&lt;Toolbar, Int&gt;(Attr.CONTENT_INSET_LEFT, int, { it.contentInsetLeft }, { v, x -&gt; v.setContentInsetsAbsolute(x, v.contentInsetRight) })</ID>
-    <ID>MaxLineLength:AppCompatAttrRows.kt:AppCompatAttrRows$row&lt;Toolbar, Int&gt;(Attr.CONTENT_INSET_RIGHT, int, { it.contentInsetRight }, { v, x -&gt; v.setContentInsetsAbsolute(v.contentInsetLeft, x) })</ID>
-    <ID>MaxLineLength:AppCompatAttrRows.kt:AppCompatAttrRows$row&lt;Toolbar, Int&gt;(Attr.CONTENT_INSET_START_WITH_NAV, int, { it.contentInsetStartWithNavigation }, { v, x -&gt; v.contentInsetStartWithNavigation = x })</ID>
     <ID>MaxLineLength:AppCompatWidgets.kt:AppCompatWidgets$reg("AppCompatAutoCompleteTextView", sub({ c: Context -&gt; AppCompatAutoCompleteTextView(c) }, AutoCompleteAdapter()))</ID>
     <ID>MaxLineLength:AppCompatWidgets.kt:AppCompatWidgets$reg("AppCompatMultiAutoCompleteTextView", sub({ c: Context -&gt; AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))</ID>
     <ID>MaxLineLength:LinearLayoutCompatAdapter.kt:LinearLayoutCompatAdapter$@com.morpho.annot.MorphoInternalApi public</ID>
-    <ID>MaxLineLength:LinearLayoutCompatAdapter.kt:LinearLayoutCompatAdapter$blueprint.string(com.morpho.core.render.Attr.GRAVITY)?.let { view.gravity = com.morpho.core.render.GravityParser.parse(it) }</ID>
-    <ID>MaxLineLength:LinearLayoutCompatAdapter.kt:LinearLayoutCompatAdapter$blueprint.string(com.morpho.core.render.Attr.ORIENTATION)?.let { view.orientation = if (it.trim().equals("vertical", true) || it.trim() == "1") 1 else 0 }</ID>
-    <ID>MaxLineLength:LinearLayoutCompatAdapter.kt:LinearLayoutCompatAdapter$override</ID>
-    <ID>MaxLineLength:LinearLayoutCompatAdapter.kt:LinearLayoutCompatAdapter$override fun createView: androidx.appcompat.widget.LinearLayoutCompat</ID>
-    <ID>NewLineAtEndOfFile:ToolbarAdapter.kt:com.morpho.view.adapter.ToolbarAdapter.kt</ID>
     <ID>WildcardImport:AppCompatWidgets.kt:import com.morpho.view.adapter.*</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -21,10 +21,10 @@
     <ID>CyclomaticComplexMethod:ViewFactoryRegistry.kt:ViewFactoryRegistry$private fun builtinIndex: Int</ID>
     <ID>CyclomaticComplexMethod:ViewPropertyApplier.kt:ViewPropertyApplier$private fun applyAllAttrs: Boolean</ID>
     <ID>CyclomaticComplexMethod:ViewPropertyApplier.kt:ViewPropertyApplier$private fun applyResourceBackedAttrs</ID>
-    <ID>EmptyElseBlock:ShapeApplier.kt:ShapeApplier$if (c.name == "androidx.cardview.widget.CardView") return true</ID>
     <ID>EmptyFunctionBlock:InteractionController.kt:InteractionController.Companion.&lt;no name provided&gt;${}</ID>
     <ID>EmptyFunctionBlock:ViewDataBinder.kt:ViewDataBinderImpl.&lt;no name provided&gt;${}</ID>
     <ID>EmptyFunctionBlock:ViewStateRegistry.kt:ImageViewSerializer${}</ID>
+    <ID>LongMethod:BuiltinAdapters.kt:BuiltinAdapters$@JvmStatic public fun getRegisteredTypes: List&lt;String&gt;</ID>
     <ID>LongMethod:CoreWidgets.kt:CoreWidgets$override fun register</ID>
     <ID>LongMethod:TextAttributes.kt:TextAttributes$public fun apply</ID>
     <ID>LongMethod:ViewPropertyApplier.kt:ViewPropertyApplier$private fun applyAllAttrs: Boolean</ID>
@@ -94,177 +94,80 @@
     <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$8</ID>
     <ID>MagicNumber:ViewFactoryRegistry.kt:ViewFactoryRegistry$9</ID>
     <ID>MagicNumber:ViewPropertyApplier.kt:ViewPropertyApplier$26</ID>
-    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$"Slider"</ID>
-    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$"Spinner"</ID>
-    <ID>MaxLineLength:BuiltinAdapters.kt:BuiltinAdapters$"ToggleButton"</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;AbsSeekBar, PorterDuff.Mode&gt;(Attr.TICK_MARK_TINT_MODE, tintMode, { it.tickMarkTintMode }, { v, x -&gt; v.tickMarkTintMode = x })</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;CheckedTextView, PorterDuff.Mode&gt;(Attr.CHECK_MARK_TINT_MODE, tintMode, { it.checkMarkTintMode }, { v, x -&gt; v.checkMarkTintMode = x })</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;CompoundButton, ColorStateList&gt;(Attr.BUTTON_TINT, csl, { androidx.core.widget.CompoundButtonCompat.getButtonTintList(it) }, { v, x -&gt; androidx.core.widget.CompoundButtonCompat.setButtonTintList(v, x) })</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;CompoundButton, PorterDuff.Mode&gt;(Attr.BUTTON_TINT_MODE, tintMode, { (it as? androidx.core.widget.TintableCompoundButton)?.supportButtonTintMode ?: androidx.core.widget.CompoundButtonCompat.getButtonTintMode(it) }, { v, x -&gt; androidx.core.widget.CompoundButtonCompat.setButtonTintMode(v, x) })</ID>
+    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row</ID>
     <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;ImageView, PorterDuff.Mode&gt;(Attr.IMAGE_TINT_MODE, tintMode, { it.imageTintMode }, { v, x -&gt; v.imageTintMode = x })</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;Spinner, Int&gt;(Attr.DROP_DOWN_HORIZONTAL_OFFSET, int, { it.dropDownHorizontalOffset }, { v, x -&gt; v.dropDownHorizontalOffset = x })</ID>
     <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;Spinner, Int&gt;(Attr.DROP_DOWN_VERTICAL_OFFSET, int, { it.dropDownVerticalOffset }, { v, x -&gt; v.dropDownVerticalOffset = x })</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;Spinner, List&lt;String&gt;&gt;(Attr.SPINNER_ENTRIES, entries, { null }, { v, x -&gt; v.adapter = android.widget.ArrayAdapter(v.context, android.R.layout.simple_spinner_item, x).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) } }, { it.adapter = null })</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;TextView, PorterDuff.Mode&gt;(Attr.DRAWABLE_TINT_MODE, tintMode, { it.compoundDrawableTintMode }, { v, x -&gt; v.compoundDrawableTintMode = x })</ID>
-    <ID>MaxLineLength:CoreAttrRows.kt:CoreAttrRows$row&lt;android.view.ViewStub, String&gt;(Attr.STUB_LAYOUT, { bp, id -&gt; bp.string(id) }, { null }, { v, x -&gt; com.morpho.core.render.MorphoResources.idOf(v.context, x, "layout").takeIf { it != 0 }?.let { v.layoutResource = it } }, { it.layoutResource = 0 })</ID>
     <ID>MaxLineLength:DiskLayoutCache.kt:DiskLayoutCache$*</ID>
-    <ID>MaxLineLength:EventDispatcher.kt:EventDispatcher$public</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public fun styleId: Int</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public inline</ID>
     <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val color: (ViewBlueprint, Int) -&gt; Int? = { bp, id -&gt; bp.colorStateList(id)?.defaultColor }</ID>
     <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val csl: (ViewBlueprint, Int) -&gt; ColorStateList? = { bp, id -&gt; bp.colorStateList(id) }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val entries: (ViewBlueprint, Int) -&gt; List&lt;String&gt;? = { bp, id -&gt; bp.string(id)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() } }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val flt: (ViewBlueprint, Int) -&gt; Float? = { bp, id -&gt; bp.floatOrNull(id)?.takeIf { it.isFinite() } }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val int: (ViewBlueprint, Int) -&gt; Int? = { bp, id -&gt; bp.floatOrNull(id)?.takeIf { it.isFinite() }?.toInt() }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val scaleType: (ViewBlueprint, Int) -&gt; ImageView.ScaleType? = { bp, id -&gt; bp.string(id)?.trim()?.lowercase()?.replace("_", "")?.let { scaleTypes[it] } }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val scaleTypes: Map&lt;String, ImageView.ScaleType&gt; = mapOf("fitxy" to ImageView.ScaleType.FIT_XY, "fitstart" to ImageView.ScaleType.FIT_START, "fitcenter" to ImageView.ScaleType.FIT_CENTER, "fitend" to ImageView.ScaleType.FIT_END, "center" to ImageView.ScaleType.CENTER, "centercrop" to ImageView.ScaleType.CENTER_CROP, "centerinside" to ImageView.ScaleType.CENTER_INSIDE, "matrix" to ImageView.ScaleType.MATRIX)</ID>
     <ID>MaxLineLength:FamilyAttrs.kt:@com.morpho.annot.MorphoInternalApi public val tintMode: (ViewBlueprint, Int) -&gt; PorterDuff.Mode? = { bp, id -&gt; mode(bp, id) }</ID>
     <ID>MaxLineLength:FamilyAttrs.kt:FamilyAttr$*</ID>
     <ID>MaxLineLength:FamilyAttrs.kt:FamilyAttr$/** Rows apply in ascending priority. A row that must run after a subclass row (a tint after useMaterialThemeColors) gets a higher one. */</ID>
     <ID>MaxLineLength:FamilyAttrs.kt:FamilyAttrs$/** Applies every table attr the blueprint carries that fits [view]. Rows are resolved once per view class, so a class with no rows returns at once. */</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:FamilyAttrs$try { r.applyTo(view, bp, originals) } catch (e: RuntimeException) { android.util.Log.w("Morpho", "attr ${r.attrId} skipped on ${view.javaClass.simpleName}", e) }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:FamilyAttrs$try { r.restore(view, originals[r.attrId]) } catch (e: RuntimeException) { android.util.Log.w("Morpho", "restore ${r.attrId} failed", e) }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:t.letterSpacing = spacing</ID>
     <ID>MaxLineLength:FamilyAttrs.kt:val apply: (TextView) -&gt; Unit = { v -&gt; styleId(v.context, ref).takeIf { it != 0 }?.let { v.setTextAppearance(it) } }</ID>
-    <ID>MaxLineLength:FamilyAttrs.kt:val link = v.linkTextColors</ID>
     <ID>MaxLineLength:FragmentHost.kt:FragmentHost$// After a configuration change the restored fragment had no container yet: recreate its view inside this one.</ID>
-    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$fm.beginTransaction().replace(container.id, fragment, IncludeResolver.FRAGMENT_TAG_PREFIX + cls).commitNowAllowingStateLoss()</ID>
     <ID>MaxLineLength:FragmentHost.kt:FragmentHost$if (container.id == View.NO_ID) container.id = ViewInflator.stableViewId("morpho.fragment.slot:$index:$cls")</ID>
-    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$private</ID>
     <ID>MaxLineLength:FragmentHost.kt:FragmentHost$slots.map { Result.failure(IllegalStateException("fragments are not available: ${t.javaClass.simpleName}", t)) }</ID>
-    <ID>MaxLineLength:FragmentHost.kt:FragmentHost$}</ID>
-    <ID>MaxLineLength:InputMediaAdapters.kt:VideoViewAdapter$if (blueprint.flag(Attr.MEDIA_CONTROLLER) == true) view.setMediaController(android.widget.MediaController(view.context).also { it.setAnchorView(view) })</ID>
     <ID>MaxLineLength:InsetPadding.kt:InsetPadding$*</ID>
     <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(r, Attr.ON_PROGRESS_CHANGED, MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0))</ID>
-    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_GENERIC_MOTION, MorphoEvent("onGenericMotion", action = ev.action, x = ev.x, y = ev.y, motionEvent = ev)); false</ID>
-    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_HOVER, MorphoEvent("onHover", action = ev.action, x = ev.x, y = ev.y, motionEvent = ev)); false</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_GENERIC_MOTION, MorphoEvent("onGenericMotion", action = ev.action, x = ev.x, y = ev.y, motionEvent = ev))</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_LAYOUT_CHANGE, MorphoEvent("onLayoutChange", value = intArrayOf(l, t, r, b)))</ID>
     <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion$fire(v, Attr.ON_SCROLL_CHANGED, MorphoEvent("onScrollChanged", value = ox to oy, x = sx.toFloat(), y = sy.toFloat()))</ID>
     <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion.&lt;no name provided&gt;$fire(s, Attr.ON_PROGRESS_CHANGED, MorphoEvent("onProgressChanged", value = p, action = if (fromUser) 1 else 0))</ID>
     <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion.TouchHub$fire(v, Attr.ON_TOUCH, MorphoEvent("onTouch", action = ev.actionMasked, x = ev.x, y = ev.y, motionEvent = ev))</ID>
-    <ID>MaxLineLength:LayoutInflationService.kt:LayoutInflationService$private</ID>
-    <ID>MaxLineLength:LayoutInflationService.kt:LayoutInflationService.&lt;no name provided&gt;$override fun removeEldestEntry: Boolean</ID>
-    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$"alignparentleft" to RelativeLayout.ALIGN_PARENT_LEFT</ID>
-    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$"alignparentstart" to RelativeLayout.ALIGN_PARENT_START</ID>
-    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$"alignparenttop" to RelativeLayout.ALIGN_PARENT_TOP</ID>
-    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$@com.morpho.annot.MorphoInternalApi public fun normalize: String</ID>
-    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$is GridLayout</ID>
+    <ID>MaxLineLength:InteractionController.kt:InteractionController.Companion.TouchHub.&lt;no name provided&gt;$fire(view, Attr.ON_DOUBLE_CLICK, MorphoEvent("onDoubleClick", action = e.action, x = e.x, y = e.y))</ID>
+    <ID>MaxLineLength:LayoutInflationService.kt:LayoutInflationService.&lt;no name provided&gt;$override</ID>
     <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$is RelativeLayout -&gt; RelativeLayout.LayoutParams(bp.width, bp.height).also { applyRelative(it, extras, idOf) }</ID>
-    <ID>MaxLineLength:LayoutParamsFactory.kt:LayoutParamsFactory$val</ID>
     <ID>MaxLineLength:LinearLayoutAdapter.kt:/** True for a LinearLayout subclass that is always vertical and throws on a horizontal orientation (Material's AppBarLayout). Matched by class name so core needs no Material dependency. */</ID>
-    <ID>MaxLineLength:MenuItems.kt:MenuItems$public</ID>
     <ID>MaxLineLength:MoreWidgetAdapters.kt:@com.morpho.annot.MorphoInternalApi public fun checkBoxAdapter: TextWidgetAdapter&lt;CheckBox&gt;</ID>
     <ID>MaxLineLength:MoreWidgetAdapters.kt:@com.morpho.annot.MorphoInternalApi public fun editTextAdapter: TextWidgetAdapter&lt;EditText&gt;</ID>
     <ID>MaxLineLength:MoreWidgetAdapters.kt:@com.morpho.annot.MorphoInternalApi public fun radioButtonAdapter: TextWidgetAdapter&lt;RadioButton&gt;</ID>
     <ID>MaxLineLength:MoreWidgetAdapters.kt:@com.morpho.annot.MorphoInternalApi public fun toggleButtonAdapter: TextWidgetAdapter&lt;ToggleButton&gt;</ID>
-    <ID>MaxLineLength:MoreWidgetAdapters.kt:ImageButtonAdapter$override fun applyAttributes: Unit</ID>
-    <ID>MaxLineLength:MoreWidgetAdapters.kt:SimpleViewAdapter$@com.morpho.annot.MorphoInternalApi public</ID>
-    <ID>MaxLineLength:MoreWidgetAdapters.kt:TextWidgetAdapter$@com.morpho.annot.MorphoInternalApi public open</ID>
-    <ID>MaxLineLength:Morpho.kt:Morpho$@JvmStatic public fun setViewModel: Unit</ID>
-    <ID>MaxLineLength:Morpho.kt:Morpho$val</ID>
-    <ID>MaxLineLength:MorphoEngine.kt:InflateException$public</ID>
+    <ID>MaxLineLength:Morpho.kt:Morpho$public fun parseBlueprint: Result&lt;ViewBlueprint&gt;</ID>
     <ID>MaxLineLength:MorphoEngine.kt:MorphoEngine$compiled.dataVariables.forEach { (varName, varType) -&gt; binder.setVariable(varName, defaultFor(varType)) }</ID>
     <ID>MaxLineLength:MorphoEngine.kt:MorphoEngine$inflationService</ID>
+    <ID>MaxLineLength:MorphoEngine.kt:MorphoEngine$public</ID>
+    <ID>MaxLineLength:MorphoEngine.kt:MorphoEngine$public fun parseBlueprint: Result&lt;ViewBlueprint&gt;</ID>
+    <ID>MaxLineLength:MorphoEngine.kt:MorphoEngine.&lt;no name provided&gt;$override fun removeEldestEntry: Boolean</ID>
+    <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$LintIssue(LintIssue.Severity.ERROR, "$", "Missing \"root\" object (layout files look like {\"version\":1,\"root\":{...}})")</ID>
     <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$if (first != null) out += LintIssue(LintIssue.Severity.ERROR, path, "Duplicate id \"$id\" (first used at $first)")</ID>
-    <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$issues += LintIssue(LintIssue.Severity.ERROR, "$", "Missing \"root\" object (layout files look like {\"version\":1,\"root\":{...}})")</ID>
     <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$out += LintIssue(LintIssue.Severity.WARNING, path, "Unknown node key \"$key\" (attributes go inside \"attributes\")")</ID>
     <ID>MaxLineLength:MorphoLinter.kt:MorphoLinter$return listOf(LintIssue(LintIssue.Severity.ERROR, "line ${e.line}, column ${e.column}", e.message ?: "Syntax error"))</ID>
     <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$else -&gt; viewTypeOf(items[position - headers.size]).also { require(it &gt;= 0 &amp;&amp; it &lt; HEADER_BASE) { "view type out of range" } }</ID>
-    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$public fun addFooter</ID>
-    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$public fun addHeader</ID>
-    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$val i = headers.indexOf(view)</ID>
-    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$viewType &gt;= FOOTER_BASE -&gt; Holder(footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { check(it &gt;= 0) { "Footer was removed" } }])</ID>
-    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$viewType &gt;= HEADER_BASE -&gt; Holder(headers[headerTypes.indexOf(viewType - HEADER_BASE).also { check(it &gt;= 0) { "Header was removed" } }])</ID>
-    <ID>MaxLineLength:MorphoModules.kt:MorphoModules$for (l in listeners) runCatching { l.onEvent(event, name) }.onFailure { android.util.Log.w("MorphoModules", "A module listener threw for $event $name", it) }</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { check(it &gt;= 0) { "Footer was removed" } }]</ID>
+    <ID>MaxLineLength:MorphoListAdapter.kt:MorphoListAdapter$headers[headerTypes.indexOf(viewType - HEADER_BASE).also { check(it &gt;= 0) { "Header was removed" } }]</ID>
     <ID>MaxLineLength:MorphoModules.kt:MorphoModules$internal</ID>
-    <ID>MaxLineLength:MorphoModules.kt:MorphoModules$runCatching { old.module.install(scope) }.onFailure { android.util.Log.e("MorphoModules", "Rollback of module ${old.name} failed", it) }</ID>
     <ID>MaxLineLength:MorphoModules.kt:MorphoModules$val loader = factory.create(copy, optimized, MorphoModules::class.java.classLoader ?: ClassLoader.getSystemClassLoader())</ID>
-    <ID>MaxLineLength:MorphoModules.kt:Scope$for (d in disposers.asReversed()) runCatching(d).onFailure { android.util.Log.w("MorphoModules", "A module disposer failed; continuing with the rest", it) }</ID>
     <ID>MaxLineLength:MorphoModules.kt:Scope$if (hadPrevious &amp;&amp; previous != null) MorphoModules.services[key] = previous else MorphoModules.services.remove(key)</ID>
     <ID>MaxLineLength:MorphoModules.kt:Scope$if (previous != null) ViewFactoryRegistry.register(type, previous) else ViewFactoryRegistry.unregister(type)</ID>
     <ID>MaxLineLength:MorphoNavigation.kt:MorphoNavigation$onBack: (Context) -&gt; Unit = { ctx -&gt; (ctx as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed() }</ID>
     <ID>MaxLineLength:MorphoOptimizedViewGroupAdapter.kt:MorphoOptimizedViewGroupAdapter$@com.morpho.annot.MorphoInternalApi public</ID>
     <ID>MaxLineLength:PaddingResolver.kt:PaddingResolver$if (l == view.paddingLeft &amp;&amp; t == view.paddingTop &amp;&amp; r == view.paddingRight &amp;&amp; b == view.paddingBottom) return false</ID>
     <ID>MaxLineLength:PaddingResolver.kt:PaddingResolver$if (s == view.paddingStart &amp;&amp; t == view.paddingTop &amp;&amp; e == view.paddingEnd &amp;&amp; b == view.paddingBottom) return false</ID>
-    <ID>MaxLineLength:RecyclerViewAdapter.kt:RecyclerViewAdapter$context: Context</ID>
     <ID>MaxLineLength:RecyclerViewAdapter.kt:RecyclerViewAdapter$it.javaClass == LinearLayoutManager::class.java &amp;&amp; it.orientation == orientation &amp;&amp; it.reverseLayout == reverse</ID>
+    <ID>MaxLineLength:RecyclerViewAdapter.kt:RecyclerViewAdapter$override fun createView: RecyclerView</ID>
     <ID>MaxLineLength:RecyclerViewAdapter.kt:RecyclerViewAdapter$view.layoutManager = createManager(view.context, kind ?: ListLayout.LINEAR, orientation, reverse, spans, view.layoutManager)</ID>
     <ID>MaxLineLength:RelativeLayoutAdapter.kt:RelativeLayoutAdapter$/** RelativeLayout: common attrs plus `gravity`. Child rules (alignParent*, toLeftOf...) live in the layout-params factory. */</ID>
-    <ID>MaxLineLength:RelativeLayoutAdapter.kt:RelativeLayoutAdapter$blueprint.string(com.morpho.core.render.Attr.GRAVITY)?.let { view.gravity = com.morpho.core.render.GravityParser.parse(it) }</ID>
     <ID>MaxLineLength:SduiEngine.kt:SduiEngine$if (config.enableLastModifiedSupport &amp;&amp; cached.lastModified != null) headers["If-Modified-Since"] = cached.lastModified</ID>
     <ID>MaxLineLength:SduiEngine.kt:SduiEngine$if (e is SduiException &amp;&amp; e.responseCode in 400..499 &amp;&amp; e.responseCode != 408 &amp;&amp; e.responseCode != 429) throw e</ID>
     <ID>MaxLineLength:SduiEngine.kt:SduiEngine$store(cacheKey, CachedLayout(json, 1, etag, lastModified, binary = if (config.storeBinary) toBinaryOrNull(json) else null))</ID>
     <ID>MaxLineLength:SduiEngine.kt:SduiEngine$val stream = ByteArrayInputStream((cachedEntry(cacheKeyStr)?.takeIf { it.json == json }?.binary) ?: json.toByteArray())</ID>
-    <ID>MaxLineLength:SduiEngine.kt:SduiEngine.CachedLayout$override</ID>
-    <ID>MaxLineLength:ShapeApplier.kt:ShapeApplier$if (g != null) { orientation = orientationFor(g.second); colors = g.first } else if (color != null) setColor(color)</ID>
-    <ID>MaxLineLength:ShapeApplier.kt:ShapeApplier$private val STATE_ATTRS = intArrayOf(Attr.BACKGROUND_DISABLED, Attr.BACKGROUND_PRESSED, Attr.BACKGROUND_FOCUSED, Attr.BACKGROUND_SELECTED, Attr.BACKGROUND_CHECKED)</ID>
     <ID>MaxLineLength:ShapeApplier.kt:ShapeApplier$val hasShapeAttrs = owns &amp;&amp; (bp.hasAttr(Attr.CORNER_RADIUS) || bp.hasAttr(Attr.STROKE_COLOR) || bp.hasAttr(Attr.STROKE_WIDTH))</ID>
-    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$if (animated) { alpha = 0f; translationY = 48f; animate().alpha(1f).translationY(0f).setDuration(200).start() } else { alpha = 1f; translationY = 0f }</ID>
-    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$override fun onDetachedFromWindow</ID>
-    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$private val dismiss = Runnable { if (animated) animate().alpha(0f).setDuration(150).withEndAction { visibility = GONE }.start() else visibility = GONE }</ID>
-    <ID>MaxLineLength:SnackbarAdapter.kt:MorphoSnackbar$public val action: TextView = TextView(context).apply { setTextColor(Color.parseColor("#BB86FC")); textSize = 14f; visibility = GONE; setPadding(32, 0, 0, 0) }</ID>
-    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"actionNext" -&gt; android.view.inputmethod.EditorInfo.IME_ACTION_NEXT</ID>
-    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"actionNone" -&gt; android.view.inputmethod.EditorInfo.IME_ACTION_NONE</ID>
-    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"actionSearch" -&gt; android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH</ID>
-    <ID>MaxLineLength:TextAttributes.kt:TextAttributes$"flagNoExtractUi" -&gt; android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI</ID>
+    <ID>MaxLineLength:StateManager.kt:StateManager$private fun getCachedMap: HashMap&lt;String, ViewState&gt;</ID>
     <ID>MaxLineLength:TextAttributes.kt:TextAttributes$bp.floatOrNull(Attr.LINE_HEIGHT)?.let { if (android.os.Build.VERSION.SDK_INT &gt;= 28) view.lineHeight = it.toInt() }</ID>
     <ID>MaxLineLength:TextAttributes.kt:TextAttributes$bp.string(Attr.FONT_FAMILY)?.let { view.typeface = Typeface.create(it, view.typeface?.style ?: Typeface.NORMAL) }</ID>
-    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinder$public fun bind: Unit</ID>
-    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinder$public fun bindRecursive: Unit</ID>
-    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$(view as? android.widget.SeekBar)</ID>
-    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CHECKED_CHANGED, com.morpho.core.events.MorphoEvent("onCheckedChanged", value = isChecked))</ID>
-    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_CLICK, com.morpho.core.events.MorphoEvent("onClick"))</ID>
-    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl$com.morpho.core.interaction.InteractionController.emit(view, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = rating, action = if (fromUser) 1 else 0))</ID>
-    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl.&lt;no name provided&gt;$com.morpho.core.interaction.InteractionController.emit(seekBar, Attr.ON_PROGRESS_CHANGED, com.morpho.core.events.MorphoEvent("onProgressChanged", value = progress, action = if (fromUser) 1 else 0))</ID>
+    <ID>MaxLineLength:ViewDataBinder.kt:ViewDataBinderImpl.&lt;no name provided&gt;$.</ID>
     <ID>MaxLineLength:ViewFactoryRegistry.kt:ViewFactoryRegistry$/** Adapter for [type], or the FrameLayout adapter when the type is unknown, so an unknown view never crashes inflation. */</ID>
     <ID>MaxLineLength:ViewFactoryRegistry.kt:ViewFactoryRegistry$public</ID>
-    <ID>MaxLineLength:ViewHooks.kt:ViewHooks$public</ID>
-    <ID>MaxLineLength:ViewHooks.kt:ViewHooks.LayoutParamsHook$public</ID>
-    <ID>MaxLineLength:ViewInflator.kt:ViewInflator$@com.morpho.annot.MorphoInternalApi public</ID>
     <ID>MaxLineLength:ViewInflator.kt:ViewInflator$if</ID>
     <ID>MaxLineLength:ViewInflator.kt:ViewInflator$if (view.visibility != vis &amp;&amp; !(view is android.view.ViewStub &amp;&amp; view.parent !is android.view.ViewGroup)) view.visibility = vis</ID>
     <ID>MaxLineLength:ViewPatcher.kt:ViewPatcher$group.addView(inflator.inflate(newChild), baseline + i, inflator.createLayoutParams(group, newChild.layoutParams))</ID>
-    <ID>MaxLineLength:ViewPool.kt:ViewPool$(view as? android.widget.TextView)?.let { it.setCompoundDrawables(null, null, null, null); it.compoundDrawablePadding = 0 }</ID>
     <ID>MaxLineLength:ViewPool.kt:ViewPool$val entry = typePool.getOrPut(type) { maxOf(retainCapacity(), clampedSize).let { TypePoolEntry(it, Array(it) { null }) } }</ID>
     <ID>MaxLineLength:ViewPool.kt:ViewPool$val entry = typePool.getOrPut(type) { maxOf(retainCapacity(), needed).let { TypePoolEntry(it, Array(it) { null }) } }</ID>
     <ID>MaxLineLength:ViewPool.kt:ViewPool.OriginalLook$/** What a fresh view came with (theme background and tint), so a reset can put it back instead of leaving the view bare. */</ID>
-    <ID>MaxLineLength:ViewPool.kt:ViewPool.OriginalLook$private</ID>
     <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$*</ID>
     <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$/** `layoutAnimation` (`@anim/name`) on ViewGroups and `shapeAppearance` (`@style/name`) on Material shapeable views. */</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.ALPHA -&gt; { val f = packed.floatValueAt(i); if (view.alpha != f) { view.alpha = f; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.CLICKABLE -&gt; { val b = v == 1; if (view.isClickable != b) { view.isClickable = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.CLIP_CHILDREN -&gt; if (view is ViewGroup) { val b = v == 1; if (view.clipChildren != b) { view.clipChildren = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.CLIP_TO_PADDING -&gt; if (view is ViewGroup) { val b = v == 1; if (view.clipToPadding != b) { view.clipToPadding = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.DESCENDANT_FOCUSABILITY -&gt; if (view is ViewGroup) { view.descendantFocusability = v; changed = true }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.DRAWABLE_PADDING -&gt; { (view as? android.widget.TextView)?.let { if (it.compoundDrawablePadding != v) { it.compoundDrawablePadding = v; changed = true } } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.ELEVATION -&gt; { val f = packed.floatValueAt(i); if (view.elevation != f) { view.elevation = f; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.FITS_SYSTEM_WINDOWS -&gt; { val b = v == 1; if (view.fitsSystemWindows != b) { view.fitsSystemWindows = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.FOCUSABLE -&gt; { val b = v == 1; if (view.isFocusable != b) { view.isFocusable = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.FOCUSABLE_IN_TOUCH_MODE -&gt; { val b = v == 1; if (view.isFocusableInTouchMode != b) { view.isFocusableInTouchMode = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.HAPTIC_FEEDBACK_ENABLED -&gt; { val b = v == 1; if (view.isHapticFeedbackEnabled != b) { view.isHapticFeedbackEnabled = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.HORIZONTAL_SCROLLBAR_ENABLED -&gt; { val b = v == 1; if (view.isHorizontalScrollBarEnabled != b) { view.isHorizontalScrollBarEnabled = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.IMPORTANT_FOR_ACCESSIBILITY -&gt; { if (view.importantForAccessibility != v) { view.importantForAccessibility = v; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.JUSTIFICATION_MODE -&gt; if (view is android.widget.TextView &amp;&amp; android.os.Build.VERSION.SDK_INT &gt;= 26) { view.justificationMode = v; changed = true }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.KEEP_SCREEN_ON -&gt; { val b = v == 1; if (view.keepScreenOn != b) { view.keepScreenOn = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.LONG_CLICKABLE -&gt; { val b = v == 1; if (view.isLongClickable != b) { view.isLongClickable = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.SOUND_EFFECTS_ENABLED -&gt; { val b = v == 1; if (view.isSoundEffectsEnabled != b) { view.isSoundEffectsEnabled = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.SPLIT_MOTION_EVENTS -&gt; if (view is ViewGroup) { val b = v == 1; if (view.isMotionEventSplittingEnabled != b) { view.isMotionEventSplittingEnabled = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.VERTICAL_SCROLLBAR_ENABLED -&gt; { val b = v == 1; if (view.isVerticalScrollBarEnabled != b) { view.isVerticalScrollBarEnabled = b; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$Attr.VISIBILITY -&gt; { if (view.visibility != v &amp;&amp; !(view is android.view.ViewStub &amp;&amp; view.parent !is android.view.ViewGroup)) { view.visibility = v; changed = true } }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$if (fg !is ColorDrawable || fg.color != v) { view.foreground = ColorDrawable(v); changed = true }</ID>
-    <ID>MaxLineLength:ViewPropertyApplier.kt:ViewPropertyApplier$val names = intArrayOf(Attr.DRAWABLE_START, Attr.DRAWABLE_END, Attr.DRAWABLE_LEFT, Attr.DRAWABLE_RIGHT, Attr.DRAWABLE_TOP, Attr.DRAWABLE_BOTTOM)</ID>
-    <ID>MaxLineLength:WebViewAdapter.kt:WebViewAdapter$blueprint.flag(Attr.SUPPORT_ZOOM)?.let { st.setSupportZoom(it); st.builtInZoomControls = it; st.displayZoomControls = false }</ID>
-    <ID>MaxLineLength:WebViewAdapter.kt:WebViewAdapter$val ok = listOf("https://", "http://", "about:", "file:///android_asset/", "file:///android_res/").any { url.startsWith(it, ignoreCase = true) }</ID>
-    <ID>MaxLineLength:WidgetSet.kt:WidgetSets$}</ID>
     <ID>NestedBlockDepth:MorphoOptimizedViewGroup.kt:MorphoOptimizedViewGroup$override fun drawChild: Boolean</ID>
-    <ID>NewLineAtEndOfFile:BuiltinAdapters.kt:com.morpho.core.view.BuiltinAdapters.kt</ID>
-    <ID>NewLineAtEndOfFile:ComposeViewAdapter.kt:com.morpho.view.adapter.ComposeViewAdapter.kt</ID>
-    <ID>NewLineAtEndOfFile:MorphoEngine.kt:com.morpho.api.MorphoEngine.kt</ID>
-    <ID>NewLineAtEndOfFile:MorphoTags.kt:com.morpho.core.inflate.MorphoTags.kt</ID>
-    <ID>NewLineAtEndOfFile:MorphoViewStub.kt:com.morpho.core.inflation.MorphoViewStub.kt</ID>
-    <ID>NewLineAtEndOfFile:NestedScrollViewAdapter.kt:com.morpho.view.adapter.NestedScrollViewAdapter.kt</ID>
-    <ID>NewLineAtEndOfFile:SduiEngine.kt:com.morpho.sdui.SduiEngine.kt</ID>
-    <ID>NewLineAtEndOfFile:ViewPropertyApplyer.kt:com.morpho.view.adapter.ViewPropertyApplyer.kt</ID>
     <ID>ReturnCount:BlueprintDiffer.kt:BlueprintDiffer$private fun hasAttrsChanged: Boolean</ID>
     <ID>ReturnCount:BlueprintDiffer.kt:BlueprintDiffer$public fun diffChildren: ChildDiffResult</ID>
     <ID>ReturnCount:ColorStateLists.kt:@com.morpho.annot.MorphoInternalApi public fun ViewBlueprint.colorStateList: ColorStateList?</ID>
