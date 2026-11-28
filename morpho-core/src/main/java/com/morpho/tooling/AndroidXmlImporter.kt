@@ -195,6 +195,7 @@ public object AndroidXmlImporter {
                 val node = builder!!.build(emptyList())
                 if (stack.isEmpty()) root = node else stack[stack.size - 1].children.add(node)
             } else {
+                if (stack.size >= com.morpho.core.parser.MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max ${com.morpho.core.parser.MAX_LAYOUT_DEPTH})", s, i)
                 stack.add(Frame(builder!!, tag))
             }
         }

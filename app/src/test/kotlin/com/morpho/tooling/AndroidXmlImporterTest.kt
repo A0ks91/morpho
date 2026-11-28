@@ -135,4 +135,17 @@ class AndroidXmlImporterTest {
         """.trimIndent()).parseDocument().children!![0]
         assertEquals(jsonNode.attributes, xmlNode.attributes)
     }
+
+    @Test fun nestingWithinTheLimitConvertsAndDeeperNestingIsRejectedLikeTheOtherFormats() {
+        fun nested(depth: Int) = "<FrameLayout>".repeat(depth) + "</FrameLayout>".repeat(depth)
+        assertNotNull(AndroidXmlImporter.import(nested(com.morpho.core.parser.MAX_LAYOUT_DEPTH)).root)
+        try {
+            AndroidXmlImporter.import(nested(com.morpho.core.parser.MAX_LAYOUT_DEPTH + 1))
+            fail("expected a depth error")
+        } catch (e: IllegalArgumentException) {
+            assertTrue(e.message!!.contains("nesting too deep"))
+        }
+        // far deeper than any stack could handle later: must fail cleanly, not overflow
+        try { AndroidXmlImporter.import(nested(50_000)); fail("expected a depth error") } catch (e: IllegalArgumentException) { assertNotNull(e.message) }
+    }
 }
