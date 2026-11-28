@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Pool reset of a SearchBar stroke colour no longer throws when the theme gave the bar no stroke (it now uses the same safe path as applying one).
 - R8 keep rules ship for the code that is found by name: the KSP-generated classes, the optional AndroidX views, and the SearchBar stroke fallback field. View model getters used by bindings still need the app's own keep rule (a class in the app, not in the library).
 - nextFocusDown, Up, Left, Right and Forward in a layout's accessibility block now reach the view (they were stored but never applied, and left, right and forward were not even compiled). The KSP generator matches.
 - Linter reports two layout ids that share one view id hash (31-bit hash, kept stable so saved state matches between runs).

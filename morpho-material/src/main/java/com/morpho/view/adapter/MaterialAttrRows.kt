@@ -905,7 +905,7 @@ import com.morpho.core.render.Attr
                 ) {
                     null
                 }
-            }, { v, x -> searchBarStroke(v, x) }, { it.setStrokeColor(0) }),
+            }, { v, x -> searchBarStroke(v, x) }, { searchBarStroke(it, 0) }),
             row<com.google.android.material.search.SearchBar, Int>(Attr.STROKE_WIDTH, int, {
                 try {
                     it.strokeWidth.toInt()
