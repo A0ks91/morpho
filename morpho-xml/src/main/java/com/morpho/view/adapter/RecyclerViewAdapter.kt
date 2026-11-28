@@ -43,7 +43,11 @@ import com.morpho.core.render.Attr
         val orientation = if (vertical) RecyclerView.VERTICAL else RecyclerView.HORIZONTAL
         val reverse = blueprint.flag(Attr.RV_REVERSE_LAYOUT) ?: false
         val spans = (blueprint.intOrNull(Attr.RV_SPAN_COUNT) ?: 2).coerceAtLeast(1)
-        if (kind != null ||
+        val custom = blueprint.string(Attr.RV_LAYOUT_MANAGER)
+        if (kind == null && ListLayoutManagers.isRegistered(custom)) {
+            ListLayoutManagers.resolve(custom, view.context, orientation, reverse, spans, view.layoutManager)
+                ?.let { if (it !== view.layoutManager) view.layoutManager = it }
+        } else if (kind != null ||
             blueprint.hasAttr(Attr.ORIENTATION) ||
             blueprint.hasAttr(Attr.RV_REVERSE_LAYOUT) ||
             blueprint.hasAttr(Attr.RV_SPAN_COUNT)

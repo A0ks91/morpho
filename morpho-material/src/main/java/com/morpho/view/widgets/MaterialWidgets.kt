@@ -76,6 +76,8 @@ import com.morpho.view.adapter.ViewAdapter
         }
 
     override fun register() {
+        com.morpho.view.adapter.CarouselManagers.register()
+        com.morpho.view.adapter.DialogActions.register()
         com.morpho.core.view.ViewHooks
             .addChildren(tabChildren)
         com.morpho.core.view.ViewHooks

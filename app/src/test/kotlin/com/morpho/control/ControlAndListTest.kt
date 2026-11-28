@@ -61,6 +61,22 @@ class ControlAndListTest {
         assertTrue(l.reverseLayout)
     }
 
+    @Test fun recyclerCarouselLayoutManagers() {
+        fun rv(attrs: Map<String, Any>) = inflate(LayoutNode(type = "RecyclerView", attributes = attrs)) as RecyclerView
+        val c = rv(mapOf("layoutManager" to "carousel")).layoutManager as com.google.android.material.carousel.CarouselLayoutManager
+        assertEquals(RecyclerView.VERTICAL, c.orientation)
+        val h = rv(mapOf("layoutManager" to "hero", "orientation" to "horizontal")).layoutManager
+        assertTrue(h is com.google.android.material.carousel.CarouselLayoutManager)
+        assertEquals(RecyclerView.HORIZONTAL, (h as com.google.android.material.carousel.CarouselLayoutManager).orientation)
+        for (name in listOf("multibrowse", "uncontained", "fullscreen")) {
+            assertTrue(rv(mapOf("layoutManager" to name)).layoutManager is com.google.android.material.carousel.CarouselLayoutManager)
+        }
+        // A patch with the same kind and orientation keeps the manager, so scroll state survives.
+        val list = rv(mapOf("layoutManager" to "carousel"))
+        val first = list.layoutManager
+        assertTrue(com.morpho.view.adapter.ListLayoutManagers.resolve("carousel", list.context, RecyclerView.VERTICAL, false, 2, first) === first)
+    }
+
     @Test fun listAdapterBindsClicksHeadersAndDiff() {
         val ctx = RuntimeEnvironment.getApplication()
         data class Row(val id: Int, val name: String)
