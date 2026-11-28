@@ -44,4 +44,29 @@ class StateLowsTest {
         val r = StateSyncEngine.readFile(f)
         assertEquals(true, r == null || r.isEmpty())
     }
+
+    @Test fun hugeDeclaredCompressedSizeIsRejectedWithoutAllocating() {
+        val f = Files.createTempDirectory("morpho-huge").resolve("s.state").toFile()
+        val bos = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(bos).use { it.writeInt(-1); it.writeInt(2_000_000_000); it.write(ByteArray(16)) }
+        f.writeBytes(bos.toByteArray())
+        assertNull(StateSyncEngine.readFile(f))
+    }
+
+    @Test fun inflateBombIsCapped() {
+        val f = Files.createTempDirectory("morpho-bomb").resolve("s.state").toFile()
+        val d = java.util.zip.Deflater()
+        d.setInput(ByteArray(40 * 1024 * 1024))
+        d.finish()
+        val out = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        while (!d.finished()) out.write(chunk, 0, d.deflate(chunk))
+        d.end()
+        val body = out.toByteArray()
+        val bos = java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(bos).use { it.writeInt(-1); it.writeInt(body.size); it.write(body) }
+        f.writeBytes(bos.toByteArray())
+        val r = StateSyncEngine.readFile(f)
+        assertEquals(true, r == null || r.isEmpty())
+    }
 }

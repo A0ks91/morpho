@@ -22,6 +22,7 @@ import java.util.zip.Inflater
     private val scope = CoroutineScope(DefaultMorphoDispatchers.io + SupervisorJob())
     private const val STATE_DIR = "morpho_state"
     private const val COMPRESSION_ENABLED = true
+    private const val MAX_STATE_BYTES = 32 * 1024 * 1024
 
     private val bufferThreadLocal = ThreadLocal<HashMap<String, ViewState>>()
     private val byteBufferThreadLocal = ThreadLocal<ByteArrayOutputStream>()
@@ -94,6 +95,8 @@ import java.util.zip.Inflater
                 val size = dis.readInt()
                 if (size == -1) {
                     val compressedSize = dis.readInt()
+                    // A corrupt size must not allocate blindly.
+                    if (compressedSize < 0 || compressedSize > file.length()) throw java.io.IOException("corrupt state size")
                     val compressed = ByteArray(compressedSize)
                     dis.readFully(compressed)
                     decompressState(compressed)
@@ -145,13 +148,14 @@ import java.util.zip.Inflater
     private fun decompressState(compressed: ByteArray): MutableMap<String, ViewState> {
         val inflater = Inflater()
         inflater.setInput(compressed)
-        val raw = ByteArrayOutputStream(compressed.size * 4)
+        val raw = ByteArrayOutputStream(minOf(compressed.size * 4, 1 shl 20))
         val buffer = ByteArray(4096)
         try {
             while (!inflater.finished()) {
                 val count = inflater.inflate(buffer)
                 if (count > 0) {
                     raw.write(buffer, 0, count)
+                    if (raw.size() > MAX_STATE_BYTES) throw java.util.zip.DataFormatException("State too large")
                 } else if (inflater.needsInput() || inflater.needsDictionary()) {
                     // Truncated or corrupt stream: no more output can ever arrive.
                     throw java.util.zip.DataFormatException("Truncated compressed state")
