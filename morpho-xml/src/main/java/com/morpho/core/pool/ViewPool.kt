@@ -497,6 +497,8 @@ public object ViewPool {
             view.setOnCheckedChangeListener(null)
             view.isChecked = false
         }
+        @Suppress("UNCHECKED_CAST")
+        (com.morpho.core.view.ViewFactoryRegistry.getAdapterByView(view) as? com.morpho.view.adapter.ViewAdapter<View>)?.resetForPool(view)
         // Two-way binding listeners (progress/rating): a recycled view must
         // not keep writing back into the binder scope it came from.
         if (view is android.widget.SeekBar) {

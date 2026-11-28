@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Pooled Chip and MaterialButton views no longer keep their icons from the previous screen (new `ViewAdapter.resetForPool` hook).
 - KSP: generated `PrecompiledBlueprints` is split into small private functions, so a large layout no longer hits the JVM 64 KB method limit.
 - The Gradle plugin quotes resource names that are Kotlin keywords (for example `fun` or `when`) in the generated table, so the generated file compiles.
 - A reused AppCompat Toolbar no longer keeps the old title, subtitle, menu items, navigation icon, logo or navigation description when the next layout does not set them.

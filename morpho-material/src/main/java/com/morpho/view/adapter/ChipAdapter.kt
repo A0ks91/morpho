@@ -98,6 +98,12 @@ private fun Chip.setCornerRadius(radius: Float) {
         blueprint.typedAttrs?.let { it.getString(Attr.CHIP_TEXT)?.let { t -> view.text = t } }
     }
 
+    override fun resetForPool(view: Chip) {
+        view.chipIcon = null
+        view.closeIcon = null
+        view.checkedIcon = null
+    }
+
     override fun reset(view: Chip) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)

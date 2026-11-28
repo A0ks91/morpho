@@ -70,6 +70,11 @@ import com.morpho.core.render.Attr
         }
     }
 
+    override fun resetForPool(view: MaterialButton) {
+        view.icon = null
+        view.strokeWidth = 0
+    }
+
     override fun reset(view: MaterialButton) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)

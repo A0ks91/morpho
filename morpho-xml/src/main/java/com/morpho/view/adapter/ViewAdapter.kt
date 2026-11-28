@@ -46,6 +46,12 @@ public interface ViewAdapter<T : View> {
     }
 
     /**
+     * Called by the view pool when a view of this adapter's class goes back to the pool, after the generic reset.
+     * Clears state only this adapter sets (a Material icon, say). Unlike [reset] it must never remove children.
+     */
+    public fun resetForPool(view: T) {}
+
+    /**
      * Resets a view for reuse (optional override).
      */
     public fun reset(view: T) {
