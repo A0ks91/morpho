@@ -223,9 +223,11 @@ internal fun RenderTextField(
     androidx.compose.material3.OutlinedTextField(
         value = value,
         onValueChange = {
-            value = it
-            spec.action?.let { a -> onAction("$a:$it") }
+            val next = if (spec.maxLength > 0 && it.length > spec.maxLength) it.take(spec.maxLength) else it
+            value = next
+            spec.action?.let { a -> onAction("$a:$next") }
         },
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard)),
         label = spec.hint?.let { hint -> { Text(hint) } },
         supportingText = (spec.error ?: spec.helper)?.let { msg -> { Text(msg) } },
         isError = spec.error != null,
@@ -266,6 +268,18 @@ internal fun RenderTextField(
         modifier = m,
     )
 }
+
+private fun keyboardTypeFor(kind: String): androidx.compose.ui.text.input.KeyboardType =
+    when (kind) {
+        "number" -> androidx.compose.ui.text.input.KeyboardType.Number
+        "decimal" -> androidx.compose.ui.text.input.KeyboardType.Decimal
+        "phone" -> androidx.compose.ui.text.input.KeyboardType.Phone
+        "email" -> androidx.compose.ui.text.input.KeyboardType.Email
+        "uri" -> androidx.compose.ui.text.input.KeyboardType.Uri
+        "password" -> androidx.compose.ui.text.input.KeyboardType.Password
+        "numberPassword" -> androidx.compose.ui.text.input.KeyboardType.NumberPassword
+        else -> androidx.compose.ui.text.input.KeyboardType.Text
+    }
 
 /**
  * Material icon path data (24x24, Apache-2.0), parsed once and drawn scaled; no icon library needed. Checked against the official

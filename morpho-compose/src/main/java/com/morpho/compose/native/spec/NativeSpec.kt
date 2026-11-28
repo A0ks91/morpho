@@ -74,6 +74,10 @@ public sealed interface NativeSpec {
         val suffix: String? = null,
         val search: Boolean = false,
         val passwordToggle: Boolean = false,
+        /** Keyboard kind from `inputType`: "number", "decimal", "phone", "email", "uri", "password", "numberPassword" or empty for text. */
+        val keyboard: String = "",
+        /** Longest text the field accepts (`maxLength`); 0 means no limit. */
+        val maxLength: Int = 0,
     ) : NativeSpec
 
     public data class RadioGroup(

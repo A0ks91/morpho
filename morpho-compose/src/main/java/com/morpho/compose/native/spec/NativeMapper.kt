@@ -76,6 +76,21 @@ public object NativeMapper {
         return if (style.isDefault || base is NativeSpec.Unsupported) base else NativeSpec.Styled(base, style)
     }
 
+    /** Keyboard kind for an `inputType` value such as `textEmailAddress` or `number|numberDecimal`; empty for plain text. */
+    @com.morpho.annot.MorphoInternalApi public fun keyboardKind(v: Any?): String {
+        val t = v?.toString()?.lowercase() ?: return ""
+        return when {
+            "numberpassword" in t -> "numberPassword"
+            "password" in t -> "password"
+            "emailaddress" in t -> "email"
+            "phone" in t -> "phone"
+            "uri" in t -> "uri"
+            "decimal" in t -> "decimal"
+            "number" in t -> "number"
+            else -> ""
+        }
+    }
+
     /** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */
     private fun insets(
         prefix: String,
@@ -208,6 +223,8 @@ public object NativeMapper {
                     password = a["inputType"]?.toString()?.lowercase()?.contains("password") == true,
                     singleLine = flag("singleLine"),
                     maxLines = dp(a["maxLines"]).toInt(),
+                    keyboard = keyboardKind(a["inputType"]),
+                    maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
                 )
             "CheckBox", "AppCompatCheckBox", "MaterialCheckBox" ->
                 NativeSpec.CheckBox(
@@ -307,6 +324,8 @@ public object NativeMapper {
                     password = fa["inputType"]?.toString()?.lowercase()?.contains("password") == true || a["endIconMode"] == "password_toggle",
                     singleLine = fa["singleLine"] == true || fa["singleLine"] == "true",
                     maxLines = dp(fa["maxLines"]).toInt(),
+                    keyboard = keyboardKind(fa["inputType"]),
+                    maxLength = dp(fa["maxLength"]).toInt().coerceAtLeast(0),
                     helper = a["helperText"]?.toString()?.takeIf { it.isNotEmpty() },
                     error = a["errorText"]?.toString()?.takeIf { it.isNotEmpty() },
                     prefix = a["prefixText"]?.toString()?.takeIf { it.isNotEmpty() },
