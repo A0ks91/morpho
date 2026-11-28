@@ -78,30 +78,18 @@ internal fun RenderStyled(
         sm = sm.onFocusChanged { foc.value = it.isFocused }.focusable()
     }
     val active =
-        buildSet {
-            addAll(st.staticStates)
-            if (pressed) add("pressed")
-            if (focused) add("focused")
+        if (st.stateBackgrounds.isEmpty()) {
+            emptySet()
+        } else {
+            buildSet {
+                addAll(st.staticStates)
+                if (pressed) add("pressed")
+                if (focused) add("focused")
+            }
         }
     val fill = StateSelector.pick(st.backgroundArgb, st.stateBackgrounds, active)
     if (st.gradient != null && fill == st.backgroundArgb) {
-        val rad = Math.toRadians(st.gradient.angle.toDouble())
-        val dx = Math.cos(rad).toFloat()
-        val dy = Math.sin(rad).toFloat()
-        sm =
-            sm.background(
-                object : androidx.compose.ui.graphics.ShaderBrush() {
-                    override fun createShader(size: androidx.compose.ui.geometry.Size) =
-                        androidx.compose.ui.graphics.LinearGradientShader(
-                            androidx.compose.ui.geometry
-                                .Offset(size.width / 2f * (1 - dx), size.height / 2f * (1 - dy)),
-                            androidx.compose.ui.geometry
-                                .Offset(size.width / 2f * (1 + dx), size.height / 2f * (1 + dy)),
-                            st.gradient.colors.map { Color(it) },
-                        )
-                },
-                shape,
-            )
+        sm = sm.background(remember(st.gradient) { st.gradient.toBrush() }, shape)
     } else if (fill != null) {
         sm = sm.background(Color(fill), shape)
     }
@@ -118,5 +106,21 @@ internal fun RenderStyled(
                     androidx.compose.ui.unit.LayoutDirection.Ltr
                 },
         ) { RenderSpec(spec.child, sm, onAction) }
+    }
+}
+
+/** One brush per gradient spec, so recomposition keeps the same modifier and skips a redraw. */
+private fun NativeSpec.Gradient.toBrush(): androidx.compose.ui.graphics.Brush {
+    val rad = Math.toRadians(angle.toDouble())
+    val dx = Math.cos(rad).toFloat()
+    val dy = Math.sin(rad).toFloat()
+    val argb = colors.map { Color(it) }
+    return object : androidx.compose.ui.graphics.ShaderBrush() {
+        override fun createShader(size: androidx.compose.ui.geometry.Size) =
+            androidx.compose.ui.graphics.LinearGradientShader(
+                androidx.compose.ui.geometry.Offset(size.width / 2f * (1 - dx), size.height / 2f * (1 - dy)),
+                androidx.compose.ui.geometry.Offset(size.width / 2f * (1 + dx), size.height / 2f * (1 + dy)),
+                argb,
+            )
     }
 }
