@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Module loading refuses a pinned hash that is not 64 hex digits, so it can never shape a file path.
 - Binding expressions nested deeper than 32 parentheses are rejected instead of overflowing the stack.
 - State files: a corrupt compressed size is rejected and inflated state is capped at 32 MB.
 - Compose constraint rules compile the edge-pair regex once, not on every key.

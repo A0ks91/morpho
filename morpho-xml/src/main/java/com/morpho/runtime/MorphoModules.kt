@@ -157,6 +157,8 @@ public object MorphoModules {
         require(name.matches(NAME)) { "Module name must match [A-Za-z0-9_.-]+: $name" }
         val app = context.applicationContext
         val expected = expectedSha256.trim().lowercase()
+        // The hash becomes part of a file name, so anything but 64 hex digits is refused up front.
+        require(expected.length == 64 && expected.all { it in '0'..'9' || it in 'a'..'f' }) { "Pinned SHA-256 must be 64 hex digits" }
 
         val dir = File(app.codeCacheDir, "morpho-modules").apply { mkdirs() }
         val copy = File(dir, "$name-$expected.${file.extension.ifEmpty { "jar" }}")

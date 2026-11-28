@@ -120,4 +120,10 @@ class MorphoModulesTest {
         assertTrue(m.newInstance(AdapterV2::class.java.name) is AdapterV2)
         assertSame(m, MorphoModules.get("m"))
     }
+
+    @Test fun nonHexPinnedHashIsRejectedBeforeAnyFileIsTouched() {
+        val (f, _) = file("v1-badpin")
+        val ex = runCatching { MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, "../../evil", sameLoader) }.exceptionOrNull()
+        assertTrue("expected IllegalArgumentException, got $ex", ex is IllegalArgumentException)
+    }
 }
