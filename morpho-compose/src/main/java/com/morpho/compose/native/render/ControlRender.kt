@@ -1,11 +1,15 @@
 package com.morpho.compose.nativeui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
@@ -104,17 +108,66 @@ internal fun RenderChipGroup(
     onAction: (String) -> Unit,
 ) {
     var checked by remember(spec) { mutableStateOf(spec.checked) }
-    androidx.compose.foundation.layout.FlowRow(m, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+    WrappingRow(m, gap = 8.dp) {
         spec.labels.forEachIndexed { i, label ->
-            androidx.compose.material3.FilterChip(
-                selected = i in checked,
-                onClick = {
-                    val on = i !in checked
-                    checked = if (spec.singleSelection) setOf(i) else if (on) checked + i else checked - i
-                    spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:$i" else "$a:$i:$on") }
-                },
-                label = { Text(label) },
-            )
+            val on = i in checked
+            val shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+            val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+            Box(
+                Modifier
+                    .clip(shape)
+                    .background(if (on) scheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
+                    .border(1.dp, if (on) androidx.compose.ui.graphics.Color.Transparent else scheme.outline, shape)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.Checkbox) {
+                        val next = !on
+                        checked = if (spec.singleSelection) setOf(i) else if (next) checked + i else checked - i
+                        spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:$i" else "$a:$i:$next") }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(label, color = if (on) scheme.onSecondaryContainer else scheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** Lays children out left to right and wraps to a new line when the width runs out (stable APIs only). */
+@Composable
+private fun WrappingRow(
+    modifier: Modifier,
+    gap: androidx.compose.ui.unit.Dp,
+    content: @Composable () -> Unit,
+) {
+    androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
+        val g = gap.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) }
+        val maxW = constraints.maxWidth
+        val rows = mutableListOf<MutableList<androidx.compose.ui.layout.Placeable>>()
+        var rowW = 0
+        for (p in placeables) {
+            val needed = if (rows.isEmpty() || rows.last().isEmpty()) p.width else rowW + g + p.width
+            if (rows.isEmpty() || needed > maxW) {
+                rows += mutableListOf(p)
+                rowW = p.width
+            } else {
+                rows.last() += p
+                rowW = needed
+            }
+        }
+        val rowHeights = rows.map { r -> r.maxOfOrNull { it.height } ?: 0 }
+        val width = (rows.maxOfOrNull { r -> r.sumOf { it.width } + g * (r.size - 1) } ?: 0).coerceIn(constraints.minWidth, maxOf(constraints.minWidth, maxW))
+        val height = (rowHeights.sum() + g * maxOf(0, rows.size - 1)).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            var y = 0
+            rows.forEachIndexed { ri, r ->
+                var x = 0
+                for (p in r) {
+                    p.placeRelative(x, y + (rowHeights[ri] - p.height) / 2)
+                    x += p.width + g
+                }
+                y += rowHeights[ri] + g
+            }
         }
     }
 }

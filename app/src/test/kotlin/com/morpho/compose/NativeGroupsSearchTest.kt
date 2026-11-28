@@ -11,6 +11,8 @@ import com.morpho.compose.nativeui.MorphoNative
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.compose.nativeui.NativeSpec
 import com.morpho.core.parser.MoshiStreamingParser
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -114,5 +116,17 @@ class NativeGroupsSearchTest {
         rule.onNodeWithText("One").performClick()
         rule.onNodeWithText("One").assertIsNotSelected()
         assertEquals(listOf("tag:1:true", "tag:0:false"), actions)
+    }
+
+    @Test fun manyChipsWrapOntoSeveralLinesInANarrowContainer() {
+        val kids = (1..6).joinToString(",") { """{"type":"Chip","attributes":{"text":"Chip number $it"}}""" }
+        val spec = map("""{"type":"ChipGroup","children":[$kids]}""")
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(220.dp)) { MorphoNative(spec) }
+        }
+        val tops = (1..6).map { rule.onNodeWithText("Chip number $it").fetchSemanticsNode().boundsInRoot.top }
+        assertTrue("chips should use more than one line: $tops", tops.distinct().size > 1)
+        val rights = (1..6).map { rule.onNodeWithText("Chip number $it").fetchSemanticsNode().boundsInRoot.right }
+        assertTrue("no chip may overflow the container", rights.all { it <= rule.density.run { 220.dp.toPx() } + 1f })
     }
 }
