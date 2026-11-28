@@ -32,6 +32,9 @@ public class MorphoMlParser : LayoutParser {
     ) {
         private var i = 0
 
+        // One lookup per distinct argument name instead of five set and map checks per argument.
+        private val routes = HashMap<String, Route>(32)
+
         fun document(): LayoutNode {
             skipTrivia()
             val node = node()
@@ -47,7 +50,7 @@ public class MorphoMlParser : LayoutParser {
             depth++
             try {
                 val name = identifier() ?: fail("Expected a view type such as Column or Text")
-                val b = NodeBuilder(MorphoMlVocabulary.typeFor(name))
+                val b = NodeBuilder(MorphoMlVocabulary.typeFor(name), routes)
                 MorphoMlVocabulary.defaultsFor(name)?.let { (k, v) -> b.attributes[k] = v }
                 skipTrivia()
                 if (peek() == '(') {
@@ -239,9 +242,16 @@ public class MorphoMlParser : LayoutParser {
         }
     }
 
+    /** Where one argument name goes, decided once per distinct name. */
+    private class Route(
+        val name: String,
+        val kind: Int,
+    )
+
     /** Routes each named argument to the right part of the node. */
     private class NodeBuilder(
         val type: String,
+        private val routes: HashMap<String, Route>,
     ) {
         val attributes = HashMap<String, Any>(8)
         var layoutParams: HashMap<String, Any>? = null
@@ -255,24 +265,29 @@ public class MorphoMlParser : LayoutParser {
             rawName: String,
             v: Any,
         ) {
-            val name = MorphoMlVocabulary.attrFor(rawName)
-            when {
-                name == "id" -> id = v.toString()
-                name == "contentDescription" -> accessibilityDescription = v.toString()
-                name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) ->
+            val route = routes[rawName] ?: routeFor(rawName).also { routes[rawName] = it }
+            val name = route.name
+            when (route.kind) {
+                K_ID -> id = v.toString()
+                K_DESC -> accessibilityDescription = v.toString()
+                K_PARAM ->
                     (
                         layoutParams
                             ?: HashMap<String, Any>().also { layoutParams = it }
                     )[name] =
                         v
-                name in MorphoMlVocabulary.EVENTS -> {
+                K_EVENT -> {
                     val text = v.toString()
                     val colon = text.indexOf(':')
                     val binding = if (colon < 0) ActionBinding(text) else ActionBinding(text.substring(0, colon), text.substring(colon + 1))
                     (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[name] = binding
                 }
-                v is String && v.contains("@{") -> (bindings ?: HashMap<String, String>().also { bindings = it })[name] = v
-                else -> attributes[name] = v
+                else ->
+                    if (v is String && v.contains("@{")) {
+                        (bindings ?: HashMap<String, String>().also { bindings = it })[name] = v
+                    } else {
+                        attributes[name] = v
+                    }
             }
         }
 
@@ -291,6 +306,24 @@ public class MorphoMlParser : LayoutParser {
 
     private companion object {
         const val EOF = '\u0000'
+
+        fun routeFor(rawName: String): Route {
+            val name = MorphoMlVocabulary.attrFor(rawName)
+            val kind =
+                when {
+                    name == "id" -> K_ID
+                    name == "contentDescription" -> K_DESC
+                    name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) -> K_PARAM
+                    name in MorphoMlVocabulary.EVENTS -> K_EVENT
+                    else -> K_ATTR
+                }
+            return Route(name, kind)
+        }
+        const val K_ID = 0
+        const val K_DESC = 1
+        const val K_PARAM = 2
+        const val K_EVENT = 3
+        const val K_ATTR = 4
     }
 }
 

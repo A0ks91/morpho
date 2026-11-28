@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- MorphoML parse and write are about 12% faster (argument names are routed once per distinct name; the writer no longer builds sorted lists), JSON parse about 7% to 11% faster (repeated keys and view types share one String). JVM numbers in docs/BENCHMARKS.md.
 - A pooled multi-colour progress indicator gets all its colours back on reset (it kept only the first).
 - docs/PERFORMANCE.md is marked as a dated history; current numbers live in docs/BENCHMARKS.md.
 - README: update paths (layout patches vs code modules), CLI, speed and docs index; API_REFERENCE: patches, deltas and CLI; RUNTIME_MODULES: loadSigned.

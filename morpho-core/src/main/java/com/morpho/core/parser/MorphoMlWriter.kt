@@ -34,18 +34,9 @@ public object MorphoMlWriter {
             wrote = true
         }
         n.id?.let { arg("id", text(it)) }
-        n.attributes
-            ?.entries
-            ?.sortedBy { it.key }
-            ?.forEach { (k, v) -> arg(k, scalar(v)) }
-        n.layoutParams
-            ?.entries
-            ?.sortedBy { it.key }
-            ?.forEach { (k, v) -> arg(k, scalar(v)) }
-        n.bindings
-            ?.entries
-            ?.sortedBy { it.key }
-            ?.forEach { (k, v) -> arg(k, quote(v)) }
+        n.attributes?.let { m -> forEachSorted(m) { k, v -> arg(k, scalar(v)) } }
+        n.layoutParams?.let { m -> forEachSorted(m) { k, v -> arg(k, scalar(v)) } }
+        n.bindings?.let { m -> forEachSorted(m) { k, v -> arg(k, quote(v)) } }
         n.interaction?.entries?.sortedBy { it.key }?.forEach { (k, b) ->
             arg(k, text(if (b.target != null) "${b.action}:${b.target}" else b.action))
         }
@@ -61,6 +52,22 @@ public object MorphoMlWriter {
             }
             if (pretty) indent(sb, depth)
             sb.append('}')
+        }
+    }
+
+    /** Visits entries in key order. One or two entries (the common case) need no sort and no list. */
+    private inline fun <V : Any> forEachSorted(
+        m: Map<String, V>,
+        action: (String, V) -> Unit,
+    ) {
+        when (m.size) {
+            0 -> {}
+            1 -> for ((k, v) in m) action(k, v)
+            else -> {
+                val keys = m.keys.toTypedArray()
+                keys.sort()
+                for (k in keys) action(k, m.getValue(k))
+            }
         }
     }
 
@@ -83,7 +90,7 @@ public object MorphoMlWriter {
         if (s.isEmpty() || s == "true" || s == "false" || s == "null" || s.contains("@{")) return quote(s)
         for (c in s) {
             if (!(
-                    c.isLetterOrDigit() ||
+                    (if (c.code < 128) (c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9') else c.isLetterOrDigit()) ||
                         c == '_' ||
                         c == '#' ||
                         c == '.' ||

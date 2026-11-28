@@ -20,8 +20,8 @@ Results land in `app/build/benchmark-results.md` (formats, import, compile, diff
 | 121 | JSON | 21726 | 122.3 | n/a |
 | 121 | MorphoML | 13780 | 210.9 | 172.9 |
 | 121 | MRPH binary | 4723 | 27.3 | 64.6 |
-| 601 | JSON | 108286 | 655.5 | n/a |
-| 601 | MorphoML | 68900 | 1057.6 | 900.9 |
+| 601 | JSON | 108286 | 611.6 | n/a |
+| 601 | MorphoML | 68900 | 930.1 | 801.2 |
 | 601 | MRPH binary | 23603 | 143.9 | 323.6 |
 
 Android layout XML import (602 nodes, 114538 bytes): 1333.7 us parse to LayoutNode
@@ -50,3 +50,6 @@ Bytes sent and end-to-end time are different numbers. Bytes were measured, not n
 - Frame timing and jank, Compose recomposition cost on a device. No Compose timing is claimed: the JVM cannot capture it reliably (pixel capture times out under Robolectric).
 - Dexloader loading a real dex file, and its startup cost.
 - Cold start and the baseline profile gain. The profile rules are handwritten and unmeasured. A Macrobenchmark module is not added.
+
+## Why MorphoML is bigger and slower than the binary form
+MorphoML is about 36% smaller than JSON (68,900 against 108,286 bytes) because it drops quotes and braces, but it is still text and repeats every attribute name on every node. The MRPH binary form (23,603 bytes) stores names once. MorphoML parses slower than JSON because JSON has a single-pass scanner tuned over several rounds, while MorphoML decides per argument where it goes and what type its value is. Before and after (601 nodes, same machine): MorphoML parse 1057.6 to 930.1 us, write 900.9 to 801.2 us; JSON parse 655.5 to 611.6 us (noise is a few percent). For the fastest load use the binary form.

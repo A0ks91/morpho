@@ -97,7 +97,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             if (!peekIs('}')) {
                 do {
                     when (readKey()) {
-                        "type" -> type = readString()
+                        "type" -> type = readShared()
                         "id" -> id = readString()
                         "persistence" -> persistence = PersistenceMode.valueOf(readString().uppercase())
                         "attributes" -> attributes = readMap()
@@ -347,9 +347,38 @@ import com.morpho.core.lifecycle.PersistenceMode
     }
 
     private fun readKey(): String {
-        val k = readString()
+        val k = readShared()
         expect(':')
         return k
+    }
+
+    // Keys and view types repeat on every node. A small direct-mapped table hands back the same String object
+    // (no new allocation, and its hash code is already cached for the map puts and the key switch).
+    private val shared = arrayOfNulls<String>(256)
+
+    private fun readShared(): String {
+        ws()
+        if (p >= n || s[p] != '"') fail("Expected a string")
+        val start = p + 1
+        var q = start
+        var h = 0
+        while (q < n) {
+            val c = s[q]
+            if (c == '"') {
+                val len = q - start
+                val slot = (h xor (h ushr 8)) and 255
+                val hit = shared[slot]
+                p = q + 1
+                if (hit != null && hit.length == len && s.regionMatches(start, hit, 0, len)) return hit
+                val r = s.substring(start, q)
+                shared[slot] = r
+                return r
+            }
+            if (c == '\\') return readString()
+            h = 31 * h + c.code
+            q++
+        }
+        return readString()
     }
 
     private fun readString(): String {
