@@ -136,6 +136,13 @@ class ComposeRenderTest {
         assertTrue(rule.onNodeWithText("tall").getBoundsInRoot().let { it.bottom.value - it.top.value } > 20f)
     }
 
+    @Test fun sliderWithBackwardsRangeAndEmptyTabsDoNotCrash() {
+        show("""{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
+            {"type":"SeekBar","attributes":{"valueFrom":50,"valueTo":20,"progress":30}},
+            {"type":"TabLayout"},{"type":"TextView","attributes":{"text":"alive"}}]}""")
+        rule.onNodeWithText("alive").assertIsDisplayed()
+    }
+
     @Test fun pagerShowsOnlyTheFirstPage() {
         show("""{"type":"ViewPager2","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
             {"type":"TextView","attributes":{"text":"page one"}},{"type":"TextView","attributes":{"text":"page two"}}]}""")

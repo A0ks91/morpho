@@ -502,6 +502,7 @@ internal fun RenderTabs(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
+    if (spec.tabs.isEmpty()) return
     var selected by remember(spec) { mutableStateOf(spec.selected) }
     val tabs: @Composable () -> Unit = {
         spec.tabs.forEachIndexed { i, label ->

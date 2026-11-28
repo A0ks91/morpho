@@ -225,14 +225,18 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                 )
-            "SeekBar", "Slider" ->
+            "SeekBar", "Slider" -> {
+                val from = dp(a["valueFrom"])
+                val to = dp(a["valueTo"]).takeIf { it > 0f } ?: dp(a["max"]).takeIf { it > 0f } ?: 100f
                 NativeSpec.Slider(
                     value = dp(a["progress"]).takeIf { it > 0f } ?: dp(a["value"]),
-                    valueFrom = dp(a["valueFrom"]),
-                    valueTo = dp(a["valueTo"]).takeIf { it > 0f } ?: dp(a["max"]).takeIf { it > 0f } ?: 100f,
+                    valueFrom = from,
+                    // An empty or backwards range would crash the Compose slider; keep a usable one.
+                    valueTo = if (to > from) to else from + 100f,
                     action = node.interaction?.get("onProgressChanged")?.action,
                     paddingDp = pad,
                 )
+            }
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
                 val max = dp(a["max"]).takeIf { it > 0f } ?: 100f
                 NativeSpec.Progress(
