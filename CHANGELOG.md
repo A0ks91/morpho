@@ -12,6 +12,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 - Rare attrs (Material, AppCompat, framework extras) are now looked up only for the attrs a node holds, and the matched handlers are remembered on the blueprint. JVM microbench, ns per apply for a blueprint inflated again: TextView 205 to about 80, MaterialButton 278 to about 20, TextInputLayout 559 to about 15. First inflate of a new blueprint is about equal to before.
 
 ### Added
+- `baselineAlignedChildIndex` also works on LinearLayoutCompat (the AppCompat set registers it), and a view that took the index is now pooled apart and reused for layouts that set it again (its old index must still fit the new children) instead of being dropped.
 - Compose native: ImageView `tint`, MaterialButton `backgroundTint` and `textColor`, and MaterialCardView `cardCornerRadius`, `radius` and `cardBackgroundColor` are now applied.
 - Compose native TabLayout: `tabMode=scrollable` uses a scrollable tab row, and TabItem children give the tab labels when there is no `tabs` attribute.
 - Compose native SearchView shows a drawn search icon and a clear button that empties the query (reports `action:`), and TextInputLayout `endIconMode=password_toggle` has an eye button that shows or hides the text.

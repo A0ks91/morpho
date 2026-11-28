@@ -43,6 +43,9 @@ import com.morpho.view.adapter.ViewAdapter
                 blueprint.type,
                 blueprint.id,
                 blueprint.persistence == PersistenceMode.PERSISTENT,
+                com.morpho.view.adapter.PostChildrenAttrs
+                    .wantedIndex(blueprint),
+                blueprint.children.size,
             )
 
         // Pooled-view fast path: keyed by MorphoTags, never the default tag

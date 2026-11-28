@@ -46,6 +46,9 @@ import com.morpho.view.adapter.ViewAdapter
     override fun register() {
         com.morpho.view.adapter.FamilyAttrs
             .register(com.morpho.view.adapter.AppCompatAttrRows.rows)
+        com.morpho.view.adapter.PostChildrenAttrs.registerBaselineIndex(androidx.appcompat.widget.LinearLayoutCompat::class.java) { v, i ->
+            (v as androidx.appcompat.widget.LinearLayoutCompat).baselineAlignedChildIndex = i
+        }
 
         fun reg(
             name: String,

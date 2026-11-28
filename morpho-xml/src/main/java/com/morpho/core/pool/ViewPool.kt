@@ -165,6 +165,8 @@ public object ViewPool {
         type: String,
         id: String? = null,
         isPersistent: Boolean = false,
+        baselineIndex: Int = -1,
+        childCount: Int = 0,
     ): View {
         if (isPersistent && id != null) {
             synchronized(persistentLock) { persistentPool[id] }?.let {
@@ -174,8 +176,13 @@ public object ViewPool {
             }
         }
 
-        val entry = typePool[type]
-        val view = entry?.poll()
+        // A layout that sets baselineAlignedChildIndex may reuse a view that already took one (its old index must still fit).
+        var view: View? = null
+        if (baselineIndex >= 0) {
+            val held = typePool[type + com.morpho.view.adapter.PostChildrenAttrs.poolKeySuffix]?.poll()
+            if (held != null && com.morpho.view.adapter.PostChildrenAttrs.heldIndex(held) < childCount) view = held
+        }
+        if (view == null) view = typePool[type]?.poll()
 
         if (view != null) {
             metrics.hits.incrementAndGet()
@@ -208,17 +215,12 @@ public object ViewPool {
         // the old hierarchy and the next acquire (review round 1 #11).
         (view.parent as? ViewGroup)?.removeView(view)
 
-        // A view that took baselineAlignedChildIndex cannot be reset (Android has no way back), so it is dropped.
-        if (com.morpho.view.adapter.PostChildrenAttrs
-                .shouldSkipPool(view)
-        ) {
-            return
-        }
-
         // Reset view state before returning to pool
         reset(view)
 
-        val entry = typePool.getOrPut(type) { retainCapacity().let { TypePoolEntry(it, Array(it) { null }) } }
+        // A view that took baselineAlignedChildIndex cannot be reset (Android has no way back), so it is pooled apart.
+        val key = if (com.morpho.view.adapter.PostChildrenAttrs.heldIndex(view) >= 0) type + com.morpho.view.adapter.PostChildrenAttrs.poolKeySuffix else type
+        val entry = typePool.getOrPut(key) { retainCapacity().let { TypePoolEntry(it, Array(it) { null }) } }
         if (!entry.offer(view)) {
             if (enableMetrics) metrics.evictions.incrementAndGet()
         }
