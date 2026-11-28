@@ -310,7 +310,56 @@ public object ViewPool {
     private fun fresh(view: View): View {
         view.background?.let { view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(it, view.backgroundTintList)) }
         if (view is android.widget.TextView) view.setTag(TEXT_DEFAULTS_TAG, TextDefaults(view))
+        when (view) {
+            is android.widget.RatingBar -> view.setTag(WIDGET_DEFAULTS_TAG, RatingDefaults(view))
+            is android.widget.ProgressBar -> view.setTag(WIDGET_DEFAULTS_TAG, ProgressDefaults(view))
+            is android.widget.ImageView -> view.setTag(WIDGET_DEFAULTS_TAG, ImageDefaults(view))
+        }
         return view
+    }
+
+    private interface WidgetDefaults { fun restore(v: View) }
+
+    /** Progress bar settings a fresh view came with; a recycled bar goes back to them. */
+    private class ProgressDefaults(v: android.widget.ProgressBar) : WidgetDefaults {
+        val max = v.max
+        val indeterminate = v.isIndeterminate
+        override fun restore(v: View) {
+            val p = v as android.widget.ProgressBar
+            if (p.isIndeterminate != indeterminate) p.isIndeterminate = indeterminate
+            if (p.max != max) p.max = max
+            if (p.progress != 0) p.progress = 0
+            if (p.secondaryProgress != 0) p.secondaryProgress = 0
+        }
+    }
+
+    /** Rating bar settings a fresh view came with. */
+    private class RatingDefaults(v: android.widget.RatingBar) : WidgetDefaults {
+        val stars = v.numStars
+        val step = v.stepSize
+        val indicator = v.isIndicator
+        override fun restore(v: View) {
+            val r = v as android.widget.RatingBar
+            if (r.numStars != stars) r.numStars = stars
+            r.stepSize = step
+            if (r.isIndicator != indicator) r.setIsIndicator(indicator)
+            if (r.rating != 0f) r.rating = 0f
+        }
+    }
+
+    /** Image view settings a fresh view came with. */
+    private class ImageDefaults(v: android.widget.ImageView) : WidgetDefaults {
+        val scale = v.scaleType
+        val adjust = v.adjustViewBounds
+        val maxW = v.maxWidth
+        val maxH = v.maxHeight
+        override fun restore(v: View) {
+            val i = v as android.widget.ImageView
+            if (i.scaleType != scale) i.scaleType = scale
+            if (i.adjustViewBounds != adjust) i.adjustViewBounds = adjust
+            if (i.maxWidth != maxW) i.maxWidth = maxW
+            if (i.maxHeight != maxH) i.maxHeight = maxH
+        }
     }
 
     /**
@@ -440,6 +489,7 @@ public object ViewPool {
             }
             view.setTag(com.morpho.core.bind.INVERSE_WATCHER_TAG, null)
         }
+        (view.getTag(WIDGET_DEFAULTS_TAG) as? WidgetDefaults)?.restore(view)
         if (view is android.widget.ImageView) {
             view.setImageDrawable(null)
         }
@@ -530,6 +580,7 @@ public data class PoolMetricsSnapshot(
 private const val ORIGINAL_LOOK_TAG = 0x7A0B1C61
 private const val OVERLAY_TAG = 0x7A0B1C63
 private const val TEXT_DEFAULTS_TAG = 0x7A0B1C64
+private const val WIDGET_DEFAULTS_TAG = 0x7A0B1C65
 
 /** The Activity (or other non-wrapper context) behind [c]; theme wrappers made per inflate are looked through. */
 internal fun ownerOf(c: Context): Context {

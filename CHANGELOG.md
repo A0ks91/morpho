@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- A recycled ProgressBar, RatingBar or ImageView goes back to the settings a fresh one has (max, progress, stars, step size, scale type, size limits), so one layout never leaks into the next.
 - The view pool now resets a recycled RecyclerView (data adapter, snap helper, spacing, item animator, fixed size, cache size). Before, only a test called this reset and recycled lists kept their old adapter and settings.
 - The `inputType` attr now knows textCapCharacters, textCapWords, textCapSentences, textAutoCorrect, textAutoComplete, textNoSuggestions, textVisiblePassword, textPostalAddress, textWebEmailAddress, textWebPassword, date and time (they were ignored).
 - A recycled TextView goes back to the text settings it was created with (max and min lines, hint, length limit, ellipsize, spacing, size, colors, font, shadow, input type, IME options, auto link, all caps). Before, these stayed from the previous layout.
