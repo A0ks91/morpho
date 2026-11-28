@@ -61,7 +61,12 @@ public object AndroidXmlImporter {
         throw IllegalArgumentException("Invalid layout XML: $msg (line $line)")
     }
 
-    private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '_' || c == ':' || c == '.' || c == '-'
+    // ASCII first: the Unicode tables are only consulted for non-ASCII characters.
+    private fun isNameChar(c: Char): Boolean =
+        if (c.code < 128) (c in 'a'..'z') || (c in 'A'..'Z') || (c in '0'..'9') || c == '_' || c == ':' || c == '.' || c == '-' else c.isLetterOrDigit()
+
+    private fun isSpace(c: Char): Boolean =
+        if (c.code < 128) c == ' ' || c == '\n' || c == '\t' || c == '\r' || c == '\u000B' || c == '\u000C' || (c in '\u001C'..'\u001F') else c.isWhitespace()
 
     /** Hand-written single-pass scanner: no pull-parser objects, names and values are cut straight from the text. */
     private fun run(s: String): Result {
@@ -148,7 +153,7 @@ public object AndroidXmlImporter {
                 }
             var selfClose = false
             while (true) {
-                while (i < n && s[i].isWhitespace()) i++
+                while (i < n && isSpace(s[i])) i++
                 if (i >= n) fail("unterminated tag <$tag>", s, i)
                 val ch = s[i]
                 if (ch == '>') {
@@ -168,10 +173,10 @@ public object AndroidXmlImporter {
                 while (i < n && isNameChar(s[i])) i++
                 if (i == an) fail("bad attribute in <$tag>", s, i)
                 val rawName = s.substring(an, i)
-                while (i < n && s[i].isWhitespace()) i++
+                while (i < n && isSpace(s[i])) i++
                 if (i >= n || s[i] != '=') fail("attribute $rawName has no value", s, i)
                 i++
-                while (i < n && s[i].isWhitespace()) i++
+                while (i < n && isSpace(s[i])) i++
                 if (i >= n || (s[i] != '"' && s[i] != '\'')) fail("attribute $rawName is not quoted", s, i)
                 val q = s[i]
                 val vs = i + 1
