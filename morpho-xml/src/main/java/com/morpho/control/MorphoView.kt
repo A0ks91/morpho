@@ -16,7 +16,7 @@ import com.morpho.view.adapter.ViewAdapter
  * attributes by name with the same handling the inflater uses, and attach listeners.
  */
 public object MorphoView {
-    private const val KEY_OVERRIDES = 0x2468ACE1
+    internal const val KEY_OVERRIDES = 0x2468ACE1
 
     /** Finds the view whose layout `id` is [id] under [root] (including [root] itself). */
     @JvmStatic

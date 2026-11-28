@@ -334,6 +334,8 @@ public object ViewPool {
         // stale click listener (ghost taps), text, padding or background from
         // the layout it came from.
         view.tag = null
+        // Values set with MorphoView.set belong to the screen the view came from (checked first: setTag(null) would allocate).
+        if (view.getTag(com.morpho.control.MorphoView.KEY_OVERRIDES) != null) view.setTag(com.morpho.control.MorphoView.KEY_OVERRIDES, null)
         com.morpho.core.inflate.MorphoTags
             .clear(view)
         // First: some Material setters (MaterialButton.setCheckable) do nothing once the background is cleared below.

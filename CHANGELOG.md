@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- A recycled view no longer keeps values set with `MorphoView.set` on the screen it came from (`MorphoView.get` returned the old value).
 - `MorphoEngine.clearCache()` now also clears the compiled layouts kept for async inflate (it served the old layout after a clear). Layout streams are closed on a cache hit too (they were left open).
 - Bound text no longer rewrites a TextView when the bound value equals what it already shows. This keeps the cursor in place while typing in a two-way bound EditText and stops extra text watcher calls.
 - `layout_margin` together with a single side (for example `layout_marginTop`) now keeps `layout_margin` on the other sides; they were set to 0.
