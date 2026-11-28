@@ -25,7 +25,7 @@ internal class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
             else parseOrientation(blueprint.getStringAttr(Attr.ORIENTATION) ?: "")
         }
         // AppBarLayout is always vertical and throws on a horizontal orientation (the default here).
-        if (view !is com.google.android.material.appbar.AppBarLayout) view.orientation = orientation
+        if (!isVerticalOnly(view)) view.orientation = orientation
 
         view.gravity = blueprint.getIntAttr(Attr.GRAVITY, -1).let {
             if (it != -1) it
@@ -35,4 +35,14 @@ internal class LinearLayoutAdapter : ViewAdapter<LinearLayout> {
 
     private fun parseOrientation(value: String): Int =
         ORIENTATION_MAP[value.lowercase()] ?: LinearLayout.HORIZONTAL
+}
+
+/** True for a LinearLayout subclass that is always vertical and throws on a horizontal orientation (Material's AppBarLayout). Matched by class name so core needs no Material dependency. */
+private fun isVerticalOnly(view: LinearLayout): Boolean {
+    var c: Class<*>? = view.javaClass
+    while (c != null && c != LinearLayout::class.java) {
+        if (c.name == "com.google.android.material.appbar.AppBarLayout") return true
+        c = c.superclass
+    }
+    return false
 }

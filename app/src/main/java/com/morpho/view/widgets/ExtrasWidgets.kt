@@ -7,7 +7,6 @@ import com.google.android.flexbox.FlexboxLayout
 import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.view.adapter.*
 import com.morpho.view.adapter.CardViewAdapter
-import com.morpho.view.adapter.ComposeViewAdapter
 import com.morpho.view.adapter.ConstraintLayoutAdapter
 import com.morpho.view.adapter.CoordinatorLayoutAdapter
 import com.morpho.view.adapter.ViewAdapter
@@ -32,7 +31,6 @@ internal object ExtrasWidgets : WidgetSet {
         reg("CoordinatorLayout", CoordinatorLayoutAdapter())
         reg("ViewPager2", ViewPager2Adapter())
         reg("CardView", CardViewAdapter())
-        reg("ComposeView", ComposeViewAdapter())
         reg("Guideline", guidelineAdapter())
         reg("Barrier", BarrierAdapter())
         reg("FlexboxLayout", FlexboxLayoutAdapter())

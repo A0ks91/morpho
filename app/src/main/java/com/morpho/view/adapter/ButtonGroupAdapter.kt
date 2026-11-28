@@ -1,0 +1,23 @@
+package com.morpho.view.adapter
+
+import android.content.Context
+import com.google.android.material.button.MaterialButtonGroup
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.render.Attr
+
+/** `MaterialButtonGroup` and `MaterialButtonToggleGroup`: orientation, plus singleSelection and selectionRequired on the toggle group. */
+internal class ButtonGroupAdapter<T : MaterialButtonGroup>(private val create: (Context) -> T) : ViewAdapter<T> {
+    private val linear = LinearLayoutAdapter()
+    override fun createView(context: Context): T = create(context)
+    override fun applyAttributes(view: T, blueprint: ViewBlueprint) {
+        linear.applyAttributes(view, blueprint)
+        if (view is MaterialButtonToggleGroup) {
+            blueprint.flag(Attr.SINGLE_SELECTION)?.let { view.isSingleSelection = it }
+            blueprint.flag(Attr.SELECTION_REQUIRED)?.let { view.isSelectionRequired = it }
+        }
+    }
+    override fun reset(view: T) {
+        if (view is MaterialButtonToggleGroup) { view.isSingleSelection = false; view.isSelectionRequired = false; view.clearChecked() }
+    }
+}

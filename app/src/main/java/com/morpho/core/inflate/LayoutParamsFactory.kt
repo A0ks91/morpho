@@ -5,7 +5,6 @@ import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
-import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.morpho.core.parser.LayoutParamsBlueprint
 
 /**
@@ -22,7 +21,6 @@ internal object LayoutParamsFactory {
                 it.weight = bp.weight
                 it.gravity = bp.gravity
             }
-            is CoordinatorLayout -> CoordinatorLayout.LayoutParams(bp.width, bp.height).also { it.gravity = bp.gravity }
             is FrameLayout -> FrameLayout.LayoutParams(bp.width, bp.height).also { it.gravity = bp.gravity }
             is RelativeLayout -> RelativeLayout.LayoutParams(bp.width, bp.height).also { applyRelative(it, extras, idOf) }
             is GridLayout -> GridLayout.LayoutParams(spec(extras, "row", "rowspan"), spec(extras, "column", "columnspan")).also {
