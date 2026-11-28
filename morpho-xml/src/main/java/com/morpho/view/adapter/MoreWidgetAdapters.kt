@@ -105,8 +105,11 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public class SubclassAdapter<B : View, T : B>(
     private val create: (Context) -> T,
     private val base: ViewAdapter<B>,
+    private val overlay: ((ViewBlueprint) -> Int)? = null,
 ) : ViewAdapter<T> {
     override fun createView(context: Context): T = create(context)
+
+    override fun constructionOverlay(blueprint: ViewBlueprint): Int = overlay?.invoke(blueprint) ?: 0
 
     override fun applyAttributes(
         view: T,

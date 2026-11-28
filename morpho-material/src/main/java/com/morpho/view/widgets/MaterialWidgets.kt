@@ -144,7 +144,7 @@ import com.morpho.view.adapter.ViewAdapter
                 .NavigationRailViewAdapter(),
         )
         reg("CollapsingToolbarLayout", SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()))
-        reg("BottomAppBar", SubclassAdapter(::BottomAppBar, ToolbarAdapter()))
+        reg("BottomAppBar", SubclassAdapter(::BottomAppBar, ToolbarAdapter(), ConstructionOverlays::bottomAppBar))
         reg("MaterialSwitch", SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()))
         reg("LinearProgressIndicator", SubclassAdapter(::DelayedLinearProgress, ProgressBarAdapter()))
         reg("CircularProgressIndicator", SubclassAdapter(::DelayedCircularProgress, ProgressBarAdapter()))

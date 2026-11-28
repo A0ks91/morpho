@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme overlays for attrs Material reads only in the view constructor. Each overlay re-points the view's default style at a copy that sets just the attrs the layout asked for. -->
+<resources>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.Shadowtrue" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.Shadowtrue</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.Shadowtrue" parent="Widget.Material3.BottomAppBar">
+        <item name="addElevationShadow">true</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.FabElevationtrue" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.FabElevationtrue</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.FabElevationtrue" parent="Widget.Material3.BottomAppBar">
+        <item name="removeEmbeddedFabElevation">true</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.Shadowfalse" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.Shadowfalse</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.Shadowfalse" parent="Widget.Material3.BottomAppBar">
+        <item name="addElevationShadow">false</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.FabElevationfalse" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.FabElevationfalse</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.FabElevationfalse" parent="Widget.Material3.BottomAppBar">
+        <item name="removeEmbeddedFabElevation">false</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.Shadowtrue.FabElevationtrue" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.Shadowtrue.FabElevationtrue</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.Shadowtrue.FabElevationtrue" parent="Widget.Material3.BottomAppBar">
+        <item name="addElevationShadow">true</item>
+        <item name="removeEmbeddedFabElevation">true</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.Shadowtrue.FabElevationfalse" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.Shadowtrue.FabElevationfalse</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.Shadowtrue.FabElevationfalse" parent="Widget.Material3.BottomAppBar">
+        <item name="addElevationShadow">true</item>
+        <item name="removeEmbeddedFabElevation">false</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.Shadowfalse.FabElevationtrue" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.Shadowfalse.FabElevationtrue</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.Shadowfalse.FabElevationtrue" parent="Widget.Material3.BottomAppBar">
+        <item name="addElevationShadow">false</item>
+        <item name="removeEmbeddedFabElevation">true</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.BottomAppBar.Shadowfalse.FabElevationfalse" parent="">
+        <item name="bottomAppBarStyle">@style/Widget.Morpho.BottomAppBar.Shadowfalse.FabElevationfalse</item>
+    </style>
+    <style name="Widget.Morpho.BottomAppBar.Shadowfalse.FabElevationfalse" parent="Widget.Material3.BottomAppBar">
+        <item name="addElevationShadow">false</item>
+        <item name="removeEmbeddedFabElevation">false</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.NavigationRail.Scrollingtrue" parent="">
+        <item name="navigationRailStyle">@style/Widget.Morpho.NavigationRail.Scrollingtrue</item>
+    </style>
+    <style name="Widget.Morpho.NavigationRail.Scrollingtrue" parent="Widget.Material3.NavigationRailView">
+        <item name="scrollingEnabled">true</item>
+    </style>
+    <style name="ThemeOverlay.Morpho.NavigationRail.Scrollingfalse" parent="">
+        <item name="navigationRailStyle">@style/Widget.Morpho.NavigationRail.Scrollingfalse</item>
+    </style>
+    <style name="Widget.Morpho.NavigationRail.Scrollingfalse" parent="Widget.Material3.NavigationRailView">
+        <item name="scrollingEnabled">false</item>
+    </style>
+</resources>

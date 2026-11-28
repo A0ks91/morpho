@@ -167,6 +167,7 @@ public object ViewPool {
         isPersistent: Boolean = false,
         baselineIndex: Int = -1,
         childCount: Int = 0,
+        overlay: Int = 0,
     ): View {
         if (isPersistent && id != null) {
             synchronized(persistentLock) { persistentPool[id] }?.let {
@@ -177,11 +178,13 @@ public object ViewPool {
         }
 
         // A layout that sets baselineAlignedChildIndex reuses a view that already holds exactly that index.
+        // A construction-time overlay (see ViewAdapter.constructionOverlay) gets its own pool, so reuse never mixes values.
+        val base = if (overlay != 0) "$type~o$overlay" else type
         var view: View? = null
         if (baselineIndex in 0 until childCount) {
-            view = typePool[com.morpho.view.adapter.PostChildrenAttrs.poolKey(type, baselineIndex)]?.poll()
+            view = typePool[com.morpho.view.adapter.PostChildrenAttrs.poolKey(base, baselineIndex)]?.poll()
         }
-        if (view == null) view = typePool[type]?.poll()
+        if (view == null) view = typePool[base]?.poll()
 
         if (view != null) {
             metrics.hits.incrementAndGet()
@@ -190,7 +193,10 @@ public object ViewPool {
 
         metrics.misses.incrementAndGet()
         val createdView =
-            (ViewFactoryRegistry.getAdapterOrFallback(type))?.createView(context)?.let { fresh(it) }
+            (ViewFactoryRegistry.getAdapterOrFallback(type))
+                ?.createView(if (overlay != 0) android.view.ContextThemeWrapper(context, overlay) else context)
+                ?.also { if (overlay != 0) it.setTag(OVERLAY_TAG, overlay) }
+                ?.let { fresh(it) }
                 ?: throw IllegalArgumentException("No adapter registered for type: $type")
 
         // If persistent, store in persistent pool
@@ -221,7 +227,9 @@ public object ViewPool {
 
         // A view that took baselineAlignedChildIndex cannot be reset (Android has no way back), so it is pooled under that exact index.
         val held = com.morpho.view.adapter.PostChildrenAttrs.heldIndex(view)
-        val key = if (held >= 0) com.morpho.view.adapter.PostChildrenAttrs.poolKey(type, held) else type
+        val ov = view.getTag(OVERLAY_TAG) as? Int ?: 0
+        val base = if (ov != 0) "$type~o$ov" else type
+        val key = if (held >= 0) com.morpho.view.adapter.PostChildrenAttrs.poolKey(base, held) else base
         val entry = typePool.getOrPut(key) { retainCapacity().let { TypePoolEntry(it, Array(it) { null }) } }
         if (!entry.offer(view)) {
             if (enableMetrics) metrics.evictions.incrementAndGet()
@@ -419,3 +427,4 @@ public data class PoolMetricsSnapshot(
 )
 
 private const val ORIGINAL_LOOK_TAG = 0x7A0B1C2E
+private const val OVERLAY_TAG = 0x7A0B1C41

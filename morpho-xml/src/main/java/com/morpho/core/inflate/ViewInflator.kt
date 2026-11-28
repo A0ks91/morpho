@@ -46,6 +46,7 @@ import com.morpho.view.adapter.ViewAdapter
                 com.morpho.view.adapter.PostChildrenAttrs
                     .wantedIndex(blueprint),
                 blueprint.children.size,
+                ViewFactoryRegistry.getAdapterOrFallback(blueprint.type)?.constructionOverlay(blueprint) ?: 0,
             )
 
         // Pooled-view fast path: keyed by MorphoTags, never the default tag

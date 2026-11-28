@@ -204,6 +204,7 @@ import com.morpho.core.render.Attr
         row<com.google.android.material.navigation.NavigationBarView, Boolean>(Attr.S2_LABEL_FONT_SCALING_ENABLED, flag, { null }, { v, x -> v.setLabelFontScalingEnabled(x) }),
         row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.S2_ACTIVE_INDICATOR_LABEL_PADDING, int, { it.activeIndicatorLabelPadding }, { v, x -> v.activeIndicatorLabelPadding = x }),
         row<com.google.android.material.navigation.NavigationBarView, Int>(Attr.S2_ICON_LABEL_HORIZONTAL_SPACING, int, { it.iconLabelHorizontalSpacing }, { v, x -> v.iconLabelHorizontalSpacing = x }),
+        row<com.google.android.material.navigation.NavigationBarView, Boolean>(Attr.S9_MEASURE_BOTTOM_PADDING_FROM_LABEL_BASELINE, flag, { false }, { v, x -> (v.menuView as? com.google.android.material.navigation.NavigationBarMenuView)?.setMeasurePaddingFromLabelBaseline(x) }),
             row<MaterialToolbar, Boolean>(Attr.TITLE_CENTERED, flag, { it.isTitleCentered }, { v, x -> v.isTitleCentered = x }),
             row<FloatingActionButton, Int>(Attr.FAB_MAX_IMAGE_SIZE, int, { null }, { v, x -> v.setMaxImageSize(x) }),
             row<AppBarLayout, Boolean>(Attr.APPBAR_LIFT_ON_SCROLL, flag, { null }, { v, x -> v.isLiftOnScroll = x }),

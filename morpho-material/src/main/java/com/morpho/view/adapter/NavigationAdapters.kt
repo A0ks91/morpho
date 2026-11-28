@@ -31,6 +31,8 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public class NavigationRailViewAdapter : ViewAdapter<NavigationRailView> {
     override fun createView(context: Context): NavigationRailView = NavigationRailView(context)
 
+    override fun constructionOverlay(blueprint: ViewBlueprint): Int = ConstructionOverlays.rail(blueprint)
+
     override fun applyAttributes(
         view: NavigationRailView,
         blueprint: ViewBlueprint,

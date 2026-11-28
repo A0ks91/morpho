@@ -16,6 +16,12 @@ public interface ViewAdapter<T : View> {
     public fun createView(context: Context): T
 
     /**
+     * A theme overlay (style resource id) the view must be created under, for attrs the view only reads in its constructor
+     * (Android has no setter). 0 means none. The pool keeps one set of views per overlay, so a reused view always has the right values.
+     */
+    public fun constructionOverlay(blueprint: ViewBlueprint): Int = 0
+
+    /**
      * Applies attributes from the blueprint to the view.
      * Default applies the common attributes; adapters override to add
      * type-specific handling. (Previously routed to DirectAttributeSetters,
