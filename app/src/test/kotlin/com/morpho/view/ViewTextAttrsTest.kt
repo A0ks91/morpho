@@ -79,4 +79,20 @@ class ViewTextAttrsTest {
         assertFalse(v.isVerticalScrollBarEnabled)
         assertFalse(v.isHorizontalScrollBarEnabled)
     }
+
+    @Test fun scrollbarAndAccessibilitySweep() {
+        val v = text(mapOf(
+            "fadeScrollbars" to false, "scrollbarSize" to 9, "scrollbarDefaultDelayBeforeFade" to 700,
+            "verticalScrollbarPosition" to "left", "accessibilityLiveRegion" to "polite", "isScrollContainer" to true,
+            "forceDarkAllowed" to false, "defaultFocusHighlightEnabled" to false,
+        ))
+        assertEquals(false, v.isScrollbarFadingEnabled)
+        assertEquals(9, v.scrollBarSize)
+        assertEquals(700, v.scrollBarDefaultDelayBeforeFade)
+        assertEquals(1, v.verticalScrollbarPosition)
+        assertEquals(1, v.accessibilityLiveRegion)
+        // isScrollContainer only reads true once the view is attached to a window, so it is not asserted here.
+        assertEquals(false, v.isForceDarkAllowed)
+        assertEquals(false, v.defaultFocusHighlightEnabled)
+    }
 }

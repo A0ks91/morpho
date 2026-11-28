@@ -262,6 +262,14 @@ public object Attr {
     public const val V_AUTOFILL_HINTS: Int = 1956
     public const val V_IMPORTANT_FOR_AUTOFILL: Int = 1957
     public const val V_SCROLLBARS: Int = 1958
+    public const val V_FADE_SCROLLBARS: Int = 1959
+    public const val V_SCROLLBAR_SIZE: Int = 1960
+    public const val V_SCROLLBAR_FADE_DELAY: Int = 1961
+    public const val V_VERTICAL_SCROLLBAR_POSITION: Int = 1962
+    public const val V_FORCE_DARK_ALLOWED: Int = 1963
+    public const val V_ACCESSIBILITY_LIVE_REGION: Int = 1964
+    public const val V_SCROLL_CONTAINER: Int = 1965
+    public const val V_DEFAULT_FOCUS_HIGHLIGHT: Int = 1966
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1204,6 +1212,14 @@ public object Attr {
             V_AUTOFILL_HINTS to "autofillHints",
             V_IMPORTANT_FOR_AUTOFILL to "importantForAutofill",
             V_SCROLLBARS to "scrollbars",
+            V_FADE_SCROLLBARS to "fadeScrollbars",
+            V_SCROLLBAR_SIZE to "scrollbarSize",
+            V_SCROLLBAR_FADE_DELAY to "scrollbarDefaultDelayBeforeFade",
+            V_VERTICAL_SCROLLBAR_POSITION to "verticalScrollbarPosition",
+            V_FORCE_DARK_ALLOWED to "forceDarkAllowed",
+            V_ACCESSIBILITY_LIVE_REGION to "accessibilityLiveRegion",
+            V_SCROLL_CONTAINER to "isScrollContainer",
+            V_DEFAULT_FOCUS_HIGHLIGHT to "defaultFocusHighlightEnabled",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
