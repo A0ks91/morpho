@@ -77,6 +77,18 @@ import java.util.concurrent.ConcurrentHashMap
             ?.let { names[it] } ?: bp.string(id)?.trim()?.toIntOrNull()
     }
 
+/** A flag attr: names joined with `|` are OR-ed (`beginning|end`), a plain number is taken as is, unknown names make the attr skipped. */
+@com.morpho.annot.MorphoInternalApi public fun flags(names: Map<String, Int>): (ViewBlueprint, Int) -> Int? =
+    { bp, id ->
+        val raw = bp.string(id)?.trim()
+        raw?.toIntOrNull() ?: raw?.split('|')?.map { names[it.trim().lowercase().replace("_", "")] }?.takeIf { l -> l.isNotEmpty() && l.all { it != null } }?.fold(0) { acc, f -> acc or f!! }
+    }
+
+/** A BCP 47 language tag such as `ar-EG`, parsed to a Locale. */
+@com.morpho.annot.MorphoInternalApi public val locale: (ViewBlueprint, Int) -> java.util.Locale? = { bp, id ->
+    bp.string(id)?.trim()?.takeIf { it.isNotEmpty() }?.let { java.util.Locale.forLanguageTag(it.replace('_', '-')) }
+}
+
 @com.morpho.annot.MorphoInternalApi public val text: (ViewBlueprint, Int) -> CharSequence? = { bp, id -> bp.string(id) }
 
 @com.morpho.annot.MorphoInternalApi public val scaleTypes: Map<String, ImageView.ScaleType> =

@@ -14,6 +14,18 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public object CoreAttrRows {
     public val rows: List<FamilyAttr<*, *>> =
         listOf(
+        row<android.widget.LinearLayout, Float>(Attr.S5_WEIGHT_SUM, flt, { it.weightSum }, { v, x -> v.weightSum = x }),
+        row<android.widget.LinearLayout, Boolean>(Attr.S5_BASELINE_ALIGNED, flag, { it.isBaselineAligned }, { v, x -> v.isBaselineAligned = x }),
+        row<android.widget.LinearLayout, Boolean>(Attr.S5_MEASURE_WITH_LARGEST_CHILD, flag, { it.isMeasureWithLargestChildEnabled }, { v, x -> v.isMeasureWithLargestChildEnabled = x }),
+        row<android.widget.LinearLayout, Int>(Attr.S5_DIVIDER_PADDING, int, { it.dividerPadding }, { v, x -> v.dividerPadding = x }),
+        row<android.widget.LinearLayout, Int>(Attr.S5_SHOW_DIVIDERS, flags(mapOf("none" to 0, "beginning" to 1, "middle" to 2, "end" to 4)), { it.showDividers }, { v, x -> v.showDividers = x }),
+        row<android.widget.TextView, Int>(Attr.S5_AUTO_SIZE_TEXT_TYPE, named(mapOf("none" to 0, "uniform" to 1)), { it.autoSizeTextType }, { v, x -> v.setAutoSizeTextTypeWithDefaults(x) }),
+        row<android.widget.TextView, Int>(Attr.S5_AUTO_SIZE_MIN_TEXT_SIZE, int, { it.autoSizeMinTextSize }, { v, x -> autoSize(v, min = x) }),
+        row<android.widget.TextView, Int>(Attr.S5_AUTO_SIZE_MAX_TEXT_SIZE, int, { it.autoSizeMaxTextSize }, { v, x -> autoSize(v, max = x) }),
+        row<android.widget.TextView, Int>(Attr.S5_AUTO_SIZE_STEP_GRANULARITY, int, { it.autoSizeStepGranularity }, { v, x -> autoSize(v, step = x) }),
+        row<android.widget.TextView, Int>(Attr.S5_FIRST_BASELINE_TO_TOP_HEIGHT, int, { it.firstBaselineToTopHeight }, { v, x -> v.firstBaselineToTopHeight = x }),
+        row<android.widget.TextView, Int>(Attr.S5_LAST_BASELINE_TO_BOTTOM_HEIGHT, int, { it.lastBaselineToBottomHeight }, { v, x -> v.lastBaselineToBottomHeight = x }),
+        row<android.widget.TextView, java.util.Locale>(Attr.S5_TEXT_LOCALE, locale, { it.textLocale }, { v, x -> v.textLocale = x }),
             row<android.view.ViewStub, String>(Attr.STUB_LAYOUT, { bp, id -> bp.string(id) }, { null }, { v, x ->
                 com.morpho.core.render.MorphoResources
                     .idOf(v.context, x, "layout")
@@ -72,4 +84,22 @@ import com.morpho.core.render.Attr
                     null
             }),
         ).also { l -> l.filter { it.type == CompoundButton::class.java }.forEach { it.priority = 10 } }
+}
+
+/**
+ * Uniform auto-sizing needs min, max and step in one call, and the three attrs arrive one by one. Each one is applied on top of the
+ * current values, with the framework defaults (12sp, 112sp, 1px) for the ones not given yet, so the attr order does not matter.
+ */
+private fun autoSize(
+    v: TextView,
+    min: Int? = null,
+    max: Int? = null,
+    step: Int? = null,
+) {
+    val sp = v.resources.displayMetrics.scaledDensity
+    val uniform = v.autoSizeTextType == TextView.AUTO_SIZE_TEXT_TYPE_UNIFORM
+    val lo = min ?: if (uniform && v.autoSizeMinTextSize > 0) v.autoSizeMinTextSize else (12 * sp).toInt()
+    val hi = max ?: if (uniform && v.autoSizeMaxTextSize > 0) v.autoSizeMaxTextSize else maxOf(lo, (112 * sp).toInt())
+    val st = step ?: if (uniform && v.autoSizeStepGranularity > 0) v.autoSizeStepGranularity else 1
+    v.setAutoSizeTextTypeUniformWithConfiguration(minOf(lo, hi), hi, st, android.util.TypedValue.COMPLEX_UNIT_PX)
 }

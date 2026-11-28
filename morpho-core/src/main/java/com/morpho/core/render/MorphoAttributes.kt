@@ -226,6 +226,18 @@ public object Attr {
     public const val ICON_SIZE: Int = 1308
     public const val FAB_SIZE: Int = 1309
     public const val SHAPE_APPEARANCE: Int = 1310
+    public const val S5_WEIGHT_SUM: Int = 1868
+    public const val S5_BASELINE_ALIGNED: Int = 1869
+    public const val S5_MEASURE_WITH_LARGEST_CHILD: Int = 1871
+    public const val S5_DIVIDER_PADDING: Int = 1872
+    public const val S5_SHOW_DIVIDERS: Int = 1873
+    public const val S5_AUTO_SIZE_TEXT_TYPE: Int = 1874
+    public const val S5_AUTO_SIZE_MIN_TEXT_SIZE: Int = 1875
+    public const val S5_AUTO_SIZE_MAX_TEXT_SIZE: Int = 1876
+    public const val S5_AUTO_SIZE_STEP_GRANULARITY: Int = 1877
+    public const val S5_FIRST_BASELINE_TO_TOP_HEIGHT: Int = 1878
+    public const val S5_LAST_BASELINE_TO_BOTTOM_HEIGHT: Int = 1879
+    public const val S5_TEXT_LOCALE: Int = 1880
     public const val S4B_SWITCH_PADDING: Int = 1863
     public const val S4B_SWITCH_MIN_WIDTH: Int = 1864
     public const val S4B_THUMB_TEXT_PADDING: Int = 1865
@@ -1078,6 +1090,18 @@ public object Attr {
             ICON_SIZE to "iconSize",
             FAB_SIZE to "fabSize",
             SHAPE_APPEARANCE to "shapeAppearance",
+            S5_WEIGHT_SUM to "weightSum",
+            S5_BASELINE_ALIGNED to "baselineAligned",
+            S5_MEASURE_WITH_LARGEST_CHILD to "measureWithLargestChild",
+            S5_DIVIDER_PADDING to "dividerPadding",
+            S5_SHOW_DIVIDERS to "showDividers",
+            S5_AUTO_SIZE_TEXT_TYPE to "autoSizeTextType",
+            S5_AUTO_SIZE_MIN_TEXT_SIZE to "autoSizeMinTextSize",
+            S5_AUTO_SIZE_MAX_TEXT_SIZE to "autoSizeMaxTextSize",
+            S5_AUTO_SIZE_STEP_GRANULARITY to "autoSizeStepGranularity",
+            S5_FIRST_BASELINE_TO_TOP_HEIGHT to "firstBaselineToTopHeight",
+            S5_LAST_BASELINE_TO_BOTTOM_HEIGHT to "lastBaselineToBottomHeight",
+            S5_TEXT_LOCALE to "textLocale",
             S4B_SWITCH_PADDING to "switchPadding",
             S4B_SWITCH_MIN_WIDTH to "switchMinWidth",
             S4B_THUMB_TEXT_PADDING to "thumbTextPadding",
