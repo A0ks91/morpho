@@ -68,6 +68,7 @@ import com.morpho.view.adapter.WebViewAdapter
         reg("ImageButton", ImageButtonAdapter())
         reg("View", plainViewAdapter())
         reg("Space", spaceAdapter())
+        reg("ComposeView", ComposeViewAdapter())
         reg("Switch", TextWidgetAdapter(::Switch))
         reg("TextClock", TextWidgetAdapter(::TextClock))
         reg("Chronometer", TextWidgetAdapter(::Chronometer))

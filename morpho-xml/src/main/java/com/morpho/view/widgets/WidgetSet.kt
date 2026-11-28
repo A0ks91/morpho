@@ -16,8 +16,7 @@ public object WidgetSets {
     private val optional = listOf(
         "com.morpho.view.widgets.AppCompatWidgets",
         "com.morpho.view.widgets.MaterialWidgets",
-        "com.morpho.view.widgets.ExtrasWidgets",
-        "com.morpho.view.widgets.ComposeWidgets"
+        "com.morpho.view.widgets.ExtrasWidgets"
     )
 
     public fun registerAll() {

@@ -1,0 +1,83 @@
+package com.morpho.compose.nativeui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+internal fun RenderWebView(spec: NativeSpec.WebView, m: Modifier, modifier: Modifier) {
+            androidx.compose.ui.viewinterop.AndroidView(
+                factory = { ctx -> android.webkit.WebView(ctx).apply { if (spec.url.isNotEmpty()) loadUrl(spec.url) } },
+                update = { w -> if (spec.url.isNotEmpty() && w.url != spec.url) w.loadUrl(spec.url) },
+                modifier = m
+            )
+}
+
+@Composable
+internal fun RenderProgress(spec: NativeSpec.Progress, m: Modifier, modifier: Modifier) {
+            if (spec.indeterminate) androidx.compose.material3.CircularProgressIndicator(modifier = m)
+            else androidx.compose.material3.LinearProgressIndicator(progress = { spec.fraction }, modifier = m)
+}
+
+@Composable
+internal fun RenderAppBar(spec: NativeSpec.AppBar, m: Modifier, onAction: (String) -> Unit) {
+        androidx.compose.material3.Surface(m, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    if (spec.title.isNotEmpty()) Text(spec.title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                    spec.subtitle?.let { Text(it, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
+                }
+                spec.items.forEach { item ->
+                    androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -> onAction("$a:$item") } }) { Text(item) }
+                }
+            }
+        }
+}
+
+@Composable
+internal fun RenderText(spec: NativeSpec.Text, m: Modifier, modifier: Modifier) {
+        Text(
+            text = spec.text,
+            modifier = m,
+            color = spec.colorArgb?.let { Color(it) } ?: Color.Unspecified,
+            fontSize = spec.sizeSp?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
+            fontWeight = if (spec.bold) androidx.compose.ui.text.font.FontWeight.Bold else null,
+            fontStyle = if (spec.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
+            maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
+            textAlign = textAlignFor(spec.gravity)
+        )
+}
+
+@Composable
+internal fun RenderSpacer(spec: NativeSpec.Spacer, modifier: Modifier) {
+        androidx.compose.foundation.layout.Spacer(
+            modifier.size(spec.widthDp.dp, spec.heightDp.dp)
+        )
+}
+
+@Composable
+internal fun RenderImage(spec: NativeSpec.Image, m: Modifier, modifier: Modifier) {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            // getIdentifier is a Resources lookup; do it once per spec, not per recomposition.
+            val resId = remember(spec.drawableName) {
+                ctx.resources.getIdentifier(spec.drawableName, "drawable", ctx.packageName)
+            }
+            if (resId != 0) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(resId),
+                    contentDescription = spec.contentDescription,
+                    modifier = if (spec.widthDp > 0f || spec.heightDp > 0f) m.size(spec.widthDp.dp, spec.heightDp.dp) else m
+                )
+            }
+}
