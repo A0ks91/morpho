@@ -91,6 +91,7 @@ public sealed interface NativeSpec {
         val selected: Int = 0,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        val scrollable: Boolean = false,
     ) : NativeSpec
 
     public data class Divider(

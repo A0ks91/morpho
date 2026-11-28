@@ -383,7 +383,7 @@ internal fun RenderTabs(
     onAction: (String) -> Unit,
 ) {
     var selected by remember(spec) { mutableStateOf(spec.selected) }
-    androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m) {
+    val tabs: @Composable () -> Unit = {
         spec.tabs.forEachIndexed { i, label ->
             androidx.compose.material3.Tab(
                 selected = i == selected,
@@ -394,6 +394,11 @@ internal fun RenderTabs(
                 text = { Text(label) },
             )
         }
+    }
+    if (spec.scrollable) {
+        androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, edgePadding = 16.dp, tabs = tabs)
+    } else {
+        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, tabs = tabs)
     }
 }
 

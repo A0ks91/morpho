@@ -321,12 +321,16 @@ public object NativeMapper {
                     search = true,
                 )
             "TabLayout" -> {
-                val tabs = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+                val fromAttr = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+                val fromItems = node.children.orEmpty().filter { it.type == "TabItem" }
+                    .map { it.attributes?.get("text")?.toString().orEmpty() }
+                val tabs = fromAttr.ifEmpty { fromItems }
                 NativeSpec.Tabs(
                     tabs = tabs,
                     selected = dp(a["selectedTab"]).toInt().takeIf { it in tabs.indices } ?: 0,
                     action = node.interaction?.get("onItemSelected")?.action,
                     paddingDp = pad,
+                    scrollable = a["tabMode"] == "scrollable",
                 )
             }
             "MaterialDivider" ->

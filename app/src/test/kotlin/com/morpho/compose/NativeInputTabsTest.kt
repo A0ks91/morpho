@@ -66,4 +66,19 @@ class NativeInputTabsTest {
         assertEquals(listOf("tab:2"), actions)
         assertTrue(actions.size == 1)
     }
+
+    @Test fun tabItemChildrenAndScrollableModeAreMapped() {
+        val t = map("""{"type":"TabLayout","attributes":{"tabMode":"scrollable"},"children":[{"type":"TabItem","attributes":{"text":"One"}},{"type":"TabItem","attributes":{"text":"Two"}}]}""") as NativeSpec.Tabs
+        assertEquals(listOf("One", "Two"), t.tabs)
+        assertTrue(t.scrollable)
+        assertTrue(!(map("""{"type":"TabLayout","attributes":{"tabs":"A,B"}}""") as NativeSpec.Tabs).scrollable)
+    }
+
+    @Test fun scrollableTabsStillSelectAndReport() {
+        val actions = mutableListOf<String>()
+        val spec = map("""{"type":"TabLayout","attributes":{"tabMode":"scrollable"},"interaction":{"onItemSelected":{"action":"tab"}},"children":[{"type":"TabItem","attributes":{"text":"One"}},{"type":"TabItem","attributes":{"text":"Two"}},{"type":"TabItem","attributes":{"text":"Three"}}]}""")
+        rule.setContent { MorphoNative(spec, onAction = { actions += it }) }
+        rule.onNodeWithText("Three").performClick()
+        assertEquals(listOf("tab:2"), actions)
+    }
 }
