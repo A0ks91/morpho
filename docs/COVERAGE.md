@@ -1,0 +1,217 @@
+# Coverage list
+
+Generated from the registry golden (`app/src/test/resources/registry.txt`, pinned by `RegistrySnapshotTest`) and the attribute name table in `MorphoAttributes`. If either changes, regenerate this file.
+
+Every registered view type is created by its own adapter and covered by a test that checks the inflated class (`FamilyWidgetsTest` and the registry snapshot). Unknown types never crash: they become a plain container (View path) or draw nothing (Compose path).
+
+## View types (162)
+
+### Android framework (60)
+
+| Type | Adapter | Class |
+|------|---------|-------|
+| AdapterViewFlipper | SimpleViewAdapter | `android.widget.AdapterViewFlipper` |
+| AnalogClock | SimpleViewAdapter | `android.widget.AnalogClock` |
+| AppCompatEditText | TextWidgetAdapter | `android.widget.EditText` |
+| AutoCompleteTextView | AutoCompleteAdapter | `android.widget.AutoCompleteTextView` |
+| Button | ButtonAdapter | `android.widget.Button` |
+| CalendarView | CalendarViewAdapter | `android.widget.CalendarView` |
+| CheckBox | TextWidgetAdapter | `android.widget.CheckBox` |
+| CheckedTextView | TextWidgetAdapter | `android.widget.CheckedTextView` |
+| Chronometer | TextWidgetAdapter | `android.widget.Chronometer` |
+| ComposeView | ComposeViewAdapter | `android.widget.FrameLayout` |
+| DatePicker | DatePickerAdapter | `android.widget.DatePicker` |
+| EditText | TextWidgetAdapter | `android.widget.EditText` |
+| ExpandableListView | SubclassAdapter | `android.widget.ExpandableListView` |
+| FrameLayout | FrameLayoutAdapter | `android.widget.FrameLayout` |
+| GridLayout | GridLayoutAdapter | `android.widget.GridLayout` |
+| GridView | GridViewAdapter | `android.widget.GridView` |
+| HorizontalScrollView | HorizontalScrollViewAdapter | `android.widget.HorizontalScrollView` |
+| ImageButton | ImageButtonAdapter | `android.widget.ImageButton` |
+| ImageSwitcher | SubclassAdapter | `android.widget.ImageSwitcher` |
+| ImageView | ImageViewAdapter | `android.widget.ImageView` |
+| LinearLayout | LinearLayoutAdapter | `android.widget.LinearLayout` |
+| ListView | ListViewAdapter | `android.widget.ListView` |
+| MediaController | SubclassAdapter | `android.widget.MediaController` |
+| MultiAutoCompleteTextView | SubclassAdapter | `android.widget.MultiAutoCompleteTextView` |
+| NumberPicker | NumberPickerAdapter | `android.widget.NumberPicker` |
+| ProgressBar | ProgressBarAdapter | `android.widget.ProgressBar` |
+| QuickContactBadge | SubclassAdapter | `android.widget.QuickContactBadge` |
+| RadioButton | TextWidgetAdapter | `android.widget.RadioButton` |
+| RadioGroup | RadioGroupAdapter | `android.widget.RadioGroup` |
+| RatingBar | RatingBarAdapter | `android.widget.RatingBar` |
+| RelativeLayout | RelativeLayoutAdapter | `android.widget.RelativeLayout` |
+| ScrollView | ScrollViewAdapter | `android.widget.ScrollView` |
+| SearchView | SearchViewAdapter | `android.widget.SearchView` |
+| SeekBar | SeekBarAdapter | `android.widget.SeekBar` |
+| Space | SimpleViewAdapter | `android.widget.Space` |
+| Spinner | SimpleViewAdapter | `android.widget.Spinner` |
+| StackView | SimpleViewAdapter | `android.widget.StackView` |
+| SurfaceView | SimpleViewAdapter | `android.view.SurfaceView` |
+| Switch | TextWidgetAdapter | `android.widget.Switch` |
+| TabHost | SubclassAdapter | `android.widget.TabHost` |
+| TabWidget | SubclassAdapter | `android.widget.TabWidget` |
+| TableLayout | SubclassAdapter | `android.widget.TableLayout` |
+| TableRow | SubclassAdapter | `android.widget.TableRow` |
+| TextClock | TextWidgetAdapter | `android.widget.TextClock` |
+| TextInputEditText | TextWidgetAdapter | `android.widget.EditText` |
+| TextSwitcher | SubclassAdapter | `android.widget.TextSwitcher` |
+| TextView | TextViewAdapter | `android.widget.TextView` |
+| TextureView | SimpleViewAdapter | `android.view.TextureView` |
+| TimePicker | TimePickerAdapter | `android.widget.TimePicker` |
+| ToggleButton | TextWidgetAdapter | `android.widget.ToggleButton` |
+| VideoView | VideoViewAdapter | `android.widget.VideoView` |
+| View | SimpleViewAdapter | `android.view.View` |
+| ViewAnimator | SubclassAdapter | `android.widget.ViewAnimator` |
+| ViewFlipper | SimpleViewAdapter | `android.widget.ViewFlipper` |
+| ViewGroup | FrameLayoutAdapter | `android.widget.FrameLayout` |
+| ViewStub | SimpleViewAdapter | `android.view.ViewStub` |
+| ViewSwitcher | SubclassAdapter | `android.widget.ViewSwitcher` |
+| WebView | WebViewAdapter | `android.webkit.WebView` |
+| ZoomButton | SubclassAdapter | `android.widget.ZoomButton` |
+| ZoomControls | SubclassAdapter | `android.widget.ZoomControls` |
+
+### AppCompat (31)
+
+| Type | Adapter | Class |
+|------|---------|-------|
+| ActionBarContainer | SubclassAdapter | `androidx.appcompat.widget.ActionBarContainer` |
+| ActionBarContextView | SimpleViewAdapter | `androidx.appcompat.widget.ActionBarContextView` |
+| ActionBarOverlayLayout | SimpleViewAdapter | `androidx.appcompat.widget.ActionBarOverlayLayout` |
+| ActionMenuItemView | TextWidgetAdapter | `androidx.appcompat.view.menu.ActionMenuItemView` |
+| ActionMenuView | SimpleViewAdapter | `androidx.appcompat.widget.ActionMenuView` |
+| ActivityChooserView | SimpleViewAdapter | `androidx.appcompat.widget.ActivityChooserView` |
+| AlertDialogLayout | SubclassAdapter | `androidx.appcompat.widget.AlertDialogLayout` |
+| AppCompatAutoCompleteTextView | SubclassAdapter | `androidx.appcompat.widget.AppCompatAutoCompleteTextView` |
+| AppCompatButton | SubclassAdapter | `androidx.appcompat.widget.AppCompatButton` |
+| AppCompatCheckBox | TextWidgetAdapter | `androidx.appcompat.widget.AppCompatCheckBox` |
+| AppCompatCheckedTextView | TextWidgetAdapter | `androidx.appcompat.widget.AppCompatCheckedTextView` |
+| AppCompatImageButton | SubclassAdapter | `androidx.appcompat.widget.AppCompatImageButton` |
+| AppCompatImageView | SubclassAdapter | `androidx.appcompat.widget.AppCompatImageView` |
+| AppCompatMultiAutoCompleteTextView | SubclassAdapter | `androidx.appcompat.widget.AppCompatMultiAutoCompleteTextView` |
+| AppCompatRadioButton | TextWidgetAdapter | `androidx.appcompat.widget.AppCompatRadioButton` |
+| AppCompatRatingBar | SubclassAdapter | `androidx.appcompat.widget.AppCompatRatingBar` |
+| AppCompatSeekBar | SubclassAdapter | `androidx.appcompat.widget.AppCompatSeekBar` |
+| AppCompatSpinner | SimpleViewAdapter | `androidx.appcompat.widget.AppCompatSpinner` |
+| AppCompatTextView | TextWidgetAdapter | `androidx.appcompat.widget.AppCompatTextView` |
+| AppCompatToggleButton | TextWidgetAdapter | `androidx.appcompat.widget.AppCompatToggleButton` |
+| ButtonBarLayout | SubclassAdapter | `androidx.appcompat.widget.ButtonBarLayout` |
+| ContentFrameLayout | SubclassAdapter | `androidx.appcompat.widget.ContentFrameLayout` |
+| DialogTitle | TextWidgetAdapter | `androidx.appcompat.widget.DialogTitle` |
+| ExpandedMenuView | SubclassAdapter | `androidx.appcompat.view.menu.ExpandedMenuView` |
+| FitWindowsFrameLayout | SubclassAdapter | `androidx.appcompat.widget.FitWindowsFrameLayout` |
+| FitWindowsLinearLayout | SubclassAdapter | `androidx.appcompat.widget.FitWindowsLinearLayout` |
+| LinearLayoutCompat | LinearLayoutCompatAdapter | `androidx.appcompat.widget.LinearLayoutCompat` |
+| ListMenuItemView | SubclassAdapter | `androidx.appcompat.view.menu.ListMenuItemView` |
+| ScrollingTabContainerView | SubclassAdapter | `androidx.appcompat.widget.ScrollingTabContainerView` |
+| SwitchCompat | SwitchCompatAdapter | `androidx.appcompat.widget.SwitchCompat` |
+| Toolbar | ToolbarAdapter | `androidx.appcompat.widget.Toolbar` |
+
+### Material (46)
+
+| Type | Adapter | Class |
+|------|---------|-------|
+| AppBarLayout | SubclassAdapter | `com.google.android.material.appbar.AppBarLayout` |
+| BottomAppBar | SubclassAdapter | `com.google.android.material.bottomappbar.BottomAppBar` |
+| BottomNavigationView | BottomNavigationViewAdapter | `com.google.android.material.bottomnavigation.BottomNavigationView` |
+| BottomSheetDragHandleView | SubclassAdapter | `com.google.android.material.bottomsheet.BottomSheetDragHandleView` |
+| CheckableImageButton | SubclassAdapter | `com.google.android.material.internal.CheckableImageButton` |
+| Chip | ChipAdapter | `com.google.android.material.chip.Chip` |
+| ChipGroup | ChipGroupAdapter | `com.google.android.material.chip.ChipGroup` |
+| CircularRevealCardView | SubclassAdapter | `com.google.android.material.circularreveal.cardview.CircularRevealCardView` |
+| CircularRevealCoordinatorLayout | SubclassAdapter | `com.google.android.material.circularreveal.coordinatorlayout.CircularRevealCoordinatorLayout` |
+| CircularRevealFrameLayout | SubclassAdapter | `com.google.android.material.circularreveal.CircularRevealFrameLayout` |
+| CircularRevealGridLayout | SubclassAdapter | `com.google.android.material.circularreveal.CircularRevealGridLayout` |
+| CircularRevealLinearLayout | SubclassAdapter | `com.google.android.material.circularreveal.CircularRevealLinearLayout` |
+| CircularRevealRelativeLayout | SimpleViewAdapter | `com.google.android.material.circularreveal.CircularRevealRelativeLayout` |
+| CollapsingToolbarLayout | SubclassAdapter | `com.google.android.material.appbar.CollapsingToolbarLayout` |
+| DockedToolbarLayout | SubclassAdapter | `com.google.android.material.dockedtoolbar.DockedToolbarLayout` |
+| ExtendedFloatingActionButton | ExtendedFloatingActionButtonAdapter | `com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton` |
+| FloatingActionButton | SubclassAdapter | `com.google.android.material.floatingactionbutton.FloatingActionButton` |
+| FloatingToolbarLayout | SubclassAdapter | `com.google.android.material.floatingtoolbar.FloatingToolbarLayout` |
+| ListItemCardView | SubclassAdapter | `com.google.android.material.listitem.ListItemCardView` |
+| ListItemLayout | SubclassAdapter | `com.google.android.material.listitem.ListItemLayout` |
+| ListItemRevealLayout | SimpleViewAdapter | `com.google.android.material.listitem.ListItemRevealLayout` |
+| LoadingIndicator | SimpleViewAdapter | `com.google.android.material.loadingindicator.LoadingIndicator` |
+| MaskableFrameLayout | SubclassAdapter | `com.google.android.material.carousel.MaskableFrameLayout` |
+| MaterialAutoCompleteTextView | SubclassAdapter | `com.google.android.material.textfield.MaterialAutoCompleteTextView` |
+| MaterialButton | MaterialButtonAdapter | `com.google.android.material.button.MaterialButton` |
+| MaterialButtonGroup | ButtonGroupAdapter | `com.google.android.material.button.MaterialButtonGroup` |
+| MaterialButtonToggleGroup | ButtonGroupAdapter | `com.google.android.material.button.MaterialButtonToggleGroup` |
+| MaterialCardView | SubclassAdapter | `com.google.android.material.card.MaterialCardView` |
+| MaterialCheckBox | TextWidgetAdapter | `com.google.android.material.checkbox.MaterialCheckBox` |
+| MaterialDivider | SimpleViewAdapter | `com.google.android.material.divider.MaterialDivider` |
+| MaterialRadioButton | TextWidgetAdapter | `com.google.android.material.radiobutton.MaterialRadioButton` |
+| MaterialSearchView | SubclassAdapter | `com.google.android.material.search.SearchView` |
+| MaterialSplitButton | ButtonGroupAdapter | `com.google.android.material.button.MaterialSplitButton` |
+| MaterialSwitch | SubclassAdapter | `com.google.android.material.materialswitch.MaterialSwitch` |
+| MaterialTextView | TextWidgetAdapter | `com.google.android.material.textview.MaterialTextView` |
+| MaterialToolbar | SubclassAdapter | `com.google.android.material.appbar.MaterialToolbar` |
+| NavigationRailView | NavigationRailViewAdapter | `com.google.android.material.navigationrail.NavigationRailView` |
+| NavigationView | NavigationViewAdapter | `com.google.android.material.navigation.NavigationView` |
+| OverflowLinearLayout | SubclassAdapter | `com.google.android.material.overflow.OverflowLinearLayout` |
+| RangeSlider | RangeSliderAdapter | `com.google.android.material.slider.RangeSlider` |
+| SearchBar | SubclassAdapter | `com.google.android.material.search.SearchBar` |
+| ShapeableImageView | SubclassAdapter | `com.google.android.material.imageview.ShapeableImageView` |
+| Slider | SliderAdapter | `com.google.android.material.slider.Slider` |
+| TabItem | SimpleViewAdapter | `com.google.android.material.tabs.TabItem` |
+| TabLayout | TabLayoutAdapter | `com.google.android.material.tabs.TabLayout` |
+| TextInputLayout | TextInputLayoutAdapter | `com.google.android.material.textfield.TextInputLayout` |
+
+### Other libraries and Morpho (25)
+
+| Type | Adapter | Class |
+|------|---------|-------|
+| Barrier | BarrierAdapter | `androidx.constraintlayout.widget.Barrier` |
+| BottomSheet | BottomSheetAdapter | `com.morpho.view.adapter.MorphoBottomSheet` |
+| CardView | CardViewAdapter | `androidx.cardview.widget.CardView` |
+| CircularProgressIndicator | SubclassAdapter | `com.morpho.view.adapter.DelayedCircularProgress` |
+| ConstraintLayout | ConstraintLayoutAdapter | `androidx.constraintlayout.widget.ConstraintLayout` |
+| CoordinatorLayout | CoordinatorLayoutAdapter | `androidx.coordinatorlayout.widget.CoordinatorLayout` |
+| DrawerLayout | DrawerLayoutAdapter | `androidx.drawerlayout.widget.DrawerLayout` |
+| FlexboxLayout | FlexboxLayoutAdapter | `com.google.android.flexbox.FlexboxLayout` |
+| Flow | SimpleViewAdapter | `androidx.constraintlayout.helper.widget.Flow` |
+| Group | SimpleViewAdapter | `androidx.constraintlayout.widget.Group` |
+| Guideline | SimpleViewAdapter | `androidx.constraintlayout.widget.Guideline` |
+| Layer | SimpleViewAdapter | `androidx.constraintlayout.helper.widget.Layer` |
+| LinearProgressIndicator | SubclassAdapter | `com.morpho.view.adapter.DelayedLinearProgress` |
+| MorphoOptimizedViewGroup | MorphoOptimizedViewGroupAdapter | `com.morpho.core.view.MorphoOptimizedViewGroup` |
+| MotionLayout | SubclassAdapter | `androidx.constraintlayout.motion.widget.MotionLayout` |
+| NestedScrollView | NestedScrollViewAdapter | `androidx.core.widget.NestedScrollView` |
+| PagerTabStrip | SimpleViewAdapter | `androidx.viewpager.widget.PagerTabStrip` |
+| PagerTitleStrip | SimpleViewAdapter | `androidx.viewpager.widget.PagerTitleStrip` |
+| Placeholder | SimpleViewAdapter | `androidx.constraintlayout.widget.Placeholder` |
+| RecyclerView | RecyclerViewAdapter | `androidx.recyclerview.widget.RecyclerView` |
+| SideSheet | SideSheetAdapter | `com.morpho.view.adapter.MorphoSideSheet` |
+| Snackbar | SnackbarAdapter | `com.morpho.view.adapter.MorphoSnackbar` |
+| SwipeRefreshLayout | SwipeRefreshLayoutAdapter | `androidx.swiperefreshlayout.widget.SwipeRefreshLayout` |
+| ViewPager | SimpleViewAdapter | `androidx.viewpager.widget.ViewPager` |
+| ViewPager2 | ViewPager2Adapter | `androidx.viewpager2.widget.ViewPager2` |
+
+## Not supported, with reasons
+
+Checked with javap against the Material 1.14.0 aar. Reflection was not shipped for any of these: a private final field changed after construction is not re-read by the view, and a renamed field in a minified app would silently stop working.
+
+| View | Attribute or feature | Reason |
+|------|----------------------|--------|
+| TabLayout | tabMaxWidth | package-private field recomputed on every measure; only reflection reaches it |
+| NavigationRailView | contentMarginTop, headerMarginBottom, expandedMinWidth, expandedMaxWidth, scrollingEnabled | private final fields read at construction |
+| BottomAppBar | addElevationShadow, removeEmbeddedFabElevation | private final fields read at construction |
+| NavigationView | drawerLayoutCornerSize | private field, no setter |
+| NavigationView | itemShapeInsetStart/End/Top/Bottom, itemShapeFillColor | exist only inside the generated default item background (use itemBackground instead) |
+| NavigationBarView | measureBottomPaddingFromLabelBaseline | read at construction |
+| Progress indicators | indicatorDirectionLinear, indicatorDirectionCircular, animation type attrs | already covered by indicatorDirection and the existing animation attrs |
+| MaterialButtonGroup | buttonSizeChange, innerCornerSize | need state-list size objects |
+| MaterialButtonGroup | overflowButtonIcon | a drawable |
+| MaterialButtonGroup | layout_overflowIcon, layout_overflowText | per-child layout params |
+| SearchBar | startSiblingViewId, endSiblingViewId | need a runtime view id |
+| Badge | all | a BadgeDrawable attached to a menu item or anchor view, not a view, so no view to bind to |
+| SwitchCompat | thumb, track, switchTextAppearance | drawable or style resources (see sweep 7 in `docs/SUPPORTED.md` for the reference-based workarounds that were added) |
+
+Compose path: only the types in "Views, native Compose path" in `docs/SUPPORTED.md` draw natively. The rest are skipped there; use `MorphoLayout` to host real Views.
+
+## Attribute names (646)
+
+Names accepted in layouts (JSON, MorphoML, XML). Which view uses which attribute is defined by its adapter rows; each row is tested against the view's own getter.
+
+`actionText`, `activeIndicatorLabelPadding`, `adjustViewBounds`, `alignContent`, `alignItems`, `alignSelf`, `alpha`, `animateLayoutChanges`, `animated`, `animatedNavigationIcon`, `autoLink`, `autoShowKeyboard`, `autoSizeMaxTextSize`, `autoSizeMinTextSize`, `autoSizeStepGranularity`, `autoSizeTextType`, `autoplay`, `background`, `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `backgroundTint`, `backgroundTintList`, `backgroundTintMode`, `barrierDirection`, `baselineAligned`, `bottomInsetScrimEnabled`, `boxBackgroundColor`, `boxBackgroundMode`, `boxCornerRadiusBottomEnd`, `boxCornerRadiusBottomStart`, `boxCornerRadiusTopEnd`, `boxCornerRadiusTopStart`, `boxStrokeColor`, `boxStrokeErrorColor`, `boxStrokeWidth`, `boxStrokeWidthFocused`, `buttonIcon`, `buttonIconTint`, `buttonIconTintMode`, `buttonTint`, `buttonTintMode`, `cacheLayer`, `cardBackgroundColor`, `cardCheckable`, `cardCornerRadius`, `cardElevation`, `cardForegroundColor`, `cardMaxElevation`, `cardPreventCornerOverlap`, `cardRippleColor`, `cardStrokeColor`, `cardStrokeWidth`, `cardUseCompatPadding`, `centered`, `checkMarkTintMode`, `checkable`, `checked`, `checkedIcon`, `checkedIconEnabled`, `checkedIconGravity`, `checkedIconMargin`, `checkedIconSize`, `checkedIconTint`, `checkedIconVisible`, `checkedState`, `chipBackgroundColor`, `chipCornerRadius`, `chipEndPadding`, `chipGroupSingleLine`, `chipIcon`, `chipIconEnabled`, `chipIconSize`, `chipIconTint`, `chipIconVisible`, `chipMinHeight`, `chipMinTouchTargetSize`, `chipSpacing`, `chipSpacingHorizontal`, `chipSpacingVertical`, `chipStartPadding`, `chipStrokeColor`, `chipStrokeWidth`, `chipText`, `choiceMode`, `clickable`, `clipChildren`, `clipToPadding`, `closeIcon`, `closeIconEnabled`, `closeIconEndPadding`, `closeIconSize`, `closeIconStartPadding`, `closeIconTint`, `closeIconVisible`, `collapseContentDescription`, `collapseIcon`, `collapsedItemMinHeight`, `collapsedSubtitleTextAppearance`, `collapsedTitleGravity`, `collapsedTitleTextAppearance`, `collapsedTitleTextColor`, `collapsedTitleTextSize`, `colorScheme`, `columnWidth`, `completionHint`, `completionThreshold`, `constrainBaselineToBaseline`, `constrainBottomToBottom`, `constrainBottomToTop`, `constrainDimensionRatio`, `constrainEndToEnd`, `constrainEndToStart`, `constrainHeight`, `constrainHeightPercent`, `constrainHorizontalBias`, `constrainHorizontalChainStyle`, `constrainLeftToLeft`, `constrainLeftToRight`, `constrainRightToLeft`, `constrainRightToRight`, `constrainStartToEnd`, `constrainStartToStart`, `constrainTopToBottom`, `constrainTopToTop`, `constrainVerticalBias`, `constrainVerticalChainStyle`, `constrainWidth`, `constrainWidthPercent`, `contentDescription`, `contentInsetEnd`, `contentInsetEndWithActions`, `contentInsetLeft`, `contentInsetRight`, `contentInsetStart`, `contentInsetStartWithNavigation`, `contentPadding`, `contentPaddingBottom`, `contentPaddingEnd`, `contentPaddingLeft`, `contentPaddingRight`, `contentPaddingStart`, `contentPaddingTop`, `contentScrim`, `continuousModeTickCount`, `cornerRadius`, `counterEnabled`, `counterMaxLength`, `counterOverflowTextAppearance`, `counterOverflowTextColor`, `counterTextAppearance`, `counterTextColor`, `cropToPadding`, `cursorColor`, `cursorErrorColor`, `cursorVisible`, `date`, `defaultScrollFlagsEnabled`, `descendantFocusability`, `distanceToTrigger`, `dividerHeight`, `dividerInsetEnd`, `dividerInsetStart`, `dividerPadding`, `domStorageEnabled`, `draggable`, `drawableBottom`, `drawableEnd`, `drawableLeft`, `drawablePadding`, `drawableRight`, `drawableStart`, `drawableTintMode`, `drawableTop`, `drawerElevation`, `drawerLockMode`, `dropDownHorizontalOffset`, `dropDownVerticalOffset`, `dropDownWidth`, `duration`, `editable`, `elevation`, `elevationOverlayEnabled`, `ellipsize`, `enabled`, `endIconCheckable`, `endIconContentDescription`, `endIconDrawable`, `endIconMinSize`, `endIconMode`, `endIconScaleType`, `endIconTint`, `endIconTintMode`, `endInsetScrimEnabled`, `ensureMinTouchTargetSize`, `entries`, `errorAccessibilityLabel`, `errorContentDescription`, `errorEnabled`, `errorIconDrawable`, `errorIconTint`, `errorIconTintMode`, `errorShown`, `errorText`, `errorTextAppearance`, `errorTextColor`, `expanded`, `expandedHintEnabled`, `expandedItemMinHeight`, `expandedSubtitleTextAppearance`, `expandedTitleGravity`, `expandedTitleMarginBottom`, `expandedTitleMarginEnd`, `expandedTitleMarginStart`, `expandedTitleMarginTop`, `expandedTitleSpacing`, `expandedTitleTextAppearance`, `expandedTitleTextColor`, `expandedTitleTextSize`, `extraMultilineHeightEnabled`, `fabAlignmentMode`, `fabAlignmentModeEndMargin`, `fabAnchorMode`, `fabAnimationMode`, `fabCradleMargin`, `fabCradleRoundedCornerRadius`, `fabCradleVerticalOffset`, `fabCustomSize`, `fabSize`, `fastScrollEnabled`, `fillViewport`, `firstBaselineToTopHeight`, `firstDayOfWeek`, `fitsSystemWindows`, `flexBasisPercent`, `flexDirection`, `flexGrow`, `flexShrink`, `flexWrap`, `focusable`, `focusableInTouchMode`, `fontFamily`, `forceApplySystemWindowInsetTop`, `foreground`, `gradient`, `gravity`, `gridAlignmentMode`, `gridColumnCount`, `gridRowCount`, `haloColor`, `haloRadius`, `hapticFeedbackEnabled`, `hasFixedSize`, `headerLayout`, `helperText`, `helperTextEnabled`, `helperTextTextAppearance`, `helperTextTextColor`, `hideAnimationBehavior`, `hideFriction`, `hideOnScroll`, `hideable`, `hint`, `hintAnimationEnabled`, `hintEnabled`, `hintMaxLines`, `hintTextAppearance`, `hintTextColor`, `horizontalItemTextAppearanceActive`, `horizontalItemTextAppearanceInactive`, `horizontalScrollbarEnabled`, `horizontalSpacing`, `html`, `icon`, `iconEndPadding`, `iconGravity`, `iconLabelHorizontalSpacing`, `iconPadding`, `iconSize`, `iconStartPadding`, `iconTint`, `iconTintList`, `iconTintMode`, `iconified`, `imeOptions`, `importantForAccessibility`, `indeterminate`, `indeterminateTint`, `indicatorColor`, `indicatorDirection`, `indicatorInset`, `indicatorSize`, `inputType`, `insetBottom`, `insetLeft`, `insetRight`, `insetTop`, `isIndicator`, `itemAnimator`, `itemBackground`, `itemGravity`, `itemHorizontalPadding`, `itemIconGravity`, `itemIconPadding`, `itemIconSize`, `itemIconTint`, `itemMaxLines`, `itemMinHeight`, `itemPaddingBottom`, `itemPaddingTop`, `itemRippleColor`, `itemShapeAppearance`, `itemSpacing`, `itemTextAppearance`, `itemTextAppearanceActive`, `itemTextAppearanceActiveBoldEnabled`, `itemTextAppearanceInactive`, `itemTextColor`, `itemVerticalPadding`, `javaScriptEnabled`, `justificationMode`, `justifyContent`, `keepScreenOn`, `labelBehavior`, `labelFontScalingEnabled`, `labelMaxLines`, `labelVisibilityMode`, `lastBaselineToBottomHeight`, `layerType`, `layoutAnimation`, `layoutDirection`, `layoutGravity`, `layoutManager`, `layoutMargin`, `layoutMarginBottom`, `layoutMarginEnd`, `layoutMarginLeft`, `layoutMarginRight`, `layoutMarginStart`, `layoutMarginTop`, `letterSpacing`, `liftOnScroll`, `liftOnScrollColor`, `lineHeight`, `lineSpacingExtra`, `lineSpacingMultiplier`, `lines`, `logo`, `logoDescription`, `logoScaleType`, `longClickable`, `loop`, `maxDate`, `maxEms`, `maxHeight`, `maxImageSize`, `maxLength`, `maxLines`, `maxWidth`, `measureAllChildren`, `measureWithLargestChild`, `mediaController`, `menu`, `menuAlignmentMode`, `menuGravity`, `menuItems`, `menuItemsAnimated`, `minDate`, `minEms`, `minHeight`, `minHideDelay`, `minLines`, `minWidth`, `navigationContentDescription`, `navigationIcon`, `navigationIconTint`, `nestedScrollingEnabled`, `nextFocusDown`, `nextFocusForward`, `nextFocusLeft`, `nextFocusRight`, `nextFocusUp`, `numColumns`, `numStars`, `offscreenPageLimit`, `onAttach`, `onBlur`, `onCheckedChanged`, `onClick`, `onContextClick`, `onDetach`, `onDoubleClick`, `onDrag`, `onEditorAction`, `onFocusChange`, `onFocusGained`, `onGenericMotion`, `onHover`, `onItemSelected`, `onKey`, `onLayoutChange`, `onLoadAnimationFadeInEnabled`, `onLongClick`, `onProgressChanged`, `onRefresh`, `onScrollChanged`, `onTextChanged`, `onTouch`, `opticalCenterEnabled`, `order`, `orientation`, `overScrollMode`, `overflowButtonIcon`, `overflowMode`, `padding`, `paddingBottom`, `paddingBottomSystemWindowInsets`, `paddingEnd`, `paddingEndSystemWindowInsets`, `paddingHorizontal`, `paddingLeft`, `paddingRight`, `paddingStart`, `paddingStartSystemWindowInsets`, `paddingTop`, `paddingTopSystemWindowInsets`, `paddingVertical`, `passwordToggleTint`, `passwordToggleTintMode`, `peekHeight`, `placeholderText`, `placeholderTextAppearance`, `placeholderTextColor`, `prefixText`, `prefixTextAppearance`, `prefixTextColor`, `progress`, `progressBackgroundColor`, `progressMax`, `progressTint`, `prompt`, `query`, `queryHint`, `rating`, `referencedIds`, `refreshing`, `reverseLayout`, `rippleColor`, `rotation`, `rotationX`, `rotationY`, `scaleType`, `scaleX`, `scaleY`, `scrimAnimationDuration`, `scrimColor`, `scrimVisibleHeightTrigger`, `scrollbarFadeDuration`, `scrollbarStyle`, `searchPrefixText`, `secondaryIconGravity`, `secondaryIconTintMode`, `secondaryProgress`, `selectedItem`, `selectedTab`, `selectionRequired`, `shadowColor`, `shadowDx`, `shadowDy`, `shadowRadius`, `shapeAppearance`, `shapeAppearanceOverlay`, `sheetState`, `showAnimationBehavior`, `showDelay`, `showDividers`, `showText`, `simpleItemSelectedColor`, `singleLine`, `singleSelection`, `soundEffectsEnabled`, `spacing`, `spanCount`, `splitMotionEvents`, `splitTrack`, `src`, `stackFromBottom`, `startIconCheckable`, `startIconContentDescription`, `startIconDrawable`, `startIconMinSize`, `startIconScaleType`, `startIconTint`, `startIconTintMode`, `startInsetScrimEnabled`, `statusBarBackground`, `statusBarForeground`, `statusBarScrim`, `statusBarSpacerEnabled`, `stepSize`, `stretchMode`, `strokeColor`, `strokeTint`, `strokeWidth`, `stubLayout`, `subheaderInsetEnd`, `subheaderInsetStart`, `submenuDividersEnabled`, `submitButtonEnabled`, `subtitle`, `subtitleTextAppearance`, `subtitleTextColor`, `suffixText`, `suffixTextAppearance`, `suffixTextColor`, `supportZoom`, `switchMinWidth`, `switchPadding`, `switchTextOff`, `switchTextOn`, `tabBackground`, `tabGravity`, `tabIconTint`, `tabIndicatorAnimationDuration`, `tabIndicatorAnimationMode`, `tabIndicatorColor`, `tabIndicatorFullWidth`, `tabIndicatorGravity`, `tabIndicatorHeight`, `tabInlineLabel`, `tabMinWidth`, `tabMode`, `tabMultiSelect`, `tabPadding`, `tabPaddingBottom`, `tabPaddingEnd`, `tabPaddingStart`, `tabPaddingTop`, `tabRippleColor`, `tabSelectedTextColor`, `tabTextColor`, `tabUnboundedRipple`, `tabs`, `tabsAutoRefresh`, `tabsSmoothScroll`, `tag`, `text`, `textAlignment`, `textAllCaps`, `textAppearance`, `textCentered`, `textColor`, `textColorHint`, `textDirection`, `textEndPadding`, `textIsSelectable`, `textLocale`, `textOff`, `textOn`, `textScaleX`, `textSize`, `textStartPadding`, `textStyle`, `thumb`, `thumbColor`, `thumbElevation`, `thumbHeight`, `thumbIcon`, `thumbIconSize`, `thumbIconTint`, `thumbIconTintMode`, `thumbRadius`, `thumbStrokeColor`, `thumbStrokeWidth`, `thumbTextPadding`, `thumbTint`, `thumbTintMode`, `thumbTrackGapSize`, `thumbWidth`, `tickColor`, `tickColorActive`, `tickColorInactive`, `tickMarkTintMode`, `tickRadiusActive`, `tickRadiusInactive`, `tickVisibilityMode`, `tickVisible`, `tint`, `tintMode`, `title`, `titleCentered`, `titleCollapseMode`, `titleEnabled`, `titleMarginBottom`, `titleMarginEnd`, `titleMarginStart`, `titleMarginTop`, `titleMaxLines`, `titleTextAppearance`, `titleTextColor`, `toggleCheckedStateOnClick`, `topInsetScrimEnabled`, `track`, `trackColor`, `trackColorActive`, `trackColorInactive`, `trackCornerSize`, `trackDecoration`, `trackDecorationTint`, `trackDecorationTintMode`, `trackHeight`, `trackIconActiveColor`, `trackIconInactiveColor`, `trackIconSize`, `trackInnerCornerRadius`, `trackInsideCornerSize`, `trackStopIndicatorPadding`, `trackStopIndicatorSize`, `trackTint`, `trackTintMode`, `transcriptMode`, `transformPivotX`, `transformPivotY`, `transitionName`, `translationX`, `translationY`, `translationZ`, `url`, `useCompatPadding`, `useDefaultMargins`, `useMaterialThemeColors`, `useWindowInsetsController`, `userAgent`, `value`, `valueFrom`, `valueTo`, `values`, `verticalScrollbarEnabled`, `verticalSpacing`, `videoUri`, `viewPager`, `visibility`, `weight`, `weightSum`

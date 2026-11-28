@@ -182,4 +182,4 @@ Publishing is configured in `app/build.gradle.kts` (`publishToMavenLocal` works 
 
 ## Status
 
-Current docs: `docs/API_REFERENCE.md`, `docs/LANGUAGE.md`, `docs/XML_IMPORT.md`, `docs/BINARY.md`, `docs/RUNTIME_MODULES.md`, `docs/PERFORMANCE.md`. Changes are in `CHANGELOG.md`.
+Current docs: `docs/API_REFERENCE.md`, `docs/LANGUAGE.md`, `docs/XML_IMPORT.md`, `docs/BINARY.md`, `docs/RUNTIME_MODULES.md`, `docs/PERFORMANCE.md`, `docs/COVERAGE.md` (every view type and attribute name, with unsupported items and reasons). Changes are in `CHANGELOG.md`.
