@@ -58,7 +58,17 @@ android {
         isCoreLibraryDesugaringEnabled = false
     }
     testOptions {
-        unitTests { isIncludeAndroidResources = true }
+        unitTests {
+            isIncludeAndroidResources = true
+            // Robolectric loads a full Android per test JVM; a fresh JVM every 20 classes and capped heap and metaspace
+            // keep the whole suite inside a 2 GB machine (it was killed for memory without these).
+            all {
+                it.maxHeapSize = "512m"
+                it.maxParallelForks = 1
+                it.setForkEvery(20)
+                it.jvmArgs("-XX:MaxMetaspaceSize=256m", "-XX:+UseSerialGC", "-Xss512k")
+            }
+        }
     }
     buildFeatures {
         compose = true
