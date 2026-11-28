@@ -47,4 +47,14 @@ class UpdateBackoffTest {
         repeat(200) { x.onFailure() }
         assertEquals(1_000L, x.waitMs())
     }
+
+    @Test fun hugeBaseNeverOverflowsToANegativeWait() {
+        val max = Long.MAX_VALUE / 4
+        val x = UpdateBackoff(5_000_000_000_000_000L, max, 0.0, { 0.0 }, { 0L })
+        repeat(14) {
+            x.onFailure()
+            assertTrue("wait must stay positive", x.waitMs() > 0L)
+        }
+        assertEquals(max, x.waitMs())
+    }
 }

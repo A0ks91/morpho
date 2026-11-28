@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Update backoff cannot overflow with very large wait settings; attribute pair sorting sizes its work stack by count.
 - Typed attribute arrays sort large attribute counts in O(n log n); small counts keep the insertion sort.
 - Blueprint attribute sorting sizes its work stack from the attribute count, so many attributes in an unlucky order cannot overflow it.
 - `MorphoProfiler.getMetrics()` no longer crashes before any frame is recorded, and `measure` keeps at most 1000 markers like `mark`.

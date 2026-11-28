@@ -179,7 +179,8 @@ public class PackedAttributeArray private constructor(
 
         private fun sortPairs(pairs: Array<Long>) {
             if (pairs.size <= 1) return
-            val stack = IntArray(32)
+            // Pending ranges are disjoint with two or more pairs, so size + 2 ints always fit.
+            val stack = IntArray(maxOf(32, pairs.size + 2))
             var top = 0
             stack[top++] = 0
             stack[top++] = pairs.size - 1

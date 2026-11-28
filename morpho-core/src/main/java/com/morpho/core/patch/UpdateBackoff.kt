@@ -35,7 +35,9 @@ public class UpdateBackoff
 
         public fun onFailure() {
             if (failures < 62) failures++
-            val grown = if (failures >= 40) maxMs else minOf(maxMs, baseMs shl (failures - 1).coerceAtMost(40))
+            val shift = failures - 1
+            // baseMs * 2^shift is at most maxMs exactly when baseMs <= maxMs / 2^shift; this never overflows.
+            val grown = if (shift >= 62 || baseMs > (maxMs ushr shift)) maxMs else baseMs shl shift
             schedule(grown)
         }
 
