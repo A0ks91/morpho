@@ -102,3 +102,11 @@ treat them as order of magnitude): uniform 161-node screen: cap 5 = 13.7 ms, cap
 Mixed 40-view screen of 10 view types: cap 5 = 4.0 ms, cap 20 = 2.5 ms, cap 64 = 1.3 ms, cap 128 = 0.5 ms.
 The pool only keeps views that were actually released, so what it retains is bounded by the biggest screen that was closed
 (roughly 1 to 1.5 MB on the JVM for the 161-node screen) and `MemoryPressureManager` trims it. No device numbers yet.
+
+## Cold inflate (JVM, Robolectric)
+
+One run of a 91-view layout (30 rows of LinearLayout, TextView and MaterialButton) in a fresh test JVM, in microseconds of wall time: registerAll 423,000; first parse and compile 29,000, then 2,300 to 3,800 on later runs; first inflate 888,000, then 200,000 to 250,000 on the next four. So a cold first inflate costs about 680 ms more than a warm one here, and almost all of that is class loading and Robolectric's own setup, which is not Morpho code. These are JVM numbers from one run on a small machine, not device numbers; a real device needs a baseline profile and a real startup trace to say anything about cold start, and none was measured. Nothing was changed because of this run.
+
+## Opt-in shimmer placeholder
+
+`ShimmerDrawable` (View side, `com.morpho.view.placeholder`) and `MorphoShimmerPlaceholder` (Compose) show a sweeping highlight while a layout loads. They are not used anywhere by default, so they cost nothing unless called. The drawable animates only while started and visible and reuses one gradient across frames; the Compose version reads its animated value only while drawing, so it does not recompose its parent. Use it as the `placeholder` of `MorphoComposableLazy`, or set the drawable as a view's background and call `start()`. Its animation cost was not benchmarked.
