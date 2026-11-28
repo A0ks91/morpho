@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap
  * - every parse uses a fresh parser: the data block lives on the parser
  *   instance, so a shared parser races under parallel parses (F11).
  */
-@com.morpho.annot.MorphoInternalApi public class LayoutInflationService(
+public class LayoutInflationService(
     private val compiler: BlueprintCompiler,
     private val blueprintCache: BlueprintCache,
     private val dispatchers: MorphoDispatchers = DefaultMorphoDispatchers,
@@ -263,7 +263,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Simple cache interface for blueprints - enables testing and swapping implementations.
  */
-@com.morpho.annot.MorphoInternalApi public interface BlueprintCache {
+public interface BlueprintCache {
     public fun get(key: String): ViewBlueprint?
     public fun put(key: String, blueprint: ViewBlueprint)
     public fun contains(key: String): Boolean
@@ -273,7 +273,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Result wrapper for inflation operations.
  */
-@com.morpho.annot.MorphoInternalApi public sealed class InflationResult {
+public sealed class InflationResult {
     public data class Success(val view: View) : InflationResult()
     public data class Failure(val exception: Exception) : InflationResult()
 

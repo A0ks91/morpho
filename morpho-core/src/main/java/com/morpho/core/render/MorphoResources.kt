@@ -33,9 +33,9 @@ public object MorphoResources {
     public fun resetLookup() { lookup = default }
 
     /** A parsed `@[package:]type/name` reference. */
-    @com.morpho.annot.MorphoInternalApi public class Ref(public val pkg: String?, public val type: String, public val name: String)
+    public class Ref(public val pkg: String?, public val type: String, public val name: String)
 
-    @com.morpho.annot.MorphoInternalApi public fun parse(value: String): Ref? {
+    public fun parse(value: String): Ref? {
         val v = value.trim()
         if (!v.startsWith("@")) return null
         val slash = v.indexOf('/', 1)
@@ -49,7 +49,7 @@ public object MorphoResources {
     }
 
     /** Resource id for [value], or 0. `@android:` references always use the framework package. */
-    @com.morpho.annot.MorphoInternalApi public fun idOf(context: Context, value: String, expectedType: String? = null): Int {
+    public fun idOf(context: Context, value: String, expectedType: String? = null): Int {
         val ref = parse(value) ?: return 0
         if (expectedType != null && ref.type != expectedType) return 0
         if (ref.pkg == "android") return context.resources.getIdentifier(ref.name, ref.type, "android")
@@ -57,7 +57,7 @@ public object MorphoResources {
     }
 
     /** A fresh [Drawable] for a `@drawable/` or `@mipmap/` reference. Never cached: drawables carry state. */
-    @com.morpho.annot.MorphoInternalApi public fun drawable(context: Context, value: String): Drawable? {
+    public fun drawable(context: Context, value: String): Drawable? {
         val id = idOf(context, value, "drawable").takeIf { it != 0 } ?: idOf(context, value, "mipmap")
         return if (id != 0) ContextCompat.getDrawable(context, id) else null
     }

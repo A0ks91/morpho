@@ -4,11 +4,11 @@ import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.atomic.AtomicInteger
 
-@com.morpho.annot.MorphoInternalApi public interface PropertyObserver {
+public interface PropertyObserver {
     public fun onChanged(sender: Int, propertyId: Int)
 }
 
-@com.morpho.annot.MorphoInternalApi public interface ObservableValue {
+public interface ObservableValue {
     public val id: Int
     public fun getInt(): Int
     public fun getFloat(): Float
@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger
     public fun removeObserver(observer: PropertyObserver)
 }
 
-@com.morpho.annot.MorphoInternalApi public class IntProperty(
+public class IntProperty(
     override val id: Int,
     initialValue: Int = 0
 ) : ObservableValue {
@@ -80,7 +80,7 @@ import java.util.concurrent.atomic.AtomicInteger
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class FloatProperty(
+public class FloatProperty(
     override val id: Int,
     initialValue: Float = 0f
 ) : ObservableValue {
@@ -130,4 +130,4 @@ import java.util.concurrent.atomic.AtomicInteger
 }
 
 private val ID_GEN = AtomicInteger(1)
-@com.morpho.annot.MorphoInternalApi public fun nextPropertyId(): Int = ID_GEN.incrementAndGet()
+public fun nextPropertyId(): Int = ID_GEN.incrementAndGet()

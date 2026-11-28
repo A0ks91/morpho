@@ -15,7 +15,7 @@ import java.security.MessageDigest
  * wrapper parse, one sequential read. An entry also carries the layout pre-compiled to MRPH binary
  * (with its data block) when the text parsed, so a warm start decodes about 8x faster than it parses text. Legacy `.json` wrapper files are ignored (treated as a miss).
  */
-@com.morpho.annot.MorphoInternalApi public class DiskLayoutCache(private val dir: File) {
+public class DiskLayoutCache(private val dir: File) {
     public fun read(key: String): SduiEngine.CachedLayout? = try {
         val f = file(key)
         if (!f.exists()) null else DataInputStream(FileInputStream(f).buffered()).use { decode(it) }
@@ -49,7 +49,7 @@ import java.security.MessageDigest
         return File(dir, sb.append(".mrpc").toString())
     }
 
-    @com.morpho.annot.MorphoInternalApi public companion object {
+    public companion object {
         private const val MAGIC = 0x4D525043 // "MRPC"
         private const val FORMAT = 2
         private val HEX = "0123456789abcdef".toCharArray()

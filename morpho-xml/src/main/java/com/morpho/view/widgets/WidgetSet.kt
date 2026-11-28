@@ -4,7 +4,7 @@ package com.morpho.view.widgets
  * One group of view types that registers itself with the view registry. Core, AppCompat, Material, extras and Compose
  * are separate sets in separate modules, so a host that never uses a group never loads its classes.
  */
-@com.morpho.annot.MorphoInternalApi public interface WidgetSet {
+public interface WidgetSet {
     public fun register()
 }
 
@@ -12,7 +12,7 @@ package com.morpho.view.widgets
  * Registers the core set, then every optional set whose module is on the classpath, in a fixed order. Optional sets are
  * found by name, so core has no compile-time link to them. Later sets win when two register the same type.
  */
-@com.morpho.annot.MorphoInternalApi public object WidgetSets {
+public object WidgetSets {
     private val optional = listOf(
         "com.morpho.view.widgets.AppCompatWidgets",
         "com.morpho.view.widgets.MaterialWidgets",

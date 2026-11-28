@@ -9,7 +9,7 @@ import kotlinx.coroutines.withContext
 /**
  * Interface for parsing raw layout source into a LayoutNode tree.
  */
-@com.morpho.annot.MorphoInternalApi public interface LayoutParser {
+public interface LayoutParser {
     /**
      * Parses the given [InputStream] into a [LayoutNode].
      * @throws Exception if parsing fails or schema validation fails.
@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
  * Async extension for parsing on background dispatcher.
  * Use for large layouts (>100 nodes) to avoid blocking UI thread.
  */
-@com.morpho.annot.MorphoInternalApi public suspend fun LayoutParser.parseAsync(
+public suspend fun LayoutParser.parseAsync(
     inputStream: InputStream,
     dispatchers: MorphoDispatchers = DefaultMorphoDispatchers
 ): LayoutNode =

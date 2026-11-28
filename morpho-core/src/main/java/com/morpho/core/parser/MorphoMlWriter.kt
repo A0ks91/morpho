@@ -6,7 +6,7 @@ package com.morpho.core.parser
  * (debounce, validator...) and focus-order accessibility fields have no
  * MorphoML syntax yet and are not written.
  */
-@com.morpho.annot.MorphoInternalApi public object MorphoMlWriter {
+public object MorphoMlWriter {
 
     public fun write(node: LayoutNode, pretty: Boolean = true): String =
         StringBuilder(256).also { append(it, node, 0, pretty) }.toString()

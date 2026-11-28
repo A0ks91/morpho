@@ -33,7 +33,7 @@ public class HotReload(
     private var lastBody: String? = null
     private var job: Job? = null
 
-    @com.morpho.annot.MorphoInternalApi public val enabled: Boolean
+    public val enabled: Boolean
         get() = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     /** One poll. Returns true when the layout changed and [onChange] ran. Network errors count as "no change"; so does an [onChange] that throws (logged). */

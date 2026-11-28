@@ -13,7 +13,7 @@ public interface MorphoDispatchers {
     public val io: CoroutineDispatcher
 }
 
-@com.morpho.annot.MorphoInternalApi public object DefaultMorphoDispatchers : MorphoDispatchers {
+public object DefaultMorphoDispatchers : MorphoDispatchers {
     override val main: CoroutineDispatcher get() = Dispatchers.Main
     override val default: CoroutineDispatcher get() = Dispatchers.Default
     override val io: CoroutineDispatcher get() = Dispatchers.IO

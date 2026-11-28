@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Orchestrates per-activity state storage and synchronization.
  * Uses SparseArray for memory-efficient int-keyed state storage.
  */
-@com.morpho.annot.MorphoInternalApi public object StateManager {
+public object StateManager {
     private val memoryStore = ConcurrentHashMap<String, SparseArray<ViewState>>()
     private val cachedMap = ThreadLocal<HashMap<String, ViewState>>()
 

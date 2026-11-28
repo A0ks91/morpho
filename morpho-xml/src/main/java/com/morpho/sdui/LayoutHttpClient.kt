@@ -24,7 +24,7 @@ public fun interface LayoutHttpClient {
 }
 
 /** Default transport based on HttpURLConnection (no extra dependencies). */
-@com.morpho.annot.MorphoInternalApi public class UrlConnectionLayoutClient(
+public class UrlConnectionLayoutClient(
     private val connectTimeoutMs: Int = 5000,
     private val readTimeoutMs: Int = 10000
 ) : LayoutHttpClient {
@@ -48,11 +48,11 @@ public fun interface LayoutHttpClient {
         }
     }
 
-    @com.morpho.annot.MorphoInternalApi public companion object {
+    public companion object {
         /** Layouts are UI descriptions; anything past this is a server bug or attack (full review F12). */
-        @com.morpho.annot.MorphoInternalApi public const val MAX_LAYOUT_BYTES: Int = 8 * 1024 * 1024
+        public const val MAX_LAYOUT_BYTES: Int = 8 * 1024 * 1024
 
-        @com.morpho.annot.MorphoInternalApi public fun readBodyLimited(input: java.io.InputStream): String {
+        public fun readBodyLimited(input: java.io.InputStream): String {
             val out = java.io.ByteArrayOutputStream(64 * 1024)
             val buf = ByteArray(16 * 1024)
             var total = 0

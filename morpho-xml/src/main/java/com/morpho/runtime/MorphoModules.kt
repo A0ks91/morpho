@@ -30,7 +30,7 @@ public class LoadedModule internal constructor(
     public fun newInstance(className: String): Any = loadClass(className).getDeclaredConstructor().newInstance()
 }
 
-@com.morpho.annot.MorphoInternalApi public class Scope(
+public class Scope(
     override val context: Context,
     override val classLoader: ClassLoader,
 ) : ModuleScope {

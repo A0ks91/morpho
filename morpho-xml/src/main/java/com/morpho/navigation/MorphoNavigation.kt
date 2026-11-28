@@ -39,7 +39,7 @@ public object MorphoNavigation {
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class NavigateAction(
+public class NavigateAction(
     private val allowedRoutes: Set<String>?,
     private val navigator: MorphoNavigator
 ) : ActionHandler {

@@ -10,7 +10,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Extension points that let a view set (AppCompat, Material, extras) plug behavior into the core engine without the
  * core knowing those libraries. A set registers its hooks from its [com.morpho.view.widgets.WidgetSet].
  */
-@com.morpho.annot.MorphoInternalApi public object ViewHooks {
+public object ViewHooks {
     public fun interface LayoutParamsHook {
         /** Returns LayoutParams for [parent], or null when this hook does not handle that parent. */
         public fun create(parent: ViewGroup, bp: LayoutParamsBlueprint, extras: Map<String, Any>, idOf: (String) -> Int): ViewGroup.LayoutParams?

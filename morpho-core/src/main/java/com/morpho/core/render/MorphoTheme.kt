@@ -29,7 +29,7 @@ public object MorphoTheme {
 
     public fun current(): MorphoThemeTokens = tokens.get()
 
-    @com.morpho.annot.MorphoInternalApi public fun resolveToken(context: Context, name: String): Any? {
+    public fun resolveToken(context: Context, name: String): Any? {
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         val raw = tokens.get().value(name, night) ?: return null

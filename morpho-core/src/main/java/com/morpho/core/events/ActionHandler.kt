@@ -39,7 +39,7 @@ public class MorphoEvent(
     public val keyEvent: android.view.KeyEvent? = null
 )
 
-@com.morpho.annot.MorphoInternalApi public class ToastAction : ActionHandler {
+public class ToastAction : ActionHandler {
     override fun handle(context: Context, view: View, binding: ActionBinding) {
         val message = binding.target ?: "Action Triggered"
         android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()

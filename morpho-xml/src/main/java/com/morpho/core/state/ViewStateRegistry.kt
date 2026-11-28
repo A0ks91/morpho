@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicReference
  * ViewStateRegistry with lazy initialization.
  * Serializers are loaded on-demand to reduce startup overhead.
  */
-@com.morpho.annot.MorphoInternalApi public object ViewStateRegistry {
+public object ViewStateRegistry {
     private val serializers = ConcurrentHashMap<Class<out View>, ViewStateSerializer<out View>>()
     private val initialized = AtomicReference(false)
 
@@ -51,34 +51,34 @@ import java.util.concurrent.atomic.AtomicReference
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class TextViewSerializer : ViewStateSerializer<TextView> {
+public class TextViewSerializer : ViewStateSerializer<TextView> {
     override fun serialize(view: TextView): ViewState = TextState(view.text.toString())
     override fun deserialize(view: TextView, state: ViewState) {
         if (state is TextState) view.text = state.text
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class CheckBoxSerializer : ViewStateSerializer<CheckBox> {
+public class CheckBoxSerializer : ViewStateSerializer<CheckBox> {
     override fun serialize(view: CheckBox): ViewState = CheckState(view.isChecked)
     override fun deserialize(view: CheckBox, state: ViewState) {
         if (state is CheckState) view.isChecked = state.isChecked
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class ScrollViewSerializer : ViewStateSerializer<ScrollView> {
+public class ScrollViewSerializer : ViewStateSerializer<ScrollView> {
     override fun serialize(view: ScrollView): ViewState = ScrollState(view.scrollX, view.scrollY)
     override fun deserialize(view: ScrollView, state: ViewState) {
         if (state is ScrollState) view.scrollTo(state.scrollX, state.scrollY)
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class ImageViewSerializer : ViewStateSerializer<ImageView> {
+public class ImageViewSerializer : ViewStateSerializer<ImageView> {
     // Note: Image resource serialization is complex (URI vs DrawableId); for now, dummy.
     override fun serialize(view: ImageView): ViewState? = null 
     override fun deserialize(view: ImageView, state: ViewState) {}
 }
 
-@com.morpho.annot.MorphoInternalApi public class ProgressBarSerializer : ViewStateSerializer<ProgressBar> {
+public class ProgressBarSerializer : ViewStateSerializer<ProgressBar> {
     override fun serialize(view: ProgressBar): ViewState = ProgressState(view.progress)
     override fun deserialize(view: ProgressBar, state: ViewState) {
         if (state is ProgressState && !view.isIndeterminate) view.progress = state.progress
