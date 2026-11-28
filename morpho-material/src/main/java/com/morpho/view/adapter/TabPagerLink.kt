@@ -24,8 +24,9 @@ import java.util.WeakHashMap
     )
 
     private val targets = WeakHashMap<TabLayout, Target>()
-    private val linked = WeakHashMap<TabLayout, ViewPager2>()
-    private val mediators = WeakHashMap<TabLayout, TabLayoutMediator>()
+    // Values must not point back at their key: a WeakHashMap value that holds its key is never collected.
+    private val linked = WeakHashMap<TabLayout, java.lang.ref.WeakReference<ViewPager2>>()
+    private val attached = WeakHashMap<TabLayout, Boolean>()
 
     public fun remember(
         tl: TabLayout,
@@ -43,8 +44,8 @@ import java.util.WeakHashMap
         for (tl in tabs) {
             val target = targets[tl] ?: continue
             val pager = root.findViewById<View>(ViewInflator.stableViewId(target.id)) as? ViewPager2 ?: continue
-            if (linked[tl] === pager) continue
-            linked[tl] = pager
+            if (linked[tl]?.get() === pager) continue
+            linked[tl] = java.lang.ref.WeakReference(pager)
             link(tl, pager, target)
         }
     }
@@ -84,7 +85,7 @@ import java.util.WeakHashMap
         pager.registerOnPageChangeCallback(syncFromPager)
 
         fun tryAttach(): Boolean {
-            if (mediators.containsKey(tl) || pager.adapter == null) return mediators.containsKey(tl)
+            if (attached.containsKey(tl) || pager.adapter == null) return attached.containsKey(tl)
             val ok =
                 runCatching {
                     val m =
@@ -95,7 +96,7 @@ import java.util.WeakHashMap
                     tl.removeOnTabSelectedListener(provisional)
                     pager.unregisterOnPageChangeCallback(syncFromPager)
                     m.attach()
-                    mediators[tl] = m
+                    attached[tl] = true
                 }.isSuccess
             return ok
         }
