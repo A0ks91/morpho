@@ -108,7 +108,7 @@ internal fun RenderStyled(
     if (st.strokeArgb != null && st.strokeDp > 0f) sm = sm.border(st.strokeDp.dp, Color(st.strokeArgb), shape)
     if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
     if (st.direction == NativeSpec.Direction.INHERIT) {
-        MorphoNative(spec.child, sm, onAction)
+        RenderSpec(spec.child, sm, onAction)
     } else {
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalLayoutDirection provides
@@ -117,6 +117,6 @@ internal fun RenderStyled(
                 } else {
                     androidx.compose.ui.unit.LayoutDirection.Ltr
                 },
-        ) { MorphoNative(spec.child, sm, onAction) }
+        ) { RenderSpec(spec.child, sm, onAction) }
     }
 }

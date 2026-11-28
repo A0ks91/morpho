@@ -14,48 +14,60 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.morpho.core.parser.LayoutNode
 
-/**
- * Draws a Morpho layout with real Compose elements instead of hosting Android
- * Views. Supports LinearLayout, FrameLayout, ConstraintLayout and CardView (as Box), ScrollView, TextView (bold, italic, maxLines), Button, EditText, CheckBox, RadioButton, Switch, SeekBar/Slider, ProgressBar, ImageView, Space and plain View, plus common width, height, weight, margin, background, alpha and visibility. Unknown types draw nothing. Use [MorphoComposable] for
- * full View coverage.
- *
- * @param onAction called with the action name of a Button's onClick binding.
- */
-
 /** Items for list views, keyed by the list node's id. Provide it with CompositionLocalProvider around MorphoNative. */
 public val LocalMorphoLists: androidx.compose.runtime.ProvidableCompositionLocal<Map<String, List<Map<String, Any?>>>> =
     androidx.compose.runtime.compositionLocalOf { emptyMap() }
 
 internal fun weightOf(spec: NativeSpec): Float? = (spec as? NativeSpec.Styled)?.style?.weight?.takeIf { it > 0f }
 
+/**
+ * Draws a Morpho layout with real Compose elements instead of hosting Android
+ * Views. Supports LinearLayout, FrameLayout, ConstraintLayout and CardView (as Box), ScrollView, TextView (bold, italic, maxLines), Button, EditText, CheckBox, RadioButton, Switch, SeekBar/Slider, ProgressBar, ImageView, Space and plain View, plus common width, height, weight, margin, background, alpha and visibility. Unknown types draw nothing. Use [MorphoComposable] for
+ * full View coverage.
+ *
+ * @param onAction called with the action name of a Button's onClick binding (state hoisting: the caller owns the handler).
+ * @param lists list items keyed by list node id; defaults to [LocalMorphoLists]. Pass it to hoist the data explicitly.
+ */
 @Composable
 public fun MorphoNative(
     json: String,
     modifier: Modifier = Modifier,
+    lists: Map<String, List<Map<String, Any?>>> = LocalMorphoLists.current,
     onAction: (String) -> Unit = {},
 ) {
     val parser = LocalNativeLayoutParser.current
     val mapper = LocalNativeSpecMapper.current
     val spec = remember(json, parser, mapper) { mapper.map(parser.parse(json)) /* expects {"root":{...}} */ }
-    MorphoNative(spec, modifier, onAction)
+    MorphoNative(spec, modifier, lists, onAction)
 }
 
 @Composable
 public fun MorphoNative(
     node: LayoutNode,
     modifier: Modifier = Modifier,
+    lists: Map<String, List<Map<String, Any?>>> = LocalMorphoLists.current,
     onAction: (String) -> Unit = {},
 ) {
     val mapper = LocalNativeSpecMapper.current
     val spec = remember(node, mapper) { mapper.map(node) }
-    MorphoNative(spec, modifier, onAction)
+    MorphoNative(spec, modifier, lists, onAction)
 }
 
 @Composable
 public fun MorphoNative(
     spec: NativeSpec,
     modifier: Modifier = Modifier,
+    lists: Map<String, List<Map<String, Any?>>> = LocalMorphoLists.current,
     onAction: (String) -> Unit = {},
+) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalMorphoLists provides lists) { RenderSpec(spec, modifier, onAction) }
+}
+
+@Composable
+internal fun RenderSpec(
+    spec: NativeSpec,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
 ) {
     val m = modifier.padding(spec.paddingDp.dp)
     when (spec) {

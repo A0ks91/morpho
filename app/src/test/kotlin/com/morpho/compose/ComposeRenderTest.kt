@@ -107,6 +107,12 @@ class ComposeRenderTest {
         assertTrue(rule.onNodeWithText("one").getBoundsInRoot().top.value < rule.onNodeWithText("two").getBoundsInRoot().top.value)
     }
 
+    @Test fun listsPassedAsAParameterRenderWithoutACompositionLocal() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"RecyclerView","id":"feed","children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}}""".byteInputStream())
+        rule.setContent { MorphoNative(NativeMapper.map(node), Modifier, mapOf("feed" to listOf(mapOf("title" to "hoisted")))) {} }
+        rule.onNodeWithText("hoisted").assertIsDisplayed()
+    }
+
     private val constraint = """{"type":"ConstraintLayout","layoutParams":{"width":"match_parent","height":"100dp"},"children":[
         {"type":"TextView","id":"a","attributes":{"text":"A"},"layoutParams":{"layout_constraintStart_toStartOf":"parent","layout_constraintTop_toTopOf":"parent"}},
         {"type":"TextView","id":"b","attributes":{"text":"B"},"layoutParams":{"layout_constraintStart_toEndOf":"@id/a","layout_constraintTop_toTopOf":"parent"}}]}"""

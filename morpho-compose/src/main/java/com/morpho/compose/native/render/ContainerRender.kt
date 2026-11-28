@@ -26,7 +26,7 @@ internal fun RenderColumn(
         verticalArrangement = vArrangement(spec.gravity),
         horizontalAlignment = hAlign(spec.gravity),
     ) {
-        spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
+        spec.children.forEach { c -> RenderSpec(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
     }
 }
 
@@ -41,7 +41,7 @@ internal fun RenderRow(
         horizontalArrangement = hArrangement(spec.gravity),
         verticalAlignment = vAlign(spec.gravity),
     ) {
-        spec.children.forEach { c -> MorphoNative(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
+        spec.children.forEach { c -> RenderSpec(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
     }
 }
 
@@ -58,7 +58,7 @@ internal fun RenderConstraintBox(
             spec.children.map { ConstraintRules.resolve(it.id, it.constraints, rtl, it.matchWidth, it.matchHeight, it.kind, density) }
         }
     androidx.compose.ui.layout.Layout(
-        content = { spec.children.forEach { MorphoNative(it.spec, Modifier, onAction) } },
+        content = { spec.children.forEach { RenderSpec(it.spec, Modifier, onAction) } },
         modifier = m,
     ) { measurables, constraints ->
         val parentW = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
@@ -101,7 +101,7 @@ internal fun RenderItemList(
     val itemContent: @Composable (Map<String, Any?>) -> Unit = { item ->
         if (tpl != null) {
             val itemSpec = remember(tpl, item, mapper) { mapper.map(NativeItemBinder.bind(tpl, item)) }
-            MorphoNative(itemSpec, Modifier, onAction)
+            RenderSpec(itemSpec, Modifier, onAction)
         }
     }
     val data = if (spec.reverse) items.asReversed() else items
@@ -136,7 +136,7 @@ internal fun RenderHScroll(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    Box(m.horizontalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
+    Box(m.horizontalScroll(rememberScrollState())) { RenderSpec(spec.child, Modifier, onAction) }
 }
 
 @Composable
@@ -145,7 +145,7 @@ internal fun RenderBox(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { MorphoNative(it, Modifier, onAction) } }
+    Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
 }
 
 @Composable
@@ -154,5 +154,5 @@ internal fun RenderScroll(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    Box(m.verticalScroll(rememberScrollState())) { MorphoNative(spec.child, Modifier, onAction) }
+    Box(m.verticalScroll(rememberScrollState())) { RenderSpec(spec.child, Modifier, onAction) }
 }
