@@ -32,5 +32,7 @@ import com.morpho.view.adapter.ViewPropertyApplier
                     }
             }
         view.offscreenPageLimit = blueprint.getIntAttr(Attr.OFFSCREEN_PAGE_LIMIT, 2)
+        // false stops swiping; the page can still be changed from code. Absent means swipe works, so a reused pager is restored.
+        view.isUserInputEnabled = blueprint.flag(Attr.VP_USER_INPUT_ENABLED) ?: true
     }
 }

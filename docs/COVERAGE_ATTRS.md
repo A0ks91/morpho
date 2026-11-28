@@ -636,9 +636,9 @@ Per type, only the attributes beyond the common ones are listed.
 
 `backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
 
-## ViewPager2 (13)
+## ViewPager2 (14)
 
-`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `offscreenPageLimit`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`
+`backgroundChecked`, `backgroundDisabled`, `backgroundFocused`, `backgroundPressed`, `backgroundSelected`, `cornerRadius`, `gradient`, `offscreenPageLimit`, `orientation`, `shapeAppearance`, `shapeAppearanceOverlay`, `strokeColor`, `strokeWidth`, `userInputEnabled`
 
 ## ViewStub (12)
 

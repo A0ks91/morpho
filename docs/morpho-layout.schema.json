@@ -713,6 +713,7 @@
         "useMaterialThemeColors",
         "useWindowInsetsController",
         "userAgent",
+        "userInputEnabled",
         "value",
         "valueFrom",
         "valueTo",
