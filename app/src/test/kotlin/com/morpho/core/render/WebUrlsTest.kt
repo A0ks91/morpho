@@ -16,4 +16,9 @@ class WebUrlsTest {
             assertFalse(u.toString(), WebUrls.isAllowed(u))
         }
     }
+
+    @Test fun mediaUrisAllowWebResourceAndAssetOnly() {
+        for (u in listOf("https://a.com/v.mp4", "http://a.com/v.mp4", "android.resource://com.x/raw/v", "file:///android_asset/v.mp4")) assertTrue(u, WebUrls.isAllowedMedia(u))
+        for (u in listOf(null, "", "content://media/external/video/1", "file:///sdcard/v.mp4", "file:///data/data/x/v", "javascript:x", "rtsp://a.com/v")) assertFalse(u.toString(), WebUrls.isAllowedMedia(u))
+    }
 }

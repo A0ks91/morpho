@@ -75,7 +75,7 @@ import java.util.Locale
     }
 }
 
-/** VideoView: videoUri (any Uri string). Playback stays under the app's control. */
+/** VideoView: videoUri (web, app resource or asset URIs only). Playback stays under the app's control. */
 @com.morpho.annot.MorphoInternalApi public class VideoViewAdapter : ViewAdapter<VideoView> {
     override fun createView(context: Context): VideoView = VideoView(context)
 
@@ -84,7 +84,7 @@ import java.util.Locale
         blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.getStringAttr(Attr.VIDEO_URI)?.let { view.setVideoURI(android.net.Uri.parse(it)) }
+        blueprint.getStringAttr(Attr.VIDEO_URI)?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { view.setVideoURI(android.net.Uri.parse(it.trim())) }
         if (blueprint.flag(Attr.MEDIA_CONTROLLER) ==
             true
         ) {

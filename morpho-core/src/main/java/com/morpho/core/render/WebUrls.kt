@@ -9,4 +9,12 @@ public object WebUrls {
         val u = url?.trim().orEmpty()
         return u.isNotEmpty() && ALLOWED.any { u.startsWith(it, ignoreCase = true) }
     }
+
+    private val MEDIA = listOf("https://", "http://", "android.resource://", "file:///android_asset/")
+
+    /** Which URIs a layout may give a VideoView: web, app resources and assets. Never `content:` or other local files. */
+    public fun isAllowedMedia(uri: String?): Boolean {
+        val u = uri?.trim().orEmpty()
+        return u.isNotEmpty() && MEDIA.any { u.startsWith(it, ignoreCase = true) }
+    }
 }
