@@ -197,6 +197,33 @@ public object NativeMapper {
         return NativeSpec.Gradient(colors, angle)
     }
 
+    /** A GridLayout as cells with a row, column and spans, placed the way Android's auto placement does. */
+    private fun gridSpec(
+        node: LayoutNode,
+        onUnsupported: (String) -> Unit,
+        pad: Float,
+    ): NativeSpec {
+        val a = node.attributes.orEmpty()
+        val kids =
+            node.children.orEmpty().mapNotNull { child ->
+                val spec = map(child, onUnsupported)
+                if (spec is NativeSpec.Unsupported && spec.type == "gone") null else child to spec
+            }
+        val items =
+            kids.map { (child, _) ->
+                val p = normalizedParams(child)
+                GridSolver.Item(
+                    row = p["row"]?.let { dp(it).toInt() },
+                    column = p["column"]?.let { dp(it).toInt() },
+                    rowSpan = dp(p["rowspan"]).toInt().coerceAtLeast(1),
+                    columnSpan = dp(p["columnspan"]).toInt().coerceAtLeast(1),
+                )
+            }
+        val vertical = a["orientation"]?.toString()?.trim()?.lowercase() == "vertical"
+        val placed = GridSolver.place(items, dp(a["columnCount"]).toInt(), dp(a["rowCount"]).toInt(), vertical)
+        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan) }, pad)
+    }
+
     private fun normalizedParams(child: LayoutNode): Map<String, Any?> =
         (child.layoutParams.orEmpty() + child.attributes.orEmpty()).entries.associate { (k, v) ->
             com.morpho.core.parser.LayoutKeys
@@ -291,8 +318,8 @@ public object NativeMapper {
                 NativeSpec.Box(kids(), pad, gravity)
             // A table lays out its columns together; a grid is a column of its children (Compose's Column cannot
             // equalize columns for a grid, which has no `layout_span` handling here).
-            "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad)
-            "GridLayout" -> NativeSpec.Column(kids(), pad, gravity)
+            "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty())
+            "GridLayout" -> gridSpec(node, onUnsupported, pad)
             "TableRow" -> NativeSpec.Row(kids(), pad, gravity)
             "AbsoluteLayout" ->
                 NativeSpec.Absolute(

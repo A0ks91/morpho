@@ -2,6 +2,7 @@ package com.morpho.compose
 
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.compose.nativeui.NativeSpec
+import com.morpho.compose.nativeui.GridSolver
 import com.morpho.compose.nativeui.TableSolver
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertEquals
@@ -52,8 +53,40 @@ class ComposeContainersTest {
         assertEquals(0f to 0f, abs.children[1].xDp to abs.children[1].yDp)
     }
 
-    @Test fun aGridKeepsItsChildren() {
-        assertEquals(3, (map("""{"type":"GridLayout","children":[${text()},${text()},${text()}]}""") as NativeSpec.Column).children.size)
+    @Test fun aGridWrapsAtItsColumnCount() {
+        val grid = map("""{"type":"GridLayout","attributes":{"columnCount":2},"children":[${text()},${text()},${text()}]}""") as NativeSpec.Grid
+        assertEquals(listOf(0 to 0, 0 to 1, 1 to 0), grid.cells.map { it.row to it.column })
+    }
+
+    @Test fun gridPlacementHonorsSpansAndExplicitPositions() {
+        val cells = GridSolver.place(
+            listOf(GridSolver.Item(null, null, columnSpan = 2), GridSolver.Item(null, null), GridSolver.Item(null, null), GridSolver.Item(row = 2, column = 1)),
+            columnCount = 3, rowCount = 0, vertical = false,
+        )
+        assertEquals(listOf(GridSolver.Cell(0, 0, 1, 2), GridSolver.Cell(0, 2, 1, 1), GridSolver.Cell(1, 0, 1, 1), GridSolver.Cell(2, 1, 1, 1)), cells)
+        // a row span blocks the cell below it
+        val tall = GridSolver.place(listOf(GridSolver.Item(null, null, rowSpan = 2), GridSolver.Item(null, null), GridSolver.Item(null, null)), 2, 0, false)
+        assertEquals(listOf(GridSolver.Cell(0, 0, 2, 1), GridSolver.Cell(0, 1, 1, 1), GridSolver.Cell(1, 1, 1, 1)), tall)
+        // vertical fills a column first
+        val v = GridSolver.place(List(3) { GridSolver.Item(null, null) }, 0, 2, true)
+        assertEquals(listOf(0 to 0, 1 to 0, 0 to 1), v.map { it.row to it.column })
+    }
+
+    @Test fun gridReadsSpanAttributes() {
+        val c = """{"type":"TextView","attributes":{"text":"x"},"layoutParams":{"layout_columnSpan":2}}"""
+        val grid = map("""{"type":"GridLayout","attributes":{"columnCount":3},"children":[$c,${text()}]}""") as NativeSpec.Grid
+        assertEquals(listOf(2, 1), grid.cells.map { it.columnSpan })
+        assertEquals(2, grid.cells[1].column)
+    }
+
+    @Test fun tableStretchAndShrinkFitTheAvailableWidth() {
+        assertEquals(listOf(10, 90), TableSolver.fit(intArrayOf(10, 30), 100, "1", "").toList())
+        assertEquals(listOf(40, 60), TableSolver.fit(intArrayOf(10, 30), 100, "*", "").toList())
+        assertEquals(listOf(10, 30), TableSolver.fit(intArrayOf(10, 30), 100, "", "1").toList())
+        assertEquals(listOf(10, 10), TableSolver.fit(intArrayOf(10, 30), 20, "", "1").toList())
+        assertEquals(listOf(0, 20), TableSolver.fit(intArrayOf(10, 30), 20, "", "*").toList())
+        val t = map("""{"type":"TableLayout","attributes":{"stretchColumns":"*","shrinkColumns":"1"},"children":[]}""") as NativeSpec.Table
+        assertEquals("*" to "1", t.stretch to t.shrink)
     }
 
     @Test fun aFlipperKeepsItsChildrenAndTheDisplayedIndex() {

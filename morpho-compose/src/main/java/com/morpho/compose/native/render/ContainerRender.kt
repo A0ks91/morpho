@@ -189,8 +189,9 @@ internal fun RenderTable(
     ) { measurables, constraints ->
         val flat = spec.rows.flatten()
         val wanted = flat.indices.map { i -> measurables[i].maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
-        val widths =
+        val natural =
             TableSolver.columnWidths(columns, flat.mapIndexed { i, c -> Triple(c.column, c.span, wanted[i]) })
+        val widths = if (constraints.hasBoundedWidth) TableSolver.fit(natural, constraints.maxWidth, spec.stretch, spec.shrink) else natural
         val xs = IntArray(columns + 1).also { for (i in 0 until columns) it[i + 1] = it[i] + widths[i] }
         val width = xs[columns].coerceIn(constraints.minWidth, if (constraints.hasBoundedWidth) maxOf(constraints.maxWidth, constraints.minWidth) else xs[columns])
         var i = 0
@@ -279,5 +280,39 @@ internal fun RenderFlipper(
             },
             label = "flipper",
         ) { i -> RenderSpec(spec.children[i], Modifier, onAction) }
+    }
+}
+
+@Composable
+internal fun RenderGrid(
+    spec: NativeSpec.Grid,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val columns = remember(spec) { spec.cells.maxOfOrNull { it.column + it.columnSpan } ?: 0 }
+    val rows = remember(spec) { spec.cells.maxOfOrNull { it.row + it.rowSpan } ?: 0 }
+    androidx.compose.ui.layout.Layout(
+        content = { spec.cells.forEach { RenderSpec(it.spec, Modifier, onAction) } },
+        modifier = m,
+    ) { measurables, constraints ->
+        val wanted = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
+        val widths = TableSolver.columnWidths(columns, spec.cells.mapIndexed { i, c -> Triple(c.column, c.columnSpan, wanted[i]) })
+        val xs = IntArray(columns + 1).also { for (i in 0 until columns) it[i + 1] = it[i] + widths[i] }
+        val placeables =
+            spec.cells.mapIndexed { i, c ->
+                val cw = xs[minOf(columns, c.column + c.columnSpan)] - xs[c.column]
+                measurables[i].measure(androidx.compose.ui.unit.Constraints(minWidth = cw, maxWidth = cw))
+            }
+        val heights = TableSolver.columnWidths(rows, spec.cells.mapIndexed { i, c -> Triple(c.row, c.rowSpan, placeables[i].height) })
+        val ys = IntArray(rows + 1).also { for (i in 0 until rows) it[i + 1] = it[i] + heights[i] }
+        val width = xs[columns].coerceIn(constraints.minWidth, maxOf(if (constraints.hasBoundedWidth) constraints.maxWidth else xs[columns], constraints.minWidth))
+        val height = ys[rows].coerceIn(constraints.minHeight, maxOf(if (constraints.hasBoundedHeight) constraints.maxHeight else ys[rows], constraints.minHeight))
+        layout(width, height) {
+            spec.cells.forEachIndexed { i, c ->
+                val cw = xs[minOf(columns, c.column + c.columnSpan)] - xs[c.column]
+                placeables[i].place(if (rtl) xs[columns] - xs[c.column] - cw else xs[c.column], ys[c.row])
+            }
+        }
     }
 }

@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- Compose renderer: `GridLayout` is a real grid. Children are placed like Android's auto placement (`columnCount`, `rowCount`, `orientation`, `layout_row`, `layout_column`, `layout_rowSpan`, `layout_columnSpan`), column widths come from the widest cell, row heights from the tallest, spans widen what they cover, and it mirrors in RTL. `TableLayout` applies `stretchColumns` and `shrinkColumns` (`0,2` or `*`). Not on a device; per-cell weights and gravity in a grid are not applied.
+
 ### Changed
 - Views that take an attribute with no readable original are poolable again where Morpho can put the original back. Spinner `prompt` and the TabLayout `tabPadding*` and `tabMinWidth` rows now have a clear; the Material and Toolbar rows for icons (`overflowButtonIcon`, `errorIconDrawable`, `collapseIcon`), text appearances (NavigationBarView, placeholder, counter, Toolbar title and subtitle), `labelMaxLines` and FAB `maxImageSize` read the original (a getter, or a private field read once per class) and revert to it on reset. Measured with `PoolReuseBenchmark` (ms per 200 inflate+release cycles, before to after): TabLayout 38.5 to 1.4, FloatingActionButton 29.6 to 1.3, MaterialToolbar 67.3 to 1.4, TextInputLayout 305.8 to 1.5, Spinner 24.6 to 1.2; control TextView 9.6 to 10.1 (noise). Still unpoolable because the library gives no way to read the original: NavigationView `itemTextAppearance`, TextInputLayout hint/error/helper/prefix/suffix text appearances, CollapsingToolbarLayout title/subtitle appearances and title colors, NavigationBarView `labelFontScalingEnabled`.
 

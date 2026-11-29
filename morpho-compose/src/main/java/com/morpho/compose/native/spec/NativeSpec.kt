@@ -38,6 +38,23 @@ public sealed interface NativeSpec {
     public data class Table(
         val rows: List<List<TableCell>>,
         override val paddingDp: Float = 0f,
+        /** `stretchColumns` and `shrinkColumns`: "0,2" or "*". */
+        val stretch: String = "",
+        val shrink: String = "",
+    ) : NativeSpec
+
+    public data class GridCell(
+        val spec: NativeSpec,
+        val row: Int,
+        val column: Int,
+        val rowSpan: Int = 1,
+        val columnSpan: Int = 1,
+    )
+
+    /** GridLayout: children sit in rows and columns (auto placement, `layout_row`/`layout_column`, `layout_rowSpan`/`layout_columnSpan`). */
+    public data class Grid(
+        val cells: List<GridCell>,
+        override val paddingDp: Float = 0f,
     ) : NativeSpec
 
     public data class AbsoluteChild(
