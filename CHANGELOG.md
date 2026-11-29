@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose mapping no longer builds a `NativeSpec.Style` for a node that sets nothing the style reads. Most nodes carry only a type, text and size, and each one built the style (about 25 fields) plus a default instance to compare it against; `Style.isDefault` now compares against one shared instance. 601-node layout: 5862.5 us against 6331.3 us to map every node, 121 nodes: 1142.8 against 1279.8 (-11%), with the tree-walk control at 21.0 us in both runs. A node that sets any style attribute builds the style exactly as before.
+
+### Changed
 - Docs: `docs/API_INDEX.md` regenerated (it was missing `LayoutBinaryCache` and the XML importer's `verify` and `inferred`), and `docs/API_REFERENCE.md` now says what the XML importer does with a bad document and with typed XML.
 
 ### Changed

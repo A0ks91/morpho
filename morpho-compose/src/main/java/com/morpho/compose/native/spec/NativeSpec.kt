@@ -322,7 +322,12 @@ public sealed interface NativeSpec {
         /** `layoutDirection` attr: forces LTR or RTL for this view and its subtree. */
         val direction: Direction = Direction.INHERIT,
     ) {
-        val isDefault: Boolean get() = this == Style()
+        val isDefault: Boolean get() = this === DEFAULT || this == DEFAULT
+
+        private companion object {
+            /** One default instance to compare against: `this == Style()` allocated one per call. */
+            val DEFAULT = Style()
+        }
     }
 
     /** [child] drawn with [style]; only created when some style value differs from the default. */

@@ -102,12 +102,14 @@ Reading it: a patch costs two SHA-256 passes over the text (the base it was made
 
 | case | median us/op |
 |---|---|
-| map 601 nodes to native specs | 9238.0 |
+| map 601 nodes to native specs, no style object for plain nodes | 5862.5 |
+| map 601 nodes to native specs, before | 6331.3 |
+| walk 601 nodes, control | 21.0 |
+| map 121 nodes, no style object for plain nodes | 1142.8 |
+| map 121 nodes, before | 1279.8 |
+| walk 121 nodes, control | 4.2 |
+| map 601 nodes to native specs, earlier run on a slower machine state | 9238.0 |
 | map 601 nodes, before the allocation work | 12044.4 |
-| walk 601 nodes, control | 60.6 |
-| map 121 nodes | 1829.6 |
-| map 121 nodes, before | 2395.7 |
-| walk 121 nodes, control | 12.1 |
 
 Reading it: about 15 us per node, and what it does per node is build a `NativeSpec.Style` with two insets, a corner-size list and a state-background map. Those were allocated whether or not the node used them; now only when it does. The control row (walking the same tree) moved 0.3% between the two runs, so the change is the mapping, not the machine.
 

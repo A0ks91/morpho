@@ -16,6 +16,9 @@ public object NativeMapper {
         fun p(key: String): Any? = lp[key] ?: a[key]
         val any: (String) -> Any? = ::p
         val visibility = (a["visibility"] as? String)?.lowercase()
+        if (visibility == "gone") return NativeSpec.Unsupported("gone")
+        val base = mapBase(node, onUnsupported)
+        if (base is NativeSpec.Unsupported || !hasStyleAttributes(a, lp)) return base
         val style =
             NativeSpec.Style(
                 backgroundArgb =
@@ -65,9 +68,7 @@ public object NativeMapper {
                         else -> NativeSpec.Direction.INHERIT
                     },
             )
-        if (visibility == "gone") return NativeSpec.Unsupported("gone")
-        val base = mapBase(node, onUnsupported)
-        return if (style.isDefault || base is NativeSpec.Unsupported) base else NativeSpec.Styled(base, style)
+        return if (style.isDefault) base else NativeSpec.Styled(base, style)
     }
 
     /** Keyboard kind for an `inputType` value such as `textEmailAddress` or `number|numberDecimal`; empty for plain text. */
@@ -86,6 +87,36 @@ public object NativeMapper {
     }
 
     /** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */
+    /**
+     * Every attribute [NativeSpec.Style] reads. A node with none of them would build the default style, so the
+     * style object is not built at all: most nodes in a screen set only a type, text and size.
+     */
+    private val STYLE_KEYS: Set<String> =
+        buildSet {
+            addAll(
+                listOf(
+                    "background", "cardBackgroundColor", "alpha", "visibility", "width", "height", "weight",
+                    "margin", "marginHorizontal", "marginVertical", "marginStart", "marginEnd", "marginLeft",
+                    "marginTop", "marginRight", "marginBottom", "padding", "paddingHorizontal", "paddingVertical",
+                    "paddingStart", "paddingEnd", "paddingLeft", "paddingTop", "paddingRight", "paddingBottom",
+                    "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
+                    "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
+                    "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
+                    "backgroundPressed", "layoutDirection", "enabled", "selected", "checked",
+                ),
+            )
+            for (st in StateSelector.STATES) add("background" + st.replaceFirstChar { it.uppercase() })
+        }
+
+    /** True when the node sets anything the style reads. Over-approximates on purpose: a miss would drop a style. */
+    private fun hasStyleAttributes(
+        a: Map<String, Any?>,
+        lp: Map<String, Any?>,
+    ): Boolean {
+        for (k in STYLE_KEYS) if (a.containsKey(k) || lp.containsKey(k)) return true
+        return false
+    }
+
     /** The key names of one inset family, built once: `prefix + side` per node was a string per lookup. */
     private class InsetsKeys(prefix: String) {
         val horizontal = prefix + "Horizontal"
