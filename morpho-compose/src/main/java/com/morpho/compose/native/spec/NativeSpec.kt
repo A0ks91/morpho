@@ -285,6 +285,8 @@ public sealed interface NativeSpec {
         val text: String,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        /** `src` / `srcCompat` / `icon` drawable, same format as [Image.drawableName]; empty = none. */
+        val iconName: String = "",
     ) : NativeSpec
 
     /** ViewPager2: swipeable pages, only the visible page is composed. */

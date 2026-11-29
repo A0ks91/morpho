@@ -167,6 +167,14 @@ class NativeMapperTest {
         assertTrue(spec.children[3] is NativeSpec.HScroll)
     }
 
+    @Test fun fabKeepsItsIconName() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"FloatingActionButton","attributes":{"srcCompat":"@drawable/ic_add"}},
+            {"type":"FloatingActionButton"}]}""") as NativeSpec.Column
+        assertEquals("ic_add", (spec.children[0] as NativeSpec.Fab).iconName)
+        assertEquals("", (spec.children[1] as NativeSpec.Fab).iconName)
+    }
+
     @Test fun constraintLayoutKeepsEachChildsConstraints() {
         val spec = map("""{"type":"ConstraintLayout","children":[
             {"type":"TextView","id":"title","attributes":{"text":"t"},"layoutParams":{"width":"wrap_content","layout_constraintStart_toStartOf":"parent","layout_constraintTop_toTopOf":"parent"}},

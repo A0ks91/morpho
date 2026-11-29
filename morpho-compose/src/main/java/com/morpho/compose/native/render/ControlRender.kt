@@ -59,15 +59,36 @@ internal fun RenderFab(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val iconRes =
+        remember(spec.iconName) {
+            if (spec.iconName.isEmpty()) {
+                0
+            } else {
+                val ref = if (spec.iconName.startsWith("@")) spec.iconName else "@drawable/${spec.iconName}"
+                com.morpho.core.render.MorphoResources
+                    .idOf(ctx, ref, "drawable")
+                    .takeIf { it != 0 } ?: com.morpho.core.render.MorphoResources.idOf(ctx, ref, "mipmap")
+            }
+        }
+    val icon: @Composable () -> Unit = {
+        androidx.compose.material3.Icon(
+            androidx.compose.ui.res
+                .painterResource(iconRes),
+            contentDescription = null,
+        )
+    }
     if (spec.text.isEmpty()) {
         androidx.compose.material3.FloatingActionButton(onClick = { spec.action?.let(onAction) }, modifier = m) {
-            Text("+")
+            if (iconRes != 0) icon() else Text("+")
         }
     } else {
         androidx.compose.material3.ExtendedFloatingActionButton(
             onClick = { spec.action?.let(onAction) },
             modifier = m,
-        ) { Text(spec.text) }
+            icon = if (iconRes != 0) icon else ({}),
+            text = { Text(spec.text) },
+        )
     }
 }
 

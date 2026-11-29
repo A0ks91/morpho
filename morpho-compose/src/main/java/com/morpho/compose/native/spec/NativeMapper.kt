@@ -606,7 +606,12 @@ public object NativeMapper {
                     checked = flag("checked"),
                 )
             "FloatingActionButton", "ExtendedFloatingActionButton" ->
-                NativeSpec.Fab(a["text"]?.toString().orEmpty(), node.interaction?.get("onClick")?.action, pad)
+                NativeSpec.Fab(
+                    a["text"]?.toString().orEmpty(),
+                    node.interaction?.get("onClick")?.action,
+                    pad,
+                    iconName = (a["src"] ?: a["srcCompat"] ?: a["icon"])?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty(),
+                )
             "ViewPager2", "ViewPager" ->
                 NativeSpec.Pager(kids(), swipeEnabled = a["userInputEnabled"]?.toString() != "false", paddingDp = pad)
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
