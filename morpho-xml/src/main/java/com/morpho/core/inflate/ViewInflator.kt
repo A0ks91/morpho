@@ -20,8 +20,17 @@ import com.morpho.view.adapter.ViewAdapter
 ) {
     private val interactionController = InteractionController()
 
+    /** View id -> blueprint id for the tree being inflated, so two different ids sharing one View id fail loudly. */
+    private var seenIds: HashMap<Int, String>? = null
+
     public fun inflate(blueprint: ViewBlueprint): View {
-        val view = inflateInternal(blueprint)
+        seenIds = HashMap()
+        val view =
+            try {
+                inflateInternal(blueprint)
+            } finally {
+                seenIds = null
+            }
         com.morpho.core.view.ViewHooks
             .afterInflate(view)
         return view
@@ -36,6 +45,7 @@ import com.morpho.view.adapter.ViewAdapter
     }
 
     private fun inflateInternal(blueprint: ViewBlueprint): View {
+        blueprint.id?.let { checkUniqueViewId(it) }
         val resolvedContext = resolveThemeContext(blueprint)
         val view =
             ViewPool.acquire(
@@ -116,6 +126,16 @@ import com.morpho.view.adapter.ViewAdapter
 
         MorphoTags.setAppliedBlueprint(view, blueprint)
         return view
+    }
+
+    private fun checkUniqueViewId(id: String) {
+        val seen = seenIds ?: return
+        val other = seen.putIfAbsent(stableViewId(id), id)
+        if (other != null && other != id) {
+            throw IllegalStateException(
+                "Blueprint ids \"$other\" and \"$id\" map to the same View id (${stableViewId(id)}). Rename one of them.",
+            )
+        }
     }
 
     private fun applyStateFlags(
