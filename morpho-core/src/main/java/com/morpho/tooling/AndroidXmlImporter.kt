@@ -29,18 +29,89 @@ import java.io.InputStream
  *
  * Warnings are collected in [Result.warnings] instead of failing, so a mostly convertible file
  * still converts.
+ *
+ * ## Verification
+ *
+ * [import] refuses a document instead of converting part of it. It checks, each with the line:
+ * the document is well-formed (tags balance, one root, quoted values), the root and element names are
+ * XML names, namespace declarations are one of `android`, `app`, `tools`, `morpho` and every used
+ * prefix is declared, an `id` is `@+id/name` or `@id/name` and is not declared twice, a value starting
+ * with `@` or `?` is a resource or theme reference, a size or margin is a dimension, the document is
+ * under [MAX_XML_CHARS] and nesting under [MAX_LAYOUT_DEPTH]. Document type declarations, entities and
+ * processing instructions other than the XML declaration are refused: they can point at something
+ * outside the document. [verify] returns the same problems without converting.
+ *
+ * ## Typed XML
+ *
+ * Android XML leaves the type of every value to the reader, which is why the importer has to guess
+ * that `true` is a Boolean and `16` an Int. Typed XML writes the same markers the MorphoML format
+ * writes, so a document says where each value goes and what it is:
+ *
+ * ```
+ * <TextView
+ *     android:id="is:title"
+ *     android:text="as:Hello"
+ *     android:textSize="as:16sp"
+ *     android:maxLines="ai:2"
+ *     android:enabled="ab:true"
+ *     app:visible="bs:@{loading}"
+ *     android:onClick="es:onSubmit"
+ *     app:layout_constraintTop_toTopOf="ps:parent"
+ *     android:layout_width="ps:match_parent" />
+ * ```
+ *
+ * The first letter is the destination (`a` attribute, `p` layout param, `e` event, `b` binding,
+ * `i` id, `d` content description) and the second the type (`s` string, `i` int, `f` float,
+ * `b` boolean). The destination has to agree with the attribute name, so a marked value can never
+ * land in the wrong place. [import] with `typed = true` refuses a value without a marker, and
+ * `android:id="@+id/title"` is still accepted because that form already says both.
+ *
+ * Plain Android XML stays the default: every value is read by its text, and [Result.inferred] says
+ * what the importer decided for each attribute so the guess is visible instead of silent.
  */
 public object AndroidXmlImporter {
     public class Result(
         public val root: LayoutNode,
         public val warnings: List<String>,
+        /**
+         * Plain XML only: one line per attribute saying where its value went and what it was read as,
+         * such as `android:text -> attribute string`. Typed XML infers nothing, so this is empty.
+         */
+        public val inferred: List<String> = emptyList(),
     )
 
-    public fun import(xml: String): Result = run(xml)
+    public fun import(
+        xml: String,
+        typed: Boolean = false,
+    ): Result = run(xml, typed)
 
-    public fun import(stream: InputStream): Result = run(String(stream.readBytes(), Charsets.UTF_8))
+    public fun import(
+        stream: InputStream,
+        typed: Boolean = false,
+    ): Result = run(String(stream.readBytes(), Charsets.UTF_8), typed)
 
     public fun toMorphoMl(xml: String): String = MorphoMlWriter.write(import(xml).root)
+
+    /**
+     * Every problem the importer can see in [xml], each with its line, or an empty list when the
+     * document is valid. [import] refuses a document that has any of them.
+     */
+    public fun verify(
+        xml: String,
+        typed: Boolean = false,
+    ): List<String> =
+        try {
+            import(xml, typed)
+            emptyList()
+        } catch (e: IllegalArgumentException) {
+            val message = e.message ?: "invalid layout XML"
+            when {
+                message.startsWith("Invalid layout XML:\n") ->
+                    message.substringAfter('\n').lineSequence().filter { it.isNotBlank() }.toList()
+                message.startsWith("Invalid layout XML: ") -> listOf(message.removePrefix("Invalid layout XML: "))
+                else -> listOf(message)
+            }
+        }
 
     public fun toBinary(xml: String): ByteArray = MorphoBinary.encode(import(xml).root)
 
@@ -55,10 +126,15 @@ public object AndroidXmlImporter {
         msg: String,
         s: String,
         pos: Int,
-    ): Nothing {
+    ): Nothing = throw IllegalArgumentException("Invalid layout XML: $msg (line ${lineOf(s, pos)})")
+
+    private fun lineOf(
+        s: String,
+        pos: Int,
+    ): Int {
         var line = 1
         for (i in 0 until minOf(pos, s.length)) if (s[i] == '\n') line++
-        throw IllegalArgumentException("Invalid layout XML: $msg (line $line)")
+        return line
     }
 
     // ASCII first: the Unicode tables are only consulted for non-ASCII characters.
@@ -69,8 +145,18 @@ public object AndroidXmlImporter {
         if (c.code < 128) c == ' ' || c == '\n' || c == '\t' || c == '\r' || c == '\u000B' || c == '\u000C' || (c in '\u001C'..'\u001F') else c.isWhitespace()
 
     /** Hand-written single-pass scanner: no pull-parser objects, names and values are cut straight from the text. */
-    private fun run(s: String): Result {
+    private fun run(
+        s: String,
+        typed: Boolean,
+    ): Result {
+        if (s.length > MAX_XML_CHARS) fail("document is larger than $MAX_XML_CHARS characters", s, 0)
         val warnings = ArrayList<String>()
+        // Verification collects every problem it can see and refuses the document at the end, so one
+        // run reports all of them instead of the first.
+        val problems = ArrayList<String>()
+        val namespaces = HashMap<String, String>(4)
+        val idLines = HashMap<String, Int>()
+        val inferred = LinkedHashSet<String>()
         val stack = ArrayList<Frame>()
         val n = s.length
         var root: LayoutNode? = null
@@ -86,6 +172,10 @@ public object AndroidXmlImporter {
             if (c == '?') {
                 val e = s.indexOf("?>", i)
                 if (e < 0) fail("unterminated <? ?>", s, i)
+                // Only the XML declaration is allowed: a stylesheet or any other instruction can pull
+                // in something from outside the document.
+                val isDeclaration = s.startsWith("?xml", i) && i + 4 < n && isSpace(s[i + 4])
+                if (!isDeclaration) problems += "line ${lineOf(s, i)}: processing instruction <?${s.substring(minOf(i + 1, n), minOf(e, i + 24))}?> is not allowed"
                 i = e + 2
                 continue
             }
@@ -103,6 +193,12 @@ public object AndroidXmlImporter {
                     }
                     i = e + 3
                 } else {
+                    // A document type declaration can define entities and point at external files, so
+                    // it is refused instead of skipped.
+                    val decl = s.substring(i + 1, minOf(n, i + 10)).uppercase()
+                    if (decl.startsWith("DOCTYPE") || decl.startsWith("ENTITY") || decl.startsWith("ELEMENT") || decl.startsWith("ATTLIST")) {
+                        problems += "line ${lineOf(s, i)}: document type declarations and entities are not allowed"
+                    }
                     var d = 0
                     while (i < n) {
                         val ch = s[i++]
@@ -128,7 +224,12 @@ public object AndroidXmlImporter {
                 val top = stack.removeAt(stack.size - 1)
                 if (top.tag != name) fail("end tag </$name> does not match <${top.tag}>", s, i)
                 val node = top.builder.build(top.children)
-                if (stack.isEmpty()) root = node else stack[stack.size - 1].children.add(node)
+                if (stack.isEmpty()) {
+                    if (root != null) problems += "line ${lineOf(s, i)}: a second root element <$name>; a layout has one root"
+                    root = node
+                } else {
+                    stack[stack.size - 1].children.add(node)
+                }
                 continue
             }
             // start tag
@@ -136,6 +237,10 @@ public object AndroidXmlImporter {
             while (i < n && isNameChar(s[i])) i++
             if (i == nameStart) fail("bad tag name", s, i)
             val tag = s.substring(nameStart, i)
+            val first = tag[0]
+            if (!first.isLetter() && first != '_') {
+                problems += "line ${lineOf(s, nameStart)}: '$tag' is not a valid element name"
+            }
             val simple = simpleName(tag)
             val skipThis = skipDepth > 0 || simple == "requestFocus"
             val builder =
@@ -184,28 +289,158 @@ public object AndroidXmlImporter {
                 if (ve < 0) fail("unterminated attribute value", s, i)
                 i = ve + 1
                 if (rawName.startsWith("xmlns:")) {
-                    if (s.regionMatches(vs, TOOLS_NS, 0, TOOLS_NS.length) && ve - vs == TOOLS_NS.length) {
-                        (toolsPrefixes ?: ArrayList<String>(1).also { toolsPrefixes = it }).add(rawName.substring(6))
+                    val prefix = rawName.substring(6)
+                    val uri = s.substring(vs, ve)
+                    if (uri !in KNOWN_NAMESPACES) {
+                        problems += "line ${lineOf(s, an)}: unknown namespace \"$uri\" for prefix '$prefix' (known: ${KNOWN_NAMESPACES.values.joinToString(", ")})"
                     }
+                    namespaces[prefix] = uri
+                    if (uri == TOOLS_NS) (toolsPrefixes ?: ArrayList<String>(1).also { toolsPrefixes = it }).add(prefix)
                     continue
                 }
                 if (builder == null) continue
                 var value = s.substring(vs, ve)
                 if (value.indexOf('&') >= 0) value = unescape(value)
-                builder.put(rawName, value, warnings, s, an, toolsPrefixes)
+                val marked = checkAttribute(rawName, value, an, s, namespaces, toolsPrefixes, problems, idLines, inferred, typed)
+                builder.put(rawName, value, warnings, marked, problems, s, an, toolsPrefixes)
             }
             if (skipThis) {
                 if (!selfClose) skipDepth++
             } else if (selfClose) {
                 val node = builder!!.build(emptyList())
-                if (stack.isEmpty()) root = node else stack[stack.size - 1].children.add(node)
+                if (stack.isEmpty()) {
+                    if (root != null) problems += "line ${lineOf(s, nameStart)}: a second root element <$tag>; a layout has one root"
+                    root = node
+                } else {
+                    stack[stack.size - 1].children.add(node)
+                }
             } else {
                 if (stack.size >= com.morpho.core.parser.MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max ${com.morpho.core.parser.MAX_LAYOUT_DEPTH})", s, i)
                 stack.add(Frame(builder!!, tag))
             }
         }
         if (stack.isNotEmpty()) fail("unclosed element <${stack[stack.size - 1].tag}>", s, n)
-        return Result(root ?: throw IllegalArgumentException("Layout XML has no root element"), warnings)
+        if (problems.isNotEmpty()) {
+            throw IllegalArgumentException("Invalid layout XML:\n" + problems.take(MAX_PROBLEMS).joinToString("\n"))
+        }
+        return Result(
+            root ?: throw IllegalArgumentException("Layout XML has no root element"),
+            warnings,
+            if (typed) emptyList() else inferred.toList(),
+        )
+    }
+
+    /** A value written with a MorphoML marker: where it goes, what it is, and the value itself. */
+    private class Marked(
+        val dest: Char,
+        val type: Char,
+        val body: String,
+    )
+
+    /**
+     * What an attribute can be checked against without guessing: a typed document has a marker on
+     * every value and the marker agrees with the attribute name, the namespace prefix is declared and
+     * known, a resource reference has the form `@type/name`, `@+id/name` or `?attr/name`, an id is one
+     * of those and is not declared twice, and the layout sizes and margins are dimensions.
+     *
+     * Returns the marker of a typed value, or null in plain mode where [NodeBuilder.put] reads the
+     * value from its text.
+     */
+    private fun checkAttribute(
+        rawName: String,
+        value: String,
+        pos: Int,
+        s: String,
+        namespaces: Map<String, String>,
+        toolsPrefixes: List<String>?,
+        problems: MutableList<String>,
+        idLines: MutableMap<String, Int>,
+        inferred: MutableSet<String>,
+        typed: Boolean,
+    ): Marked? {
+        val line = lineOf(s, pos)
+        val colon = rawName.indexOf(':')
+        val prefix = if (colon > 0) rawName.substring(0, colon) else ""
+        if (prefix in (toolsPrefixes ?: emptyList()) || prefix == "tools") return null
+        if (prefix.isNotEmpty() && prefix !in namespaces && prefix !in KNOWN_PREFIXES) {
+            problems += "line $line: $rawName uses the prefix '$prefix', which the document does not declare"
+            return null
+        }
+        val name = if (colon > 0) rawName.substring(colon + 1) else rawName
+        val isId = name == "id"
+        val idForm = isId && (ID_REFERENCE.matches(value) || value.startsWith("@android:id/"))
+        var marked: Marked? = null
+        var body = value
+        if (typed && !idForm) {
+            val m = MARKER.find(value)
+            if (m == null) {
+                problems += "line $line: $rawName=\"$value\" has no type marker; typed XML writes the value as " +
+                    "as:text, ai:2, pi:match_parent, es:onClick, bs:@{x}, ds:description"
+                return null
+            }
+            marked = Marked(m.groupValues[1][0], m.groupValues[2][0], value.substring(m.value.length))
+            body = marked.body
+            val expected = routeOf(name, body)
+            if (marked.dest != expected) {
+                problems += "line $line: $rawName=\"$value\" is marked '${marked.dest}' but $rawName is a " +
+                    "${destinationName(expected)}, so the value would land in the wrong place"
+            }
+        } else if (!typed) {
+            inferred += "$rawName -> ${destinationName(routeOf(name, body))} ${typeName(body)}"
+        }
+        if (isId) {
+            val id = body.substringAfterLast('/')
+            if (!idForm && marked == null) problems += "line $line: $rawName=\"$value\" is not an id reference (@+id/name or @id/name)"
+            val first = idLines.put(id, line)
+            if (first != null) problems += "line $line: duplicate id '$id', already declared on line $first"
+            return marked
+        }
+        if (body.startsWith("@{") || body.startsWith("morpho:")) return marked
+        if (body.startsWith("@") && !REFERENCE.matches(body)) {
+            problems += "line $line: $rawName=\"$value\" is not a resource reference (@type/name or @+id/name)"
+            return marked
+        }
+        if (body.startsWith("?") && !THEME_REFERENCE.matches(body)) {
+            problems += "line $line: $rawName=\"$value\" is not a theme attribute reference (?attr/name)"
+            return marked
+        }
+        if (name in DIMENSION_ATTRS || name.startsWith("layout_margin")) {
+            if (!body.startsWith("@") && !body.startsWith("?") && !DIMENSION.matches(body)) {
+                problems += "line $line: $rawName=\"$value\" is not a dimension (16dp, 0dp, match_parent, wrap_content)"
+            }
+        }
+        return marked
+    }
+
+    /** Where a value goes, from the attribute name and, for a binding, from the value itself. */
+    private fun routeOf(
+        name: String,
+        body: String,
+    ): Char = when {
+        name == "id" -> 'i'
+        name == "contentDescription" -> 'd'
+        name == "onClick" -> 'e'
+        name.startsWith("layout_") -> 'p'
+        body.contains("@{") -> 'b'
+        else -> 'a'
+    }
+
+    private fun destinationName(dest: Char): String = when (dest) {
+        'i' -> "id"
+        'd' -> "content description"
+        'e' -> "event"
+        'p' -> "layout param"
+        'b' -> "binding"
+        else -> "attribute"
+    }
+
+    /** The type the importer would read from [v] in plain mode, for [Result.inferred]. */
+    private fun typeName(v: String): String {
+        if (v.contains("@{")) return "binding expression"
+        if (v == "true" || v == "false") return "boolean"
+        if (v.toIntOrNull() != null) return "int"
+        if (v.any { it == '.' || it == 'e' || it == 'E' } && v.toDoubleOrNull() != null) return "number"
+        return "string"
     }
 
     private fun unescape(v: String): String {
@@ -249,6 +484,30 @@ public object AndroidXmlImporter {
 
     private const val TOOLS_NS = "http://schemas.android.com/tools"
 
+    /** Layouts are a few hundred KB; this only stops a document that is not a layout at all. */
+    private const val MAX_XML_CHARS = 8 * 1024 * 1024
+
+    /** At most this many problems are listed in one error. */
+    private const val MAX_PROBLEMS = 20
+
+    private val KNOWN_NAMESPACES =
+        mapOf(
+            "http://schemas.android.com/apk/res/android" to "android",
+            "http://schemas.android.com/apk/res-auto" to "app",
+            "http://schemas.android.com/tools" to "tools",
+            "http://schemas.android.com/apk/morpho" to "morpho",
+        )
+    private val KNOWN_PREFIXES = setOf("android", "app", "tools", "morpho")
+
+    private val REFERENCE = Regex("""^@(\+)?([A-Za-z0-9_.]+:)?[A-Za-z0-9_]+/[A-Za-z0-9_.]+$""")
+    private val ID_REFERENCE = Regex("""^@(\+)?([A-Za-z0-9_.]+:)?id/[A-Za-z0-9_.]+$""")
+    private val THEME_REFERENCE = Regex("""^\?([A-Za-z0-9_.]+:)?([A-Za-z0-9_.]+/)?[A-Za-z0-9_.]+$""")
+    private val DIMENSION = Regex("""^(match_parent|fill_parent|wrap_content|-?\d+(\.\d+)?(dp|dip|sp|px|pt|in|mm)?)$""")
+    private val DIMENSION_ATTRS = setOf("layout_width", "layout_height", "padding", "textSize")
+
+    /** A typed value's marker: destination letter, type letter, colon. */
+    private val MARKER = Regex("""^([apebid])([sifb]):""")
+
     private fun simpleName(tag: String): String {
         val dot = tag.lastIndexOf('.')
         return if (dot < 0) tag else tag.substring(dot + 1)
@@ -268,6 +527,8 @@ public object AndroidXmlImporter {
             rawName: String,
             value: String,
             warnings: MutableList<String>,
+            marked: Marked?,
+            problems: MutableList<String>,
             src: String,
             pos: Int,
             toolsPrefixes: List<String>?,
@@ -279,32 +540,35 @@ public object AndroidXmlImporter {
                 if (prefix == "tools" || (toolsPrefixes != null && prefix in toolsPrefixes)) return
             }
             val name = if (colon < 0) rawName else rawName.substring(colon + 1)
+            // A typed value has already said what it is; without a marker the text decides.
+            val text = marked?.body ?: value
+            val v: Any = if (marked != null) coerce(marked.type, text, problems, src, pos) else typed(text)
             when (name) {
-                "id" -> id = value.substringAfterLast('/')
-                "contentDescription" -> description = value
-                "layout_width" -> lp()["width"] = dimension(value)
-                "layout_height" -> lp()["height"] = dimension(value)
-                "layout_weight" -> value.toFloatOrNull()?.let { lp()["weight"] = it }
-                "layout_margin" -> lp()["margin"] = value
-                "layout_marginLeft" -> lp()["marginLeft"] = value
-                "layout_marginRight" -> lp()["marginRight"] = value
-                "layout_marginStart" -> lp()["marginStart"] = value
-                "layout_marginEnd" -> lp()["marginEnd"] = value
-                "layout_marginHorizontal" -> lp()["marginHorizontal"] = value
-                "layout_marginVertical" -> lp()["marginVertical"] = value
-                "layout_gravity" -> lp()["layoutGravity"] = value
-                "layout_marginTop" -> lp()["marginTop"] = value
-                "layout_marginBottom" -> lp()["marginBottom"] = value
-                "onClick" -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })["onClick"] = ActionBinding(value)
+                "id" -> id = text.substringAfterLast('/')
+                "contentDescription" -> description = text
+                "layout_width" -> lp()["width"] = dimension(text)
+                "layout_height" -> lp()["height"] = dimension(text)
+                "layout_weight" -> text.toFloatOrNull()?.let { lp()["weight"] = it }
+                "layout_margin" -> lp()["margin"] = text
+                "layout_marginLeft" -> lp()["marginLeft"] = text
+                "layout_marginRight" -> lp()["marginRight"] = text
+                "layout_marginStart" -> lp()["marginStart"] = text
+                "layout_marginEnd" -> lp()["marginEnd"] = text
+                "layout_marginHorizontal" -> lp()["marginHorizontal"] = text
+                "layout_marginVertical" -> lp()["marginVertical"] = text
+                "layout_gravity" -> lp()["layoutGravity"] = text
+                "layout_marginTop" -> lp()["marginTop"] = text
+                "layout_marginBottom" -> lp()["marginBottom"] = text
+                "onClick" -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })["onClick"] = ActionBinding(text)
                 else ->
                     // Other layout_* attributes (constraints, relative rules, grid cells) go to the
                     // parent-specific layout params; LayoutParamsFactory ignores the ones its parent does not use.
                     if (name.startsWith("layout_")) {
-                        lp()[name.removePrefix("layout_")] = typed(value)
-                    } else if (value.contains("@{")) {
-                        (bindings ?: HashMap<String, String>().also { bindings = it })[name] = value
+                        lp()[name.removePrefix("layout_")] = v
+                    } else if (marked?.dest == 'b' || (marked == null && text.contains("@{"))) {
+                        (bindings ?: HashMap<String, String>().also { bindings = it })[name] = text
                     } else {
-                        attributes[name] = typed(value)
+                        attributes[name] = v
                     }
             }
         }
@@ -316,6 +580,36 @@ public object AndroidXmlImporter {
         // Same typing as the JSON scanner: whole numbers are Int, decimals are
         // Float, so a layout compiles to the same tree whether it came from
         // XML or JSON (the old version left decimals as strings).
+        /** A typed value is taken as written: a marker that does not fit its value is a problem, not a guess. */
+        private fun coerce(
+            type: Char,
+            v: String,
+            problems: MutableList<String>,
+            src: String,
+            pos: Int,
+        ): Any = when (type) {
+            'i' ->
+                v.toIntOrNull() ?: run {
+                    problems += "line ${lineOf(src, pos)}: '$v' is marked as an int but is not one"
+                    v
+                }
+            'f' ->
+                v.toFloatOrNull() ?: run {
+                    problems += "line ${lineOf(src, pos)}: '$v' is marked as a float but is not one"
+                    v
+                }
+            'b' ->
+                when (v) {
+                    "true" -> true
+                    "false" -> false
+                    else -> {
+                        problems += "line ${lineOf(src, pos)}: '$v' is marked as a boolean but is not true or false"
+                        v
+                    }
+                }
+            else -> v
+        }
+
         private fun typed(v: String): Any {
             if (v == "true") return true
             if (v == "false") return false
