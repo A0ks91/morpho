@@ -171,4 +171,13 @@ class ComposeContainersTest {
         assertEquals(listOf("Home", "Search", "Me"), bar.items)
         assertTrue((map("""{"type":"NavigationView","attributes":{"menuItems":"A,B"}}""") as NativeSpec.AppBar).items == listOf("A", "B"))
     }
+
+    @Test fun sliderStepSizeBecomesComposeSteps() {
+        assertEquals(9, com.morpho.compose.nativeui.SliderSteps.between(0f, 100f, 10f))
+        assertEquals(0, com.morpho.compose.nativeui.SliderSteps.between(0f, 100f, 0f))
+        assertEquals(0, com.morpho.compose.nativeui.SliderSteps.between(0f, 100f, 100f))
+        assertEquals(0, com.morpho.compose.nativeui.SliderSteps.between(5f, 5f, 1f))
+        val slider = map("""{"type":"Slider","attributes":{"valueFrom":0,"valueTo":50,"stepSize":5}}""") as NativeSpec.Slider
+        assertEquals(5f, slider.stepSize)
+    }
 }

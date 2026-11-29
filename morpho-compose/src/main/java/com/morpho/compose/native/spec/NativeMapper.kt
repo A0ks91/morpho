@@ -445,6 +445,7 @@ public object NativeMapper {
                     valueTo = if (to > from) to else from + 100f,
                     action = node.interaction?.get("onProgressChanged")?.action,
                     paddingDp = pad,
+                    stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
                 )
             }
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {

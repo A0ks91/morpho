@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose renderer: `Slider` honors `stepSize` (the value snaps to multiples of it).
 - Compose renderer: GridLayout cells now honor `layout_columnWeight` and `layout_rowWeight` (spare room goes to weighted columns and rows in proportion; a weighted span with no weighted column under it shares its weight equally) and `layout_gravity` (`left`/`right`/`start`/`end`, `top`/`bottom`, `center`, `fill_horizontal`/`fill_vertical`/`fill`, with `start`/`end` following RTL). A cell without gravity still fills its column, as before.
 - `docs/FORMAT_REFERENCE.md`: what every marker, prefix and code means in MorphoML, typed XML, JSON and MRPH binary (`is:`, `bs:`, `ai:`, `ps:`, `es:`, `ds:`; value syntax such as `@{}`, `@={}`, `@color/`; JSON keys; binary flag bits and value tags; a worked hex example). `FormatReferenceDocTest` checks the marker letters, name lists, flag and tag tables and the hex example against the code, so the page cannot drift. `MorphoMlVocabulary.MARKER_DESTINATIONS` and `MARKER_TYPES` are now public.
 

@@ -407,6 +407,8 @@ internal fun RenderSlider(
                 spec.action?.let { a -> onAction("$a:$it") }
             },
             valueRange = spec.valueFrom..spec.valueTo,
+            // Compose counts the stops between the ends, so a step of 10 over 0..100 is 9 steps.
+            steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
             modifier = m,
         )
     }

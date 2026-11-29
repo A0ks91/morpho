@@ -193,6 +193,8 @@ public sealed interface NativeSpec {
         val valueTo: Float = 100f,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        /** `stepSize`: the value snaps to multiples of this from [valueFrom]; 0 means continuous. */
+        val stepSize: Float = 0f,
     ) : NativeSpec
 
     public data class Dropdown(
