@@ -1,6 +1,7 @@
 package com.morpho.tooling
 
 import com.morpho.core.parser.LayoutNode
+import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MorphoMlException
 import com.morpho.core.parser.MorphoMlParser
 import com.morpho.core.render.Attr
@@ -40,7 +41,7 @@ public object MorphoLinter {
             "bindings",
         )
 
-    /** Lints JSON (starts with `{`) or MorphoML source. */
+    /** Lints JSON (starts with `{`) or MorphoML source. Binary layouts use [lint] with bytes. */
     public fun lint(source: String): List<LintIssue> {
         if (nestingTooDeep(source)) {
             return listOf(LintIssue(LintIssue.Severity.ERROR, "$", "Nesting is deeper than $MAX_NESTING levels"))
@@ -51,6 +52,17 @@ public object MorphoLinter {
                 MorphoMlParser().parse(source)
             } catch (e: MorphoMlException) {
                 return listOf(LintIssue(LintIssue.Severity.ERROR, "line ${e.line}, column ${e.column}", e.message ?: "Syntax error"))
+            }
+        return lintJson(JSONObject().put("version", 1).put("root", toJson(node)).toString())
+    }
+
+    /** Lints an MRPH binary layout. Same checks as [lint] for JSON and MorphoML. */
+    public fun lint(bytes: ByteArray): List<LintIssue> {
+        val node =
+            try {
+                MorphoBinary.decode(bytes)
+            } catch (e: Exception) {
+                return listOf(LintIssue(LintIssue.Severity.ERROR, "$", "Binary layout is corrupt: ${e.message ?: e::class.java.simpleName}"))
             }
         return lintJson(JSONObject().put("version", 1).put("root", toJson(node)).toString())
     }

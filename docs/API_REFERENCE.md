@@ -142,7 +142,7 @@ Layout patches and module deltas are separate. A delta is only bytes: check the 
 
 ## Dev tools
 
-`HotReload` (devtools, debuggable apps only) polls a layout URL and re-delivers changed JSON without a rebuild. `MorphoLinter` (tooling) validates layouts ahead of time. `MorphoProfiler` (core.benchmark) records frame timing, allocations and slow operations; the ViewBlueprint attribute benchmark lives in the test sources.
+`HotReload` (devtools, debuggable apps only) polls a layout URL and re-delivers changed JSON without a rebuild. `MorphoLinter` (tooling) validates layouts ahead of time: `lint(text)` for JSON and MorphoML, `lint(bytes)` for an MRPH binary, so duplicate ids and id-hash collisions fail with a clear error in every format. `MorphoProfiler` (core.benchmark) records frame timing, allocations and slow operations; the ViewBlueprint attribute benchmark lives in the test sources.
 
 ## Generated code
 
