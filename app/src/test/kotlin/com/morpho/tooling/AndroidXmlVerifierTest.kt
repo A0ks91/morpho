@@ -100,13 +100,13 @@ class AndroidXmlVerifierTest {
     fun plainXmlReportsWhatItInferred() {
         val inferred =
             AndroidXmlImporter.import("""<LinearLayout $ns>
-                |    <TextView android:text="hi" android:maxLines="2" android:alpha="0.5" android:enabled="true" android:text="@{name}" />
+                |    <TextView android:text="hi" android:maxLines="2" android:alpha="0.5" android:enabled="true" app:text="@{name}" />
                 |</LinearLayout>""".trimMargin()).inferred
         assertTrue(inferred.toString(), inferred.contains("android:text -> attribute string"))
         assertTrue(inferred.toString(), inferred.contains("android:maxLines -> attribute int"))
         assertTrue(inferred.toString(), inferred.contains("android:alpha -> attribute number"))
         assertTrue(inferred.toString(), inferred.contains("android:enabled -> attribute boolean"))
-        assertTrue(inferred.toString(), inferred.contains("android:text -> binding binding expression"))
+        assertTrue(inferred.toString(), inferred.contains("app:text -> binding binding expression"))
         // nothing is inferred from a typed document: it says what it means
         assertEquals(
             emptyList<String>(),
@@ -128,7 +128,7 @@ class AndroidXmlVerifierTest {
             |        android:enabled="ab:true"
             |        android:onClick="es:openDetail"
             |        android:contentDescription="ds:Open"
-            |        android:text="bs:@{name}" />
+            |        app:text="bs:@{name}" />
             |</LinearLayout>""".trimMargin()
         assertAccepted(typed, typed = true)
         val root = AndroidXmlImporter.import(typed, typed = true).root
@@ -175,5 +175,16 @@ class AndroidXmlVerifierTest {
         } catch (e: IllegalArgumentException) {
             assertTrue(e.message!!.contains("Invalid layout XML"))
         }
+    }
+
+    @Test fun aRepeatedAttributeInOneTagIsRefused() {
+        assertRejected("""<TextView $ns android:text="a" android:text="b" />""", "has the attribute android:text twice")
+        // the same attribute on two different elements is fine
+        assertTrue(problems("""<LinearLayout $ns><TextView android:text="a" /><TextView android:text="b" /></LinearLayout>""").isEmpty())
+    }
+
+    @Test fun aRawLessThanInAValueIsRefused() {
+        assertRejected("""<TextView $ns android:text="a < b" />""", "contains '<'")
+        assertTrue(problems("""<TextView $ns android:text="a &lt; b" />""").isEmpty())
     }
 }

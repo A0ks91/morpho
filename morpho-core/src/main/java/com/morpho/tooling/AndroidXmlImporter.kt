@@ -257,6 +257,7 @@ public object AndroidXmlImporter {
                     )
                 }
             var selfClose = false
+            var attrNames: ArrayList<String>? = null
             while (true) {
                 while (i < n && isSpace(s[i])) i++
                 if (i >= n) fail("unterminated tag <$tag>", s, i)
@@ -288,6 +289,15 @@ public object AndroidXmlImporter {
                 val ve = s.indexOf(q, vs)
                 if (ve < 0) fail("unterminated attribute value", s, i)
                 i = ve + 1
+                // XML forbids a repeated attribute and a raw '<' inside a value; Android's own parser refuses both.
+                val seenNames = attrNames ?: ArrayList<String>(8).also { attrNames = it }
+                if (seenNames.contains(rawName)) problems += "line ${lineOf(s, an)}: <$tag> has the attribute $rawName twice" else seenNames.add(rawName)
+                for (k in vs until ve) {
+                    if (s[k] == '<') {
+                        problems += "line ${lineOf(s, an)}: $rawName contains '<', which XML only allows as &lt;"
+                        break
+                    }
+                }
                 if (rawName.startsWith("xmlns:")) {
                     val prefix = rawName.substring(6)
                     val uri = s.substring(vs, ve)
