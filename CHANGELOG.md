@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose view sweep, framework containers: `TableLayout` and `GridLayout` map to a column, `TableRow` to a row, `AbsoluteLayout` to a box, and the flipping containers (`ViewFlipper`, `ViewAnimator`, `AdapterViewFlipper`, `ViewSwitcher`, `ImageSwitcher`, `TextSwitcher`) to a box that holds only the child at `displayedChild`, falling back to the first child when the index is out of range. `Chronometer` and `TextClock` map to text from `text` or `format`. `NavigationView` and `BottomNavigationView` join the app bar mapping, the second as a bottom bar. These types used to be reported as unsupported, so their content disappeared.
+
+### Changed
 - Compose mapping no longer builds a `NativeSpec.Style` for a node that sets nothing the style reads. Most nodes carry only a type, text and size, and each one built the style (about 25 fields) plus a default instance to compare it against; `Style.isDefault` now compares against one shared instance. 601-node layout: 5862.5 us against 6331.3 us to map every node, 121 nodes: 1142.8 against 1279.8 (-11%), with the tree-walk control at 21.0 us in both runs. A node that sets any style attribute builds the style exactly as before.
 
 ### Changed

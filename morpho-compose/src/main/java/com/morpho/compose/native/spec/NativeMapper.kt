@@ -263,6 +263,18 @@ public object NativeMapper {
             // indicator are not drawn, but the screen inside them still renders instead of disappearing.
             "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout" ->
                 NativeSpec.Box(kids(), pad, gravity)
+            // Table and grid containers keep their structure: a table is a column of rows, a grid is a column of
+            // its children (columns are not equalized, which Compose's Column cannot express).
+            "TableLayout", "GridLayout" -> NativeSpec.Column(kids(), pad, gravity)
+            "TableRow" -> NativeSpec.Row(kids(), pad, gravity)
+            // Absolute positions (layout_x/y) are not carried over; the children still render, stacked.
+            "AbsoluteLayout" -> NativeSpec.Box(kids(), pad, gravity)
+            // A flipper shows one child at a time: draw the one `displayedChild` names instead of all of them.
+            "ViewFlipper", "ViewAnimator", "AdapterViewFlipper", "ViewSwitcher", "ImageSwitcher", "TextSwitcher" -> {
+                val all = kids()
+                val index = dp(a["displayedChild"]).toInt()
+                NativeSpec.Box(listOfNotNull(all.getOrNull(if (index in all.indices) index else 0)), pad, gravity)
+            }
             "FlexboxLayout" -> {
                 // Flexbox defaults to a row, unlike LinearLayout: read flexDirection first, then orientation.
                 val dir = (a["flexDirection"] ?: a["orientation"])?.toString()?.trim()?.lowercase()
@@ -293,6 +305,15 @@ public object NativeMapper {
                     allCaps = flag("textAllCaps"),
                     letterSpacing = dp(a["letterSpacing"]),
                     ellipsize = a["ellipsize"]?.toString()?.trim()?.lowercase() in setOf("end", "start", "middle", "marquee"),
+                )
+            // A clock is a text view whose value Android updates itself; the static form shows its format.
+            "Chronometer", "TextClock" ->
+                NativeSpec.Text(
+                    text = a["text"]?.toString() ?: a["format"]?.toString().orEmpty(),
+                    sizeSp = dp(a["textSize"]).takeIf { it > 0f },
+                    colorArgb = color(a["textColor"]),
+                    paddingDp = pad,
+                    gravity = gravity,
                 )
             "Button", "MaterialButton", "AppCompatButton" ->
                 NativeSpec.Button(
@@ -362,7 +383,8 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                 )
-            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->
+            // A bottom navigation is the same bar at the bottom; its items come from the same menuItems list.
+            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar", "NavigationView", "BottomNavigationView" ->
                 NativeSpec.AppBar(
                     title = a["title"]?.toString().orEmpty(),
                     subtitle = a["subtitle"]?.toString(),
@@ -373,7 +395,7 @@ public object NativeMapper {
                             ?.map { it.trim() }
                             ?.filter { it.isNotEmpty() }
                             .orEmpty(),
-                    bottom = node.type == "BottomAppBar",
+                    bottom = node.type == "BottomAppBar" || node.type == "BottomNavigationView",
                     action = node.interaction?.get("onMenuItemClick")?.action,
                     paddingDp = pad,
                 )
