@@ -43,7 +43,7 @@ public object NativeMapper {
                     listOf("cornerSizeTopLeft", "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft")
                         .map { k -> if (a.containsKey(k)) dp(a[k]) else -1f }
                         .let { l -> if (l.all { it < 0f }) emptyList() else l },
-                shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@style/") },
+                shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
                 strokeArgb = color(a["strokeColor"]),
                 strokeDp = dp(a["strokeWidth"]),
                 elevationDp = dp(a["elevation"]),
@@ -419,7 +419,7 @@ public object NativeMapper {
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView" ->
                 NativeSpec.Image(
-                    drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.removePrefix("@drawable/").orEmpty(),
+                    drawableName = (a["src"] ?: a["srcCompat"])?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty(),
                     contentDescription = a["contentDescription"]?.toString(),
                     widthDp = dp(a["width"]),
                     heightDp = dp(a["height"]),

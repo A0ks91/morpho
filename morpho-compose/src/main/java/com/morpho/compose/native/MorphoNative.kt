@@ -37,7 +37,8 @@ public fun MorphoNative(
 ) {
     val parser = LocalNativeLayoutParser.current
     val mapper = LocalNativeSpecMapper.current
-    val spec = remember(json, parser, mapper) { mapper.map(parser.parse(json)) /* expects {"root":{...}} */ }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val spec = remember(json, parser, mapper, ctx) { mapper.map(NativeResources.resolve(ctx, parser.parse(json))) /* expects {"root":{...}} */ }
     MorphoNative(spec, modifier, lists, onAction)
 }
 
@@ -49,7 +50,8 @@ public fun MorphoNative(
     onAction: (String) -> Unit = {},
 ) {
     val mapper = LocalNativeSpecMapper.current
-    val spec = remember(node, mapper) { mapper.map(node) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val spec = remember(node, mapper, ctx) { mapper.map(NativeResources.resolve(ctx, node)) }
     MorphoNative(spec, modifier, lists, onAction)
 }
 

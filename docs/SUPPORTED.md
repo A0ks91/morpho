@@ -189,3 +189,5 @@ Limit: Android reports isScrollContainer as true only while the view is attached
 ## Resources from any package
 
 `@type/name`, `@android:type/name` and `@some.library.pkg:type/name` all resolve. An explicit package is tried first, then the app package (library resources are merged into it at build time), then `MorphoResources.lookup`. `@android:` never goes to the lookup. Theme attributes work too: `?attr/name`, `?android:attr/name`, `?pkg:name`, `?name` (read from the current theme, never cached). Resource ids are cached per reference after the first hit. No deprecated API is used.
+
+Compose uses the same lookup: `@string/`, `@dimen/`, `@integer/`, `@bool/` values are resolved before mapping, and colors, images and shape styles accept `@pkg:type/name` and theme attrs. Compose depends only on morpho-core, not on morpho-xml.

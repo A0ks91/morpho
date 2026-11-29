@@ -25,10 +25,9 @@ internal object ShapeRefs {
         ctx: Context,
         ref: String,
     ): Parts? {
-        val name = ref.trim().removePrefix("@style/").removePrefix("@android:style/")
-        val styleId = ctx.resources.getIdentifier(name, "style", ctx.packageName)
+        val styleId = com.morpho.core.render.MorphoResources.idOf(ctx, ref.trim(), "style")
         if (styleId == 0) return null
-        fun attr(n: String) = ctx.resources.getIdentifier(n, "attr", ctx.packageName)
+        fun attr(n: String) = com.morpho.core.render.MorphoResources.idOf(ctx, "@attr/$n")
         val names = arrayOf("cornerFamily", "cornerSize") + CORNERS
         val ids = IntArray(names.size) { attr(names[it]) }
         if (ids.all { it == 0 }) return null

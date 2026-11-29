@@ -20,17 +20,12 @@ internal object ColorRefs {
         return try {
             when {
                 s.startsWith("@") -> {
-                    val name = s.removePrefix("@")
-                    val pkg = if (name.startsWith("android:")) "android" else ctx.packageName
-                    val id = ctx.resources.getIdentifier(name.substringAfter(':').substringAfter("color/"), "color", pkg)
+                    // Any package: @color/x, @android:color/x, @com.lib:color/x.
+                    val id = com.morpho.core.render.MorphoResources.idOf(ctx, s, "color")
                     if (id == 0) null else ctx.resources.getColor(id, ctx.theme)
                 }
                 s.startsWith("?") -> {
-                    val name = s.removePrefix("?")
-                    val pkg = if (name.startsWith("android:")) "android" else ctx.packageName
-                    val bare = name.substringAfter(':').removePrefix("attr/")
-                    var id = ctx.resources.getIdentifier(bare, "attr", pkg)
-                    if (id == 0 && pkg != "android") id = ctx.resources.getIdentifier(bare, "attr", "android")
+                    val id = com.morpho.core.render.MorphoResources.attrId(ctx, s)
                     if (id == 0) return null
                     val tv = TypedValue()
                     if (!ctx.theme.resolveAttribute(id, tv, true)) return null

@@ -130,7 +130,11 @@ internal fun RenderImage(
     // getIdentifier is a Resources lookup; do it once per spec, not per recomposition.
     val resId =
         remember(spec.drawableName) {
-            ctx.resources.getIdentifier(spec.drawableName, "drawable", ctx.packageName)
+            spec.drawableName.toDrawableRef().let { ref ->
+                com.morpho.core.render.MorphoResources
+                    .idOf(ctx, ref, "drawable")
+                    .takeIf { it != 0 } ?: com.morpho.core.render.MorphoResources.idOf(ctx, ref, "mipmap")
+            }
         }
     if (resId != 0) {
         androidx.compose.foundation.Image(
@@ -148,3 +152,6 @@ internal fun RenderImage(
         )
     }
 }
+
+/** The mapper strips `@drawable/` from app references; a package-qualified or `@mipmap/` value keeps its prefix. */
+private fun String.toDrawableRef(): String = if (startsWith("@")) this else "@drawable/$this"
