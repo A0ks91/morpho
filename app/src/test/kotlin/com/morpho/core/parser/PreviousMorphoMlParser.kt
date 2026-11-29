@@ -1,0 +1,394 @@
+package com.morpho.core.parser
+
+/*
+ * Frozen copy of MorphoMlParser as it was before the single-pass change (PR that removed the
+ * second scan of every argument value and the per-value "@{" search).
+ *
+ * It exists only so the benchmark can time the old and the new parser in the same JVM, and so
+ * MorphoMlParserEquivalenceTest can assert that the two produce identical trees. Do not use it
+ * in production and do not optimise it: its whole job is to stay the old implementation.
+ */
+
+import java.io.InputStream
+
+
+/**
+ * Parser for MorphoML as it was before the single-pass change.
+ *
+ * ```
+ * Column(padding=16, width=match_parent) {
+ *   Text("Hello @{user.name}", size=18sp, color=#333333)
+ *   Button("Go", onClick=navigate:detail)
+ * }
+ * ```
+ *
+ * One forward pass over the characters: no regex, no backtracking, no token
+ * objects. The only allocations are the nodes and their small maps.
+ */
+public class PreviousMorphoMlParser : LayoutParser {
+    override fun parse(inputStream: InputStream): LayoutNode = parse(String(inputStream.readBytes(), Charsets.UTF_8))
+
+    public fun parse(source: String): LayoutNode = Cursor(source).document()
+
+    private class Cursor(
+        private val s: String,
+    ) {
+        private var i = 0
+
+        // One lookup per distinct argument name instead of five set and map checks per argument.
+        private val routes = HashMap<String, Route>(32)
+
+        fun document(): LayoutNode {
+            skipTrivia()
+            val node = node()
+            skipTrivia()
+            if (i < s.length) fail("Unexpected '${s[i]}' after the root node")
+            return node
+        }
+
+        private var depth = 0
+
+        private fun node(): LayoutNode {
+            if (depth >= MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max $MAX_LAYOUT_DEPTH)")
+            depth++
+            try {
+                val name = identifier() ?: fail("Expected a view type such as Column or Text")
+                val b = NodeBuilder(MorphoMlVocabulary.typeFor(name), routes)
+                MorphoMlVocabulary.defaultsFor(name)?.let { (k, v) -> b.attributes[k] = v }
+                skipTrivia()
+                if (peek() == '(') {
+                    i++
+                    args(b)
+                }
+                skipTrivia()
+                if (peek() == '{') {
+                    i++
+                    val kids = ArrayList<LayoutNode>(4)
+                    while (true) {
+                        skipTrivia()
+                        when (peek()) {
+                            '}' -> {
+                                i++
+                                break
+                            }
+                            EOF -> fail("Missing '}' for the block opened by $name")
+                            else -> kids += node()
+                        }
+                    }
+                    b.children = kids
+                }
+                return b.build()
+            } finally {
+                depth--
+            }
+        }
+
+        private fun args(b: NodeBuilder) {
+            var first = true
+            while (true) {
+                skipTrivia()
+                when (peek()) {
+                    ')' -> {
+                        i++
+                        return
+                    }
+                    EOF -> fail("Missing ')'")
+                    ',' -> {
+                        i++
+                        continue
+                    }
+                }
+                val start = i
+                val maybeName = if (peek() != '"') identifier() else null
+                skipSpaces()
+                if (maybeName != null && peek() == '=') {
+                    i++
+                    skipSpaces()
+                    b.put(maybeName, value())
+                } else {
+                    // Positional argument: only the first one is allowed, it is the text.
+                    i = start
+                    if (!first) fail("Only the first argument can be unnamed")
+                    b.put("text", value())
+                }
+                first = false
+            }
+        }
+
+        private fun value(): Any {
+            val c = peek()
+            if (c == '"') return quoted()
+            val start = i
+            var depth = 0
+            while (i < s.length) {
+                val ch = s[i]
+                if (ch == '{' && i > start && s[i - 1] == '@') {
+                    depth++
+                } else if (ch == '}' && depth > 0) {
+                    depth--
+                } else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || isSpace(ch))) {
+                    break
+                }
+                i++
+            }
+            if (depth != 0) fail("Missing '}' in binding expression")
+            if (i == start) fail("Expected a value")
+            return word(start, i)
+        }
+
+        private fun quoted(): String {
+            i++ // opening quote
+            // Fast path: no escapes, so the value is one slice of the source (no StringBuilder).
+            var j = i
+            while (j < s.length) {
+                val ch = s[j]
+                if (ch == '"') {
+                    val out = s.substring(i, j)
+                    i = j + 1
+                    return out
+                }
+                if (ch == '\\') break
+                j++
+            }
+            val sb = StringBuilder()
+            while (i < s.length) {
+                val ch = s[i++]
+                when (ch) {
+                    '"' -> return sb.toString()
+                    '\\' -> {
+                        if (i >= s.length) break
+                        when (val e = s[i++]) {
+                            'n' -> sb.append('\n')
+                            't' -> sb.append('\t')
+                            '"', '\\' -> sb.append(e)
+                            else -> fail("Unknown escape \\$e")
+                        }
+                    }
+                    else -> sb.append(ch)
+                }
+            }
+            fail("Unterminated string")
+        }
+
+        private fun literal(w: String): Any {
+            // Optional explicit types: str:12, int:7, float:2, bool:true. Untyped words keep the coercion below.
+            val colon = w.indexOf(':')
+            if (colon in 3..5) {
+                val body = w.substring(colon + 1)
+                when (w.substring(0, colon)) {
+                    "str" -> return body
+                    "int" -> return body.toIntOrNull() ?: fail("'$body' is not a valid int")
+                    "float" -> return body.toFloatOrNull() ?: fail("'$body' is not a valid float")
+                    "bool" -> return when (body) {
+                        "true" -> true
+                        "false" -> false
+                        else -> fail("'$body' is not a valid bool")
+                    }
+                }
+            }
+            if (w == "true") return true
+            if (w == "false") return false
+            if (w == "null") return w
+            val c = w[0]
+            if (c.isDigit() || c == '-' || c == '.') {
+                w.toIntOrNull()?.let { return it }
+                if (w.indexOf('.') >= 0) w.toFloatOrNull()?.let { return it }
+            }
+            return w
+        }
+
+        private fun identifier(): String? {
+            val start = i
+            var h = 0
+            while (i < s.length) {
+                val c = s[i]
+                if (!isIdentChar(c)) break
+                h = 31 * h + c.code
+                i++
+            }
+            return if (i > start) shared(start, i, h) else null
+        }
+
+        // Names and short words repeat on every node: a direct-mapped table hands back the same String
+        // (no allocation, and its hash code is already cached for the map puts and the route lookup).
+        private val table = arrayOfNulls<String>(512)
+
+        private fun shared(
+            start: Int,
+            end: Int,
+            h: Int,
+        ): String {
+            val len = end - start
+            if (len > 40) return s.substring(start, end)
+            val slot = (h xor (h ushr 9)) and 511
+            val hit = table[slot]
+            if (hit != null && hit.length == len && s.regionMatches(start, hit, 0, len)) return hit
+            val r = s.substring(start, end)
+            table[slot] = r
+            return r
+        }
+
+        /** The unquoted word in [start, end) as a typed value, without a substring for numbers and keywords. */
+        private fun word(
+            start: Int,
+            end: Int,
+        ): Any {
+            val len = end - start
+            var h = 0
+            var colon = -1
+            for (k in start until end) {
+                val c = s[k]
+                if (c == ':' && colon < 0) colon = k - start
+                h = 31 * h + c.code
+            }
+            if (colon in 3..5) return literal(s.substring(start, end))
+            val c0 = s[start]
+            if (c0 in '0'..'9' || c0 == '-' || c0 == '.') {
+                if (len <= 9) {
+                    var k = start
+                    val neg = c0 == '-'
+                    if (neg) k++
+                    if (k < end) {
+                        var v = 0
+                        while (k < end) {
+                            val d = s[k] - '0'
+                            if (d < 0 || d > 9) break
+                            v = v * 10 + d
+                            k++
+                        }
+                        if (k == end) return if (neg) -v else v
+                    }
+                }
+                return literal(s.substring(start, end))
+            }
+            if (len == 4 && s.regionMatches(start, "true", 0, 4)) return true
+            if (len == 5 && s.regionMatches(start, "false", 0, 5)) return false
+            return shared(start, end, h)
+        }
+
+        // ASCII first: the Unicode tables are only consulted for non-ASCII characters.
+        private fun isIdentChar(c: Char): Boolean =
+            if (c.code < 128) (c in 'a'..'z') || (c in 'A'..'Z') || (c in '0'..'9') || c == '_' || c == '.' else c.isLetterOrDigit()
+
+        private fun isSpace(c: Char): Boolean = if (c.code < 128) c == ' ' || c == '\n' || c == '\t' || c == '\r' || c == '\u000B' || c == '\u000C' || (c in '\u001C'..'\u001F') else c.isWhitespace()
+
+        private fun peek(): Char = if (i < s.length) s[i] else EOF
+
+        private fun skipSpaces() {
+            while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+        }
+
+        /** Whitespace and // comments. */
+        private fun skipTrivia() {
+            while (i < s.length) {
+                val ch = s[i]
+                if (isSpace(ch)) {
+                    i++
+                } else if (ch == '/' && i + 1 < s.length && s[i + 1] == '/') {
+                    while (i < s.length && s[i] != '\n') i++
+                } else {
+                    break
+                }
+            }
+        }
+
+        private fun fail(msg: String): Nothing {
+            var line = 1
+            var col = 1
+            val end = minOf(i, s.length)
+            for (k in 0 until end) {
+                if (s[k] == '\n') {
+                    line++
+                    col = 1
+                } else {
+                    col++
+                }
+            }
+            throw MorphoMlException(msg, line, col)
+        }
+    }
+
+    /** Where one argument name goes, decided once per distinct name. */
+    private class Route(
+        val name: String,
+        val kind: Int,
+    )
+
+    /** Routes each named argument to the right part of the node. */
+    private class NodeBuilder(
+        val type: String,
+        private val routes: HashMap<String, Route>,
+    ) {
+        val attributes = HashMap<String, Any>(8)
+        var layoutParams: HashMap<String, Any>? = null
+        var bindings: HashMap<String, String>? = null
+        var interaction: HashMap<String, ActionBinding>? = null
+        var accessibilityDescription: String? = null
+        var id: String? = null
+        var children: List<LayoutNode>? = null
+
+        fun put(
+            rawName: String,
+            v: Any,
+        ) {
+            val route = routes[rawName] ?: routeFor(rawName).also { routes[rawName] = it }
+            val name = route.name
+            when (route.kind) {
+                K_ID -> id = v.toString()
+                K_DESC -> accessibilityDescription = v.toString()
+                K_PARAM ->
+                    (
+                        layoutParams
+                            ?: HashMap<String, Any>().also { layoutParams = it }
+                    )[name] =
+                        v
+                K_EVENT -> {
+                    val text = v.toString()
+                    val colon = text.indexOf(':')
+                    val binding = if (colon < 0) ActionBinding(text) else ActionBinding(text.substring(0, colon), text.substring(colon + 1))
+                    (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[name] = binding
+                }
+                else ->
+                    if (v is String && v.contains("@{")) {
+                        (bindings ?: HashMap<String, String>().also { bindings = it })[name] = v
+                    } else {
+                        attributes[name] = v
+                    }
+            }
+        }
+
+        fun build() =
+            LayoutNode(
+                type = type,
+                id = id,
+                attributes = attributes.takeIf { it.isNotEmpty() },
+                layoutParams = layoutParams,
+                children = children,
+                interaction = interaction,
+                accessibility = accessibilityDescription?.let { AccessibilityMetadata(contentDescription = it) },
+                bindings = bindings,
+            )
+    }
+
+    private companion object {
+        const val EOF = '\u0000'
+
+        fun routeFor(rawName: String): Route {
+            val name = MorphoMlVocabulary.attrFor(rawName)
+            val kind =
+                when {
+                    name == "id" -> K_ID
+                    name == "contentDescription" -> K_DESC
+                    name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) -> K_PARAM
+                    name in MorphoMlVocabulary.EVENTS -> K_EVENT
+                    else -> K_ATTR
+                }
+            return Route(name, kind)
+        }
+        const val K_ID = 0
+        const val K_DESC = 1
+        const val K_PARAM = 2
+        const val K_EVENT = 3
+        const val K_ATTR = 4
+    }
+}

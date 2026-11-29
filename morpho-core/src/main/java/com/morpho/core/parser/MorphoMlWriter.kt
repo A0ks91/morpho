@@ -5,18 +5,27 @@ package com.morpho.core.parser
  * tree (round trip). Limits: action options other than action and target
  * (debounce, validator...) and focus-order accessibility fields have no
  * MorphoML syntax yet and are not written.
+ *
+ * With [typed] (the default) every value states where it goes and what type it
+ * is, three characters in front of it: `a` attribute, `p` layout param,
+ * `e` event, `b` binding, `i` id, `d` content description, then `s` string,
+ * `i` int, `f` float, `b` bool. The parser reads that directly instead of
+ * inferring the type and looking the destination up by name. `typed = false`
+ * writes the plain hand-written form, which the parser still accepts.
  */
 public object MorphoMlWriter {
     public fun write(
         node: LayoutNode,
         pretty: Boolean = true,
-    ): String = StringBuilder(4096).also { append(it, node, 0, pretty) }.toString()
+        typed: Boolean = true,
+    ): String = StringBuilder(4096).also { append(it, node, 0, pretty, typed) }.toString()
 
     private fun append(
         sb: StringBuilder,
         n: LayoutNode,
         depth: Int,
         pretty: Boolean,
+        typed: Boolean,
     ) {
         if (pretty) indent(sb, depth)
         sb.append(n.type)
@@ -24,38 +33,39 @@ public object MorphoMlWriter {
         n.id?.let {
             argKey(sb, wrote, "id")
             wrote = true
-            text(sb, it)
+            text(sb, it, 'i', typed)
         }
         n.attributes?.let { m ->
             forEachSorted(m) { k, v ->
                 argKey(sb, wrote, k)
                 wrote = true
-                scalar(sb, v)
+                scalar(sb, v, 'a', typed)
             }
         }
         n.layoutParams?.let { m ->
             forEachSorted(m) { k, v ->
                 argKey(sb, wrote, k)
                 wrote = true
-                scalar(sb, v)
+                scalar(sb, v, 'p', typed)
             }
         }
         n.bindings?.let { m ->
             forEachSorted(m) { k, v ->
                 argKey(sb, wrote, k)
                 wrote = true
+                if (typed) sb.append("bs:")
                 quote(sb, v)
             }
         }
         n.interaction?.entries?.sortedBy { it.key }?.forEach { (k, b) ->
             argKey(sb, wrote, k)
             wrote = true
-            text(sb, if (b.target != null) "${b.action}:${b.target}" else b.action)
+            text(sb, if (b.target != null) "${b.action}:${b.target}" else b.action, 'e', typed)
         }
         n.accessibility?.contentDescription?.let {
             argKey(sb, wrote, "contentDescription")
             wrote = true
-            text(sb, it)
+            text(sb, it, 'd', typed)
         }
         if (wrote) sb.append(')')
         val kids = n.children
@@ -63,7 +73,7 @@ public object MorphoMlWriter {
             sb.append(" {")
             if (pretty) sb.append('\n') else sb.append(' ')
             for (k in kids) {
-                append(sb, k, depth + 1, pretty)
+                append(sb, k, depth + 1, pretty, typed)
                 if (pretty) sb.append('\n') else sb.append(' ')
             }
             if (pretty) indent(sb, depth)
@@ -105,21 +115,39 @@ public object MorphoMlWriter {
     private fun scalar(
         sb: StringBuilder,
         v: Any,
+        dest: Char,
+        typed: Boolean,
     ) {
         when (v) {
-            is Int -> sb.append(v)
-            is Long -> sb.append(v)
-            is Boolean -> sb.append(v)
-            is Float -> sb.append(v.toString())
-            is Double -> sb.append(v.toString())
-            else -> text(sb, v.toString())
+            is Int -> mark(sb, dest, 'i', typed).append(v)
+            is Long ->
+                // A Long outside Int range has no MorphoML type of its own; it is written plain, as before.
+                if (typed && v >= Int.MIN_VALUE && v <= Int.MAX_VALUE) mark(sb, dest, 'i', typed).append(v) else sb.append(v)
+            is Boolean -> mark(sb, dest, 'b', typed).append(v)
+            is Float -> mark(sb, dest, 'f', typed).append(v.toString())
+            is Double -> mark(sb, dest, 'f', typed).append(v.toString())
+            else -> text(sb, v.toString(), dest, typed)
         }
+    }
+
+    /** Writes the three-character marker, or nothing when the plain form was asked for. */
+    private fun mark(
+        sb: StringBuilder,
+        dest: Char,
+        type: Char,
+        typed: Boolean,
+    ): StringBuilder {
+        if (typed) sb.append(dest).append(type).append(':')
+        return sb
     }
 
     private fun text(
         sb: StringBuilder,
         s: String,
+        dest: Char,
+        typed: Boolean,
     ) {
+        if (typed) sb.append(dest).append("s:")
         if (isBare(s)) sb.append(s) else quote(sb, s)
     }
 

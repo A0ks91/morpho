@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- MorphoML values can carry their destination and type: `ai:16` (attribute, int), `as:hello`, `pi:match_parent`, `es:navigate:detail`, `bs:"@{x}"`, `is:root`, `ds:"Open detail"`. `MorphoMlWriter.write` emits the marked form, the parser reads it with no type inference and no name lookup, and a marked value that does not fit its type fails with a clear error. Unmarked values keep the old behaviour, so hand-written documents load unchanged; `write(node, typed = false)` gives the plain form. 601-node screen: marked parse 842.2 -> 795.7 us in one process (-5.5%), plain parse within 1.5% (reading each value once instead of twice was not a win on its own). Marked documents are 16% bigger than plain, still 26% smaller than JSON. docs/LANGUAGE.md, docs/BENCHMARKS.md.
 - Attr sweep 14 (ids 1982 to 1985): stateDescription on every view, privateImeOptions, lineBreakStyle and lineBreakWordStyle on TextView.
 - Attr sweep 13 (ids 1978 to 1981): importantForContentCapture, autoHandwritingEnabled, accessibilityPaneTitle and touchscreenBlocksFocus.
 - Framework (@android:) ids: the plugin adds every public framework resource (about 3,300, from the compile SDK public-final.xml) to the same table, so @android: needs no getIdentifier either.

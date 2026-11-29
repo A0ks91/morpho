@@ -24,6 +24,27 @@ Results land in `app/build/benchmark-results.md` (formats, import, compile, diff
 | 601 | MorphoML | 68900 | 930.1 | 801.2 |
 | 601 | MRPH binary | 23603 | 143.9 | 323.6 |
 
+### MorphoML parse: previous implementation against this one (`ParserSpeedupBenchmark`)
+
+One JVM, both parsers warmed up together, rounds alternate which one goes first, and each figure is the minimum of 41 rounds of 20 parses (the minimum is the least disturbed round; this box has one CPU). The control row is the same parser against itself: anything of that size is noise.
+
+| nodes | document | bytes before | bytes after | us before | us after | change |
+|---|---|---|---|---|---|---|
+| 121 | plain, bindings | 13780 | 13780 | 163.6 | 165.7 | +1.3% |
+| 121 | plain vs marked | 13780 | 16015 | 166.3 | 157.4 | -5.4% |
+| 121 | control, same parser twice | 13780 | 13780 | 165.9 | 165.2 | -0.4% |
+| 121 | plain, no bindings | 11820 | 11820 | 148.4 | 150.8 | +1.6% |
+| 121 | plain vs marked, no bindings | 11820 | 13815 | 150.8 | 151.0 | +0.2% |
+| 121 | control, same parser twice | 11820 | 11820 | 150.6 | 150.7 | +0.1% |
+| 601 | plain, bindings | 68900 | 68900 | 831.4 | 840.6 | +1.1% |
+| 601 | plain vs marked | 68900 | 80015 | 842.2 | 795.7 | -5.5% |
+| 601 | control, same parser twice | 68900 | 68900 | 839.2 | 839.7 | +0.1% |
+| 601 | plain, no bindings | 58940 | 58940 | 752.3 | 763.8 | +1.5% |
+| 601 | plain vs marked, no bindings | 58940 | 68855 | 777.0 | 773.9 | -0.4% |
+| 601 | control, same parser twice | 58940 | 58940 | 774.6 | 771.9 | -0.3% |
+
+Reading it: reading each value once instead of twice did not pay off on its own (+1.1% and +1.5%, against a 0.4% noise floor). The second pass was already over bytes in cache, and folding the hash into the delimiter scan made the hot loop longer. What does pay off is the marked form the writer now emits: 5.5% faster with bindings, because a marked value skips both the type inference and the per-string `@{` search, and about level without bindings. The marked document is 80,015 bytes against 68,900 plain (+16%) and 108,286 for JSON (-26%).
+
 Android layout XML import (602 nodes, 114538 bytes): 1333.7 us parse to LayoutNode
 XML to MRPH, route XML to LayoutNode to binary: 1704.4 us total (import 1220.3 us, encode 406.3 us)
 

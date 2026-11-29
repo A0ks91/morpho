@@ -20,13 +20,41 @@ document  := node
 node      := Name [ "(" args ")" ] [ "{" node* "}" ]
 args      := arg ( "," arg )*
 arg       := [ name "=" ] value        -- only the first argument may omit the name (it is the text)
-value     := "quoted string"           -- escapes: \" \\ \n \t
-           | bare                      -- up to , ) ( whitespace; @{ ... } may contain anything
+value     := marker? ( "quoted string" | bare )
+marker    := dest type ":"             -- a p e b i d, then s i f b; see Marked values
 bare      := integer | decimal | true | false | word  (16dp, #333, match_parent ...)
 comment   := "//" to end of line
 ```
 
 Numbers, `true` and `false` become Int, Float and Boolean. Everything else is a string. A quoted value is always a string ("16" stays text).
+
+## Marked values
+
+A value may state where it goes and what type it is, which is what `MorphoMlWriter` writes:
+
+```
+Column(is:root, ai:16, pi:match_parent) {
+  Text(as:"Hello", ai:18, es:navigate:detail, ds:"Open detail")
+}
+```
+
+| first letter | where the value goes |
+| --- | --- |
+| `a` | view attribute |
+| `p` | layout param |
+| `e` | event (`action` or `action:target`) |
+| `b` | binding expression |
+| `i` | node id |
+| `d` | accessibility content description |
+
+| second letter | type |
+| --- | --- |
+| `s` | string |
+| `i` | int |
+| `f` | float |
+| `b` | bool |
+
+The parser reads the marker and takes the value as it is: no type guessing, and no lookup of where the argument goes. A marked value that does not fit its type is an error (`ai:abc` is not a valid int, `ai:"16"` is a quoted value). A value without a marker is read exactly as described above, so every hand-written document still loads; the marker wins over the argument name, so `id=as:root` is an attribute named `id`, not the node id. Write `MorphoMlWriter.write(node, typed = false)` for the plain form.
 
 ## Names
 

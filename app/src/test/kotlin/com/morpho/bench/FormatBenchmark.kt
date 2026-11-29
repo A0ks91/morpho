@@ -26,27 +26,6 @@ class FormatBenchmark {
     private val rounds = 41
     private val inner = 20
 
-    private fun sample(cards: Int): LayoutNode = LayoutNode(
-        type = "LinearLayout", id = "root",
-        attributes = mapOf("orientation" to "vertical", "padding" to 16),
-        layoutParams = mapOf("width" to "match_parent", "height" to "match_parent"),
-        children = (0 until cards).map { c ->
-            LayoutNode(
-                type = "LinearLayout", id = "card$c",
-                attributes = mapOf("orientation" to "vertical", "padding" to 12, "background" to "#FFFFFF"),
-                layoutParams = mapOf("width" to "match_parent", "height" to "wrap_content", "marginBottom" to 8),
-                children = (0 until 4).map { i ->
-                    LayoutNode(
-                        type = "TextView", id = "t${c}_$i",
-                        attributes = mapOf("textSize" to "16sp", "textColor" to "#333333", "maxLines" to 2),
-                        layoutParams = mapOf("width" to "match_parent", "height" to "wrap_content"),
-                        bindings = mapOf("text" to "@{item$c.field$i}")
-                    )
-                } + LayoutNode(type = "Button", id = "b$c", attributes = mapOf("text" to "Open"))
-            )
-        }
-    )
-
     private fun json(n: LayoutNode): String {
         val sb = StringBuilder("{\"version\":1,\"root\":")
         fun v(x: Any): String = if (x is String) "\"" + x.replace("\"", "\\\"") + "\"" else x.toString()
@@ -99,10 +78,10 @@ class FormatBenchmark {
         out.append("| nodes | format | bytes | parse us | write us |\n|---|---|---|---|---|\n")
         val parser = MoshiStreamingParser()
         val ml = MorphoMlParser()
-        sample(100).let { t -> val j0 = json(t).toByteArray(); val b0 = MorphoBinary.encode(t); val m0 = MorphoMlWriter.write(t, pretty = false)
+        sampleTree(100).let { t -> val j0 = json(t).toByteArray(); val b0 = MorphoBinary.encode(t); val m0 = MorphoMlWriter.write(t, pretty = false)
             repeat(300) { parser.parse(j0.inputStream()); ml.parse(m0); MorphoBinary.decode(b0); MorphoBinary.encode(t) } }
         for (cards in intArrayOf(2, 20, 100)) {
-            val tree = sample(cards)
+            val tree = sampleTree(cards)
             val j = json(tree).toByteArray()
             val m = MorphoMlWriter.write(tree, pretty = false)
             val mb = m.toByteArray()
@@ -121,7 +100,7 @@ class FormatBenchmark {
             out.append("| $nodes | MorphoML | ${mb.size} | %.1f | %.1f |\n".format(pm, wm))
             out.append("| $nodes | MRPH binary | ${b.size} | %.1f | %.1f |\n".format(pb, wb))
         }
-        val xmlTree = sample(100)
+        val xmlTree = sampleTree(100)
         val x = xml(xmlTree).toByteArray()
         assertEquals(count(xmlTree) + 1, count(com.morpho.tooling.AndroidXmlImporter.import(x.inputStream()).root))
         val px = measure { parser.parse(x.inputStream()) }
@@ -132,10 +111,10 @@ class FormatBenchmark {
         val node = com.morpho.tooling.AndroidXmlImporter.import(xmlText).root
         val encodeOnly = measure { MorphoBinary.encode(node) }
         out.append("XML to MRPH, route XML to LayoutNode to binary: %.1f us total (import %.1f us, encode %.1f us)\n".format(viaNode, importOnly, encodeOnly))
-        val tree = sample(100)
+        val tree = sampleTree(100)
         val compiler = BlueprintCompiler()
         val bp = compiler.compile(tree)
-        val bp2 = compiler.compile(sample(100).let { t ->
+        val bp2 = compiler.compile(sampleTree(100).let { t ->
             t.copy(children = t.children!!.mapIndexed { i, c -> if (i == 50) c.copy(children = c.children!!.map { it.copy(attributes = it.attributes?.plus("maxLines" to 3)) }) else c })
         })
         val compileUs = measure { compiler.compile(tree) }

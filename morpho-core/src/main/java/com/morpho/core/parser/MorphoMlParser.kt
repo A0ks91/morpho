@@ -21,6 +21,14 @@ public class MorphoMlException(
  *
  * One forward pass over the characters: no regex, no backtracking, no token
  * objects. The only allocations are the nodes and their small maps.
+ *
+ * A value may also be marked, which is what [MorphoMlWriter] writes: three
+ * characters state where the value goes and what type it is, so the parser
+ * neither infers the type nor looks up the destination by name.
+ * `a` attribute, `p` layout param, `e` event, `b` binding, `i` id,
+ * `d` content description; then `s` string, `i` int, `f` float, `b` bool.
+ * `Text(as:Hello, ai:16)` is the text "Hello" and the int attribute 16.
+ * Unmarked values keep the inference below, so older documents load unchanged.
  */
 public class MorphoMlParser : LayoutParser {
     override fun parse(inputStream: InputStream): LayoutNode = parse(String(inputStream.readBytes(), Charsets.UTF_8))
@@ -31,6 +39,17 @@ public class MorphoMlParser : LayoutParser {
         private val s: String,
     ) {
         private var i = 0
+
+        // Set by value(): the destination and type letters of a marked value, EOF when unmarked.
+        private var valueDest = EOF
+        private var valueType = EOF
+
+        // Only a source containing "@{" can produce a binding, so the search per value is skipped when it does not.
+        private val bindingsPossible = s.indexOf("@{") >= 0
+
+        // Where identifier() stopped, so a positional argument is not scanned twice.
+        private var identEnd = 0
+        private var identHash = 0
 
         // One lookup per distinct argument name instead of five set and map checks per argument.
         private val routes = HashMap<String, Route>(32)
@@ -50,7 +69,7 @@ public class MorphoMlParser : LayoutParser {
             depth++
             try {
                 val name = identifier() ?: fail("Expected a view type such as Column or Text")
-                val b = NodeBuilder(MorphoMlVocabulary.typeFor(name), routes)
+                val b = NodeBuilder(MorphoMlVocabulary.typeFor(name), routes, bindingsPossible)
                 MorphoMlVocabulary.defaultsFor(name)?.let { (k, v) -> b.attributes[k] = v }
                 skipTrivia()
                 if (peek() == '(') {
@@ -97,25 +116,63 @@ public class MorphoMlParser : LayoutParser {
                 }
                 val start = i
                 val maybeName = if (peek() != '"') identifier() else null
+                val nameEnd = identEnd
+                val nameHash = identHash
                 skipSpaces()
                 if (maybeName != null && peek() == '=') {
                     i++
                     skipSpaces()
-                    b.put(maybeName, value())
+                    b.put(maybeName, value(), valueDest)
                 } else {
                     // Positional argument: only the first one is allowed, it is the text.
-                    i = start
-                    if (!first) fail("Only the first argument can be unnamed")
-                    b.put("text", value())
+                    if (!first) {
+                        i = start
+                        fail("Only the first argument can be unnamed")
+                    }
+                    // The name characters are the start of the value: they are not scanned again.
+                    b.put("text", if (maybeName != null) value(start, nameEnd, nameHash, -1) else value(), valueDest)
                 }
                 first = false
             }
         }
 
-        private fun value(): Any {
-            val c = peek()
-            if (c == '"') return quoted()
-            val start = i
+        private fun value(): Any = value(i, i, 0, -1)
+
+        /**
+         * Reads one value that starts at [start]. Scanning continues at [from]: a positional
+         * argument has already had its name characters scanned, so they are not scanned twice.
+         * [h0] and [colon0] are the hash and the first-colon offset of [start, from).
+         */
+        private fun value(
+            start: Int,
+            from: Int,
+            h0: Int,
+            colon0: Int,
+        ): Any {
+            valueDest = EOF
+            valueType = EOF
+            var body = from
+            var h = h0
+            var colon = colon0
+            // Marked value: destination, type, colon, then the value itself. A positional argument has
+            // already had its two marker letters scanned as a name, so the marker is read from [start]
+            // and the scan restarts after it.
+            if (start + 2 < s.length && s[start + 2] == ':' && s[start] in DESTINATIONS && s[start + 1] in TYPES) {
+                valueDest = s[start]
+                valueType = s[start + 1]
+                body = start + 3
+                if (body > from) {
+                    h = 0
+                    colon = -1
+                }
+                i = body
+            } else {
+                i = from
+            }
+            if (peek() == '"') {
+                if (valueType != EOF && valueType != 's') fail("A quoted value is a string, so type '${valueType}' does not fit")
+                return quoted()
+            }
             var depth = 0
             while (i < s.length) {
                 val ch = s[i]
@@ -126,11 +183,53 @@ public class MorphoMlParser : LayoutParser {
                 } else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || isSpace(ch))) {
                     break
                 }
+                if (colon < 0 && ch == ':') colon = i - start
+                h = 31 * h + ch.code
                 i++
             }
             if (depth != 0) fail("Missing '}' in binding expression")
+            if (valueType != EOF) {
+                // Marked: the type is stated, so nothing is inferred and a mismatch is an error.
+                if (i == body) fail("Expected a value after the type marker")
+                return when (valueType) {
+                    's' -> shared(body, i, h)
+                    'i' -> intAt(body, i)
+                    'f' -> s.substring(body, i).toFloatOrNull() ?: fail("'${s.substring(body, i)}' is not a valid float")
+                    else -> boolAt(body, i)
+                }
+            }
             if (i == start) fail("Expected a value")
-            return word(start, i)
+            return word(start, i, h, colon)
+        }
+
+        private fun intAt(
+            from: Int,
+            end: Int,
+        ): Int {
+            val len = end - from
+            if (len > 10) return s.substring(from, end).toIntOrNull() ?: fail("'${s.substring(from, end)}' is not a valid int")
+            var k = from
+            val neg = s[k] == '-'
+            if (neg) k++
+            val digits = k
+            var v = 0
+            while (k < end) {
+                val d = s[k] - '0'
+                if (d < 0 || d > 9) break
+                v = v * 10 + d
+                k++
+            }
+            if (k != end || k == digits) fail("'${s.substring(from, end)}' is not a valid int")
+            return if (neg) -v else v
+        }
+
+        private fun boolAt(
+            from: Int,
+            end: Int,
+        ): Boolean {
+            if (end - from == 4 && s.regionMatches(from, "true", 0, 4)) return true
+            if (end - from == 5 && s.regionMatches(from, "false", 0, 5)) return false
+            fail("'${s.substring(from, end)}' is not a valid bool")
         }
 
         private fun quoted(): String {
@@ -167,9 +266,11 @@ public class MorphoMlParser : LayoutParser {
             fail("Unterminated string")
         }
 
-        private fun literal(w: String): Any {
+        private fun literal(
+            w: String,
+            colon: Int,
+        ): Any {
             // Optional explicit types: str:12, int:7, float:2, bool:true. Untyped words keep the coercion below.
-            val colon = w.indexOf(':')
             if (colon in 3..5) {
                 val body = w.substring(colon + 1)
                 when (w.substring(0, colon)) {
@@ -203,6 +304,8 @@ public class MorphoMlParser : LayoutParser {
                 h = 31 * h + c.code
                 i++
             }
+            identEnd = i
+            identHash = h
             return if (i > start) shared(start, i, h) else null
         }
 
@@ -229,16 +332,11 @@ public class MorphoMlParser : LayoutParser {
         private fun word(
             start: Int,
             end: Int,
+            h: Int,
+            colon: Int,
         ): Any {
             val len = end - start
-            var h = 0
-            var colon = -1
-            for (k in start until end) {
-                val c = s[k]
-                if (c == ':' && colon < 0) colon = k - start
-                h = 31 * h + c.code
-            }
-            if (colon in 3..5) return literal(s.substring(start, end))
+            if (colon in 3..5) return literal(s.substring(start, end), colon)
             val c0 = s[start]
             if (c0 in '0'..'9' || c0 == '-' || c0 == '.') {
                 if (len <= 9) {
@@ -256,7 +354,7 @@ public class MorphoMlParser : LayoutParser {
                         if (k == end) return if (neg) -v else v
                     }
                 }
-                return literal(s.substring(start, end))
+                return literal(s.substring(start, end), colon)
             }
             if (len == 4 && s.regionMatches(start, "true", 0, 4)) return true
             if (len == 5 && s.regionMatches(start, "false", 0, 5)) return false
@@ -315,6 +413,7 @@ public class MorphoMlParser : LayoutParser {
     private class NodeBuilder(
         val type: String,
         private val routes: HashMap<String, Route>,
+        private val bindingsPossible: Boolean,
     ) {
         val attributes = HashMap<String, Any>(8)
         var layoutParams: HashMap<String, Any>? = null
@@ -327,7 +426,26 @@ public class MorphoMlParser : LayoutParser {
         fun put(
             rawName: String,
             v: Any,
+            dest: Char,
         ) {
+            if (dest != EOF) {
+                // Marked value: the value itself said where it goes, so there is nothing to look up.
+                val marked = MorphoMlVocabulary.attrFor(rawName)
+                when (dest) {
+                    'a' -> attributes[marked] = v
+                    'p' -> (layoutParams ?: HashMap<String, Any>().also { layoutParams = it })[marked] = v
+                    'b' -> (bindings ?: HashMap<String, String>().also { bindings = it })[marked] = v.toString()
+                    'i' -> id = v.toString()
+                    'd' -> accessibilityDescription = v.toString()
+                    else -> {
+                        val text = v.toString()
+                        val colon = text.indexOf(':')
+                        val binding = if (colon < 0) ActionBinding(text) else ActionBinding(text.substring(0, colon), text.substring(colon + 1))
+                        (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[marked] = binding
+                    }
+                }
+                return
+            }
             val route = routes[rawName] ?: routeFor(rawName).also { routes[rawName] = it }
             val name = route.name
             when (route.kind) {
@@ -346,7 +464,7 @@ public class MorphoMlParser : LayoutParser {
                     (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[name] = binding
                 }
                 else ->
-                    if (v is String && v.contains("@{")) {
+                    if (bindingsPossible && v is String && v.contains("@{")) {
                         (bindings ?: HashMap<String, String>().also { bindings = it })[name] = v
                     } else {
                         attributes[name] = v
@@ -382,6 +500,11 @@ public class MorphoMlParser : LayoutParser {
                 }
             return Route(name, kind)
         }
+        /** Where a marked value goes: attribute, layout param, event, binding, id, content description. */
+        const val DESTINATIONS = "apebid"
+
+        /** What a marked value is: string, int, float, bool. */
+        const val TYPES = "sifb"
         const val K_ID = 0
         const val K_DESC = 1
         const val K_PARAM = 2

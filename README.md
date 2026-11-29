@@ -90,7 +90,7 @@ JSON:
 
 The same tree can be written three other ways, auto-detected on inflation:
 
-- **MorphoML**, Morpho's own shorter language: `docs/LANGUAGE.md`.
+- **MorphoML**, Morpho's own shorter language: `docs/LANGUAGE.md`. Values can be marked with where they go and their type (`ai:16`, `as:hello`, `is:root`), which is what the writer emits and what lets the parser read them without guessing.
 - **Android XML** layouts, converted by `AndroidXmlImporter` (string resources resolve; `include`, `fragment` and `ViewStub` are skipped with a warning): `docs/XML_IMPORT.md`.
 - **MRPH binary**, a compact pre-compiled form: `docs/BINARY.md`.
 
