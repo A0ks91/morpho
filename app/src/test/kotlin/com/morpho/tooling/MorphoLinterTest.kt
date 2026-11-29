@@ -18,6 +18,16 @@ class MorphoLinterTest {
         assertTrue(MorphoLinter.lint(json).isEmpty())
     }
 
+    @Test fun checksLayoutParamKeys() {
+        val ok = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","layoutParams":{"width":-1,"layout_marginStart":4,"layout_constraintTop_toBottomOf":"a","weight":1}}]}}"""
+        assertTrue(MorphoLinter.lint(ok).isEmpty())
+        val bad = """{"version":1,"root":{"type":"LinearLayout","children":[{"type":"TextView","layoutParams":{"widht":-1}},{"type":"TextView","layoutParams":5}]}}"""
+        val issues = MorphoLinter.lint(bad)
+        assertEquals(2, issues.size)
+        assertTrue(issues.any { it.message.contains("Unknown layout param \"widht\"") })
+        assertTrue(issues.any { it.message.contains("must be an object") })
+    }
+
     @Test fun reportsBrokenJson() {
         assertEquals("$", MorphoLinter.lint("{oops").single().path)
         assertTrue(MorphoLinter.lint("{}").single().message.contains("Missing"))

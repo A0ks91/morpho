@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `MorphoLinter` now checks `layoutParams`: it must be an object (error), and a key no renderer reads (for example a typo like `widht`) is a warning. Names match the way the renderers match them (case, underscores, `layout_` and `constraint` prefixes, trailing `Of` ignored). `LayoutKeys.KNOWN` lists the keys, and `LayoutParamAttributeTableTest` fails if a factory reads a key that is missing from it.
 - Compose renderer: a `FloatingActionButton` / `ExtendedFloatingActionButton` now draws its `src`, `srcCompat` or `icon` drawable (extended FAB shows it beside the text). Without an icon, the old "+" is kept. Rendering not checked on a device.
 - Partial module updates: `ByteDelta.diff/apply` (package `com.morpho.core.patch`) builds a small patch between two versions of a module file, and `ModuleManager.applyPatch` applies it to the stored copy, then loads the result through the normal `apply()` so the pinned SHA-256 of the full new file still decides. A patch made for another file, or a damaged one, is refused with `PatchException`. Measured on the JVM: a 2 MB file with 100 changed bytes ships as a 154-byte patch (full file 2,000,000 bytes), applied in 13 ms. Device timing not measured.
 - Compose renderer: `Slider` honors `stepSize` (the value snaps to multiples of it).

@@ -175,6 +175,20 @@ public object MorphoLinter {
                 }
             }
         }
+        if (node.has("layoutParams")) {
+            val lp = node.optJSONObject("layoutParams")
+            if (lp == null) {
+                out += LintIssue(LintIssue.Severity.ERROR, path, "\"layoutParams\" must be an object")
+            } else {
+                val names = lp.keys()
+                while (names.hasNext()) {
+                    val name = names.next()
+                    if (com.morpho.core.parser.LayoutKeys.normalize(name) !in com.morpho.core.parser.LayoutKeys.KNOWN) {
+                        out += LintIssue(LintIssue.Severity.WARNING, "$path.layoutParams", "Unknown layout param \"$name\"")
+                    }
+                }
+            }
+        }
         if (node.has("children")) {
             val children = node.optJSONArray("children")
             if (children == null) {
