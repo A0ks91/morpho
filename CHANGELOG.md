@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- Views that take an attribute with no readable original are poolable again where Morpho can put the original back. Spinner `prompt` and the TabLayout `tabPadding*` and `tabMinWidth` rows now have a clear; the Material and Toolbar rows for icons (`overflowButtonIcon`, `errorIconDrawable`, `collapseIcon`), text appearances (NavigationBarView, placeholder, counter, Toolbar title and subtitle), `labelMaxLines` and FAB `maxImageSize` read the original (a getter, or a private field read once per class) and revert to it on reset. Measured with `PoolReuseBenchmark` (ms per 200 inflate+release cycles, before to after): TabLayout 38.5 to 1.4, FloatingActionButton 29.6 to 1.3, MaterialToolbar 67.3 to 1.4, TextInputLayout 305.8 to 1.5, Spinner 24.6 to 1.2; control TextView 9.6 to 10.1 (noise). Still unpoolable because the library gives no way to read the original: NavigationView `itemTextAppearance`, TextInputLayout hint/error/helper/prefix/suffix text appearances, CollapsingToolbarLayout title/subtitle appearances and title colors, NavigationBarView `labelFontScalingEnabled`.
+
 ### Fixed
 - Releasing a `Spinner`, `ListView` or `GridView` to the view pool threw `RuntimeException`: the pool reset called `setOnClickListener(null)`, which an AdapterView refuses. The reset now skips that call for AdapterViews. `ViewPoolAdapterViewResetTest` releases and reacquires each type (it threw before).
 

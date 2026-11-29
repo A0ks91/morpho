@@ -30,6 +30,11 @@ import com.google.android.material.tabs.TabLayout
 
     @com.morpho.annot.MorphoInternalApi public fun setMinWidth(tl: TabLayout, px: Int): Unit = set(tl, MIN_WIDTH, px)
 
+    /** Forgets every stored size. The tab views are rebuilt on reset, so they already hold their own defaults. */
+    @com.morpho.annot.MorphoInternalApi public fun clear(tl: TabLayout) {
+        tl.setTag(TAG_KEY, null)
+    }
+
     private fun values(tl: TabLayout): IntArray {
         var a = tl.getTag(TAG_KEY) as? IntArray
         if (a == null) {

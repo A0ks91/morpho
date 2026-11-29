@@ -8,7 +8,10 @@ import com.morpho.core.parser.LayoutNode
 import com.morpho.core.pool.ViewPool
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.view.adapter.PostChildrenAttrs
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -26,19 +29,54 @@ class UnrestorableAttrPoolTest {
     private lateinit var context: Context
 
     @Before fun setUp() {
-        context = RuntimeEnvironment.getApplication()
+        context = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)
         BuiltinAdapters.registerAll(context)
         ViewPool.reset()
     }
 
     private fun inflate(node: LayoutNode): View = ViewInflator(context).inflate(BlueprintCompiler().compile(node))
 
-    @Test fun aSpinnerPromptMakesTheViewUnpoolable() {
-        val spinner = inflate(LayoutNode(type = "Spinner", attributes = mapOf("prompt" to "Choose one")))
-        assertTrue("a prompt has no getter to reset it", PostChildrenAttrs.isUnpoolable(spinner))
+    @Test fun aSpinnerPromptIsClearedOnResetSoTheViewIsReused() {
+        val spinner = inflate(LayoutNode(type = "Spinner", attributes = mapOf("prompt" to "Choose one"))) as android.widget.Spinner
+        assertFalse("a prompt can be cleared, so the view stays poolable", PostChildrenAttrs.isUnpoolable(spinner))
         ViewPool.release("Spinner", spinner)
-        val next = ViewPool.acquire(context, "Spinner")
-        assertNotSame("a view that cannot be reset must not come back", spinner, next)
+        val next = ViewPool.acquire(context, "Spinner") as android.widget.Spinner
+        assertSame("the same view comes back", spinner, next)
+        assertNull("and the old prompt is gone", next.prompt)
+    }
+
+    @Test fun rowsWithAGetterFieldOrClearKeepTheViewPoolable() {
+        val cases =
+            listOf(
+                "TabLayout" to mapOf("tabPadding" to 8, "tabMinWidth" to 40),
+                "FloatingActionButton" to mapOf("maxImageSize" to 30),
+                "MaterialToolbar" to mapOf("titleTextAppearance" to "@style/TextAppearance.Material3.BodyLarge"),
+                "TextInputLayout" to mapOf("counterTextAppearance" to "@style/TextAppearance.Material3.BodyLarge"),
+            )
+        for ((type, attrs) in cases) {
+            val v = inflate(LayoutNode(type = type, attributes = attrs))
+            assertFalse("$type with $attrs", PostChildrenAttrs.isUnpoolable(v))
+        }
+    }
+
+    @Test fun aFabSizeComesBackOnReset() {
+        val fab = inflate(LayoutNode(type = "FloatingActionButton")) as com.google.android.material.floatingactionbutton.FloatingActionButton
+        val field = com.google.android.material.floatingactionbutton.FloatingActionButton::class.java.getDeclaredField("maxImageSize").also { it.isAccessible = true }
+        val original = field.getInt(fab)
+        ViewPool.release("FloatingActionButton", fab)
+        val used = inflate(LayoutNode(type = "FloatingActionButton", attributes = mapOf("maxImageSize" to 99))) as com.google.android.material.floatingactionbutton.FloatingActionButton
+        assertEquals(99, field.getInt(used))
+        ViewPool.release("FloatingActionButton", used)
+        val next = ViewPool.acquire(context, "FloatingActionButton") as com.google.android.material.floatingactionbutton.FloatingActionButton
+        assertEquals("reset puts the original size back", original, field.getInt(next))
+    }
+
+    @Test fun aRowWithNoWayToReadOrClearStillMakesTheViewUnpoolable() {
+        // TextInputLayout has no getter for the hint text appearance, so a reset cannot undo it.
+        val til = inflate(LayoutNode(type = "TextInputLayout", attributes = mapOf("hintTextAppearance" to "@style/TextAppearance.Material3.BodyLarge")))
+        assertTrue(PostChildrenAttrs.isUnpoolable(til))
+        ViewPool.release("TextInputLayout", til)
+        assertNotSame(til, ViewPool.acquire(context, "TextInputLayout"))
     }
 
     @Test fun aSpinnerWithOnlyRestorableAttrsIsStillPooled() {

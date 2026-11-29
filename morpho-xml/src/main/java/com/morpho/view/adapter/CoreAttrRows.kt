@@ -119,7 +119,7 @@ import com.morpho.core.render.Attr
                 v.checkMarkTintMode =
                     x
             }),
-            row<Spinner, CharSequence>(Attr.SPINNER_PROMPT, text, { it.prompt }, { v, x -> v.prompt = x }),
+            row<Spinner, CharSequence>(Attr.SPINNER_PROMPT, text, { it.prompt }, { v, x -> v.prompt = x }, { it.prompt = null }),
             row<Spinner, Int>(Attr.DROP_DOWN_WIDTH, int, { it.dropDownWidth }, { v, x -> v.dropDownWidth = x }),
             row<Spinner, Int>(Attr.DROP_DOWN_VERTICAL_OFFSET, int, { it.dropDownVerticalOffset }, { v, x -> v.dropDownVerticalOffset = x }),
             row<Spinner, Int>(

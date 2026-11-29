@@ -21,6 +21,10 @@ import java.util.concurrent.ConcurrentHashMap
     private val get: (V) -> T?,
     private val set: (V, T) -> Unit,
     private val clear: ((V) -> Unit)? = null,
+    /** For a row whose original is not a [T] (a drawable behind a resource name, a style id): reads what the view holds now. */
+    private val snapshot: ((V) -> Any?)? = null,
+    /** Puts back what [snapshot] read. Needed with [snapshot]; null means the original was nothing. */
+    private val revert: ((V, Any?) -> Unit)? = null,
 ) {
     /** Rows apply in ascending priority. A row that must run after a subclass row (a tint after useMaterialThemeColors) gets a higher one. */
     public var priority: Int = 0
@@ -34,10 +38,10 @@ import java.util.concurrent.ConcurrentHashMap
         val v = view as V
         val value = parse(bp, attrId) ?: return
         if (!originals.containsKey(attrId)) {
-            val original = get(v)
+            val original = if (snapshot != null) snapshot.invoke(v) else get(v)
             originals[attrId] = original
-            // No original value and no clear: a reset cannot undo this, so the view must not be reused.
-            if (original == null && clear == null) PostChildrenAttrs.markUnpoolable(view)
+            // No original value, no clear and no revert: a reset cannot undo this, so the view must not be reused.
+            if (original == null && clear == null && revert == null) PostChildrenAttrs.markUnpoolable(view)
         }
         set(v, value)
     }
@@ -47,7 +51,13 @@ import java.util.concurrent.ConcurrentHashMap
         view: View,
         original: Any?,
     ) {
-        if (original != null) set(view as V, original as T) else clear?.invoke(view as V)
+        if (revert != null) {
+            revert.invoke(view as V, original)
+        } else if (original != null) {
+            set(view as V, original as T)
+        } else {
+            clear?.invoke(view as V)
+        }
     }
 }
 
@@ -195,7 +205,9 @@ import java.util.concurrent.ConcurrentHashMap
     noinline clear: (
         (V) -> Unit
     )? = null,
-): FamilyAttr<V, T> = FamilyAttr(id, V::class.java, parse, get, set, clear)
+    noinline snapshot: ((V) -> Any?)? = null,
+    noinline revert: ((V, Any?) -> Unit)? = null,
+): FamilyAttr<V, T> = FamilyAttr(id, V::class.java, parse, get, set, clear, snapshot, revert)
 
 /** Engine behind the attr rows. Each view set registers its own rows; rows resolve once per view class. */
 @com.morpho.annot.MorphoInternalApi public object FamilyAttrs {
