@@ -45,6 +45,9 @@ import com.morpho.core.render.Attr
         // Plain TextView text layout attrs.
         row<TextView, Int>(Attr.TV_BREAK_STRATEGY, named(mapOf("simple" to 0, "highquality" to 1, "balanced" to 2)), { it.breakStrategy }, { v, x -> v.breakStrategy = x }),
         row<TextView, Int>(Attr.TV_HYPHENATION_FREQUENCY, named(mapOf("none" to 0, "normal" to 1, "full" to 2)), { it.hyphenationFrequency }, { v, x -> v.hyphenationFrequency = x }),
+        row<TextView, Boolean>(Attr.TV_LINKS_CLICKABLE, flag, { it.linksClickable }, { v, x -> v.linksClickable = x }),
+        row<TextView, Boolean>(Attr.TV_FREEZES_TEXT, flag, { it.freezesText }, { v, x -> v.freezesText = x }),
+        row<TextView, Boolean>(Attr.TV_INCLUDE_FONT_PADDING, flag, { it.includeFontPadding }, { v, x -> v.includeFontPadding = x }),
         row<TextView, String>(Attr.TV_FONT_FEATURE_SETTINGS, { bp, id -> bp.string(id) }, { it.fontFeatureSettings }, { v, x -> v.fontFeatureSettings = x }, { v -> v.fontFeatureSettings = null }),
         row<TextView, String>(Attr.TV_FONT_VARIATION_SETTINGS, { bp, id -> bp.string(id) }, { if (android.os.Build.VERSION.SDK_INT >= 26) it.fontVariationSettings else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 26) v.fontVariationSettings = x }, { v -> if (android.os.Build.VERSION.SDK_INT >= 26) v.fontVariationSettings = null }),
         row<TextView, Boolean>(Attr.TV_FALLBACK_LINE_SPACING, flag, { if (android.os.Build.VERSION.SDK_INT >= 28) it.isFallbackLineSpacing else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 28) v.isFallbackLineSpacing = x }),
