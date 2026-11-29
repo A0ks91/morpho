@@ -64,7 +64,13 @@ import com.morpho.view.adapter.ViewAdapter
         // null==null match let ANY widget with internal children (the pickers)
         // take this shortcut on its first inflate, skipping visibility,
         // focusable and clickable (full review F7).
-        if (blueprint.id != null && MorphoTags.getBlueprintId(view) == blueprint.id && ((view as? ViewGroup)?.childCount ?: 0) > 0) {
+        // Only a view already showing this exact blueprint can skip its children: a persistent view
+        // kept by id can come back with different content, and its old children would stay on screen.
+        if (blueprint.id != null &&
+            MorphoTags.getBlueprintId(view) == blueprint.id &&
+            MorphoTags.getAppliedBlueprint(view) === blueprint &&
+            ((view as? ViewGroup)?.childCount ?: 0) > 0
+        ) {
             @Suppress("UNCHECKED_CAST")
             val adapter = ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
             adapter?.applyAttributes(view, blueprint)

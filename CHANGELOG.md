@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- A persistent view (`persistence: persistent`, kept by id across renders) that was re-inflated with a changed blueprint kept the children and text it had the first time. The inflator's reuse shortcut checked only the blueprint id, so a persistent container whose content changed showed the old content. The shortcut now also requires the view to hold that same blueprint instance; any other case goes through the normal path, which removes the old children and inflates the new ones. Two tests in `PersistentReuseTest`.
+
 ### Changed
 - Compose view sweep, framework containers: `TableLayout` and `GridLayout` map to a column, `TableRow` to a row, `AbsoluteLayout` to a box, and the flipping containers (`ViewFlipper`, `ViewAnimator`, `AdapterViewFlipper`, `ViewSwitcher`, `ImageSwitcher`, `TextSwitcher`) to a box that holds only the child at `displayedChild`, falling back to the first child when the index is out of range. `Chronometer` and `TextClock` map to text from `text` or `format`. `NavigationView` and `BottomNavigationView` join the app bar mapping, the second as a bottom bar. These types used to be reported as unsupported, so their content disappeared.
 
