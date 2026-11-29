@@ -30,6 +30,11 @@ class PoolReuseBenchmark {
                 "FAB maxImageSize" to LayoutNode(type = "FloatingActionButton", attributes = mapOf("maxImageSize" to 30)),
                 "Toolbar titleTextAppearance" to LayoutNode(type = "MaterialToolbar", attributes = mapOf("titleTextAppearance" to style)),
                 "TextInputLayout counterTextAppearance" to LayoutNode(type = "TextInputLayout", attributes = mapOf("counterTextAppearance" to style)),
+                "TextInputLayout hintTextAppearance" to LayoutNode(type = "TextInputLayout", attributes = mapOf("hintTextAppearance" to style)),
+                "TextInputLayout errorTextAppearance" to LayoutNode(type = "TextInputLayout", attributes = mapOf("errorTextAppearance" to style)),
+                "CollapsingToolbarLayout expandedTitleTextAppearance" to LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("expandedTitleTextAppearance" to style)),
+                "NavigationView itemTextAppearance" to LayoutNode(type = "NavigationView", attributes = mapOf("itemTextAppearance" to style)),
+                "BottomNavigationView labelFontScalingEnabled" to LayoutNode(type = "BottomNavigationView", attributes = mapOf("labelFontScalingEnabled" to false)),
                 "Spinner prompt" to LayoutNode(type = "Spinner", attributes = mapOf("prompt" to "Pick")),
             )
         val compiled = rows.map { (n, node) -> Triple(n, node.type, BlueprintCompiler().compile(node)) }

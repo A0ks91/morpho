@@ -8,6 +8,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 - `docs/FORMAT_REFERENCE.md`: what every marker, prefix and code means in MorphoML, typed XML, JSON and MRPH binary (`is:`, `bs:`, `ai:`, `ps:`, `es:`, `ds:`; value syntax such as `@{}`, `@={}`, `@color/`; JSON keys; binary flag bits and value tags; a worked hex example). `FormatReferenceDocTest` checks the marker letters, name lists, flag and tag tables and the hex example against the code, so the page cannot drift. `MorphoMlVocabulary.MARKER_DESTINATIONS` and `MARKER_TYPES` are now public.
 
 ### Fixed
+- Pooled views: the last unrestorable attrs can now be undone, so their views are reused instead of rebuilt. TextInputLayout hint, error, helper, prefix and suffix text appearances, CollapsingToolbarLayout title and subtitle appearances and title colors, NavigationView `itemTextAppearance` and NavigationBarView `labelFontScalingEnabled` go back to what the view's default style gave it (read the same way its constructor reads it, in `ThemeDefaults`), or to the view's own getter. Measured, ms per 200 reuse cycles before to after: hint 383.3 to 18.2, error 374.7 to 6.7, collapsing toolbar 82.9 to 13.8, NavigationView item appearance 262.9 to 6.1, bottom bar label scaling 101.2 to 1.7 (control TextView noise 6.7 to 14.1 between runs). Robolectric only; not measured on a device.
 - `docs/LANGUAGE.md` showed marked arguments without a name (`Column(is:root, ai:16)`), which the parser refuses. Examples now use the real form (`id=is:root`, `padding=ai:16`).
 
 ### Added

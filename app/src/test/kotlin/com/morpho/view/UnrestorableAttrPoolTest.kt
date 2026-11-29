@@ -71,12 +71,45 @@ class UnrestorableAttrPoolTest {
         assertEquals("reset puts the original size back", original, field.getInt(next))
     }
 
-    @Test fun aRowWithNoWayToReadOrClearStillMakesTheViewUnpoolable() {
-        // TextInputLayout has no getter for the hint text appearance, so a reset cannot undo it.
-        val til = inflate(LayoutNode(type = "TextInputLayout", attributes = mapOf("hintTextAppearance" to "@style/TextAppearance.Material3.BodyLarge")))
-        assertTrue(PostChildrenAttrs.isUnpoolable(til))
-        ViewPool.release("TextInputLayout", til)
-        assertNotSame(til, ViewPool.acquire(context, "TextInputLayout"))
+    private val style = "@style/TextAppearance.Material3.BodyLarge"
+
+    @Test fun textAppearancesWithNoGetterAreRestoredFromTheDefaultStyle() {
+        val cases =
+            listOf(
+                "TextInputLayout" to mapOf("hintTextAppearance" to style, "errorTextAppearance" to style, "helperTextTextAppearance" to style, "prefixTextAppearance" to style, "suffixTextAppearance" to style),
+                "CollapsingToolbarLayout" to mapOf("collapsedTitleTextAppearance" to style, "expandedTitleTextAppearance" to style, "collapsedSubtitleTextAppearance" to style, "expandedSubtitleTextAppearance" to style),
+                "NavigationView" to mapOf("itemTextAppearance" to style),
+                "BottomNavigationView" to mapOf("labelFontScalingEnabled" to false),
+            )
+        for ((type, attrs) in cases) {
+            val v = inflate(LayoutNode(type = type, attributes = attrs))
+            assertFalse("$type with $attrs", PostChildrenAttrs.isUnpoolable(v))
+        }
+    }
+
+    @Test fun anErrorAppearanceComesBackOnReset() {
+        val field = Class.forName("com.google.android.material.textfield.IndicatorViewController").getDeclaredField("errorTextAppearance").also { it.isAccessible = true }
+        val ctl = com.google.android.material.textfield.TextInputLayout::class.java.getDeclaredField("indicatorViewController").also { it.isAccessible = true }
+        fun read(v: View) = field.getInt(ctl.get(v))
+        val first = inflate(LayoutNode(type = "TextInputLayout"))
+        val original = read(first)
+        ViewPool.release("TextInputLayout", first)
+        val used = inflate(LayoutNode(type = "TextInputLayout", attributes = mapOf("errorTextAppearance" to style)))
+        assertTrue(read(used) != original)
+        ViewPool.release("TextInputLayout", used)
+        val next = ViewPool.acquire(context, "TextInputLayout")!!
+        assertEquals(original, read(next))
+    }
+
+    @Test fun aBottomBarLabelScalingComesBackOnReset() {
+        val first = inflate(LayoutNode(type = "BottomNavigationView")) as com.google.android.material.navigation.NavigationBarView
+        val original = first.scaleLabelTextWithFont
+        ViewPool.release("BottomNavigationView", first)
+        val used = inflate(LayoutNode(type = "BottomNavigationView", attributes = mapOf("labelFontScalingEnabled" to !original))) as com.google.android.material.navigation.NavigationBarView
+        assertEquals(!original, used.scaleLabelTextWithFont)
+        ViewPool.release("BottomNavigationView", used)
+        val next = ViewPool.acquire(context, "BottomNavigationView") as com.google.android.material.navigation.NavigationBarView
+        assertEquals(original, next.scaleLabelTextWithFont)
     }
 
     @Test fun aSpinnerWithOnlyRestorableAttrsIsStillPooled() {
