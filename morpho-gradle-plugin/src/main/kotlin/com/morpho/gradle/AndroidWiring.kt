@@ -32,6 +32,14 @@ internal object AndroidWiring {
                                 t.name == "process${variant.name.replaceFirstChar { c -> c.uppercase() }}Resources"
                             }
                         )
+                        // android.jar sits in platforms/android-NN; the framework ids are in its data/res/values.
+                        task.androidPublicXml.set(
+                            ace.sdkComponents.bootClasspath.map { files ->
+                                val jar = files.map { it.asFile }.firstOrNull { it.name == "android.jar" }
+                                val xml = jar?.parentFile?.resolve("data/res/values/public-final.xml")
+                                project.layout.file(project.provider { xml?.takeIf { it.isFile } }).get()
+                            }
+                        )
                         task.outputDir.set(outputDir)
                     }
                 }

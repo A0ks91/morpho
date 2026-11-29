@@ -56,3 +56,43 @@ class ResourceTableGeneratorTest {
         assertFalse(ResourceTableGenerator.isQualifiedName("com..x"))
     }
 }
+
+class AndroidTableTest {
+    @Test fun readsPublicAndGroupedFrameworkResources() {
+        val f =
+            File.createTempFile("pub", ".xml").apply {
+                deleteOnExit()
+                writeText(
+                    """
+                    <resources>
+                      <public type="attr" name="theme" id="0x01010000" />
+                      <public-group type="attr" first-id="0x01010a00">
+                        <public name="alpha" />
+                        <public name="beta" />
+                      </public-group>
+                      <public type="string" name="ok" id="0x01040000" />
+                    </resources>
+                    """.trimIndent(),
+                )
+            }
+        val t = ResourceTableGenerator.addAndroid(mapOf("string" to mapOf("mine" to "7f0b0001")), f)
+        assertEquals("01010000", t["android:attr"]!!["theme"])
+        assertEquals("1010a00", t["android:attr"]!!["alpha"])
+        assertEquals("1010a01", t["android:attr"]!!["beta"])
+        assertEquals("01040000", t["android:string"]!!["ok"])
+        assertEquals("7f0b0001", t["string"]!!["mine"])
+        val out = ResourceTableGenerator.render("p", t)
+        assertTrue(out.contains("android:attr theme"))
+    }
+}
+
+class RealSdkTableTest {
+    @Test fun realPlatformFileGivesThousandsOfEntries() {
+        val sdk = System.getenv("ANDROID_HOME") ?: return
+        val xml = File(sdk, "platforms").listFiles()?.map { File(it, "data/res/values/public-final.xml") }?.firstOrNull { it.isFile } ?: return
+        val t = ResourceTableGenerator.addAndroid(emptyMap(), xml)
+        assertTrue(t["android:attr"]!!.size > 1000)
+        assertEquals("01010000", t["android:attr"]!!["theme"])
+        assertEquals("0104000a", t["android:string"]!!["ok"])
+    }
+}

@@ -124,7 +124,8 @@ public object MorphoResources {
         var id = 0
         val pkg = ref.pkg
         if (pkg == "android") {
-            id = com.morpho.core.resource.AndroidResourceIds.id(ref.type, ref.name)
+            id = table?.id("android:" + ref.type, ref.name) ?: 0
+            if (id == 0) id = com.morpho.core.resource.AndroidResourceIds.id(ref.type, ref.name)
             if (id == 0 && !strict) id = res.getIdentifier(ref.name, ref.type, "android")
         } else {
             // R.txt merges the app and every library into one namespace, so the package only matters as a hint.

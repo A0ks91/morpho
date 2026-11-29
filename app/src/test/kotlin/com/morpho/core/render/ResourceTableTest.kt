@@ -44,4 +44,11 @@ class ResourceTableTest {
         MorphoResources.strict = false
         assertNotEquals(0, MorphoResources.idOf(ctx, "@android:string/emptyPhoneNumber"))
     }
+
+    @Test fun frameworkNamesFromTableWorkInStrictMode() {
+        MorphoResources.register(ResourceTable.parse(arrayOf("android:string emptyPhoneNumber 7f0b0042\nandroid:attr colorAccent 1010435")))
+        MorphoResources.strict = true
+        assertEquals(0x7f0b0042, MorphoResources.idOf(ctx, "@android:string/emptyPhoneNumber"))
+        assertEquals(0x1010435, MorphoResources.attrId(ctx, "?android:attr/colorAccent"))
+    }
 }

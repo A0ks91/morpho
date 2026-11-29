@@ -50,6 +50,49 @@ internal object ResourceTableGenerator {
         return found
     }
 
+    private val PUBLIC = Regex("""<public\s+type="([a-z]+)"\s+name="([A-Za-z0-9_.]+)"\s+id="0x([0-9a-fA-F]{1,8})"""")
+
+    /**
+     * Adds the framework resources from the compile SDK's `data/res/values/public-final.xml` (every public
+     * `android.R` resource with its fixed id) under the type `android:<type>`. R.txt never lists them.
+     */
+    private val GROUP = Regex("""<(?:staging-)?public-group(?:-final)?\s+type="([a-z]+)"\s+first-id="0x([0-9a-fA-F]{1,8})"""")
+    private val BARE = Regex("""<public\s+name="([A-Za-z0-9_.]+)"\s*/>""")
+
+    fun addAndroid(table: Map<String, Map<String, String>>, publicXml: File?): Map<String, Map<String, String>> {
+        if (publicXml == null || !publicXml.isFile) return table
+        val out = java.util.TreeMap<String, Map<String, String>>(table)
+        val found = java.util.TreeMap<String, java.util.TreeMap<String, String>>()
+        // Newer SDKs list recent resources as <public-group type=".." first-id="0x..."> with bare <public name=".."/> entries
+        // whose ids count up from first-id.
+        var groupType: String? = null
+        var nextId = 0L
+        publicXml.forEachLine { line ->
+            val g = GROUP.find(line)
+            if (g != null) {
+                groupType = g.groupValues[1]
+                nextId = g.groupValues[2].toLong(16)
+                return@forEachLine
+            }
+            if ((line.contains("</") && line.contains("public-group"))) {
+                groupType = null
+                return@forEachLine
+            }
+            val gt = groupType
+            if (gt != null) {
+                val b = BARE.find(line) ?: return@forEachLine
+                found.getOrPut("android:$gt") { java.util.TreeMap() }.putIfAbsent(b.groupValues[1], java.lang.Long.toHexString(nextId))
+                nextId++
+                return@forEachLine
+            }
+            val m = PUBLIC.find(line) ?: return@forEachLine
+            val (type, name, id) = m.destructured
+            found.getOrPut("android:$type") { java.util.TreeMap() }.putIfAbsent(name, id.lowercase())
+        }
+        out.putAll(found)
+        return out
+    }
+
     fun render(pkg: String, table: Map<String, Map<String, String>>): String = buildString {
         val chunks = ArrayList<String>()
         val cur = StringBuilder()

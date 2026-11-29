@@ -8,6 +8,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.IgnoreEmptyDirectories
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.OutputDirectory
@@ -48,6 +49,12 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val rTxtFiles: org.gradle.api.file.ConfigurableFileCollection
 
+    /** The compile SDK's `data/res/values/public-final.xml`: the public framework resources and their ids. */
+    @get:Optional
+    @get:org.gradle.api.tasks.InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val androidPublicXml: org.gradle.api.file.RegularFileProperty
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -57,7 +64,11 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
         require(ResourceTableGenerator.isQualifiedName(pkg)) { "Invalid Morpho packageName: $pkg" }
         val files = rTxtFiles.files.filter { it.isFile }.sortedBy { it.path }
         if (files.isEmpty()) logger.warn("Morpho: no R.txt found, the resource table will be empty")
-        val table = ResourceTableGenerator.scan(files) { msg -> logger.warn(msg) }
+        val table = ResourceTableGenerator.addAndroid(
+            ResourceTableGenerator.scan(files) { msg -> logger.warn(msg) },
+            androidPublicXml.orNull?.asFile,
+        )
+        if (androidPublicXml.orNull == null) logger.warn("Morpho: compile SDK public-final.xml not found, @android: uses the built-in ids")
         val outFile = File(outputDir.asFile.get(), "${pkg.replace('.', '/')}/MorphoResources.kt")
         outFile.parentFile.mkdirs()
         outFile.writeText(ResourceTableGenerator.render(pkg, table))
