@@ -168,6 +168,10 @@ TabLayout tabPaddingStart, tabPaddingTop, tabPaddingEnd, tabPaddingBottom, tabPa
 
 Still out, with exact reasons (checked with javap on the 1.14.0 aar): TabLayout tabMaxWidth is a package-private field that Material recomputes on every measure, so the only route is reflection, which a minified host app can break by renaming; NavigationRailView contentMarginTop, headerMarginBottom, expandedMinWidth, expandedMaxWidth and scrollingEnabled are private final fields read at construction; BottomAppBar addElevationShadow and removeEmbeddedFabElevation are private final fields read at construction; NavigationView drawerLayoutCornerSize is a private field with no setter, and itemShapeInset* and itemShapeFillColor exist only inside the generated default item background (use itemBackground to replace it); NavigationBarView measureBottomPaddingFromLabelBaseline is read at construction. Reflection was not shipped for these: a private final field changed after construction is not re-read by the view, and a renamed field in a minified app would silently stop working, so there is no change that is both safe and effective.
 
+## Attr sweep 14: state description, IME options and line breaking
+
+Every view now reads stateDescription (API 30 and up). Every TextView reads privateImeOptions, lineBreakStyle and lineBreakWordStyle (API 33 and up for the two line-break attrs, which take none, simple, highquality or balanced, and none or phrase). Below the API level that added one, it is ignored instead of failing. A pooled view goes back to the value it was created with.
+
 ## Attr sweep 13: content capture, pane titles and touchscreen focus
 
 Every view now reads importantForContentCapture (API 29 and up), autoHandwritingEnabled (API 33 and up) and accessibilityPaneTitle (API 28 and up), and every ViewGroup reads touchscreenBlocksFocus. Below the API level that added one, it is ignored instead of failing. A pooled view goes back to the value it was created with.

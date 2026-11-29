@@ -285,6 +285,10 @@ public object Attr {
     public const val V_AUTO_HANDWRITING_ENABLED: Int = 1979
     public const val V_ACCESSIBILITY_PANE_TITLE: Int = 1980
     public const val VG_TOUCHSCREEN_BLOCKS_FOCUS: Int = 1981
+    public const val V_STATE_DESCRIPTION: Int = 1982
+    public const val TV_PRIVATE_IME_OPTIONS: Int = 1983
+    public const val TV_LINE_BREAK_STYLE: Int = 1984
+    public const val TV_LINE_BREAK_WORD_STYLE: Int = 1985
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1250,6 +1254,10 @@ public object Attr {
             V_AUTO_HANDWRITING_ENABLED to "autoHandwritingEnabled",
             V_ACCESSIBILITY_PANE_TITLE to "accessibilityPaneTitle",
             VG_TOUCHSCREEN_BLOCKS_FOCUS to "touchscreenBlocksFocus",
+            V_STATE_DESCRIPTION to "stateDescription",
+            TV_PRIVATE_IME_OPTIONS to "privateImeOptions",
+            TV_LINE_BREAK_STYLE to "lineBreakStyle",
+            TV_LINE_BREAK_WORD_STYLE to "lineBreakWordStyle",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
