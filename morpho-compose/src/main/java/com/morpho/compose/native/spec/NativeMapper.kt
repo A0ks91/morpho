@@ -384,6 +384,14 @@ public object NativeMapper {
                     allCaps = flag("textAllCaps"),
                     letterSpacing = dp(a["letterSpacing"]),
                     ellipsize = a["ellipsize"]?.toString()?.trim()?.lowercase() in setOf("end", "start", "middle", "marquee"),
+                    fontFamily = a["fontFamily"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    lineSpacingExtraSp = dp(a["lineSpacingExtra"]),
+                    lineSpacingMultiplier = (a["lineSpacingMultiplier"] as? Number)?.toFloat() ?: a["lineSpacingMultiplier"]?.toString()?.toFloatOrNull() ?: 0f,
+                    shadowArgb = color(a["shadowColor"]),
+                    shadowDx = dp(a["shadowDx"]),
+                    shadowDy = dp(a["shadowDy"]),
+                    shadowRadius = dp(a["shadowRadius"]),
+                    textAlignment = a["textAlignment"]?.toString()?.trim()?.lowercase().orEmpty(),
                 )
             // A clock is a text view whose value Android updates itself; the static form shows its format.
             "Chronometer", "TextClock" ->
@@ -627,6 +635,7 @@ public object NativeMapper {
                     tintArgb = color(a["tint"]),
                     tintRef = ref(a["tint"]),
                     tintMode = a["tintMode"]?.toString(),
+                    scaleType = a["scaleType"]?.toString()?.trim().orEmpty(),
                 )
             else ->
                 if (ComposeTypes.get(node.type) != null) {

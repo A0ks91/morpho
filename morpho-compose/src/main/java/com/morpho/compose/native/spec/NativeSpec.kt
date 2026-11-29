@@ -105,6 +105,17 @@ public sealed interface NativeSpec {
         val letterSpacing: Float = 0f,
         val ellipsize: Boolean = false,
         val minLines: Int = 0,
+        /** `fontFamily`: sans-serif, serif, monospace or casual/cursive; anything else (a font resource) keeps the default. */
+        val fontFamily: String = "",
+        /** `lineSpacingExtra` (sp) and `lineSpacingMultiplier`; 0 means not set. */
+        val lineSpacingExtraSp: Float = 0f,
+        val lineSpacingMultiplier: Float = 0f,
+        val shadowArgb: Int? = null,
+        val shadowDx: Float = 0f,
+        val shadowDy: Float = 0f,
+        val shadowRadius: Float = 0f,
+        /** `textAlignment` (center, viewStart, viewEnd, textStart, textEnd); empty or `gravity` follows `gravity`. */
+        val textAlignment: String = "",
     ) : NativeSpec
 
     public data class Button(
@@ -232,6 +243,8 @@ public sealed interface NativeSpec {
         val tintRef: String? = null,
         /** `tintMode` name (src_in, src_atop, multiply, screen, add, src_over); null = src_in like Android. */
         val tintMode: String? = null,
+        /** `scaleType` (centerCrop, centerInside, fitCenter, fitXY, fitStart, fitEnd, center, matrix); empty = fitCenter. */
+        val scaleType: String = "",
     ) : NativeSpec
 
     /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */

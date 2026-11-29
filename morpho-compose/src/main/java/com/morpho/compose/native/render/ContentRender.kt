@@ -107,9 +107,63 @@ internal fun RenderText(
         fontStyle = if (spec.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
         maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
         minLines = if (spec.minLines > 0) minOf(spec.minLines, if (spec.maxLines > 0) spec.maxLines else spec.minLines) else 1,
-        textAlign = textAlignFor(spec.gravity),
+        textAlign = textAlignmentFor(spec.textAlignment) ?: textAlignFor(spec.gravity),
+        fontFamily = fontFamilyFor(spec.fontFamily),
+        lineHeight = lineHeightFor(spec),
+        style =
+            if (spec.shadowArgb != null && spec.shadowRadius > 0f) {
+                androidx.compose.ui.text.TextStyle(
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(spec.shadowArgb), androidx.compose.ui.geometry.Offset(spec.shadowDx, spec.shadowDy), spec.shadowRadius),
+                )
+            } else {
+                androidx.compose.ui.text.TextStyle.Default
+            },
     )
 }
+
+/** `textAlignment` names; null for empty or `gravity` so the `gravity` attribute decides. */
+internal fun textAlignmentFor(name: String): androidx.compose.ui.text.style.TextAlign? =
+    when (name) {
+        "center" -> androidx.compose.ui.text.style.TextAlign.Center
+        "viewstart", "textstart" -> androidx.compose.ui.text.style.TextAlign.Start
+        "viewend", "textend" -> androidx.compose.ui.text.style.TextAlign.End
+        else -> null
+    }
+
+internal fun fontFamilyFor(name: String): androidx.compose.ui.text.font.FontFamily? =
+    when (name) {
+        "sans-serif", "sans-serif-medium", "sans-serif-light", "sans-serif-condensed" -> androidx.compose.ui.text.font.FontFamily.SansSerif
+        "serif" -> androidx.compose.ui.text.font.FontFamily.Serif
+        "monospace" -> androidx.compose.ui.text.font.FontFamily.Monospace
+        "casual", "cursive" -> androidx.compose.ui.text.font.FontFamily.Cursive
+        else -> null
+    }
+
+/**
+ * Android line height is the font's own line height times `lineSpacingMultiplier` plus `lineSpacingExtra`. Compose has no
+ * font metrics at this point, so the font line height is taken as 1.2 times the text size (14sp when unset): close, not exact.
+ */
+internal fun lineHeightFor(spec: NativeSpec.Text): androidx.compose.ui.unit.TextUnit {
+    if (spec.lineSpacingExtraSp == 0f && spec.lineSpacingMultiplier == 0f) return androidx.compose.ui.unit.TextUnit.Unspecified
+    val base = (spec.sizeSp ?: 14f) * 1.2f
+    return (base * (if (spec.lineSpacingMultiplier > 0f) spec.lineSpacingMultiplier else 1f) + spec.lineSpacingExtraSp).sp
+}
+
+internal fun contentScaleFor(name: String): androidx.compose.ui.layout.ContentScale =
+    when (name.lowercase()) {
+        "centercrop" -> androidx.compose.ui.layout.ContentScale.Crop
+        "centerinside" -> androidx.compose.ui.layout.ContentScale.Inside
+        "fitxy" -> androidx.compose.ui.layout.ContentScale.FillBounds
+        "center", "matrix" -> androidx.compose.ui.layout.ContentScale.None
+        else -> androidx.compose.ui.layout.ContentScale.Fit
+    }
+
+internal fun imageAlignmentFor(name: String): androidx.compose.ui.Alignment =
+    when (name.lowercase()) {
+        "fitstart" -> androidx.compose.ui.Alignment.TopStart
+        "fitend" -> androidx.compose.ui.Alignment.BottomEnd
+        else -> androidx.compose.ui.Alignment.Center
+    }
 
 @Composable
 internal fun RenderSpacer(
@@ -142,6 +196,8 @@ internal fun RenderImage(
                 androidx.compose.ui.res
                     .painterResource(resId),
             contentDescription = spec.contentDescription,
+            contentScale = contentScaleFor(spec.scaleType),
+            alignment = imageAlignmentFor(spec.scaleType),
             colorFilter =
                 remember(spec.tintArgb, spec.tintRef, spec.tintMode) {
                     (spec.tintArgb ?: spec.tintRef?.let { ColorRefs.resolve(ctx, it) })?.let {

@@ -167,6 +167,20 @@ class NativeMapperTest {
         assertTrue(spec.children[3] is NativeSpec.HScroll)
     }
 
+    @Test fun textAndImageKeepTheirExtraAttrs() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"TextView","attributes":{"text":"x","fontFamily":"monospace","lineSpacingExtra":"4","lineSpacingMultiplier":1.5,"shadowColor":"#80000000","shadowDx":1,"shadowDy":2,"shadowRadius":3,"textAlignment":"center"}},
+            {"type":"ImageView","attributes":{"src":"@drawable/a","scaleType":"centerCrop"}}]}""") as NativeSpec.Column
+        val t = spec.children[0] as NativeSpec.Text
+        assertEquals("monospace", t.fontFamily)
+        assertEquals(4f, t.lineSpacingExtraSp, 0.01f)
+        assertEquals(1.5f, t.lineSpacingMultiplier, 0.01f)
+        assertEquals(0x80000000.toInt(), t.shadowArgb)
+        assertEquals(3f, t.shadowRadius, 0.01f)
+        assertEquals("center", t.textAlignment)
+        assertEquals("centerCrop", (spec.children[1] as NativeSpec.Image).scaleType)
+    }
+
     @Test fun fabKeepsItsIconName() {
         val spec = map("""{"type":"LinearLayout","children":[
             {"type":"FloatingActionButton","attributes":{"srcCompat":"@drawable/ic_add"}},
