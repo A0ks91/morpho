@@ -122,7 +122,8 @@ RecyclerView adapter with background DiffUtil, view types, headers/footers, item
 |-----|-------------|
 | `LayoutDiff.diff(old, new, alwaysIncludeFull)` | Small `LayoutPatch` between two layout texts |
 | `LayoutPatcher.apply(current, patch)` / `sha256(text)` | `PatchResult.Applied` or `Rejected(Reason)`; a rejected patch changes nothing |
-| `BinaryDelta.diff(old, new)` / `apply(old, delta, maxSize)` | Small update file for a module jar; throws on a corrupt delta |
+| `ByteDelta.diff(old, new)` / `apply(old, patch)` | Small update file for a module jar or layout; throws `PatchException` on a wrong base or a corrupt patch |
+| `ModuleManager.applyPatch(context, name, patch, version, entryClass, sha256)` | Updates a loaded module from a patch against its stored copy; the pinned hash of the full result still decides |
 | `UpdateBackoff` | Retry spacing with Retry-After support |
 
 Layout patches and module deltas are separate. A delta is only bytes: check the hash or signature before loading.

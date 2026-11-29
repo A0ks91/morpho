@@ -1,7 +1,6 @@
 package com.morpho.core.patch
 
 import java.io.ByteArrayOutputStream
-import java.security.MessageDigest
 
 /** The patch does not fit the bytes it was applied to, or it is damaged. */
 public class PatchException(
@@ -13,10 +12,10 @@ public class PatchException(
  * bytes and inserting the few new ones, so an update that changes a few lines ships a few hundred bytes instead of the
  * whole file.
  *
- * Format: `MPD1`, base length (varint), SHA-256 of the base (32 bytes), new length (varint), then operations until the new
+ * Format: `MPD1`, base length (varint), CRC-32 of the base (4 bytes), new length (varint), then operations until the new
  * length is reached. An operation is a varint `(length shl 1) or kind`: kind 1 copies `length` bytes from the old array
- * at the varint offset that follows, kind 0 is followed by `length` new bytes. The base hash means a patch is never
- * applied to the wrong file, and a result is always the exact length announced. A patch carries no trust of its own:
+ * at the varint offset that follows, kind 0 is followed by `length` new bytes. The base length and CRC-32 catch a patch applied to the wrong
+ * file early (a quick check, not a security one), and a result is always the exact length announced. A patch carries no trust of its own:
  * check the SHA-256 (or signature) of the result like any other module file.
  */
 public object ByteDelta {
@@ -32,7 +31,7 @@ public object ByteDelta {
         val out = ByteArrayOutputStream(maxOf(64, new.size / 16))
         for (shift in intArrayOf(24, 16, 8, 0)) out.write(MAGIC ushr shift and 0xFF)
         writeVarint(out, old.size.toLong())
-        out.write(sha256(old))
+        writeCrc(out, old)
         writeVarint(out, new.size.toLong())
         val table = index(old)
         val mask = table.size - 1
@@ -89,8 +88,11 @@ public object ByteDelta {
         if (patch.size < 4 || r.int() != MAGIC) throw PatchException("Not a Morpho patch")
         val baseLen = r.varint()
         if (baseLen != old.size.toLong()) throw PatchException("Patch is for a file of $baseLen bytes, this one has ${old.size}")
-        val baseHash = r.bytes(32)
-        if (!MessageDigest.isEqual(baseHash, sha256(old))) throw PatchException("Patch is for a different file (hash differs)")
+        val baseCrc = r.bytes(4)
+        val crc = crc(old)
+        if (baseCrc[0] != (crc ushr 24).toByte() || baseCrc[1] != (crc ushr 16).toByte() || baseCrc[2] != (crc ushr 8).toByte() || baseCrc[3] != crc.toByte()) {
+            throw PatchException("Patch is for a different file (checksum differs)")
+        }
         val newLen = r.varint()
         if (newLen < 0 || newLen > MAX_SIZE) throw PatchException("Patch announces an unreasonable size: $newLen")
         val out = ByteArray(newLen.toInt())
@@ -112,8 +114,15 @@ public object ByteDelta {
         return out
     }
 
-    /** Hex-free helper for callers that pin the result: the SHA-256 of [bytes]. */
-    public fun sha256(bytes: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(bytes)
+    private fun crc(bytes: ByteArray): Long = java.util.zip.CRC32().also { it.update(bytes, 0, bytes.size) }.value
+
+    private fun writeCrc(
+        out: ByteArrayOutputStream,
+        bytes: ByteArray,
+    ) {
+        val c = crc(bytes)
+        for (shift in intArrayOf(24, 16, 8, 0)) out.write((c ushr shift).toInt() and 0xFF)
+    }
 
     private const val MAX_SIZE = 256L * 1024 * 1024
 

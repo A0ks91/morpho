@@ -3,7 +3,7 @@ package com.morpho.tooling
 import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MorphoMlParser
 import com.morpho.core.parser.MorphoMlWriter
-import com.morpho.core.patch.BinaryDelta
+import com.morpho.core.patch.ByteDelta
 import java.io.File
 import java.io.PrintStream
 
@@ -65,14 +65,14 @@ public object MorphoCli {
                     if (a.size != 3) return usage()
                     val old = File(a[0]).readBytes()
                     val new = File(a[1]).readBytes()
-                    val d = BinaryDelta.diff(old, new)
+                    val d = ByteDelta.diff(old, new)
                     File(a[2]).writeBytes(d)
                     out.println("wrote ${a[2]} (${d.size} bytes instead of ${new.size})")
                     0
                 }
                 "apply-delta" -> {
                     if (a.size != 3) return usage()
-                    val built = BinaryDelta.apply(File(a[0]).readBytes(), File(a[1]).readBytes())
+                    val built = ByteDelta.apply(File(a[0]).readBytes(), File(a[1]).readBytes())
                     File(a[2]).writeBytes(built)
                     out.println("wrote ${a[2]} sha256=${sha256(built)}")
                     0
