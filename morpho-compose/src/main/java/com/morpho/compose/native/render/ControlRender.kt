@@ -299,6 +299,20 @@ internal fun RenderTextField(
         maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE,
         visualTransformation =
             if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        colors =
+            if (spec.textArgb == null && spec.hintArgb == null) {
+                androidx.compose.material3.OutlinedTextFieldDefaults.colors()
+            } else {
+                val text = spec.textArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color.Unspecified
+                val hint = spec.hintArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color.Unspecified
+                androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = text,
+                    unfocusedTextColor = text,
+                    disabledTextColor = text,
+                    unfocusedLabelColor = hint,
+                    disabledLabelColor = hint,
+                )
+            },
         modifier = m,
     )
 }

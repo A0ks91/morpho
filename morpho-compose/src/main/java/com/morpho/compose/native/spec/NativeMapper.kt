@@ -75,6 +75,10 @@ public object NativeMapper {
         return if (style.isDefault) base else NativeSpec.Styled(base, style)
     }
 
+    /** A drawable attribute value as a drawable name: `@drawable/` is stripped like for images; anything else is kept; none is empty. */
+    private fun drawableName(v: Any?): String =
+        v?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty()
+
     /** Keyboard kind for an `inputType` value such as `textEmailAddress` or `number|numberDecimal`; empty for plain text. */
     @com.morpho.annot.MorphoInternalApi public fun keyboardKind(v: Any?): String {
         val t = v?.toString()?.lowercase() ?: return ""
@@ -396,6 +400,12 @@ public object NativeMapper {
                     shadowDy = dp(a["shadowDy"]),
                     shadowRadius = dp(a["shadowRadius"]),
                     textAlignment = a["textAlignment"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    drawableStart = drawableName(a["drawableStart"] ?: a["drawableLeft"]),
+                    drawableEnd = drawableName(a["drawableEnd"] ?: a["drawableRight"]),
+                    drawableTop = drawableName(a["drawableTop"]),
+                    drawableBottom = drawableName(a["drawableBottom"]),
+                    drawablePaddingDp = dp(a["drawablePadding"]),
+                    autoLink = a["autoLink"]?.toString()?.trim()?.lowercase().orEmpty(),
                 )
             // A clock is a text view whose value Android updates itself; the static form shows its format.
             "Chronometer", "TextClock" ->
@@ -430,6 +440,8 @@ public object NativeMapper {
                     maxLines = dp(a["maxLines"]).toInt(),
                     keyboard = keyboardKind(a["inputType"]),
                     maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
+                    textArgb = color(a["textColor"]),
+                    hintArgb = color(a["textColorHint"]),
                 )
             "CheckBox", "AppCompatCheckBox", "MaterialCheckBox" ->
                 NativeSpec.CheckBox(
@@ -533,6 +545,8 @@ public object NativeMapper {
                     maxLines = dp(fa["maxLines"]).toInt(),
                     keyboard = keyboardKind(fa["inputType"]),
                     maxLength = dp(fa["maxLength"]).toInt().coerceAtLeast(0),
+                    textArgb = color(fa["textColor"]),
+                    hintArgb = color(fa["textColorHint"]) ?: color(a["hintTextColor"]),
                     helper = a["helperText"]?.toString()?.takeIf { it.isNotEmpty() },
                     error = a["errorText"]?.toString()?.takeIf { it.isNotEmpty() },
                     prefix = a["prefixText"]?.toString()?.takeIf { it.isNotEmpty() },

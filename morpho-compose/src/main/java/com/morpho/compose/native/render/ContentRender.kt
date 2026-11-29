@@ -1,5 +1,7 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -96,8 +98,45 @@ internal fun RenderText(
     spec: NativeSpec.Text,
     m: Modifier,
 ) {
+    if (spec.drawableStart.isEmpty() && spec.drawableEnd.isEmpty() && spec.drawableTop.isEmpty() && spec.drawableBottom.isEmpty()) {
+        TextCore(spec, m)
+        return
+    }
+    val gap = spec.drawablePaddingDp.dp
+    val center = androidx.compose.ui.Alignment.CenterVertically
+    val horizontal = androidx.compose.ui.Alignment.CenterHorizontally
+    @Composable
+    fun icon(name: String) {
+        if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name), Modifier)
+    }
+    @Composable
+    fun gapSpacer(name: String, vertical: Boolean) {
+        if (name.isNotEmpty() && spec.drawablePaddingDp > 0f) {
+            androidx.compose.foundation.layout.Spacer(if (vertical) Modifier.height(gap) else Modifier.width(gap))
+        }
+    }
+    androidx.compose.foundation.layout.Column(m, horizontalAlignment = horizontal) {
+        icon(spec.drawableTop)
+        gapSpacer(spec.drawableTop, true)
+        androidx.compose.foundation.layout.Row(verticalAlignment = center) {
+            icon(spec.drawableStart)
+            gapSpacer(spec.drawableStart, false)
+            TextCore(spec, Modifier)
+            gapSpacer(spec.drawableEnd, false)
+            icon(spec.drawableEnd)
+        }
+        gapSpacer(spec.drawableBottom, true)
+        icon(spec.drawableBottom)
+    }
+}
+
+@Composable
+private fun TextCore(
+    spec: NativeSpec.Text,
+    m: Modifier,
+) {
     Text(
-        text = if (spec.allCaps) spec.text.uppercase() else spec.text,
+        text = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) },
         modifier = m,
         letterSpacing = if (spec.letterSpacing != 0f) spec.letterSpacing.em else androidx.compose.ui.unit.TextUnit.Unspecified,
         overflow = if (spec.ellipsize) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
@@ -119,6 +158,41 @@ internal fun RenderText(
                 androidx.compose.ui.text.TextStyle.Default
             },
     )
+}
+
+/** The text with tappable links for the `autoLink` kinds (web, email, phone; `all` is all three; `map` is not supported). */
+internal fun linkified(
+    text: String,
+    autoLink: String,
+): androidx.compose.ui.text.AnnotatedString {
+    if (autoLink.isEmpty() || autoLink == "none") return androidx.compose.ui.text.AnnotatedString(text)
+    val kinds = autoLink.split('|').map { it.trim() }
+    val all = "all" in kinds
+    val patterns = ArrayList<Pair<java.util.regex.Pattern, String>>(3)
+    if (all || "web" in kinds) patterns += android.util.Patterns.WEB_URL to ""
+    if (all || "email" in kinds) patterns += android.util.Patterns.EMAIL_ADDRESS to "mailto:"
+    if (all || "phone" in kinds) patterns += android.util.Patterns.PHONE to "tel:"
+    if (patterns.isEmpty()) return androidx.compose.ui.text.AnnotatedString(text)
+    // Earlier kinds win on overlap (an address inside a URL stays part of the URL).
+    val taken = ArrayList<IntRange>()
+    val found = ArrayList<Triple<Int, Int, String>>()
+    for ((pattern, prefix) in patterns) {
+        val m = pattern.matcher(text)
+        while (m.find()) {
+            val r = m.start() until m.end()
+            if (taken.any { it.first <= r.last && r.first <= it.last }) continue
+            taken += r
+            val target = m.group()
+            found += Triple(m.start(), m.end(), if (prefix.isEmpty() && !target.contains("://")) "http://$target" else prefix + target)
+        }
+    }
+    if (found.isEmpty()) return androidx.compose.ui.text.AnnotatedString(text)
+    found.sortBy { it.first }
+    val link = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline))
+    return androidx.compose.ui.text.buildAnnotatedString {
+        append(text)
+        for ((start, end, url) in found) addLink(androidx.compose.ui.text.LinkAnnotation.Url(url, link), start, end)
+    }
 }
 
 /** `textAlignment` names; null for empty or `gravity` so the `gravity` attribute decides. */

@@ -116,6 +116,14 @@ public sealed interface NativeSpec {
         val shadowRadius: Float = 0f,
         /** `textAlignment` (center, viewStart, viewEnd, textStart, textEnd); empty or `gravity` follows `gravity`. */
         val textAlignment: String = "",
+        /** `drawableStart`/`drawableLeft`, `drawableEnd`/`drawableRight`, `drawableTop`, `drawableBottom` (names as in [Image.drawableName]; empty = none) and `drawablePadding` in dp. */
+        val drawableStart: String = "",
+        val drawableEnd: String = "",
+        val drawableTop: String = "",
+        val drawableBottom: String = "",
+        val drawablePaddingDp: Float = 0f,
+        /** `autoLink` flags: any of web, email, phone, map, all, joined by `|`; empty = none. Web, email and phone become tappable links. */
+        val autoLink: String = "",
     ) : NativeSpec
 
     public data class Button(
@@ -149,6 +157,9 @@ public sealed interface NativeSpec {
         val keyboard: String = "",
         /** Longest text the field accepts (`maxLength`); 0 means no limit. */
         val maxLength: Int = 0,
+        /** `textColor` and `textColorHint` (the hint is the field's label here); null keeps the theme color. */
+        val textArgb: Int? = null,
+        val hintArgb: Int? = null,
     ) : NativeSpec
 
     public data class RadioGroup(

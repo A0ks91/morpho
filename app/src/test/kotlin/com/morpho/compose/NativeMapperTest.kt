@@ -191,6 +191,20 @@ class NativeMapperTest {
         assertEquals(90f, st.maxHeightDp, 0.01f)
     }
 
+    @Test fun textDrawablesAutoLinkAndFieldColorsMap() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"TextView","attributes":{"text":"x","drawableStart":"@drawable/a","drawableRight":"@drawable/b","drawablePadding":"8","autoLink":"web|email"}},
+            {"type":"EditText","attributes":{"textColor":"#ff0000","textColorHint":"#00ff00"}}]}""") as NativeSpec.Column
+        val t = spec.children[0] as NativeSpec.Text
+        assertEquals("a", t.drawableStart)
+        assertEquals("b", t.drawableEnd)
+        assertEquals(8f, t.drawablePaddingDp, 0.01f)
+        assertEquals("web|email", t.autoLink)
+        val f = spec.children[1] as NativeSpec.TextField
+        assertEquals(0xffff0000.toInt(), f.textArgb)
+        assertEquals(0xff00ff00.toInt(), f.hintArgb)
+    }
+
     @Test fun fabKeepsItsIconName() {
         val spec = map("""{"type":"LinearLayout","children":[
             {"type":"FloatingActionButton","attributes":{"srcCompat":"@drawable/ic_add"}},
