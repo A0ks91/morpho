@@ -236,6 +236,6 @@ Not published yet. Nothing has run on a real device or in CI (see `docs/DEVICE_T
 - `docs/API_REFERENCE.md`: every public entry point, by area, with how to use it.
 - `docs/SUPPORTED.md`: views and attributes, and what is deliberately out, with reasons.
 - `docs/COVERAGE.md`, `docs/COVERAGE_ATTRS.md`, `docs/COVERAGE_LAYOUT.md`: generated coverage tables (attributes read by each view type).
-- `docs/LANGUAGE.md` (MorphoML), `docs/XML_IMPORT.md`, `docs/BINARY.md`: layout formats.
+- `docs/LANGUAGE.md` (MorphoML), `docs/XML_IMPORT.md`, `docs/BINARY.md`: layout formats. `examples/` has the same screen in every format, checked by a test.
 - `docs/RUNTIME_MODULES.md`, `docs/BASELINE_PROFILE.md`, `docs/DEVICE_TESTS.md`: modules, start-up profile, device tests.
 - `docs/PERFORMANCE.md`, `docs/BENCHMARKS.md`, `docs/STATIC_ANALYSIS.md`, `CHANGELOG.md`.

@@ -80,7 +80,7 @@ Registry for app-provided custom views.
 
 ## Inflation internals (core.inflate)
 
-`LayoutInflationService` and `ViewInflator` build views from blueprints; `RenderNodeFastPath` skips generic work for common shapes; `ViewPatcher` and `BlueprintDiffer` apply incremental blueprint changes; `LayoutParamsFactory` and `MorphoTags` handle LayoutParams and view tags. `MorphoViewStub` (core.inflation) supports deferred inflation.
+`LayoutSources` opens a precompiled `<name>.mrph` before the text layout and falls back to text when the binary is missing or corrupt; the Gradle plugin produces those files at build time (see README). `LayoutBinaryCache` keeps a layout that arrived as text as MRPH keyed by the SHA-256 of its bytes, in memory always and on disk after `install(context, maxBytes)` under the app cache, capped and evicted oldest first. `LayoutInflationService` and `ViewInflator` build views from blueprints; `RenderNodeFastPath` skips generic work for common shapes; `ViewPatcher` and `BlueprintDiffer` apply incremental blueprint changes; `LayoutParamsFactory` and `MorphoTags` handle LayoutParams and view tags. `MorphoViewStub` (core.inflation) supports deferred inflation.
 
 ## View pooling (core.pool)
 

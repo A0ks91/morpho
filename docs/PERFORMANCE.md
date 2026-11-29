@@ -61,6 +61,11 @@ Also fixed: `PackedAttributeArray` compared by reference, so two equal blueprint
 
 Run-to-run noise on this machine is up to 2x, so only the ratios inside one run are reliable. The JSON path is dominated by map and object construction, not key matching.
 
+The XML numbers in this round were measured before the importer started verifying documents
+(`docs/XML_IMPORT.md`): every attribute now also gets the namespace, reference, dimension and id checks,
+which is a little more work per attribute in the same single pass. Not re-measured since; treat the
+455.1 us row as the floor rather than the current cost.
+
 ## Round 4: XML to MRPH route (JVM, 602 nodes, same run)
 
 Route used by `AndroidXmlImporter.toBinary`: XML to LayoutNode to MRPH.
