@@ -75,6 +75,43 @@ public object NativeMapper {
         return if (style.isDefault) base else NativeSpec.Styled(base, style)
     }
 
+    /**
+     * RelativeLayout rules as constraint keys, so the constraint solver places the children: `below` is top-to-bottom of the
+     * target, `toRightOf` is left-to-right, `alignParentTop` is top-to-top of the parent, `centerInParent` pins all four sides
+     * to the parent, and so on. Close to Android, not identical: a child that is pinned to both sides while wrapping its
+     * content is centered between them, and Android's relative layout would stretch it to the pinned width.
+     */
+    internal fun relativeToConstraints(n: Map<String, Any?>): Map<String, Any?> {
+        val out = LinkedHashMap<String, Any?>()
+        for ((k, v) in n) {
+            val target = RELATIVE_TARGET[k]
+            val parentSides = RELATIVE_PARENT[k]
+            when {
+                target != null -> out[target] = v
+                parentSides != null && (v == true || v?.toString()?.lowercase() == "true") -> for (side in parentSides) out[side] = "parent"
+                target == null && parentSides == null -> out[k] = v
+            }
+        }
+        return out
+    }
+
+    private val RELATIVE_TARGET =
+        mapOf(
+            "below" to "toptobottom", "above" to "bottomtotop", "toleft" to "righttoleft", "toright" to "lefttoright",
+            "tostart" to "starttoend", "toend" to "endtostart", "aligntop" to "toptotop", "alignbottom" to "bottomtobottom",
+            "alignleft" to "lefttoleft", "alignright" to "righttoright", "alignstart" to "starttostart", "alignend" to "endtoend",
+            "alignbaseline" to "baselinetobaseline",
+        )
+
+    private val RELATIVE_PARENT =
+        mapOf(
+            "alignparenttop" to listOf("toptotop"), "alignparentbottom" to listOf("bottomtobottom"),
+            "alignparentleft" to listOf("lefttoleft"), "alignparentright" to listOf("righttoright"),
+            "alignparentstart" to listOf("starttostart"), "alignparentend" to listOf("endtoend"),
+            "centerinparent" to listOf("lefttoleft", "righttoright", "toptotop", "bottomtobottom"),
+            "centerhorizontal" to listOf("lefttoleft", "righttoright"), "centervertical" to listOf("toptotop", "bottomtobottom"),
+        )
+
     /** A drawable attribute value as a drawable name: `@drawable/` is stripped like for images; anything else is kept; none is empty. */
     private fun drawableName(v: Any?): String =
         v?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty()
@@ -300,17 +337,18 @@ public object NativeMapper {
                 } else {
                     NativeSpec.Column(kids(), pad, gravity)
                 }
-            "ConstraintLayout", "MotionLayout" ->
+            "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout" ->
                 NativeSpec.ConstraintBox(
                     node.children.orEmpty().mapIndexedNotNull { i, child ->
                         val spec = map(child, onUnsupported)
                         if (spec is NativeSpec.Unsupported && spec.type == "gone") return@mapIndexedNotNull null
                         val raw = child.layoutParams.orEmpty() + child.attributes.orEmpty()
-                        val norm =
+                        val normalized =
                             raw.entries.associate { (k, v) ->
                                 com.morpho.core.parser.LayoutKeys
                                     .normalize(k) to v
                             }
+                        val norm = if (node.type.endsWith("RelativeLayout")) relativeToConstraints(normalized) else normalized
                         NativeSpec.ConstraintChild(
                             id = child.id ?: "#$i",
                             spec = spec,
@@ -336,8 +374,19 @@ public object NativeMapper {
                 )
             // DrawerLayout and SwipeRefreshLayout stack their content like a FrameLayout; the drawer and the refresh
             // indicator are not drawn, but the screen inside them still renders instead of disappearing.
-            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout" ->
+            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout",
+            "ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "ActionBarOverlayLayout", "ActionBarContainer",
+            "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
+            "ListItemCardView", "CollapsingToolbarLayout", "TabHost",
+            ->
                 NativeSpec.Box(kids(), pad, gravity)
+            // Vertical stacks unless the node says horizontal.
+            "FitWindowsLinearLayout", "ButtonBarLayout", "OverflowLinearLayout", "CircularRevealLinearLayout", "AlertDialogLayout", "AppBarLayout" ->
+                if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
+                    NativeSpec.Row(kids(), pad, gravity)
+                } else {
+                    NativeSpec.Column(kids(), pad, gravity)
+                }
             // A table lays out its columns together; a grid is a column of its children (Compose's Column cannot
             // equalize columns for a grid, which has no `layout_span` handling here).
             "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty())
@@ -427,7 +476,7 @@ public object NativeMapper {
                     containerRef = ref(a["backgroundTint"]),
                     textRef = ref(a["textColor"]),
                 )
-            "EditText", "TextInputEditText", "AppCompatEditText", "AutoCompleteTextView", "MultiAutoCompleteTextView", "MaterialAutoCompleteTextView" ->
+            "EditText", "TextInputEditText", "AppCompatEditText", "AutoCompleteTextView", "MultiAutoCompleteTextView", "MaterialAutoCompleteTextView", "AppCompatAutoCompleteTextView", "AppCompatMultiAutoCompleteTextView" ->
                 NativeSpec.TextField(
                     text = a["text"]?.toString().orEmpty(),
                     hint = a["hint"]?.toString(),
@@ -443,7 +492,7 @@ public object NativeMapper {
                     textArgb = color(a["textColor"]),
                     hintArgb = color(a["textColorHint"]),
                 )
-            "CheckBox", "AppCompatCheckBox", "MaterialCheckBox" ->
+            "CheckBox", "AppCompatCheckBox", "MaterialCheckBox", "CheckedTextView", "AppCompatCheckedTextView" ->
                 NativeSpec.CheckBox(
                     text = a["text"]?.toString().orEmpty(),
                     checked = a["checked"] == true || a["checked"] == "true",
@@ -451,7 +500,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                 )
-            "Switch", "SwitchCompat", "MaterialSwitch", "SwitchMaterial", "ToggleButton" ->
+            "Switch", "SwitchCompat", "MaterialSwitch", "SwitchMaterial", "ToggleButton", "AppCompatToggleButton" ->
                 NativeSpec.Switch(
                     text = a["text"]?.toString().orEmpty(),
                     checked = a["checked"] == true || a["checked"] == "true",
@@ -459,7 +508,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                 )
-            "SeekBar", "Slider" -> {
+            "SeekBar", "AppCompatSeekBar", "Slider" -> {
                 val from = dp(a["valueFrom"])
                 val to = dp(a["valueTo"]).takeIf { it > 0f } ?: dp(a["max"]).takeIf { it > 0f } ?: 100f
                 NativeSpec.Slider(
@@ -602,7 +651,7 @@ public object NativeMapper {
                     thicknessDp = dp(a["dividerThickness"]).takeIf { it > 0f } ?: 1f,
                     colorArgb = color(a["dividerColor"]),
                 )
-            "Spinner" -> {
+            "Spinner", "AppCompatSpinner" -> {
                 val entries = a["entries"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
                 NativeSpec.Dropdown(
                     entries = entries,
@@ -613,7 +662,7 @@ public object NativeMapper {
                     enabled = enabled,
                 )
             }
-            "RatingBar" ->
+            "RatingBar", "AppCompatRatingBar" ->
                 NativeSpec.Rating(
                     stars = dp(a["numStars"]).toInt().takeIf { it > 0 }?.coerceAtMost(50) ?: 5,
                     rating = dp(a["rating"]),
@@ -641,7 +690,7 @@ public object NativeMapper {
             "ViewPager2", "ViewPager" ->
                 NativeSpec.Pager(kids(), swipeEnabled = a["userInputEnabled"]?.toString() != "false", paddingDp = pad)
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
-            "Guideline", "Barrier" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
+            "Guideline", "Barrier", "Group", "Layer", "Placeholder", "Flow" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView" ->
                 NativeSpec.Image(

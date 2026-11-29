@@ -31,6 +31,36 @@ class ComposeViewSweepTest {
         }
     }
 
+    @Test fun moreLibraryViewsMapToTheirBaseRenderer() {
+        for (type in listOf("ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "CircularRevealFrameLayout", "CollapsingToolbarLayout", "MaskableFrameLayout")) {
+            assertTrue(type, map("""{"type":"$type","children":[$child]}""") is NativeSpec.Box)
+        }
+        for (type in listOf("AppBarLayout", "ButtonBarLayout", "FitWindowsLinearLayout", "OverflowLinearLayout")) {
+            assertTrue(type, map("""{"type":"$type","children":[$child]}""") is NativeSpec.Column)
+        }
+        assertTrue(map("""{"type":"ButtonBarLayout","attributes":{"orientation":"horizontal"},"children":[$child]}""") is NativeSpec.Row)
+        assertTrue(map("""{"type":"AppCompatSeekBar"}""") is NativeSpec.Slider)
+        assertTrue(map("""{"type":"AppCompatSpinner"}""") is NativeSpec.Dropdown)
+        assertTrue(map("""{"type":"AppCompatRatingBar"}""") is NativeSpec.Rating)
+        assertTrue(map("""{"type":"CheckedTextView","attributes":{"text":"a"}}""") is NativeSpec.CheckBox)
+        assertTrue(map("""{"type":"AppCompatAutoCompleteTextView"}""") is NativeSpec.TextField)
+        assertTrue(map("""{"type":"Group"}""") is NativeSpec.Spacer)
+    }
+
+    @Test fun relativeLayoutBecomesConstraintsFromItsRules() {
+        val spec = map("""{"type":"RelativeLayout","children":[
+            {"type":"TextView","id":"a","attributes":{"text":"a"},"layoutParams":{"layout_alignParentTop":"true","layout_centerHorizontal":"true"}},
+            {"type":"TextView","id":"b","attributes":{"text":"b"},"layoutParams":{"layout_below":"@id/a","layout_toRightOf":"@id/a","layout_alignParentBottom":"false"}}]}""") as NativeSpec.ConstraintBox
+        val a = spec.children[0].constraints
+        assertEquals("parent", a["toptotop"])
+        assertEquals("parent", a["lefttoleft"])
+        assertEquals("parent", a["righttoright"])
+        val b = spec.children[1].constraints
+        assertEquals("@id/a", b["toptobottom"])
+        assertEquals("@id/a", b["lefttoright"])
+        assertTrue("bottomtobottom" !in b)
+    }
+
     @Test fun flexboxReadsFlexDirectionAndDefaultsToARow() {
         assertTrue(map("""{"type":"FlexboxLayout","children":[$child]}""") is NativeSpec.Row)
         assertTrue(map("""{"type":"FlexboxLayout","attributes":{"flexDirection":"column"},"children":[$child]}""") is NativeSpec.Column)
