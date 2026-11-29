@@ -76,7 +76,7 @@ Registry for app-provided custom views.
 ## Parsing and compilation
 
 ### `LayoutParser` implementations (core.parser)
-`MoshiStreamingParser` (JSON), `MorphoMlParser`/`MorphoMlWriter` (MorphoML), `AndroidXmlImporter` (tooling, Android XML), `MorphoBinaryParser` (MRPH binary via `MorphoBinary`). All produce a `LayoutNode` tree that `BlueprintCompiler` turns into a `ViewBlueprint`. `PackedAttributeArray` / `TypedAttributeArray` store attributes without boxing. `JsonLayoutScanner` and `MorphoBufferReader` are the low-level scanners.
+`MoshiStreamingParser` (JSON), `MorphoMlParser`/`MorphoMlWriter` (MorphoML), `AndroidXmlImporter` (tooling, Android XML; `import` refuses a document instead of converting part of it, `verify` returns the problems with their lines, and `import(xml, typed = true)` reads typed XML that carries the MorphoML markers), `MorphoBinaryParser` (MRPH binary via `MorphoBinary`). All produce a `LayoutNode` tree that `BlueprintCompiler` turns into a `ViewBlueprint`. `PackedAttributeArray` / `TypedAttributeArray` store attributes without boxing. `JsonLayoutScanner` and `MorphoBufferReader` are the low-level scanners.
 
 ## Inflation internals (core.inflate)
 

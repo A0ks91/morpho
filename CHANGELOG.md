@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Docs: `docs/API_INDEX.md` regenerated (it was missing `LayoutBinaryCache` and the XML importer's `verify` and `inferred`), and `docs/API_REFERENCE.md` now says what the XML importer does with a bad document and with typed XML.
+
+### Changed
 - Compose view sweep: view types that used to fall through to Unsupported now map to the container they behave like, so their content renders instead of disappearing. `DrawerLayout` and `SwipeRefreshLayout` are boxes (the drawer and the refresh indicator are not drawn), `FlexboxLayout` is a row unless `flexDirection` or `orientation` is a column, `MaterialButtonToggleGroup` is a row unless it is vertical, and `MotionLayout` keeps its children's constraints like `ConstraintLayout`. `AutoCompleteTextView`, `MultiAutoCompleteTextView` and `MaterialAutoCompleteTextView` map to the text field (they were in the edit-type set but never reached the mapping), `SwitchMaterial` maps to the switch, and `maxLines="1"` on a field now means `singleLine`.
 
 ### Changed
