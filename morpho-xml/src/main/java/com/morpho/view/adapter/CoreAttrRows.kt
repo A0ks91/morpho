@@ -36,6 +36,12 @@ import com.morpho.core.render.Attr
         row<android.view.View, Int>(Attr.V_ACCESSIBILITY_LIVE_REGION, named(mapOf("none" to 0, "polite" to 1, "assertive" to 2)), { it.accessibilityLiveRegion }, { v, x -> v.accessibilityLiveRegion = x }),
         row<android.view.View, Boolean>(Attr.V_SCROLL_CONTAINER, flag, { it.isScrollContainer }, { v, x -> v.isScrollContainer = x }),
         row<android.view.View, Boolean>(Attr.V_DEFAULT_FOCUS_HIGHLIGHT, flag, { if (android.os.Build.VERSION.SDK_INT >= 26) it.defaultFocusHighlightEnabled else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 26) v.defaultFocusHighlightEnabled = x }),
+        row<android.view.View, Int>(Attr.V_SCROLL_INDICATORS, flags(mapOf("none" to 0, "top" to 1, "bottom" to 2, "left" to 4, "right" to 8, "start" to 16, "end" to 32)), { if (android.os.Build.VERSION.SDK_INT >= 23) it.scrollIndicators else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 23) v.scrollIndicators = x }),
+        row<android.view.View, Int>(Attr.V_FADING_EDGE_LENGTH, int, { it.verticalFadingEdgeLength }, { v, x -> v.setFadingEdgeLength(x) }),
+        row<android.view.View, Int>(Attr.V_REQUIRES_FADING_EDGE, flags(mapOf("none" to 0, "horizontal" to 4096, "vertical" to 8192)), { (if (it.isHorizontalFadingEdgeEnabled) 4096 else 0) or (if (it.isVerticalFadingEdgeEnabled) 8192 else 0) }, { v, x -> v.isHorizontalFadingEdgeEnabled = (x and 4096) != 0; v.isVerticalFadingEdgeEnabled = (x and 8192) != 0 }),
+        row<android.view.View, Boolean>(Attr.V_CONTEXT_CLICKABLE, flag, { if (android.os.Build.VERSION.SDK_INT >= 23) it.isContextClickable else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 23) v.isContextClickable = x }),
+        row<android.view.View, Boolean>(Attr.V_SAVE_ENABLED, flag, { it.isSaveEnabled }, { v, x -> v.isSaveEnabled = x }),
+        row<android.view.View, Boolean>(Attr.V_FILTER_TOUCHES_OBSCURED, flag, { it.filterTouchesWhenObscured }, { v, x -> v.filterTouchesWhenObscured = x }),
         // Plain TextView text layout attrs.
         row<TextView, Int>(Attr.TV_BREAK_STRATEGY, named(mapOf("simple" to 0, "highquality" to 1, "balanced" to 2)), { it.breakStrategy }, { v, x -> v.breakStrategy = x }),
         row<TextView, Int>(Attr.TV_HYPHENATION_FREQUENCY, named(mapOf("none" to 0, "normal" to 1, "full" to 2)), { it.hyphenationFrequency }, { v, x -> v.hyphenationFrequency = x }),

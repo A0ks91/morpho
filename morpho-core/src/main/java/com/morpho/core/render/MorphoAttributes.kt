@@ -270,6 +270,12 @@ public object Attr {
     public const val V_ACCESSIBILITY_LIVE_REGION: Int = 1964
     public const val V_SCROLL_CONTAINER: Int = 1965
     public const val V_DEFAULT_FOCUS_HIGHLIGHT: Int = 1966
+    public const val V_SCROLL_INDICATORS: Int = 1967
+    public const val V_FADING_EDGE_LENGTH: Int = 1968
+    public const val V_REQUIRES_FADING_EDGE: Int = 1969
+    public const val V_CONTEXT_CLICKABLE: Int = 1970
+    public const val V_SAVE_ENABLED: Int = 1971
+    public const val V_FILTER_TOUCHES_OBSCURED: Int = 1972
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1220,6 +1226,12 @@ public object Attr {
             V_ACCESSIBILITY_LIVE_REGION to "accessibilityLiveRegion",
             V_SCROLL_CONTAINER to "isScrollContainer",
             V_DEFAULT_FOCUS_HIGHLIGHT to "defaultFocusHighlightEnabled",
+            V_SCROLL_INDICATORS to "scrollIndicators",
+            V_FADING_EDGE_LENGTH to "fadingEdgeLength",
+            V_REQUIRES_FADING_EDGE to "requiresFadingEdge",
+            V_CONTEXT_CLICKABLE to "contextClickable",
+            V_SAVE_ENABLED to "saveEnabled",
+            V_FILTER_TOUCHES_OBSCURED to "filterTouchesWhenObscured",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
