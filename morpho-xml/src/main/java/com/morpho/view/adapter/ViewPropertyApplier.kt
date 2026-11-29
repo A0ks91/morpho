@@ -179,6 +179,9 @@ import com.morpho.core.render.Attr
         var mt = UNSET
         var mr = UNSET
         var mb = UNSET
+        // Start and end margins are relative: they are applied as such, so an RTL parent mirrors them.
+        var ms = UNSET
+        var me = UNSET
         var hasMarginSides = false
 
         for (i in 0 until packed.size) {
@@ -450,14 +453,8 @@ import com.morpho.core.render.Attr
                     mb = v
                     hasMarginSides = true
                 }
-                Attr.LAYOUT_MARGIN_START -> {
-                    ml = v
-                    hasMarginSides = true
-                }
-                Attr.LAYOUT_MARGIN_END -> {
-                    mr = v
-                    hasMarginSides = true
-                }
+                Attr.LAYOUT_MARGIN_START -> ms = v
+                Attr.LAYOUT_MARGIN_END -> me = v
                 // ── Delegate to adapter ──────────────────────
                 else -> handler?.handleAttr(view, packed.keyAt(i), v, packed)
             }
@@ -483,6 +480,21 @@ import com.morpho.core.render.Attr
                     lp.topMargin = fmt
                     lp.rightMargin = fmr
                     lp.bottomMargin = fmb
+                    view.requestLayout()
+                    changed = true
+                }
+            }
+        }
+
+        // Relative margins go through the start/end setters, so a right-to-left parent puts them on the other side.
+        if (ms != UNSET || me != UNSET) {
+            val lp = view.layoutParams
+            if (lp is ViewGroup.MarginLayoutParams) {
+                val sameStart = ms == UNSET || lp.marginStart == ms
+                val sameEnd = me == UNSET || lp.marginEnd == me
+                if (!sameStart || !sameEnd) {
+                    if (!sameStart) lp.marginStart = ms
+                    if (!sameEnd) lp.marginEnd = me
                     view.requestLayout()
                     changed = true
                 }

@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Fixed
+- The `layoutMargin`, `layoutMarginLeft`, `layoutMarginTop`, `layoutMarginRight`, `layoutMarginBottom`, `layoutMarginStart` and `layoutMarginEnd` attributes were documented as supported but did nothing on a first inflate: attributes are applied before a view has layout params, so the margins were written nowhere. The compiler now reads them into the layout params blueprint (a `layoutParams` entry still wins), so they work the first time. A start or end margin is now applied through the relative setters, so a right-to-left parent puts it on the other side instead of always on the left.
+
+### Fixed
 - A persistent view (`persistence: persistent`, kept by id across renders) that was re-inflated with a changed blueprint kept the children and text it had the first time. The inflator's reuse shortcut checked only the blueprint id, so a persistent container whose content changed showed the old content. The shortcut now also requires the view to hold that same blueprint instance; any other case goes through the normal path, which removes the old children and inflates the new ones. Two tests in `PersistentReuseTest`.
 
 ### Changed

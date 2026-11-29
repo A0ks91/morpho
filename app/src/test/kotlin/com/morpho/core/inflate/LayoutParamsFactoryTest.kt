@@ -46,6 +46,17 @@ class LayoutParamsFactoryTest {
         assertEquals(8, lp.rightMargin); assertEquals(4, lp.topMargin); assertEquals(20, lp.marginStart)
     }
 
+    @Test fun marginAttributesReachTheLayoutParams() {
+        // The `layoutMargin*` attribute spelling has to reach the params: a view has no layout params yet when its attributes are applied.
+        val attr = { m: Map<String, Any> -> BlueprintCompiler().compile(LayoutNode(type = "View", attributes = m)).layoutParams }
+        val all = LayoutParamsFactory.create(LinearLayout(ctx), attr(mapOf("layoutMargin" to "8px")), id) as ViewGroup.MarginLayoutParams
+        assertEquals(8, all.leftMargin); assertEquals(8, all.topMargin); assertEquals(8, all.rightMargin); assertEquals(8, all.bottomMargin)
+        val sides = LayoutParamsFactory.create(LinearLayout(ctx), attr(mapOf("layoutMarginLeft" to "4px", "layoutMarginTop" to "6px")), id) as ViewGroup.MarginLayoutParams
+        assertEquals(4, sides.leftMargin); assertEquals(6, sides.topMargin); assertEquals(0, sides.rightMargin)
+        val rel = LayoutParamsFactory.create(LinearLayout(ctx), attr(mapOf("layoutMarginStart" to "12px")), id) as ViewGroup.MarginLayoutParams
+        assertEquals(12, rel.marginStart)
+    }
+
     @Test fun constraintLayoutParams() {
         val lp = LayoutParamsFactory.create(ConstraintLayout(ctx), compile(
             "width" to 0, "constraintTop_toTopOf" to "parent", "constraintStart_toEndOf" to "@id/title",

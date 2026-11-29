@@ -55,7 +55,7 @@ public class BlueprintCompiler {
             interactActions = iActions,
             accessKeys = aKeys,
             accessValues = aValues,
-            layoutParams = compileLayoutParams(n.layoutParams ?: emptyMap()),
+            layoutParams = compileLayoutParams(n.layoutParams ?: emptyMap(), if (stores.marginAttrs) attributes else null),
             children = children,
             flags = flags,
         )
@@ -68,6 +68,8 @@ public class BlueprintCompiler {
         val sparse: SparseArray<Any?>,
         val typed: TypedAttributeArray?,
         val packed: PackedAttributeArray?,
+        /** Whether any `layoutMargin*` attribute is present, so the params path reads the attribute map only then. */
+        val marginAttrs: Boolean = false,
     )
 
     private fun compileAttrStores(attributes: Map<String, Any>?): AttrStores {
@@ -83,14 +85,16 @@ public class BlueprintCompiler {
         val vals = arrayOfNulls<Any?>(size)
         val sparse = SparseArray<Any?>(size)
         var i = 0
+        var marginAttrs = false
         for ((k, v) in attributes) {
             val id = attrIdFor(k)
+            if (id in Attr.LAYOUT_MARGIN..Attr.LAYOUT_MARGIN_END) marginAttrs = true
             ids[i] = id
             vals[i] = v
             sparse.put(id, v)
             i++
         }
-        return AttrStores(sparse, TypedAttributeArray.fromIdsAndValues(ids, vals, size), packFrom(ids, vals, size))
+        return AttrStores(sparse, TypedAttributeArray.fromIdsAndValues(ids, vals, size), packFrom(ids, vals, size), marginAttrs)
     }
 
     private fun packFrom(
@@ -207,7 +211,7 @@ public class BlueprintCompiler {
                 interactActions = iActions,
                 accessKeys = aKeys,
                 accessValues = aValues,
-                layoutParams = compileLayoutParams(node.layoutParams ?: emptyMap()),
+                layoutParams = compileLayoutParams(node.layoutParams ?: emptyMap(), if (stores.marginAttrs) node.attributes else null),
                 children = children.map { it.blueprint },
                 flags = flags,
             )
@@ -361,23 +365,32 @@ public class BlueprintCompiler {
         return Pair(keys, values)
     }
 
-    private fun compileLayoutParams(params: Map<String, Any>): LayoutParamsBlueprint {
-        if (params.isEmpty()) {
+    /**
+     * [attributes] is the node's attribute map: the `layoutMargin*` attributes are the same margins
+     * written as attributes, and they have to reach the layout params here, because a view has no
+     * layout params yet when its attributes are applied. A layout-params entry wins over the attribute.
+     */
+    private fun compileLayoutParams(
+        params: Map<String, Any>,
+        attributes: Map<String, Any>? = null,
+    ): LayoutParamsBlueprint {
+        if (params.isEmpty() && attributes.isNullOrEmpty()) {
             return LayoutParamsBlueprint.DEFAULT
         }
+        fun param(name: String): Any? = params[name] ?: attributes?.get(name)
 
-        val width = parseDimension(params["width"]) ?: LayoutParamsBlueprint.WRAP_CONTENT
-        val height = parseDimension(params["height"]) ?: LayoutParamsBlueprint.WRAP_CONTENT
+        val width = parseDimension(param("width")) ?: LayoutParamsBlueprint.WRAP_CONTENT
+        val height = parseDimension(param("height")) ?: LayoutParamsBlueprint.WRAP_CONTENT
 
-        val margin = px(params["margin"]) ?: 0
+        val margin = px(param("layoutMargin")) ?: px(params["margin"]) ?: 0
         val horizontal = px(params["marginHorizontal"]) ?: margin
         val vertical = px(params["marginVertical"]) ?: margin
-        val left = px(params["marginLeft"]) ?: horizontal
-        val top = px(params["marginTop"]) ?: vertical
-        val right = px(params["marginRight"]) ?: horizontal
-        val bottom = px(params["marginBottom"]) ?: vertical
-        val start = px(params["marginStart"]) ?: Int.MIN_VALUE
-        val end = px(params["marginEnd"]) ?: Int.MIN_VALUE
+        val left = px(params["marginLeft"]) ?: px(attributes?.get("layoutMarginLeft")) ?: horizontal
+        val top = px(params["marginTop"]) ?: px(attributes?.get("layoutMarginTop")) ?: vertical
+        val right = px(params["marginRight"]) ?: px(attributes?.get("layoutMarginRight")) ?: horizontal
+        val bottom = px(params["marginBottom"]) ?: px(attributes?.get("layoutMarginBottom")) ?: vertical
+        val start = px(params["marginStart"]) ?: px(attributes?.get("layoutMarginStart")) ?: Int.MIN_VALUE
+        val end = px(params["marginEnd"]) ?: px(attributes?.get("layoutMarginEnd")) ?: Int.MIN_VALUE
         val margins =
             if (left == 0 && top == 0 && right == 0 && bottom == 0 && start == Int.MIN_VALUE && end == Int.MIN_VALUE) {
                 Margins.ZERO

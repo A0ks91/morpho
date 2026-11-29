@@ -54,6 +54,16 @@ class RtlViewTest {
         assertEquals(30, x("ltr")); assertEquals(30, x("rtl"))
     }
 
+    @Test fun layoutMarginStartAttributeFlips() {
+        fun x(dir: String): Int {
+            val r = inflate(row(dir, t("a", attrs = mapOf<String, Any>("layoutMarginStart" to "30px")))) as LinearLayout
+            layout(r)
+            return r.getChildAt(0).let { if (dir == "rtl") 400 - it.right else it.left }
+        }
+        assertEquals(30, x("ltr"))
+        assertEquals(30, x("rtl"))
+    }
+
     @Test fun paddingStartFlips() {
         val r = inflate(LayoutNode(type = "FrameLayout", attributes = mapOf("layoutDirection" to "rtl", "paddingStart" to "20px"),
             layoutParams = mapOf("width" to "match_parent"), children = listOf(t("a", lp = mapOf("width" to "match_parent"), attrs = emptyMap())))) 
