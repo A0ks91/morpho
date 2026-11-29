@@ -42,6 +42,7 @@ One JVM, both parsers warmed up together, rounds alternate which one goes first,
 | 601 | plain, no bindings | 58940 | 58940 | 752.3 | 763.8 | +1.5% |
 | 601 | plain vs marked, no bindings | 58940 | 68855 | 777.0 | 773.9 | -0.4% |
 | 601 | control, same parser twice | 58940 | 58940 | 774.6 | 771.9 | -0.3% |
+| 601 | text parse vs cache hit (memory) | 80015 | 80015 | 1205.5 | 62.7 | -94.8% |
 
 Reading it: reading each value once instead of twice did not pay off on its own (+1.1% and +1.5%, against a 0.4% noise floor). The second pass was already over bytes in cache, and folding the hash into the delimiter scan made the hot loop longer. What does pay off is the marked form the writer now emits: 5.5% faster with bindings, because a marked value skips both the type inference and the per-string `@{` search, and about level without bindings. The marked document is 80,015 bytes against 68,900 plain (+16%) and 108,286 for JSON (-26%).
 

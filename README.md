@@ -186,7 +186,9 @@ morpho {
 }
 ```
 
-A named file that does not convert fails the build and names the file; a discovered file that does not convert is a warning, because the text layout is still there. At runtime a precompiled `<name>.mrph` is opened before the text layout and decoded as binary: 143.9 us against about 800 us to parse the same 601-node screen from MorphoML, and 611.6 us from JSON. Includes, view stubs and fragments load through the same path, so they get the binary form too. Nothing breaks without the plugin: a layout with no `.mrph` parses from text as before.
+A named file that does not convert fails the build and names the file; a discovered file that does not convert is a warning, because the text layout is still there.
+
+A layout that arrives as text at runtime (from a server, say) is remembered as binary once it has been parsed: `LayoutBinaryCache.install(context)` keeps it under the app cache, keyed by the SHA-256 of the text, capped and evicted oldest first. The next time the same text is opened it is not parsed again (1205.5 us to parse the 601-node screen against 62.7 us for a hit in memory; a hit on disk adds one file read and the 143.9 us binary decode). Without `install` only the in-memory half is used, and nothing is written. At runtime a precompiled `<name>.mrph` is opened before the text layout and decoded as binary: 143.9 us against about 800 us to parse the same 601-node screen from MorphoML, and 611.6 us from JSON. Includes, view stubs and fragments load through the same path, so they get the binary form too. Nothing breaks without the plugin: a layout with no `.mrph` parses from text as before.
 
 ## Speed
 

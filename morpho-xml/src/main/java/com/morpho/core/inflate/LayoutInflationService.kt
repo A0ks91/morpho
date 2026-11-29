@@ -121,9 +121,23 @@ public class LayoutInflationService(
      * the sync path does.
      */
     private fun parseFresh(inputStream: InputStream): com.morpho.core.parser.CompiledLayout {
-        val p = MoshiStreamingParser()
-        val node = LayoutSources.expand(inputStream.use { p.parse(it) })
-        return compiler.compileWithBindings(node, p.getDataBlock()?.variables ?: emptyMap())
+        val bytes = inputStream.use { it.readBytes() }
+        // The same text seen before is decoded from MRPH binary instead of parsed again. The cached
+        // entry is the tree before includes are expanded, so an include is still resolved per load.
+        val cached = LayoutBinaryCache.readEntry(bytes)
+        val node: com.morpho.core.parser.LayoutNode
+        val data: com.morpho.core.parser.MoshiStreamingParser.DataBlock?
+        if (cached != null) {
+            node = LayoutSources.expand(cached.node)
+            data = cached.data
+        } else {
+            val p = MoshiStreamingParser()
+            val parsed = p.parse(bytes.inputStream())
+            data = p.getDataBlock()
+            LayoutBinaryCache.write(bytes, parsed, data)
+            node = LayoutSources.expand(parsed)
+        }
+        return compiler.compileWithBindings(node, data?.variables ?: emptyMap())
     }
 
     private fun parseAndCache(

@@ -1,5 +1,6 @@
 package com.morpho.bench
 
+import com.morpho.core.inflate.LayoutBinaryCache
 import com.morpho.core.parser.MorphoMlParser
 import com.morpho.core.parser.MorphoMlWriter
 import com.morpho.core.parser.PreviousMorphoMlParser
@@ -96,6 +97,13 @@ class ParserSpeedupBenchmark {
                 row(sb, nodes, "control, same parser twice", plain.length, plain.length, p3, c3)
             }
         }
+        // Text seen a second time: parse it again, or read the binary the cache kept for those bytes.
+        val big = MorphoMlWriter.write(sampleTree(100), pretty = false).toByteArray()
+        val parser = MorphoMlParser()
+        LayoutBinaryCache.write(big, parser.parse(String(big, Charsets.UTF_8)))
+        val (p4, c4) = timeBoth({ parser.parse(String(big, Charsets.UTF_8)) }, { LayoutBinaryCache.read(big) })
+        row(sb, 601, "text parse vs cache hit (memory)", big.size, big.size, p4, c4)
+
         val text = sb.toString()
         println(text)
         File("build/parser-speedup.md").writeText(text)
