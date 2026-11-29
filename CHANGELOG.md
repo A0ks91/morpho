@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose spec mapping allocates less per node: the margin and padding key names are built once instead of a string per lookup, no insets shares one instance, and the corner-size list and the per-state background map are only built for nodes that set them. 601-node layout: 9238.0 us against 12044.4 us to map every node, same machine (median of 31 rounds, -23%); the tree-walk control moved 0.3%.
+
+### Changed
 - Layout patches apply in one pass for the common case. `LayoutDiff` makes a single edit, so `LayoutPatcher.apply` no longer builds a table of every line start, sorts the edits and scans for overlaps for it: it looks up the two positions and splices. A 33 KB layout with one card changed applies in 659.8 us against 890.9 us for the same change written as two edits, same process (median of 31 rounds, -26%). SHA-256 is still most of it (about 600 us of the 660) because a patch checks both the base it was made against and the text it produces; that stays. The digest is reused per thread instead of created per hash.
 
 ### Changed

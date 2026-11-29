@@ -98,6 +98,19 @@ Reading it: the evaluation stack was the binder's own per-bind allocation, so re
 
 Reading it: a patch costs two SHA-256 passes over the text (the base it was made against, and the text it produces) and almost nothing else. Both checks stay, so the ceiling here is about 600 us and the work on the edit itself is the rest. The one-edit path is what a sender's patch looks like; the two-edit row is the same change through the general path, measured in the same run.
 
+### Compose mapping (`ComposeBenchmark`)
+
+| case | median us/op |
+|---|---|
+| map 601 nodes to native specs | 9238.0 |
+| map 601 nodes, before the allocation work | 12044.4 |
+| walk 601 nodes, control | 60.6 |
+| map 121 nodes | 1829.6 |
+| map 121 nodes, before | 2395.7 |
+| walk 121 nodes, control | 12.1 |
+
+Reading it: about 15 us per node, and what it does per node is build a `NativeSpec.Style` with two insets, a corner-size list and a state-background map. Those were allocated whether or not the node used them; now only when it does. The control row (walking the same tree) moved 0.3% between the two runs, so the change is the mapping, not the machine.
+
 ### Module delta (one-off run, synthetic 2 MB file, no real dex)
 Full 2,000,500 B, delta 61,437 B (about 33x smaller). Diff 10.6 ms, apply 0.76 ms.
 Layout patches (text only, separate from modules): 140 B against 121,793 B for a full resend.

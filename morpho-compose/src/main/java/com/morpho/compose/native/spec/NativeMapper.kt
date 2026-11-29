@@ -14,6 +14,7 @@ public object NativeMapper {
         val lp = node.layoutParams.orEmpty()
 
         fun p(key: String): Any? = lp[key] ?: a[key]
+        val any: (String) -> Any? = ::p
         val visibility = (a["visibility"] as? String)?.lowercase()
         val style =
             NativeSpec.Style(
@@ -28,8 +29,8 @@ public object NativeMapper {
                 heightDp = if (node.type == "Space" || node.type in IMAGE_TYPES) 0f else dp(p("height")),
                 weight = dp(p("weight")),
                 marginDp = dp(p("margin")),
-                margin = insets("margin", ::p),
-                padding = insets("padding", ::p),
+                margin = insets(MARGIN_KEYS, any),
+                padding = insets(PADDING_KEYS, any),
                 cornerDp =
                     dp(a["cornerRadius"]).takeIf { it > 0f }
                         ?: if (node.type == "MaterialCardView" || node.type == "CardView") {
@@ -39,21 +40,14 @@ public object NativeMapper {
                         },
                 backgroundRef = ref(a["background"]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(a["cardBackgroundColor"]) else null,
                 cornerFamily = a["cornerFamily"]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
-                cornerSizesDp =
-                    listOf("cornerSizeTopLeft", "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft")
-                        .map { k -> if (a.containsKey(k)) dp(a[k]) else -1f }
-                        .let { l -> if (l.all { it < 0f }) emptyList() else l },
+                cornerSizesDp = cornerSizes(a),
                 shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
                 strokeArgb = color(a["strokeColor"]),
                 strokeDp = dp(a["strokeWidth"]),
                 elevationDp = dp(a["elevation"]),
                 gradient = gradient(a["gradient"]),
                 pressedBackgroundArgb = color(a["backgroundPressed"]),
-                stateBackgrounds =
-                    StateSelector.STATES
-                        .mapNotNull { st ->
-                            color(a["background" + st.replaceFirstChar { it.uppercase() }])?.let { st to it }
-                        }.toMap(),
+                stateBackgrounds = stateBackgrounds(a),
                 staticStates =
                     if (StateSelector.STATES.none { a["background" + it.replaceFirstChar { c -> c.uppercase() }] != null }) {
                         emptySet()
@@ -92,24 +86,73 @@ public object NativeMapper {
     }
 
     /** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */
+    /** The key names of one inset family, built once: `prefix + side` per node was a string per lookup. */
+    private class InsetsKeys(prefix: String) {
+        val horizontal = prefix + "Horizontal"
+        val vertical = prefix + "Vertical"
+        val start = prefix + "Start"
+        val end = prefix + "End"
+        val left = prefix + "Left"
+        val top = prefix + "Top"
+        val right = prefix + "Right"
+        val bottom = prefix + "Bottom"
+    }
+
+    private val MARGIN_KEYS = InsetsKeys("margin")
+    private val PADDING_KEYS = InsetsKeys("padding")
+    private val ZERO_INSETS = NativeSpec.Insets(left = 0f, top = 0f, right = 0f, bottom = 0f, start = 0f, end = 0f)
+
+    /** No insets are the common case, so it shares one instance instead of allocating one per node. */
     private fun insets(
-        prefix: String,
-        p: (String) -> Any?,
+        k: InsetsKeys,
+        any: (String) -> Any?,
     ): NativeSpec.Insets {
-        fun side(vararg keys: String): Float = keys.firstNotNullOfOrNull { k -> p(prefix + k)?.let(::dp) } ?: 0f
-        val h = side("Horizontal")
-        val v = side("Vertical")
-        val start = side("Start")
-        val end = side("End")
+        val h = dp(any(k.horizontal))
+        val v = dp(any(k.vertical))
+        val start = dp(any(k.start))
+        val end = dp(any(k.end))
+        val left = dp(any(k.left))
+        val top = dp(any(k.top))
+        val right = dp(any(k.right))
+        val bottom = dp(any(k.bottom))
+        if (h == 0f && v == 0f && start == 0f && end == 0f && left == 0f && top == 0f && right == 0f && bottom == 0f) return ZERO_INSETS
         // Horizontal is a symmetric shorthand; a logical side replaces it on that edge so it is not counted twice.
         return NativeSpec.Insets(
-            left = side("Left").takeIf { it != 0f } ?: if (start != 0f) 0f else h,
-            top = side("Top").takeIf { it != 0f } ?: v,
-            right = side("Right").takeIf { it != 0f } ?: if (end != 0f) 0f else h,
-            bottom = side("Bottom").takeIf { it != 0f } ?: v,
+            left = if (left != 0f) left else if (start != 0f) 0f else h,
+            top = if (top != 0f) top else v,
+            right = if (right != 0f) right else if (end != 0f) 0f else h,
+            bottom = if (bottom != 0f) bottom else v,
             start = start,
             end = end,
         )
+    }
+
+    /** Corner sizes only when the node sets one: the list and the map were built for every node. */
+    private fun cornerSizes(a: Map<String, Any>): List<Float> {
+        if (!a.containsKey("cornerSizeTopLeft") && !a.containsKey("cornerSizeTopRight") &&
+            !a.containsKey("cornerSizeBottomRight") && !a.containsKey("cornerSizeBottomLeft")
+        ) {
+            return emptyList()
+        }
+        return listOf("cornerSizeTopLeft", "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft")
+            .map { k -> if (a.containsKey(k)) dp(a[k]) else -1f }
+            .let { l -> if (l.all { it < 0f }) emptyList() else l }
+    }
+
+    /** Per-state backgrounds only when the node sets one; otherwise every node built an empty map. */
+    private fun stateBackgrounds(a: Map<String, Any>): Map<String, Int> {
+        var any = false
+        for (st in StateSelector.STATES) {
+            if (a.containsKey("background" + st.replaceFirstChar { it.uppercase() })) {
+                any = true
+                break
+            }
+        }
+        if (!any) return emptyMap()
+        return StateSelector.STATES
+            .mapNotNull { st ->
+                color(a["background" + st.replaceFirstChar { it.uppercase() }])?.let { st to it }
+            }.toMap()
     }
 
     /** "linear(#RRGGBB,#RRGGBB[,angle])" with two or more colors. Anything else is ignored. */
