@@ -194,7 +194,7 @@ public object NativeMapper {
                 } else {
                     NativeSpec.Column(kids(), pad, gravity)
                 }
-            "ConstraintLayout" ->
+            "ConstraintLayout", "MotionLayout" ->
                 NativeSpec.ConstraintBox(
                     node.children.orEmpty().mapIndexedNotNull { i, child ->
                         val spec = map(child, onUnsupported)
@@ -228,7 +228,25 @@ public object NativeMapper {
                     },
                     pad,
                 )
-            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout" -> NativeSpec.Box(kids(), pad, gravity)
+            // DrawerLayout and SwipeRefreshLayout stack their content like a FrameLayout; the drawer and the refresh
+            // indicator are not drawn, but the screen inside them still renders instead of disappearing.
+            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout" ->
+                NativeSpec.Box(kids(), pad, gravity)
+            "FlexboxLayout" -> {
+                // Flexbox defaults to a row, unlike LinearLayout: read flexDirection first, then orientation.
+                val dir = (a["flexDirection"] ?: a["orientation"])?.toString()?.trim()?.lowercase()
+                if (dir == "column" || dir == "column_reverse" || dir == "vertical") {
+                    NativeSpec.Column(kids(), pad, gravity)
+                } else {
+                    NativeSpec.Row(kids(), pad, gravity)
+                }
+            }
+            "MaterialButtonToggleGroup" ->
+                if ((a["orientation"] as? String)?.trim()?.lowercase() == "vertical") {
+                    NativeSpec.Column(kids(), pad, gravity)
+                } else {
+                    NativeSpec.Row(kids(), pad, gravity)
+                }
             "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad)
             "TextView", "AppCompatTextView", "MaterialTextView" ->
                 NativeSpec.Text(
@@ -256,7 +274,7 @@ public object NativeMapper {
                     containerRef = ref(a["backgroundTint"]),
                     textRef = ref(a["textColor"]),
                 )
-            "EditText", "TextInputEditText", "AppCompatEditText" ->
+            "EditText", "TextInputEditText", "AppCompatEditText", "AutoCompleteTextView", "MultiAutoCompleteTextView", "MaterialAutoCompleteTextView" ->
                 NativeSpec.TextField(
                     text = a["text"]?.toString().orEmpty(),
                     hint = a["hint"]?.toString(),
@@ -264,7 +282,8 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                     password = a["inputType"]?.toString()?.lowercase()?.contains("password") == true,
-                    singleLine = flag("singleLine"),
+                    // One line is one line either way on Android: maxLines="1" means the same as singleLine.
+                    singleLine = flag("singleLine") || dp(a["maxLines"]).toInt() == 1,
                     maxLines = dp(a["maxLines"]).toInt(),
                     keyboard = keyboardKind(a["inputType"]),
                     maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
@@ -277,7 +296,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                 )
-            "Switch", "SwitchCompat", "MaterialSwitch", "ToggleButton" ->
+            "Switch", "SwitchCompat", "MaterialSwitch", "SwitchMaterial", "ToggleButton" ->
                 NativeSpec.Switch(
                     text = a["text"]?.toString().orEmpty(),
                     checked = a["checked"] == true || a["checked"] == "true",

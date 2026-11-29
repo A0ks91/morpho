@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Compose view sweep: view types that used to fall through to Unsupported now map to the container they behave like, so their content renders instead of disappearing. `DrawerLayout` and `SwipeRefreshLayout` are boxes (the drawer and the refresh indicator are not drawn), `FlexboxLayout` is a row unless `flexDirection` or `orientation` is a column, `MaterialButtonToggleGroup` is a row unless it is vertical, and `MotionLayout` keeps its children's constraints like `ConstraintLayout`. `AutoCompleteTextView`, `MultiAutoCompleteTextView` and `MaterialAutoCompleteTextView` map to the text field (they were in the edit-type set but never reached the mapping), `SwitchMaterial` maps to the switch, and `maxLines="1"` on a field now means `singleLine`.
+
+### Changed
 - Compose spec mapping allocates less per node: the margin and padding key names are built once instead of a string per lookup, no insets shares one instance, and the corner-size list and the per-state background map are only built for nodes that set them. 601-node layout: 9238.0 us against 12044.4 us to map every node, same machine (median of 31 rounds, -23%); the tree-walk control moved 0.3%.
 
 ### Changed
