@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "root": {
+    "type": "LinearLayout",
+    "id": "screen",
+    "attributes": { "orientation": "vertical", "padding": "16dp" },
+    "layoutParams": { "width": "match_parent", "height": "match_parent" },
+    "children": [
+      {
+        "type": "TextView",
+        "id": "title",
+        "attributes": { "textSize": "22sp", "maxLines": 2 },
+        "layoutParams": { "width": "match_parent", "height": "wrap_content" },
+        "bindings": { "text": "@{state.title}" }
+      },
+      {
+        "type": "EditText",
+        "id": "query",
+        "attributes": { "hint": "@string/search_hint", "inputType": "text" },
+        "layoutParams": { "width": "match_parent", "height": "wrap_content", "marginTop": "12dp" },
+        "interaction": { "onClick": { "action": "clearQuery" } },
+        "accessibility": { "contentDescription": "@string/search_field" }
+      },
+      {
+        "type": "FrameLayout",
+        "layoutParams": { "width": "match_parent", "height": "0dp", "weight": 1.5 },
+        "children": [
+          {
+            "type": "RecyclerView",
+            "id": "list",
+            "attributes": { "layoutManager": "androidx.recyclerview.widget.LinearLayoutManager" },
+            "layoutParams": { "width": "match_parent", "height": "match_parent" }
+          },
+          {
+            "type": "TextView",
+            "id": "empty",
+            "attributes": { "text": "@string/empty", "visibility": "gone", "enabled": false },
+            "layoutParams": { "width": "wrap_content", "height": "wrap_content", "layoutGravity": "center" }
+          }
+        ]
+      },
+      {
+        "type": "Button",
+        "id": "refresh",
+        "attributes": { "text": "@string/refresh" },
+        "layoutParams": { "width": "match_parent", "height": "wrap_content" },
+        "interaction": { "onClick": { "action": "reload" } }
+      }
+    ]
+  }
+}

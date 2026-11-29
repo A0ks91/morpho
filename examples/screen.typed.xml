@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same screen as screen.xml, with every value saying where it goes and what it is. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="is:screen"
+    android:layout_width="ps:match_parent"
+    android:layout_height="ps:match_parent"
+    android:orientation="as:vertical"
+    android:padding="as:16dp">
+
+    <TextView
+        android:id="is:title"
+        android:layout_width="ps:match_parent"
+        android:layout_height="ps:wrap_content"
+        android:text="bs:@{state.title}"
+        android:textSize="as:22sp"
+        android:maxLines="ai:2" />
+
+    <EditText
+        android:id="is:query"
+        android:layout_width="ps:match_parent"
+        android:layout_height="ps:wrap_content"
+        android:layout_marginTop="ps:12dp"
+        android:hint="as:@string/search_hint"
+        android:inputType="as:text"
+        android:onClick="es:clearQuery"
+        android:contentDescription="ds:@string/search_field" />
+
+    <FrameLayout
+        android:layout_width="ps:match_parent"
+        android:layout_height="ps:0dp"
+        android:layout_weight="pf:1.5">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="is:list"
+            android:layout_width="ps:match_parent"
+            android:layout_height="ps:match_parent"
+            app:layoutManager="as:androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <TextView
+            android:id="is:empty"
+            android:layout_width="ps:wrap_content"
+            android:layout_height="ps:wrap_content"
+            android:layout_gravity="ps:center"
+            android:text="as:@string/empty"
+            android:visibility="as:gone"
+            android:enabled="ab:false" />
+    </FrameLayout>
+
+    <Button
+        android:id="is:refresh"
+        android:layout_width="ps:match_parent"
+        android:layout_height="ps:wrap_content"
+        android:text="as:@string/refresh"
+        android:onClick="es:reload" />
+</LinearLayout>

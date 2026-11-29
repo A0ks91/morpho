@@ -1,0 +1,3 @@
+line 4: android:layout_width="wide" is not a dimension (16dp, 0dp, match_parent, wrap_content)
+line 11: android:text="@string" is not a resource reference (@type/name or @+id/name)
+line 14: duplicate id 'row', already declared on line 8

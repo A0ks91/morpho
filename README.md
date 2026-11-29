@@ -91,7 +91,7 @@ JSON:
 The same tree can be written three other ways, auto-detected on inflation:
 
 - **MorphoML**, Morpho's own shorter language: `docs/LANGUAGE.md`. Values can be marked with where they go and their type (`ai:16`, `as:hello`, `is:root`), which is what the writer emits and what lets the parser read them without guessing.
-- **Android XML** layouts, converted by `AndroidXmlImporter` (string resources resolve; `include`, `fragment` and `ViewStub` are skipped with a warning): `docs/XML_IMPORT.md`.
+- **Android XML** layouts, converted by `AndroidXmlImporter`, which verifies the document before it converts anything (well-formed, one root, known namespaces, unique ids, resource and dimension shapes, no DTD or entities) and refuses it with every problem and its line. Typed XML writes the MorphoML markers so no value is guessed. `include`, `fragment` and `ViewStub` become nodes the engine expands. `examples/` has the same screen in all four formats: `docs/XML_IMPORT.md`.
 - **MRPH binary**, a compact pre-compiled form: `docs/BINARY.md`.
 
 A JSON layout file has a `root` node. Each node has a `type`, optional `id`, `attributes` (static values), `layoutParams`, `bindings` (attribute name to expression), `interaction`, `accessibility` and `children`.

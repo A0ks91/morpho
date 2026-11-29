@@ -1,0 +1,9 @@
+LinearLayout(id=is:screen, orientation=as:vertical, padding=as:16dp, height=ps:match_parent, width=ps:match_parent) {
+  TextView(id=is:title, maxLines=ai:2, textSize=as:22sp, height=ps:wrap_content, width=ps:match_parent, text=bs:"@{state.title}")
+  EditText(id=is:query, hint=as:@string/search_hint, inputType=as:text, height=ps:wrap_content, marginTop=ps:12dp, width=ps:match_parent, onClick=es:clearQuery, contentDescription=ds:@string/search_field)
+  FrameLayout(height=ps:0dp, weight=pf:1.5, width=ps:match_parent) {
+    RecyclerView(id=is:list, layoutManager=as:androidx.recyclerview.widget.LinearLayoutManager, height=ps:match_parent, width=ps:match_parent)
+    TextView(id=is:empty, enabled=ab:false, text=as:@string/empty, visibility=as:gone, height=ps:wrap_content, layoutGravity=ps:center, width=ps:wrap_content)
+  }
+  Button(id=is:refresh, text=as:@string/refresh, height=ps:wrap_content, width=ps:match_parent, onClick=es:reload)
+}
