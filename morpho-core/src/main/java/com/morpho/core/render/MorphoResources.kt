@@ -34,12 +34,14 @@ public object MorphoResources {
     public var lookup: ResourceLookup = default
         set(value) {
             field = value
+            idCache.clear()
             ResourceResolver.clearCache()
         }
 
     /** Restores the default `getIdentifier` based lookup. */
     public fun resetLookup() {
         lookup = default
+        idCache.clear()
     }
 
     /** A parsed `@[package:]type/name` reference. */
@@ -62,7 +64,17 @@ public object MorphoResources {
         return Ref(pkg, type, v.substring(slash + 1))
     }
 
-    /** Resource id for [value], or 0. `@android:` references always use the framework package. */
+    // Ids are stable for a given Resources, so a reference is looked up once. Misses are not cached
+    // (a dynamic feature may add the resource later). The key carries the app package.
+    private val idCache = java.util.concurrent.ConcurrentHashMap<String, Int>(64)
+
+    /**
+     * Resource id for [value], or 0. Works for any package: `@android:`, a library
+     * (`@com.google.android.material:drawable/x`), another app package, or no package at all.
+     * An explicit package is tried first, then the app's own package, because library resources
+     * are merged into the app package at build time. [lookup] is the last step so a custom table still wins
+     * for names no package knows.
+     */
     public fun idOf(
         context: Context,
         value: String,
@@ -70,8 +82,49 @@ public object MorphoResources {
     ): Int {
         val ref = parse(value) ?: return 0
         if (expectedType != null && ref.type != expectedType) return 0
-        if (ref.pkg == "android") return context.resources.getIdentifier(ref.name, ref.type, "android")
-        return lookup.id(context, ref.type, ref.name)
+        return idOf(context, ref)
+    }
+
+    private fun idOf(
+        context: Context,
+        ref: Ref,
+    ): Int {
+        val appPkg = context.packageName
+        val key = "$appPkg|${ref.pkg}|${ref.type}|${ref.name}"
+        idCache[key]?.let { return it }
+        val res = context.resources
+        var id = 0
+        val pkg = ref.pkg
+        if (pkg != null) {
+            id = res.getIdentifier(ref.name, ref.type, pkg)
+            if (id == 0 && pkg != "android" && pkg != appPkg) id = res.getIdentifier(ref.name, ref.type, appPkg)
+        }
+        if (id == 0 && pkg != "android") id = lookup.id(context, ref.type, ref.name)
+        if (id != 0 && idCache.size < 512) idCache[key] = id
+        return id
+    }
+
+    /** Id of a theme attribute from `?attr/name`, `?android:attr/name`, `?pkg:name` or `?name`, or 0. */
+    public fun attrId(
+        context: Context,
+        value: String,
+    ): Int {
+        val v = value.trim()
+        if (v.length < 2 || v[0] != '?') return 0
+        var body = v.substring(1)
+        val slash = body.indexOf('/')
+        var pkg: String? = null
+        if (slash >= 0) {
+            val head = body.substring(0, slash)
+            if (head.substringAfter(':') != "attr") return 0
+            if (head.contains(':')) pkg = head.substringBefore(':')
+            body = body.substring(slash + 1)
+        } else if (body.contains(':')) {
+            pkg = body.substringBefore(':')
+            body = body.substringAfter(':')
+        }
+        if (body.isEmpty()) return 0
+        return idOf(context, Ref(pkg, "attr", body))
     }
 
     /** A fresh [Drawable] for a `@drawable/` or `@mipmap/` reference. Never cached: drawables carry state. */

@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Resources from any package (`@pkg:type/name`, theme attrs `?attr/name`), with an id cache.
 - Attr sweep 12 (ids 1976 to 1977): highlightColor and linkTextColor on TextView.
 - Attr sweep 11 (ids 1973 to 1975): linksClickable, freezesText, includeFontPadding on TextView.
 - Attr sweep 10 (ids 1967 to 1972): scrollIndicators, fadingEdgeLength, requiresFadingEdge, contextClickable, saveEnabled, filterTouchesWhenObscured.

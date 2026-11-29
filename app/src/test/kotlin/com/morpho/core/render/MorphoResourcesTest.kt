@@ -35,4 +35,24 @@ class MorphoResourcesTest {
         assertEquals("string" to "hello_x", asked)
         assertEquals(ctx.getString(android.R.string.ok), v)
     }
+
+    @Test fun anyPackageFallsBackToAppPackageAndLookup() {
+        // A library package has no resources of its own at run time, so the app package and the lookup answer.
+        assertEquals(0, MorphoResources.idOf(ctx, "@com.example.lib:string/nothing_here"))
+        MorphoResources.lookup = ResourceLookup { _, _, _ -> android.R.string.ok }
+        assertEquals(android.R.string.ok, MorphoResources.idOf(ctx, "@com.example.lib:string/anything"))
+        assertEquals(ctx.getString(android.R.string.ok), ResourceResolver.resolve(ctx, "@com.example.lib:string/anything"))
+        // @android: never goes to the lookup.
+        assertNotEquals(android.R.string.ok, MorphoResources.idOf(ctx, "@android:string/cancel"))
+        assertEquals(android.R.string.cancel, MorphoResources.idOf(ctx, "@android:string/cancel"))
+    }
+
+    @Test fun themeAttributesResolve() {
+        assertEquals(android.R.attr.textColorPrimary, MorphoResources.attrId(ctx, "?android:attr/textColorPrimary"))
+        assertEquals(android.R.attr.textColorPrimary, MorphoResources.attrId(ctx, "?android:textColorPrimary"))
+        assertEquals(0, MorphoResources.attrId(ctx, "?attr/definitely_missing_xyz"))
+        assertEquals(0, MorphoResources.attrId(ctx, "?style/x"))
+        assertNull(ResourceResolver.resolve(ctx, "?attr/definitely_missing_xyz"))
+        assertNotNull(ResourceResolver.resolve(ctx, "?android:attr/colorAccent"))
+    }
 }

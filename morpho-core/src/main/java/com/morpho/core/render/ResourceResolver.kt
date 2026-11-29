@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap
     ): Any? {
         // Tokens depend on the active theme and night mode, so they are never cached.
         if (value.startsWith("@token/")) return MorphoTheme.resolveToken(context, value.substring(7))
+        // Theme attributes (?attr/colorPrimary, ?android:attr/textColorPrimary) depend on the theme too.
+        if (value.startsWith("?")) return resolveThemeAttr(context, value)
         resolvedCache[value]?.let { return it }
 
         val result = resolveImpl(context, value)
@@ -22,6 +24,24 @@ import java.util.concurrent.ConcurrentHashMap
             resolvedCache[value] = result
         }
         return result
+    }
+
+    private fun resolveThemeAttr(
+        context: Context,
+        value: String,
+    ): Any? {
+        val id = MorphoResources.attrId(context, value)
+        if (id == 0) return null
+        val tv = TypedValue()
+        if (!context.theme.resolveAttribute(id, tv, true)) return null
+        return when (tv.type) {
+            TypedValue.TYPE_INT_BOOLEAN -> tv.data != 0
+            TypedValue.TYPE_DIMENSION -> tv.getDimension(context.resources.displayMetrics)
+            TypedValue.TYPE_FLOAT -> java.lang.Float.intBitsToFloat(tv.data)
+            TypedValue.TYPE_STRING -> tv.string?.toString()
+            TypedValue.TYPE_REFERENCE -> tv.resourceId
+            else -> if (tv.type >= TypedValue.TYPE_FIRST_INT && tv.type <= TypedValue.TYPE_LAST_INT) tv.data else null
+        }
     }
 
     private fun resolveImpl(

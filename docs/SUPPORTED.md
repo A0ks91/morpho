@@ -185,3 +185,7 @@ Every View now reads: scrollIndicators (`none`, `top`, `bottom`, `left`, `right`
 Every View now reads: fadeScrollbars, scrollbarSize, scrollbarDefaultDelayBeforeFade, verticalScrollbarPosition (`default`, `left`, `right`), accessibilityLiveRegion (`none`, `polite`, `assertive`), isScrollContainer, forceDarkAllowed (API 29 and up) and defaultFocusHighlightEnabled (API 26 and up). A pooled view goes back to the value it was created with.
 
 Limit: Android reports isScrollContainer as true only while the view is attached to a window, so a pooled view that was never attached restores it as false.
+
+## Resources from any package
+
+`@type/name`, `@android:type/name` and `@some.library.pkg:type/name` all resolve. An explicit package is tried first, then the app package (library resources are merged into it at build time), then `MorphoResources.lookup`. `@android:` never goes to the lookup. Theme attributes work too: `?attr/name`, `?android:attr/name`, `?pkg:name`, `?name` (read from the current theme, never cached). Resource ids are cached per reference after the first hit. No deprecated API is used.
