@@ -1,45 +1,58 @@
 package com.morpho.gradle
 
 import java.io.File
-import org.junit.Test
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class ResourceTableGeneratorTest {
-    private fun xml(body: String): File =
-        File.createTempFile("values", ".xml").apply { writeText("<resources>$body</resources>"); deleteOnExit() }
+    private fun rtxt(body: String): File =
+        File.createTempFile("rtxt", ".txt").apply { writeText(body); deleteOnExit() }
 
-    @Test fun hostileNamesAreSkippedNotWritten() {
+    @Test fun readsAppAndLibraryLinesAndSkipsStyleables() {
+        val f =
+            rtxt(
+                """
+                int color app_red 0x7f060001
+                int string lib_name 0x7f0b0002
+                int[] styleable Foo { 0x7f010001 }
+                int styleable Foo_bar 0
+                """.trimIndent(),
+            )
+        val scan = ResourceTableGenerator.scan(listOf(f)) {}
+        assertEquals("7f060001", scan["color"]!!["app_red"])
+        assertEquals("7f0b0002", scan["string"]!!["lib_name"])
+        assertFalse(scan.containsKey("styleable"))
+    }
+
+    @Test fun hostileOrBrokenLinesAreSkippedNotWritten() {
         val warnings = mutableListOf<String>()
-        val f = xml("""<color name="ok">#fff</color><color name='x" -> 1 } fun evil() {{ //'>#000</color>""")
-        val out = ResourceTableGenerator.render("a.b", "a.b", ResourceTableGenerator.scan(listOf(f)) { warnings += it })
-        assertTrue(out.contains("\"ok\" -> R.color.ok"))
+        val f = rtxt("int color ok 0x7f060001\nint color x\"->1}fun_evil() 0x7f060002\nint color bad 0xZZ")
+        val out = ResourceTableGenerator.render("a.b", ResourceTableGenerator.scan(listOf(f)) { warnings += it })
+        assertTrue(out.contains("color ok 7f060001"))
         assertFalse(out.contains("evil"))
-        assertEquals(1, warnings.size)
+        assertEquals(2, warnings.size)
     }
 
-    @Test fun doctypeIsRejectedAndOutputIsSortedAndDeduplicated() {
-        val bad = File.createTempFile("vals", ".xml").apply {
-            writeText("<!DOCTYPE r [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><resources><color name=\"x\">&x;</color></resources>")
-            deleteOnExit()
-        }
-        val warnings = mutableListOf<String>()
-        val scan = ResourceTableGenerator.scan(listOf(bad, xml("""<string name="b"/><string name="a"/><string name="b"/><style name="App.Dark"/>""")), { warnings += it })
-        assertEquals(1, warnings.size)
-        assertEquals(listOf("a", "b"), scan.getValue("string").toList())
-        assertTrue(ResourceTableGenerator.render("p", "p", scan).contains("\"App.Dark\" -> R.style.App_Dark"))
+    @Test fun firstIdWinsAndOutputIsSorted() {
+        val a = rtxt("int string b 0x7f0b0002\nint string a 0x7f0b0001")
+        val b = rtxt("int string a 0x7f0b0099")
+        val out = ResourceTableGenerator.render("p", ResourceTableGenerator.scan(listOf(a, b)) {})
+        assertTrue(out.indexOf("string a 7f0b0001") < out.indexOf("string b 7f0b0002"))
+        assertFalse(out.contains("7f0b0099"))
     }
 
-    @Test fun packageNamesAreValidated() {
-        assertTrue(ResourceTableGenerator.isQualifiedName("com.morpho.generated"))
-        assertFalse(ResourceTableGenerator.isQualifiedName("a.b; evil()"))
+    @Test fun bigTablesSplitIntoChunksBelowTheClassFileLimit() {
+        val body = (1..5000).joinToString("\n") { "int string name_number_$it 0x7f0b${"%04x".format(it)}" }
+        val out = ResourceTableGenerator.render("p", ResourceTableGenerator.scan(listOf(rtxt(body))) {})
+        val chunkLines = out.lines().filter { it.startsWith("        \"") }
+        assertTrue(chunkLines.size > 1)
+        assertTrue(chunkLines.all { it.length < 40000 })
     }
 
-    @Test fun kotlinKeywordNamesAreQuoted() {
-        val out = ResourceTableGenerator.render("p", "p", ResourceTableGenerator.scan(listOf(xml("""<string name="fun"/><string name="when"/><string name="plain"/>"""))) { })
-        assertTrue(out.contains("\"fun\" -> R.string.`fun`"))
-        assertTrue(out.contains("\"when\" -> R.string.`when`"))
-        assertTrue(out.contains("\"plain\" -> R.string.plain"))
+    @Test fun qualifiedNames() {
+        assertTrue(ResourceTableGenerator.isQualifiedName("com.example.app"))
+        assertFalse(ResourceTableGenerator.isQualifiedName("com..x"))
     }
 }

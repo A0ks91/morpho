@@ -21,15 +21,16 @@ internal object AndroidWiring {
                                 extension.packageName ?: "com.morpho.generated"
                             }
                         )
-                        task.rPackageName.set(
-                            project.providers.provider {
-                                extension.rPackageName ?: variant.namespace.orNull ?: "com.morpho"
-                            }
+                        // The merged runtime symbol list of the variant lists the app and every library resource.
+                        task.rTxtFiles.from(
+                            project.fileTree(
+                                project.layout.buildDirectory.get().asFile.resolve("intermediates/runtime_symbol_list/${variant.name}")
+                            ).also { tree -> tree.include("**/R.txt") }
                         )
-                        task.resDir.set(
-                            project.layout.dir(project.providers.provider {
-                                File(extension.resDir ?: "${project.projectDir}/src/main/res/values")
-                            })
+                        task.dependsOn(
+                            project.tasks.matching { t ->
+                                t.name == "process${variant.name.replaceFirstChar { c -> c.uppercase() }}Resources"
+                            }
                         )
                         task.outputDir.set(outputDir)
                     }

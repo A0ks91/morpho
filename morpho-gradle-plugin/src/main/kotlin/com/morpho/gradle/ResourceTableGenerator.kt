@@ -1,97 +1,84 @@
 package com.morpho.gradle
 
 import java.io.File
-import javax.xml.XMLConstants
-import javax.xml.parsers.DocumentBuilderFactory
-import org.w3c.dom.Element
-import org.w3c.dom.Node
 
 /**
  * Pure generator for the MorphoResources table. Kept free of Gradle types so it is unit tested.
  *
- * Resource names come from XML files, so every name is checked against the Java identifier rules
- * before it is written into Kotlin source. A name that does not pass is skipped with a warning,
- * so a hostile or broken values file cannot inject code into the generated file.
+ * The single source is the app's merged `R.txt` (the `int type name 0xid` lines). It lists the app's own
+ * resources and every library's, so one table covers all of them. Framework (`android`) resources are not in
+ * R.txt; the runtime has a small built-in table for those.
+ *
+ * Names come from a file, so every name is checked before it is written into Kotlin source. A line that does
+ * not pass is skipped with a warning, so a broken file cannot inject code into the generated file.
  */
 internal object ResourceTableGenerator {
     private val NAME = Regex("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*")
+    private val TYPE = Regex("[a-z][a-z0-9]*")
+    private val HEX = Regex("0x[0-9a-fA-F]{1,8}")
     private val QUALIFIED = Regex("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*")
 
-    /** Resource tag -> (ResourcesTypes entry, R class). Order is the order of the generated table. */
-    private val KINDS = listOf(
-        Triple("color", "COLOR", "color"),
-        Triple("string", "STRING", "string"),
-        Triple("dimen", "DIMEN", "dimen"),
-        Triple("integer", "INTEGER", "integer"),
-        Triple("bool", "BOOL", "bool"),
-        Triple("style", "STYLE", "style")
-    )
-
-    /** Kotlin keywords that Java allows as field names, so `R.string.fun` exists but needs backticks in Kotlin. */
-    private val KOTLIN_KEYWORDS = setOf(
-        "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in", "interface", "is", "null",
-        "object", "package", "return", "super", "this", "throw", "true", "try", "typealias", "typeof", "val", "var", "when", "while"
-    )
-
-    private fun field(name: String): String {
-        val n = name.replace('.', '_')
-        return if (n in KOTLIN_KEYWORDS) "`$n`" else n
-    }
+    /** One class-file string constant holds at most 65535 bytes, so each chunk stays well below it. */
+    private const val CHUNK_BYTES = 30000
 
     fun isQualifiedName(value: String): Boolean = QUALIFIED.matches(value)
 
     fun isValidName(value: String): Boolean = NAME.matches(value)
 
-    /** Names per tag (color, string, ...), sorted and de-duplicated. */
-    fun scan(files: List<File>, warn: (String) -> Unit): Map<String, Set<String>> {
-        val found = KINDS.associate { it.first to sortedSetOf<String>() }
-        val builder = DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = false
-            isXIncludeAware = false
-            isExpandEntityReferences = false
-            setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true)
-            setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
-        }.newDocumentBuilder()
+    /**
+     * Reads `type name id` triples from R.txt files. Styleable lines (`int[] styleable`, `int styleable`) are not
+     * resources and are skipped. A later file does not replace an earlier one; the first id for a name wins.
+     */
+    fun scan(files: List<File>, warn: (String) -> Unit): Map<String, Map<String, String>> {
+        val found = java.util.TreeMap<String, java.util.TreeMap<String, String>>()
         for (file in files) {
-            try {
-                val root = builder.parse(file).documentElement ?: continue
-                if (root.tagName != "resources") continue
-                for (i in 0 until root.childNodes.length) {
-                    val node = root.childNodes.item(i)
-                    if (node.nodeType != Node.ELEMENT_NODE) continue
-                    val el = node as Element
-                    val bucket = found[el.tagName] ?: continue
-                    val name = el.getAttribute("name")
-                    if (isValidName(name)) bucket.add(name)
-                    else warn("Morpho: skipped resource with invalid name in ${file.name}")
+            if (!file.isFile) continue
+            file.forEachLine { raw ->
+                val line = raw.trim()
+                if (!line.startsWith("int ")) return@forEachLine
+                val parts = line.split(' ')
+                if (parts.size != 4) return@forEachLine
+                val (_, type, name, id) = parts
+                if (type == "styleable") return@forEachLine
+                if (!TYPE.matches(type) || !isValidName(name) || !HEX.matches(id)) {
+                    warn("Morpho: skipped an unreadable R.txt line in ${file.name}")
+                    return@forEachLine
                 }
-            } catch (e: Exception) {
-                warn("Morpho: failed to parse ${file.name}: ${e.javaClass.simpleName}")
+                found.getOrPut(type) { java.util.TreeMap() }.putIfAbsent(name, id.substring(2).lowercase())
             }
         }
         return found
     }
 
-    fun render(pkg: String, rPkg: String, names: Map<String, Set<String>>): String = buildString {
-        appendLine("// Generated by the Morpho Gradle plugin. Do not edit.")
+    fun render(pkg: String, table: Map<String, Map<String, String>>): String = buildString {
+        val chunks = ArrayList<String>()
+        val cur = StringBuilder()
+        for ((type, names) in table) {
+            for ((name, id) in names) {
+                cur.append(type).append(' ').append(name).append(' ').append(id).append('\n')
+                if (cur.length >= CHUNK_BYTES) {
+                    chunks.add(cur.toString())
+                    cur.setLength(0)
+                }
+            }
+        }
+        if (cur.isNotEmpty()) chunks.add(cur.toString())
+        appendLine("// Generated by the Morpho Gradle plugin from the app's R.txt. Do not edit.")
         appendLine("package $pkg")
         appendLine()
-        appendLine("import $rPkg.R")
+        appendLine("import com.morpho.core.resource.ResourceTable")
         appendLine("import com.morpho.core.resource.ResourcesBridge")
         appendLine("import com.morpho.core.resource.ResourcesTypes")
         appendLine()
         appendLine("object MorphoResources : ResourcesBridge {")
-        appendLine("    override fun getResId(type: ResourcesTypes, name: String): Int = when (type) {")
-        for ((tag, enumName, rClass) in KINDS) {
-            val list = names[tag].orEmpty()
-            if (list.isEmpty()) continue
-            appendLine("        ResourcesTypes.$enumName -> when (name) {")
-            for (n in list) appendLine("            \"$n\" -> R.$rClass.${field(n)}")
-            appendLine("            else -> 0")
-            appendLine("        }")
-        }
-        appendLine("        else -> 0")
-        appendLine("    }")
+        appendLine("    private val CHUNKS = arrayOf(")
+        for (c in chunks) appendLine("        \"${c.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("$", "\\$")}\",")
+        appendLine("    )")
+        appendLine()
+        appendLine("    /** Every resource of the app and its libraries. Register it once: `com.morpho.core.render.MorphoResources.register(MorphoResources.table)`. */")
+        appendLine("    val table: ResourceTable by lazy(LazyThreadSafetyMode.PUBLICATION) { ResourceTable.parse(CHUNKS) }")
+        appendLine()
+        appendLine("    override fun getResId(type: ResourcesTypes, name: String): Int = table.id(type.typeName, name)")
         appendLine("}")
     }
 }

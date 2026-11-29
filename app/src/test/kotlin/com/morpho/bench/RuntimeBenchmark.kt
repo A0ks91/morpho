@@ -58,6 +58,20 @@ class RuntimeBenchmark {
             val us = measure { ViewInflator(ctx).inflate(bp) }
             out.append("| inflate | $nodes views, Robolectric | %.1f |\n".format(us))
         }
+        run {
+            // 1000 lookups of names: Resources.getIdentifier (before) vs the build-time table (after).
+            val names = Array(1000) { "name_$it" }
+            val res = ctx.resources
+            val sb = StringBuilder()
+            for (n in names) sb.append("string ").append(n).append(" 7f0b").append("%04x".format(n.length)).append('\n')
+            val table = com.morpho.core.resource.ResourceTable.parse(arrayOf(sb.toString()))
+            var sink = 0
+            val gi = measure { for (n in names) sink += res.getIdentifier(n, "string", ctx.packageName) }
+            val tb = measure { for (n in names) sink += table.id("string", n) }
+            check(sink != 1) // keep the loops alive
+            out.append("| resources | 1000 lookups, getIdentifier | %.1f |\n".format(gi))
+            out.append("| resources | 1000 lookups, ResourceTable | %.1f |\n".format(tb))
+        }
         val tv = ViewPool.acquire(ctx, "TextView")
         val acq = measure { val v: View = ViewPool.acquire(ctx, "TextView"); ViewPool.release("TextView", v) }
         out.append("| pool | acquire + release TextView | %.1f |\n".format(acq))

@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Resource ids come from a build-time table made from the merged R.txt (app plus all libraries); old values-only generator and resDir/rPackageName options removed; MorphoResources.strict turns getIdentifier off; about 80 common @android: ids built in. 1000 lookups: 386.8 us -> 44.4 us (JVM). BlueprintDiffer moved to morpho-core.
 - Compose now resolves @string/@dimen/@integer/@bool from any package, colors, drawables (@mipmap too) and shape styles from any package, and theme attrs, through MorphoResources.
 - Resources from any package (`@pkg:type/name`, theme attrs `?attr/name`), with an id cache.
 - Attr sweep 12 (ids 1976 to 1977): highlightColor and linkTextColor on TextView.

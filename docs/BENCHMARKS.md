@@ -60,3 +60,10 @@ Bytes sent and end-to-end time are different numbers. Bytes were measured, not n
 
 ## Why MorphoML is bigger and slower than the binary form
 MorphoML is about 36% smaller than JSON (68,900 against 108,286 bytes) because it drops quotes and braces, but it is still text and repeats every attribute name on every node. The MRPH binary form (23,603 bytes) stores names once. MorphoML parses slower than JSON because JSON has a single-pass scanner tuned over several rounds, while MorphoML decides per argument where it goes and what type its value is. Before and after (601 nodes, same machine): MorphoML parse 1057.6 to 930.1 us, write 900.9 to 801.2 us; JSON parse 655.5 to 611.6 us (noise is a few percent). For the fastest load use the binary form.
+
+### Resource id lookup (JVM, Robolectric, 1000 names)
+
+| path | us |
+|---|---|
+| Resources.getIdentifier | 386.8 |
+| ResourceTable (from R.txt) | 44.4 |

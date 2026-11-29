@@ -12,7 +12,6 @@ ksp {
 }
 
 morpho {
-    rPackageName = "com.morpho.sample"
 }
 
 android {

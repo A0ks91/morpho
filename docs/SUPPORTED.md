@@ -191,3 +191,9 @@ Limit: Android reports isScrollContainer as true only while the view is attached
 `@type/name`, `@android:type/name` and `@some.library.pkg:type/name` all resolve. An explicit package is tried first, then the app package (library resources are merged into it at build time), then `MorphoResources.lookup`. `@android:` never goes to the lookup. Theme attributes work too: `?attr/name`, `?android:attr/name`, `?pkg:name`, `?name` (read from the current theme, never cached). Resource ids are cached per reference after the first hit. No deprecated API is used.
 
 Compose uses the same lookup: `@string/`, `@dimen/`, `@integer/`, `@bool/` values are resolved before mapping, and colors, images and shape styles accept `@pkg:type/name` and theme attrs. Compose depends only on morpho-core, not on morpho-xml.
+
+### Resource id table from R.txt
+
+The Gradle plugin reads the app's merged `R.txt` (the app's own resources and every library's) and generates `MorphoResources` with a `table`. Register it once at startup: `com.morpho.core.render.MorphoResources.register(MorphoResources.table)`. Ids then come from two hash reads, with no `Resources.getIdentifier`. The old generator that scanned only the project's `res/values` files is gone, and so are the `resDir` and `rPackageName` plugin options.
+`@android:` resources are not in R.txt. About 80 common ones (strings, colors, drawables, attrs, styles, anims, integers) are built in as constants. `MorphoResources.strict = true` turns `getIdentifier` off for everything, so a rare framework name that is not built in resolves to 0. With strict off, those fall back to one cached `getIdentifier` call.
+Lookup speed (Robolectric JVM, 1000 names): `getIdentifier` 386.8 us, table 44.4 us. Device numbers differ; the table has no Resources call at all.

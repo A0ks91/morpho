@@ -8,8 +8,6 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.IgnoreEmptyDirectories
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputDirectory
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.OutputDirectory
@@ -45,14 +43,10 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     @get:Input
     abstract val packageName: Property<String>
 
-    @get:Input
-    abstract val rPackageName: Property<String>
-
-    /** The `res/values` directory. Tracked as a real input so edits regenerate the table. */
-    @get:Optional
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val resDir: DirectoryProperty
+    /** The app's merged `R.txt` (project, libraries and their dependencies). It is the only source of the table. */
+    @get:org.gradle.api.tasks.InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val rTxtFiles: org.gradle.api.file.ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -60,17 +54,14 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     @TaskAction
     fun generate() {
         val pkg = packageName.get()
-        val rPkg = rPackageName.get()
         require(ResourceTableGenerator.isQualifiedName(pkg)) { "Invalid Morpho packageName: $pkg" }
-        require(ResourceTableGenerator.isQualifiedName(rPkg)) { "Invalid Morpho rPackageName: $rPkg" }
-        val dir = resDir.orNull?.asFile
-        val files = dir?.takeIf { it.isDirectory }
-            ?.listFiles { f -> f.isFile && f.name.endsWith(".xml") }?.sortedBy { it.name }.orEmpty()
-        val scan = ResourceTableGenerator.scan(files) { msg -> logger.warn(msg) }
+        val files = rTxtFiles.files.filter { it.isFile }.sortedBy { it.path }
+        if (files.isEmpty()) logger.warn("Morpho: no R.txt found, the resource table will be empty")
+        val table = ResourceTableGenerator.scan(files) { msg -> logger.warn(msg) }
         val outFile = File(outputDir.asFile.get(), "${pkg.replace('.', '/')}/MorphoResources.kt")
         outFile.parentFile.mkdirs()
-        outFile.writeText(ResourceTableGenerator.render(pkg, rPkg, scan))
-        logger.lifecycle("Morpho: generated ${scan.values.sumOf { it.size }} resource entries")
+        outFile.writeText(ResourceTableGenerator.render(pkg, table))
+        logger.lifecycle("Morpho: generated ${table.values.sumOf { it.size }} resource entries from R.txt")
     }
 }
 
@@ -98,11 +89,9 @@ open class MorphoPluginExtension {
     /** Layout files (paths relative to the project) that `morphoPrecompileLayouts` converts. Nothing else is touched. */
     var precompileFiles: List<String> = emptyList()
     var precompileOutputDir: String? = null
-    var resDir: String? = null
     @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var outputDir: String? = null
     var packageName: String? = null
-    var rPackageName: String? = null
     @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
     var layoutDir: String? = null
     @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")

@@ -26,8 +26,34 @@ public fun interface ResourceLookup {
 public object MorphoResources {
     private val default =
         ResourceLookup { context, type, name ->
-            context.resources.getIdentifier(name, type, context.packageName)
+            if (strict) 0 else context.resources.getIdentifier(name, type, context.packageName)
         }
+
+    /** The build-time table, or null. See [register]. */
+    @Volatile
+    private var table: com.morpho.core.resource.ResourceTable? = null
+
+    /**
+     * When true, `Resources.getIdentifier` is never called: names come from the registered table (app and all
+     * libraries) and from the built-in `@android:` ids. A name that is in neither gives 0. Default false.
+     */
+    @Volatile
+    public var strict: Boolean = false
+        set(value) {
+            field = value
+            idCache.clear()
+            ResourceResolver.clearCache()
+        }
+
+    /**
+     * Registers the table the Gradle plugin generated from the app's R.txt (the generated `MorphoResources.table`).
+     * It is checked first, so ids of the app and of every library come from one hash read.
+     */
+    public fun register(table: com.morpho.core.resource.ResourceTable?) {
+        this.table = table
+        idCache.clear()
+        ResourceResolver.clearCache()
+    }
 
     /** The active lookup. Set it once at startup, before layouts are inflated. */
     @Volatile
@@ -41,6 +67,8 @@ public object MorphoResources {
     /** Restores the default `getIdentifier` based lookup. */
     public fun resetLookup() {
         lookup = default
+        table = null
+        strict = false
         idCache.clear()
     }
 
@@ -95,11 +123,18 @@ public object MorphoResources {
         val res = context.resources
         var id = 0
         val pkg = ref.pkg
-        if (pkg != null) {
-            id = res.getIdentifier(ref.name, ref.type, pkg)
-            if (id == 0 && pkg != "android" && pkg != appPkg) id = res.getIdentifier(ref.name, ref.type, appPkg)
+        if (pkg == "android") {
+            id = com.morpho.core.resource.AndroidResourceIds.id(ref.type, ref.name)
+            if (id == 0 && !strict) id = res.getIdentifier(ref.name, ref.type, "android")
+        } else {
+            // R.txt merges the app and every library into one namespace, so the package only matters as a hint.
+            id = table?.id(ref.type, ref.name) ?: 0
+            if (id == 0 && !strict && pkg != null) {
+                id = res.getIdentifier(ref.name, ref.type, pkg)
+                if (id == 0 && pkg != appPkg) id = res.getIdentifier(ref.name, ref.type, appPkg)
+            }
+            if (id == 0) id = lookup.id(context, ref.type, ref.name)
         }
-        if (id == 0 && pkg != "android") id = lookup.id(context, ref.type, ref.name)
         if (id != 0 && idCache.size < 512) idCache[key] = id
         return id
     }
