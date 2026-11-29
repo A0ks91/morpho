@@ -374,6 +374,11 @@ public sealed interface NativeSpec {
         val widthDp: Float = 0f,
         val heightDp: Float = 0f,
         val weight: Float = 0f,
+        /** `minWidth`, `minHeight`, `maxWidth`, `maxHeight` in dp; 0 means not set. */
+        val minWidthDp: Float = 0f,
+        val minHeightDp: Float = 0f,
+        val maxWidthDp: Float = 0f,
+        val maxHeightDp: Float = 0f,
         val marginDp: Float = 0f,
         /** Per-side margin; added on top of [marginDp]. Zero when no side is set. */
         val margin: Insets = Insets(),

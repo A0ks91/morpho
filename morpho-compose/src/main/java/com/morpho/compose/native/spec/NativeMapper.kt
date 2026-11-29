@@ -31,6 +31,10 @@ public object NativeMapper {
                 widthDp = if (node.type == "Space" || node.type in IMAGE_TYPES) 0f else dp(p("width")),
                 heightDp = if (node.type == "Space" || node.type in IMAGE_TYPES) 0f else dp(p("height")),
                 weight = dp(p("weight")),
+                minWidthDp = dp(a["minWidth"]),
+                minHeightDp = dp(a["minHeight"]),
+                maxWidthDp = dp(a["maxWidth"]),
+                maxHeightDp = dp(a["maxHeight"]),
                 marginDp = dp(p("margin")),
                 margin = insets(MARGIN_KEYS, any),
                 padding = insets(PADDING_KEYS, any),
@@ -95,7 +99,7 @@ public object NativeMapper {
         buildSet {
             addAll(
                 listOf(
-                    "background", "cardBackgroundColor", "alpha", "visibility", "width", "height", "weight",
+                    "background", "cardBackgroundColor", "alpha", "visibility", "width", "height", "weight", "minWidth", "minHeight", "maxWidth", "maxHeight",
                     "margin", "marginHorizontal", "marginVertical", "marginStart", "marginEnd", "marginLeft",
                     "marginTop", "marginRight", "marginBottom", "padding", "paddingHorizontal", "paddingVertical",
                     "paddingStart", "paddingEnd", "paddingLeft", "paddingTop", "paddingRight", "paddingBottom",

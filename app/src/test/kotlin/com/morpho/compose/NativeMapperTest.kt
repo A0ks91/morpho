@@ -181,6 +181,16 @@ class NativeMapperTest {
         assertEquals("centerCrop", (spec.children[1] as NativeSpec.Image).scaleType)
     }
 
+    @Test fun minAndMaxSizesReachTheStyle() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"TextView","attributes":{"text":"x","minWidth":"48dp","maxWidth":"200dp","minHeight":"20","maxHeight":"90"}}]}""") as NativeSpec.Column
+        val st = (spec.children[0] as NativeSpec.Styled).style
+        assertEquals(48f, st.minWidthDp, 0.01f)
+        assertEquals(200f, st.maxWidthDp, 0.01f)
+        assertEquals(20f, st.minHeightDp, 0.01f)
+        assertEquals(90f, st.maxHeightDp, 0.01f)
+    }
+
     @Test fun fabKeepsItsIconName() {
         val spec = map("""{"type":"LinearLayout","children":[
             {"type":"FloatingActionButton","attributes":{"srcCompat":"@drawable/ic_add"}},

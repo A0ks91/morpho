@@ -1,5 +1,7 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -48,6 +50,12 @@ internal fun RenderStyled(
         sm = sm.fillMaxHeight()
     } else if (st.heightDp > 0f) {
         sm = sm.height(st.heightDp.dp)
+    }
+    if (st.minWidthDp > 0f || st.maxWidthDp > 0f) {
+        sm = sm.widthIn(min = st.minWidthDp.dp, max = if (st.maxWidthDp > 0f) st.maxWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified)
+    }
+    if (st.minHeightDp > 0f || st.maxHeightDp > 0f) {
+        sm = sm.heightIn(min = st.minHeightDp.dp, max = if (st.maxHeightDp > 0f) st.maxHeightDp.dp else androidx.compose.ui.unit.Dp.Unspecified)
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val shape =
