@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- Releasing a `Spinner`, `ListView` or `GridView` to the view pool threw `RuntimeException`: the pool reset called `setOnClickListener(null)`, which an AdapterView refuses. The reset now skips that call for AdapterViews. `ViewPoolAdapterViewResetTest` releases and reacquires each type (it threw before).
+
 ### Added
 - Compose renderer: `TableLayout` lays out as a table (column widths from the widest cell, `layout_column` and `layout_span`, mirrored in RTL), `AbsoluteLayout` places children at `layout_x` and `layout_y`, and the flipper containers keep all children and fade or slide between them when `inAnimation` or `outAnimation` is set, with `autoStart` and `flipInterval` for ViewFlipper. Tests: table span solver, absolute positions, flipper animation and auto start in `ComposeContainersTest`. Not measured on a device (none available), so frame timing is unverified.
 

@@ -448,7 +448,8 @@ public object ViewPool {
         // First: some Material setters (MaterialButton.setCheckable) do nothing once the background is cleared below.
         com.morpho.view.adapter.FamilyAttrs
             .restore(view)
-        view.setOnClickListener(null)
+        // An AdapterView (Spinner, ListView, GridView) throws if asked to set a click listener, even null.
+        if (view !is android.widget.AdapterView<*>) view.setOnClickListener(null)
         view.isClickable = false
         view.setOnLongClickListener(null)
         view.isLongClickable = false
