@@ -120,6 +120,38 @@ public class ModuleManager(
         return order.map { results.getValue(it.name) }
     }
 
+    /**
+     * Updates a loaded module from a [com.morpho.core.patch.ByteDelta] patch instead of a whole new file: the patch is applied
+     * to the stored copy of the running version, the result is written to a temporary file and loaded like any other update,
+     * so the pinned [sha256] (and a failed load keeping the old version running) still decide whether it is accepted.
+     * A patch for a different base, a damaged patch or a result with the wrong hash gives a FAILED result and changes nothing.
+     */
+    @Synchronized
+    public fun applyPatch(
+        context: Context,
+        name: String,
+        patch: ByteArray,
+        version: Int,
+        entryClass: String,
+        sha256: String,
+        dependsOn: List<String> = emptyList(),
+    ): ModuleResult {
+        val base = MorphoModules.storedFile(context, name)
+        if (base == null) return ModuleResult(name, ModuleOutcome.FAILED, 0, IllegalStateException("Module $name is not loaded, so there is nothing to patch"))
+        val dir = base.parentFile
+        val tmp = java.io.File(dir, "$name-patch.${base.extension.ifEmpty { "jar" }}")
+        return try {
+            tmp.writeBytes(com.morpho.core.patch.ByteDelta.apply(base.readBytes(), patch))
+            apply(context, listOf(ModuleSpec(name, version, tmp, entryClass, sha256, dependsOn))).single()
+        } catch (e: com.morpho.core.patch.PatchException) {
+            ModuleResult(name, ModuleOutcome.FAILED, 0, e)
+        } catch (e: java.io.IOException) {
+            ModuleResult(name, ModuleOutcome.FAILED, 0, e)
+        } finally {
+            tmp.delete()
+        }
+    }
+
     /** Unloads a module and forgets its version. Modules that depend on it are not touched. */
     @Synchronized
     public fun unload(name: String): Boolean {

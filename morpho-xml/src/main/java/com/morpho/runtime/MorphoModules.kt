@@ -222,6 +222,16 @@ public object MorphoModules {
         return load(context, name, file, entryClass, sha, factory)
     }
 
+    /** The stored file of the loaded module [name] (the base a patch is applied to), or null when it is not loaded or the copy is gone. */
+    public fun storedFile(
+        context: Context,
+        name: String,
+    ): File? {
+        val m = modules[name] ?: return null
+        val dir = File(context.applicationContext.codeCacheDir, "morpho-modules")
+        return dir.listFiles()?.firstOrNull { it.isFile && it.name.startsWith("$name-${m.sha256}.") && !it.name.endsWith(".tmp") }
+    }
+
     /** Removes the module and everything it registered. Returns false if it was not loaded. */
     @Synchronized
     public fun unload(name: String): Boolean {
