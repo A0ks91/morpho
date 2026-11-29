@@ -17,7 +17,7 @@ import java.io.InputStream
  * - the tag's package is dropped (`android.widget.TextView` is `TextView`)
  * - `android:id="@+id/title"` becomes the node id `title`
  * - `layout_width`, `layout_height`, `layout_weight`, `layout_margin*` go to layout params
- *   (`fill_parent` becomes `match_parent`, `Start`/`End` margins become left/right)
+ *   (`fill_parent` becomes `match_parent`, `Start`/`End` margins stay `marginStart`/`marginEnd` and follow RTL when rendered)
  * - `onClick` becomes a click action with the method name as its action
  * - `contentDescription` goes to accessibility
  * - a value containing `@{...}` is a binding expression

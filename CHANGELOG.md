@@ -11,6 +11,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 - `docs/FORMAT_REFERENCE.md`: what every marker, prefix and code means in MorphoML, typed XML, JSON and MRPH binary (`is:`, `bs:`, `ai:`, `ps:`, `es:`, `ds:`; value syntax such as `@{}`, `@={}`, `@color/`; JSON keys; binary flag bits and value tags; a worked hex example). `FormatReferenceDocTest` checks the marker letters, name lists, flag and tag tables and the hex example against the code, so the page cannot drift. `MorphoMlVocabulary.MARKER_DESTINATIONS` and `MARKER_TYPES` are now public.
 
 ### Fixed
+- Importer doc comment said Start/End margins become left/right; the code keeps `marginStart`/`marginEnd` (they follow RTL at render time). Comment corrected, no behaviour change.
 - Pooled bottom bars and rails went back to "active label not bold" on reset even when the theme default is bold; the real flag is now read and restored. Collapsing toolbar title sizes are restored as the exact float instead of a rounded int. Magic numbers for card, rail and slider tick modes replaced by the Android constants (same values).
 - Android XML import (plain mode) read `android:text="02134"` as the number 2134 and lost the zero. A whole number with a leading zero now stays text. Typed XML (`as:`) was never affected.
 - Android XML import now refuses a repeated attribute in one tag and a raw `<` inside an attribute value. Both are errors in XML and in Android's own parser, but the importer used to accept them (the later duplicate silently won).
