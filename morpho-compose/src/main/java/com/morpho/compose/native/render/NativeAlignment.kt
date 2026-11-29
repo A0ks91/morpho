@@ -3,7 +3,16 @@ package com.morpho.compose.nativeui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
-private fun parts(g: String) = g.split('|').map { it.trim() }.toSet()
+private val partsCache = java.util.concurrent.ConcurrentHashMap<String, Set<String>>(64)
+
+/** Gravity strings repeat on every recomposition, so the split is cached instead of rebuilt each time. */
+private fun parts(g: String): Set<String> {
+    partsCache[g]?.let { return it }
+    val parsed = g.split('|').map { it.trim() }.toSet()
+    if (partsCache.size > 512) partsCache.clear()
+    partsCache[g] = parsed
+    return parsed
+}
 
 @com.morpho.annot.MorphoInternalApi public fun hAlign(g: String): androidx.compose.ui.Alignment.Horizontal =
     parts(g).let {

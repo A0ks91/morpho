@@ -460,13 +460,20 @@ public object NativeMapper {
         return if ((s.startsWith("@") || s.startsWith("?")) && !s.startsWith("@style")) s else null
     }
 
+    private val colorCache = java.util.concurrent.ConcurrentHashMap<String, Int>(64)
+
     @com.morpho.annot.MorphoInternalApi public fun color(v: Any?): Int? {
         val s = (v as? String)?.trim() ?: return null
         if (!s.startsWith("#")) return null
-        return try {
-            android.graphics.Color.parseColor(s)
-        } catch (e: IllegalArgumentException) {
-            null
-        }
+        colorCache[s]?.let { return it }
+        val parsed =
+            try {
+                android.graphics.Color.parseColor(s)
+            } catch (e: IllegalArgumentException) {
+                return null
+            }
+        if (colorCache.size > 256) colorCache.clear()
+        colorCache[s] = parsed
+        return parsed
     }
 }
