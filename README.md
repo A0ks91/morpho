@@ -178,6 +178,16 @@ Two separate paths. Keep them separate.
 
 `:ksp-processor` generates view adapters and precompiled blueprints from `@MorphoAttr` and your layouts; `morpho-gradle-plugin` wires it into an app build. R8 keep rules ship as `consumer-rules.pro` in each module.
 
+The plugin also converts layouts to MRPH binary at build time. By default it converts every layout under `src/main/assets` and `src/main/res/layout` and puts the `.mrph` files in the app's assets, or it converts exactly the files you name:
+
+```kotlin
+morpho {
+    precompileFiles = listOf("src/main/assets/screens/home.mml")  // optional: a list replaces discovery
+}
+```
+
+A named file that does not convert fails the build and names the file; a discovered file that does not convert is a warning, because the text layout is still there. At runtime a precompiled `<name>.mrph` is opened before the text layout and decoded as binary: 143.9 us against about 800 us to parse the same 601-node screen from MorphoML, and 611.6 us from JSON. Includes, view stubs and fragments load through the same path, so they get the binary form too. Nothing breaks without the plugin: a layout with no `.mrph` parses from text as before.
+
 ## Speed
 
 Measured numbers (JVM only, with how to rerun them) are in `docs/BENCHMARKS.md`. Device-only measurements (start-up, frame timing, real dex load) have not been made.

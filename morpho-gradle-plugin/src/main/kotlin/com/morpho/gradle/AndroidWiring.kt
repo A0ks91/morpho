@@ -45,6 +45,23 @@ internal object AndroidWiring {
                 }
             )
 
+            // Build-time conversion: every layout found in the module is written as MRPH binary into the
+            // variant's assets, where the runtime opens <name>.mrph and decodes instead of parsing text.
+            // Discovered files that do not convert are warnings: the text layout is still there.
+            val precompiledDir = project.layout.buildDirectory.dir("generated/morpho/${variant.name}/assets")
+            val precompileTask = project.tasks.register(
+                "morphoPrecompile${variant.name.replaceFirstChar { it.uppercase() }}Layouts",
+                PrecompileLayoutsTask::class.java,
+                object : org.gradle.api.Action<PrecompileLayoutsTask> {
+                    override fun execute(task: PrecompileLayoutsTask) {
+                        task.inputFiles.from(project.provider { LayoutDiscovery.layouts(project, extension) })
+                        task.strict.set(false)
+                        task.outputDir.set(precompiledDir)
+                    }
+                }
+            )
+            variant.sources.assets?.addGeneratedSourceDirectory(precompileTask) { it.outputDir }
+
             // Register generated source directory (IDE-visible after sync)
             variant.sources.java?.let { src ->
                 src.addGeneratedSourceDirectory(genTask) { it.outputDir }

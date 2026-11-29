@@ -18,12 +18,15 @@ import java.io.File
 class MorphoGradlePlugin : Plugin<Project> {
     override fun apply(project: Project) {
         val extension = project.extensions.create("morpho", MorphoPluginExtension::class.java)
-        // Opt-in precompile: runs only when called (./gradlew morphoPrecompileLayouts) and converts only
-        // the files listed in `morpho { precompileFiles = listOf(...) }`. Empty by default: nothing is converted.
+        // Converts the files listed in `morpho { precompileFiles = ... }`, or, when that list is empty,
+        // every layout under src/main/assets and src/main/res/layout. Listed files must convert (the
+        // build fails naming the bad one); discovered files that do not convert are a warning, because
+        // the text layout they came from still loads.
         project.tasks.register("morphoPrecompileLayouts", PrecompileLayoutsTask::class.java, org.gradle.api.Action<PrecompileLayoutsTask> {
             group = "morpho"
-            description = "Converts the explicitly listed layout files to MRPH binary"
-            inputFiles.from(project.provider { extension.precompileFiles.map { project.file(it) } })
+            description = "Converts layouts to MRPH binary (the listed files, or every layout in the conventional folders)"
+            inputFiles.from(project.provider { LayoutDiscovery.layouts(project, extension) })
+            strict.set(project.provider { extension.precompileFiles.isNotEmpty() })
             outputDir.set(project.layout.dir(project.provider {
                 File(extension.precompileOutputDir ?: "${project.layout.buildDirectory.get().asFile}/morpho/precompiled")
             }))
@@ -81,6 +84,10 @@ abstract class PrecompileLayoutsTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val inputFiles: org.gradle.api.file.ConfigurableFileCollection
 
+    /** True when the files were named by the build, so a failure is an error; false for discovered files. */
+    @get:Input
+    abstract val strict: Property<Boolean>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -88,11 +95,11 @@ abstract class PrecompileLayoutsTask : DefaultTask() {
     fun run() {
         val files = inputFiles.files.sortedBy { it.path }
         if (files.isEmpty()) {
-            logger.lifecycle("Morpho: precompileFiles is empty, nothing converted")
+            logger.lifecycle("Morpho: no layouts to precompile")
             return
         }
-        val written = LayoutPrecompiler.convert(files, outputDir.asFile.get())
-        logger.lifecycle("Morpho: precompiled ${written.size} layout(s) to ${outputDir.asFile.get()}")
+        val written = LayoutPrecompiler.convert(files, outputDir.asFile.get(), strict.getOrElse(true)) { msg -> logger.warn(msg) }
+        logger.lifecycle("Morpho: precompiled ${written.size} of ${files.size} layout(s) to ${outputDir.asFile.get()}")
     }
 }
 

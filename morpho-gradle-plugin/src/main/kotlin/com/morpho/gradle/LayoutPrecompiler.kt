@@ -6,19 +6,34 @@ import java.io.File
 
 /** Converts layout files (JSON, MorphoML or Android XML) to MRPH binary. Only the files it is given. */
 object LayoutPrecompiler {
-    /** Writes `<name>.mrph` for each of [files] into [outDir]; returns the written files. Fails naming the bad file. */
-    fun convert(files: Collection<File>, outDir: File): List<File> {
+    /**
+     * Writes `<name>.mrph` for each of [files] into [outDir] and returns the written files.
+     *
+     * [strict] is for files the build named: a file that does not convert fails the build, with its
+     * path in the message. Otherwise (files found by convention) it is reported through [warn] and
+     * skipped, because the text layout it came from still loads at runtime.
+     */
+    fun convert(
+        files: Collection<File>,
+        outDir: File,
+        strict: Boolean = true,
+        warn: (String) -> Unit = {},
+    ): List<File> {
         outDir.mkdirs()
-        return files.map { f ->
+        val written = ArrayList<File>(files.size)
+        for (f in files) {
             val parser = MoshiStreamingParser()
             val node = try {
                 f.inputStream().use { parser.parse(it) }
             } catch (e: Exception) {
-                throw IllegalArgumentException("Cannot precompile ${f.path}: ${e.message}", e)
+                if (strict) throw IllegalArgumentException("Cannot precompile ${f.path}: ${e.message}", e)
+                warn("Morpho: skipped ${f.path}: ${e.message}")
+                continue
             }
-            File(outDir, f.nameWithoutExtension + ".mrph").also {
+            written += File(outDir, f.nameWithoutExtension + ".mrph").also {
                 it.writeBytes(MorphoBinary.encode(node, parser.getDataBlock()))
             }
         }
+        return written
     }
 }

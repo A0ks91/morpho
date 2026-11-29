@@ -40,6 +40,32 @@ class PrecompileTaskFunctionalTest {
 
     private fun out(dir: File) = File(dir, "build/morpho/precompiled")
 
+    @Test fun anEmptyListConvertsEveryLayoutInTheConventionalFolders() {
+        val dir = tmp.newFolder()
+        File(dir, "settings.gradle").writeText("rootProject.name = 'fx'")
+        File(dir, "build.gradle").writeText("plugins { id 'com.morpho' }\nmorpho { }\n")
+        File(dir, "src/main/assets/nested").mkdirs()
+        File(dir, "src/main/assets/screen.json").writeText(json)
+        File(dir, "src/main/assets/nested/part.mml").writeText(ml)
+        File(dir, "src/main/assets/notes.txt").writeText("not a layout")
+        File(dir, "src/main/res/layout").mkdirs()
+        File(dir, "src/main/res/layout/item.xml").writeText(xml)
+        runner(dir).build()
+        assertEquals(listOf("item.mrph", "part.mrph", "screen.mrph"), out(dir).list()!!.sorted())
+    }
+
+    @Test fun aDiscoveredLayoutThatDoesNotConvertIsAWarningNotAFailure() {
+        val dir = tmp.newFolder()
+        File(dir, "settings.gradle").writeText("rootProject.name = 'fx'")
+        File(dir, "build.gradle").writeText("plugins { id 'com.morpho' }\nmorpho { }\n")
+        File(dir, "src/main/assets").mkdirs()
+        File(dir, "src/main/assets/good.json").writeText(json)
+        File(dir, "src/main/assets/bad.json").writeText("""{"root":""")
+        val result = runner(dir).build()
+        assertTrue(result.output, result.output.contains("skipped"))
+        assertEquals(listOf("good.mrph"), out(dir).list()!!.sorted())
+    }
+
     @Test fun onlyListedFilesAreConvertedAndDecodeToTheRuntimeBlueprint() {
         val dir = project("'layouts/a.json', 'layouts/b.mml', 'layouts/c.xml'")
         runner(dir).build()
@@ -52,10 +78,10 @@ class PrecompileTaskFunctionalTest {
         }
     }
 
-    @Test fun emptyListConvertsNothing() {
+    @Test fun emptyListWithNoConventionalFoldersConvertsNothing() {
         val dir = project("")
         val result = runner(dir).build()
-        assertTrue(result.output.contains("nothing converted"))
+        assertTrue(result.output.contains("no layouts to precompile"))
         assertTrue(!out(dir).exists() || out(dir).list()!!.isEmpty())
     }
 
