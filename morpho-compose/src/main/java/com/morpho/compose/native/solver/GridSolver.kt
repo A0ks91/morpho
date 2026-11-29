@@ -72,4 +72,103 @@ public object GridSolver {
             if (vertical) Cell(row = q, column = l, rowSpan = posSpan, columnSpan = lineSpan) else Cell(row = l, column = q, rowSpan = lineSpan, columnSpan = posSpan)
         }
     }
+
+    /** Horizontal and vertical alignment of a cell child; [NONE] means no `layout_gravity` on that axis. */
+    public const val NONE: Int = -1
+    public const val LOW: Int = 0
+    public const val CENTER: Int = 1
+    public const val HIGH: Int = 2
+    public const val FILL: Int = 3
+
+    /**
+     * Reads a `layout_gravity` value on one axis. Physical terms: [LOW] is left or top, [HIGH] is right or bottom.
+     * `start` and `end` follow [rtl]. `center` and `fill` apply to both axes.
+     */
+    public fun align(
+        gravity: String,
+        horizontal: Boolean,
+        rtl: Boolean,
+    ): Int {
+        var result = NONE
+        for (raw in gravity.split('|')) {
+            val g = raw.trim().lowercase()
+            val r =
+                if (horizontal) {
+                    when (g) {
+                        "left" -> LOW
+                        "right" -> HIGH
+                        "start" -> if (rtl) HIGH else LOW
+                        "end" -> if (rtl) LOW else HIGH
+                        "center_horizontal", "center" -> CENTER
+                        "fill_horizontal", "fill" -> FILL
+                        else -> NONE
+                    }
+                } else {
+                    when (g) {
+                        "top" -> LOW
+                        "bottom" -> HIGH
+                        "center_vertical", "center" -> CENTER
+                        "fill_vertical", "fill" -> FILL
+                        else -> NONE
+                    }
+                }
+            if (r != NONE) result = r
+        }
+        return result
+    }
+
+    /**
+     * A weight for each line (column or row): the largest weight among cells that sit in only that line. A cell that
+     * spans several lines and has weight shares it equally among them when none of them has a weight of its own.
+     * [cells] are (first line, span, weight).
+     */
+    public fun lineWeights(
+        lines: Int,
+        cells: List<Triple<Int, Int, Float>>,
+    ): FloatArray {
+        val w = FloatArray(lines)
+        for ((c, s, weight) in cells) if (s == 1 && c in 0 until lines) w[c] = maxOf(w[c], weight)
+        for ((c, s, weight) in cells) {
+            if (s <= 1 || weight <= 0f) continue
+            val end = minOf(lines, c + s)
+            if (c !in 0 until end || (c until end).any { w[it] > 0f }) continue
+            for (i in c until end) w[i] = weight / (end - c)
+        }
+        return w
+    }
+
+    /** Hands [available] minus the current total to the lines with a weight, in proportion; the last weighted line takes the rounding. */
+    public fun spread(
+        sizes: IntArray,
+        weights: FloatArray,
+        available: Int,
+    ): IntArray {
+        val out = sizes.copyOf()
+        val extra = available - out.sum()
+        val total = weights.sum()
+        if (extra <= 0 || total <= 0f) return out
+        var given = 0
+        var last = -1
+        for (i in out.indices) {
+            if (weights[i] <= 0f) continue
+            val share = (extra * (weights[i] / total)).toInt()
+            out[i] += share
+            given += share
+            last = i
+        }
+        if (last >= 0) out[last] += extra - given
+        return out
+    }
+
+    /** Where a child of [size] sits inside a cell of [room] for [alignment] (a [NONE] or [FILL] child starts at 0). */
+    public fun offset(
+        alignment: Int,
+        room: Int,
+        size: Int,
+    ): Int =
+        when (alignment) {
+            CENTER -> (room - size) / 2
+            HIGH -> room - size
+            else -> 0
+        }
 }

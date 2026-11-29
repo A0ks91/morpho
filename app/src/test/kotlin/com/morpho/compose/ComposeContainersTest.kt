@@ -89,6 +89,54 @@ class ComposeContainersTest {
         assertEquals("*" to "1", t.stretch to t.shrink)
     }
 
+    @Test fun tableFitFollowsAndroidsSinglePassArithmetic() {
+        // one pass, equal share, no redistribution when a column runs out: 10 and 30 into 10 shrinks by 15 each
+        assertEquals(listOf(0, 15), TableSolver.fit(intArrayOf(10, 30), 10, "", "0,1").toList())
+        // the remainder pixel is dropped, as Android does
+        assertEquals(listOf(12, 12), TableSolver.fit(intArrayOf(10, 10), 25, "*", "").toList())
+        // a named column that does not exist hands its share to the real one
+        assertEquals(listOf(10, 90), TableSolver.fit(intArrayOf(10, 30), 100, "1,5", "").toList())
+        // nothing named, nothing changes
+        assertEquals(listOf(10, 30), TableSolver.fit(intArrayOf(10, 30), 100, "", "").toList())
+    }
+
+    @Test fun gridWeightsAndGravityAreRead() {
+        val a = """{"type":"TextView","attributes":{"text":"a","gravity":"start"},"layoutParams":{"layout_columnWeight":"1","layout_gravity":"fill_horizontal"}}"""
+        val b = """{"type":"TextView","attributes":{"text":"b"},"layoutParams":{"layout_columnWeight":"2","layout_rowWeight":"1","layout_gravity":"center"}}"""
+        val grid = map("""{"type":"GridLayout","attributes":{"columnCount":2},"children":[$a,$b]}""") as NativeSpec.Grid
+        assertEquals(listOf(1f, 2f), grid.cells.map { it.columnWeight })
+        assertEquals(listOf(0f, 1f), grid.cells.map { it.rowWeight })
+        assertEquals(listOf("fill_horizontal", "center"), grid.cells.map { it.gravity })
+    }
+
+    @Test fun gridSpareRoomGoesToWeightedLinesInProportion() {
+        val weights = GridSolver.lineWeights(3, listOf(Triple(0, 1, 1f), Triple(1, 1, 0f), Triple(2, 1, 2f)))
+        assertEquals(listOf(1f, 0f, 2f), weights.toList())
+        // 30 spare: one third, none, two thirds
+        assertEquals(listOf(20, 10, 40), GridSolver.spread(intArrayOf(10, 10, 20), weights, 70).toList())
+        // no weights, or no spare room: unchanged
+        assertEquals(listOf(10, 10), GridSolver.spread(intArrayOf(10, 10), floatArrayOf(0f, 0f), 100).toList())
+        assertEquals(listOf(10, 10), GridSolver.spread(intArrayOf(10, 10), floatArrayOf(1f, 1f), 15).toList())
+        // a spanning weight with no weighted column under it is shared equally
+        assertEquals(listOf(1f, 1f), GridSolver.lineWeights(2, listOf(Triple(0, 2, 2f))).toList())
+        // a weighted column under the span wins
+        assertEquals(listOf(3f, 0f), GridSolver.lineWeights(2, listOf(Triple(0, 1, 3f), Triple(0, 2, 2f))).toList())
+    }
+
+    @Test fun gridGravityPicksTheAlignmentPerAxis() {
+        assertEquals(GridSolver.FILL, GridSolver.align("fill_horizontal", true, false))
+        assertEquals(GridSolver.NONE, GridSolver.align("fill_horizontal", false, false))
+        assertEquals(GridSolver.CENTER, GridSolver.align("center", true, false))
+        assertEquals(GridSolver.CENTER, GridSolver.align("center", false, false))
+        assertEquals(GridSolver.HIGH, GridSolver.align("end|bottom", true, false))
+        assertEquals(GridSolver.LOW, GridSolver.align("end", true, true))
+        assertEquals(GridSolver.HIGH, GridSolver.align("end|bottom", false, false))
+        assertEquals(GridSolver.NONE, GridSolver.align("", true, false))
+        assertEquals(15, GridSolver.offset(GridSolver.HIGH, 20, 5))
+        assertEquals(7, GridSolver.offset(GridSolver.CENTER, 20, 6))
+        assertEquals(0, GridSolver.offset(GridSolver.FILL, 20, 20))
+    }
+
     @Test fun aFlipperKeepsItsChildrenAndTheDisplayedIndex() {
         for (type in listOf("ViewFlipper", "ViewAnimator", "AdapterViewFlipper", "ViewSwitcher", "ImageSwitcher", "TextSwitcher")) {
             val shown = map("""{"type":"$type","attributes":{"displayedChild":1},"children":[${text("a")},${text("b")},${text("c")}]}""")

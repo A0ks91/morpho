@@ -297,21 +297,51 @@ internal fun RenderGrid(
         modifier = m,
     ) { measurables, constraints ->
         val wanted = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
-        val widths = TableSolver.columnWidths(columns, spec.cells.mapIndexed { i, c -> Triple(c.column, c.columnSpan, wanted[i]) })
+        val natural = TableSolver.columnWidths(columns, spec.cells.mapIndexed { i, c -> Triple(c.column, c.columnSpan, wanted[i]) })
+        val colWeights = GridSolver.lineWeights(columns, spec.cells.map { Triple(it.column, it.columnSpan, it.columnWeight) })
+        val widths = if (constraints.hasBoundedWidth) GridSolver.spread(natural, colWeights, constraints.maxWidth) else natural
         val xs = IntArray(columns + 1).also { for (i in 0 until columns) it[i + 1] = it[i] + widths[i] }
-        val placeables =
-            spec.cells.mapIndexed { i, c ->
-                val cw = xs[minOf(columns, c.column + c.columnSpan)] - xs[c.column]
-                measurables[i].measure(androidx.compose.ui.unit.Constraints(minWidth = cw, maxWidth = cw))
+        val hAlign = spec.cells.map { GridSolver.align(it.gravity, true, rtl) }
+        val vAlign = spec.cells.map { GridSolver.align(it.gravity, false, rtl) }
+        fun cellWidth(c: NativeSpec.GridCell) = xs[minOf(columns, c.column + c.columnSpan)] - xs[c.column]
+        // A cell that fills vertically cannot be measured before the row height is known, so it contributes its
+        // intrinsic height first and is measured once afterwards at the final height.
+        val placeables = arrayOfNulls<androidx.compose.ui.layout.Placeable>(spec.cells.size)
+        val rowNeed = ArrayList<Triple<Int, Int, Int>>(spec.cells.size)
+        spec.cells.forEachIndexed { i, c ->
+            val cw = cellWidth(c)
+            if (vAlign[i] == GridSolver.FILL) {
+                val h = runCatching { measurables[i].maxIntrinsicHeight(cw) }.getOrDefault(0)
+                rowNeed += Triple(c.row, c.rowSpan, h)
+            } else {
+                val wide = if (hAlign[i] == GridSolver.NONE || hAlign[i] == GridSolver.FILL) cw else 0
+                placeables[i] = measurables[i].measure(androidx.compose.ui.unit.Constraints(minWidth = wide, maxWidth = cw))
+                rowNeed += Triple(c.row, c.rowSpan, placeables[i]!!.height)
             }
-        val heights = TableSolver.columnWidths(rows, spec.cells.mapIndexed { i, c -> Triple(c.row, c.rowSpan, placeables[i].height) })
+        }
+        val naturalRows = TableSolver.columnWidths(rows, rowNeed)
+        val rowWeights = GridSolver.lineWeights(rows, spec.cells.map { Triple(it.row, it.rowSpan, it.rowWeight) })
+        val heights = if (constraints.hasBoundedHeight) GridSolver.spread(naturalRows, rowWeights, constraints.maxHeight) else naturalRows
         val ys = IntArray(rows + 1).also { for (i in 0 until rows) it[i + 1] = it[i] + heights[i] }
+        fun cellHeight(c: NativeSpec.GridCell) = ys[minOf(rows, c.row + c.rowSpan)] - ys[c.row]
+        spec.cells.forEachIndexed { i, c ->
+            if (placeables[i] == null) {
+                val ch = cellHeight(c)
+                val wide = if (hAlign[i] == GridSolver.NONE || hAlign[i] == GridSolver.FILL) cellWidth(c) else 0
+                placeables[i] = measurables[i].measure(androidx.compose.ui.unit.Constraints(minWidth = wide, maxWidth = cellWidth(c), minHeight = ch, maxHeight = ch))
+            }
+        }
         val width = xs[columns].coerceIn(constraints.minWidth, maxOf(if (constraints.hasBoundedWidth) constraints.maxWidth else xs[columns], constraints.minWidth))
         val height = ys[rows].coerceIn(constraints.minHeight, maxOf(if (constraints.hasBoundedHeight) constraints.maxHeight else ys[rows], constraints.minHeight))
         layout(width, height) {
             spec.cells.forEachIndexed { i, c ->
-                val cw = xs[minOf(columns, c.column + c.columnSpan)] - xs[c.column]
-                placeables[i].place(if (rtl) xs[columns] - xs[c.column] - cw else xs[c.column], ys[c.row])
+                val p = placeables[i]!!
+                val cw = cellWidth(c)
+                val dx = GridSolver.offset(hAlign[i], cw, p.width)
+                // Alignment is physical (left/right already resolved for RTL); only the column origin mirrors.
+                val origin = if (rtl) xs[columns] - xs[c.column] - cw else xs[c.column]
+                val x = origin + dx
+                p.place(x, ys[c.row] + GridSolver.offset(vAlign[i], cellHeight(c), p.height))
             }
         }
     }

@@ -49,6 +49,11 @@ public sealed interface NativeSpec {
         val column: Int,
         val rowSpan: Int = 1,
         val columnSpan: Int = 1,
+        /** `layout_columnWeight` and `layout_rowWeight`: how the cell's columns or rows share spare room. */
+        val columnWeight: Float = 0f,
+        val rowWeight: Float = 0f,
+        /** `layout_gravity` (e.g. "center", "fill_horizontal", "end|bottom"); empty means the cell fills its column and sits at the row's natural height. */
+        val gravity: String = "",
     )
 
     /** GridLayout: children sit in rows and columns (auto placement, `layout_row`/`layout_column`, `layout_rowSpan`/`layout_columnSpan`). */

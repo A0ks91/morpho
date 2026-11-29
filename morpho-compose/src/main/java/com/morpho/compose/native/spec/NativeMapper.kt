@@ -219,9 +219,23 @@ public object NativeMapper {
                     columnSpan = dp(p["columnspan"]).toInt().coerceAtLeast(1),
                 )
             }
+        val weights =
+            kids.map { (child, _) ->
+                val p = normalizedParams(child)
+                (dp(p["columnweight"]).coerceAtLeast(0f)) to (dp(p["rowweight"]).coerceAtLeast(0f))
+            }
+        // layout_gravity lives in layoutParams; the child's own `gravity` attribute is something else (its content).
+        val gravities =
+            kids.map { (child, _) ->
+                child.layoutParams.orEmpty().entries
+                    .firstOrNull { com.morpho.core.parser.LayoutKeys.normalize(it.key) == "gravity" }
+                    ?.value
+                    ?.toString()
+                    .orEmpty()
+            }
         val vertical = a["orientation"]?.toString()?.trim()?.lowercase() == "vertical"
         val placed = GridSolver.place(items, dp(a["columnCount"]).toInt(), dp(a["rowCount"]).toInt(), vertical)
-        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan) }, pad)
+        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad)
     }
 
     private fun normalizedParams(child: LayoutNode): Map<String, Any?> =

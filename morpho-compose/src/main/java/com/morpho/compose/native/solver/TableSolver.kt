@@ -30,8 +30,11 @@ public object TableSolver {
     }
 
     /**
-     * Fits column [widths] to [available]: spare room goes equally to the stretch columns, a shortfall is taken
-     * equally from the shrink columns (never below zero). [stretch] and [shrink] are `stretchColumns` and
+     * Fits column [widths] to [available] the way Android's TableLayout does (`mutateColumnsWidth`): one pass, the
+     * shortfall or spare room divided by the number of columns named (whole pixels, the remainder is dropped), each named
+     * column that exists takes that share. Named columns that do not exist hand their share to the ones that do
+     * (a quirk kept as is: a stretch share larger than a column's width zeroes it). A shrunk column never goes below
+     * zero, and nothing is taken from other columns when one runs out. [stretch] and [shrink] are `stretchColumns` and
      * `shrinkColumns` strings.
      */
     public fun fit(
@@ -42,31 +45,24 @@ public object TableSolver {
     ): IntArray {
         val out = widths.copyOf()
         val total = out.sum()
-        fun members(spec: String): List<Int> {
-            if (spec.isBlank()) return emptyList()
-            val set = columnSet(spec)
-            return out.indices.filter { set == null || it in set }
+        val spec = if (available < total) shrink else if (available > total) stretch else return out
+        if (spec.isBlank()) return out
+        val set = columnSet(spec)
+        val length = out.size
+        val count = if (set == null) length else set.size
+        if (count == 0) return out
+        var extra = (available - total) / count
+        if (set == null) {
+            for (i in 0 until length) out[i] = maxOf(0, out[i] + extra)
+            return out
         }
-        if (available > total) {
-            val cols = members(stretch)
-            if (cols.isEmpty()) return out
-            val extra = available - total
-            for (c in cols) out[c] += extra / cols.size
-            out[cols.last()] += extra % cols.size
-        } else if (available < total) {
-            var deficit = total - available
-            var cols = members(shrink)
-            while (deficit > 0 && cols.isNotEmpty()) {
-                val share = maxOf(1, deficit / cols.size)
-                for (c in cols) {
-                    val take = minOf(share, out[c], deficit)
-                    out[c] -= take
-                    deficit -= take
-                    if (deficit == 0) break
-                }
-                cols = cols.filter { out[it] > 0 }
-            }
+        var skipped = 0
+        for (c in set) if (c < length) out[c] += extra else skipped++
+        if (skipped > 0 && skipped < count) {
+            extra = skipped * extra / (count - skipped)
+            for (c in set) if (c < length) out[c] = if (extra > out[c]) 0 else out[c] + extra
         }
+        for (i in out.indices) if (out[i] < 0) out[i] = 0
         return out
     }
 }
