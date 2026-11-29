@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- A view that took an attribute Morpho cannot undo no longer goes back to the pool. Table rows with no readable original value and no clear (Spinner `prompt`, TabLayout paddings, MaterialSwitch `thumbIcon`, text appearance rows and others) were left in place on a recycled view, so the next screen reusing it kept the value. `FamilyAttr.applyTo` now marks such a view unpoolable (a fresh view is built instead). Three tests in `UnrestorableAttrPoolTest`; the view and pool test packages are green.
+
 ### Changed
 - `SduiEngine` counts the received layout's bytes without copying it: the metric used `json.toByteArray().size`, which allocated a copy of the whole layout on every fetch just to read its size. The count is still the UTF-8 size, surrogate pairs included, and a test checks it against `toByteArray()` for ASCII, Arabic and an emoji.
 

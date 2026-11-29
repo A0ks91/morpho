@@ -33,7 +33,12 @@ import java.util.concurrent.ConcurrentHashMap
     ) {
         val v = view as V
         val value = parse(bp, attrId) ?: return
-        if (!originals.containsKey(attrId)) originals[attrId] = get(v)
+        if (!originals.containsKey(attrId)) {
+            val original = get(v)
+            originals[attrId] = original
+            // No original value and no clear: a reset cannot undo this, so the view must not be reused.
+            if (original == null && clear == null) PostChildrenAttrs.markUnpoolable(view)
+        }
         set(v, value)
     }
 

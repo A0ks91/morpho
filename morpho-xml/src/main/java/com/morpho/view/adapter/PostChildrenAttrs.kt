@@ -55,7 +55,8 @@ import com.morpho.core.render.Attr
         }
         try {
             setter.set(view, index)
-            view.setTag(TAG_KEY, index)
+            // A view already marked unpoolable for another reason stays unpoolable.
+            if (!isUnpoolable(view)) view.setTag(TAG_KEY, index)
         } catch (e: RuntimeException) {
             android.util.Log.w("Morpho", "baselineAlignedChildIndex skipped on ${view.javaClass.simpleName}", e)
         }
@@ -66,6 +67,14 @@ import com.morpho.core.render.Attr
 
     /** True for a view whose held index cannot be trusted any more: it is dropped on release. */
     public fun isUnpoolable(view: View): Boolean = view.getTag(TAG_KEY) == UNPOOLABLE
+
+    /**
+     * Marks a view that must not go back to the pool because something set on it cannot be undone (an attribute
+     * with no way to read its original value, so a reset would leave it in place for the next screen).
+     */
+    public fun markUnpoolable(view: View) {
+        view.setTag(TAG_KEY, UNPOOLABLE)
+    }
 
     /** Pool key for a view type and the exact index its views hold, so a pooled view always already has the right index. */
     public fun poolKey(
