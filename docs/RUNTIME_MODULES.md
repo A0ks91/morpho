@@ -42,6 +42,16 @@ general runtime-update mechanism:
 What Android cannot do: patch an already-loaded class in place (no JVMTI-style redefinition
 on ART), and unload a class once loaded (old versions stay in memory until process restart).
 
+## Updating only what changed
+
+Build side: `morpho-cli delta old.jar new.jar update.patch` writes a patch (`ByteDelta`). Device side:
+`ModuleManager.applyPatch(context, name, patch, version, entryClass, sha256)` applies it to the stored copy of the
+running module, then loads the result like any update, so the pinned SHA-256 of the full new file still decides.
+A patch made for another file or a damaged patch gives a FAILED result and the running version stays. On a 2 MB
+test file where 100 bytes changed, the patch is 126 bytes and applies in 0.17 ms (JVM; device not measured). A patch
+is as small as the part of the file that survives: a rebuilt dex can shift a lot, so measure your own files. The same
+`ByteDelta` works on layout text or binary layouts.
+
 ## Command line tool
 
 `com.morpho.tooling.MorphoCli` (pure JVM) has: `import-xml`, `to-binary`, `to-text`, `delta`, `apply-delta`, `sha256` and `init`
