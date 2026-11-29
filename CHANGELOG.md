@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- Compose renderer: `TableLayout` lays out as a table (column widths from the widest cell, `layout_column` and `layout_span`, mirrored in RTL), `AbsoluteLayout` places children at `layout_x` and `layout_y`, and the flipper containers keep all children and fade or slide between them when `inAnimation` or `outAnimation` is set, with `autoStart` and `flipInterval` for ViewFlipper. Tests: table span solver, absolute positions, flipper animation and auto start in `ComposeContainersTest`. Not measured on a device (none available), so frame timing is unverified.
+
 ### Fixed
 - A view that took an attribute Morpho cannot undo no longer goes back to the pool. Table rows with no readable original value and no clear (Spinner `prompt`, TabLayout paddings, MaterialSwitch `thumbIcon`, text appearance rows and others) were left in place on a recycled view, so the next screen reusing it kept the value. `FamilyAttr.applyTo` now marks such a view unpoolable (a fresh view is built instead). Three tests in `UnrestorableAttrPoolTest`; the view and pool test packages are green.
 

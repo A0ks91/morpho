@@ -27,6 +27,44 @@ public sealed interface NativeSpec {
         val gravity: String = "",
     ) : NativeSpec
 
+    /** One cell of a [Table]: the first column it occupies and how many columns it spans. */
+    public data class TableCell(
+        val spec: NativeSpec,
+        val column: Int,
+        val span: Int = 1,
+    )
+
+    /** TableLayout: each column is as wide as its widest cell, and a cell can span columns (`layout_span`, `layout_column`). */
+    public data class Table(
+        val rows: List<List<TableCell>>,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    public data class AbsoluteChild(
+        val spec: NativeSpec,
+        val xDp: Float,
+        val yDp: Float,
+    )
+
+    /** AbsoluteLayout: each child sits at its own `layout_x` and `layout_y`. */
+    public data class Absolute(
+        val children: List<AbsoluteChild>,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    /**
+     * ViewFlipper and its relatives: one child is drawn at a time. [animation] is "" (cut), "fade" or "slide",
+     * read from `inAnimation`/`outAnimation`. [autoFlipMs] above zero advances on that interval (`autoStart`).
+     */
+    public data class Flipper(
+        val children: List<NativeSpec>,
+        val displayed: Int,
+        val animation: String = "",
+        val autoFlipMs: Long = 0L,
+        override val paddingDp: Float = 0f,
+        val gravity: String = "",
+    ) : NativeSpec
+
     public data class Scroll(
         val child: NativeSpec,
         override val paddingDp: Float = 0f,

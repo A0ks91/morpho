@@ -197,6 +197,32 @@ public object NativeMapper {
         return NativeSpec.Gradient(colors, angle)
     }
 
+    private fun normalizedParams(child: LayoutNode): Map<String, Any?> =
+        (child.layoutParams.orEmpty() + child.attributes.orEmpty()).entries.associate { (k, v) ->
+            com.morpho.core.parser.LayoutKeys
+                .normalize(k) to v
+        }
+
+    /** Rows of a TableLayout with each cell's column: `layout_column` jumps ahead, `layout_span` takes several columns. */
+    private fun tableRows(
+        node: LayoutNode,
+        onUnsupported: (String) -> Unit,
+    ): List<List<NativeSpec.TableCell>> =
+        node.children.orEmpty().mapNotNull { row ->
+            val cells = if (row.type == "TableRow") row.children.orEmpty() else listOf(row)
+            var next = 0
+            cells
+                .mapNotNull { cell ->
+                    val spec = map(cell, onUnsupported)
+                    if (spec is NativeSpec.Unsupported && spec.type == "gone") return@mapNotNull null
+                    val p = normalizedParams(cell)
+                    val column = maxOf(next, dp(p["column"]).toInt())
+                    val span = dp(p["span"]).toInt().coerceAtLeast(1)
+                    next = column + span
+                    NativeSpec.TableCell(spec, column, span)
+                }.takeIf { it.isNotEmpty() }
+        }
+
     private fun mapBase(
         node: LayoutNode,
         onUnsupported: (String) -> Unit,
@@ -263,17 +289,29 @@ public object NativeMapper {
             // indicator are not drawn, but the screen inside them still renders instead of disappearing.
             "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout" ->
                 NativeSpec.Box(kids(), pad, gravity)
-            // Table and grid containers keep their structure: a table is a column of rows, a grid is a column of
-            // its children (columns are not equalized, which Compose's Column cannot express).
-            "TableLayout", "GridLayout" -> NativeSpec.Column(kids(), pad, gravity)
+            // A table lays out its columns together; a grid is a column of its children (Compose's Column cannot
+            // equalize columns for a grid, which has no `layout_span` handling here).
+            "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad)
+            "GridLayout" -> NativeSpec.Column(kids(), pad, gravity)
             "TableRow" -> NativeSpec.Row(kids(), pad, gravity)
-            // Absolute positions (layout_x/y) are not carried over; the children still render, stacked.
-            "AbsoluteLayout" -> NativeSpec.Box(kids(), pad, gravity)
-            // A flipper shows one child at a time: draw the one `displayedChild` names instead of all of them.
+            "AbsoluteLayout" ->
+                NativeSpec.Absolute(
+                    node.children.orEmpty().mapNotNull { child ->
+                        val spec = map(child, onUnsupported)
+                        if (spec is NativeSpec.Unsupported && spec.type == "gone") return@mapNotNull null
+                        val p = normalizedParams(child)
+                        NativeSpec.AbsoluteChild(spec, dp(p["x"]), dp(p["y"]))
+                    },
+                    pad,
+                )
+            // A flipper shows one child at a time: the one `displayedChild` names, with a fade or slide when it
+            // has an in/out animation, and a timer when a ViewFlipper has `autoStart`.
             "ViewFlipper", "ViewAnimator", "AdapterViewFlipper", "ViewSwitcher", "ImageSwitcher", "TextSwitcher" -> {
-                val all = kids()
-                val index = dp(a["displayedChild"]).toInt()
-                NativeSpec.Box(listOfNotNull(all.getOrNull(if (index in all.indices) index else 0)), pad, gravity)
+                val animRef = (a["inAnimation"] ?: a["outAnimation"])?.toString()?.lowercase()
+                val animation = if (animRef == null) "" else if ("slide" in animRef) "slide" else "fade"
+                val auto = flag("autoStart") && node.type != "ViewSwitcher" && node.type != "ImageSwitcher" && node.type != "TextSwitcher"
+                val interval = dp(a["flipInterval"]).toLong().takeIf { it > 0 } ?: 3000L
+                NativeSpec.Flipper(kids(), dp(a["displayedChild"]).toInt(), animation, if (auto) interval else 0L, pad, gravity)
             }
             "FlexboxLayout" -> {
                 // Flexbox defaults to a row, unlike LinearLayout: read flexDirection first, then orientation.

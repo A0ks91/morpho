@@ -2,6 +2,7 @@ package com.morpho.compose
 
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.compose.nativeui.NativeSpec
+import com.morpho.compose.nativeui.TableSolver
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -19,29 +20,61 @@ class ComposeContainersTest {
 
     private fun text(text: String = "cell") = """{"type":"TextView","attributes":{"text":"$text"}}"""
 
-    @Test fun aTableIsAColumnOfRows() {
+    @Test fun aTableKeepsItsRowsAndColumns() {
         val table = map("""{"type":"TableLayout","children":[{"type":"TableRow","children":[${text()},${text()}]}]}""")
-        assertTrue(table is NativeSpec.Column)
-        val row = (table as NativeSpec.Column).children.single()
-        assertTrue(row is NativeSpec.Row)
-        assertEquals(2, (row as NativeSpec.Row).children.size)
+        assertTrue(table is NativeSpec.Table)
+        val row = (table as NativeSpec.Table).rows.single()
+        assertEquals(listOf(0, 1), row.map { it.column })
+        assertEquals(listOf(1, 1), row.map { it.span })
     }
 
-    @Test fun aGridKeepsItsChildrenAndAnAbsoluteLayoutStacksThem() {
+    @Test fun aTableCellReadsItsColumnAndSpan() {
+        val cell = """{"type":"TextView","attributes":{"text":"x"},"layoutParams":{"layout_span":2}}"""
+        val jump = """{"type":"TextView","attributes":{"text":"y"},"layoutParams":{"layout_column":3}}"""
+        val table = map("""{"type":"TableLayout","children":[{"type":"TableRow","children":[$cell,$jump]}]}""") as NativeSpec.Table
+        assertEquals(listOf(0 to 2, 3 to 1), table.rows.single().map { it.column to it.span })
+    }
+
+    @Test fun tableColumnsTakeTheWidestCellAndSpansOnlyWidenWhenNeeded() {
+        // two columns 10 and 30 wide; a span over both wants 50, so 10 more is shared out
+        val w = TableSolver.columnWidths(2, listOf(Triple(0, 1, 10), Triple(1, 1, 30), Triple(0, 2, 50)))
+        assertEquals(50, w.sum())
+        assertEquals(listOf(15, 35), w.toList())
+        // a span that already fits changes nothing
+        assertEquals(listOf(10, 30), TableSolver.columnWidths(2, listOf(Triple(0, 1, 10), Triple(1, 1, 30), Triple(0, 2, 20))).toList())
+        // a column only a span reaches still gets width
+        assertEquals(30, TableSolver.columnWidths(2, listOf(Triple(0, 2, 30))).sum())
+    }
+
+    @Test fun anAbsoluteLayoutCarriesEachChildsPosition() {
+        val abs = map("""{"type":"AbsoluteLayout","children":[{"type":"TextView","attributes":{"text":"a"},"layoutParams":{"layout_x":"10dp","layout_y":"20dp"}},${text()}]}""") as NativeSpec.Absolute
+        assertEquals(10f to 20f, abs.children[0].xDp to abs.children[0].yDp)
+        assertEquals(0f to 0f, abs.children[1].xDp to abs.children[1].yDp)
+    }
+
+    @Test fun aGridKeepsItsChildren() {
         assertEquals(3, (map("""{"type":"GridLayout","children":[${text()},${text()},${text()}]}""") as NativeSpec.Column).children.size)
-        assertEquals(2, (map("""{"type":"AbsoluteLayout","children":[${text()},${text()}]}""") as NativeSpec.Box).children.size)
     }
 
-    @Test fun aFlipperDrawsOnlyTheDisplayedChild() {
+    @Test fun aFlipperKeepsItsChildrenAndTheDisplayedIndex() {
         for (type in listOf("ViewFlipper", "ViewAnimator", "AdapterViewFlipper", "ViewSwitcher", "ImageSwitcher", "TextSwitcher")) {
             val shown = map("""{"type":"$type","attributes":{"displayedChild":1},"children":[${text("a")},${text("b")},${text("c")}]}""")
-            assertTrue("$type -> $shown", shown is NativeSpec.Box)
-            val children = (shown as NativeSpec.Box).children
-            assertEquals("$type shows one child", 1, children.size)
-            assertEquals("$type shows the displayed one", "b", (children[0] as NativeSpec.Text).text)
-            // out of range falls back to the first child, never to an empty screen
-            assertEquals(1, (map("""{"type":"$type","attributes":{"displayedChild":9},"children":[${text("a")}]}""") as NativeSpec.Box).children.size)
+            assertTrue("$type -> $shown", shown is NativeSpec.Flipper)
+            shown as NativeSpec.Flipper
+            assertEquals(3, shown.children.size)
+            assertEquals(1, shown.displayed)
+            assertEquals("no animation unless one is named", "", shown.animation)
+            assertEquals(0L, shown.autoFlipMs)
         }
+    }
+
+    @Test fun aFlipperAnimatesAndAutoStartsFromItsAttributes() {
+        val slide = map("""{"type":"ViewFlipper","attributes":{"inAnimation":"@android:anim/slide_in_left","autoStart":true,"flipInterval":1500},"children":[${text("a")},${text("b")}]}""") as NativeSpec.Flipper
+        assertEquals("slide", slide.animation)
+        assertEquals(1500L, slide.autoFlipMs)
+        assertEquals("fade", (map("""{"type":"ViewFlipper","attributes":{"outAnimation":"@anim/dissolve"},"children":[${text()}]}""") as NativeSpec.Flipper).animation)
+        // a switcher has no auto flip
+        assertEquals(0L, (map("""{"type":"ViewSwitcher","attributes":{"autoStart":true},"children":[${text()},${text()}]}""") as NativeSpec.Flipper).autoFlipMs)
     }
 
     @Test fun clocksRenderTheirTextOrFormat() {

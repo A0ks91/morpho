@@ -174,3 +174,110 @@ internal fun RenderPager(
         userScrollEnabled = spec.swipeEnabled,
     ) { page -> RenderSpec(spec.pages[page], Modifier, onAction) }
 }
+
+@Composable
+internal fun RenderTable(
+    spec: NativeSpec.Table,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val columns = remember(spec) { spec.rows.maxOfOrNull { r -> r.maxOf { it.column + it.span } } ?: 0 }
+    androidx.compose.ui.layout.Layout(
+        content = { spec.rows.forEach { row -> row.forEach { RenderSpec(it.spec, Modifier, onAction) } } },
+        modifier = m,
+    ) { measurables, constraints ->
+        val flat = spec.rows.flatten()
+        val wanted = flat.indices.map { i -> measurables[i].maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
+        val widths =
+            TableSolver.columnWidths(columns, flat.mapIndexed { i, c -> Triple(c.column, c.span, wanted[i]) })
+        val xs = IntArray(columns + 1).also { for (i in 0 until columns) it[i + 1] = it[i] + widths[i] }
+        val width = xs[columns].coerceIn(constraints.minWidth, if (constraints.hasBoundedWidth) maxOf(constraints.maxWidth, constraints.minWidth) else xs[columns])
+        var i = 0
+        var y = 0
+        val placements = ArrayList<Triple<androidx.compose.ui.layout.Placeable, Int, Int>>(flat.size)
+        for (row in spec.rows) {
+            var rowH = 0
+            for (cell in row) {
+                val end = minOf(columns, cell.column + cell.span)
+                val cw = xs[end] - xs[cell.column]
+                val pl = measurables[i++].measure(androidx.compose.ui.unit.Constraints(minWidth = cw, maxWidth = cw))
+                placements += Triple(pl, if (rtl) xs[columns] - xs[cell.column] - cw else xs[cell.column], y)
+                rowH = maxOf(rowH, pl.height)
+            }
+            y += rowH
+        }
+        layout(width, y.coerceIn(constraints.minHeight, maxOf(constraints.maxHeight, constraints.minHeight))) {
+            placements.forEach { (p, x, py) -> p.place(x, py) }
+        }
+    }
+}
+
+private const val INTRINSIC_HEIGHT = 100_000
+
+@Composable
+internal fun RenderAbsolute(
+    spec: NativeSpec.Absolute,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    androidx.compose.ui.layout.Layout(
+        content = { spec.children.forEach { RenderSpec(it.spec, Modifier, onAction) } },
+        modifier = m,
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placed = measurables.map { it.measure(loose) }
+        val xs = spec.children.map { (it.xDp * density).toInt() }
+        val ys = spec.children.map { (it.yDp * density).toInt() }
+        val w = placed.indices.maxOfOrNull { xs[it] + placed[it].width } ?: 0
+        val h = placed.indices.maxOfOrNull { ys[it] + placed[it].height } ?: 0
+        layout(w.coerceIn(constraints.minWidth, maxOf(constraints.maxWidth, constraints.minWidth)), h.coerceIn(constraints.minHeight, maxOf(constraints.maxHeight, constraints.minHeight))) {
+            placed.forEachIndexed { i, p -> p.place(xs[i], ys[i]) }
+        }
+    }
+}
+
+@Composable
+internal fun RenderFlipper(
+    spec: NativeSpec.Flipper,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    if (spec.children.isEmpty()) return
+    val first = if (spec.displayed in spec.children.indices) spec.displayed else 0
+    var index by remember(spec) { androidx.compose.runtime.mutableIntStateOf(first) }
+    if (spec.autoFlipMs > 0 && spec.children.size > 1) {
+        androidx.compose.runtime.LaunchedEffect(spec) {
+            while (true) {
+                kotlinx.coroutines.delay(spec.autoFlipMs)
+                index = (index + 1) % spec.children.size
+            }
+        }
+    }
+    val align = boxAlign(spec.gravity)
+    if (spec.animation.isEmpty()) {
+        Box(m, contentAlignment = align) { RenderSpec(spec.children[index], Modifier, onAction) }
+    } else {
+        val slide = spec.animation == "slide"
+        androidx.compose.animation.AnimatedContent(
+            targetState = index,
+            modifier = m,
+            contentAlignment = align,
+            transitionSpec = {
+                val forward = targetState >= initialState
+                if (slide) {
+                    androidx.compose.animation.ContentTransform(
+                        androidx.compose.animation.slideInHorizontally { if (forward) it else -it } +
+                            androidx.compose.animation.fadeIn(),
+                        androidx.compose.animation.slideOutHorizontally { if (forward) -it else it } +
+                            androidx.compose.animation.fadeOut(),
+                    )
+                } else {
+                    androidx.compose.animation.ContentTransform(androidx.compose.animation.fadeIn(), androidx.compose.animation.fadeOut())
+                }
+            },
+            label = "flipper",
+        ) { i -> RenderSpec(spec.children[i], Modifier, onAction) }
+    }
+}
