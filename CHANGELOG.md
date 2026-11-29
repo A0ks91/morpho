@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- MorphoML writer appends straight into one buffer (no temp strings or per-node closure). 601-node write 801.3 us -> 506.9 us in the same-session run (machine was faster that session: JSON parse read 443 vs 597 us, so normalised gain is about 15%).
 - MorphoML parser: shared identifier table and in-place number parse. 601-node parse 930.1 us -> 857.6 us (JVM).
 - Attr sweep 9 (ids 1959 to 1966): fadeScrollbars, scrollbarSize, scrollbarDefaultDelayBeforeFade, verticalScrollbarPosition, accessibilityLiveRegion, isScrollContainer, forceDarkAllowed, defaultFocusHighlightEnabled on every View.
 - RuntimeBenchmark now also times binding expressions, layout text patches and the disk cache.
