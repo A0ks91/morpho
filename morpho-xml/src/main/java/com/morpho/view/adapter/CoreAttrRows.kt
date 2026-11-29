@@ -42,6 +42,10 @@ import com.morpho.core.render.Attr
         row<android.view.View, Boolean>(Attr.V_CONTEXT_CLICKABLE, flag, { if (android.os.Build.VERSION.SDK_INT >= 23) it.isContextClickable else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 23) v.isContextClickable = x }),
         row<android.view.View, Boolean>(Attr.V_SAVE_ENABLED, flag, { it.isSaveEnabled }, { v, x -> v.isSaveEnabled = x }),
         row<android.view.View, Boolean>(Attr.V_FILTER_TOUCHES_OBSCURED, flag, { it.filterTouchesWhenObscured }, { v, x -> v.filterTouchesWhenObscured = x }),
+        row<android.view.View, Int>(Attr.V_IMPORTANT_FOR_CONTENT_CAPTURE, named(mapOf("auto" to 0, "yes" to 1, "no" to 2, "yesexcludedescendants" to 4, "noexcludedescendants" to 8)), { if (android.os.Build.VERSION.SDK_INT >= 29) it.importantForContentCapture else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 29) v.importantForContentCapture = x }),
+        row<android.view.View, Boolean>(Attr.V_AUTO_HANDWRITING_ENABLED, flag, { if (android.os.Build.VERSION.SDK_INT >= 33) it.isAutoHandwritingEnabled else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 33) v.isAutoHandwritingEnabled = x }),
+        row<android.view.View, CharSequence>(Attr.V_ACCESSIBILITY_PANE_TITLE, text, { if (android.os.Build.VERSION.SDK_INT >= 28) it.accessibilityPaneTitle else null }, { v, x -> if (android.os.Build.VERSION.SDK_INT >= 28) v.accessibilityPaneTitle = x }, { v -> if (android.os.Build.VERSION.SDK_INT >= 28) v.accessibilityPaneTitle = null }),
+        row<android.view.ViewGroup, Boolean>(Attr.VG_TOUCHSCREEN_BLOCKS_FOCUS, flag, { it.touchscreenBlocksFocus }, { v, x -> v.touchscreenBlocksFocus = x }),
         // Plain TextView text layout attrs.
         row<TextView, Int>(Attr.TV_BREAK_STRATEGY, named(mapOf("simple" to 0, "highquality" to 1, "balanced" to 2)), { it.breakStrategy }, { v, x -> v.breakStrategy = x }),
         row<TextView, Int>(Attr.TV_HYPHENATION_FREQUENCY, named(mapOf("none" to 0, "normal" to 1, "full" to 2)), { it.hyphenationFrequency }, { v, x -> v.hyphenationFrequency = x }),

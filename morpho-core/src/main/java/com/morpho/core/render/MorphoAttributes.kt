@@ -281,6 +281,10 @@ public object Attr {
     public const val TV_INCLUDE_FONT_PADDING: Int = 1975
     public const val TV_HIGHLIGHT_COLOR: Int = 1976
     public const val TV_LINK_TEXT_COLOR: Int = 1977
+    public const val V_IMPORTANT_FOR_CONTENT_CAPTURE: Int = 1978
+    public const val V_AUTO_HANDWRITING_ENABLED: Int = 1979
+    public const val V_ACCESSIBILITY_PANE_TITLE: Int = 1980
+    public const val VG_TOUCHSCREEN_BLOCKS_FOCUS: Int = 1981
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1242,6 +1246,10 @@ public object Attr {
             TV_INCLUDE_FONT_PADDING to "includeFontPadding",
             TV_HIGHLIGHT_COLOR to "highlightColor",
             TV_LINK_TEXT_COLOR to "linkTextColor",
+            V_IMPORTANT_FOR_CONTENT_CAPTURE to "importantForContentCapture",
+            V_AUTO_HANDWRITING_ENABLED to "autoHandwritingEnabled",
+            V_ACCESSIBILITY_PANE_TITLE to "accessibilityPaneTitle",
+            VG_TOUCHSCREEN_BLOCKS_FOCUS to "touchscreenBlocksFocus",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
