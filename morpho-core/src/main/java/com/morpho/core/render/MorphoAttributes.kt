@@ -279,6 +279,8 @@ public object Attr {
     public const val TV_LINKS_CLICKABLE: Int = 1973
     public const val TV_FREEZES_TEXT: Int = 1974
     public const val TV_INCLUDE_FONT_PADDING: Int = 1975
+    public const val TV_HIGHLIGHT_COLOR: Int = 1976
+    public const val TV_LINK_TEXT_COLOR: Int = 1977
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1238,6 +1240,8 @@ public object Attr {
             TV_LINKS_CLICKABLE to "linksClickable",
             TV_FREEZES_TEXT to "freezesText",
             TV_INCLUDE_FONT_PADDING to "includeFontPadding",
+            TV_HIGHLIGHT_COLOR to "highlightColor",
+            TV_LINK_TEXT_COLOR to "linkTextColor",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",

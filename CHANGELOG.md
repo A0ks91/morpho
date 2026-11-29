@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Attr sweep 12 (ids 1976 to 1977): highlightColor and linkTextColor on TextView.
 - Attr sweep 11 (ids 1973 to 1975): linksClickable, freezesText, includeFontPadding on TextView.
 - Attr sweep 10 (ids 1967 to 1972): scrollIndicators, fadingEdgeLength, requiresFadingEdge, contextClickable, saveEnabled, filterTouchesWhenObscured.
 - MorphoML writer appends straight into one buffer (no temp strings or per-node closure). 601-node write 801.3 us -> 506.9 us in the same-session run (machine was faster that session: JSON parse read 443 vs 597 us, so normalised gain is about 15%).
