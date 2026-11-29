@@ -5,6 +5,12 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `docs/FORMAT_REFERENCE.md`: what every marker, prefix and code means in MorphoML, typed XML, JSON and MRPH binary (`is:`, `bs:`, `ai:`, `ps:`, `es:`, `ds:`; value syntax such as `@{}`, `@={}`, `@color/`; JSON keys; binary flag bits and value tags; a worked hex example). `FormatReferenceDocTest` checks the marker letters, name lists, flag and tag tables and the hex example against the code, so the page cannot drift. `MorphoMlVocabulary.MARKER_DESTINATIONS` and `MARKER_TYPES` are now public.
+
+### Fixed
+- `docs/LANGUAGE.md` showed marked arguments without a name (`Column(is:root, ai:16)`), which the parser refuses. Examples now use the real form (`id=is:root`, `padding=ai:16`).
+
+### Added
 - Compose renderer: `GridLayout` is a real grid. Children are placed like Android's auto placement (`columnCount`, `rowCount`, `orientation`, `layout_row`, `layout_column`, `layout_rowSpan`, `layout_columnSpan`), column widths come from the widest cell, row heights from the tallest, spans widen what they cover, and it mirrors in RTL. `TableLayout` applies `stretchColumns` and `shrinkColumns` (`0,2` or `*`). Not on a device; per-cell weights and gravity in a grid are not applied.
 
 ### Changed

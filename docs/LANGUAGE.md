@@ -21,7 +21,7 @@ node      := Name [ "(" args ")" ] [ "{" node* "}" ]
 args      := arg ( "," arg )*
 arg       := [ name "=" ] value        -- only the first argument may omit the name (it is the text)
 value     := marker? ( "quoted string" | bare )
-marker    := dest type ":"             -- a p e b i d, then s i f b; see Marked values
+marker    := dest type ":"             -- a p e b i d, then s i f b; see Marked values and docs/FORMAT_REFERENCE.md
 bare      := integer | decimal | true | false | word  (16dp, #333, match_parent ...)
 comment   := "//" to end of line
 ```
@@ -33,8 +33,8 @@ Numbers, `true` and `false` become Int, Float and Boolean. Everything else is a 
 A value may state where it goes and what type it is, which is what `MorphoMlWriter` writes:
 
 ```
-Column(is:root, ai:16, pi:match_parent) {
-  Text(as:"Hello", ai:18, es:navigate:detail, ds:"Open detail")
+Column(id=is:root, padding=ai:16, width=ps:match_parent) {
+  Text("Hello", textSize=ai:18, onClick=es:navigate:detail, contentDescription=ds:"Open detail")
 }
 ```
 

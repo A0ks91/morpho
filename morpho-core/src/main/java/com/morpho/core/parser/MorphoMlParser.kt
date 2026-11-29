@@ -485,10 +485,10 @@ public class MorphoMlParser : LayoutParser {
             return Route(name, kind)
         }
         /** Where a marked value goes: attribute, layout param, event, binding, id, content description. */
-        const val DESTINATIONS = "apebid"
+        const val DESTINATIONS = MorphoMlVocabulary.MARKER_DESTINATIONS
 
         /** What a marked value is: string, int, float, bool. */
-        const val TYPES = "sifb"
+        const val TYPES = MorphoMlVocabulary.MARKER_TYPES
         const val K_ID = 0
         const val K_DESC = 1
         const val K_PARAM = 2
@@ -499,6 +499,12 @@ public class MorphoMlParser : LayoutParser {
 
 /** Names the language adds on top of the JSON format. */
 public object MorphoMlVocabulary {
+    /** First letters of a typed marker: attribute, layout param, event, binding, id, content description. */
+    public const val MARKER_DESTINATIONS: String = "apebid"
+
+    /** Second letters of a typed marker: string, int, float, bool. */
+    public const val MARKER_TYPES: String = "sifb"
+
     private val TYPES =
         mapOf(
             "Column" to "LinearLayout",
