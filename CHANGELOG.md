@@ -5,6 +5,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- Layout patches apply in one pass for the common case. `LayoutDiff` makes a single edit, so `LayoutPatcher.apply` no longer builds a table of every line start, sorts the edits and scans for overlaps for it: it looks up the two positions and splices. A 33 KB layout with one card changed applies in 659.8 us against 890.9 us for the same change written as two edits, same process (median of 31 rounds, -26%). SHA-256 is still most of it (about 600 us of the 660) because a patch checks both the base it was made against and the text it produces; that stays. The digest is reused per thread instead of created per hash.
+
+### Changed
 - Bindings reuse one evaluation stack per binder instead of allocating a 64-slot array for every bound view. On 300 views with two expressions each, a first bind takes 85.0 us against 113.4 us when every bind allocates its own stack, measured in one process (median of 31 rounds); rebindAll is unchanged because it already used a single stack. A rebind triggered from inside a property setter still gets its own stack, so the behaviour is identical.
 
 ### Added

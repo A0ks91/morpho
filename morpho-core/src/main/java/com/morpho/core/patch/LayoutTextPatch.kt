@@ -41,7 +41,9 @@ public enum class Reason { STALE_BASE, BAD_POSITION, OVERLAP, RESULT_HASH_MISMAT
 /** Applies a [LayoutPatch] to a layout text without side effects. */
 public object LayoutPatcher {
     public fun sha256(text: String): String {
-        val d = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+        val md = digest.get()
+        md.reset()
+        val d = md.digest(text.toByteArray(Charsets.UTF_8))
         val sb = StringBuilder(d.size * 2)
         for (b in d) {
             sb.append(HEX[(b.toInt() shr 4) and 15]).append(HEX[b.toInt() and 15])
@@ -83,6 +85,19 @@ public object LayoutPatcher {
         edits: List<TextEdit>,
     ): PatchResult {
         if (text.indexOf('\r') >= 0) return PatchResult.Rejected(Reason.CARRIAGE_RETURN, "the layout has carriage returns")
+        // The patch a sender makes is one edit, so the common case skips the line table, the sort and the overlap
+        // scan: two position lookups and one splice.
+        if (edits.size == 1) {
+            val e = edits[0]
+            val s = offsetOf(text, e.startLine, e.startCol)
+            val en = offsetOf(text, e.endLine, e.endCol)
+            if (s < 0 || en < 0 || en < s) {
+                return PatchResult.Rejected(Reason.BAD_POSITION, "an edit points outside the text or ends before it starts")
+            }
+            val sb = StringBuilder(text.length - (en - s) + e.text.length)
+            sb.append(text, 0, s).append(e.text).append(text, en, text.length)
+            return PatchResult.Applied(sb.toString(), usedFullText = false)
+        }
         // Offset of the first character of each line.
         val starts = IntArray(text.count { it == '\n' } + 1)
         var line = 1
@@ -110,6 +125,30 @@ public object LayoutPatcher {
         return PatchResult.Applied(sb.toString(), usedFullText = false)
     }
 
+    /**
+     * Offset of a 1-based line and column for a single edit, or -1 when it is outside the text. Scans to the line
+     * instead of building a table of every line start, which a 33 KB layout would pay for on every patch.
+     */
+    private fun offsetOf(
+        text: String,
+        line: Int,
+        col: Int,
+    ): Int {
+        if (line < 1 || col < 1) return -1
+        var start = 0
+        var l = 1
+        while (l < line) {
+            val nl = text.indexOf('\n', start)
+            if (nl < 0) return -1
+            start = nl + 1
+            l++
+        }
+        val nl = text.indexOf('\n', start)
+        val end = if (nl < 0) text.length else nl
+        val off = start + col - 1
+        return if (off > end) -1 else off
+    }
+
     /** Offset of a 1-based line and column, or -1 when it is outside the text. A column may point just past the line's end. */
     private fun offset(
         text: String,
@@ -125,4 +164,10 @@ public object LayoutPatcher {
     }
 
     private val HEX = "0123456789abcdef".toCharArray()
+
+    /** One digest per thread, reset between uses: a new instance per hash is small, but this is on the patch path. */
+    private val digest =
+        object : ThreadLocal<MessageDigest>() {
+            override fun initialValue(): MessageDigest = MessageDigest.getInstance("SHA-256")
+        }
 }

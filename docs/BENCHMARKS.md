@@ -82,6 +82,22 @@ Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 212.
 
 Reading it: the evaluation stack was the binder's own per-bind allocation, so removing it is worth 28.4 us on 300 views in the same process. The first case measured in a process runs hotter than the same work later on (JIT), so compare cases inside one run, not across runs.
 
+### Layout patches (`PatchBenchmark`)
+
+33,839 characters of MorphoML, one card changed: one edit carrying 7 characters.
+
+| case | median us/op |
+|---|---|
+| LayoutPatcher.apply, one edit (splice path) | 659.8 |
+| LayoutPatcher.apply, same change as two edits (line table path) | 890.9 |
+| LayoutDiff.diff | 814.9 |
+| sha256 of the text | 297.6 |
+| sha256 with a digest reused across calls | 268.5 |
+| toByteArray(UTF_8) of the text | 25.1 |
+| MessageDigest.getInstance | 3.0 |
+
+Reading it: a patch costs two SHA-256 passes over the text (the base it was made against, and the text it produces) and almost nothing else. Both checks stay, so the ceiling here is about 600 us and the work on the edit itself is the rest. The one-edit path is what a sender's patch looks like; the two-edit row is the same change through the general path, measured in the same run.
+
 ### Module delta (one-off run, synthetic 2 MB file, no real dex)
 Full 2,000,500 B, delta 61,437 B (about 33x smaller). Diff 10.6 ms, apply 0.76 ms.
 Layout patches (text only, separate from modules): 140 B against 121,793 B for a full resend.
