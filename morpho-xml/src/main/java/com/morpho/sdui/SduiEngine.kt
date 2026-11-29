@@ -201,6 +201,24 @@ public class SduiEngine(
         }
     }
 
+    /**
+     * Bytes [s] takes as UTF-8, counted instead of encoded: `toByteArray()` allocated a copy of the whole
+     * layout only to read its size, on every fetch.
+     */
+    private fun utf8Length(s: String): Int {
+        var n = 0
+        for (c in s) {
+            n += when {
+                c.code < 0x80 -> 1
+                c.code < 0x800 -> 2
+                // A surrogate pair is four bytes, two per half.
+                c.isSurrogate() -> 2
+                else -> 3
+            }
+        }
+        return n
+    }
+
     private fun finish(
         key: String,
         pending: Pending,
@@ -284,7 +302,7 @@ public class SduiEngine(
         if (response.code != HttpURLConnection.HTTP_OK || json == null) {
             throw SduiException("HTTP ${response.code}: ${response.message}", response.code)
         }
-        metrics.totalBytesReceived.addAndGet(json.toByteArray().size)
+        metrics.totalBytesReceived.addAndGet(utf8Length(json))
         metrics.cacheMisses.incrementAndGet()
 
         val etag = if (config.enableEtagSupport) response.header("ETag") else null

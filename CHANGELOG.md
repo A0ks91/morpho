@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- `SduiEngine` counts the received layout's bytes without copying it: the metric used `json.toByteArray().size`, which allocated a copy of the whole layout on every fetch just to read its size. The count is still the UTF-8 size, surrogate pairs included, and a test checks it against `toByteArray()` for ASCII, Arabic and an emoji.
+
 ### Fixed
 - The `layoutMargin`, `layoutMarginLeft`, `layoutMarginTop`, `layoutMarginRight`, `layoutMarginBottom`, `layoutMarginStart` and `layoutMarginEnd` attributes were documented as supported but did nothing on a first inflate: attributes are applied before a view has layout params, so the margins were written nowhere. The compiler now reads them into the layout params blueprint (a `layoutParams` entry still wins), so they work the first time. A start or end margin is now applied through the relative setters, so a right-to-left parent puts it on the other side instead of always on the left.
 
