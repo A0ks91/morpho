@@ -448,9 +448,16 @@ public object AndroidXmlImporter {
     private fun typeName(v: String): String {
         if (v.contains("@{")) return "binding expression"
         if (v == "true" || v == "false") return "boolean"
+        if (hasLeadingZero(v)) return "string"
         if (v.toIntOrNull() != null) return "int"
         if (v.any { it == '.' || it == 'e' || it == 'E' } && v.toDoubleOrNull() != null) return "number"
         return "string"
+    }
+
+    /** `007` or `02134` is text (a code, a zip), not the number 7: reading it as an int would drop the zeros. */
+    private fun hasLeadingZero(v: String): Boolean {
+        val d = if (v.startsWith("-")) 1 else 0
+        return v.length > d + 1 && v[d] == '0' && v[d + 1].isDigit()
     }
 
     private fun unescape(v: String): String {
@@ -625,6 +632,7 @@ public object AndroidXmlImporter {
             if (v == "false") return false
             val c = if (v.isEmpty()) ' ' else v[0]
             if (c.isDigit() || c == '-' || c == '.') {
+                if (hasLeadingZero(v)) return v
                 v.toIntOrNull()?.let { return it }
                 if (v.any { it == '.' || it == 'e' || it == 'E' }) {
                     v.toDoubleOrNull()?.let { d ->

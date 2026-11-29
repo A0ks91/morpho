@@ -187,4 +187,12 @@ class AndroidXmlVerifierTest {
         assertRejected("""<TextView $ns android:text="a < b" />""", "contains '<'")
         assertTrue(problems("""<TextView $ns android:text="a &lt; b" />""").isEmpty())
     }
+
+    @Test fun numbersWithLeadingZerosStayText() {
+        val attrs = AndroidXmlImporter.import("""<TextView $ns android:text="02134" android:tag="007" android:maxLines="2" android:alpha="0.5" />""").root.attributes!!
+        assertEquals("02134", attrs["text"])
+        assertEquals("007", attrs["tag"])
+        assertEquals(2, attrs["maxLines"])
+        assertEquals(0.5f, attrs["alpha"])
+    }
 }
