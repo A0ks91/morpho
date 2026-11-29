@@ -69,6 +69,19 @@ Full-tree BlueprintDiffer walk (five views in one card changed, 601 nodes): 212.
 | cache | DiskLayoutCache write (tiny entry, includes file IO) | 35.7 |
 | cache | DiskLayoutCache read | 6.1 |
 
+### Bindings (`BindingsBenchmark`)
+
+| case | median us/op |
+|---|---|
+| 300 views, 2 expressions each, first bind | 85.0 |
+| 300 views, first bind plus one 64-slot stack per view (what it did before) | 113.4 |
+| 300 views, rebindAll | 104.7 |
+| 100 views, 2 expressions each, first bind | 104.5 |
+| 100 views, rebindAll | 36.7 |
+| control, 300 cached expression lookups | 11.0 |
+
+Reading it: the evaluation stack was the binder's own per-bind allocation, so removing it is worth 28.4 us on 300 views in the same process. The first case measured in a process runs hotter than the same work later on (JIT), so compare cases inside one run, not across runs.
+
 ### Module delta (one-off run, synthetic 2 MB file, no real dex)
 Full 2,000,500 B, delta 61,437 B (about 33x smaller). Diff 10.6 ms, apply 0.76 ms.
 Layout patches (text only, separate from modules): 140 B against 121,793 B for a full resend.

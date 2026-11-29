@@ -143,6 +143,25 @@ private class ViewDataBinderImpl : PropertyObserver {
     private var removeVmObserver: (() -> Unit)? = null
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
+    /**
+     * One evaluation stack for the binder instead of one per bound view: a screen of 300 bound views
+     * used to allocate 300 arrays of 64 slots on every bind. Reused only when nothing above is
+     * evaluating, so a rebind triggered from inside a property setter still gets its own stack.
+     */
+    private val evalStack = arrayOfNulls<Any?>(STACK_SIZE)
+    private var evaluating = false
+
+    private inline fun <T> withStack(block: (Array<Any?>) -> T): T {
+        val outer = !evaluating
+        val stack = if (outer) evalStack else arrayOfNulls<Any?>(STACK_SIZE)
+        if (outer) evaluating = true
+        try {
+            return block(stack)
+        } finally {
+            if (outer) evaluating = false
+        }
+    }
+
     fun close() {
         removeVmObserver?.invoke()
         removeVmObserver = null
@@ -166,7 +185,7 @@ private class ViewDataBinderImpl : PropertyObserver {
     ) {
         val set = BindingSet(expressions, attrIds)
         active[WeakViewKey(view)] = set
-        applyBindings(view, set, arrayOfNulls(STACK_SIZE))
+        withStack { applyBindings(view, set, it) }
     }
 
     private fun applyBindings(
@@ -230,13 +249,14 @@ private class ViewDataBinderImpl : PropertyObserver {
     }
 
     fun rebindAll() {
-        val stack = arrayOfNulls<Any?>(STACK_SIZE)
-        // One pass: apply live bindings, sweep keys whose views were collected.
-        val iter = active.entries.iterator()
-        while (iter.hasNext()) {
-            val entry = iter.next()
-            val view = entry.key.view
-            if (view == null) iter.remove() else applyBindings(view, entry.value, stack)
+        withStack { stack ->
+            // One pass: apply live bindings, sweep keys whose views were collected.
+            val iter = active.entries.iterator()
+            while (iter.hasNext()) {
+                val entry = iter.next()
+                val view = entry.key.view
+                if (view == null) iter.remove() else applyBindings(view, entry.value, stack)
+            }
         }
     }
 

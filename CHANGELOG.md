@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- Bindings reuse one evaluation stack per binder instead of allocating a 64-slot array for every bound view. On 300 views with two expressions each, a first bind takes 85.0 us against 113.4 us when every bind allocates its own stack, measured in one process (median of 31 rounds); rebindAll is unchanged because it already used a single stack. A rebind triggered from inside a property setter still gets its own stack, so the behaviour is identical.
+
 ### Added
 - `examples/` holds one screen written five ways: plain Android XML, typed XML, MorphoML, JSON and MRPH binary, plus a broken layout next to the problems the verifier reports for it, and the conversion commands. `ExamplesTest` loads every format and fails if they stop producing the same tree, and checks the committed MorphoML and binary against the writers. Linked from README.
 
