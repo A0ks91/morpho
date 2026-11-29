@@ -48,13 +48,27 @@ Morpho.inflateAsync(container, stream, cacheKey = "home", viewModel = vm) { view
 MorphoLayout(json, viewModel = vm, loading = { ... }, failed = { ... })
 ```
 
-There is also a native Compose renderer for a growing subset (Column, Row, Box, Scroll, Text, Button, TextField, CheckBox, Switch, Slider, Spacer, Image) that draws real composables instead of hosting Views:
+There is also a native Compose renderer that draws real composables instead of hosting Views. It covers the framework, AppCompat and Material types: Column, Row, Box, Scroll, LazyColumn/LazyRow, Text, Button, TextField, CheckBox, Switch, Slider, Spacer, Image, Card, Chip, ChipGroup, TabLayout, TextInputLayout, CircularProgressIndicator, ViewPager, WebView, ConstraintLayout, CoordinatorLayout, the AppCompat variants and more:
 
 ```kotlin
 MorphoNative(json, onAction = { action -> /* button clicks */ })
 ```
 
 Dependency injection: `Morpho` is a static facade over a `MorphoEngine`. Create your own `MorphoEngine(dispatchers, parser, compiler)` for tests or when you want no global state.
+
+## Resources
+
+Layouts refer to app resources by name: `"@color/brand"`, `"@drawable/logo"`, `"@string/title"`, `"@dimen/pad"`, `"@layout/row"` and theme attributes as `"?attr/colorPrimary"`. Resolution has two modes:
+
+```kotlin
+// Recommended: ship your resource ids as a table so lookup is a map read, no reflection.
+MorphoResources.register(ResourceTable.parse(readRtxt(context).split('\n').toTypedArray()))
+
+MorphoResources.strict = true   // unknown name -> id 0 instead of a getIdentifier fallback
+MorphoResources.resetLookup()   // back to the default lookup (tests, multi-module hosts)
+```
+
+Without a table, Morpho resolves names through `Resources.getIdentifier` (and the `android` package), which is slower but needs no setup. Any package works: `"@com.other.app:color/brand"` and `?attr/` theme attributes resolve through the host's resources, and the Compose renderer uses the same resolver, so one setup covers both paths. `ResourceLookup` is the interface if you want your own resolution.
 
 ## Layout formats
 
@@ -158,7 +172,7 @@ Two separate paths. Keep them separate.
 
 ## Command line
 
-`gradle :morpho-core:cliJar` writes `morpho-core/build/libs/morpho-cli.jar`; run it on a plain JVM: `java -jar morpho-cli.jar <command> <files>` with `import-xml`, `to-binary`, `to-text`, `delta`, `apply-delta`, `sha256`, `init`. `MorphoLinter` checks a layout ahead of time (unknown types and attributes, bad nesting, duplicate or colliding ids).
+`gradle :morpho-core:cliJar` writes `morpho-core/build/libs/morpho-cli.jar`; run it on a plain JVM: `java -jar morpho-cli.jar <command> <files>` with `import-xml`, `to-binary`, `to-text`, `delta`, `apply-delta`, `sha256`, `init`. `MorphoLinter` checks a layout ahead of time (unknown types and attributes, bad nesting, duplicate or colliding ids) for JSON, MorphoML and MRPH binary. Inflate itself also refuses two different ids that would share one View id, with a message naming both.
 
 ## Build-time tools
 
@@ -206,7 +220,8 @@ Not published yet. Nothing has run on a real device or in CI (see `docs/DEVICE_T
 
 ## Docs index
 
-- `docs/API_REFERENCE.md`: every public entry point, by area.
+- `docs/API_INDEX.md`: every public declaration in every module, generated from the code by a test.
+- `docs/API_REFERENCE.md`: every public entry point, by area, with how to use it.
 - `docs/SUPPORTED.md`: views and attributes, and what is deliberately out, with reasons.
 - `docs/COVERAGE.md`, `docs/COVERAGE_ATTRS.md`, `docs/COVERAGE_LAYOUT.md`: generated coverage tables (attributes read by each view type).
 - `docs/LANGUAGE.md` (MorphoML), `docs/XML_IMPORT.md`, `docs/BINARY.md`: layout formats.

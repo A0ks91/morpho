@@ -70,6 +70,9 @@ Registry for app-provided custom views.
 ### Attributes (core.render)
 `Attr` (`MorphoAttributes`) assigns stable integer ids to attribute names and events (`Attr.ON_CLICK` … `Attr.ON_REFRESH`) and registers custom names at runtime. `DirectAttributeSetters` applies the hot attributes without reflection. `MorphoTheme` resolves theme tokens; `MorphoResources` / `ResourceLookup` and `ResourcesBridge` resolve strings, colors and dimensions.
 
+### Resources (core.resource, core.render)
+`MorphoResources.register(ResourceTable.parse(chunks))` installs a resource id table (parsed from an R.txt-style dump) so `@color/x`, `@drawable/x`, `@string/x`, `@dimen/x`, `@layout/x` and `?attr/x` resolve by map read. `MorphoResources.strict = true` makes an unknown name resolve to 0 instead of falling back to `Resources.getIdentifier`. `MorphoResources.resetLookup()` restores the default. `ResourceLookup` is the pluggable interface, `ResourcesBridge` adapts a `Resources`-style bridge to it, and `ResourceTable` / `AndroidResourceIds` hold the parsed tables. The Compose renderer resolves through the same path.
+
 ## Parsing and compilation
 
 ### `LayoutParser` implementations (core.parser)
@@ -94,7 +97,7 @@ Registry for app-provided custom views.
 | `MorphoLayout(state, loading, failed)` / `MorphoLayout(json, ...)` | Host an inflated View tree in Compose, stateless or with a remembered state |
 | `MorphoLayout(json, viewModel, ...)` | Same, bound to a `MorphoViewModel` |
 | `rememberMorphoLayoutState(json)` | Hoistable layout state |
-| `MorphoNative(json, modifier, lists, onAction)` | Native Compose renderer: draws real composables for Column, Row, Box, Scroll, Text, Button, TextField, CheckBox, Switch, Slider, Spacer and Image. `NativeMapper` maps the layout tree to `NativeSpec`. Parser and mapper come from `LocalNativeLayoutParser` / `LocalNativeSpecMapper`; list data comes from the `lists` parameter (default `LocalMorphoLists`) |
+| `MorphoNative(json, modifier, lists, onAction)` | Native Compose renderer: draws real composables for the framework, AppCompat and Material types (Column, Row, Box, Scroll, LazyColumn/LazyRow, Text, Button, TextField, CheckBox, Switch, Slider, Spacer, Image, Card, Chip, ChipGroup, TabLayout, TextInputLayout, CircularProgressIndicator, ViewPager, WebView, ConstraintLayout, CoordinatorLayout and more). `NativeMapper` maps the layout tree to `NativeSpec`. Parser and mapper come from `LocalNativeLayoutParser` / `LocalNativeSpecMapper`; list data comes from the `lists` parameter (default `LocalMorphoLists`) |
 | `MorphoShimmerPlaceholder` | Opt-in animated placeholder, for example as the `placeholder` of `MorphoComposableLazy` |
 
 `MorphoComposeView` wraps Compose content inside a Morpho-inflated tree (`ComposeView` layout type).
