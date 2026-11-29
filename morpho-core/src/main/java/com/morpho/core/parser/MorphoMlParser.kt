@@ -47,10 +47,6 @@ public class MorphoMlParser : LayoutParser {
         // Only a source containing "@{" can produce a binding, so the search per value is skipped when it does not.
         private val bindingsPossible = s.indexOf("@{") >= 0
 
-        // Where identifier() stopped, so a positional argument is not scanned twice.
-        private var identEnd = 0
-        private var identHash = 0
-
         // One lookup per distinct argument name instead of five set and map checks per argument.
         private val routes = HashMap<String, Route>(32)
 
@@ -116,8 +112,6 @@ public class MorphoMlParser : LayoutParser {
                 }
                 val start = i
                 val maybeName = if (peek() != '"') identifier() else null
-                val nameEnd = identEnd
-                val nameHash = identHash
                 skipSpaces()
                 if (maybeName != null && peek() == '=') {
                     i++
@@ -125,54 +119,53 @@ public class MorphoMlParser : LayoutParser {
                     b.put(maybeName, value(), valueDest)
                 } else {
                     // Positional argument: only the first one is allowed, it is the text.
-                    if (!first) {
-                        i = start
-                        fail("Only the first argument can be unnamed")
-                    }
-                    // The name characters are the start of the value: they are not scanned again.
-                    b.put("text", if (maybeName != null) value(start, nameEnd, nameHash, -1) else value(), valueDest)
+                    i = start
+                    if (!first) fail("Only the first argument can be unnamed")
+                    b.put("text", value(), valueDest)
                 }
                 first = false
             }
         }
 
-        private fun value(): Any = value(i, i, 0, -1)
-
-        /**
-         * Reads one value that starts at [start]. Scanning continues at [from]: a positional
-         * argument has already had its name characters scanned, so they are not scanned twice.
-         * [h0] and [colon0] are the hash and the first-colon offset of [start, from).
-         */
-        private fun value(
-            start: Int,
-            from: Int,
-            h0: Int,
-            colon0: Int,
-        ): Any {
+        private fun value(): Any {
             valueDest = EOF
             valueType = EOF
-            var body = from
-            var h = h0
-            var colon = colon0
-            // Marked value: destination, type, colon, then the value itself. A positional argument has
-            // already had its two marker letters scanned as a name, so the marker is read from [start]
-            // and the scan restarts after it.
-            if (start + 2 < s.length && s[start + 2] == ':' && s[start] in DESTINATIONS && s[start + 1] in TYPES) {
-                valueDest = s[start]
-                valueType = s[start + 1]
-                body = start + 3
-                if (body > from) {
-                    h = 0
-                    colon = -1
-                }
+            if (peek() == '"') return quoted()
+            if (i + 2 < s.length && s[i + 2] == ':' && s[i] in DESTINATIONS && s[i + 1] in TYPES) {
+                // Marked value: destination, type, colon, then the value itself.
+                valueDest = s[i]
+                valueType = s[i + 1]
+                val body = i + 3
                 i = body
-            } else {
-                i = from
+                if (peek() == '"') {
+                    if (valueType != 's') fail("A quoted value is a string, so type '$valueType' does not fit")
+                    return quoted()
+                }
+                var depth = 0
+                var h = 0
+                while (i < s.length) {
+                    val ch = s[i]
+                    if (ch == '{' && i > body && s[i - 1] == '@') {
+                        depth++
+                    } else if (ch == '}' && depth > 0) {
+                        depth--
+                    } else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || isSpace(ch))) {
+                        break
+                    }
+                    h = 31 * h + ch.code
+                    i++
+                }
+                if (depth != 0) fail("Missing '}' in binding expression")
+                if (i == body) fail("Expected a value after the type marker")
+                return when (valueType) {
+                    's' -> shared(body, i, h)
+                    'i' -> intAt(body, i)
+                    'f' -> s.substring(body, i).toFloatOrNull() ?: fail("'${s.substring(body, i)}' is not a valid float")
+                    else -> boolAt(body, i)
+                }
             }
-            if (peek() == '"') {
-                if (valueType != EOF && valueType != 's') fail("A quoted value is a string, so type '${valueType}' does not fit")
-                return quoted()
-            }
+            // Unmarked value: the original two scans, so hand-written documents read exactly as before.
+            val start = i
             var depth = 0
             while (i < s.length) {
                 val ch = s[i]
@@ -183,23 +176,11 @@ public class MorphoMlParser : LayoutParser {
                 } else if (depth == 0 && (ch == ',' || ch == ')' || ch == '(' || ch == '"' || isSpace(ch))) {
                     break
                 }
-                if (colon < 0 && ch == ':') colon = i - start
-                h = 31 * h + ch.code
                 i++
             }
             if (depth != 0) fail("Missing '}' in binding expression")
-            if (valueType != EOF) {
-                // Marked: the type is stated, so nothing is inferred and a mismatch is an error.
-                if (i == body) fail("Expected a value after the type marker")
-                return when (valueType) {
-                    's' -> shared(body, i, h)
-                    'i' -> intAt(body, i)
-                    'f' -> s.substring(body, i).toFloatOrNull() ?: fail("'${s.substring(body, i)}' is not a valid float")
-                    else -> boolAt(body, i)
-                }
-            }
             if (i == start) fail("Expected a value")
-            return word(start, i, h, colon)
+            return word(start, i)
         }
 
         private fun intAt(
@@ -304,8 +285,6 @@ public class MorphoMlParser : LayoutParser {
                 h = 31 * h + c.code
                 i++
             }
-            identEnd = i
-            identHash = h
             return if (i > start) shared(start, i, h) else null
         }
 
@@ -332,10 +311,15 @@ public class MorphoMlParser : LayoutParser {
         private fun word(
             start: Int,
             end: Int,
-            h: Int,
-            colon: Int,
         ): Any {
             val len = end - start
+            var h = 0
+            var colon = -1
+            for (k in start until end) {
+                val c = s[k]
+                if (c == ':' && colon < 0) colon = k - start
+                h = 31 * h + c.code
+            }
             if (colon in 3..5) return literal(s.substring(start, end), colon)
             val c0 = s[start]
             if (c0 in '0'..'9' || c0 == '-' || c0 == '.') {
