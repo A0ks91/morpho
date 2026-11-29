@@ -16,16 +16,30 @@ import java.util.concurrent.ConcurrentHashMap
         owner: Any,
         name: String,
     ): Int? {
-        val f =
-            cache.getOrPut(owner.javaClass to name) {
-                var c: Class<*>? = owner.javaClass
-                var found: Field? = null
-                while (c != null && found == null) {
-                    found = runCatching { c!!.getDeclaredField(name).also { it.isAccessible = true } }.getOrNull()
-                    c = c.superclass
-                }
-                found ?: missing
-            }
+        val f = field(owner, name)
         return if (f is Field) runCatching { f.getInt(owner) }.getOrNull() else null
+    }
+
+    private fun field(
+        owner: Any,
+        name: String,
+    ): Any =
+        cache.getOrPut(owner.javaClass to name) {
+            var c: Class<*>? = owner.javaClass
+            var found: Field? = null
+            while (c != null && found == null) {
+                found = runCatching { c!!.getDeclaredField(name).also { it.isAccessible = true } }.getOrNull()
+                c = c.superclass
+            }
+            found ?: missing
+        }
+
+    /** Same as [int] for a private boolean field. */
+    @com.morpho.annot.MorphoInternalApi public fun boolean(
+        owner: Any,
+        name: String,
+    ): Boolean? {
+        val f = field(owner, name)
+        return if (f is Field) runCatching { f.getBoolean(owner) }.getOrNull() else null
     }
 }

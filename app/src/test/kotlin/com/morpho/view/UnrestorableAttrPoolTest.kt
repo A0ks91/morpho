@@ -122,4 +122,18 @@ class UnrestorableAttrPoolTest {
         val text = inflate(LayoutNode(type = "TextView", attributes = mapOf("text" to "x", "tooltipText" to "tip")))
         assertFalse(PostChildrenAttrs.isUnpoolable(text))
     }
+
+    @Test fun anActiveBoldDefaultComesBackOnReset() {
+        fun bold(v: View): Boolean {
+            val menu = (v as com.google.android.material.navigation.NavigationBarView).menuView
+            return com.morpho.view.adapter.PrivateField.boolean(menu, "itemTextAppearanceActiveBoldEnabled")!!
+        }
+        val first = inflate(LayoutNode(type = "BottomNavigationView"))
+        val original = bold(first)
+        ViewPool.release("BottomNavigationView", first)
+        val used = inflate(LayoutNode(type = "BottomNavigationView", attributes = mapOf("itemTextAppearanceActiveBoldEnabled" to !original)))
+        assertEquals(!original, bold(used))
+        ViewPool.release("BottomNavigationView", used)
+        assertEquals("the theme default, not a hard-coded false", original, bold(ViewPool.acquire(context, "BottomNavigationView")!!))
+    }
 }

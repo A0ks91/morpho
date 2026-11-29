@@ -300,9 +300,9 @@ import com.morpho.core.render.Attr
                 Attr.SW_TICK_VISIBILITY_MODE,
                 named(
                     mapOf(
-                        "autolimit" to 0,
-                        "autohide" to 1,
-                        "hidden" to 2,
+                        "autolimit" to TICK_AUTO_LIMIT,
+                        "autohide" to TICK_AUTO_HIDE,
+                        "hidden" to TICK_HIDDEN,
                     ),
                 ),
                 { it.tickVisibilityMode },
@@ -427,9 +427,9 @@ import com.morpho.core.render.Attr
                 Attr.SW_TICK_VISIBILITY_MODE,
                 named(
                     mapOf(
-                        "autolimit" to 0,
-                        "autohide" to 1,
-                        "hidden" to 2,
+                        "autolimit" to TICK_AUTO_LIMIT,
+                        "autohide" to TICK_AUTO_HIDE,
+                        "hidden" to TICK_HIDDEN,
                     ),
                 ),
                 { it.tickVisibilityMode },
@@ -586,10 +586,10 @@ import com.morpho.core.render.Attr
                 Attr.CHECKED_ICON_GRAVITY,
                 named(
                     mapOf(
-                        "topstart" to 8388659,
-                        "topend" to 8388661,
-                        "bottomstart" to 8388691,
-                        "bottomend" to 8388693,
+                        "topstart" to (android.view.Gravity.TOP or android.view.Gravity.START),
+                        "topend" to (android.view.Gravity.TOP or android.view.Gravity.END),
+                        "bottomstart" to (android.view.Gravity.BOTTOM or android.view.Gravity.START),
+                        "bottomend" to (android.view.Gravity.BOTTOM or android.view.Gravity.END),
                     ),
                 ),
                 { it.checkedIconGravity },
@@ -692,7 +692,8 @@ import com.morpho.core.render.Attr
             row<NavigationBarView, Boolean>(
                 Attr.ITEM_ACTIVE_BOLD,
                 flag,
-                { false },
+                // The default depends on the theme (Material 3 bars are bold when active), so read the real flag.
+                { (it.menuView as? com.google.android.material.navigation.NavigationBarMenuView)?.let { m -> PrivateField.boolean(m, "itemTextAppearanceActiveBoldEnabled") } },
                 { v, x -> v.setItemTextAppearanceActiveBoldEnabled(x) },
             ),
             row<NavigationBarView, Int>(Attr.ITEM_ICON_GRAVITY, named(mapOf("top" to 0, "start" to 1)), { it.itemIconGravity }, { v, x ->
@@ -702,7 +703,11 @@ import com.morpho.core.render.Attr
             row<NavigationRailView, Int>(
                 Attr.MENU_GRAVITY,
                 named(
-                    mapOf("top" to 49, "center" to 17, "bottom" to 81),
+                    mapOf(
+                        "top" to (android.view.Gravity.CENTER_HORIZONTAL or android.view.Gravity.TOP),
+                        "center" to android.view.Gravity.CENTER,
+                        "bottom" to (android.view.Gravity.CENTER_HORIZONTAL or android.view.Gravity.BOTTOM),
+                    ),
                 ),
                 { it.menuGravity },
                 { v, x ->
@@ -749,14 +754,8 @@ import com.morpho.core.render.Attr
                 v.collapsedTitleGravity =
                     x
             }),
-            row<CollapsingToolbarLayout, Int>(Attr.CTL_EXPANDED_TITLE_TEXT_SIZE, int, { it.expandedTitleTextSize.toInt() }, { v, x ->
-                v.expandedTitleTextSize =
-                    x.toFloat()
-            }),
-            row<CollapsingToolbarLayout, Int>(Attr.CTL_COLLAPSED_TITLE_TEXT_SIZE, int, { it.collapsedTitleTextSize.toInt() }, { v, x ->
-                v.collapsedTitleTextSize =
-                    x.toFloat()
-            }),
+            row<CollapsingToolbarLayout, Int>(Attr.CTL_EXPANDED_TITLE_TEXT_SIZE, int, { null }, { v, x -> v.expandedTitleTextSize = x.toFloat() }, snapshot = { it.expandedTitleTextSize }, revert = { v, o -> if (o is Float) v.expandedTitleTextSize = o }),
+            row<CollapsingToolbarLayout, Int>(Attr.CTL_COLLAPSED_TITLE_TEXT_SIZE, int, { null }, { v, x -> v.collapsedTitleTextSize = x.toFloat() }, snapshot = { it.collapsedTitleTextSize }, revert = { v, o -> if (o is Float) v.collapsedTitleTextSize = o }),
             row<CollapsingToolbarLayout, Int>(Attr.CTL_CONTENT_SCRIM, color, { 0 }, { v, x -> v.setContentScrimColor(x) }, {
                 it.contentScrim =
                     null
@@ -1007,6 +1006,7 @@ private fun searchBarStroke(
 // Slider tick visibility modes (BaseSlider.TICK_VISIBILITY_AUTO_LIMIT = 0, TICK_VISIBILITY_HIDDEN = 2). The old boolean accessors are deprecated in favour of the mode.
 private const val TICK_AUTO_LIMIT = com.google.android.material.slider.TickVisibilityMode.TICK_VISIBILITY_AUTO_LIMIT
 private const val TICK_HIDDEN = com.google.android.material.slider.TickVisibilityMode.TICK_VISIBILITY_HIDDEN
+private const val TICK_AUTO_HIDE = com.google.android.material.slider.TickVisibilityMode.TICK_VISIBILITY_AUTO_HIDE
 
 // The password-toggle tint has no non-deprecated setter: setEndIconTintList tints whichever end icon is showing, not only the toggle.
 // The deprecated pair stays, isolated here so the suppression covers two calls and nothing else.
