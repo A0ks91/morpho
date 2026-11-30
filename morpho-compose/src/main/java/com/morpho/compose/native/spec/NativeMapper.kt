@@ -639,6 +639,12 @@ public object NativeMapper {
                     switchPaddingDp = dp(a["switchPadding"]),
                     textOn = a["textOn"]?.toString().orEmpty(),
                     textOff = a["textOff"]?.toString().orEmpty(),
+                    showText = a["showText"] == true || a["showText"] == "true",
+                    switchTextOn = a["switchTextOn"]?.toString().orEmpty(),
+                    switchTextOff = a["switchTextOff"]?.toString().orEmpty(),
+                    switchMinWidthDp = dp(a["switchMinWidth"]),
+                    thumbTextPaddingDp = dp(a["thumbTextPadding"]),
+                    splitTrack = a["splitTrack"] == true || a["splitTrack"] == "true",
                 )
             "SeekBar", "AppCompatSeekBar", "Slider" -> {
                 val from = dp(a["valueFrom"])

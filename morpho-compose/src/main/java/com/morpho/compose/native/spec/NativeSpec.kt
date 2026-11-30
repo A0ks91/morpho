@@ -317,6 +317,16 @@ public sealed interface NativeSpec {
         /** `textOn` / `textOff`: the label while checked / unchecked (empty = use [text]). */
         val textOn: String = "",
         val textOff: String = "",
+        /** `showText` draws `switchTextOn` / `switchTextOff` inside the track, beside the thumb. */
+        val showText: Boolean = false,
+        val switchTextOn: String = "",
+        val switchTextOff: String = "",
+        /** `switchMinWidth` in dp; 0 = Material's default. */
+        val switchMinWidthDp: Float = 0f,
+        /** `thumbTextPadding`: gap between the thumb and the in-track text in dp; 0 = 8dp. */
+        val thumbTextPaddingDp: Float = 0f,
+        /** `splitTrack`: the track is drawn as two halves that stop at the thumb instead of one bar behind it. */
+        val splitTrack: Boolean = false,
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */

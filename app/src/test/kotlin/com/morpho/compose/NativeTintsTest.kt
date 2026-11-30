@@ -171,6 +171,26 @@ class NativeTintsTest {
         assertTrue((inner(spec("Slider", mapOf())) as NativeSpec.Slider).look.isDefault)
     }
 
+    @Test fun switchTrackTextAttrsAreMapped() {
+        val sw =
+            inner(
+                spec(
+                    "MaterialSwitch",
+                    mapOf(
+                        "showText" to "true", "switchTextOn" to "ON", "switchTextOff" to "OFF",
+                        "switchMinWidth" to "80dp", "thumbTextPadding" to "12dp", "splitTrack" to "true",
+                    ),
+                ),
+            ) as NativeSpec.Switch
+        assertTrue(sw.showText)
+        assertEquals("ON", sw.switchTextOn)
+        assertEquals("OFF", sw.switchTextOff)
+        assertEquals(80f, sw.switchMinWidthDp, 0.01f)
+        assertEquals(12f, sw.thumbTextPaddingDp, 0.01f)
+        assertTrue(sw.splitTrack)
+        assertTrue(!(inner(spec("MaterialSwitch", mapOf())) as NativeSpec.Switch).showText)
+    }
+
     @Test fun hintMaxLinesIsMapped() {
         val f = inner(spec("TextInputLayout", mapOf("hint" to "h", "hintMaxLines" to "2"))) as NativeSpec.TextField
         assertEquals(2, f.hintMaxLines)

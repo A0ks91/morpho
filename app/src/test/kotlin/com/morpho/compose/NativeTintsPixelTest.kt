@@ -221,6 +221,16 @@ class NativeTintsPixelTest {
         assertTrue("24dp track $n px", n > 1500)
     }
 
+    @Test fun switchShowTextDrawsTheFullTrack() {
+        val n = countOf("""{"type":"MaterialSwitch","attributes":{"checked":true,"showText":true,"switchTextOn":"ON","trackTint":"#FF0000"}}""", 0xFFFF0000.toInt())
+        assertTrue("full track $n px", n > 1000)
+    }
+
+    @Test fun switchSplitTrackLeavesAGapAtTheThumb() {
+        val n = countOf("""{"type":"MaterialSwitch","attributes":{"checked":true,"showText":true,"switchTextOn":"ON","splitTrack":true,"trackTint":"#FF0000"}}""", 0xFFFF0000.toInt())
+        assertTrue("split track $n px", n in 100..1000)
+    }
+
     @Test fun switchThumbIconIsDrawnInItsTint() {
         val r = painted("""{"type":"MaterialSwitch","attributes":{"checked":true,"thumbIcon":"@drawable/morpho_test_square","thumbIconTint":"#FF00FF","thumbIconSize":"16dp"}}""", 0xFFFF00FF.toInt())
         assertTrue(r.toString(), r.values.all { it })

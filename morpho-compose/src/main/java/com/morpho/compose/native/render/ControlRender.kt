@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
@@ -687,7 +688,12 @@ internal fun RenderSwitch(
     Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         var checked by remember(spec) { mutableStateOf(spec.checked) }
         val t = rememberTints(spec.tints)
-        androidx.compose.material3.Switch(
+        if (spec.showText) {
+            SwitchWithTrackText(spec, checked, t) { next ->
+                checked = next
+                spec.action?.let { a -> onAction("$a:$next") }
+            }
+        } else androidx.compose.material3.Switch(
             colors =
                 androidx.compose.material3.SwitchDefaults.colors(
                     checkedThumbColor = t["thumb"] ?: androidx.compose.ui.graphics.Color.Unspecified,
@@ -717,6 +723,63 @@ internal fun RenderSwitch(
             if (spec.switchPaddingDp > 0f) androidx.compose.foundation.layout.Spacer(Modifier.width(spec.switchPaddingDp.dp))
             Text(label)
         }
+    }
+}
+
+/**
+ * A switch with `showText`: the Material Switch has no in-track text, so the track, thumb and text are drawn
+ * by hand. [splitTrack] draws the track as two halves that stop at the thumb instead of one bar behind it.
+ */
+@Composable
+private fun SwitchWithTrackText(
+    spec: NativeSpec.Switch,
+    checked: Boolean,
+    t: Map<String, androidx.compose.ui.graphics.Color>,
+    onToggle: (Boolean) -> Unit,
+) {
+    val d = androidx.compose.material3.SwitchDefaults.colors()
+    val trackColor = t["track"] ?: if (checked) d.checkedTrackColor else d.uncheckedTrackColor
+    val thumbColor = t["thumb"] ?: if (checked) d.checkedThumbColor else d.uncheckedThumbColor
+    val textColor = if (checked) androidx.compose.material3.MaterialTheme.colorScheme.onPrimary else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+    val width = (if (spec.switchMinWidthDp > 0f) spec.switchMinWidthDp else 64f).dp
+    val pad = (if (spec.thumbTextPaddingDp > 0f) spec.thumbTextPaddingDp else 8f).dp
+    val label = if (checked) spec.switchTextOn else spec.switchTextOff
+    val thumbX by androidx.compose.animation.core.animateDpAsState(if (checked) width - 30.dp else 6.dp, label = "switchThumb")
+    Box(
+        Modifier
+            .width(width)
+            .height(32.dp)
+            .clickable(enabled = spec.enabled) { onToggle(!checked) },
+    ) {
+        if (spec.splitTrack) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val hh = size.height
+                val edge = thumbX.toPx() + 12.dp.toPx()
+                trackSegment(0f, edge - 14.dp.toPx(), trackColor, hh / 2f, hh / 2f)
+                trackSegment(edge + 14.dp.toPx(), size.width, trackColor, hh / 2f, hh / 2f)
+            }
+        } else {
+            Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(trackColor))
+        }
+        if (label.isNotEmpty()) {
+            Text(
+                label,
+                color = textColor,
+                fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp),
+                maxLines = 1,
+                modifier =
+                    (if (checked) Modifier.align(androidx.compose.ui.Alignment.CenterStart).padding(start = pad) else Modifier.align(androidx.compose.ui.Alignment.CenterEnd).padding(end = pad))
+                        .widthIn(max = width - 34.dp),
+            )
+        }
+        Box(
+            Modifier
+                .align(androidx.compose.ui.Alignment.CenterStart)
+                .offset(x = thumbX)
+                .size(24.dp)
+                .shadow(1.dp, androidx.compose.foundation.shape.CircleShape)
+                .background(thumbColor, androidx.compose.foundation.shape.CircleShape),
+        )
     }
 }
 
