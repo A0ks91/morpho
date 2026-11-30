@@ -495,7 +495,22 @@ public sealed interface NativeSpec {
         val staticStates: Set<String> = emptySet(),
         /** `layoutDirection` attr: forces LTR or RTL for this view and its subtree. */
         val direction: Direction = Direction.INHERIT,
+        /** `rotation`, `rotationX`, `rotationY` (degrees), `scaleX`, `scaleY`, `translationX`, `translationY` (dp); pivot in dp, NaN = centre. */
+        val rotation: Float = 0f,
+        val rotationX: Float = 0f,
+        val rotationY: Float = 0f,
+        val scaleX: Float = 1f,
+        val scaleY: Float = 1f,
+        val translationXDp: Float = 0f,
+        val translationYDp: Float = 0f,
+        val pivotXDp: Float = Float.NaN,
+        val pivotYDp: Float = Float.NaN,
+        /** `translationZ` (dp) adds to the elevation shadow. */
+        val translationZDp: Float = 0f,
     ) {
+        val hasTransform: Boolean
+            get() = rotation != 0f || rotationX != 0f || rotationY != 0f || scaleX != 1f || scaleY != 1f || translationXDp != 0f || translationYDp != 0f
+
         val isDefault: Boolean get() = this === DEFAULT || this == DEFAULT
 
         private companion object {

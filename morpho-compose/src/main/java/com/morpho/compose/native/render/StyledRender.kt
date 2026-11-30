@@ -24,6 +24,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 
@@ -57,6 +59,23 @@ internal fun RenderStyled(
     if (st.minHeightDp > 0f || st.maxHeightDp > 0f) {
         sm = sm.heightIn(min = st.minHeightDp.dp, max = if (st.maxHeightDp > 0f) st.maxHeightDp.dp else androidx.compose.ui.unit.Dp.Unspecified)
     }
+    if (st.hasTransform) {
+        sm =
+            sm.graphicsLayer {
+                rotationZ = st.rotation
+                rotationX = st.rotationX
+                rotationY = st.rotationY
+                scaleX = st.scaleX
+                scaleY = st.scaleY
+                translationX = st.translationXDp * density
+                translationY = st.translationYDp * density
+                transformOrigin =
+                    TransformOrigin(
+                        if (st.pivotXDp.isNaN() || size.width == 0f) 0.5f else st.pivotXDp * density / size.width,
+                        if (st.pivotYDp.isNaN() || size.height == 0f) 0.5f else st.pivotYDp * density / size.height,
+                    )
+            }
+    }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val shape =
         remember(st.cornerDp, st.cornerFamily, st.cornerSizesDp, st.shapeStyle) {
@@ -77,7 +96,7 @@ internal fun RenderStyled(
                 androidx.compose.ui.graphics.RectangleShape
             }
         }
-    if (st.elevationDp > 0f) sm = sm.shadow(st.elevationDp.dp, shape)
+    if (st.elevationDp + st.translationZDp > 0f) sm = sm.shadow((st.elevationDp + st.translationZDp).dp, shape)
     var pressed = false
     var focused = false
     if (st.stateBackgrounds.containsKey("pressed")) {

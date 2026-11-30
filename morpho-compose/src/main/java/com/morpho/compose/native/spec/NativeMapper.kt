@@ -65,6 +65,16 @@ public object NativeMapper {
                             if (a["checked"] == true || a["checked"] == "true") add("checked")
                         }
                     },
+                rotation = num(a["rotation"], 0f),
+                rotationX = num(a["rotationX"], 0f),
+                rotationY = num(a["rotationY"], 0f),
+                scaleX = num(a["scaleX"], 1f),
+                scaleY = num(a["scaleY"], 1f),
+                translationXDp = dp(a["translationX"]),
+                translationYDp = dp(a["translationY"]),
+                pivotXDp = if (a["transformPivotX"] == null) Float.NaN else dp(a["transformPivotX"]),
+                pivotYDp = if (a["transformPivotY"] == null) Float.NaN else dp(a["transformPivotY"]),
+                translationZDp = dp(a["translationZ"]),
                 direction =
                     when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
                         "rtl" -> NativeSpec.Direction.RTL
@@ -140,7 +150,7 @@ public object NativeMapper {
         buildSet {
             addAll(
                 listOf(
-                    "background", "cardBackgroundColor", "alpha", "visibility", "width", "height", "weight", "minWidth", "minHeight", "maxWidth", "maxHeight",
+                    "background", "cardBackgroundColor", "alpha", "rotation", "rotationX", "rotationY", "scaleX", "scaleY", "translationX", "translationY", "translationZ", "transformPivotX", "transformPivotY", "visibility", "width", "height", "weight", "minWidth", "minHeight", "maxWidth", "maxHeight",
                     "margin", "marginHorizontal", "marginVertical", "marginStart", "marginEnd", "marginLeft",
                     "marginTop", "marginRight", "marginBottom", "padding", "paddingHorizontal", "paddingVertical",
                     "paddingStart", "paddingEnd", "paddingLeft", "paddingTop", "paddingRight", "paddingBottom",
@@ -808,6 +818,14 @@ public object NativeMapper {
     }
 
     /** "16", "16dp", "16sp", 16 -> 16f. Anything else, including NaN and Infinity, -> 0f. */
+    private fun num(
+        v: Any?,
+        default: Float,
+    ): Float {
+        val f = if (v is Number) v.toFloat() else (v as? String)?.trim()?.removeSuffix("deg")?.toFloatOrNull()
+        return if (f != null && f.isFinite()) f else default
+    }
+
     @com.morpho.annot.MorphoInternalApi public fun dp(v: Any?): Float {
         val raw =
             if (v is Number) {
