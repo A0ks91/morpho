@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 
@@ -376,7 +377,7 @@ internal fun RenderTextField(
                 androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
                     val msg = spec.error ?: spec.helper
                     val msgColor = if (spec.error != null) t["errorText"] else t["helperText"]
-                    if (msg != null) AppearText(msg, spec.appearances[if (spec.error != null) "error" else "helper"], msgColor ?: androidx.compose.ui.graphics.Color.Unspecified, Modifier.weight(1f))
+                    if (msg != null) AppearText(msg, spec.appearances[if (spec.error != null) "error" else "helper"], msgColor ?: androidx.compose.ui.graphics.Color.Unspecified, Modifier.weight(1f).let { if (spec.error != null && spec.errorLabel.isNotEmpty()) it.semantics { contentDescription = spec.errorLabel } else it })
                     if (spec.counterMax > 0) {
                         if (msg == null) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                         AppearText("${value.length} / ${spec.counterMax}", spec.appearances["counter"], t["counter"] ?: androidx.compose.ui.graphics.Color.Unspecified)
@@ -394,6 +395,15 @@ internal fun RenderTextField(
         }
     val trailing: (@Composable () -> Unit)? =
         when {
+            spec.error != null && spec.errorIcon.isNotEmpty() -> {
+                {
+                    val et = spec.tints["errorIcon"]
+                    RenderImage(
+                        NativeSpec.Image(drawableName = spec.errorIcon, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(et), tintRef = NativeMapper.ref(et)),
+                        Modifier.testTag("error-icon").let { if (spec.errorIconDescription.isNotEmpty()) it.semantics { contentDescription = spec.errorIconDescription } else it },
+                    )
+                }
+            }
             (spec.search || spec.clearText) && value.isNotEmpty() -> {
                 {
                     FieldIcon(
@@ -462,7 +472,7 @@ internal fun RenderTextField(
                     unfocusedLabelColor = hint, disabledLabelColor = hint,
                     focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
                     focusedIndicatorColor = t["stroke"] ?: u, unfocusedIndicatorColor = t["stroke"] ?: u, errorIndicatorColor = t["errorStroke"] ?: u,
-                    cursorColor = t["cursor"] ?: u,
+                    cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
                     focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
                     focusedLeadingIconColor = u, focusedTrailingIconColor = u,
                 ),
@@ -480,7 +490,7 @@ internal fun RenderTextField(
                     unfocusedLabelColor = hint, disabledLabelColor = hint,
                     focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
                     focusedBorderColor = t["stroke"] ?: u, unfocusedBorderColor = t["stroke"] ?: u, errorBorderColor = t["errorStroke"] ?: u,
-                    cursorColor = t["cursor"] ?: u,
+                    cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
                     focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
                 )
             }
@@ -500,7 +510,7 @@ internal fun RenderTextField(
             maxLines = maxLines,
             visualTransformation = visual,
             interactionSource = source,
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(if (t["cursor"] != null) t["cursor"]!! else androidx.compose.material3.MaterialTheme.colorScheme.primary),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(if (spec.error != null && t["errorCursor"] != null) t["errorCursor"]!! else if (t["cursor"] != null) t["cursor"]!! else androidx.compose.material3.MaterialTheme.colorScheme.primary),
             decorationBox = { inner ->
                 androidx.compose.material3.OutlinedTextFieldDefaults.DecorationBox(
                     value = value,
@@ -554,7 +564,7 @@ internal fun RenderTextField(
                         unfocusedLabelColor = hint, disabledLabelColor = hint,
                         focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
                         focusedBorderColor = t["stroke"] ?: u, unfocusedBorderColor = t["stroke"] ?: u, errorBorderColor = t["errorStroke"] ?: u,
-                        cursorColor = t["cursor"] ?: u,
+                        cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
                         focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
                     )
                 },

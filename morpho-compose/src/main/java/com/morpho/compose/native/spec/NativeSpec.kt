@@ -210,6 +210,9 @@ public sealed interface NativeSpec {
         /** `startIconDrawable` and `endIconDrawable` names; `endIconMode` clear_text turns the end icon into a clear button. */
         val startIcon: String = "",
         val endIcon: String = "",
+        val errorIcon: String = "",
+        val errorIconDescription: String = "",
+        val errorLabel: String = "",
         val clearText: Boolean = false,
         /** Box and text colours by role (`#hex`, `@color/x`, `?attr/x`): container, stroke, errorStroke, cursor, counter, errorText, helperText, prefix, suffix, placeholder, icon. */
         val tints: Map<String, String> = emptyMap(),

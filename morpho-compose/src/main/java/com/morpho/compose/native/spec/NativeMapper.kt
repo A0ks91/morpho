@@ -814,6 +814,9 @@ public object NativeMapper {
                     placeholder = a["placeholderText"]?.toString()?.takeIf { it.isNotEmpty() },
                     startIcon = drawableName(a["startIconDrawable"]),
                     endIcon = drawableName(a["endIconDrawable"]),
+                    errorIcon = drawableName(a["errorIconDrawable"]),
+                    errorIconDescription = a["errorContentDescription"]?.toString().orEmpty(),
+                    errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
                     clearText = a["endIconMode"]?.toString() == "clear_text",
                     tints =
                         tints(
@@ -821,7 +824,7 @@ public object NativeMapper {
                             "boxBackgroundColor" to "container", "boxStrokeColor" to "stroke", "boxStrokeErrorColor" to "errorStroke",
                             "cursorColor" to "cursor", "counterTextColor" to "counter", "errorTextColor" to "errorText",
                             "helperTextTextColor" to "helperText", "prefixTextColor" to "prefix", "suffixTextColor" to "suffix",
-                            "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon",
+                            "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon", "errorIconTint" to "errorIcon", "cursorErrorColor" to "errorCursor",
                         ) + (tints(fa, "cursorColor" to "cursor")),
                     appearances =
                         mapOf(

@@ -275,4 +275,13 @@ class NativeTintsTest {
         assertEquals("#FF0000", c.titleColor)
         assertEquals(false, (inner(spec("CollapsingToolbarLayout", mapOf("title" to "x", "titleEnabled" to "false"))) as NativeSpec.CollapsingToolbar).titleEnabled)
     }
+
+    @Test fun errorAttrsReachTheTextInputSpec() {
+        val t = inner(spec("TextInputLayout", mapOf("errorText" to "bad", "errorIconDrawable" to "@drawable/morpho_test_square", "errorIconTint" to "#FF00FF", "errorContentDescription" to "oops", "errorAccessibilityLabel" to "Error: bad", "cursorErrorColor" to "#00FF00"))) as NativeSpec.TextField
+        assertEquals("morpho_test_square", t.errorIcon)
+        assertEquals("oops", t.errorIconDescription)
+        assertEquals("Error: bad", t.errorLabel)
+        assertEquals("#FF00FF", t.tints["errorIcon"])
+        assertEquals("#00FF00", t.tints["errorCursor"])
+    }
 }

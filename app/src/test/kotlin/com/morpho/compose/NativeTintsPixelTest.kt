@@ -399,4 +399,14 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertEquals(20f, b.top.value, 1f)
         assertTrue((b.bottom - b.top).value > 30f)
     }
+
+    private fun errorIconCount(err: String) = countOf("""{"type":"TextInputLayout","attributes":{"hint":"h"$err,"errorIconDrawable":"@drawable/morpho_test_square","errorIconTint":"#FF00FF"},"layoutParams":{"width":"200dp"}}""", 0xFFFF00FF.toInt())
+
+    @Test fun errorIconShowsWhenTheFieldHasAnError() {
+        assertTrue(errorIconCount(",\"errorText\":\"bad\"") > 20)
+    }
+
+    @Test fun errorIconIsHiddenWithoutAnError() {
+        org.junit.Assert.assertEquals(0, errorIconCount(""))
+    }
 }
