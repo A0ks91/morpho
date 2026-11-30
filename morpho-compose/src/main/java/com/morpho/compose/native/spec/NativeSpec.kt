@@ -565,6 +565,19 @@ public sealed interface NativeSpec {
         val pivotYDp: Float = Float.NaN,
         /** `translationZ` (dp) adds to the elevation shadow. */
         val translationZDp: Float = 0f,
+        /** `clipChildren`/`clipToOutline` true: clip the content to the view bounds or its shape. Unset keeps Compose's default (no clip). */
+        val clip: Boolean = false,
+        /** `focusable` true: the view takes keyboard focus. */
+        val focusable: Boolean = false,
+        /** `clickable` true: the view takes taps, and runs [clickAction] (the `onClick` action) when there is one. */
+        val clickable: Boolean = false,
+        val clickAction: String? = null,
+        /** `foreground` colour drawn over the content, in the view's shape. */
+        val foregroundArgb: Int? = null,
+        val foregroundRef: String? = null,
+        /** `backgroundTint` colour replacing the background colour (kept in alpha), for views whose own spec does not use it. */
+        val backgroundTintArgb: Int? = null,
+        val backgroundTintRef: String? = null,
     ) {
         val hasTransform: Boolean
             get() = rotation != 0f || rotationX != 0f || rotationY != 0f || scaleX != 1f || scaleY != 1f || translationXDp != 0f || translationYDp != 0f

@@ -75,6 +75,14 @@ public object NativeMapper {
                 pivotXDp = if (a["transformPivotX"] == null) Float.NaN else dp(a["transformPivotX"]),
                 pivotYDp = if (a["transformPivotY"] == null) Float.NaN else dp(a["transformPivotY"]),
                 translationZDp = dp(a["translationZ"]),
+                clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
+                focusable = flag(a["focusable"]),
+                clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
+                clickAction = if (node.type in CLICK_OWN_TYPES) null else node.interaction?.get("onClick")?.action,
+                foregroundArgb = color(a["foreground"]),
+                foregroundRef = ref(a["foreground"]),
+                backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"]),
+                backgroundTintRef = if (node.type in CLICK_OWN_TYPES) null else ref(a["backgroundTint"]),
                 direction =
                     when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
                         "rtl" -> NativeSpec.Direction.RTL
@@ -146,6 +154,11 @@ public object NativeMapper {
      * Every attribute [NativeSpec.Style] reads. A node with none of them would build the default style, so the
      * style object is not built at all: most nodes in a screen set only a type, text and size.
      */
+    private fun flag(v: Any?): Boolean = v == true || v?.toString()?.trim()?.lowercase() == "true"
+
+    /** Types that already handle their own tap and tint: the button family, chips, FABs and Material cards. */
+    private val CLICK_OWN_TYPES = setOf("Button", "MaterialButton", "AppCompatButton", "Chip", "FloatingActionButton", "ExtendedFloatingActionButton", "ImageButton")
+
     private val STYLE_KEYS: Set<String> =
         buildSet {
             addAll(
@@ -157,7 +170,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "layoutDirection", "enabled", "selected", "checked",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "clickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked",
                 ),
             )
             for (st in StateSelector.STATES) add("background" + st.replaceFirstChar { it.uppercase() })

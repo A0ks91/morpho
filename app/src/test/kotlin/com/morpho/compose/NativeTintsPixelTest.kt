@@ -64,4 +64,14 @@ class NativeTintsPixelTest {
         val r = painted("""{"type":"TextInputLayout","attributes":{"boxBackgroundMode":"filled","boxBackgroundColor":"#FF00FF","hint":"Name"},"layoutParams":{"width":"200dp"},"children":[{"type":"TextInputEditText","attributes":{"text":"ab"}}]}""", 0xFFFF00FF.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
+
+    @Test fun backgroundTintReplacesBackgroundColourAndForegroundDrawsOver() {
+        val r = painted("""{"type":"TextView","attributes":{"text":" ","background":"#0000FF","backgroundTint":"#00FF00"},"layoutParams":{"width":"50dp","height":"50dp"}}""", 0xFF00FF00.toInt(), 0xFF0000FF.toInt())
+        assertTrue(r.toString(), r[0xFF00FF00.toInt()] == true && r[0xFF0000FF.toInt()] == false)
+    }
+
+    @Test fun foregroundDrawsOverTheContent() {
+        val f = painted("""{"type":"TextView","attributes":{"text":" ","background":"#0000FF","foreground":"#FFFF0000"},"layoutParams":{"width":"50dp","height":"50dp"}}""", 0xFFFF0000.toInt())
+        assertTrue(f.toString(), f.values.all { it })
+    }
 }

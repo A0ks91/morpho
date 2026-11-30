@@ -20,7 +20,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -127,16 +130,39 @@ internal fun RenderStyled(
                 if (focused) add("focused")
             }
         }
+    if (st.clickable) {
+        sm = sm.clickable { st.clickAction?.let(onAction) }
+    } else if (st.focusable && !st.stateBackgrounds.containsKey("focused")) {
+        sm = sm.focusable()
+    }
     val config = androidx.compose.ui.platform.LocalConfiguration.current
     // Resource and theme lookups run once per spec and configuration, not on every recomposition.
     val baseFill = remember(st.backgroundArgb, st.backgroundRef, config) { st.backgroundArgb ?: st.backgroundRef?.let { ColorRefs.resolve(ctx, it) } }
-    val fill = StateSelector.pick(baseFill, st.stateBackgrounds, active)
+    val tint = remember(st.backgroundTintArgb, st.backgroundTintRef, config) { st.backgroundTintArgb ?: st.backgroundTintRef?.let { ColorRefs.resolve(ctx, it) } }
+    val picked = StateSelector.pick(baseFill, st.stateBackgrounds, active)
+    // A tint keeps the alpha of the background it paints over, like a SRC_IN colour filter.
+    val fill = if (tint != null && picked != null) (tint and 0x00FFFFFF) or (picked and -0x1000000) else picked
     if (st.gradient != null && st.backgroundArgb == fill) {
         sm = sm.background(remember(st.gradient) { st.gradient.toBrush() }, shape)
     } else if (fill != null) {
         sm = sm.background(Color(fill), shape)
     }
     if (st.strokeArgb != null && st.strokeDp > 0f) sm = sm.border(st.strokeDp.dp, Color(st.strokeArgb), shape)
+    if (st.clip) sm = sm.clip(shape)
+    val fg = remember(st.foregroundArgb, st.foregroundRef, config) { st.foregroundArgb ?: st.foregroundRef?.let { ColorRefs.resolve(ctx, it) } }
+    if (fg != null) {
+        sm = sm.drawWithContent {
+            drawContent()
+            val o = shape.createOutline(size, layoutDirection, this)
+            val c = Color(fg)
+            when (o) {
+                is androidx.compose.ui.graphics.Outline.Rectangle -> drawRect(c, o.rect.topLeft, o.rect.size)
+                is androidx.compose.ui.graphics.Outline.Rounded ->
+                    drawPath(androidx.compose.ui.graphics.Path().apply { addRoundRect(o.roundRect) }, c)
+                is androidx.compose.ui.graphics.Outline.Generic -> drawPath(o.path, c)
+            }
+        }
+    }
     if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
     if (st.direction == NativeSpec.Direction.INHERIT) {
         RenderSpec(spec.child, sm, onAction)
