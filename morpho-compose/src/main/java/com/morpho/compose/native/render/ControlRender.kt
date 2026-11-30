@@ -53,7 +53,7 @@ internal fun RenderChip(
         } else {
             {
                 RenderImage(
-                    NativeSpec.Image(drawableName = spec.closeIcon, widthDp = closeSize, heightDp = closeSize, tintArgb = null, tintRef = spec.tints["closeIcon"]),
+                    NativeSpec.Image(drawableName = spec.closeIcon, widthDp = closeSize, heightDp = closeSize, tintArgb = NativeMapper.color(spec.tints["closeIcon"]), tintRef = NativeMapper.ref(spec.tints["closeIcon"])),
                     Modifier.clickable { spec.closeAction?.let(onAction) },
                 )
             }

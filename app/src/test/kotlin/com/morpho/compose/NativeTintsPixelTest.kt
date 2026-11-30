@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.morpho.compose.nativeui.MorphoNative
@@ -78,5 +80,58 @@ class NativeTintsPixelTest {
     @Test fun tabBackgroundPaintsTheRow() {
         val r = painted("""{"type":"TabLayout","attributes":{"tabs":"a,b","tabBackground":"#123456"},"layoutParams":{"width":"200dp"}}""", 0xFF123456.toInt())
         assertTrue(r.toString(), r.values.all { it })
+    }
+
+    /** Bounding box (minX, minY, maxX, maxY) of the pixels of [colour] after drawing [json], or null when there are none. */
+    private fun boxOf(json: String, colour: Int): IntArray? {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        var r: IntArray? = null
+        for (y in 0 until b.height) for (x in 0 until b.width) if (b.getPixel(x, y) == colour) {
+            val c = r ?: intArrayOf(x, y, x, y).also { r = it }
+            c[0] = minOf(c[0], x); c[1] = minOf(c[1], y); c[2] = maxOf(c[2], x); c[3] = maxOf(c[3], y)
+        }
+        return r
+    }
+
+    @Test fun buttonIconGravityTopSitsAboveTheText() {
+        val box = boxOf("""{"type":"MaterialButton","attributes":{"text":"go","icon":"@drawable/morpho_test_square","iconTint":"#FF00FF","iconSize":"24dp","iconGravity":"top"}}""", 0xFFFF00FF.toInt())
+        assertTrue("icon drawn", box != null)
+        val text = rule.onNodeWithText("go", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("icon bottom ${box!![3]} above text top ${text.top}", box[3] <= text.top + 2f)
+    }
+
+    @Test fun buttonIconGravityStartSitsBeforeTheText() {
+        val box = boxOf("""{"type":"MaterialButton","attributes":{"text":"go","icon":"@drawable/morpho_test_square","iconTint":"#FF00FF","iconSize":"24dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue("icon drawn", box != null)
+        val text = rule.onNodeWithText("go", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("icon right ${box!![2]} before text left ${text.left}", box[2] <= text.left + 2f)
+    }
+
+    @Test fun checkedChipShowsTheCheckedIconNotTheNormalOne() {
+        val tail = """"checkable":true,"checked":true,"chipIcon":"@drawable/morpho_test_square","chipIconTint":"#FF0000","checkedIcon":"@drawable/morpho_test_square","checkedIconTint":"#00FF00","chipIconSize":"30dp"}}"""
+        val green = boxOf("""{"type":"Chip","attributes":{"text":"c",$tail""", 0xFF00FF00.toInt())
+        assertTrue("checked icon drawn in its tint", green != null)
+    }
+
+    @Test fun chipCloseIconIsDrawnInItsTint() {
+        val box = boxOf("""{"type":"Chip","attributes":{"text":"c","closeIcon":"@drawable/morpho_test_square","closeIconTint":"#FF00FF","closeIconSize":"30dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue("close icon drawn", box != null)
+        val text = rule.onNodeWithText("c", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("close icon after the text", box!![0] >= text.right - 2f)
+    }
+
+    @Test fun tappingTheCloseIconRunsTheCloseAction() {
+        val actions = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"Chip","attributes":{"text":"c","closeIcon":"@drawable/morpho_test_square","closeIconSize":"30dp"},"interaction":{"onCloseIconClick":{"action":"closeIt"},"onClick":{"action":"openIt"}}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        // Two clickable nodes: the chip, then its close icon.
+        rule.onAllNodes(androidx.compose.ui.test.hasClickAction())[1].performClick()
+        assertTrue("close action ran: $actions", actions == listOf("closeIt"))
     }
 }
