@@ -40,6 +40,10 @@ internal fun RenderChip(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
+    val t = rememberTints(spec.tints)
+    val border =
+        t["stroke"]?.let { c -> androidx.compose.foundation.BorderStroke((spec.tints["strokeWidth"]?.toFloatOrNull() ?: 1f).dp, c) }
+            ?: spec.tints["strokeWidth"]?.toFloatOrNull()?.let { w -> androidx.compose.foundation.BorderStroke(w.dp, androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant) }
     if (spec.checkable) {
         var on by remember(spec) { mutableStateOf(spec.checked) }
         androidx.compose.material3.FilterChip(
@@ -50,12 +54,26 @@ internal fun RenderChip(
             },
             label = { Text(spec.text) },
             modifier = m,
+            colors =
+                androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                    containerColor = t["container"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    selectedContainerColor = t["container"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    labelColor = t["text"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    selectedLabelColor = t["text"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                ),
+            border = border ?: androidx.compose.material3.FilterChipDefaults.filterChipBorder(true, on),
         )
     } else {
         androidx.compose.material3.AssistChip(
             onClick = { spec.action?.let(onAction) },
             label = { Text(spec.text) },
             modifier = m,
+            colors =
+                androidx.compose.material3.AssistChipDefaults.assistChipColors(
+                    containerColor = t["container"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    labelColor = t["text"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                ),
+            border = border ?: androidx.compose.material3.AssistChipDefaults.assistChipBorder(true),
         )
     }
 }
@@ -402,7 +420,9 @@ internal fun RenderCheckBox(
     Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         // The spec value is the initial state; the user owns it after the first toggle.
         var checked by remember(spec) { mutableStateOf(spec.checked) }
+        val t = rememberTints(spec.tints)
         androidx.compose.material3.Checkbox(
+            colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = t["checked"] ?: androidx.compose.ui.graphics.Color.Unspecified),
             enabled = spec.enabled,
             checked = checked,
             onCheckedChange = {
@@ -422,7 +442,13 @@ internal fun RenderSwitch(
 ) {
     Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         var checked by remember(spec) { mutableStateOf(spec.checked) }
+        val t = rememberTints(spec.tints)
         androidx.compose.material3.Switch(
+            colors =
+                androidx.compose.material3.SwitchDefaults.colors(
+                    checkedThumbColor = t["thumb"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    checkedTrackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                ),
             enabled = spec.enabled,
             checked = checked,
             onCheckedChange = {
@@ -452,6 +478,7 @@ internal fun RenderSlider(
             // Compose counts the stops between the ends, so a step of 10 over 0..100 is 9 steps.
             steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
             modifier = m,
+            colors = sliderColors(rememberTints(spec.tints)),
         )
     }
 }
@@ -472,6 +499,19 @@ internal fun RenderRangeSlider(
         valueRange = spec.valueFrom..spec.valueTo,
         steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
         modifier = m,
+        colors = sliderColors(rememberTints(spec.tints)),
+    )
+}
+
+@Composable
+private fun sliderColors(t: Map<String, androidx.compose.ui.graphics.Color>): androidx.compose.material3.SliderColors {
+    val u = androidx.compose.ui.graphics.Color.Unspecified
+    return androidx.compose.material3.SliderDefaults.colors(
+        thumbColor = t["thumb"] ?: u,
+        activeTrackColor = t["active"] ?: u,
+        inactiveTrackColor = t["inactive"] ?: u,
+        activeTickColor = t["tickActive"] ?: u,
+        inactiveTickColor = t["tickInactive"] ?: u,
     )
 }
 
@@ -794,9 +834,18 @@ internal fun RenderTabs(
 ) {
     if (spec.tabs.isEmpty()) return
     var selected by remember(spec) { mutableStateOf(spec.selected) }
+    val t = rememberTints(spec.tints)
+    val indicator: @Composable androidx.compose.material3.TabIndicatorScope.() -> Unit = {
+        androidx.compose.material3.TabRowDefaults.PrimaryIndicator(
+            Modifier.tabIndicatorOffset(selected),
+            color = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary,
+        )
+    }
     val tabs: @Composable () -> Unit = {
         spec.tabs.forEachIndexed { i, label ->
             androidx.compose.material3.Tab(
+                selectedContentColor = t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current,
+                unselectedContentColor = t["text"] ?: t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current,
                 selected = i == selected,
                 onClick = {
                     selected = i
@@ -807,7 +856,13 @@ internal fun RenderTabs(
         }
     }
     if (spec.scrollable) {
-        androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, edgePadding = 16.dp, tabs = tabs)
+        if (t.containsKey("indicator")) {
+            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, edgePadding = 16.dp, indicator = indicator, tabs = tabs)
+        } else {
+            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, edgePadding = 16.dp, tabs = tabs)
+        }
+    } else if (t.containsKey("indicator")) {
+        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, indicator = indicator, tabs = tabs)
     } else {
         androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, tabs = tabs)
     }

@@ -184,6 +184,8 @@ public sealed interface NativeSpec {
         val action: String? = null,
         override val paddingDp: Float = 0f,
         val scrollable: Boolean = false,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     public data class Divider(
@@ -199,6 +201,8 @@ public sealed interface NativeSpec {
         val action: String? = null,
         override val paddingDp: Float = 0f,
         val enabled: Boolean = true,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     public data class Switch(
@@ -207,6 +211,8 @@ public sealed interface NativeSpec {
         val action: String? = null,
         override val paddingDp: Float = 0f,
         val enabled: Boolean = true,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     public data class Slider(
@@ -217,6 +223,8 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
         /** `stepSize`: the value snaps to multiples of this from [valueFrom]; 0 means continuous. */
         val stepSize: Float = 0f,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     /** RangeSlider: two thumbs, [start] and [end], inside [valueFrom]..[valueTo]. */
@@ -228,6 +236,8 @@ public sealed interface NativeSpec {
         val action: String? = null,
         override val paddingDp: Float = 0f,
         val stepSize: Float = 0f,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     /** NavigationRailView: a vertical bar of text destinations (`menuItems`); the first is selected. */
@@ -384,6 +394,8 @@ public sealed interface NativeSpec {
         /** A checkable chip toggles on tap and reports `action:true` or `action:false`. */
         val checkable: Boolean = false,
         val checked: Boolean = false,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     public data class Fab(
@@ -410,6 +422,8 @@ public sealed interface NativeSpec {
     public data class Progress(
         val fraction: Float = 0f,
         val indeterminate: Boolean = false,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec {
         override val paddingDp: Float = 0f
     }

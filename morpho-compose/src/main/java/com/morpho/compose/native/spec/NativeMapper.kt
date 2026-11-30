@@ -49,9 +49,9 @@ public object NativeMapper {
                 cornerFamily = a["cornerFamily"]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
                 cornerSizesDp = cornerSizes(a),
                 shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
-                strokeArgb = color(a["strokeColor"]),
-                strokeDp = dp(a["strokeWidth"]),
-                elevationDp = dp(a["elevation"]),
+                strokeArgb = color(a["strokeColor"]) ?: color(a["cardStrokeColor"]),
+                strokeDp = dp(a["strokeWidth"]).takeIf { it > 0f } ?: dp(a["cardStrokeWidth"]),
+                elevationDp = dp(a["elevation"]).takeIf { it > 0f } ?: dp(a["cardElevation"]),
                 gradient = gradient(a["gradient"]),
                 pressedBackgroundArgb = color(a["backgroundPressed"]),
                 stateBackgrounds = stateBackgrounds(a),
@@ -150,7 +150,7 @@ public object NativeMapper {
         buildSet {
             addAll(
                 listOf(
-                    "background", "cardBackgroundColor", "alpha", "rotation", "rotationX", "rotationY", "scaleX", "scaleY", "translationX", "translationY", "translationZ", "transformPivotX", "transformPivotY", "visibility", "width", "height", "weight", "minWidth", "minHeight", "maxWidth", "maxHeight",
+                    "background", "cardBackgroundColor", "cardStrokeColor", "cardStrokeWidth", "cardElevation", "alpha", "rotation", "rotationX", "rotationY", "scaleX", "scaleY", "translationX", "translationY", "translationZ", "transformPivotX", "transformPivotY", "visibility", "width", "height", "weight", "minWidth", "minHeight", "maxWidth", "maxHeight",
                     "margin", "marginHorizontal", "marginVertical", "marginStart", "marginEnd", "marginLeft",
                     "marginTop", "marginRight", "marginBottom", "padding", "paddingHorizontal", "paddingVertical",
                     "paddingStart", "paddingEnd", "paddingLeft", "paddingTop", "paddingRight", "paddingBottom",
@@ -546,6 +546,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
+                    tints = tints(a, "buttonTint" to "checked"),
                 )
             "Switch", "SwitchCompat", "MaterialSwitch", "SwitchMaterial", "ToggleButton", "AppCompatToggleButton" ->
                 NativeSpec.Switch(
@@ -554,6 +555,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
+                    tints = tints(a, "thumbTint" to "thumb", "thumbColor" to "thumb", "trackTint" to "track", "trackColor" to "track"),
                 )
             "SeekBar", "AppCompatSeekBar", "Slider" -> {
                 val from = dp(a["valueFrom"])
@@ -566,6 +568,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onProgressChanged")?.action,
                     paddingDp = pad,
                     stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
+                    tints = sliderTints(a),
                 )
             }
             "RangeSlider" -> {
@@ -588,6 +591,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onValuesChanged")?.action ?: node.interaction?.get("onProgressChanged")?.action,
                     paddingDp = pad,
                     stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
+                    tints = sliderTints(a),
                 )
             }
             "DatePicker", "CalendarView", "TimePicker", "NumberPicker" -> {
@@ -629,6 +633,7 @@ public object NativeMapper {
                 NativeSpec.Progress(
                     fraction = (dp(a["progress"]) / max).coerceIn(0f, 1f),
                     indeterminate = a["indeterminate"] == true || a["indeterminate"] == "true",
+                    tints = tints(a, "indicatorColor" to "indicator", "progressTint" to "indicator", "indeterminateTint" to "indicator", "trackColor" to "track"),
                 )
             }
             "RadioButton", "AppCompatRadioButton", "MaterialRadioButton" ->
@@ -747,6 +752,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onItemSelected")?.action,
                     paddingDp = pad,
                     scrollable = a["tabMode"] == "scrollable",
+                    tints = tints(a, "tabTextColor" to "text", "tabSelectedTextColor" to "selectedText", "tabIndicatorColor" to "indicator", "tabIconTint" to "text"),
                 )
             }
             "MaterialDivider" ->
@@ -782,6 +788,8 @@ public object NativeMapper {
                     pad,
                     checkable = flag("checkable"),
                     checked = flag("checked"),
+                    tints = tints(a, "chipBackgroundColor" to "container", "chipStrokeColor" to "stroke", "textColor" to "text") +
+                        (a["chipStrokeWidth"]?.let { mapOf("strokeWidth" to dp(it).toString()) } ?: emptyMap()),
                 )
             "FloatingActionButton", "ExtendedFloatingActionButton" ->
                 NativeSpec.Fab(
@@ -818,6 +826,31 @@ public object NativeMapper {
     }
 
     /** "16", "16dp", "16sp", 16 -> 16f. Anything else, including NaN and Infinity, -> 0f. */
+    /** Colour attrs by role: the first of each role's attr names that holds a `#hex`, `@color/x` or `?attr/x` value. */
+    private fun tints(
+        a: Map<String, Any?>,
+        vararg roles: Pair<String, String>,
+    ): Map<String, String> {
+        var out: MutableMap<String, String>? = null
+        for ((attr, role) in roles) {
+            val raw = (a[attr] as? String)?.trim() ?: continue
+            if (!(raw.startsWith("#") || ref(raw) != null)) continue
+            val m = out ?: HashMap<String, String>().also { out = it }
+            if (!m.containsKey(role)) m[role] = raw
+        }
+        return out ?: emptyMap()
+    }
+
+    private fun sliderTints(a: Map<String, Any?>): Map<String, String> =
+        tints(
+            a,
+            "thumbColor" to "thumb", "thumbTint" to "thumb",
+            "trackColorActive" to "active", "trackColor" to "active", "trackTint" to "active",
+            "trackColorInactive" to "inactive",
+            "tickColorActive" to "tickActive", "tickColor" to "tickActive",
+            "tickColorInactive" to "tickInactive",
+        )
+
     private fun num(
         v: Any?,
         default: Float,

@@ -64,10 +64,17 @@ internal fun RenderProgress(
     spec: NativeSpec.Progress,
     m: Modifier,
 ) {
+    val t = rememberTints(spec.tints)
+    val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     if (spec.indeterminate) {
-        androidx.compose.material3.CircularProgressIndicator(modifier = m)
+        androidx.compose.material3.CircularProgressIndicator(modifier = m, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
     } else {
-        androidx.compose.material3.LinearProgressIndicator(progress = { spec.fraction }, modifier = m)
+        androidx.compose.material3.LinearProgressIndicator(
+            progress = { spec.fraction },
+            modifier = m,
+            color = main,
+            trackColor = t["track"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
+        )
     }
 }
 

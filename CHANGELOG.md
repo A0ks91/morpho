@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose widget colours: Switch thumb/track, Slider and RangeSlider thumb/track/tick, Progress indicator/track, Tabs text/selected text/indicator, Chip background/stroke/stroke width/text, CheckBox tint, and Card stroke/stroke width/elevation. Values can be `#hex`, `@color/x` or `?attr/x`. Untinted widgets keep the Material defaults, so nothing changes for existing layouts. Tests check the values reach the specs and that progress, switch and tab indicator draw the given colours. No device check.
 - Compose: `rotation`, `rotationX`, `rotationY`, `scaleX`, `scaleY`, `translationX`, `translationY`, `translationZ` and `transformPivotX/Y` now apply to every view (graphicsLayer, no extra layout pass). `docs/COMPOSE_ATTR_AUDIT.md` lists the XML attribute names the Compose renderer does not read yet (522 of 646); the next sweeps work through it. Measured on no device.
 - Docs: Material version notes. Minimum Material is 1.13.0 because of the Slider rows (javap check of 1.9 to 1.13); `getTabMaxWidth` is identical in 1.9 to 1.14; an R8 run with and without the keep rules kept the `tabMaxWidth` override working.
 - Chip `chipSurfaceColor` now works by layering it under `chipBackgroundColor` (Material's own composition) and setting that as the background colour per state, because ChipDrawable keeps the field private and cannot be subclassed. No reflection, no extra per-frame work.

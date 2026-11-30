@@ -57,6 +57,22 @@ internal object ColorRefs {
         }
 }
 
+/** The colours of a spec's `tints` map, resolved once per spec and configuration; roles without a colour are absent. */
+@androidx.compose.runtime.Composable
+internal fun rememberTints(tints: Map<String, String>): Map<String, androidx.compose.ui.graphics.Color> {
+    if (tints.isEmpty()) return emptyMap()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    return androidx.compose.runtime.remember(tints, config) {
+        buildMap {
+            for ((role, raw) in tints) {
+                val argb = NativeMapper.color(raw) ?: ColorRefs.resolve(ctx, raw)
+                if (argb != null) put(role, androidx.compose.ui.graphics.Color(argb))
+            }
+        }
+    }
+}
+
 /** Test access to [ColorRefs] (the object itself is internal to the module). */
 @com.morpho.annot.MorphoInternalApi
 public object ColorRefsForTest {

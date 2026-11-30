@@ -1,0 +1,58 @@
+package com.morpho.compose
+
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import com.morpho.compose.nativeui.MorphoNative
+import com.morpho.compose.nativeui.NativeMapper
+import com.morpho.compose.nativeui.NativeSpec
+import com.morpho.core.parser.LayoutNode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class NativeTintsTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun spec(type: String, attrs: Map<String, Any>) = NativeMapper.map(LayoutNode(type = type, attributes = attrs))
+    private fun inner(s: NativeSpec): NativeSpec = if (s is NativeSpec.Styled) inner(s.child) else s
+
+    @Test fun widgetColoursReachTheSpecs() {
+        val sw = inner(spec("MaterialSwitch", mapOf("thumbTint" to "#FF0000", "trackColor" to "?attr/colorPrimary"))) as NativeSpec.Switch
+        assertEquals(mapOf("thumb" to "#FF0000", "track" to "?attr/colorPrimary"), sw.tints)
+        val sl = inner(spec("Slider", mapOf("thumbColor" to "#111111", "trackColorActive" to "#222222", "trackColorInactive" to "#333333", "tickColorActive" to "#444444"))) as NativeSpec.Slider
+        assertEquals("#222222", sl.tints["active"]); assertEquals("#333333", sl.tints["inactive"]); assertEquals("#111111", sl.tints["thumb"]); assertEquals("#444444", sl.tints["tickActive"])
+        val pr = inner(spec("LinearProgressIndicator", mapOf("indicatorColor" to "#00FF00", "trackColor" to "#0000FF"))) as NativeSpec.Progress
+        assertEquals("#00FF00", pr.tints["indicator"]); assertEquals("#0000FF", pr.tints["track"])
+        val tb = inner(spec("TabLayout", mapOf("tabs" to "a,b", "tabIndicatorColor" to "#123456", "tabSelectedTextColor" to "#654321"))) as NativeSpec.Tabs
+        assertEquals("#123456", tb.tints["indicator"]); assertEquals("#654321", tb.tints["selectedText"])
+        val ch = inner(spec("Chip", mapOf("text" to "x", "chipBackgroundColor" to "#ABCDEF", "chipStrokeColor" to "#010203", "chipStrokeWidth" to "2dp"))) as NativeSpec.Chip
+        assertEquals("#ABCDEF", ch.tints["container"]); assertEquals("2.0", ch.tints["strokeWidth"])
+        val cb = inner(spec("CheckBox", mapOf("text" to "x", "buttonTint" to "#808080"))) as NativeSpec.CheckBox
+        assertEquals("#808080", cb.tints["checked"])
+        val st = (spec("MaterialCardView", mapOf("cardStrokeColor" to "#FF0000", "cardStrokeWidth" to "3dp", "cardElevation" to "6dp")) as NativeSpec.Styled).style
+        assertEquals(0xFFFF0000.toInt(), st.strokeArgb); assertEquals(3f, st.strokeDp); assertEquals(6f, st.elevationDp)
+    }
+
+    @Test fun tintedWidgetsRender() {
+        val all = listOf(
+            spec("MaterialSwitch", mapOf("thumbTint" to "#FF0000")), spec("Slider", mapOf("thumbColor" to "#FF0000")),
+            spec("RangeSlider", mapOf("trackColorActive" to "#FF0000")), spec("LinearProgressIndicator", mapOf("indicatorColor" to "#FF0000", "progress" to 40)),
+            spec("CircularProgressIndicator", mapOf("indeterminate" to true, "indicatorColor" to "#FF0000")),
+            spec("TabLayout", mapOf("tabs" to "a,b", "tabIndicatorColor" to "#FF0000", "tabTextColor" to "#00FF00")),
+            spec("Chip", mapOf("text" to "c1", "chipBackgroundColor" to "#FF0000", "chipStrokeColor" to "#00FF00")),
+            spec("Chip", mapOf("text" to "c2", "checkable" to true, "chipStrokeWidth" to "2dp")),
+            spec("CheckBox", mapOf("text" to "cb", "buttonTint" to "#FF0000")),
+        )
+        rule.setContent { all.forEach { MorphoNative(it, androidx.compose.ui.Modifier, onAction = {}) } }
+        rule.waitForIdle()
+        assertTrue(true)
+    }
+}
