@@ -29,8 +29,16 @@ package com.morpho.core.parser
     public fun needsExpansion(node: LayoutNode): Boolean =
         node.type == "Include" ||
             node.type == "ViewStub" ||
-            node.type == "Fragment" ||
+            isFragmentNode(node) ||
             node.children?.any { needsExpansion(it) } == true
+
+    /** A `Fragment` node, or a `FragmentContainerView` that names its fragment (`name` or `class`); a nameless one stays a plain host view. */
+    private fun isFragmentNode(node: LayoutNode): Boolean =
+        node.type == "Fragment" ||
+            (
+                node.type == "FragmentContainerView" &&
+                    !((node.attributes?.get("name") ?: node.attributes?.get("class")) as? String).isNullOrBlank()
+            )
 
     public fun layoutName(raw: Any?): String? = (raw as? String)?.trim()?.removePrefix("@layout/")?.takeIf { it.isNotEmpty() }
 
@@ -61,7 +69,7 @@ package com.morpho.core.parser
         warnings: MutableList<String>,
         budget: IntArray,
     ): LayoutNode {
-        when (node.type) {
+        when (if (isFragmentNode(node)) "Fragment" else node.type) {
             "ViewStub" -> {
                 val name = layoutName(node.attributes?.get("layout"))
                 if (name == null) warnings.add("ViewStub has no layout")

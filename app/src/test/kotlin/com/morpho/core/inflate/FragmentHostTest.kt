@@ -45,6 +45,22 @@ class FragmentHostTest {
         assertEquals(1, a.supportFragmentManager.fragments.size)
     }
 
+    @Test fun fragmentContainerViewWithANameHostsTheFragment() {
+        val a = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        val root = FrameLayout(a)
+        a.setContentView(root)
+        Morpho.initialize(a)
+        Morpho.inflateSync(root, """{"version":1,"root":{"type":"LinearLayout","children":[
+            {"type":"FragmentContainerView","id":"host","attributes":{"name":"${HostedFragment::class.java.name}"}},
+            {"type":"FragmentContainerView","id":"bare"}]}}""".byteInputStream()).getOrThrow()
+        val r = Morpho.attachFragments(root, a)
+        assertEquals(1, r.size); assertTrue(r[0].exceptionOrNull().toString(), r[0].isSuccess)
+        val slot = FragmentHost.slots(root).single().first
+        assertEquals("hosted", (slot.getChildAt(0) as TextView).text.toString())
+        // The nameless one is still a FragmentContainerView, left empty.
+        assertEquals(1, a.supportFragmentManager.fragments.size)
+    }
+
     @Test fun unknownClassFailsSoftly() {
         val a = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
         val r = Morpho.attachFragments(tree(a, "com.nope.Missing"), a)
