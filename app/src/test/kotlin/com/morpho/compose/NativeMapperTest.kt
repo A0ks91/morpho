@@ -96,7 +96,7 @@ class NativeMapperTest {
             {"type":"VideoView","attributes":{"videoUri":"https://x.test/a.mp4","loop":true}},
             {"type":"SurfaceView"},{"type":"TextureView"}]}""") as NativeSpec.Column
         assertEquals(1, (spec.children[0] as NativeSpec.Row).children.size)
-        assertEquals(1, (spec.children[1] as NativeSpec.Column).children.size)
+        assertEquals(1, (spec.children[1] as NativeSpec.Sheet).children.size)
         assertEquals("Find", (spec.children[2] as NativeSpec.TextField).hint)
         val sn = spec.children[3] as NativeSpec.Snack
         assertEquals("Saved", sn.text); assertEquals("Undo", sn.actionText); assertEquals("undo", sn.action)

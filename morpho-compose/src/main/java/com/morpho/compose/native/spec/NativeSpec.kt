@@ -263,6 +263,23 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    public enum class SheetEdge { BOTTOM, SIDE }
+
+    /**
+     * BottomSheet / SideSheet. [state] is `expanded`, `collapsed` (only the handle and [peekDp] show) or `hidden`.
+     * A [modal] sheet dims what is behind it (a Material modal bottom sheet, or a dialog for the side sheet).
+     */
+    public data class Sheet(
+        val edge: SheetEdge,
+        val children: List<NativeSpec>,
+        val state: String = "expanded",
+        val peekDp: Float = 56f,
+        val draggable: Boolean = true,
+        val modal: Boolean = false,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public enum class MediaKind { VIDEO, SURFACE, TEXTURE }
 
     /** VideoView (with [uri], [loop], [autoplay], [controller]) and SurfaceView / TextureView hosts. */

@@ -429,7 +429,16 @@ public object NativeMapper {
                 }
             // Sheets keep their content in the flow instead of dropping it; the sheet behaviour (drag, dim) is not drawn.
             "BottomSheet", "SideSheet", "StandardBottomSheet", "ModalBottomSheet", "BottomSheetDialog", "SideSheetDialog" ->
-                NativeSpec.Column(kids(), pad, gravity)
+                NativeSpec.Sheet(
+                    edge = if (node.type.startsWith("SideSheet")) NativeSpec.SheetEdge.SIDE else NativeSpec.SheetEdge.BOTTOM,
+                    children = kids(),
+                    state = a["sheetState"]?.toString()?.trim()?.lowercase()?.takeIf { it in listOf("expanded", "collapsed", "hidden") } ?: "expanded",
+                    peekDp = dp(a["peekHeight"]).takeIf { it > 0f } ?: 56f,
+                    draggable = a["draggable"]?.toString() != "false",
+                    modal = a["modal"]?.toString() == "true" || node.type in listOf("ModalBottomSheet", "BottomSheetDialog", "SideSheetDialog"),
+                    action = node.interaction?.get("onStateChanged")?.action,
+                    paddingDp = pad,
+                )
             "Snackbar" ->
                 NativeSpec.Snack(
                     text = a["text"]?.toString().orEmpty(),

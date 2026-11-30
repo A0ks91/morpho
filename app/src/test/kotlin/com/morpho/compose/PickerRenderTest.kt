@@ -4,6 +4,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.getBoundsInRoot
 import com.morpho.compose.nativeui.NativeSpec
@@ -45,5 +50,55 @@ class PickerRenderTest {
 
     @Test fun datePickerStartsTheWeekOnTheRequestedDay() {
         assertEquals("Monday", weekdayOrder(2).first())
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class SheetRenderTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun sheet(state: String, modal: Boolean = false, edge: NativeSpec.SheetEdge = NativeSpec.SheetEdge.BOTTOM, seen: MutableList<String> = mutableListOf()) {
+        rule.setContent {
+            MorphoNative(
+                NativeSpec.Sheet(edge, listOf(NativeSpec.Text("inside sheet")), state = state, modal = modal, action = "s"),
+                androidx.compose.ui.Modifier,
+                onAction = { seen += it },
+            )
+        }
+    }
+
+    @Test fun handleDragCollapsesAndExpandsAndReports() {
+        val seen = mutableListOf<String>()
+        sheet("expanded", seen = seen)
+        rule.onNodeWithText("inside sheet").assertIsDisplayed()
+        rule.onNodeWithTag("sheet-handle").performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, 40f)); moveBy(androidx.compose.ui.geometry.Offset(0f, 80f)); up() }
+        rule.waitForIdle()
+        assertTrue(seen.toString(), seen == listOf("s:collapsed"))
+        rule.onNodeWithTag("sheet-handle").performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(0f, -40f)); moveBy(androidx.compose.ui.geometry.Offset(0f, -80f)); up() }
+        rule.waitForIdle()
+        assertEquals(listOf("s:collapsed", "s:expanded"), seen)
+    }
+
+    @Test fun tapOnTheHandleToggles() {
+        val seen = mutableListOf<String>()
+        sheet("collapsed", seen = seen)
+        rule.onNodeWithTag("sheet-handle").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("s:expanded"), seen)
+    }
+
+    @Test fun hiddenSheetDrawsNothing() {
+        sheet("hidden")
+        rule.onNodeWithTag("sheet").assertDoesNotExist()
+    }
+
+    @Test fun modalBottomSheetShowsItsContent() {
+        sheet("expanded", modal = true)
+        rule.onNodeWithText("inside sheet").assertIsDisplayed()
+    }
+
+    @Test fun modalSideSheetShowsItsContent() {
+        sheet("expanded", modal = true, edge = NativeSpec.SheetEdge.SIDE)
+        rule.onNodeWithText("inside sheet").assertIsDisplayed()
     }
 }
