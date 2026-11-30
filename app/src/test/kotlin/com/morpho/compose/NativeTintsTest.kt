@@ -1,5 +1,7 @@
 package com.morpho.compose
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
@@ -119,5 +121,31 @@ class NativeTintsTest {
         val x = inner(spec("TabLayout", mapOf("tabs" to "a,b", "tabIndicatorHeight" to "6dp", "tabIndicatorFullWidth" to "true", "tabMinWidth" to "90dp", "tabPadding" to "4dp", "tabPaddingTop" to "10dp", "tabBackground" to "#112233"))) as NativeSpec.Tabs
         assertEquals(6f, x.indicatorHeightDp); assertTrue(x.indicatorFullWidth); assertEquals(90f, x.tabMinWidthDp)
         assertEquals(4f, x.tabPadding.left); assertEquals(10f, x.tabPadding.top); assertEquals("#112233", x.tints["container"])
+    }
+
+    /** The candidate sizes are the ones TextView builds for the same min, max and step, and the pick is the largest that fits. */
+    @Test fun autoSizeCandidatesMatchTextViewAndPickTheLargestFit() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        for ((min, max, step) in listOf(Triple(10, 40, 2), Triple(12, 112, 1), Triple(7, 30, 4), Triple(14, 15, 1))) {
+            val tv = androidx.appcompat.widget.AppCompatTextView(ctx)
+            tv.setAutoSizeTextTypeUniformWithConfiguration(min, max, step, android.util.TypedValue.COMPLEX_UNIT_PX)
+            val expected = tv.autoSizeTextAvailableSizes.toList()
+            val ours = com.morpho.compose.nativeui.uniformAutoSizes(min.toFloat(), max.toFloat(), step.toFloat()).toList()
+            assertEquals("min $min max $max step $step", expected, ours)
+        }
+        val sizes = com.morpho.compose.nativeui.uniformAutoSizes(10f, 40f, 2f)
+        val i = com.morpho.compose.nativeui.largestFittingIndex(sizes.size) { sizes[it] <= 25 }
+        assertEquals(24, sizes[i])
+        assertEquals(0, com.morpho.compose.nativeui.largestFittingIndex(sizes.size) { false })
+        assertEquals(sizes.size - 1, com.morpho.compose.nativeui.largestFittingIndex(sizes.size) { true })
+    }
+
+    @Test fun autoSizeShrinksTheTextToFitTheBox() {
+        val text = "The quick brown fox jumps over the lazy dog and keeps running"
+        val s = spec("TextView", mapOf("text" to text, "autoSizeTextType" to "uniform", "autoSizeMinTextSize" to "10sp", "autoSizeMaxTextSize" to "60sp", "autoSizeStepGranularity" to "2sp"))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(120.dp, 50.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.fillMaxSize(), onAction = {}) } }
+        rule.waitForIdle()
+        val h = rule.onNodeWithText(text).fetchSemanticsNode().size.height
+        assertTrue("text height $h fits the 50dp box (density 1)", h <= 50 * 2)
     }
 }

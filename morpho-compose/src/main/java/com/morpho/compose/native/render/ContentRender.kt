@@ -157,26 +157,82 @@ private fun TextCoreBody(
     spec: NativeSpec.Text,
     m: Modifier,
 ) {
+    if (!spec.autoSize) {
+        TextCoreContent(spec, m, null)
+        return
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(m) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val family = remember(spec.fontFamily) { fontFamilyFor(ctx, spec.fontFamily) }
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val base = androidx.compose.material3.LocalTextStyle.current
+        val shown = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) }
+        val sizeSp =
+            remember(spec, constraints.maxWidth, constraints.maxHeight, density, base, family) {
+                val minPx = with(density) { (if (spec.autoSizeMinSp > 0f) spec.autoSizeMinSp else 12f).sp.toPx() }
+                val maxPx = with(density) { (if (spec.autoSizeMaxSp > 0f) spec.autoSizeMaxSp else 112f).sp.toPx() }
+                val stepPx = if (spec.autoSizeStepSp > 0f) with(density) { spec.autoSizeStepSp.sp.toPx() } else 1f
+                val sizes = uniformAutoSizes(minPx, maxPx, stepPx)
+                val pick =
+                    largestFittingIndex(sizes.size) { i ->
+                        val st = base.copy(fontSize = with(density) { sizes[i].toSp() }, fontFamily = family, fontWeight = if (spec.bold) androidx.compose.ui.text.font.FontWeight.Bold else base.fontWeight)
+                        val r = measurer.measure(shown, st, maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE, constraints = androidx.compose.ui.unit.Constraints(maxWidth = constraints.maxWidth))
+                        r.size.height <= constraints.maxHeight && !r.didOverflowWidth
+                    }
+                with(density) { sizes[pick].toSp().value }
+            }
+        TextCoreContent(spec, Modifier, sizeSp)
+    }
+}
+
+/** Candidate sizes of a TextView's uniform autosize, in px: `min + i * step` rounded, for `floor((max - min) / step) + 1` steps, sorted and distinct. */
+@com.morpho.annot.MorphoInternalApi public fun uniformAutoSizes(
+    minPx: Float,
+    maxPx: Float,
+    stepPx: Float,
+): IntArray {
+    val step = if (stepPx > 0f) stepPx else 1f
+    val n = kotlin.math.floor((maxPx - minPx) / step).toInt() + 1
+    return IntArray(n.coerceAtLeast(1)) { Math.round(minPx + it * step) }.distinct().sorted().toIntArray()
+}
+
+/** Index of the largest candidate that [fits] (binary search, like TextView's); the smallest when none does. */
+@com.morpho.annot.MorphoInternalApi public fun largestFittingIndex(
+    count: Int,
+    fits: (Int) -> Boolean,
+): Int {
+    var lo = 0
+    var hi = count - 1
+    var best = 0
+    while (lo <= hi) {
+        val mid = (lo + hi) / 2
+        if (fits(mid)) {
+            best = mid
+            lo = mid + 1
+        } else {
+            hi = mid - 1
+        }
+    }
+    return best
+}
+
+@Composable
+private fun TextCoreContent(
+    spec: NativeSpec.Text,
+    m: Modifier,
+    chosenSp: Float?,
+) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val family = remember(spec.fontFamily) { fontFamilyFor(ctx, spec.fontFamily) }
     val typeface = remember(spec.fontFamily) { typefaceFor(ctx, spec.fontFamily) }
     Text(
         text = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) },
         modifier = if (spec.minEms > 0 || spec.maxEms > 0) m.emWidth(spec) else m,
-        autoSize =
-            if (spec.autoSize) {
-                androidx.compose.foundation.text.TextAutoSize.StepBased(
-                    minFontSize = (if (spec.autoSizeMinSp > 0f) spec.autoSizeMinSp else 12f).sp,
-                    maxFontSize = (if (spec.autoSizeMaxSp > 0f) spec.autoSizeMaxSp else 112f).sp,
-                    stepSize = (if (spec.autoSizeStepSp > 0f) spec.autoSizeStepSp else 1f).sp,
-                )
-            } else {
-                null
-            },
         letterSpacing = if (spec.letterSpacing != 0f) spec.letterSpacing.em else androidx.compose.ui.unit.TextUnit.Unspecified,
         overflow = if (spec.ellipsize) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
         color = spec.colorArgb?.let { Color(it) } ?: Color.Unspecified,
-        fontSize = spec.sizeSp?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
+        fontSize = chosenSp?.sp ?: spec.sizeSp?.sp ?: androidx.compose.ui.unit.TextUnit.Unspecified,
         fontWeight = if (spec.bold) androidx.compose.ui.text.font.FontWeight.Bold else null,
         fontStyle = if (spec.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
         maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
