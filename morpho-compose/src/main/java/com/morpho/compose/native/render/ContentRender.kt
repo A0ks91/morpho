@@ -86,14 +86,31 @@ internal fun RenderAppBar(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
+    val t = rememberTints(spec.tints)
+    val inset = spec.contentInsetDp
+    val tm = spec.titleMarginDp
+    fun v(x: Float, d: Float) = (if (x >= 0f) x else d).dp
     androidx.compose.material3.Surface(m, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(start = v(inset.start, 16f), end = v(inset.end, 16f), top = 12.dp, bottom = 12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                if (spec.title.isNotEmpty()) Text(spec.title, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
-                spec.subtitle?.let { Text(it, style = androidx.compose.material3.MaterialTheme.typography.bodySmall) }
+            Column(
+                Modifier.weight(1f).padding(start = v(tm.start, 0f), end = v(tm.end, 0f), top = v(tm.top, 0f), bottom = v(tm.bottom, 0f)),
+                horizontalAlignment = if (spec.titleCentered) androidx.compose.ui.Alignment.CenterHorizontally else androidx.compose.ui.Alignment.Start,
+            ) {
+                val unset = androidx.compose.ui.graphics.Color.Unspecified
+                if (spec.title.isNotEmpty()) {
+                    Text(spec.title, color = t["title"] ?: unset, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                }
+                spec.subtitle?.let {
+                    Text(
+                        it,
+                        color = t["subtitle"] ?: unset,
+                        modifier = if (spec.subtitleCentered && !spec.titleCentered) Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally) else Modifier,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
             spec.items.forEach { item ->
                 androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -> onAction("$a:$item") } }) { Text(item) }

@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose toolbar: `titleTextColor`, `subtitleTextColor`, `titleCentered`, `subtitleCentered`, `titleMarginStart/End/Top/Bottom` and `contentInsetStart/End/Left/Right` (insets apply LTR). Mapper test, and a pixel test for the title colour; the subtitle colour is mapper-tested only. No device check.
 - Compose Switch: `thumbIcon`, `thumbIconTint`, `thumbIconSize`, `thumbStrokeColor` (the switch border) and `switchPadding` (gap before the label). Not done: `thumbStrokeWidth`, `trackDecoration*`, `trackIcon*`, because Material's Compose Switch has no setting for them. Mapper test and a pixel test for the icon tint. No device check.
 - Compose Slider and RangeSlider shape attrs: `thumbWidth`, `thumbHeight`, `thumbTrackGapSize`, `trackInsideCornerSize`, `trackStopIndicatorSize`, `tickVisible`. A slider with none of them set keeps Material's default path; with any set, Material's own thumb and track are used with the values passed in. Mapper test and pixel tests (thin default thumb, 30dp thumb). No device check.
 - Compose `backgroundTint` on a card with no background colour now becomes the card's fill. On a plain view with no background it still does nothing, which is what Android does (a tint needs a drawable to tint); with a `background` colour the tint replaces it, as in the view flags change. Mapper test.

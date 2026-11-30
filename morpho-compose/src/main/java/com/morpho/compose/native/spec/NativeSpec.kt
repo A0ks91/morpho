@@ -506,7 +506,22 @@ public sealed interface NativeSpec {
         val bottom: Boolean = false,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        /** `titleTextColor` / `subtitleTextColor` by role `title` / `subtitle` (hex or ref). */
+        val tints: Map<String, String> = emptyMap(),
+        val titleCentered: Boolean = false,
+        val subtitleCentered: Boolean = false,
+        /** `titleMarginStart/End/Top/Bottom` and `contentInsetStart/End/Left/Right` in dp; -1 = not set (the bar's own spacing). */
+        val titleMarginDp: Insets4 = Insets4(),
+        val contentInsetDp: Insets4 = Insets4(),
     ) : NativeSpec
+
+    /** Four optional dp values (start, top, end, bottom); -1 means not set. */
+    public data class Insets4(
+        val start: Float = -1f,
+        val top: Float = -1f,
+        val end: Float = -1f,
+        val bottom: Float = -1f,
+    )
 
     public data class RadioButton(
         val text: String,

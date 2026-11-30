@@ -701,6 +701,11 @@ public object NativeMapper {
                     bottom = node.type == "BottomAppBar" || node.type == "BottomNavigationView",
                     action = node.interaction?.get("onMenuItemClick")?.action,
                     paddingDp = pad,
+                    tints = tints(a, "titleTextColor" to "title", "subtitleTextColor" to "subtitle"),
+                    titleCentered = flag("titleCentered"),
+                    subtitleCentered = flag("subtitleCentered"),
+                    titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
+                    contentInsetDp = insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight"),
                 )
             "View" -> NativeSpec.Box(emptyList(), pad)
             "RecyclerView", "ListView", "GridView" -> {
@@ -910,6 +915,14 @@ public object NativeMapper {
             if (!m.containsKey(role)) m[role] = raw
         }
         return out ?: emptyMap()
+    }
+
+    /** Reads optional dp attrs; [left]/[right] fill start/end when those are not given (LTR). */
+    private fun insets4(a: Map<String, Any?>, start: String, top: String?, end: String, bottom: String?, left: String?, right: String?): NativeSpec.Insets4 {
+        fun d(k: String?) = if (k == null || a[k] == null) -1f else dp(a[k])
+        val s = d(start).takeIf { it >= 0f } ?: d(left)
+        val e = d(end).takeIf { it >= 0f } ?: d(right)
+        return NativeSpec.Insets4(s, d(top), e, d(bottom))
     }
 
     private fun sliderLook(a: Map<String, Any?>): NativeSpec.SliderLook {

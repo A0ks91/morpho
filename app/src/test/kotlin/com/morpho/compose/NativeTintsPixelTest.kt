@@ -193,4 +193,9 @@ class NativeTintsPixelTest {
         val r = painted("""{"type":"MaterialSwitch","attributes":{"checked":true,"thumbIcon":"@drawable/morpho_test_square","thumbIconTint":"#FF00FF","thumbIconSize":"16dp"}}""", 0xFFFF00FF.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
+
+    @Test fun toolbarTitleIsDrawnInItsColour() {
+        val r = painted("""{"type":"MaterialToolbar","attributes":{"title":"Title","titleTextColor":"#FF0000"},"layoutParams":{"width":"200dp"}}""", 0xFFFF0000.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }

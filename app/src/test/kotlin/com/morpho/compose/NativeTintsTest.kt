@@ -179,4 +179,15 @@ class NativeTintsTest {
         assertEquals("#112233", sw.tints["thumbIcon"])
         assertEquals("#445566", sw.tints["stroke"])
     }
+
+    @Test fun toolbarTitleAttrsAreMapped() {
+        val bar = inner(spec("MaterialToolbar", mapOf("title" to "T", "titleTextColor" to "#112233", "subtitleTextColor" to "#445566", "titleCentered" to true, "titleMarginStart" to "8dp", "contentInsetLeft" to "4dp", "contentInsetEnd" to "6dp"))) as NativeSpec.AppBar
+        assertEquals("#112233", bar.tints["title"])
+        assertEquals("#445566", bar.tints["subtitle"])
+        assertEquals(true, bar.titleCentered)
+        assertEquals(8f, bar.titleMarginDp.start, 0.01f)
+        assertEquals(4f, bar.contentInsetDp.start, 0.01f)
+        assertEquals(6f, bar.contentInsetDp.end, 0.01f)
+        assertEquals(-1f, bar.contentInsetDp.top, 0.01f)
+    }
 }
