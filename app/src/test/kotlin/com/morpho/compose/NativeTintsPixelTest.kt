@@ -8,6 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.morpho.compose.nativeui.MorphoNative
@@ -212,5 +217,43 @@ class NativeTintsPixelTest {
     @Test fun fieldHelperAppearanceColourIsDrawn() {
         val r = painted("""{"type":"TextInputLayout","attributes":{"hint":"h","helperText":"Helper text","helperTextTextAppearance":"@style/TextAppearance.MorphoTest.Big"},"layoutParams":{"width":"200dp"}}""", 0xFF00FF00.toInt())
         assertTrue(r.toString(), r.values.all { it })
+    }
+
+    private fun withEvents(events: String, content: String = "t"): MutableList<String> {
+        val actions = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"$content"},"interaction":{$events}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        return actions
+    }
+
+    @Test fun longClickRunsItsAction() {
+        val actions = withEvents(""""onLongClick":{"action":"lc"},"onClick":{"action":"c"}""")
+        rule.onNodeWithText("t").performTouchInput { longClick() }
+        assertTrue("$actions", actions == listOf("lc"))
+    }
+
+    @Test fun doubleClickRunsItsAction() {
+        val actions = withEvents(""""onDoubleClick":{"action":"dc"}""")
+        rule.onNodeWithText("t").performTouchInput { doubleClick() }
+        assertTrue("$actions", actions == listOf("dc"))
+    }
+
+    @Test fun attachAndLayoutChangeRunOnFirstComposition() {
+        val actions = withEvents(""""onAttach":{"action":"att"},"onLayoutChange":{"action":"lay"}""")
+        assertTrue("$actions", actions.contains("att") && actions.any { it.startsWith("lay:") })
+    }
+
+    @Test fun touchReportsDownAndUp() {
+        val actions = withEvents(""""onTouch":{"action":"tch"}""")
+        rule.onNodeWithText("t").performTouchInput { down(center); up() }
+        assertTrue("$actions", actions == listOf("tch:down", "tch:up"))
+    }
+
+    @Test fun keyEventReportsTheKeyCode() {
+        val actions = withEvents(""""onKey":{"action":"k"},"onFocusChange":{"action":"f"}""")
+        rule.onNodeWithText("t").requestFocus()
+        rule.onNodeWithText("t").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.A); keyUp(androidx.compose.ui.input.key.Key.A) }
+        assertTrue("$actions", actions.contains("f:true") && actions.any { it.startsWith("k:") && it.endsWith(":down") } && actions.any { it.endsWith(":up") })
     }
 }

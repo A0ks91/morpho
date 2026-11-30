@@ -625,6 +625,8 @@ public sealed interface NativeSpec {
         /** `backgroundTint` colour replacing the background colour (kept in alpha), for views whose own spec does not use it. */
         val backgroundTintArgb: Int? = null,
         val backgroundTintRef: String? = null,
+        /** View events by name (`onLongClick`, `onDoubleClick`, `onFocusChange`, `onTouch`, ...) to the action each runs. */
+        val events: Map<String, String> = emptyMap(),
     ) {
         val hasTransform: Boolean
             get() = rotation != 0f || rotationX != 0f || rotationY != 0f || scaleX != 1f || scaleY != 1f || translationXDp != 0f || translationYDp != 0f

@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -30,6 +31,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -130,11 +136,24 @@ internal fun RenderStyled(
                 if (focused) add("focused")
             }
         }
-    if (st.clickable) {
-        sm = sm.clickable { st.clickAction?.let(onAction) }
+    val ev = st.events
+    val longClick = ev["onLongClick"]
+    val doubleClick = ev["onDoubleClick"]
+    if (st.clickable || longClick != null || doubleClick != null) {
+        sm =
+            if (longClick != null || doubleClick != null) {
+                sm.combinedClickable(
+                    onClick = { st.clickAction?.let(onAction) },
+                    onLongClick = longClick?.let { a -> { onAction(a) } },
+                    onDoubleClick = doubleClick?.let { a -> { onAction(a) } },
+                )
+            } else {
+                sm.clickable { st.clickAction?.let(onAction) }
+            }
     } else if (st.focusable && !st.stateBackgrounds.containsKey("focused")) {
         sm = sm.focusable()
     }
+    if (ev.isNotEmpty()) sm = sm.viewEvents(ev, onAction)
     val config = androidx.compose.ui.platform.LocalConfiguration.current
     // Resource and theme lookups run once per spec and configuration, not on every recomposition.
     val baseFill = remember(st.backgroundArgb, st.backgroundRef, config) { st.backgroundArgb ?: st.backgroundRef?.let { ColorRefs.resolve(ctx, it) } }
@@ -192,4 +211,73 @@ private fun NativeSpec.Gradient.toBrush(): androidx.compose.ui.graphics.Brush {
                 argb,
             )
     }
+}
+
+/**
+ * The plain view events: `onFocusChange` runs its action with `:true` or `:false`, `onFocusGained` and `onBlur` when focus arrives or leaves,
+ * `onAttach` / `onDetach` when the view enters or leaves the composition, `onLayoutChange` with `:left,top,right,bottom` (px) when it moves or
+ * resizes, `onTouch` with `:down` or `:up` (the touch still reaches the content), `onHover` with `:enter` or `:exit`, and `onKey` with
+ * `:<android keycode>:down` or `:up` (the key is not consumed).
+ */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@Composable
+private fun Modifier.viewEvents(
+    ev: Map<String, String>,
+    onAction: (String) -> Unit,
+): Modifier {
+    val act = androidx.compose.runtime.rememberUpdatedState(onAction)
+    if (ev.containsKey("onAttach") || ev.containsKey("onDetach")) {
+        androidx.compose.runtime.DisposableEffect(ev) {
+            ev["onAttach"]?.let { act.value(it) }
+            onDispose { ev["onDetach"]?.let { act.value(it) } }
+        }
+    }
+    var m = this
+    if (ev.containsKey("onFocusChange") || ev.containsKey("onFocusGained") || ev.containsKey("onBlur")) {
+        val had = remember { androidx.compose.runtime.mutableStateOf(false) }
+        m =
+            m.onFocusChanged {
+                ev["onFocusChange"]?.let { a -> act.value("$a:${it.isFocused}") }
+                if (it.isFocused && !had.value) ev["onFocusGained"]?.let { a -> act.value(a) }
+                if (!it.isFocused && had.value) ev["onBlur"]?.let { a -> act.value(a) }
+                had.value = it.isFocused
+            }.focusable()
+    }
+    ev["onLayoutChange"]?.let { a ->
+        m = m.onGloballyPositioned { c ->
+            val r = c.boundsInParent()
+            act.value("$a:${r.left.toInt()},${r.top.toInt()},${r.right.toInt()},${r.bottom.toInt()}")
+        }
+    }
+    ev["onTouch"]?.let { a ->
+        m =
+            m.pointerInput(a) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    act.value("$a:down")
+                    waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    act.value("$a:up")
+                }
+            }
+    }
+    ev["onHover"]?.let { a ->
+        m =
+            m.pointerInput(a) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Enter) act.value("$a:enter")
+                        if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Exit) act.value("$a:exit")
+                    }
+                }
+            }
+    }
+    ev["onKey"]?.let { a ->
+        m =
+            m.onKeyEvent { k ->
+                act.value("$a:${k.key.keyCode.toInt()}:${if (k.type == androidx.compose.ui.input.key.KeyEventType.KeyUp) "up" else "down"}")
+                false
+            }
+    }
+    return m
 }

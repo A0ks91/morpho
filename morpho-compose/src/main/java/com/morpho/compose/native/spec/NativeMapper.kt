@@ -18,7 +18,7 @@ public object NativeMapper {
         val visibility = (a["visibility"] as? String)?.lowercase()
         if (visibility == "gone") return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
-        if (base is NativeSpec.Unsupported || !hasStyleAttributes(a, lp)) return base
+        if (base is NativeSpec.Unsupported || !(hasStyleAttributes(a, lp) || VIEW_EVENTS.any { node.interaction?.get(it)?.action != null })) return base
         val style =
             NativeSpec.Style(
                 backgroundArgb =
@@ -79,6 +79,7 @@ public object NativeMapper {
                 focusable = flag(a["focusable"]),
                 clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
                 clickAction = if (node.type in CLICK_OWN_TYPES) null else node.interaction?.get("onClick")?.action,
+                events = VIEW_EVENTS.mapNotNull { n -> node.interaction?.get(n)?.action?.let { n to it } }.toMap(),
                 foregroundArgb = color(a["foreground"]),
                 foregroundRef = ref(a["foreground"]),
                 backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"]),
@@ -112,6 +113,13 @@ public object NativeMapper {
         }
         return out
     }
+
+    /** Events any styled view can run; each calls its action with a suffix (see RenderStyled). */
+    private val VIEW_EVENTS =
+        listOf(
+            "onLongClick", "onDoubleClick", "onFocusChange", "onFocusGained", "onBlur", "onAttach", "onDetach",
+            "onLayoutChange", "onTouch", "onHover", "onKey",
+        )
 
     private val RELATIVE_TARGET =
         mapOf(
