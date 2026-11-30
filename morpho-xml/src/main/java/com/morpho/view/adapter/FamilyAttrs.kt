@@ -29,21 +29,34 @@ import java.util.concurrent.ConcurrentHashMap
     /** Rows apply in ascending priority. A row that must run after a subclass row (a tint after useMaterialThemeColors) gets a higher one. */
     public var priority: Int = 0
 
+    /**
+     * Set when the view library on the class path lacks a member this row calls (an older Material: `NoSuchMethodError`
+     * and friends). The row is then skipped for good instead of failing the whole view, so an old version loses that
+     * one attribute and nothing else.
+     */
+    @Volatile private var missingMember: Boolean = false
+
     @Suppress("UNCHECKED_CAST")
     public fun applyTo(
         view: View,
         bp: ViewBlueprint,
         originals: HashMap<Int, Any?>,
     ) {
+        if (missingMember) return
         val v = view as V
         val value = parse(bp, attrId) ?: return
-        if (!originals.containsKey(attrId)) {
-            val original = if (snapshot != null) snapshot.invoke(v) else get(v)
-            originals[attrId] = original
-            // No original value, no clear and no revert: a reset cannot undo this, so the view must not be reused.
-            if (original == null && clear == null && revert == null) PostChildrenAttrs.markUnpoolable(view)
+        try {
+            if (!originals.containsKey(attrId)) {
+                val original = if (snapshot != null) snapshot.invoke(v) else get(v)
+                originals[attrId] = original
+                // No original value, no clear and no revert: a reset cannot undo this, so the view must not be reused.
+                if (original == null && clear == null && revert == null) PostChildrenAttrs.markUnpoolable(view)
+            }
+            set(v, value)
+        } catch (e: LinkageError) {
+            missingMember = true
+            originals.remove(attrId)
         }
-        set(v, value)
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -51,12 +64,17 @@ import java.util.concurrent.ConcurrentHashMap
         view: View,
         original: Any?,
     ) {
-        if (revert != null) {
-            revert.invoke(view as V, original)
-        } else if (original != null) {
-            set(view as V, original as T)
-        } else {
-            clear?.invoke(view as V)
+        if (missingMember) return
+        try {
+            if (revert != null) {
+                revert.invoke(view as V, original)
+            } else if (original != null) {
+                set(view as V, original as T)
+            } else {
+                clear?.invoke(view as V)
+            }
+        } catch (e: LinkageError) {
+            missingMember = true
         }
     }
 }

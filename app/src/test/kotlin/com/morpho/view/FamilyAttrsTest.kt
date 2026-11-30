@@ -151,4 +151,19 @@ class FamilyAttrsTest {
         com.morpho.view.adapter.FamilyAttrs.restore(multi)
         assertEquals(listOf(1, 2, 3), multi.indicatorColor.toList())
     }
+
+    /** An older Material lacks some members: the row that calls one is skipped and not retried, and the rest of the view still loads. */
+    @Test fun rowWithMissingLibraryMemberIsSkipped() {
+        val json = """{"version":1,"root":{"type":"View","attributes":{},"layoutParams":{"width":"10dp","height":"10dp"}}}"""
+        val bp = BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream()))
+        var calls = 0
+        val row = com.morpho.view.adapter.FamilyAttr<View, String>(1, View::class.java, { _, _ -> "x" }, { null }, { _, _ -> calls++; throw NoSuchMethodError("setThing") })
+        val v = View(ctx)
+        val originals = HashMap<Int, Any?>()
+        row.applyTo(v, bp, originals)
+        row.applyTo(v, bp, originals)
+        row.restore(v, "x")
+        assertEquals(1, calls)
+        assertEquals(true, originals.isEmpty())
+    }
 }
