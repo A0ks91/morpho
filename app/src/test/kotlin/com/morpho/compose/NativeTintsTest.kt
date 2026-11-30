@@ -314,4 +314,13 @@ class NativeTintsTest {
         assertEquals(4f, b.fabCradleVerticalOffsetDp, 0f)
         assertEquals("embed", b.fabAnchorMode)
     }
+
+    @Test fun layoutPrefixedMarginsApplyFromParamsAndAttributes() {
+        val viaParams = NativeMapper.map(LayoutNode(type = "TextView", attributes = mapOf("text" to "a"), layoutParams = mapOf("layoutMarginStart" to "8dp", "layoutMarginTop" to "3dp"))) as NativeSpec.Styled
+        assertEquals(8f, viaParams.style.margin.start, 0f)
+        assertEquals(3f, viaParams.style.margin.top, 0f)
+        val viaAttrs = NativeMapper.map(LayoutNode(type = "TextView", attributes = mapOf("text" to "a", "layoutMargin" to "5dp", "layoutMarginEnd" to "9dp"))) as NativeSpec.Styled
+        assertEquals(9f, viaAttrs.style.margin.end, 0f)
+        assertEquals(5f, viaAttrs.style.marginDp, 0f)
+    }
 }

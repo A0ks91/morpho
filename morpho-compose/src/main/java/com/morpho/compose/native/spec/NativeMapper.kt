@@ -12,6 +12,18 @@ public object NativeMapper {
     ): NativeSpec {
         val a = node.attributes.orEmpty()
         val lp = node.layoutParams.orEmpty()
+        // `layoutMarginStart`, `layoutGravity` and the other layout-prefixed spellings mean the same as the plain layout-param key.
+        if ((a.keys + lp.keys).any { it in LAYOUT_ALIASES }) {
+            val movedLp = HashMap<String, Any>(lp)
+            val movedA = HashMap<String, Any>(a)
+            for (k in LAYOUT_ALIASES) {
+                val plain = k.removePrefix("layout").replaceFirstChar { it.lowercase() }
+                val v = movedLp.remove(k) ?: movedA.remove(k)
+                movedA.remove(k)
+                if (v != null && movedLp[plain] == null && movedA[plain] == null) movedLp[plain] = v
+            }
+            return map(node.copy(attributes = movedA, layoutParams = movedLp), onUnsupported)
+        }
         // A Material card's contentPadding* is the space between the card edge and its content: the same as padding here.
         if (node.type in CARD_TYPES && a.keys.any { it.startsWith("contentPadding") }) {
             val moved = HashMap<String, Any>(a)
@@ -224,6 +236,7 @@ public object NativeMapper {
 
     private val MARGIN_KEYS = InsetsKeys("margin")
     private val PADDING_KEYS = InsetsKeys("padding")
+    private val LAYOUT_ALIASES = setOf("layoutGravity", "layoutWidth", "layoutHeight", "layoutWeight", "layoutMargin", "layoutMarginStart", "layoutMarginEnd", "layoutMarginLeft", "layoutMarginRight", "layoutMarginTop", "layoutMarginBottom", "layoutMarginHorizontal", "layoutMarginVertical")
     private val CARD_TYPES = setOf("MaterialCardView", "CardView", "CircularRevealCardView", "ListItemCardView")
     private val ZERO_INSETS = NativeSpec.Insets(left = 0f, top = 0f, right = 0f, bottom = 0f, start = 0f, end = 0f)
 
