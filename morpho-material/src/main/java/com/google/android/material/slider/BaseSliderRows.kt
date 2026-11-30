@@ -124,6 +124,42 @@ internal fun <S : BaseSlider<S, *, *>> baseSliderRows(cls: Class<S>): List<Famil
                 v.trackInsideCornerSize =
                     x
             }),
+            FamilyAttr<S, String>(
+                Attr.S8_TRACK_ICON_ACTIVE_START,
+                cls,
+                ref,
+                { null },
+                { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.setTrackIconActiveStart(it) } },
+                snapshot = { it.getTrackIconActiveStart() },
+                revert = { v, o -> v.setTrackIconActiveStart(o as android.graphics.drawable.Drawable?) },
+            ),
+            FamilyAttr<S, String>(
+                Attr.S8_TRACK_ICON_ACTIVE_END,
+                cls,
+                ref,
+                { null },
+                { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.setTrackIconActiveEnd(it) } },
+                snapshot = { it.getTrackIconActiveEnd() },
+                revert = { v, o -> v.setTrackIconActiveEnd(o as android.graphics.drawable.Drawable?) },
+            ),
+            FamilyAttr<S, String>(
+                Attr.S8_TRACK_ICON_INACTIVE_START,
+                cls,
+                ref,
+                { null },
+                { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.setTrackIconInactiveStart(it) } },
+                snapshot = { it.getTrackIconInactiveStart() },
+                revert = { v, o -> v.setTrackIconInactiveStart(o as android.graphics.drawable.Drawable?) },
+            ),
+            FamilyAttr<S, String>(
+                Attr.S8_TRACK_ICON_INACTIVE_END,
+                cls,
+                ref,
+                { null },
+                { v, x -> com.morpho.core.render.MorphoResources.drawable(v.context, x)?.let { v.setTrackIconInactiveEnd(it) } },
+                snapshot = { it.getTrackIconInactiveEnd() },
+                revert = { v, o -> v.setTrackIconInactiveEnd(o as android.graphics.drawable.Drawable?) },
+            ),
             r<S, Int>(cls, Attr.SW_TRACK_ICON_SIZE, int, { it.trackIconSize }, { v, x ->
                 v.trackIconSize =
                     x

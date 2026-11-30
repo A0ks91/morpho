@@ -289,6 +289,14 @@ public object Attr {
     public const val TV_PRIVATE_IME_OPTIONS: Int = 1983
     public const val TV_LINE_BREAK_STYLE: Int = 1984
     public const val TV_LINE_BREAK_WORD_STYLE: Int = 1985
+    public const val S8_TRACK_ICON_ACTIVE_START: Int = 1986
+    public const val S8_TRACK_ICON_ACTIVE_END: Int = 1987
+    public const val S8_TRACK_ICON_INACTIVE_START: Int = 1988
+    public const val S8_TRACK_ICON_INACTIVE_END: Int = 1989
+    public const val S8_COMPAT_PRESSED_TRANSLATION_Z: Int = 1990
+    public const val S8_COMPAT_HOVERED_FOCUSED_TRANSLATION_Z: Int = 1991
+    public const val S8_SHOW_MOTION_SPEC: Int = 1992
+    public const val S8_HIDE_MOTION_SPEC: Int = 1993
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1258,6 +1266,14 @@ public object Attr {
             TV_PRIVATE_IME_OPTIONS to "privateImeOptions",
             TV_LINE_BREAK_STYLE to "lineBreakStyle",
             TV_LINE_BREAK_WORD_STYLE to "lineBreakWordStyle",
+            S8_TRACK_ICON_ACTIVE_START to "trackIconActiveStart",
+            S8_TRACK_ICON_ACTIVE_END to "trackIconActiveEnd",
+            S8_TRACK_ICON_INACTIVE_START to "trackIconInactiveStart",
+            S8_TRACK_ICON_INACTIVE_END to "trackIconInactiveEnd",
+            S8_COMPAT_PRESSED_TRANSLATION_Z to "compatPressedTranslationZ",
+            S8_COMPAT_HOVERED_FOCUSED_TRANSLATION_Z to "compatHoveredFocusedTranslationZ",
+            S8_SHOW_MOTION_SPEC to "showMotionSpec",
+            S8_HIDE_MOTION_SPEC to "hideMotionSpec",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
