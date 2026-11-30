@@ -176,4 +176,16 @@ class NativeTintsPixelTest {
         val r = fillRatio("""{"type":"TextInputLayout","attributes":{"hint":"h","boxBackgroundMode":"filled","boxBackgroundColor":"#00FF00","boxCornerRadiusTopStart":"28dp","boxCornerRadiusTopEnd":"28dp","boxCornerRadiusBottomStart":"28dp","boxCornerRadiusBottomEnd":"28dp"},"layoutParams":{"width":"200dp"}}""", 0xFF00FF00.toInt())
         assertTrue("rounded fill ratio $r", r in 0.3f..0.97f)
     }
+
+    private val sliderJson = """{"type":"Slider","attributes":{"valueFrom":0,"valueTo":100,"value":50,"thumbColor":"#FF0000"%s},"layoutParams":{"width":"280dp"}}"""
+
+    @Test fun sliderDefaultThumbIsThin() {
+        val n = countOf(sliderJson.format(""), 0xFFFF0000.toInt())
+        assertTrue("default thumb $n px", n in 1..400)
+    }
+
+    @Test fun sliderThumbSizeAttrsChangeTheThumb() {
+        val n = countOf(sliderJson.format(",\"thumbWidth\":\"30dp\",\"thumbHeight\":\"30dp\""), 0xFFFF0000.toInt())
+        assertTrue("sized thumb $n px", n > 600)
+    }
 }

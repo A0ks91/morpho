@@ -259,6 +259,18 @@ public sealed interface NativeSpec {
         val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
+    /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */
+    public data class SliderLook(
+        val thumbWidthDp: Float = -1f,
+        val thumbHeightDp: Float = -1f,
+        val thumbTrackGapDp: Float = -1f,
+        val trackInsideCornerDp: Float = -1f,
+        val stopIndicatorDp: Float = -1f,
+        val tickVisible: Boolean = true,
+    ) {
+        val isDefault: Boolean get() = this == SliderLook()
+    }
+
     public data class Slider(
         val value: Float,
         val valueFrom: Float = 0f,
@@ -269,6 +281,7 @@ public sealed interface NativeSpec {
         val stepSize: Float = 0f,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        val look: SliderLook = SliderLook(),
     ) : NativeSpec
 
     /** RangeSlider: two thumbs, [start] and [end], inside [valueFrom]..[valueTo]. */
@@ -282,6 +295,7 @@ public sealed interface NativeSpec {
         val stepSize: Float = 0f,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        val look: SliderLook = SliderLook(),
     ) : NativeSpec
 
     /** NavigationRailView: a vertical bar of text destinations (`menuItems`); the first is selected. */

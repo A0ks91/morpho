@@ -649,6 +649,7 @@ internal fun RenderSwitch(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RenderSlider(
     spec: NativeSpec.Slider,
@@ -657,7 +658,9 @@ internal fun RenderSlider(
 ) {
     run {
         var value by remember(spec) { mutableStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
-        androidx.compose.material3.Slider(
+        val colors = sliderColors(rememberTints(spec.tints))
+        val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        if (spec.look.isDefault) androidx.compose.material3.Slider(
             value = value,
             onValueChange = {
                 value = it
@@ -667,11 +670,25 @@ internal fun RenderSlider(
             // Compose counts the stops between the ends, so a step of 10 over 0..100 is 9 steps.
             steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
             modifier = m,
-            colors = sliderColors(rememberTints(spec.tints)),
+            colors = colors,
+        ) else androidx.compose.material3.Slider(
+            value = value,
+            onValueChange = {
+                value = it
+                spec.action?.let { a -> onAction("$a:$it") }
+            },
+            valueRange = spec.valueFrom..spec.valueTo,
+            steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
+            modifier = m,
+            colors = colors,
+            interactionSource = source,
+            thumb = { LookThumb(spec.look, colors, source) },
+            track = { LookTrack(it, spec.look, colors) },
         )
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RenderRangeSlider(
     spec: NativeSpec.RangeSlider,
@@ -679,7 +696,9 @@ internal fun RenderRangeSlider(
     onAction: (String) -> Unit,
 ) {
     var range by remember(spec) { mutableStateOf(spec.start..spec.end) }
-    androidx.compose.material3.RangeSlider(
+    val colors = sliderColors(rememberTints(spec.tints))
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    if (spec.look.isDefault) androidx.compose.material3.RangeSlider(
         value = range,
         onValueChange = {
             range = it
@@ -688,8 +707,84 @@ internal fun RenderRangeSlider(
         valueRange = spec.valueFrom..spec.valueTo,
         steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
         modifier = m,
-        colors = sliderColors(rememberTints(spec.tints)),
+        colors = colors,
+    ) else androidx.compose.material3.RangeSlider(
+        value = range,
+        onValueChange = {
+            range = it
+            spec.action?.let { a -> onAction("$a:${it.start},${it.endInclusive}") }
+        },
+        valueRange = spec.valueFrom..spec.valueTo,
+        steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
+        modifier = m,
+        colors = colors,
+        startInteractionSource = source,
+        endInteractionSource = source,
+        startThumb = { LookThumb(spec.look, colors, source) },
+        endThumb = { LookThumb(spec.look, colors, source) },
+        track = { LookRangeTrack(it, spec.look, colors) },
     )
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun LookTrack(
+    state: androidx.compose.material3.SliderState,
+    look: NativeSpec.SliderLook,
+    colors: androidx.compose.material3.SliderColors,
+) {
+    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else 6.dp
+    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else 2.dp
+    val stop = look.stopIndicatorDp
+    val stopColor = colors.activeTrackColor
+    val noTick: androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset, androidx.compose.ui.graphics.Color) -> Unit = { _, _ -> }
+    val circle: (androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset) -> Unit)? =
+        if (stop > 0f) { o -> drawCircle(stopColor, radius = stop.dp.toPx() / 2f, center = o) } else null
+    if (stop < 0f && look.tickVisible) {
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    } else if (stop < 0f) {
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    } else if (look.tickVisible) {
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawStopIndicator = circle, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    } else {
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawStopIndicator = circle, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun LookRangeTrack(
+    state: androidx.compose.material3.RangeSliderState,
+    look: NativeSpec.SliderLook,
+    colors: androidx.compose.material3.SliderColors,
+) {
+    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else 6.dp
+    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else 2.dp
+    val stop = look.stopIndicatorDp
+    val stopColor = colors.activeTrackColor
+    val noTick: androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset, androidx.compose.ui.graphics.Color) -> Unit = { _, _ -> }
+    val circle: (androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset) -> Unit)? =
+        if (stop > 0f) { o -> drawCircle(stopColor, radius = stop.dp.toPx() / 2f, center = o) } else null
+    if (stop < 0f && look.tickVisible) {
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    } else if (stop < 0f) {
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    } else if (look.tickVisible) {
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawStopIndicator = circle, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    } else {
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawStopIndicator = circle, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    }
+}
+
+@Composable
+private fun LookThumb(
+    look: NativeSpec.SliderLook,
+    colors: androidx.compose.material3.SliderColors,
+    source: androidx.compose.foundation.interaction.MutableInteractionSource,
+) {
+    val w = if (look.thumbWidthDp >= 0f) look.thumbWidthDp.dp else 4.dp
+    val h = if (look.thumbHeightDp >= 0f) look.thumbHeightDp.dp else 44.dp
+    androidx.compose.material3.SliderDefaults.Thumb(interactionSource = source, colors = colors, thumbSize = androidx.compose.ui.unit.DpSize(w, h))
 }
 
 @Composable

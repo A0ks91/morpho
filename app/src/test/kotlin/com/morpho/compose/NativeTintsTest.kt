@@ -158,4 +158,16 @@ class NativeTintsTest {
         val plain = (spec("TextView", mapOf("text" to "x", "backgroundTint" to "#336699")) as NativeSpec.Styled).style
         assertEquals(null, plain.backgroundArgb)
     }
+
+    @Test fun sliderShapeAttrsAreMappedAndDefaultsStayDefault() {
+        val sl = inner(spec("Slider", mapOf("thumbWidth" to "20dp", "thumbHeight" to "30dp", "thumbTrackGapSize" to "2dp", "trackStopIndicatorSize" to "6dp", "tickVisible" to false))) as NativeSpec.Slider
+        assertEquals(20f, sl.look.thumbWidthDp, 0.01f)
+        assertEquals(30f, sl.look.thumbHeightDp, 0.01f)
+        assertEquals(2f, sl.look.thumbTrackGapDp, 0.01f)
+        assertEquals(6f, sl.look.stopIndicatorDp, 0.01f)
+        assertEquals(false, sl.look.tickVisible)
+        val rs = inner(spec("RangeSlider", mapOf("trackInsideCornerSize" to "4dp"))) as NativeSpec.RangeSlider
+        assertEquals(4f, rs.look.trackInsideCornerDp, 0.01f)
+        assertTrue((inner(spec("Slider", mapOf())) as NativeSpec.Slider).look.isDefault)
+    }
 }

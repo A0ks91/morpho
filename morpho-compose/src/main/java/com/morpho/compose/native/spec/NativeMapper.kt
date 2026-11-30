@@ -606,6 +606,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
                     tints = sliderTints(a),
+                    look = sliderLook(a),
                 )
             }
             "RangeSlider" -> {
@@ -629,6 +630,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
                     tints = sliderTints(a),
+                    look = sliderLook(a),
                 )
             }
             "DatePicker", "CalendarView", "TimePicker", "NumberPicker" -> {
@@ -905,6 +907,15 @@ public object NativeMapper {
             if (!m.containsKey(role)) m[role] = raw
         }
         return out ?: emptyMap()
+    }
+
+    private fun sliderLook(a: Map<String, Any?>): NativeSpec.SliderLook {
+        fun d(k: String) = if (a[k] == null) -1f else dp(a[k])
+        return NativeSpec.SliderLook(
+            thumbWidthDp = d("thumbWidth"), thumbHeightDp = d("thumbHeight"), thumbTrackGapDp = d("thumbTrackGapSize"),
+            trackInsideCornerDp = d("trackInsideCornerSize"), stopIndicatorDp = d("trackStopIndicatorSize"),
+            tickVisible = a["tickVisible"]?.toString()?.lowercase() != "false" && a["tickVisibilityMode"]?.toString()?.lowercase() != "hidden",
+        )
     }
 
     private fun sliderTints(a: Map<String, Any?>): Map<String, String> =
