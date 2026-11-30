@@ -210,6 +210,17 @@ class NativeTintsPixelTest {
         assertTrue("sized thumb $n px", n > 600)
     }
 
+    @Test fun sliderThumbRadiusDrawsARoundThumb() {
+        val n = countOf(sliderJson.format(",\"thumbRadius\":\"20dp\""), 0xFFFF0000.toInt())
+        assertTrue("round thumb $n px", n > 600)
+    }
+
+    @Test fun sliderTrackHeightAttrFillsTheTrack() {
+        val json = """{"type":"Slider","attributes":{"valueFrom":0,"valueTo":100,"value":50,"trackColorInactive":"#0000FF","trackHeight":"24dp"},"layoutParams":{"width":"280dp"}}"""
+        val n = countOf(json, 0xFF0000FF.toInt())
+        assertTrue("24dp track $n px", n > 1500)
+    }
+
     @Test fun switchThumbIconIsDrawnInItsTint() {
         val r = painted("""{"type":"MaterialSwitch","attributes":{"checked":true,"thumbIcon":"@drawable/morpho_test_square","thumbIconTint":"#FF00FF","thumbIconSize":"16dp"}}""", 0xFFFF00FF.toInt())
         assertTrue(r.toString(), r.values.all { it })

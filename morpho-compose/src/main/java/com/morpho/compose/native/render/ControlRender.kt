@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -752,7 +753,16 @@ internal fun RenderSlider(
             colors = colors,
             interactionSource = source,
             thumb = { LookThumb(spec.look, colors, source) },
-            track = { LookTrack(it, spec.look, colors) },
+            track = { state ->
+                if (spec.look.needsCustomTrack()) {
+                    val from = state.valueRange.start
+                    val span = state.valueRange.endInclusive - from
+                    val f = if (span > 0f) ((state.value - from) / span).coerceIn(0f, 1f) else 0f
+                    LookTrackCanvas(spec.look, colors, state.steps, 0f, f, thumbAtStart = false)
+                } else {
+                    LookTrack(state, spec.look, colors)
+                }
+            },
         )
     }
 }
@@ -791,9 +801,27 @@ internal fun RenderRangeSlider(
         endInteractionSource = source,
         startThumb = { LookThumb(spec.look, colors, source) },
         endThumb = { LookThumb(spec.look, colors, source) },
-        track = { LookRangeTrack(it, spec.look, colors) },
+        track = { state ->
+            if (spec.look.needsCustomTrack()) {
+                val from = state.valueRange.start
+                val span = state.valueRange.endInclusive - from
+                if (span > 0f) {
+                    val f0 = ((state.activeRangeStart - from) / span).coerceIn(0f, 1f)
+                    val f1 = ((state.activeRangeEnd - from) / span).coerceIn(0f, 1f)
+                    LookTrackCanvas(spec.look, colors, state.steps, f0, f1, thumbAtStart = true)
+                } else {
+                    LookRangeTrack(state, spec.look, colors)
+                }
+            } else {
+                LookRangeTrack(state, spec.look, colors)
+            }
+        },
     )
 }
+
+/** True when a set attr needs the hand-drawn track (the Material track slot takes none of them). */
+private fun NativeSpec.SliderLook.needsCustomTrack(): Boolean =
+    trackHeightDp >= 0f || trackCornerDp >= 0f || stopIndicatorPaddingDp >= 0f || tickRadiusActiveDp >= 0f || tickRadiusInactiveDp >= 0f
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -851,9 +879,117 @@ private fun LookThumb(
     colors: androidx.compose.material3.SliderColors,
     source: androidx.compose.foundation.interaction.MutableInteractionSource,
 ) {
-    val w = if (look.thumbWidthDp >= 0f) look.thumbWidthDp.dp else 4.dp
-    val h = if (look.thumbHeightDp >= 0f) look.thumbHeightDp.dp else 44.dp
-    androidx.compose.material3.SliderDefaults.Thumb(interactionSource = source, colors = colors, thumbSize = androidx.compose.ui.unit.DpSize(w, h))
+    if (look.thumbRadiusDp >= 0f) {
+        // thumbRadius: a round thumb, drawn by hand because the Material thumb slot is a bar.
+        val r = look.thumbRadiusDp.dp
+        val elev = (if (look.thumbElevationDp >= 0f) look.thumbElevationDp else 1f).dp
+        Box(
+            Modifier
+                .size(r * 2)
+                .shadow(elev, androidx.compose.foundation.shape.CircleShape)
+                .background(colors.thumbColor, androidx.compose.foundation.shape.CircleShape),
+        )
+    } else {
+        val w = if (look.thumbWidthDp >= 0f) look.thumbWidthDp.dp else 4.dp
+        val h = if (look.thumbHeightDp >= 0f) look.thumbHeightDp.dp else 44.dp
+        androidx.compose.material3.SliderDefaults.Thumb(interactionSource = source, colors = colors, thumbSize = androidx.compose.ui.unit.DpSize(w, h))
+    }
+}
+
+/** A track end with its own corner radius, so the gap side can use trackInsideCornerSize. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.trackSegment(
+    x0: Float,
+    x1: Float,
+    color: androidx.compose.ui.graphics.Color,
+    leftR: Float,
+    rightR: Float,
+) {
+    val w = x1 - x0
+    val h = size.height
+    if (w <= 0.5f) return
+    val l = leftR.coerceIn(0f, minOf(w, h) / 2f)
+    val r = rightR.coerceIn(0f, minOf(w, h) / 2f)
+    val p = androidx.compose.ui.graphics.Path()
+    p.moveTo(x0 + l, 0f)
+    p.lineTo(x1 - r, 0f)
+    if (r > 0f) p.arcTo(androidx.compose.ui.geometry.Rect(x1 - 2f * r, 0f, x1, 2f * r), 270f, 90f, false)
+    p.lineTo(x1, h - r)
+    if (r > 0f) p.arcTo(androidx.compose.ui.geometry.Rect(x1 - 2f * r, h - 2f * r, x1, h), 0f, 90f, false)
+    p.lineTo(x0 + l, h)
+    if (l > 0f) p.arcTo(androidx.compose.ui.geometry.Rect(x0, h - 2f * l, x0 + 2f * l, h), 90f, 90f, false)
+    p.lineTo(x0, l)
+    if (l > 0f) p.arcTo(androidx.compose.ui.geometry.Rect(x0, 0f, x0 + 2f * l, 2f * l), 180f, 90f, false)
+    p.close()
+    drawPath(p, color)
+}
+
+/**
+ * Hand-drawn track for when trackHeight, trackCornerSize, tick radii or the stop padding are set:
+ * the Material track slot takes none of them. [activeFrom]/[activeTo] are value fractions; [thumbAtStart]
+ * is false for a plain Slider, whose low end has no thumb.
+ */
+@Composable
+private fun LookTrackCanvas(
+    look: NativeSpec.SliderLook,
+    colors: androidx.compose.material3.SliderColors,
+    steps: Int,
+    activeFrom: Float,
+    activeTo: Float,
+    thumbAtStart: Boolean,
+) {
+    val h = (if (look.trackHeightDp >= 0f) look.trackHeightDp else 4f).dp
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val active = colors.activeTrackColor
+    val inactive = colors.inactiveTrackColor
+    val tickActive = colors.activeTickColor
+    val tickInactive = colors.inactiveTickColor
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(h)) {
+        val w = size.width
+        val hh = size.height
+        if (w <= 0f) return@Canvas
+        val cy = hh / 2f
+        val outer = if (look.trackCornerDp >= 0f) look.trackCornerDp.dp.toPx() else hh / 2f
+        val inner = (if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp else 2f).dp.toPx()
+        val gap = (if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp else 6f).dp.toPx()
+        val thumbW =
+            (when {
+                look.thumbWidthDp >= 0f -> look.thumbWidthDp
+                look.thumbRadiusDp >= 0f -> look.thumbRadiusDp * 2f
+                else -> 4f
+            }).dp.toPx()
+        val off = thumbW / 2f + gap
+        fun x(fr: Float) = if (rtl) w * (1f - fr) else w * fr
+        val lo = minOf(activeFrom, activeTo)
+        val hi = maxOf(activeFrom, activeTo)
+        val left = minOf(x(lo), x(hi))
+        val right = maxOf(x(lo), x(hi))
+        val a0 = left + (if (thumbAtStart) off else 0f)
+        val a1 = right - off
+        // Segments: absolute track ends get the outer corner, gap ends the inner corner.
+        if (thumbAtStart) trackSegment(0f, left - off, inactive, outer, inner)
+        trackSegment(a0, a1, active, if (thumbAtStart) inner else outer, inner)
+        trackSegment(right + off, w, inactive, inner, outer)
+        // Stop indicator: a dot inside the active track at each thumb-facing end.
+        val stopR = (if (look.stopIndicatorDp > 0f) look.stopIndicatorDp else 4f).dp.toPx() / 2f
+        val stopPad = (if (look.stopIndicatorPaddingDp >= 0f) look.stopIndicatorPaddingDp else 2f).dp.toPx()
+        if (stopR > 0f && a1 - a0 > 2f * (stopPad + stopR)) {
+            if (thumbAtStart) drawCircle(active, stopR, androidx.compose.ui.geometry.Offset(a0 + stopPad + stopR, cy))
+            drawCircle(active, stopR, androidx.compose.ui.geometry.Offset(a1 - stopPad - stopR, cy))
+        }
+        // Ticks between the steps, skipping the thumb zones.
+        if (steps > 0 && look.tickVisible) {
+            val rA = (if (look.tickRadiusActiveDp >= 0f) look.tickRadiusActiveDp else 1f).dp.toPx()
+            val rI = (if (look.tickRadiusInactiveDp >= 0f) look.tickRadiusInactiveDp else 1f).dp.toPx()
+            for (i in 1..steps) {
+                val fr = i.toFloat() / (steps + 1)
+                val tx = w * fr
+                if (thumbAtStart && kotlin.math.abs(tx - left) < off) continue
+                if (kotlin.math.abs(tx - right) < off) continue
+                val on = fr in lo..hi
+                drawCircle(if (on) tickActive else tickInactive, if (on) rA else rI, androidx.compose.ui.geometry.Offset(tx, cy))
+            }
+        }
+    }
 }
 
 @Composable

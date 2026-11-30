@@ -1064,6 +1064,10 @@ public object NativeMapper {
             thumbWidthDp = d("thumbWidth"), thumbHeightDp = d("thumbHeight"), thumbTrackGapDp = d("thumbTrackGapSize"),
             trackInsideCornerDp = d("trackInsideCornerSize"), stopIndicatorDp = d("trackStopIndicatorSize"),
             tickVisible = a["tickVisible"]?.toString()?.lowercase() != "false" && a["tickVisibilityMode"]?.toString()?.lowercase() != "hidden",
+            thumbRadiusDp = d("thumbRadius"), thumbElevationDp = d("thumbElevation"),
+            trackHeightDp = d("trackHeight"), trackCornerDp = d("trackCornerSize"),
+            stopIndicatorPaddingDp = d("trackStopIndicatorPadding"),
+            tickRadiusActiveDp = d("tickRadiusActive"), tickRadiusInactiveDp = d("tickRadiusInactive"),
         )
     }
 

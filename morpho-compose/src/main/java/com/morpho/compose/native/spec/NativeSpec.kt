@@ -325,6 +325,19 @@ public sealed interface NativeSpec {
         val trackInsideCornerDp: Float = -1f,
         val stopIndicatorDp: Float = -1f,
         val tickVisible: Boolean = true,
+        /** `thumbRadius`: a round thumb of this radius (wins over thumbWidth/thumbHeight). */
+        val thumbRadiusDp: Float = -1f,
+        /** `thumbElevation`: the thumb's shadow. */
+        val thumbElevationDp: Float = -1f,
+        /** `trackHeight`: the track bar's height. */
+        val trackHeightDp: Float = -1f,
+        /** `trackCornerSize`: the track's outer corner radius (default fully rounded). */
+        val trackCornerDp: Float = -1f,
+        /** `trackStopIndicatorPadding`: gap between the active track's stop dot and the thumb. */
+        val stopIndicatorPaddingDp: Float = -1f,
+        /** `tickRadiusActive` / `tickRadiusInactive`: tick dot radii on each side of the value. */
+        val tickRadiusActiveDp: Float = -1f,
+        val tickRadiusInactiveDp: Float = -1f,
     ) {
         val isDefault: Boolean get() = this == SliderLook()
     }

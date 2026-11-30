@@ -171,6 +171,28 @@ class NativeTintsTest {
         assertTrue((inner(spec("Slider", mapOf())) as NativeSpec.Slider).look.isDefault)
     }
 
+    @Test fun sliderThumbAndTrackAttrsAreMapped() {
+        val sl =
+            inner(
+                spec(
+                    "Slider",
+                    mapOf(
+                        "thumbRadius" to "14dp", "thumbElevation" to "6dp", "trackHeight" to "12dp",
+                        "trackCornerSize" to "3dp", "trackStopIndicatorPadding" to "8dp",
+                        "tickRadiusActive" to "4dp", "tickRadiusInactive" to "2dp",
+                    ),
+                ),
+            ) as NativeSpec.Slider
+        assertEquals(14f, sl.look.thumbRadiusDp, 0.01f)
+        assertEquals(6f, sl.look.thumbElevationDp, 0.01f)
+        assertEquals(12f, sl.look.trackHeightDp, 0.01f)
+        assertEquals(3f, sl.look.trackCornerDp, 0.01f)
+        assertEquals(8f, sl.look.stopIndicatorPaddingDp, 0.01f)
+        assertEquals(4f, sl.look.tickRadiusActiveDp, 0.01f)
+        assertEquals(2f, sl.look.tickRadiusInactiveDp, 0.01f)
+        assertTrue(!sl.look.isDefault)
+    }
+
     @Test fun switchThumbIconAttrsAreMapped() {
         val sw = inner(spec("MaterialSwitch", mapOf("thumbIcon" to "@drawable/x", "thumbIconTint" to "#112233", "thumbIconSize" to "20dp", "thumbStrokeColor" to "#445566", "switchPadding" to "12dp"))) as NativeSpec.Switch
         assertEquals("@drawable/x", sw.thumbIcon)
