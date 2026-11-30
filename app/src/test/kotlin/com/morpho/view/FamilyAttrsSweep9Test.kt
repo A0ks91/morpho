@@ -43,4 +43,11 @@ class FamilyAttrsSweep9Test {
         val m = com.google.android.material.tabs.TabLayout::class.java.getDeclaredMethod("getTabMaxWidth").apply { isAccessible = true }
         assertTrue("getTabMaxWidth", m.invoke(v) == 120)
     }
+
+    @Test fun s9_chipSurfaceColor_Chip() {
+        val v = inflate("Chip", "\"chipBackgroundColor\":\"#80FF0000\",\"chipSurfaceColor\":\"#FF0000FF\"") as com.google.android.material.chip.Chip
+        val want = com.google.android.material.color.MaterialColors.layer(0xFF0000FF.toInt(), 0x80FF0000.toInt())
+        assertTrue("surface layered under background", v.chipBackgroundColor!!.defaultColor == want)
+        assertTrue("opaque result", (want ushr 24) == 255 && want != 0x80FF0000.toInt())
+    }
 }

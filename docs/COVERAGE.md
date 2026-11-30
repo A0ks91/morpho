@@ -197,12 +197,14 @@ Every registered view type is created by its own adapter and covered by a test t
 
 ## Material versions and package-private access
 
-Built and tested against Material 1.14.0 (`gradle/libs.versions.toml`). Two kinds of rows depend on Material internals:
+Built and tested (unit tests) against Material 1.14.0 (`gradle/libs.versions.toml`). Other versions were checked by reading their classes with javap, not by running the tests:
 
-- Same-package Kotlin files (`BaseSliderRows.kt` for Slider and RangeSlider, `MorphoTabLayout.kt` for `tabMaxWidth`). They name package-private Material members directly, with no reflection, so a version that renames or removes one fails at compile time here, not at run time in an app. `MorphoTabLayout` overrides `getTabMaxWidth()`; on a Material version without that method nothing calls it, so `tabMaxWidth` is simply ignored there and nothing crashes. The Slider rows follow the same rule (a missing slider type is skipped, see the `optional` registrations).
-- R8: `morpho-material/consumer-rules.pro` keeps `TabLayout.getTabMaxWidth()` and `MorphoTabLayout` so the override survives minification and inlining.
+- `TabLayout.getTabMaxWidth()` (package-private, `int`, no arguments) has the same signature in 1.9.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0 and 1.14.0, so `MorphoTabLayout` (`tabMaxWidth`) lines up on all of them. On a version without the method the override is never called, so the attr is ignored and nothing crashes.
+- Slider and RangeSlider rows (`BaseSliderRows.kt`) use `BaseSlider` members that exist only from Material 1.13.0 (`trackIcon*`, `centered`, `trackIconSize` and similar; 1.12.0 and older lack them). Both are in the main attribute table, so **Material 1.13.0 is the minimum**; on 1.12.0 or older the table fails to load with `NoSuchMethodError`. Gradle picks 1.14.0 unless the host app pins lower. The same-package files name Material members directly with no reflection, so a rename shows up as a compile error here, not a crash in an app.
+- Chip `chipSurfaceColor` uses only public API (`chipBackgroundColor`, `MaterialColors.layer`), so it has no version limit.
+- R8: run with the R8 in the Android command-line tools on Morpho plus Material (full mode, shrink and rename), with and without `morpho-material/consumer-rules.pro`. Both runs kept `MorphoTabLayout` and its `getTabMaxWidth()` override matched to the renamed Material method, in the same package. So the override survived minification in both runs; the rules in `consumer-rules.pro` pin the names anyway. This was an R8 run on the class files, not a full app build or a device.
 
-The tested range is 1.14.0 only; other versions are expected to work but are not run in CI.
+## Not supported, with reasons
 
 ## Not supported, with reasons
 
@@ -210,7 +212,6 @@ Checked with javap against the Material 1.14.0 aar. Reflection was not shipped f
 
 | View | Attribute or feature | Reason |
 |------|----------------------|--------|
-| Chip | chipSurfaceColor | private field and private setter on ChipDrawable, not reachable from Material's package either |
 | NavigationRailView | contentMarginTop, headerMarginBottom, expandedMinWidth, expandedMaxWidth, scrollingEnabled | private final fields read at construction |
 | BottomAppBar | addElevationShadow, removeEmbeddedFabElevation | private final fields read at construction |
 | NavigationView | drawerLayoutCornerSize | private field, no setter |

@@ -123,6 +123,7 @@ import com.morpho.core.render.Attr
         row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING_BOTTOM, int, { null }, { v, x -> TabSizing.setBottom(v, x) }, clear = { TabSizing.clear(it) }),
         row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_PADDING, int, { null }, { v, x -> TabSizing.setAll(v, x) }, clear = { TabSizing.clear(it) }),
         row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_MAX_WIDTH, int, { (it as? com.google.android.material.tabs.MorphoTabLayout)?.maxTabWidthPx }, { v, x -> (v as? com.google.android.material.tabs.MorphoTabLayout)?.maxTabWidthPx = x }),
+        row<com.google.android.material.chip.Chip, ColorStateList>(Attr.S8_CHIP_SURFACE_COLOR, csl, { null }, { v, x -> ChipSurface.apply(v, x) }, snapshot = { it.chipBackgroundColor }, revert = { v, o -> v.chipBackgroundColor = o as ColorStateList? }),
         row<com.google.android.material.tabs.TabLayout, Int>(Attr.S8_TAB_MIN_WIDTH, int, { null }, { v, x -> TabSizing.setMinWidth(v, x) }, clear = { TabSizing.clear(it) }),
         row<com.google.android.material.navigationrail.NavigationRailView, Int>(Attr.S8_ITEM_MIN_HEIGHT, int, { it.itemMinimumHeight }, { v, x -> v.itemMinimumHeight = x }),
         row<com.google.android.material.navigationrail.NavigationRailView, Int>(Attr.S8_COLLAPSED_ITEM_MIN_HEIGHT, int, { it.collapsedItemMinimumHeight }, { v, x -> v.collapsedItemMinimumHeight = x }),
