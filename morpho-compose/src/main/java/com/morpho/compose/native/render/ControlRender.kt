@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.foundation.layout.heightIn
@@ -67,6 +68,14 @@ internal fun RenderChip(
     fun leading(name: String, tintKey: String) {
         if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(spec.tints[tintKey]), tintRef = NativeMapper.ref(spec.tints[tintKey])), Modifier)
     }
+    val chipShape: androidx.compose.ui.graphics.Shape? = if (spec.cornerDp >= 0f) androidx.compose.foundation.shape.RoundedCornerShape(spec.cornerDp.dp) else null
+    val sized = if (spec.minHeightDp >= 0f) m.heightIn(min = spec.minHeightDp.dp) else m
+    val labelBox: @Composable () -> Unit = {
+        Box(Modifier.padding(start = (if (spec.startPaddingDp > 0f) spec.startPaddingDp else 0f).dp, end = (if (spec.endPaddingDp > 0f) spec.endPaddingDp else 0f).dp)) { Text(spec.text) }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(
+        *(if (spec.touchTargetDp >= 0f) arrayOf(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides spec.touchTargetDp.dp) else emptyArray()),
+    ) {
     if (spec.checkable) {
         var on by remember(spec) { mutableStateOf(spec.checked) }
         androidx.compose.material3.FilterChip(
@@ -77,8 +86,9 @@ internal fun RenderChip(
                 on = !on
                 spec.action?.let { a -> onAction("$a:$on") }
             },
-            label = { Text(spec.text) },
-            modifier = m,
+            label = labelBox,
+            modifier = sized,
+            shape = chipShape ?: androidx.compose.material3.FilterChipDefaults.shape,
             colors =
                 androidx.compose.material3.FilterChipDefaults.filterChipColors(
                     containerColor = t["container"] ?: androidx.compose.ui.graphics.Color.Unspecified,
@@ -93,8 +103,9 @@ internal fun RenderChip(
             leadingIcon = if (spec.chipIcon.isEmpty()) null else ({ leading(spec.chipIcon, "icon") }),
             trailingIcon = trailing,
             onClick = { spec.action?.let(onAction) },
-            label = { Text(spec.text) },
-            modifier = m,
+            label = labelBox,
+            modifier = sized,
+            shape = chipShape ?: androidx.compose.material3.AssistChipDefaults.shape,
             colors =
                 androidx.compose.material3.AssistChipDefaults.assistChipColors(
                     containerColor = t["container"] ?: androidx.compose.ui.graphics.Color.Unspecified,
@@ -102,6 +113,7 @@ internal fun RenderChip(
                 ),
             border = border ?: androidx.compose.material3.AssistChipDefaults.assistChipBorder(true),
         )
+    }
     }
 }
 
@@ -198,7 +210,9 @@ internal fun RenderChipGroup(
     onAction: (String) -> Unit,
 ) {
     var checked by remember(spec) { mutableStateOf(spec.checked) }
-    WrappingRow(m, gap = 8.dp) {
+    val gx = (if (spec.spacingXDp >= 0f) spec.spacingXDp else 8f).dp
+    val gyy = (if (spec.spacingYDp >= 0f) spec.spacingYDp else 8f).dp
+    val chipsContent: @Composable () -> Unit = {
         spec.labels.forEachIndexed { i, label ->
             val on = i in checked
             val shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
@@ -227,6 +241,11 @@ internal fun RenderChipGroup(
             }
         }
     }
+    if (spec.singleLine) {
+        Row(m.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(gx)) { chipsContent() }
+    } else {
+        WrappingRow(m, gap = gx, gapY = gyy) { chipsContent() }
+    }
 }
 
 /** Lays children out left to right and wraps to a new line when the width runs out (stable APIs only). */
@@ -234,10 +253,12 @@ internal fun RenderChipGroup(
 private fun WrappingRow(
     modifier: Modifier,
     gap: androidx.compose.ui.unit.Dp,
+    gapY: androidx.compose.ui.unit.Dp = gap,
     content: @Composable () -> Unit,
 ) {
     androidx.compose.ui.layout.Layout(content, modifier) { measurables, constraints ->
         val g = gap.roundToPx()
+        val gy = gapY.roundToPx()
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val placeables = measurables.map { it.measure(loose) }
         val maxW = constraints.maxWidth
@@ -255,7 +276,7 @@ private fun WrappingRow(
         }
         val rowHeights = rows.map { r -> r.maxOfOrNull { it.height } ?: 0 }
         val width = (rows.maxOfOrNull { r -> r.sumOf { it.width } + g * (r.size - 1) } ?: 0).coerceIn(constraints.minWidth, maxOf(constraints.minWidth, maxW))
-        val height = (rowHeights.sum() + g * maxOf(0, rows.size - 1)).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val height = (rowHeights.sum() + gy * maxOf(0, rows.size - 1)).coerceIn(constraints.minHeight, constraints.maxHeight)
         layout(width, height) {
             var y = 0
             rows.forEachIndexed { ri, r ->
@@ -264,7 +285,7 @@ private fun WrappingRow(
                     p.placeRelative(x, y + (rowHeights[ri] - p.height) / 2)
                     x += p.width + g
                 }
-                y += rowHeights[ri] + g
+                y += rowHeights[ri] + gy
             }
         }
     }

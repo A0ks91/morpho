@@ -833,6 +833,9 @@ public object NativeMapper {
                     singleSelection = flag("singleSelection"),
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
+                    spacingXDp = (a["chipSpacingHorizontal"] ?: a["chipSpacing"])?.let { dp(it) } ?: -1f,
+                    spacingYDp = (a["chipSpacingVertical"] ?: a["chipSpacing"])?.let { dp(it) } ?: -1f,
+                    singleLine = flag("singleLine") || flag("chipGroupSingleLine"),
                 )
             }
             "SearchView", "MaterialSearchView", "SearchBar" ->
@@ -891,7 +894,7 @@ public object NativeMapper {
             "WebView" -> NativeSpec.WebView(a["url"]?.toString().orEmpty(), pad)
             "Chip" ->
                 NativeSpec.Chip(
-                    a["text"]?.toString().orEmpty(),
+                    (a["text"] ?: a["chipText"])?.toString().orEmpty(),
                     node.interaction?.get("onClick")?.action ?: if (flag("checkable")) node.interaction?.get("onCheckedChanged")?.action else null,
                     pad,
                     checkable = flag("checkable"),
@@ -902,6 +905,11 @@ public object NativeMapper {
                     closeAction = node.interaction?.get("onCloseIconClick")?.action,
                     chipIconSizeDp = dp(a["chipIconSize"]),
                     closeIconSizeDp = dp(a["closeIconSize"]),
+                    cornerDp = a["chipCornerRadius"]?.let { dp(it) } ?: -1f,
+                    minHeightDp = a["chipMinHeight"]?.let { dp(it) } ?: -1f,
+                    startPaddingDp = a["chipStartPadding"]?.let { dp(it) } ?: -1f,
+                    endPaddingDp = a["chipEndPadding"]?.let { dp(it) } ?: -1f,
+                    touchTargetDp = a["chipMinTouchTargetSize"]?.let { dp(it) } ?: -1f,
                     tints = tints(a, "chipIconTint" to "icon", "closeIconTint" to "closeIcon", "checkedIconTint" to "checkedIcon", "chipBackgroundColor" to "container", "chipStrokeColor" to "stroke", "textColor" to "text") +
                         (a["chipStrokeWidth"]?.let { mapOf("strokeWidth" to dp(it).toString()) } ?: emptyMap()),
                 )

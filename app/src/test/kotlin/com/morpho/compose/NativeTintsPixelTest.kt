@@ -336,4 +336,40 @@ class NativeTintsPixelTest {
         val ratio = fillRatio("""{"type":"NavigationView","attributes":{"menuItems":"Inbox","itemActiveIndicatorStyle":"@style/Widget.MorphoTest.Indicator"}}""", 0xFF0000FF.toInt())
         assertTrue("pill ratio $ratio", ratio > 0.93f)
     }
+
+    private fun chipJson(extra: String, text: String = "Chip") = """{"type":"Chip","attributes":{"text":"$text","chipBackgroundColor":"#00FF00"$extra}}"""
+
+    @Test fun chipCornerRadiusZeroIsSquare() {
+        val r = fillRatio(chipJson(",\"chipCornerRadius\":\"0dp\"", " "), 0xFF00FF00.toInt())
+        assertTrue("square ratio $r", r > 0.99f)
+    }
+
+    @Test fun chipCornerRadiusLargeIsAPill() {
+        val r = fillRatio(chipJson(",\"chipCornerRadius\":\"20dp\"", " "), 0xFF00FF00.toInt())
+        assertTrue("pill ratio $r", r in 0.5f..0.94f)
+    }
+
+    @Test fun chipMinHeightAndStartPaddingApply() {
+        painted(chipJson(",\"chipMinHeight\":\"64dp\",\"chipStartPadding\":\"40dp\""))
+        val d = rule.density.density
+        val chip = rule.onAllNodes(androidx.compose.ui.test.hasClickAction())[0].fetchSemanticsNode().boundsInRoot
+        val text = rule.onNodeWithText("Chip", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("chip height ${chip.height}", chip.height >= 63f * d)
+        assertTrue("text offset ${text.left - chip.left}", text.left - chip.left >= 48f * d)
+    }
+
+    @Test fun chipGroupSpacingSeparatesTheChips() {
+        painted("""{"type":"ChipGroup","attributes":{"chipSpacingHorizontal":"40dp"},"children":[{"type":"Chip","attributes":{"text":"A"}},{"type":"Chip","attributes":{"text":"B"}}]}""")
+        val a = rule.onNodeWithText("A", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val b = rule.onNodeWithText("B", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("gap ${b.left - a.right}", b.left - a.right >= 60f * rule.density.density)
+    }
+
+    @Test fun chipGroupSingleLineDoesNotWrap() {
+        val kids = (1..8).joinToString(",") { """{"type":"Chip","attributes":{"text":"Chip$it"}}""" }
+        painted("""{"type":"ChipGroup","attributes":{"singleLine":true},"children":[$kids]}""")
+        val first = rule.onNodeWithText("Chip1", useUnmergedTree = true).fetchSemanticsNode().positionInRoot
+        val last = rule.onNodeWithText("Chip8", useUnmergedTree = true).fetchSemanticsNode().positionInRoot
+        assertTrue("same row: ${first.y} vs ${last.y}, last x ${last.x}", kotlin.math.abs(first.y - last.y) < 2f && last.x > 200f * rule.density.density)
+    }
 }

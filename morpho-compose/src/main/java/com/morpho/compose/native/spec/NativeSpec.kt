@@ -219,6 +219,11 @@ public sealed interface NativeSpec {
         val singleSelection: Boolean = false,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        /** `chipSpacingHorizontal` / `chipSpacingVertical` (`chipSpacing` sets both) in dp; -1 = 8dp. */
+        val spacingXDp: Float = -1f,
+        val spacingYDp: Float = -1f,
+        /** `singleLine`: one scrollable row instead of wrapping. */
+        val singleLine: Boolean = false,
     ) : NativeSpec
 
     public data class Tabs(
@@ -498,6 +503,12 @@ public sealed interface NativeSpec {
         /** `chipIconSize` and `closeIconSize` in dp; 0 = 18dp. */
         val chipIconSizeDp: Float = 0f,
         val closeIconSizeDp: Float = 0f,
+        /** `chipCornerRadius`, `chipMinHeight`, `chipStartPadding`, `chipEndPadding`, `chipMinTouchTargetSize` in dp; -1 = not set (Material's value). */
+        val cornerDp: Float = -1f,
+        val minHeightDp: Float = -1f,
+        val startPaddingDp: Float = -1f,
+        val endPaddingDp: Float = -1f,
+        val touchTargetDp: Float = -1f,
     ) : NativeSpec
 
     public data class Fab(

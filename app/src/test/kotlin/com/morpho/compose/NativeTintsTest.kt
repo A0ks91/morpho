@@ -248,4 +248,20 @@ class NativeTintsTest {
         assertEquals(true, d.boldActive)
         assertEquals("top", d.itemIconGravity)
     }
+
+    @Test fun chipShapeSizeAndGroupSpacingAreMapped() {
+        val c = inner(spec("Chip", mapOf("chipText" to "T", "chipCornerRadius" to "12dp", "chipMinHeight" to "40dp", "chipStartPadding" to "5dp", "chipEndPadding" to "6dp", "chipMinTouchTargetSize" to "0dp"))) as NativeSpec.Chip
+        assertEquals("T", c.text)
+        assertEquals(12f, c.cornerDp, 0.01f)
+        assertEquals(40f, c.minHeightDp, 0.01f)
+        assertEquals(5f, c.startPaddingDp, 0.01f)
+        assertEquals(6f, c.endPaddingDp, 0.01f)
+        assertEquals(0f, c.touchTargetDp, 0.01f)
+        val plain = inner(spec("Chip", mapOf("text" to "x"))) as NativeSpec.Chip
+        assertEquals(-1f, plain.cornerDp, 0.01f)
+        val g = inner(spec("ChipGroup", mapOf("chipSpacing" to "10dp", "chipSpacingVertical" to "4dp", "singleLine" to true))) as NativeSpec.ChipGroup
+        assertEquals(10f, g.spacingXDp, 0.01f)
+        assertEquals(4f, g.spacingYDp, 0.01f)
+        assertEquals(true, g.singleLine)
+    }
 }
