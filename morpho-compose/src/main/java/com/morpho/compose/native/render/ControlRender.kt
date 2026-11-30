@@ -450,6 +450,47 @@ internal fun RenderSlider(
 }
 
 @Composable
+internal fun RenderRangeSlider(
+    spec: NativeSpec.RangeSlider,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    var range by remember(spec) { mutableStateOf(spec.start..spec.end) }
+    androidx.compose.material3.RangeSlider(
+        value = range,
+        onValueChange = {
+            range = it
+            spec.action?.let { a -> onAction("$a:${it.start},${it.endInclusive}") }
+        },
+        valueRange = spec.valueFrom..spec.valueTo,
+        steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
+        modifier = m,
+    )
+}
+
+@Composable
+internal fun RenderRail(
+    spec: NativeSpec.Rail,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    var selected by remember(spec) { mutableStateOf(spec.selected) }
+    androidx.compose.material3.NavigationRail(m) {
+        spec.items.forEachIndexed { i, label ->
+            androidx.compose.material3.NavigationRailItem(
+                selected = i == selected,
+                onClick = {
+                    selected = i
+                    spec.action?.let { a -> onAction("$a:$label") }
+                },
+                icon = { Text(label.take(1).uppercase()) },
+                label = { Text(label) },
+            )
+        }
+    }
+}
+
+@Composable
 internal fun RenderDropdown(
     spec: NativeSpec.Dropdown,
     m: Modifier,

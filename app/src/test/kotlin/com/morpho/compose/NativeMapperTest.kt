@@ -58,6 +58,18 @@ class NativeMapperTest {
         assertEquals(30f, sl.value); assertEquals(50f, sl.valueTo); assertEquals("vol", sl.action)
     }
 
+    @Test fun rangeSliderAndRailMap() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"RangeSlider","attributes":{"valueFrom":0,"valueTo":10,"values":[2,8]},"interaction":{"onValuesChanged":{"action":"r"}}},
+            {"type":"RangeSlider","attributes":{"valueFrom":0,"valueTo":10,"values":"3,50"}},
+            {"type":"NavigationRailView","attributes":{"menuItems":"Home, Search"}}]}""") as NativeSpec.Column
+        val r = spec.children[0] as NativeSpec.RangeSlider
+        assertEquals(2f, r.start); assertEquals(8f, r.end); assertEquals("r", r.action)
+        val clamped = spec.children[1] as NativeSpec.RangeSlider
+        assertEquals(3f, clamped.start); assertEquals(10f, clamped.end)
+        assertEquals(listOf("Home", "Search"), (spec.children[2] as NativeSpec.Rail).items)
+    }
+
     @Test fun imageAndSpacerMap() {
         val spec = map("""{"type":"LinearLayout","children":[
             {"type":"ImageView","attributes":{"src":"@drawable/logo","contentDescription":"Logo","width":"48dp","height":"48dp"}},

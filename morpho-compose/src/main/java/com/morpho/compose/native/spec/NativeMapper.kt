@@ -521,6 +521,34 @@ public object NativeMapper {
                     stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
                 )
             }
+            "RangeSlider" -> {
+                val from = dp(a["valueFrom"])
+                val to = dp(a["valueTo"]).takeIf { it > from } ?: (from + 100f)
+                // `values` is a list or a "a,b" string; a missing or short list falls back to the whole range.
+                val vals =
+                    when (val raw = a["values"]) {
+                        is List<*> -> raw.mapNotNull { (it as? Number)?.toFloat() ?: it?.toString()?.trim()?.toFloatOrNull() }
+                        null -> emptyList()
+                        else -> raw.toString().split(',').mapNotNull { it.trim().toFloatOrNull() }
+                    }
+                val lo = (vals.getOrNull(0) ?: from).coerceIn(from, to)
+                val hi = (vals.getOrNull(1) ?: to).coerceIn(lo, to)
+                NativeSpec.RangeSlider(
+                    start = lo,
+                    end = hi,
+                    valueFrom = from,
+                    valueTo = to,
+                    action = node.interaction?.get("onValuesChanged")?.action ?: node.interaction?.get("onProgressChanged")?.action,
+                    paddingDp = pad,
+                    stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
+                )
+            }
+            "NavigationRailView" ->
+                NativeSpec.Rail(
+                    items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
+                    action = node.interaction?.get("onItemSelected")?.action ?: node.interaction?.get("onMenuItemClick")?.action,
+                    paddingDp = pad,
+                )
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
                 val max = dp(a["max"]).takeIf { it > 0f } ?: 100f
                 NativeSpec.Progress(

@@ -219,6 +219,25 @@ public sealed interface NativeSpec {
         val stepSize: Float = 0f,
     ) : NativeSpec
 
+    /** RangeSlider: two thumbs, [start] and [end], inside [valueFrom]..[valueTo]. */
+    public data class RangeSlider(
+        val start: Float,
+        val end: Float,
+        val valueFrom: Float = 0f,
+        val valueTo: Float = 100f,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+        val stepSize: Float = 0f,
+    ) : NativeSpec
+
+    /** NavigationRailView: a vertical bar of text destinations (`menuItems`); the first is selected. */
+    public data class Rail(
+        val items: List<String>,
+        val selected: Int = 0,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class Dropdown(
         val entries: List<String>,
         val selected: Int = 0,
