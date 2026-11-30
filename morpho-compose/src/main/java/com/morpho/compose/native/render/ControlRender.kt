@@ -453,7 +453,8 @@ internal fun RenderTextField(
         spec.action?.let { a -> onAction("$a:$next") }
     }
     val keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard))
-    val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"]) } }
+    val hintLines = if (spec.hintMaxLines > 0) spec.hintMaxLines else Int.MAX_VALUE
+    val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"], maxLines = hintLines) } }
     val placeholder: (@Composable () -> Unit)? = spec.placeholder?.let { h -> { AppearText(h, spec.appearances["placeholder"]) } }
     val maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE
     val fieldStyle = androidx.compose.material3.LocalTextStyle.current.let { if (spec.textCentered) it.merge(androidx.compose.ui.text.TextStyle(textAlign = androidx.compose.ui.text.style.TextAlign.Center)) else it }

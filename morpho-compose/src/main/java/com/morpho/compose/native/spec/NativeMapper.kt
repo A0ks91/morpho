@@ -873,6 +873,7 @@ public object NativeMapper {
                     errorIconDescription = a["errorContentDescription"]?.toString().orEmpty(),
                     errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
                     clearText = a["endIconMode"]?.toString() == "clear_text",
+                    hintMaxLines = dp(a["hintMaxLines"]).toInt().coerceAtLeast(0),
                     tints =
                         tints(
                             a,

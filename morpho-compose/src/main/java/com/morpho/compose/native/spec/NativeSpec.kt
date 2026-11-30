@@ -243,6 +243,8 @@ public sealed interface NativeSpec {
         /** `boxStrokeWidth` (unfocused) and `boxStrokeWidthFocused` in dp for the outlined box; 0 keeps Material's 1dp and 2dp. */
         val strokeWidthDp: Float = 0f,
         val strokeWidthFocusedDp: Float = 0f,
+        /** `hintMaxLines`: most lines the floating hint may take; 0 = no limit. */
+        val hintMaxLines: Int = 0,
     ) : NativeSpec
 
     public data class RadioGroup(

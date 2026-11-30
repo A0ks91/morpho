@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: TextInputLayout hintMaxLines caps the floating hint's lines.
 Compose: Slider and RangeSlider read thumbRadius, thumbElevation, trackHeight, trackCornerSize, trackStopIndicatorPadding and the tick radii; the track is hand-drawn when one is set.
 CollapsingToolbarLayout collapses with a scrolling sibling in a CoordinatorLayout (collapsed title, scrims, subtitle).
 textDirection, textLocale, textOn/textOff, chip textStart/EndPadding, SearchBar textCentered.

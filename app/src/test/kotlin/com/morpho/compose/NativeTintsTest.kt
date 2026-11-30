@@ -171,6 +171,12 @@ class NativeTintsTest {
         assertTrue((inner(spec("Slider", mapOf())) as NativeSpec.Slider).look.isDefault)
     }
 
+    @Test fun hintMaxLinesIsMapped() {
+        val f = inner(spec("TextInputLayout", mapOf("hint" to "h", "hintMaxLines" to "2"))) as NativeSpec.TextField
+        assertEquals(2, f.hintMaxLines)
+        assertEquals(0, (inner(spec("TextInputLayout", mapOf("hint" to "h"))) as NativeSpec.TextField).hintMaxLines)
+    }
+
     @Test fun sliderThumbAndTrackAttrsAreMapped() {
         val sl =
             inner(
