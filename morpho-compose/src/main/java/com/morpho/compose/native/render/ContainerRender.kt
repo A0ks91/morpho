@@ -1,6 +1,11 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.platform.testTag
@@ -152,8 +157,54 @@ internal fun RenderBox(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
+    if (spec.coordinator && spec.children.any(::hasCollapsing)) {
+        // A scrolling child collapses the bar first (scrolling up) and expands it again once that child is back at its top.
+        val st = remember { CollapseState() }
+        val connection =
+            remember(st) {
+                object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                    override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                        if (available.y >= 0f || st.offsetPx <= -st.maxPx) return androidx.compose.ui.geometry.Offset.Zero
+                        val next = (st.offsetPx + available.y).coerceAtLeast(-st.maxPx)
+                        val used = next - st.offsetPx
+                        st.offsetPx = next
+                        return androidx.compose.ui.geometry.Offset(0f, used)
+                    }
+
+                    override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                        if (available.y <= 0f || st.offsetPx >= 0f) return androidx.compose.ui.geometry.Offset.Zero
+                        val next = (st.offsetPx + available.y).coerceAtMost(0f)
+                        val used = next - st.offsetPx
+                        st.offsetPx = next
+                        return androidx.compose.ui.geometry.Offset(0f, used)
+                    }
+                }
+            }
+        androidx.compose.runtime.CompositionLocalProvider(LocalCollapse provides st) {
+            Box(m.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
+        }
+    } else {
+        Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
+    }
 }
+
+/** How far the bar has scrolled away: [offsetPx] runs from 0 (expanded) down to -[maxPx] (collapsed). */
+internal class CollapseState {
+    var offsetPx by androidx.compose.runtime.mutableFloatStateOf(0f)
+    var maxPx by androidx.compose.runtime.mutableFloatStateOf(0f)
+}
+
+internal val LocalCollapse = androidx.compose.runtime.compositionLocalOf<CollapseState?> { null }
+
+private fun hasCollapsing(spec: NativeSpec): Boolean =
+    when (spec) {
+        is NativeSpec.CollapsingToolbar -> true
+        is NativeSpec.Box -> spec.children.any(::hasCollapsing)
+        is NativeSpec.Column -> spec.children.any(::hasCollapsing)
+        is NativeSpec.Row -> spec.children.any(::hasCollapsing)
+        is NativeSpec.Styled -> hasCollapsing(spec.child)
+        else -> false
+    }
 
 @Composable
 internal fun RenderCollapsingToolbar(
@@ -161,22 +212,85 @@ internal fun RenderCollapsingToolbar(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    val tints = rememberTints(if (spec.titleColor.isEmpty()) emptyMap() else mapOf("title" to spec.titleColor))
+    val st = LocalCollapse.current
+    val tints =
+        rememberTints(
+            buildMap {
+                if (spec.titleColor.isNotEmpty()) put("title", spec.titleColor)
+                if (spec.titleCollapsedColor.isNotEmpty()) put("collapsed", spec.titleCollapsedColor)
+                if (spec.contentScrim.isNotEmpty()) put("scrim", spec.contentScrim)
+                if (spec.statusBarScrim.isNotEmpty()) put("status", spec.statusBarScrim)
+            },
+        )
     // Material's defaults for the expanded title margins are 32dp on every side.
     fun mg(v: Float) = (if (v >= 0f) v else 32f).dp
-    Box(m, contentAlignment = boxAlign(spec.gravity)) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val minPx = with(density) { spec.minHeightDp.dp.roundToPx() }
+    val fraction = if (st != null && st.maxPx > 0f) (-st.offsetPx / st.maxPx).coerceIn(0f, 1f) else 0f
+    val shrink =
+        Modifier.layout { measurable, constraints ->
+            val fixed = with(density) { spec.heightDp.dp.roundToPx() }
+            val p = measurable.measure(if (fixed > 0) constraints.copy(minHeight = fixed, maxHeight = fixed) else constraints)
+            val full = p.height
+            val floor = minOf(minPx, full)
+            if (st != null) st.maxPx = (full - floor).toFloat()
+            val h = if (st != null) (full + st.offsetPx).toInt().coerceIn(floor, full) else full
+            layout(p.width, h) { p.placeRelative(0, 0) }
+        }
+    Box(m.testTag("collapsing-toolbar").then(shrink).androidx_clip(), contentAlignment = boxAlign(spec.gravity)) {
         spec.children.forEach { RenderSpec(it, Modifier, onAction) }
+        val scrim = tints["scrim"]
+        if (scrim != null && fraction > 0f) Box(Modifier.matchParentSize().background(scrim.copy(alpha = scrim.alpha * fraction)).testTag("collapsing-scrim"))
+        val status = tints["status"]
+        if (status != null && fraction > 0f) Box(Modifier.fillMaxWidth().height(24.dp).background(status.copy(alpha = status.alpha * fraction)))
         if (spec.titleEnabled && spec.title.isNotEmpty()) {
-            val base = if (spec.titleSizeSp > 0f) androidx.compose.ui.text.TextStyle(fontSize = spec.titleSizeSp.sp) else null
+            val expandedSize = if (spec.titleSizeSp > 0f) spec.titleSizeSp else if (st != null) 28f else -1f
+            val collapsedSize = if (spec.titleCollapsedSizeSp > 0f) spec.titleCollapsedSizeSp else 20f
+            val size = if (expandedSize > 0f) androidx.compose.ui.util.lerp(expandedSize, collapsedSize, fraction) else -1f
+            val base = if (size > 0f) androidx.compose.ui.text.TextStyle(fontSize = size.sp) else null
+            val expandedColor = tints["title"] ?: androidx.compose.ui.graphics.Color.Unspecified
+            val color =
+                if (tints["collapsed"] != null && expandedColor != androidx.compose.ui.graphics.Color.Unspecified) androidx.compose.ui.graphics.lerp(expandedColor, tints["collapsed"]!!, fraction)
+                else if (fraction >= 0.5f && tints["collapsed"] != null) tints["collapsed"]!! else expandedColor
+            val appearance = (if (fraction >= 0.5f) spec.titleCollapsedAppearance.ifEmpty { spec.titleAppearance } else spec.titleAppearance).ifEmpty { null }
+            val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current
+            val expandedAlign = boxAlign(spec.titleGravity)
+            val collapsedAlign = boxAlign(spec.titleCollapsedGravity)
+            val left = with(density) { mg(spec.titleMarginDp.start).roundToPx() }
+            val top = with(density) { mg(spec.titleMarginDp.top).roundToPx() }
+            val right = with(density) { mg(spec.titleMarginDp.end).roundToPx() }
+            val bottom = with(density) { mg(spec.titleMarginDp.bottom).roundToPx() }
+            val edge = with(density) { 16.dp.roundToPx() }
             Box(
-                Modifier.matchParentSize().padding(start = mg(spec.titleMarginDp.start), top = mg(spec.titleMarginDp.top), end = mg(spec.titleMarginDp.end), bottom = mg(spec.titleMarginDp.bottom)),
-                contentAlignment = boxAlign(spec.titleGravity),
+                Modifier.matchParentSize().layout { measurable, constraints ->
+                    val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                    val w = constraints.maxWidth
+                    val h = constraints.maxHeight
+                    val eSpace = androidx.compose.ui.unit.IntSize((w - left - right).coerceAtLeast(0), (h - top - bottom).coerceAtLeast(0))
+                    val e = expandedAlign.align(androidx.compose.ui.unit.IntSize(p.width, p.height), eSpace, rtl) + androidx.compose.ui.unit.IntOffset(left, top)
+                    val cSpace = androidx.compose.ui.unit.IntSize((w - 2 * edge).coerceAtLeast(0), h)
+                    val c = collapsedAlign.align(androidx.compose.ui.unit.IntSize(p.width, p.height), cSpace, rtl) + androidx.compose.ui.unit.IntOffset(edge, 0)
+                    layout(w, h) {
+                        p.placeRelative(
+                            androidx.compose.ui.util.lerp(e.x, c.x, fraction),
+                            androidx.compose.ui.util.lerp(e.y, c.y, fraction),
+                        )
+                    }
+                },
             ) {
-                AppearText(spec.title, spec.titleAppearance.ifEmpty { null }, tints["title"] ?: androidx.compose.ui.graphics.Color.Unspecified, Modifier.testTag("collapsing-title"), base = base)
+                Column(Modifier.testTag("collapsing-title-box")) {
+                    AppearText(spec.title, appearance, color, Modifier.testTag("collapsing-title"), base = base)
+                    if (spec.subtitle.isNotEmpty()) {
+                        androidx.compose.foundation.layout.Spacer(Modifier.height(spec.titleSpacingDp.dp))
+                        AppearText(spec.subtitle, (if (fraction >= 0.5f) spec.subtitleCollapsedAppearance.ifEmpty { spec.subtitleAppearance } else spec.subtitleAppearance).ifEmpty { null }, color, Modifier.testTag("collapsing-subtitle"))
+                    }
+                }
             }
         }
     }
 }
+
+private fun Modifier.androidx_clip(): Modifier = this.clipToBounds()
 
 @Composable
 internal fun RenderScroll(

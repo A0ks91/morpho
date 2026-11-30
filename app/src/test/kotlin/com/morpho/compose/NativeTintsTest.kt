@@ -338,4 +338,16 @@ class NativeTintsTest {
         assertEquals(true, sb.textCentered)
         assertEquals("Hi", sb.text)
     }
+
+    @Test fun collapsingToolbarCollapseAttrsReachTheSpec() {
+        val c = inner(NativeMapper.map(LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("title" to "T", "subtitle" to "S", "collapsedTitleGravity" to "center", "collapsedTitleTextSize" to "18sp", "collapsedTitleTextColor" to "#00FF00", "contentScrim" to "#FF0000", "statusBarScrim" to "#0000FF", "expandedTitleSpacing" to "6dp"), layoutParams = mapOf("height" to "180dp")))) as NativeSpec.CollapsingToolbar
+        assertEquals("S", c.subtitle)
+        assertEquals("center", c.titleCollapsedGravity)
+        assertEquals(18f, c.titleCollapsedSizeSp, 0f)
+        assertEquals("#00FF00", c.titleCollapsedColor)
+        assertEquals("#FF0000", c.contentScrim)
+        assertEquals("#0000FF", c.statusBarScrim)
+        assertEquals(6f, c.titleSpacingDp, 0f)
+        assertEquals(180f, c.heightDp, 0f)
+    }
 }

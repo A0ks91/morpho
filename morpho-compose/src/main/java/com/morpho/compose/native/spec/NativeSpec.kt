@@ -25,6 +25,8 @@ public sealed interface NativeSpec {
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,
         val gravity: String = "",
+        /** A CoordinatorLayout: its scrolling children collapse a CollapsingToolbarLayout inside it. */
+        val coordinator: Boolean = false,
     ) : NativeSpec
 
     /** A CollapsingToolbarLayout drawn in its expanded state: its children plus the large title. */
@@ -40,6 +42,21 @@ public sealed interface NativeSpec {
         val titleAppearance: String = "",
         val titleColor: String = "",
         val titleSpacingDp: Float = 0f,
+        val subtitle: String = "",
+        val titleCollapsedGravity: String = "center_vertical|start",
+        val titleCollapsedSizeSp: Float = -1f,
+        val titleCollapsedAppearance: String = "",
+        val titleCollapsedColor: String = "",
+        val subtitleAppearance: String = "",
+        val subtitleCollapsedAppearance: String = "",
+        /** `contentScrim` colour, drawn over the bar with the collapse fraction as its alpha. */
+        val contentScrim: String = "",
+        /** `statusBarScrim` colour, drawn over the top status-bar strip the same way. */
+        val statusBarScrim: String = "",
+        /** `titleCollapseMode` / pin or parallax is `layout_collapseMode`; this is the collapse height floor, `collapsedItemMinHeight` is not used. */
+        val minHeightDp: Float = 56f,
+        /** The declared height in dp (0 = wrap content); kept here so the bar can shrink inside it as it collapses. */
+        val heightDp: Float = 0f,
     ) : NativeSpec
 
     /** One cell of a [Table]: the first column it occupies and how many columns it spans. */

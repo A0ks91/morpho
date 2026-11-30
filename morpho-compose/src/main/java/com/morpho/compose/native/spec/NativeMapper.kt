@@ -12,6 +12,13 @@ public object NativeMapper {
     ): NativeSpec {
         val a = node.attributes.orEmpty()
         val lp = node.layoutParams.orEmpty()
+        // A CollapsingToolbarLayout shrinks its own height as it collapses, so its declared height is kept on the spec instead of a fixed style height.
+        if (node.type == "CollapsingToolbarLayout" && a["ctlHeight"] == null && (lp["height"] != null || a["height"] != null)) {
+            val h = (lp["height"] ?: a["height"])
+            val movedA = HashMap<String, Any>(a).also { it.remove("height"); it["ctlHeight"] = h!! }
+            val movedLp = HashMap<String, Any>(lp).also { it.remove("height") }
+            return map(node.copy(attributes = movedA, layoutParams = movedLp), onUnsupported)
+        }
         // `layoutMarginStart`, `layoutGravity` and the other layout-prefixed spellings mean the same as the plain layout-param key.
         if ((a.keys + lp.keys).any { it in LAYOUT_ALIASES }) {
             val movedLp = HashMap<String, Any>(lp)
@@ -441,7 +448,7 @@ public object NativeMapper {
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
             "ListItemCardView", "TabHost", "FragmentContainerView", "GestureOverlayView",
             ->
-                NativeSpec.Box(kids(), pad, gravity)
+                NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"))
             // Vertical stacks unless the node says horizontal.
             "FitWindowsLinearLayout", "ButtonBarLayout", "OverflowLinearLayout", "CircularRevealLinearLayout", "AlertDialogLayout", "AppBarLayout" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
@@ -794,6 +801,16 @@ public object NativeMapper {
                     titleAppearance = a["expandedTitleTextAppearance"]?.toString().orEmpty(),
                     titleColor = (a["expandedTitleTextColor"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null }.orEmpty(),
                     titleSpacingDp = if (a["expandedTitleSpacing"] == null) 0f else dp(a["expandedTitleSpacing"]),
+                    subtitle = a["subtitle"]?.toString().orEmpty(),
+                    heightDp = dp(a["ctlHeight"]),
+                    titleCollapsedGravity = a["collapsedTitleGravity"]?.toString()?.takeIf { it.isNotBlank() } ?: "center_vertical|start",
+                    titleCollapsedSizeSp = if (a["collapsedTitleTextSize"] == null) -1f else dp(a["collapsedTitleTextSize"]),
+                    titleCollapsedAppearance = a["collapsedTitleTextAppearance"]?.toString().orEmpty(),
+                    titleCollapsedColor = (a["collapsedTitleTextColor"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null }.orEmpty(),
+                    subtitleAppearance = a["expandedSubtitleTextAppearance"]?.toString().orEmpty(),
+                    subtitleCollapsedAppearance = a["collapsedSubtitleTextAppearance"]?.toString().orEmpty(),
+                    contentScrim = (a["contentScrim"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null }.orEmpty(),
+                    statusBarScrim = (a["statusBarScrim"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null }.orEmpty(),
                 )
             "View" -> NativeSpec.Box(emptyList(), pad)
             "RecyclerView", "ListView", "GridView" -> {

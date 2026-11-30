@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+CollapsingToolbarLayout collapses with a scrolling sibling in a CoordinatorLayout (collapsed title, scrims, subtitle).
 textDirection, textLocale, textOn/textOff, chip textStart/EndPadding, SearchBar textCentered.
 layoutGravity, layoutMargin* (and layoutWidth/Height/Weight) read as layout params.
 BottomAppBar draws the FAB cradle (fabAlignmentMode, fabCradleMargin, fabCradleVerticalOffset, fabAlignmentModeEndMargin, fabAnchorMode).

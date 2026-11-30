@@ -1,5 +1,8 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
@@ -510,5 +513,22 @@ class NativeTintsPixelTest {
         rule.onNode(androidx.compose.ui.test.isToggleable()).performClick()
         rule.waitForIdle()
         rule.onNodeWithText("ON").assertIsDisplayed()
+    }
+
+    private val collapseJson = """{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+        {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"60dp"}},{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]},
+        {"type":"AppBarLayout","layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[{"type":"CollapsingToolbarLayout","attributes":{"title":"Big","contentScrim":"#FF0000","collapsedTitleTextSize":"20sp","expandedTitleTextSize":"34sp"},"layoutParams":{"width":"match_parent","height":"200dp"}}]}]}"""
+
+    @Test fun scrollingCollapsesTheToolbarAndShowsTheScrim() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$collapseJson}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        fun h() = rule.onNode(androidx.compose.ui.test.hasTestTag("collapsing-toolbar")).getBoundsInRoot().let { (it.bottom - it.top).value }
+        org.junit.Assert.assertEquals(200f, h(), 2f)
+        org.junit.Assert.assertEquals(0, rule.onAllNodes(androidx.compose.ui.test.hasTestTag("collapsing-scrim")).fetchSemanticsNodes().size)
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("height=${h()}", h() <= 60f)
+        org.junit.Assert.assertEquals(1, rule.onAllNodes(androidx.compose.ui.test.hasTestTag("collapsing-scrim")).fetchSemanticsNodes().size)
     }
 }
