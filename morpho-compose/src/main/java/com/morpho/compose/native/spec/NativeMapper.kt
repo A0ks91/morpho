@@ -698,7 +698,7 @@ public object NativeMapper {
                 val fa = field?.attributes.orEmpty()
                 NativeSpec.TextField(
                     text = fa["text"]?.toString().orEmpty(),
-                    hint = a["hint"]?.toString() ?: fa["hint"]?.toString(),
+                    hint = (a["hint"]?.toString() ?: fa["hint"]?.toString())?.takeIf { a["hintEnabled"]?.toString() != "false" },
                     action = field?.interaction?.get("onTextChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
@@ -709,11 +709,28 @@ public object NativeMapper {
                     maxLength = dp(fa["maxLength"]).toInt().coerceAtLeast(0),
                     textArgb = color(fa["textColor"]),
                     hintArgb = color(fa["textColorHint"]) ?: color(a["hintTextColor"]),
-                    helper = a["helperText"]?.toString()?.takeIf { it.isNotEmpty() },
-                    error = a["errorText"]?.toString()?.takeIf { it.isNotEmpty() },
+                    helper = a["helperText"]?.toString()?.takeIf { it.isNotEmpty() && a["helperTextEnabled"]?.toString() != "false" },
+                    error = a["errorText"]?.toString()?.takeIf { it.isNotEmpty() && a["errorEnabled"]?.toString() != "false" },
                     prefix = a["prefixText"]?.toString()?.takeIf { it.isNotEmpty() },
                     suffix = a["suffixText"]?.toString()?.takeIf { it.isNotEmpty() },
                     passwordToggle = a["endIconMode"] == "password_toggle",
+                    boxMode = a["boxBackgroundMode"]?.toString()?.trim()?.lowercase()?.takeIf { it == "filled" || it == "none" } ?: "outline",
+                    boxCornersDp =
+                        listOf("boxCornerRadiusTopStart", "boxCornerRadiusTopEnd", "boxCornerRadiusBottomEnd", "boxCornerRadiusBottomStart")
+                            .let { keys -> if (keys.any { a[it] != null }) keys.map { dp(a[it]) } else emptyList() },
+                    counterMax = if (a["counterEnabled"]?.toString() == "true") dp(a["counterMaxLength"]).toInt().coerceAtLeast(0) else 0,
+                    placeholder = a["placeholderText"]?.toString()?.takeIf { it.isNotEmpty() },
+                    startIcon = drawableName(a["startIconDrawable"]),
+                    endIcon = drawableName(a["endIconDrawable"]),
+                    clearText = a["endIconMode"]?.toString() == "clear_text",
+                    tints =
+                        tints(
+                            a,
+                            "boxBackgroundColor" to "container", "boxStrokeColor" to "stroke", "boxStrokeErrorColor" to "errorStroke",
+                            "cursorColor" to "cursor", "counterTextColor" to "counter", "errorTextColor" to "errorText",
+                            "helperTextTextColor" to "helperText", "prefixTextColor" to "prefix", "suffixTextColor" to "suffix",
+                            "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon",
+                        ) + (tints(fa, "cursorColor" to "cursor")),
                 )
             }
             "RadioGroup" -> {

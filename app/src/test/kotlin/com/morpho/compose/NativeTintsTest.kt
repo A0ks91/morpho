@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.morpho.compose.nativeui.MorphoNative
@@ -63,5 +64,28 @@ class NativeTintsTest {
         assertEquals("a", c.chipIcon); assertEquals("b", c.closeIcon); assertEquals("c", c.checkedIcon); assertEquals("#00FF00", c.tints["icon"]); assertEquals(20f, c.chipIconSizeDp)
         val hidden = inner(spec("Chip", mapOf("text" to "x", "chipIcon" to "@drawable/a", "chipIconVisible" to "false"))) as NativeSpec.Chip
         assertEquals("", hidden.chipIcon)
+    }
+
+    @Test fun textInputLayoutAttrsReachTheField() {
+        val node = LayoutNode(
+            type = "TextInputLayout",
+            attributes = mapOf(
+                "hint" to "Name", "boxBackgroundMode" to "filled", "boxBackgroundColor" to "#EEEEEE", "boxStrokeColor" to "#112233", "boxStrokeErrorColor" to "#FF0000",
+                "counterEnabled" to "true", "counterMaxLength" to 10, "placeholderText" to "type here", "startIconDrawable" to "@drawable/ic_a", "endIconMode" to "clear_text",
+                "boxCornerRadiusTopStart" to "4dp", "boxCornerRadiusTopEnd" to "8dp", "helperTextEnabled" to "false", "helperText" to "h", "cursorColor" to "#00FF00",
+            ),
+            children = listOf(LayoutNode(type = "TextInputEditText", attributes = mapOf("text" to "ab"))),
+        )
+        val f = inner(NativeMapper.map(node)) as NativeSpec.TextField
+        assertEquals("filled", f.boxMode); assertEquals(10, f.counterMax); assertEquals("type here", f.placeholder); assertEquals("ic_a", f.startIcon)
+        assertTrue(f.clearText); assertEquals(listOf(4f, 8f, 0f, 0f), f.boxCornersDp); assertEquals(null, f.helper)
+        assertEquals("#EEEEEE", f.tints["container"]); assertEquals("#112233", f.tints["stroke"]); assertEquals("#00FF00", f.tints["cursor"])
+    }
+
+    @Test fun counterShowsLengthOverMax() {
+        val node = LayoutNode(type = "TextInputLayout", attributes = mapOf("counterEnabled" to "true", "counterMaxLength" to 10),
+            children = listOf(LayoutNode(type = "TextInputEditText", attributes = mapOf("text" to "abc"))))
+        rule.setContent { MorphoNative(NativeMapper.map(node), androidx.compose.ui.Modifier, onAction = {}) }
+        rule.onNodeWithText("3 / 10").assertExists()
     }
 }

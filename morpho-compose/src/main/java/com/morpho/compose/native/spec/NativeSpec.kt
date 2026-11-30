@@ -166,6 +166,20 @@ public sealed interface NativeSpec {
         /** `textColor` and `textColorHint` (the hint is the field's label here); null keeps the theme color. */
         val textArgb: Int? = null,
         val hintArgb: Int? = null,
+        /** `boxBackgroundMode`: "outline" (default), "filled" or "none" (drawn as outline without a container colour). */
+        val boxMode: String = "outline",
+        /** `boxCornerRadiusTopStart`, `TopEnd`, `BottomEnd`, `BottomStart` in dp; empty = Material default. */
+        val boxCornersDp: List<Float> = emptyList(),
+        /** `counterEnabled` with `counterMaxLength` shows "n / max" under the field. */
+        val counterMax: Int = 0,
+        /** `placeholderText`. */
+        val placeholder: String? = null,
+        /** `startIconDrawable` and `endIconDrawable` names; `endIconMode` clear_text turns the end icon into a clear button. */
+        val startIcon: String = "",
+        val endIcon: String = "",
+        val clearText: Boolean = false,
+        /** Box and text colours by role (`#hex`, `@color/x`, `?attr/x`): container, stroke, errorStroke, cursor, counter, errorText, helperText, prefix, suffix, placeholder, icon. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     public data class RadioGroup(

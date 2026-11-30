@@ -327,26 +327,39 @@ internal fun RenderTextField(
     var value by remember(spec) { mutableStateOf(spec.text) }
     var revealed by remember(spec) { mutableStateOf(false) }
     val hidden = spec.password && !revealed
-    androidx.compose.material3.OutlinedTextField(
-        value = value,
-        onValueChange = {
-            val next = if (spec.maxLength > 0 && it.length > spec.maxLength) it.take(spec.maxLength) else it
-            value = next
-            spec.action?.let { a -> onAction("$a:$next") }
-        },
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard)),
-        label = spec.hint?.let { hint -> { Text(hint) } },
-        supportingText = (spec.error ?: spec.helper)?.let { msg -> { Text(msg) } },
-        isError = spec.error != null,
-        prefix = spec.prefix?.let { p -> { Text(p) } },
-        suffix = spec.suffix?.let { x -> { Text(x) } },
-        leadingIcon = if (spec.search) {
+    val t = rememberTints(spec.tints)
+    val iconTint = spec.tints["icon"]
+    @Composable
+    fun fieldIcon(name: String) {
+        RenderImage(NativeSpec.Image(drawableName = name, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(iconTint), tintRef = NativeMapper.ref(iconTint)), Modifier)
+    }
+    val supporting: (@Composable () -> Unit)? =
+        if ((spec.error ?: spec.helper) == null && spec.counterMax <= 0) {
+            null
+        } else {
+            {
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
+                    val msg = spec.error ?: spec.helper
+                    val msgColor = if (spec.error != null) t["errorText"] else t["helperText"]
+                    if (msg != null) Text(msg, color = msgColor ?: androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.weight(1f))
+                    if (spec.counterMax > 0) {
+                        if (msg == null) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                        Text("${value.length} / ${spec.counterMax}", color = t["counter"] ?: androidx.compose.ui.graphics.Color.Unspecified)
+                    }
+                }
+            }
+        }
+    val leading: (@Composable () -> Unit)? =
+        if (spec.search) {
             { FieldIcon(FieldIconKind.Search, Modifier.testTag("search-icon")) }
+        } else if (spec.startIcon.isNotEmpty()) {
+            { fieldIcon(spec.startIcon) }
         } else {
             null
-        },
-        trailingIcon = when {
-            spec.search && value.isNotEmpty() -> {
+        }
+    val trailing: (@Composable () -> Unit)? =
+        when {
+            (spec.search || spec.clearText) && value.isNotEmpty() -> {
                 {
                     FieldIcon(
                         FieldIconKind.Clear,
@@ -365,29 +378,95 @@ internal fun RenderTextField(
                     )
                 }
             }
+            spec.endIcon.isNotEmpty() -> {
+                { fieldIcon(spec.endIcon) }
+            }
             else -> null
-        },
-        enabled = spec.enabled,
-        singleLine = spec.singleLine,
-        maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE,
-        visualTransformation =
-            if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        colors =
-            if (spec.textArgb == null && spec.hintArgb == null) {
-                androidx.compose.material3.OutlinedTextFieldDefaults.colors()
-            } else {
-                val text = spec.textArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color.Unspecified
-                val hint = spec.hintArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color.Unspecified
-                androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = text,
-                    unfocusedTextColor = text,
-                    disabledTextColor = text,
-                    unfocusedLabelColor = hint,
-                    disabledLabelColor = hint,
-                )
-            },
-        modifier = m,
-    )
+        }
+    val shape: androidx.compose.ui.graphics.Shape? =
+        if (spec.boxCornersDp.size == 4) {
+            androidx.compose.foundation.shape.RoundedCornerShape(spec.boxCornersDp[0].dp, spec.boxCornersDp[1].dp, spec.boxCornersDp[2].dp, spec.boxCornersDp[3].dp)
+        } else {
+            null
+        }
+    val u = androidx.compose.ui.graphics.Color.Unspecified
+    val text = spec.textArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: u
+    val hint = spec.hintArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: u
+    val plain = spec.textArgb == null && spec.hintArgb == null && spec.tints.isEmpty()
+    val onChange: (String) -> Unit = {
+        val next = if (spec.maxLength > 0 && it.length > spec.maxLength) it.take(spec.maxLength) else it
+        value = next
+        spec.action?.let { a -> onAction("$a:$next") }
+    }
+    val keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard))
+    val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { Text(h) } }
+    val placeholder: (@Composable () -> Unit)? = spec.placeholder?.let { h -> { Text(h) } }
+    val maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE
+    val visual = if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None
+    if (spec.boxMode == "filled") {
+        androidx.compose.material3.TextField(
+            value = value,
+            onValueChange = onChange,
+            keyboardOptions = keyboard,
+            label = label,
+            placeholder = placeholder,
+            supportingText = supporting,
+            isError = spec.error != null,
+            prefix = spec.prefix?.let { p -> { Text(p, color = t["prefix"] ?: u) } },
+            suffix = spec.suffix?.let { x -> { Text(x, color = t["suffix"] ?: u) } },
+            leadingIcon = leading,
+            trailingIcon = trailing,
+            enabled = spec.enabled,
+            singleLine = spec.singleLine,
+            maxLines = maxLines,
+            visualTransformation = visual,
+            shape = shape ?: androidx.compose.material3.TextFieldDefaults.shape,
+            colors =
+                androidx.compose.material3.TextFieldDefaults.colors(
+                    focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
+                    unfocusedLabelColor = hint, disabledLabelColor = hint,
+                    focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
+                    focusedIndicatorColor = t["stroke"] ?: u, unfocusedIndicatorColor = t["stroke"] ?: u, errorIndicatorColor = t["errorStroke"] ?: u,
+                    cursorColor = t["cursor"] ?: u,
+                    focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
+                    focusedLeadingIconColor = u, focusedTrailingIconColor = u,
+                ),
+            modifier = m,
+        )
+    } else {
+        androidx.compose.material3.OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            keyboardOptions = keyboard,
+            label = label,
+            placeholder = placeholder,
+            supportingText = supporting,
+            isError = spec.error != null,
+            prefix = spec.prefix?.let { p -> { Text(p, color = t["prefix"] ?: u) } },
+            suffix = spec.suffix?.let { x -> { Text(x, color = t["suffix"] ?: u) } },
+            leadingIcon = leading,
+            trailingIcon = trailing,
+            enabled = spec.enabled,
+            singleLine = spec.singleLine,
+            maxLines = maxLines,
+            visualTransformation = visual,
+            shape = shape ?: androidx.compose.material3.OutlinedTextFieldDefaults.shape,
+            colors =
+                if (plain) {
+                    androidx.compose.material3.OutlinedTextFieldDefaults.colors()
+                } else {
+                    androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
+                        unfocusedLabelColor = hint, disabledLabelColor = hint,
+                        focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
+                        focusedBorderColor = t["stroke"] ?: u, unfocusedBorderColor = t["stroke"] ?: u, errorBorderColor = t["errorStroke"] ?: u,
+                        cursorColor = t["cursor"] ?: u,
+                        focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
+                    )
+                },
+            modifier = m,
+        )
+    }
 }
 
 private fun keyboardTypeFor(kind: String): androidx.compose.ui.text.input.KeyboardType =

@@ -59,4 +59,9 @@ class NativeTintsPixelTest {
         val r = painted("""{"type":"Chip","attributes":{"text":"c","chipIcon":"@drawable/morpho_test_square","chipIconTint":"#FF00FF","chipIconSize":"40dp"}}""", 0xFFFF00FF.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
+
+    @Test fun filledBoxUsesItsContainerColour() {
+        val r = painted("""{"type":"TextInputLayout","attributes":{"boxBackgroundMode":"filled","boxBackgroundColor":"#FF00FF","hint":"Name"},"layoutParams":{"width":"200dp"},"children":[{"type":"TextInputEditText","attributes":{"text":"ab"}}]}""", 0xFFFF00FF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }
