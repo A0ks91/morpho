@@ -77,7 +77,7 @@ internal fun RenderChip(
     val chipShape: androidx.compose.ui.graphics.Shape? = if (spec.cornerDp >= 0f) androidx.compose.foundation.shape.RoundedCornerShape(spec.cornerDp.dp) else null
     val sized = if (spec.minHeightDp >= 0f) m.heightIn(min = spec.minHeightDp.dp) else m
     val labelBox: @Composable () -> Unit = {
-        Box(Modifier.padding(start = (if (spec.startPaddingDp > 0f) spec.startPaddingDp else 0f).dp, end = (if (spec.endPaddingDp > 0f) spec.endPaddingDp else 0f).dp)) { Text(spec.text) }
+        Box(Modifier.padding(start = ((if (spec.startPaddingDp > 0f) spec.startPaddingDp else 0f) + spec.textStartPaddingDp).dp, end = ((if (spec.endPaddingDp > 0f) spec.endPaddingDp else 0f) + spec.textEndPaddingDp).dp)) { Text(spec.text) }
     }
     androidx.compose.runtime.CompositionLocalProvider(
         *(if (spec.touchTargetDp >= 0f) arrayOf(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides spec.touchTargetDp.dp) else emptyArray()),
@@ -455,6 +455,7 @@ internal fun RenderTextField(
     val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"]) } }
     val placeholder: (@Composable () -> Unit)? = spec.placeholder?.let { h -> { AppearText(h, spec.appearances["placeholder"]) } }
     val maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE
+    val fieldStyle = androidx.compose.material3.LocalTextStyle.current.let { if (spec.textCentered) it.merge(androidx.compose.ui.text.TextStyle(textAlign = androidx.compose.ui.text.style.TextAlign.Center)) else it }
     val visual = if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None
     if (spec.boxMode == "filled") {
         androidx.compose.material3.TextField(
@@ -473,6 +474,7 @@ internal fun RenderTextField(
             singleLine = spec.singleLine,
             maxLines = maxLines,
             visualTransformation = visual,
+            textStyle = fieldStyle,
             shape = shape ?: androidx.compose.material3.TextFieldDefaults.shape,
             colors =
                 androidx.compose.material3.TextFieldDefaults.colors(
@@ -512,7 +514,7 @@ internal fun RenderTextField(
             onValueChange = onChange,
             modifier = m.defaultMinSize(minWidth = androidx.compose.material3.OutlinedTextFieldDefaults.MinWidth, minHeight = androidx.compose.material3.OutlinedTextFieldDefaults.MinHeight),
             enabled = spec.enabled,
-            textStyle = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
+            textStyle = fieldStyle.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
             keyboardOptions = keyboard,
             singleLine = spec.singleLine,
             maxLines = maxLines,
@@ -562,6 +564,7 @@ internal fun RenderTextField(
             singleLine = spec.singleLine,
             maxLines = maxLines,
             visualTransformation = visual,
+            textStyle = fieldStyle,
             shape = shape ?: androidx.compose.material3.OutlinedTextFieldDefaults.shape,
             colors =
                 if (plain) {
@@ -707,9 +710,10 @@ internal fun RenderSwitch(
                 spec.action?.let { a -> onAction("$a:$it") }
             },
         )
-        if (spec.text.isNotEmpty()) {
+        val label = (if (checked) spec.textOn else spec.textOff).ifEmpty { spec.text }
+        if (label.isNotEmpty()) {
             if (spec.switchPaddingDp > 0f) androidx.compose.foundation.layout.Spacer(Modifier.width(spec.switchPaddingDp.dp))
-            Text(spec.text)
+            Text(label)
         }
     }
 }

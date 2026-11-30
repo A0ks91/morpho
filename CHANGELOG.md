@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+textDirection, textLocale, textOn/textOff, chip textStart/EndPadding, SearchBar textCentered.
 layoutGravity, layoutMargin* (and layoutWidth/Height/Weight) read as layout params.
 BottomAppBar draws the FAB cradle (fabAlignmentMode, fabCradleMargin, fabCradleVerticalOffset, fabAlignmentModeEndMargin, fabAnchorMode).
 FloatingActionButton fabSize (mini, normal, large) and fabCustomSize.

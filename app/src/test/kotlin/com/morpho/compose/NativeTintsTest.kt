@@ -323,4 +323,19 @@ class NativeTintsTest {
         assertEquals(9f, viaAttrs.style.margin.end, 0f)
         assertEquals(5f, viaAttrs.style.marginDp, 0f)
     }
+
+    @Test fun textAttrsReachTheSpecs() {
+        val t = inner(spec("TextView", mapOf("text" to "a", "textDirection" to "rtl", "textLocale" to "ar-EG"))) as NativeSpec.Text
+        assertEquals("rtl", t.textDirection)
+        assertEquals("ar-EG", t.textLocale)
+        val sw = inner(spec("ToggleButton", mapOf("textOn" to "ON", "textOff" to "OFF"))) as NativeSpec.Switch
+        assertEquals("ON", sw.textOn)
+        assertEquals("OFF", sw.textOff)
+        val chip = inner(spec("Chip", mapOf("text" to "c", "textStartPadding" to "7dp", "textEndPadding" to "9dp"))) as NativeSpec.Chip
+        assertEquals(7f, chip.textStartPaddingDp, 0f)
+        assertEquals(9f, chip.textEndPaddingDp, 0f)
+        val sb = inner(spec("SearchBar", mapOf("text" to "Hi", "textCentered" to "true"))) as NativeSpec.TextField
+        assertEquals(true, sb.textCentered)
+        assertEquals("Hi", sb.text)
+    }
 }

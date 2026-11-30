@@ -559,6 +559,8 @@ public object NativeMapper {
                     shadowDy = dp(a["shadowDy"]),
                     shadowRadius = dp(a["shadowRadius"]),
                     textAlignment = a["textAlignment"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    textDirection = a["textDirection"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    textLocale = a["textLocale"]?.toString()?.trim().orEmpty(),
                     drawableStart = drawableName(a["drawableStart"] ?: a["drawableLeft"]),
                     drawableEnd = drawableName(a["drawableEnd"] ?: a["drawableRight"]),
                     drawableTop = drawableName(a["drawableTop"]),
@@ -628,6 +630,8 @@ public object NativeMapper {
                     thumbIcon = a["thumbIcon"]?.toString().orEmpty(),
                     thumbIconSizeDp = dp(a["thumbIconSize"]),
                     switchPaddingDp = dp(a["switchPadding"]),
+                    textOn = a["textOn"]?.toString().orEmpty(),
+                    textOff = a["textOff"]?.toString().orEmpty(),
                 )
             "SeekBar", "AppCompatSeekBar", "Slider" -> {
                 val from = dp(a["valueFrom"])
@@ -901,13 +905,14 @@ public object NativeMapper {
             }
             "SearchView", "MaterialSearchView", "SearchBar" ->
                 NativeSpec.TextField(
-                    text = a["query"]?.toString().orEmpty(),
+                    text = (a["query"] ?: a["text"])?.toString().orEmpty(),
                     hint = a["queryHint"]?.toString() ?: a["hint"]?.toString(),
                     action = node.interaction?.get("onTextChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
                     singleLine = true,
                     search = true,
+                    textCentered = flag("textCentered"),
                 )
             "TabLayout" -> {
                 val fromAttr = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
@@ -969,6 +974,8 @@ public object NativeMapper {
                     cornerDp = a["chipCornerRadius"]?.let { dp(it) } ?: -1f,
                     minHeightDp = a["chipMinHeight"]?.let { dp(it) } ?: -1f,
                     startPaddingDp = a["chipStartPadding"]?.let { dp(it) } ?: -1f,
+                    textStartPaddingDp = dp(a["textStartPadding"]),
+                    textEndPaddingDp = dp(a["textEndPadding"]),
                     endPaddingDp = a["chipEndPadding"]?.let { dp(it) } ?: -1f,
                     touchTargetDp = a["chipMinTouchTargetSize"]?.let { dp(it) } ?: -1f,
                     tints = tints(a, "chipIconTint" to "icon", "closeIconTint" to "closeIcon", "checkedIconTint" to "checkedIcon", "chipBackgroundColor" to "container", "chipStrokeColor" to "stroke", "textColor" to "text") +

@@ -133,6 +133,9 @@ public sealed interface NativeSpec {
         val shadowRadius: Float = 0f,
         /** `textAlignment` (center, viewStart, viewEnd, textStart, textEnd); empty or `gravity` follows `gravity`. */
         val textAlignment: String = "",
+        /** `textDirection` (ltr, rtl, locale, firstStrong, anyRtl) and `textLocale` (a language tag); empty = the default. */
+        val textDirection: String = "",
+        val textLocale: String = "",
         /** `drawableStart`/`drawableLeft`, `drawableEnd`/`drawableRight`, `drawableTop`, `drawableBottom` (names as in [Image.drawableName]; empty = none) and `drawablePadding` in dp. */
         val drawableStart: String = "",
         val drawableEnd: String = "",
@@ -191,6 +194,8 @@ public sealed interface NativeSpec {
         val prefix: String? = null,
         val suffix: String? = null,
         val search: Boolean = false,
+        /** `textCentered` (SearchBar): the query text is centred in the field. */
+        val textCentered: Boolean = false,
         val passwordToggle: Boolean = false,
         /** Keyboard kind from `inputType`: "number", "decimal", "phone", "email", "uri", "password", "numberPassword" or empty for text. */
         val keyboard: String = "",
@@ -290,6 +295,9 @@ public sealed interface NativeSpec {
         val thumbIcon: String = "",
         val thumbIconSizeDp: Float = 0f,
         val switchPaddingDp: Float = 0f,
+        /** `textOn` / `textOff`: the label while checked / unchecked (empty = use [text]). */
+        val textOn: String = "",
+        val textOff: String = "",
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */
@@ -527,6 +535,9 @@ public sealed interface NativeSpec {
         val cornerDp: Float = -1f,
         val minHeightDp: Float = -1f,
         val startPaddingDp: Float = -1f,
+        /** `textStartPadding` / `textEndPadding`: space around the label text inside the chip, in dp; 0 = none. */
+        val textStartPaddingDp: Float = 0f,
+        val textEndPaddingDp: Float = 0f,
         val endPaddingDp: Float = -1f,
         val touchTargetDp: Float = -1f,
     ) : NativeSpec

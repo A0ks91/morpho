@@ -286,6 +286,17 @@ private fun TextCoreContent(
                 androidx.compose.ui.text.TextStyle.Default
             }.let { base ->
                 if (spec.textScaleX != 1f) base.copy(textGeometricTransform = androidx.compose.ui.text.style.TextGeometricTransform(scaleX = spec.textScaleX)) else base
+            }.let { base ->
+                val dir =
+                    when (spec.textDirection) {
+                        "ltr" -> androidx.compose.ui.text.style.TextDirection.Ltr
+                        "rtl" -> androidx.compose.ui.text.style.TextDirection.Rtl
+                        "locale" -> androidx.compose.ui.text.style.TextDirection.Content
+                        "firststrong", "firststrongltr", "firststrongrtl" -> androidx.compose.ui.text.style.TextDirection.Content
+                        else -> null
+                    }
+                val withDir = if (dir != null) base.copy(textDirection = dir) else base
+                if (spec.textLocale.isNotEmpty()) withDir.copy(localeList = androidx.compose.ui.text.intl.LocaleList(spec.textLocale)) else withDir
             },
     )
 }

@@ -1,5 +1,8 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -460,4 +463,52 @@ class NativeTintsPixelTest {
     @Test fun bottomBarCradleMovesToTheEnd() { assertTrue(barTopIsRed(mapOf("fabAlignmentMode" to "end"), 300 - 16 - 28)) }
 
     @Test fun bottomBarWithoutFabModeIsSolid() { assertTrue(!barTopIsRed(emptyMap(), 150)) }
+
+    private fun left(type: String, attrs: Map<String, Any>, text: String, widthDp: Int = 300): Float {
+        val s = NativeMapper.map(LayoutNode(type = type, attributes = attrs))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(widthDp.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.fillMaxWidth()) } }
+        rule.waitForIdle()
+        return rule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().left.value
+    }
+
+    @Test fun chipTextStartPaddingMovesTheLabel() {
+        left("Chip", mapOf("text" to "Label", "textStartPadding" to "40dp"), "Label").let { assertTrue("left=$it", it >= 45f) }
+    }
+
+    /** Dark pixels in the middle band (100dp to 200dp across) of a 300dp-wide search bar holding "Hi". */
+    private fun darkInMiddle(attrs: Map<String, Any>): Int {
+        val s = NativeMapper.map(LayoutNode(type = "SearchBar", attributes = attrs + mapOf("text" to "Hi")))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.fillMaxWidth()) } }
+        rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val bm = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(bm))
+        val d = rule.activity.resources.displayMetrics.density
+        var n = 0
+        for (x in (110 * d).toInt() until (190 * d).toInt().coerceAtMost(bm.width)) {
+            for (y in 8 until (50 * d).toInt().coerceAtMost(bm.height)) {
+                val c = bm.getPixel(x, y)
+                if (android.graphics.Color.red(c) < 90 && android.graphics.Color.green(c) < 90 && android.graphics.Color.blue(c) < 90) n++
+            }
+        }
+        return n
+    }
+
+    @Test fun searchBarTextCenteredMovesTheQuery() {
+        assertTrue(darkInMiddle(mapOf("textCentered" to "true")) > 5)
+    }
+
+    @Test fun searchBarTextStartsAtTheLeftWhenNotCentered() {
+        org.junit.Assert.assertEquals(0, darkInMiddle(emptyMap()))
+    }
+
+    @Test fun toggleButtonShowsTextOffThenTextOn() {
+        val s = NativeMapper.map(LayoutNode(type = "ToggleButton", attributes = mapOf("textOn" to "ON", "textOff" to "OFF")))
+        rule.setContent { MorphoNative(s, androidx.compose.ui.Modifier) }
+        rule.waitForIdle()
+        rule.onNodeWithText("OFF").assertIsDisplayed()
+        rule.onNode(androidx.compose.ui.test.isToggleable()).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("ON").assertIsDisplayed()
+    }
 }
