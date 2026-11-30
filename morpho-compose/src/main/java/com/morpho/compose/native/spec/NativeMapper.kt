@@ -681,7 +681,7 @@ public object NativeMapper {
                     items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
                     action = node.interaction?.get("onItemSelected")?.action ?: node.interaction?.get("onMenuItemClick")?.action,
                     paddingDp = pad,
-                    tints = tints(a, "itemTextColor" to "text", "itemIconTint" to "icon", "itemRippleColor" to "ripple"),
+                    tints = tints(a, "itemTextColor" to "text", "itemIconTint" to "icon", "itemRippleColor" to "ripple", "itemBackground" to "background"),
                     appearances =
                         mapOf("text" to "itemTextAppearance", "active" to "itemTextAppearanceActive", "inactive" to "itemTextAppearanceInactive")
                             .mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
@@ -696,6 +696,10 @@ public object NativeMapper {
                     itemShape = a["itemShapeAppearance"]?.toString().orEmpty(),
                     itemMaxLines = dp(a["itemMaxLines"]).toInt().coerceAtLeast(0),
                     itemSpacingDp = dp(a["itemSpacing"]),
+                    itemIconGravity = a["itemIconGravity"]?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "top" },
+                    itemIconPaddingDp = dp(a["itemIconPadding"]),
+                    menuGravity = (a["menuGravity"] ?: a["itemGravity"])?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "top" },
+                    boldActive = a["itemTextAppearanceActiveBoldEnabled"]?.toString()?.lowercase() != "false",
                 )
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
                 val max = dp(a["max"]).takeIf { it > 0f } ?: 100f

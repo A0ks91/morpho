@@ -336,6 +336,12 @@ public sealed interface NativeSpec {
         /** `itemMaxLines` of the labels (0 = Material's default) and `itemSpacing` (dp) between rail and drawer items. */
         val itemMaxLines: Int = 0,
         val itemSpacingDp: Float = 0f,
+        /** `itemIconGravity` (top or start: start puts the icon beside the label in a bottom bar), `itemIconPadding` (dp between icon and label), `itemGravity`/`menuGravity` (top, center, bottom: where a rail's items sit). */
+        val itemIconGravity: String = "top",
+        val itemIconPaddingDp: Float = 0f,
+        val menuGravity: String = "top",
+        /** `itemTextAppearanceActiveBoldEnabled` (Material's default is true): the selected item's label is bold. */
+        val boldActive: Boolean = true,
     ) : NativeSpec
 
     public enum class PickerKind { DATE, TIME, NUMBER }

@@ -301,4 +301,39 @@ class NativeTintsPixelTest {
         val d = rule.density.density
         assertTrue("item height $h px at density $d", h > 76 * d)
     }
+
+    @Test fun navItemBackgroundColourIsDrawn() {
+        val r = painted("""{"type":"BottomNavigationView","attributes":{"menuItems":"A,B","itemBackground":"#00FF00"}}""", 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun iconGravityStartPutsTheLabelBesideTheIcon() {
+        painted("""{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search","itemIconGravity":"start"}}""")
+        val icon = rule.onNodeWithText("H", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val label = rule.onNodeWithText("Home", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("icon $icon label $label", label.left >= icon.right - 1f)
+    }
+
+    @Test fun iconPaddingSeparatesIconAndLabel() {
+        painted("""{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search","itemIconPadding":"20dp"}}""")
+        val icon = rule.onNodeWithText("H", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val label = rule.onNodeWithText("Home", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("gap ${label.top - icon.bottom}", label.top - icon.bottom >= 18f * rule.density.density)
+    }
+
+    @Test fun railMenuGravityBottomMovesItemsDown() {
+        painted("""{"type":"NavigationRailView","attributes":{"menuItems":"Home","menuGravity":"bottom"}}""")
+        val label = rule.onNodeWithText("Home", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("label bottom ${label.bottom}", label.bottom > 140f * rule.density.density)
+    }
+
+    @Test fun navigationViewCutShapeCutsTheSelectedCorners() {
+        val ratio = fillRatio("""{"type":"NavigationView","attributes":{"menuItems":"Inbox","itemActiveIndicatorStyle":"@style/Widget.MorphoTest.Indicator","itemShapeAppearance":"@style/ShapeAppearance.MorphoTest.Cut30"}}""", 0xFF0000FF.toInt())
+        assertTrue("cut ratio $ratio", ratio in 0.5f..0.91f)
+    }
+
+    @Test fun navigationViewDefaultShapeIsAPill() {
+        val ratio = fillRatio("""{"type":"NavigationView","attributes":{"menuItems":"Inbox","itemActiveIndicatorStyle":"@style/Widget.MorphoTest.Indicator"}}""", 0xFF0000FF.toInt())
+        assertTrue("pill ratio $ratio", ratio > 0.93f)
+    }
 }

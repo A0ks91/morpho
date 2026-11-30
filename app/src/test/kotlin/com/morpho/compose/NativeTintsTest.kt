@@ -235,4 +235,17 @@ class NativeTintsTest {
         assertEquals(9f, v.itemPaddingDp.top, 0.01f)
         assertEquals(9f, v.itemPaddingDp.bottom, 0.01f)
     }
+
+    @Test fun navGravityIconPaddingBoldAndBackgroundAreMapped() {
+        val n = inner(spec("NavigationRailView", mapOf("menuItems" to "A", "itemBackground" to "#112233", "itemIconGravity" to "start", "itemIconPadding" to "6dp", "menuGravity" to "center", "itemTextAppearanceActiveBoldEnabled" to false))) as NativeSpec.Rail
+        assertEquals("#112233", n.tints["background"])
+        assertEquals("start", n.itemIconGravity)
+        assertEquals(6f, n.itemIconPaddingDp, 0.01f)
+        assertEquals("center", n.menuGravity)
+        assertEquals(false, n.boldActive)
+        val d = inner(spec("BottomNavigationView", mapOf("itemGravity" to "center"))) as NativeSpec.Rail
+        assertEquals("center", d.menuGravity)
+        assertEquals(true, d.boldActive)
+        assertEquals("top", d.itemIconGravity)
+    }
 }

@@ -137,10 +137,11 @@ internal fun AppearText(
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
     base: androidx.compose.ui.text.TextStyle? = null,
     maxLines: Int = Int.MAX_VALUE,
+    bold: Boolean = false,
 ) {
     val extra = rememberAppearanceStyle(appearance)
     val start = base ?: androidx.compose.material3.LocalTextStyle.current
-    androidx.compose.material3.Text(text, modifier = modifier, color = color, maxLines = maxLines, style = if (extra != null) start.merge(extra) else start)
+    androidx.compose.material3.Text(text, modifier = modifier, color = color, maxLines = maxLines, style = (if (extra != null) start.merge(extra) else start).let { if (bold) it.merge(androidx.compose.ui.text.TextStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)) else it })
 }
 
 /** Test access to [TextAppearances]. */
