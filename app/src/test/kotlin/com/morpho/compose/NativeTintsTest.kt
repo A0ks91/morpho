@@ -210,4 +210,13 @@ class NativeTintsTest {
         val f = inner(spec("TextInputLayout", mapOf("hint" to "h", "helperText" to "x", "helperTextTextAppearance" to "@style/A", "errorTextAppearance" to "@style/B", "counterTextAppearance" to "@style/C", "prefixTextAppearance" to "@style/D", "suffixTextAppearance" to "@style/E", "placeholderTextAppearance" to "@style/F", "hintTextAppearance" to "@style/G"))) as NativeSpec.TextField
         assertEquals(setOf("hint", "helper", "error", "counter", "prefix", "suffix", "placeholder"), f.appearances.keys)
     }
+
+    @Test fun railItemAttrsAreMapped() {
+        val r = inner(spec("NavigationRailView", mapOf("menuItems" to "A,B", "itemTextColor" to "#112233", "itemIconTint" to "#445566", "itemTextAppearanceActive" to "@style/A", "itemTextAppearanceInactive" to "@style/B", "itemTextAppearance" to "@style/C", "itemIconSize" to "32dp", "itemMinHeight" to "60dp"))) as NativeSpec.Rail
+        assertEquals("#112233", r.tints["text"])
+        assertEquals("#445566", r.tints["icon"])
+        assertEquals(setOf("text", "active", "inactive"), r.appearances.keys)
+        assertEquals(32f, r.itemIconSizeDp, 0.01f)
+        assertEquals(60f, r.itemMinHeightDp, 0.01f)
+    }
 }

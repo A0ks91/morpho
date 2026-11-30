@@ -314,6 +314,13 @@ public sealed interface NativeSpec {
         val selected: Int = 0,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        /** `itemTextColor` (role text) and `itemIconTint` (role icon); a plain colour covers selected and unselected items. */
+        val tints: Map<String, String> = emptyMap(),
+        /** `itemTextAppearance` (role text) with `itemTextAppearanceActive` / `Inactive` (roles active, inactive) overriding it for that state. */
+        val appearances: Map<String, String> = emptyMap(),
+        /** `itemIconSize` and `itemMinHeight` in dp; 0 = Material's default. */
+        val itemIconSizeDp: Float = 0f,
+        val itemMinHeightDp: Float = 0f,
     ) : NativeSpec
 
     public enum class PickerKind { DATE, TIME, NUMBER }

@@ -256,4 +256,14 @@ class NativeTintsPixelTest {
         rule.onNodeWithText("t").performKeyInput { keyDown(androidx.compose.ui.input.key.Key.A); keyUp(androidx.compose.ui.input.key.Key.A) }
         assertTrue("$actions", actions.contains("f:true") && actions.any { it.startsWith("k:") && it.endsWith(":down") } && actions.any { it.endsWith(":up") })
     }
+
+    @Test fun railItemTextColourIsDrawn() {
+        val r = painted("""{"type":"NavigationRailView","attributes":{"menuItems":"Home,Search","itemTextColor":"#FF0000"}}""", 0xFFFF0000.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun railItemTextAppearanceColourIsDrawn() {
+        val r = painted("""{"type":"NavigationRailView","attributes":{"menuItems":"Home,Search","itemTextAppearance":"@style/TextAppearance.MorphoTest.Big"}}""", 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
@@ -993,9 +994,18 @@ internal fun RenderRail(
                 }
             }
         }
+    val t = rememberTints(spec.tints)
+    val un = androidx.compose.ui.graphics.Color.Unspecified
+    val itemColors =
+        androidx.compose.material3.NavigationRailItemDefaults.colors(
+            selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
+            selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
+        )
     androidx.compose.material3.NavigationRail(m) {
         entries.forEachIndexed { i, (label, icon) ->
             androidx.compose.material3.NavigationRailItem(
+                modifier = if (spec.itemMinHeightDp > 0f) Modifier.heightIn(min = spec.itemMinHeightDp.dp) else Modifier,
+                colors = itemColors,
                 selected = i == selected,
                 onClick = {
                     selected = i
@@ -1003,12 +1013,12 @@ internal fun RenderRail(
                 },
                 icon = {
                     if (icon != null) {
-                        androidx.compose.material3.Icon(androidx.compose.ui.graphics.painter.BitmapPainter(icon), contentDescription = label, modifier = Modifier.size(24.dp))
+                        androidx.compose.material3.Icon(androidx.compose.ui.graphics.painter.BitmapPainter(icon), contentDescription = label, modifier = Modifier.size((if (spec.itemIconSizeDp > 0f) spec.itemIconSizeDp else 24f).dp))
                     } else {
                         Text(label.take(1).uppercase())
                     }
                 },
-                label = { Text(label) },
+                label = { AppearText(label, spec.appearances[if (i == selected) "active" else "inactive"] ?: spec.appearances["text"]) },
             )
         }
     }
