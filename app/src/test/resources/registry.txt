@@ -139,7 +139,7 @@ Switch TextWidgetAdapter android.widget.Switch
 SwitchCompat SwitchCompatAdapter androidx.appcompat.widget.SwitchCompat
 TabHost SubclassAdapter android.widget.TabHost
 TabItem SimpleViewAdapter com.google.android.material.tabs.TabItem
-TabLayout TabLayoutAdapter com.google.android.material.tabs.TabLayout
+TabLayout TabLayoutAdapter com.google.android.material.tabs.MorphoTabLayout
 TabWidget SubclassAdapter android.widget.TabWidget
 TableLayout SubclassAdapter android.widget.TableLayout
 TableRow SubclassAdapter android.widget.TableRow

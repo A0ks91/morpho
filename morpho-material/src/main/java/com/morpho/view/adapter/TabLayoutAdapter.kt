@@ -8,7 +8,7 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class TabLayoutAdapter : ViewAdapter<TabLayout> {
-    override fun createView(context: Context): TabLayout = TabLayout(context)
+    override fun createView(context: Context): TabLayout = com.google.android.material.tabs.MorphoTabLayout(context)
 
     override fun applyAttributes(
         view: TabLayout,

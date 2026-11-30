@@ -195,13 +195,22 @@ Every registered view type is created by its own adapter and covered by a test t
 | ViewPager | SimpleViewAdapter | `androidx.viewpager.widget.ViewPager` |
 | ViewPager2 | ViewPager2Adapter | `androidx.viewpager2.widget.ViewPager2` |
 
+## Material versions and package-private access
+
+Built and tested against Material 1.14.0 (`gradle/libs.versions.toml`). Two kinds of rows depend on Material internals:
+
+- Same-package Kotlin files (`BaseSliderRows.kt` for Slider and RangeSlider, `MorphoTabLayout.kt` for `tabMaxWidth`). They name package-private Material members directly, with no reflection, so a version that renames or removes one fails at compile time here, not at run time in an app. `MorphoTabLayout` overrides `getTabMaxWidth()`; on a Material version without that method nothing calls it, so `tabMaxWidth` is simply ignored there and nothing crashes. The Slider rows follow the same rule (a missing slider type is skipped, see the `optional` registrations).
+- R8: `morpho-material/consumer-rules.pro` keeps `TabLayout.getTabMaxWidth()` and `MorphoTabLayout` so the override survives minification and inlining.
+
+The tested range is 1.14.0 only; other versions are expected to work but are not run in CI.
+
 ## Not supported, with reasons
 
 Checked with javap against the Material 1.14.0 aar. Reflection was not shipped for any of these: a private final field changed after construction is not re-read by the view, and a renamed field in a minified app would silently stop working.
 
 | View | Attribute or feature | Reason |
 |------|----------------------|--------|
-| TabLayout | tabMaxWidth | package-private field recomputed on every measure; only reflection reaches it |
+| Chip | chipSurfaceColor | private field and private setter on ChipDrawable, not reachable from Material's package either |
 | NavigationRailView | contentMarginTop, headerMarginBottom, expandedMinWidth, expandedMaxWidth, scrollingEnabled | private final fields read at construction |
 | BottomAppBar | addElevationShadow, removeEmbeddedFabElevation | private final fields read at construction |
 | NavigationView | drawerLayoutCornerSize | private field, no setter |

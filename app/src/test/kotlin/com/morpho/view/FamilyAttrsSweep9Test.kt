@@ -36,4 +36,11 @@ class FamilyAttrsSweep9Test {
     @Test fun s9_hideMotionSpec_FloatingActionButton() { val v = inflate("FloatingActionButton", "\"hideMotionSpec\":\"@animator/design_fab_hide_motion_spec\"") as com.google.android.material.floatingactionbutton.FloatingActionButton; assertTrue("hideMotionSpec", v.hideMotionSpec != null) }
     @Test fun s9_showMotionSpec_Chip() { val v = inflate("Chip", "\"showMotionSpec\":\"@animator/design_fab_show_motion_spec\"") as com.google.android.material.chip.Chip; assertTrue("showMotionSpec", v.showMotionSpec != null) }
     @Test fun s9_hideMotionSpec_Chip() { val v = inflate("Chip", "\"hideMotionSpec\":\"@animator/design_fab_hide_motion_spec\"") as com.google.android.material.chip.Chip; assertTrue("hideMotionSpec", v.hideMotionSpec != null) }
+    @Test fun s9_tabMaxWidth_TabLayout() {
+        val v = inflate("TabLayout", "\"tabMaxWidth\":120") as com.google.android.material.tabs.TabLayout
+        assertTrue("tabMaxWidth", (v as com.google.android.material.tabs.MorphoTabLayout).maxTabWidthPx == 120)
+        // Material's own getter now returns the cap, which is what each tab view measures against.
+        val m = com.google.android.material.tabs.TabLayout::class.java.getDeclaredMethod("getTabMaxWidth").apply { isAccessible = true }
+        assertTrue("getTabMaxWidth", m.invoke(v) == 120)
+    }
 }

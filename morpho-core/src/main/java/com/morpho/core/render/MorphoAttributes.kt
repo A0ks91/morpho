@@ -297,6 +297,7 @@ public object Attr {
     public const val S8_COMPAT_HOVERED_FOCUSED_TRANSLATION_Z: Int = 1991
     public const val S8_SHOW_MOTION_SPEC: Int = 1992
     public const val S8_HIDE_MOTION_SPEC: Int = 1993
+    public const val S8_TAB_MAX_WIDTH: Int = 1994
     public const val S8_ITEM_MIN_HEIGHT: Int = 1919
     public const val S8_COLLAPSED_ITEM_MIN_HEIGHT: Int = 1920
     public const val S8_EXPANDED_ITEM_MIN_HEIGHT: Int = 1921
@@ -1274,6 +1275,7 @@ public object Attr {
             S8_COMPAT_HOVERED_FOCUSED_TRANSLATION_Z to "compatHoveredFocusedTranslationZ",
             S8_SHOW_MOTION_SPEC to "showMotionSpec",
             S8_HIDE_MOTION_SPEC to "hideMotionSpec",
+            S8_TAB_MAX_WIDTH to "tabMaxWidth",
             S8_ITEM_MIN_HEIGHT to "itemMinHeight",
             S8_COLLAPSED_ITEM_MIN_HEIGHT to "collapsedItemMinHeight",
             S8_EXPANDED_ITEM_MIN_HEIGHT to "expandedItemMinHeight",
