@@ -337,7 +337,7 @@ public object NativeMapper {
                 } else {
                     NativeSpec.Column(kids(), pad, gravity)
                 }
-            "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout" ->
+            "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout", "TwoLineListItem", "DialerFilter" ->
                 NativeSpec.ConstraintBox(
                     node.children.orEmpty().mapIndexedNotNull { i, child ->
                         val spec = map(child, onUnsupported)
@@ -377,7 +377,7 @@ public object NativeMapper {
             "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout",
             "ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "ActionBarOverlayLayout", "ActionBarContainer",
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
-            "ListItemCardView", "CollapsingToolbarLayout", "TabHost",
+            "ListItemCardView", "CollapsingToolbarLayout", "TabHost", "FragmentContainerView", "GestureOverlayView",
             ->
                 NativeSpec.Box(kids(), pad, gravity)
             // Vertical stacks unless the node says horizontal.
@@ -421,7 +421,7 @@ public object NativeMapper {
                 }
             }
             // A button group lays its buttons out like the toggle group; split buttons are two buttons side by side.
-            "MaterialButtonGroup", "SplitButtonLayout", "SplitButton" ->
+            "MaterialButtonGroup", "SplitButtonLayout", "SplitButton", "MaterialSplitButton" ->
                 if ((a["orientation"] as? String)?.trim()?.lowercase() == "vertical") {
                     NativeSpec.Column(kids(), pad, gravity)
                 } else {

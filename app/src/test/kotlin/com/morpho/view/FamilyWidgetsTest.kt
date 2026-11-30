@@ -26,6 +26,11 @@ class FamilyWidgetsTest {
     }
 
     private val classes = mapOf(
+        "FragmentContainerView" to "androidx.fragment.app.FragmentContainerView",
+        "GLSurfaceView" to "android.opengl.GLSurfaceView",
+        "GestureOverlayView" to "android.gesture.GestureOverlayView",
+        "TwoLineListItem" to "android.widget.TwoLineListItem",
+        "DialerFilter" to "android.widget.DialerFilter",
         "SearchBar" to "com.google.android.material.search.SearchBar",
         "MaterialSearchView" to "com.google.android.material.search.SearchView",
         "MaterialSplitButton" to "com.google.android.material.button.MaterialSplitButton",

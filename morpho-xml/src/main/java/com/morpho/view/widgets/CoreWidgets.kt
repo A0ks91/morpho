@@ -87,6 +87,14 @@ import com.morpho.view.adapter.WebViewAdapter
         reg("CheckedTextView", TextWidgetAdapter { c: Context -> CheckedTextView(c) })
         reg("MultiAutoCompleteTextView", sub({ c: Context -> MultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))
         reg("RelativeLayout", RelativeLayoutAdapter())
+        // A layout that names a Fragment gets an empty host; Morpho does not run a FragmentManager, so no fragment is attached.
+        reg("FragmentContainerView", sub({ c: Context -> androidx.fragment.app.FragmentContainerView(c) }, frame))
+        reg("GLSurfaceView", SimpleViewAdapter { c: Context -> android.opengl.GLSurfaceView(c) })
+        reg("GestureOverlayView", sub({ c: Context -> android.gesture.GestureOverlayView(c) }, frame))
+        @Suppress("DEPRECATION") // platform widget deprecated in API 17, no replacement; still creatable
+        reg("TwoLineListItem", sub({ c: Context -> android.widget.TwoLineListItem(c) }, RelativeLayoutAdapter()))
+        @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
+        reg("DialerFilter", sub({ c: Context -> android.widget.DialerFilter(c) }, RelativeLayoutAdapter()))
         reg("TableLayout", sub({ c: Context -> android.widget.TableLayout(c) }, linear))
         reg("TableRow", sub({ c: Context -> android.widget.TableRow(c) }, linear))
         @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable

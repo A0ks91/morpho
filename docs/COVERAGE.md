@@ -6,9 +6,9 @@ Per-view attribute table (generated from the adapters, kept in step by a test): 
 
 Every registered view type is created by its own adapter and covered by a test that checks the inflated class (`FamilyWidgetsTest` and the registry snapshot). Unknown types never crash: they become a plain container (View path) or draw nothing (Compose path).
 
-## View types (162)
+## View types (167)
 
-### Android framework (60)
+### Android framework (64)
 
 | Type | Adapter | Class |
 |------|---------|-------|
@@ -23,9 +23,12 @@ Every registered view type is created by its own adapter and covered by a test t
 | Chronometer | TextWidgetAdapter | `android.widget.Chronometer` |
 | ComposeView | ComposeViewAdapter | `android.widget.FrameLayout` |
 | DatePicker | DatePickerAdapter | `android.widget.DatePicker` |
+| DialerFilter | SubclassAdapter | `android.widget.DialerFilter` |
 | EditText | TextWidgetAdapter | `android.widget.EditText` |
 | ExpandableListView | SubclassAdapter | `android.widget.ExpandableListView` |
 | FrameLayout | FrameLayoutAdapter | `android.widget.FrameLayout` |
+| GLSurfaceView | SimpleViewAdapter | `android.opengl.GLSurfaceView` |
+| GestureOverlayView | SubclassAdapter | `android.gesture.GestureOverlayView` |
 | GridLayout | GridLayoutAdapter | `android.widget.GridLayout` |
 | GridView | GridViewAdapter | `android.widget.GridView` |
 | HorizontalScrollView | HorizontalScrollViewAdapter | `android.widget.HorizontalScrollView` |
@@ -55,6 +58,7 @@ Every registered view type is created by its own adapter and covered by a test t
 | TabWidget | SubclassAdapter | `android.widget.TabWidget` |
 | TableLayout | SubclassAdapter | `android.widget.TableLayout` |
 | TableRow | SubclassAdapter | `android.widget.TableRow` |
+| TwoLineListItem | SubclassAdapter | `android.widget.TwoLineListItem` |
 | TextClock | TextWidgetAdapter | `android.widget.TextClock` |
 | TextInputEditText | TextWidgetAdapter | `android.widget.EditText` |
 | TextSwitcher | SubclassAdapter | `android.widget.TextSwitcher` |
@@ -160,12 +164,13 @@ Every registered view type is created by its own adapter and covered by a test t
 | TabLayout | TabLayoutAdapter | `com.google.android.material.tabs.TabLayout` |
 | TextInputLayout | TextInputLayoutAdapter | `com.google.android.material.textfield.TextInputLayout` |
 
-### Other libraries and Morpho (25)
+### Other libraries and Morpho (26)
 
 | Type | Adapter | Class |
 |------|---------|-------|
 | Barrier | BarrierAdapter | `androidx.constraintlayout.widget.Barrier` |
 | BottomSheet | BottomSheetAdapter | `com.morpho.view.adapter.MorphoBottomSheet` |
+| FragmentContainerView | SubclassAdapter | `androidx.fragment.app.FragmentContainerView` |
 | CardView | CardViewAdapter | `androidx.cardview.widget.CardView` |
 | CircularProgressIndicator | SubclassAdapter | `com.morpho.view.adapter.DelayedCircularProgress` |
 | ConstraintLayout | ConstraintLayoutAdapter | `androidx.constraintlayout.widget.ConstraintLayout` |

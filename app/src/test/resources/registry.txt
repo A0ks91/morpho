@@ -51,6 +51,7 @@ ConstraintLayout ConstraintLayoutAdapter androidx.constraintlayout.widget.Constr
 ContentFrameLayout SubclassAdapter androidx.appcompat.widget.ContentFrameLayout
 CoordinatorLayout CoordinatorLayoutAdapter androidx.coordinatorlayout.widget.CoordinatorLayout
 DatePicker DatePickerAdapter android.widget.DatePicker
+DialerFilter SubclassAdapter android.widget.DialerFilter
 DialogTitle TextWidgetAdapter androidx.appcompat.widget.DialogTitle
 DockedToolbarLayout SubclassAdapter com.google.android.material.dockedtoolbar.DockedToolbarLayout
 DrawerLayout DrawerLayoutAdapter androidx.drawerlayout.widget.DrawerLayout
@@ -64,7 +65,10 @@ FlexboxLayout FlexboxLayoutAdapter com.google.android.flexbox.FlexboxLayout
 FloatingActionButton SubclassAdapter com.google.android.material.floatingactionbutton.FloatingActionButton
 FloatingToolbarLayout SubclassAdapter com.google.android.material.floatingtoolbar.FloatingToolbarLayout
 Flow SimpleViewAdapter androidx.constraintlayout.helper.widget.Flow
+FragmentContainerView SubclassAdapter androidx.fragment.app.FragmentContainerView
 FrameLayout FrameLayoutAdapter android.widget.FrameLayout
+GLSurfaceView SimpleViewAdapter android.opengl.GLSurfaceView
+GestureOverlayView SubclassAdapter android.gesture.GestureOverlayView
 GridLayout GridLayoutAdapter android.widget.GridLayout
 GridView GridViewAdapter android.widget.GridView
 Group SimpleViewAdapter androidx.constraintlayout.widget.Group
@@ -148,6 +152,7 @@ TextureView SimpleViewAdapter android.view.TextureView
 TimePicker TimePickerAdapter android.widget.TimePicker
 ToggleButton TextWidgetAdapter android.widget.ToggleButton
 Toolbar ToolbarAdapter androidx.appcompat.widget.Toolbar
+TwoLineListItem SubclassAdapter android.widget.TwoLineListItem
 VideoView VideoViewAdapter android.widget.VideoView
 View SimpleViewAdapter android.view.View
 ViewAnimator SubclassAdapter android.widget.ViewAnimator
