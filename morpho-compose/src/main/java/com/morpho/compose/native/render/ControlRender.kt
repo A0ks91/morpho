@@ -44,9 +44,28 @@ internal fun RenderChip(
     val border =
         t["stroke"]?.let { c -> androidx.compose.foundation.BorderStroke((spec.tints["strokeWidth"]?.toFloatOrNull() ?: 1f).dp, c) }
             ?: spec.tints["strokeWidth"]?.toFloatOrNull()?.let { w -> androidx.compose.foundation.BorderStroke(w.dp, androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant) }
+    val size = (if (spec.chipIconSizeDp > 0f) spec.chipIconSizeDp else 18f)
+    val closeSize = (if (spec.closeIconSizeDp > 0f) spec.closeIconSizeDp else 18f)
+    val trailing: (@Composable () -> Unit)? =
+        if (spec.closeIcon.isEmpty()) {
+            null
+        } else {
+            {
+                RenderImage(
+                    NativeSpec.Image(drawableName = spec.closeIcon, widthDp = closeSize, heightDp = closeSize, tintArgb = null, tintRef = spec.tints["closeIcon"]),
+                    Modifier.clickable { spec.closeAction?.let(onAction) },
+                )
+            }
+        }
+    @Composable
+    fun leading(name: String, tintKey: String) {
+        if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(spec.tints[tintKey]), tintRef = NativeMapper.ref(spec.tints[tintKey])), Modifier)
+    }
     if (spec.checkable) {
         var on by remember(spec) { mutableStateOf(spec.checked) }
         androidx.compose.material3.FilterChip(
+            leadingIcon = if (spec.chipIcon.isEmpty() && spec.checkedIcon.isEmpty()) null else ({ if (on && spec.checkedIcon.isNotEmpty()) leading(spec.checkedIcon, "checkedIcon") else leading(spec.chipIcon, "icon") }),
+            trailingIcon = trailing,
             selected = on,
             onClick = {
                 on = !on
@@ -65,6 +84,8 @@ internal fun RenderChip(
         )
     } else {
         androidx.compose.material3.AssistChip(
+            leadingIcon = if (spec.chipIcon.isEmpty()) null else ({ leading(spec.chipIcon, "icon") }),
+            trailingIcon = trailing,
             onClick = { spec.action?.let(onAction) },
             label = { Text(spec.text) },
             modifier = m,
@@ -267,7 +288,34 @@ internal fun RenderButton(
             } else {
                 androidx.compose.material3.ButtonDefaults.buttonColors()
             },
-    ) { Text(spec.text) }
+    ) {
+        if (spec.icon.isEmpty()) {
+            Text(spec.text)
+        } else {
+            val size = if (spec.iconSizeDp > 0f) spec.iconSizeDp else 18f
+            val gap = (if (spec.iconPaddingDp > 0f) spec.iconPaddingDp else 8f).dp
+            val tint = spec.iconTint
+            val iconSpec = NativeSpec.Image(drawableName = spec.icon, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint))
+            when (spec.iconGravity.lowercase()) {
+                "end", "textend" -> {
+                    Text(spec.text)
+                    androidx.compose.foundation.layout.Spacer(Modifier.width(gap))
+                    RenderImage(iconSpec, Modifier)
+                }
+                "top", "texttop" ->
+                    androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        RenderImage(iconSpec, Modifier)
+                        androidx.compose.foundation.layout.Spacer(Modifier.height(gap))
+                        Text(spec.text)
+                    }
+                else -> {
+                    RenderImage(iconSpec, Modifier)
+                    androidx.compose.foundation.layout.Spacer(Modifier.width(gap))
+                    Text(spec.text)
+                }
+            }
+        }
+    }
 }
 
 @Composable

@@ -55,4 +55,13 @@ class NativeTintsTest {
         rule.waitForIdle()
         assertTrue(true)
     }
+
+    @Test fun buttonAndChipIconsReachTheSpecs() {
+        val b = inner(spec("MaterialButton", mapOf("text" to "go", "icon" to "@drawable/ic_a", "iconTint" to "#FF0000", "iconGravity" to "end", "iconPadding" to "6dp", "iconSize" to "24dp"))) as NativeSpec.Button
+        assertEquals("ic_a", b.icon); assertEquals("#FF0000", b.iconTint); assertEquals("end", b.iconGravity); assertEquals(6f, b.iconPaddingDp); assertEquals(24f, b.iconSizeDp)
+        val c = inner(spec("Chip", mapOf("text" to "x", "chipIcon" to "@drawable/a", "closeIcon" to "@drawable/b", "checkedIcon" to "@drawable/c", "chipIconTint" to "#00FF00", "chipIconSize" to "20dp"))) as NativeSpec.Chip
+        assertEquals("a", c.chipIcon); assertEquals("b", c.closeIcon); assertEquals("c", c.checkedIcon); assertEquals("#00FF00", c.tints["icon"]); assertEquals(20f, c.chipIconSizeDp)
+        val hidden = inner(spec("Chip", mapOf("text" to "x", "chipIcon" to "@drawable/a", "chipIconVisible" to "false"))) as NativeSpec.Chip
+        assertEquals("", hidden.chipIcon)
+    }
 }

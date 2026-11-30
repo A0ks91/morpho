@@ -522,6 +522,11 @@ public object NativeMapper {
                     textArgb = color(a["textColor"]),
                     containerRef = ref(a["backgroundTint"]),
                     textRef = ref(a["textColor"]),
+                    icon = drawableName(a["icon"]),
+                    iconTint = (a["iconTint"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null },
+                    iconGravity = a["iconGravity"]?.toString()?.trim().orEmpty().ifEmpty { "start" },
+                    iconPaddingDp = dp(a["iconPadding"]),
+                    iconSizeDp = dp(a["iconSize"]),
                 )
             "EditText", "TextInputEditText", "AppCompatEditText", "AutoCompleteTextView", "MultiAutoCompleteTextView", "MaterialAutoCompleteTextView", "AppCompatAutoCompleteTextView", "AppCompatMultiAutoCompleteTextView" ->
                 NativeSpec.TextField(
@@ -788,7 +793,13 @@ public object NativeMapper {
                     pad,
                     checkable = flag("checkable"),
                     checked = flag("checked"),
-                    tints = tints(a, "chipBackgroundColor" to "container", "chipStrokeColor" to "stroke", "textColor" to "text") +
+                    chipIcon = if (a["chipIconVisible"]?.toString() == "false" || a["chipIconEnabled"]?.toString() == "false") "" else drawableName(a["chipIcon"]),
+                    checkedIcon = if (a["checkedIconVisible"]?.toString() == "false" || a["checkedIconEnabled"]?.toString() == "false") "" else drawableName(a["checkedIcon"]),
+                    closeIcon = if (a["closeIconVisible"]?.toString() == "false" || a["closeIconEnabled"]?.toString() == "false") "" else drawableName(a["closeIcon"]),
+                    closeAction = node.interaction?.get("onCloseIconClick")?.action,
+                    chipIconSizeDp = dp(a["chipIconSize"]),
+                    closeIconSizeDp = dp(a["closeIconSize"]),
+                    tints = tints(a, "chipIconTint" to "icon", "closeIconTint" to "closeIcon", "checkedIconTint" to "checkedIcon", "chipBackgroundColor" to "container", "chipStrokeColor" to "stroke", "textColor" to "text") +
                         (a["chipStrokeWidth"]?.let { mapOf("strokeWidth" to dp(it).toString()) } ?: emptyMap()),
                 )
             "FloatingActionButton", "ExtendedFloatingActionButton" ->

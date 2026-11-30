@@ -49,4 +49,14 @@ class NativeTintsPixelTest {
         val r = painted("""{"type":"TabLayout","attributes":{"tabs":"a,b","tabIndicatorColor":"#FF00FF"},"layoutParams":{"width":"200dp"}}""", 0xFFFF00FF.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
+
+    @Test fun buttonIconIsDrawnInItsTint() {
+        val r = painted("""{"type":"MaterialButton","attributes":{"text":"go","icon":"@drawable/morpho_test_square","iconTint":"#FF00FF","iconSize":"40dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun chipIconIsDrawnInItsTint() {
+        val r = painted("""{"type":"Chip","attributes":{"text":"c","chipIcon":"@drawable/morpho_test_square","chipIconTint":"#FF00FF","chipIconSize":"40dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }

@@ -136,6 +136,12 @@ public sealed interface NativeSpec {
         /** `@color/x` or `?attr/x` forms, resolved with the Context when drawn (see ColorRefs). */
         val containerRef: String? = null,
         val textRef: String? = null,
+        /** `icon` drawable name (as [Image.drawableName]), `iconTint` (hex or ref), `iconGravity` (start, end, top, textStart, textEnd, textTop), `iconPadding`, `iconSize` (dp). */
+        val icon: String = "",
+        val iconTint: String? = null,
+        val iconGravity: String = "start",
+        val iconPaddingDp: Float = 0f,
+        val iconSizeDp: Float = 0f,
     ) : NativeSpec
 
     public data class TextField(
@@ -396,6 +402,14 @@ public sealed interface NativeSpec {
         val checked: Boolean = false,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        /** `chipIcon`, `checkedIcon` (shown instead while checked) and `closeIcon` drawable names; `closeAction` runs when the close icon is tapped. */
+        val chipIcon: String = "",
+        val checkedIcon: String = "",
+        val closeIcon: String = "",
+        val closeAction: String? = null,
+        /** `chipIconSize` and `closeIconSize` in dp; 0 = 18dp. */
+        val chipIconSizeDp: Float = 0f,
+        val closeIconSizeDp: Float = 0f,
     ) : NativeSpec
 
     public data class Fab(
