@@ -217,6 +217,17 @@ class NativeMapperTest {
         assertEquals(null, com.morpho.compose.nativeui.fontFamilyFor(ctx, ""))
     }
 
+    @Test fun autoLinkMakesLinksLikeTheViewPath() {
+        val text = "Mail a@b.com or see https://example.com now"
+        val links = com.morpho.compose.nativeui.linkified(text, "web|email").getLinkAnnotations(0, text.length)
+        assertEquals(setOf("mailto:a@b.com", "https://example.com"), links.map { (it.item as androidx.compose.ui.text.LinkAnnotation.Url).url }.toSet())
+        assertEquals(0, com.morpho.compose.nativeui.linkified(text, "").getLinkAnnotations(0, text.length).size)
+        assertEquals(0, com.morpho.compose.nativeui.linkified(text, "phone").getLinkAnnotations(0, text.length).size)
+        // map must not crash and must keep the text whatever the address finder returns here.
+        assertEquals(text, com.morpho.compose.nativeui.linkified(text, "map").text)
+        assertEquals(text, com.morpho.compose.nativeui.linkified(text, "all").text)
+    }
+
     @Test fun fabKeepsItsIconName() {
         val spec = map("""{"type":"LinearLayout","children":[
             {"type":"FloatingActionButton","attributes":{"srcCompat":"@drawable/ic_add"}},

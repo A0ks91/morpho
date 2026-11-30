@@ -163,38 +163,42 @@ private fun TextCore(
     )
 }
 
-/** The text with tappable links for the `autoLink` kinds (web, email, phone; `all` is all three; `map` is not supported). */
-internal fun linkified(
+/**
+ * The text with tappable links for the `autoLink` kinds (`web`, `email`, `phone`, `map`, `all`, joined by `|`). It uses Android's
+ * own Linkify, the same code the View path runs for `autoLinkMask`, so the same text gets the same links: web and email and phone
+ * as before, and `map` street addresses become `geo:0,0?q=` links that open the maps app. (`map` and `all` use Linkify's address
+ * finder, which Android has deprecated since API 28 but still ships; there is no flag-based replacement for a layout attribute.)
+ */
+@Suppress("DEPRECATION")
+@com.morpho.annot.MorphoInternalApi public fun linkified(
     text: String,
     autoLink: String,
 ): androidx.compose.ui.text.AnnotatedString {
     if (autoLink.isEmpty() || autoLink == "none") return androidx.compose.ui.text.AnnotatedString(text)
-    val kinds = autoLink.split('|').map { it.trim() }
-    val all = "all" in kinds
-    val patterns = ArrayList<Pair<java.util.regex.Pattern, String>>(3)
-    if (all || "web" in kinds) patterns += android.util.Patterns.WEB_URL to ""
-    if (all || "email" in kinds) patterns += android.util.Patterns.EMAIL_ADDRESS to "mailto:"
-    if (all || "phone" in kinds) patterns += android.util.Patterns.PHONE to "tel:"
-    if (patterns.isEmpty()) return androidx.compose.ui.text.AnnotatedString(text)
-    // Earlier kinds win on overlap (an address inside a URL stays part of the URL).
-    val taken = ArrayList<IntRange>()
-    val found = ArrayList<Triple<Int, Int, String>>()
-    for ((pattern, prefix) in patterns) {
-        val m = pattern.matcher(text)
-        while (m.find()) {
-            val r = m.start() until m.end()
-            if (taken.any { it.first <= r.last && r.first <= it.last }) continue
-            taken += r
-            val target = m.group()
-            found += Triple(m.start(), m.end(), if (prefix.isEmpty() && !target.contains("://")) "http://$target" else prefix + target)
-        }
+    var mask = 0
+    for (kind in autoLink.split('|')) {
+        mask =
+            mask or
+            when (kind.trim()) {
+                "web" -> android.text.util.Linkify.WEB_URLS
+                "email" -> android.text.util.Linkify.EMAIL_ADDRESSES
+                "phone" -> android.text.util.Linkify.PHONE_NUMBERS
+                "map" -> android.text.util.Linkify.MAP_ADDRESSES
+                "all" -> android.text.util.Linkify.ALL
+                else -> 0
+            }
     }
-    if (found.isEmpty()) return androidx.compose.ui.text.AnnotatedString(text)
-    found.sortBy { it.first }
+    if (mask == 0) return androidx.compose.ui.text.AnnotatedString(text)
+    val spannable = android.text.SpannableString(text)
+    if (!android.text.util.Linkify.addLinks(spannable, mask)) return androidx.compose.ui.text.AnnotatedString(text)
+    val spans = spannable.getSpans(0, spannable.length, android.text.style.URLSpan::class.java)
+    if (spans.isEmpty()) return androidx.compose.ui.text.AnnotatedString(text)
     val link = androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline))
     return androidx.compose.ui.text.buildAnnotatedString {
         append(text)
-        for ((start, end, url) in found) addLink(androidx.compose.ui.text.LinkAnnotation.Url(url, link), start, end)
+        for (span in spans) {
+            addLink(androidx.compose.ui.text.LinkAnnotation.Url(span.url, link), spannable.getSpanStart(span), spannable.getSpanEnd(span))
+        }
     }
 }
 

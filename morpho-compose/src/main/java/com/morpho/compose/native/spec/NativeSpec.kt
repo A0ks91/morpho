@@ -122,7 +122,7 @@ public sealed interface NativeSpec {
         val drawableTop: String = "",
         val drawableBottom: String = "",
         val drawablePaddingDp: Float = 0f,
-        /** `autoLink` flags: any of web, email, phone, map, all, joined by `|`; empty = none. Web, email and phone become tappable links. */
+        /** `autoLink` flags: any of web, email, phone, map, all, joined by `|`; empty = none. Web, email, phone and map addresses become tappable links. */
         val autoLink: String = "",
     ) : NativeSpec
 
