@@ -1,0 +1,5 @@
+allprojects {
+    configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.all {
+        resolutionStrategy.force("com.google.android.material:material:" + (System.getenv("OLD_MATERIAL") ?: "1.12.0"))
+    }
+}
