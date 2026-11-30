@@ -92,3 +92,8 @@ So a guess that matters is visible in the result instead of silent.
 - `Fragment`: becomes a FrameLayout slot tagged `morpho.fragment:<class>`. Call `Morpho.attachFragments(root, activity)` with the hosting `FragmentActivity` to create and attach them; each node gets a result (the fragment or the reason it failed). A missing class or a missing androidx.fragment never throws.
 
 Layouts are found by name in assets (name, `.mrph`, `.json`, `.mml`, `.xml`), or through `Morpho.setLayoutSource { name -> InputStream? }`.
+
+
+## Events Android XML lacks
+
+`android:onClick` is a real Android attribute. Every other Morpho event name can be written the same way with the `app:` prefix, for example `app:onCloseIconClick="removeTag"` on a Chip or `app:onLongClick="pin"`. The importer turns each into the action of that event, as JSON and MorphoML do. Android Studio shows these as unknown attributes (they are Morpho's), but the layout still parses.

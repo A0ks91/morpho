@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- XML importer: events Android XML has no attribute for (`app:onCloseIconClick` on a Chip, `app:onLongClick`, and the other Morpho events) are accepted by name and become the same actions as in JSON and MorphoML, in plain and typed XML. Importer tests pass.
 - Compose tabs: `tabIndicatorHeight`, `tabIndicatorFullWidth`, `tabMinWidth`, `tabPadding` and per-side `tabPadding*`, and a colour `tabBackground`. Untouched tab rows keep the Material defaults. Tests check the mapping and the background pixel. No device check.
 - Compose view flags: `clickable` (taps run the view's `onClick` action), `focusable`, `clipChildren`/`clipToOutline` (clip to the view's shape), `foreground` colour drawn over the content, and `backgroundTint` for plain views (replaces the background colour, keeps its alpha). Buttons, chips and FABs keep their own tap and tint. Tests check the mapping and draw the tint and foreground colours. `docs/COMPOSE_ATTR_AUDIT.md` regenerated: 430 of 646 names left. No device check.
 - Compose text attrs: `lineHeight`, `minEms`, `maxEms`, `autoSizeTextType=uniform` with min/max/step, `justificationMode=inter_word`, `textIsSelectable` and `textScaleX` now apply to Text; EditText `cursorColor` reaches the field. Tests check the mapping and that `maxEms` caps the width. Auto-size uses Compose's step-based auto size. No device check.

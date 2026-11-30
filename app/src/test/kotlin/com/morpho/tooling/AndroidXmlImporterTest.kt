@@ -153,4 +153,19 @@ class AndroidXmlImporterTest {
         val r = AndroidXmlImporter.import("<TextView xmlns:android=\"http://schemas.android.com/apk/res/android\" android:text=\"a&#99999999;b &#65;\" />")
         assertEquals("a&#99999999;b A", r.root.attributes?.get("text"))
     }
+
+    @Test fun eventsWithoutAnXmlAttributeAreAcceptedByName() {
+        val src = """<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="tag" app:closeIconVisible="true" android:onClick="open" app:onCloseIconClick="removeTag" app:onLongClick="pinTag" />"""
+        val n = AndroidXmlImporter.import(src).root
+        assertEquals("removeTag", n.interaction!!["onCloseIconClick"]!!.action)
+        assertEquals("pinTag", n.interaction!!["onLongClick"]!!.action)
+        assertEquals("open", n.interaction!!["onClick"]!!.action)
+        assertEquals(null, n.attributes!!["onCloseIconClick"])
+        // Typed XML: the event marker is accepted for the same name.
+        val typed = AndroidXmlImporter.import(src.replace("\"removeTag\"", "\"es:removeTag\"").replace("\"pinTag\"", "\"es:pinTag\"").replace("\"open\"", "\"es:open\"").replace("\"tag\"", "\"as:tag\"").replace("\"true\"", "\"ab:true\"").replace("\"wrap_content\"", "\"ps:wrap_content\""), typed = true).root
+        assertEquals("removeTag", typed.interaction!!["onCloseIconClick"]!!.action)
+    }
 }

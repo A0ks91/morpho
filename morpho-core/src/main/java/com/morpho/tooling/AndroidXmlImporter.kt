@@ -4,6 +4,7 @@ import com.morpho.core.parser.AccessibilityMetadata
 import com.morpho.core.parser.ActionBinding
 import com.morpho.core.parser.LayoutNode
 import com.morpho.core.parser.MorphoBinary
+import com.morpho.core.parser.MorphoMlVocabulary
 import com.morpho.core.parser.MorphoMlWriter
 import java.io.InputStream
 
@@ -18,7 +19,8 @@ import java.io.InputStream
  * - `android:id="@+id/title"` becomes the node id `title`
  * - `layout_width`, `layout_height`, `layout_weight`, `layout_margin*` go to layout params
  *   (`fill_parent` becomes `match_parent`, `Start`/`End` margins stay `marginStart`/`marginEnd` and follow RTL when rendered)
- * - `onClick` becomes a click action with the method name as its action
+ * - `onClick` becomes a click action with the method name as its action; every other Morpho event name
+ *   (`app:onCloseIconClick`, `app:onLongClick`, ...) is accepted the same way, since Android XML has no attribute for them
  * - `contentDescription` goes to accessibility
  * - a value containing `@{...}` is a binding expression
  * - every other `android:` or `app:` attribute becomes a view attribute of the same name;
@@ -429,7 +431,7 @@ public object AndroidXmlImporter {
     ): Char = when {
         name == "id" -> 'i'
         name == "contentDescription" -> 'd'
-        name == "onClick" -> 'e'
+        name in MorphoMlVocabulary.EVENTS -> 'e'
         name.startsWith("layout_") -> 'p'
         body.contains("@{") -> 'b'
         else -> 'a'
@@ -576,7 +578,9 @@ public object AndroidXmlImporter {
                 "layout_gravity" -> lp()["layoutGravity"] = text
                 "layout_marginTop" -> lp()["marginTop"] = text
                 "layout_marginBottom" -> lp()["marginBottom"] = text
-                "onClick" -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })["onClick"] = ActionBinding(text)
+                // `onClick` is a real Android attribute; the other events (`app:onCloseIconClick`, `app:onLongClick`, ...) have no XML
+                // attribute in Android, so a layout declares them with the same name and they become the same actions.
+                in MorphoMlVocabulary.EVENTS -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[name] = ActionBinding(text)
                 else ->
                     // Other layout_* attributes (constraints, relative rules, grid cells) go to the
                     // parent-specific layout params; LayoutParamsFactory ignores the ones its parent does not use.
