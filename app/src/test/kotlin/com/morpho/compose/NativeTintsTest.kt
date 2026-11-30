@@ -170,4 +170,13 @@ class NativeTintsTest {
         assertEquals(4f, rs.look.trackInsideCornerDp, 0.01f)
         assertTrue((inner(spec("Slider", mapOf())) as NativeSpec.Slider).look.isDefault)
     }
+
+    @Test fun switchThumbIconAttrsAreMapped() {
+        val sw = inner(spec("MaterialSwitch", mapOf("thumbIcon" to "@drawable/x", "thumbIconTint" to "#112233", "thumbIconSize" to "20dp", "thumbStrokeColor" to "#445566", "switchPadding" to "12dp"))) as NativeSpec.Switch
+        assertEquals("@drawable/x", sw.thumbIcon)
+        assertEquals(20f, sw.thumbIconSizeDp, 0.01f)
+        assertEquals(12f, sw.switchPaddingDp, 0.01f)
+        assertEquals("#112233", sw.tints["thumbIcon"])
+        assertEquals("#445566", sw.tints["stroke"])
+    }
 }

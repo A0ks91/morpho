@@ -592,7 +592,10 @@ public object NativeMapper {
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
-                    tints = tints(a, "thumbTint" to "thumb", "thumbColor" to "thumb", "trackTint" to "track", "trackColor" to "track"),
+                    tints = tints(a, "thumbTint" to "thumb", "thumbColor" to "thumb", "trackTint" to "track", "trackColor" to "track", "thumbIconTint" to "thumbIcon", "thumbStrokeColor" to "stroke"),
+                    thumbIcon = a["thumbIcon"]?.toString().orEmpty(),
+                    thumbIconSizeDp = dp(a["thumbIconSize"]),
+                    switchPaddingDp = dp(a["switchPadding"]),
                 )
             "SeekBar", "AppCompatSeekBar", "Slider" -> {
                 val from = dp(a["valueFrom"])

@@ -188,4 +188,9 @@ class NativeTintsPixelTest {
         val n = countOf(sliderJson.format(",\"thumbWidth\":\"30dp\",\"thumbHeight\":\"30dp\""), 0xFFFF0000.toInt())
         assertTrue("sized thumb $n px", n > 600)
     }
+
+    @Test fun switchThumbIconIsDrawnInItsTint() {
+        val r = painted("""{"type":"MaterialSwitch","attributes":{"checked":true,"thumbIcon":"@drawable/morpho_test_square","thumbIconTint":"#FF00FF","thumbIconSize":"16dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }

@@ -637,7 +637,19 @@ internal fun RenderSwitch(
                 androidx.compose.material3.SwitchDefaults.colors(
                     checkedThumbColor = t["thumb"] ?: androidx.compose.ui.graphics.Color.Unspecified,
                     checkedTrackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    checkedBorderColor = t["stroke"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    uncheckedBorderColor = t["stroke"] ?: androidx.compose.ui.graphics.Color.Unspecified,
                 ),
+            thumbContent =
+                if (spec.thumbIcon.isEmpty()) {
+                    null
+                } else {
+                    {
+                        val size = if (spec.thumbIconSizeDp > 0f) spec.thumbIconSizeDp else 16f
+                        val tint = spec.tints["thumbIcon"]
+                        RenderImage(NativeSpec.Image(drawableName = spec.thumbIcon, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint)), Modifier)
+                    }
+                },
             enabled = spec.enabled,
             checked = checked,
             onCheckedChange = {
@@ -645,7 +657,10 @@ internal fun RenderSwitch(
                 spec.action?.let { a -> onAction("$a:$it") }
             },
         )
-        if (spec.text.isNotEmpty()) Text(spec.text)
+        if (spec.text.isNotEmpty()) {
+            if (spec.switchPaddingDp > 0f) androidx.compose.foundation.layout.Spacer(Modifier.width(spec.switchPaddingDp.dp))
+            Text(spec.text)
+        }
     }
 }
 

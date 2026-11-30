@@ -257,6 +257,10 @@ public sealed interface NativeSpec {
         val enabled: Boolean = true,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        /** `thumbIcon` drawable name (tinted by the `thumbIcon` tint role), `thumbIconSize` and `switchPadding` in dp; 0 = Material's default. */
+        val thumbIcon: String = "",
+        val thumbIconSizeDp: Float = 0f,
+        val switchPaddingDp: Float = 0f,
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */
