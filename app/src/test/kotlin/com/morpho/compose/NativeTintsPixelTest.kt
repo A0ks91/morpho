@@ -203,4 +203,14 @@ class NativeTintsPixelTest {
         val r = painted("""{"type":"TextView","attributes":{"text":"Hello","textAppearance":"@style/TextAppearance.MorphoTest.Big"}}""", 0xFF00FF00.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
+
+    @Test fun toolbarTitleAppearanceColourIsDrawn() {
+        val r = painted("""{"type":"MaterialToolbar","attributes":{"title":"Title","titleTextAppearance":"@style/TextAppearance.MorphoTest.Big"},"layoutParams":{"width":"200dp"}}""", 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun fieldHelperAppearanceColourIsDrawn() {
+        val r = painted("""{"type":"TextInputLayout","attributes":{"hint":"h","helperText":"Helper text","helperTextTextAppearance":"@style/TextAppearance.MorphoTest.Big"},"layoutParams":{"width":"200dp"}}""", 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }

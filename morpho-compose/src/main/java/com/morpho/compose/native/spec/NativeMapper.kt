@@ -703,6 +703,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onMenuItemClick")?.action,
                     paddingDp = pad,
                     tints = tints(a, "titleTextColor" to "title", "subtitleTextColor" to "subtitle"),
+                    appearances = mapOf("title" to "titleTextAppearance", "subtitle" to "subtitleTextAppearance").mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     titleCentered = flag("titleCentered"),
                     subtitleCentered = flag("subtitleCentered"),
                     titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
@@ -774,6 +775,12 @@ public object NativeMapper {
                             "helperTextTextColor" to "helperText", "prefixTextColor" to "prefix", "suffixTextColor" to "suffix",
                             "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon",
                         ) + (tints(fa, "cursorColor" to "cursor")),
+                    appearances =
+                        mapOf(
+                            "hint" to "hintTextAppearance", "helper" to "helperTextTextAppearance", "error" to "errorTextAppearance",
+                            "counter" to "counterTextAppearance", "prefix" to "prefixTextAppearance", "suffix" to "suffixTextAppearance",
+                            "placeholder" to "placeholderTextAppearance",
+                        ).mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     strokeWidthDp = dp(a["boxStrokeWidth"]),
                     strokeWidthFocusedDp = dp(a["boxStrokeWidthFocused"]),
                 )

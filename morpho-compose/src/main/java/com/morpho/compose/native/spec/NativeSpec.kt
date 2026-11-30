@@ -198,6 +198,8 @@ public sealed interface NativeSpec {
         val clearText: Boolean = false,
         /** Box and text colours by role (`#hex`, `@color/x`, `?attr/x`): container, stroke, errorStroke, cursor, counter, errorText, helperText, prefix, suffix, placeholder, icon. */
         val tints: Map<String, String> = emptyMap(),
+        /** Per-part `*TextAppearance` styles by role: hint, helper, error, counter, prefix, suffix, placeholder. */
+        val appearances: Map<String, String> = emptyMap(),
         /** `boxStrokeWidth` (unfocused) and `boxStrokeWidthFocused` in dp for the outlined box; 0 keeps Material's 1dp and 2dp. */
         val strokeWidthDp: Float = 0f,
         val strokeWidthFocusedDp: Float = 0f,
@@ -510,6 +512,8 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
         /** `titleTextColor` / `subtitleTextColor` by role `title` / `subtitle` (hex or ref). */
         val tints: Map<String, String> = emptyMap(),
+        /** `titleTextAppearance` / `subtitleTextAppearance` by role title / subtitle. */
+        val appearances: Map<String, String> = emptyMap(),
         val titleCentered: Boolean = false,
         val subtitleCentered: Boolean = false,
         /** `titleMarginStart/End/Top/Bottom` and `contentInsetStart/End/Left/Right` in dp; -1 = not set (the bar's own spacing). */

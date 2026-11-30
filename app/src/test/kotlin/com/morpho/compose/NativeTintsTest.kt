@@ -203,4 +203,11 @@ class NativeTintsTest {
         assertEquals(0xFF00FF00.toInt(), r.colorArgb)
         assertTrue(r.bold && r.italic && r.allCaps)
     }
+
+    @Test fun perPartTextAppearancesAreMapped() {
+        val bar = inner(spec("MaterialToolbar", mapOf("title" to "T", "titleTextAppearance" to "@style/A", "subtitleTextAppearance" to "@style/B"))) as NativeSpec.AppBar
+        assertEquals(mapOf("title" to "@style/A", "subtitle" to "@style/B"), bar.appearances)
+        val f = inner(spec("TextInputLayout", mapOf("hint" to "h", "helperText" to "x", "helperTextTextAppearance" to "@style/A", "errorTextAppearance" to "@style/B", "counterTextAppearance" to "@style/C", "prefixTextAppearance" to "@style/D", "suffixTextAppearance" to "@style/E", "placeholderTextAppearance" to "@style/F", "hintTextAppearance" to "@style/G"))) as NativeSpec.TextField
+        assertEquals(setOf("hint", "helper", "error", "counter", "prefix", "suffix", "placeholder"), f.appearances.keys)
+    }
 }

@@ -344,10 +344,10 @@ internal fun RenderTextField(
                 androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
                     val msg = spec.error ?: spec.helper
                     val msgColor = if (spec.error != null) t["errorText"] else t["helperText"]
-                    if (msg != null) Text(msg, color = msgColor ?: androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.weight(1f))
+                    if (msg != null) AppearText(msg, spec.appearances[if (spec.error != null) "error" else "helper"], msgColor ?: androidx.compose.ui.graphics.Color.Unspecified, Modifier.weight(1f))
                     if (spec.counterMax > 0) {
                         if (msg == null) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                        Text("${value.length} / ${spec.counterMax}", color = t["counter"] ?: androidx.compose.ui.graphics.Color.Unspecified)
+                        AppearText("${value.length} / ${spec.counterMax}", spec.appearances["counter"], t["counter"] ?: androidx.compose.ui.graphics.Color.Unspecified)
                     }
                 }
             }
@@ -402,8 +402,8 @@ internal fun RenderTextField(
         spec.action?.let { a -> onAction("$a:$next") }
     }
     val keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard))
-    val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { Text(h) } }
-    val placeholder: (@Composable () -> Unit)? = spec.placeholder?.let { h -> { Text(h) } }
+    val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"]) } }
+    val placeholder: (@Composable () -> Unit)? = spec.placeholder?.let { h -> { AppearText(h, spec.appearances["placeholder"]) } }
     val maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE
     val visual = if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None
     if (spec.boxMode == "filled") {
@@ -415,8 +415,8 @@ internal fun RenderTextField(
             placeholder = placeholder,
             supportingText = supporting,
             isError = spec.error != null,
-            prefix = spec.prefix?.let { p -> { Text(p, color = t["prefix"] ?: u) } },
-            suffix = spec.suffix?.let { x -> { Text(x, color = t["suffix"] ?: u) } },
+            prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
+            suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
             leadingIcon = leading,
             trailingIcon = trailing,
             enabled = spec.enabled,
@@ -482,8 +482,8 @@ internal fun RenderTextField(
                     placeholder = placeholder,
                     leadingIcon = leading,
                     trailingIcon = trailing,
-                    prefix = spec.prefix?.let { p -> { Text(p, color = t["prefix"] ?: u) } },
-                    suffix = spec.suffix?.let { x -> { Text(x, color = t["suffix"] ?: u) } },
+                    prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
+                    suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
                     supportingText = supporting,
                     colors = colors,
                     container = {
@@ -504,8 +504,8 @@ internal fun RenderTextField(
             placeholder = placeholder,
             supportingText = supporting,
             isError = spec.error != null,
-            prefix = spec.prefix?.let { p -> { Text(p, color = t["prefix"] ?: u) } },
-            suffix = spec.suffix?.let { x -> { Text(x, color = t["suffix"] ?: u) } },
+            prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
+            suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
             leadingIcon = leading,
             trailingIcon = trailing,
             enabled = spec.enabled,

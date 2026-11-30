@@ -101,14 +101,15 @@ internal fun RenderAppBar(
             ) {
                 val unset = androidx.compose.ui.graphics.Color.Unspecified
                 if (spec.title.isNotEmpty()) {
-                    Text(spec.title, color = t["title"] ?: unset, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                    AppearText(spec.title, spec.appearances["title"], t["title"] ?: unset, base = androidx.compose.material3.MaterialTheme.typography.titleLarge)
                 }
                 spec.subtitle?.let {
-                    Text(
+                    AppearText(
                         it,
-                        color = t["subtitle"] ?: unset,
-                        modifier = if (spec.subtitleCentered && !spec.titleCentered) Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally) else Modifier,
-                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        spec.appearances["subtitle"],
+                        t["subtitle"] ?: unset,
+                        if (spec.subtitleCentered && !spec.titleCentered) Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally) else Modifier,
+                        base = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                     )
                 }
             }

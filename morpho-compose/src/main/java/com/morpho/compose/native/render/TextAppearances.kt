@@ -94,6 +94,39 @@ internal fun withAppearance(spec: NativeSpec.Text): NativeSpec.Text {
     }
 }
 
+/** The text style a `*TextAppearance` adds to the current one; null when there is none or it does not resolve. */
+@androidx.compose.runtime.Composable
+internal fun rememberAppearanceStyle(raw: String?): androidx.compose.ui.text.TextStyle? {
+    if (raw.isNullOrEmpty()) return null
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    return androidx.compose.runtime.remember(raw, config) {
+        val r = TextAppearances.resolve(ctx, raw) ?: return@remember null
+        androidx.compose.ui.text.TextStyle(
+            fontSize = r.sizeSp?.let { androidx.compose.ui.unit.TextUnit(it, androidx.compose.ui.unit.TextUnitType.Sp) } ?: androidx.compose.ui.unit.TextUnit.Unspecified,
+            color = r.colorArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color.Unspecified,
+            fontWeight = if (r.bold) androidx.compose.ui.text.font.FontWeight.Bold else null,
+            fontStyle = if (r.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
+            fontFamily = if (r.fontFamily.isNotEmpty()) fontFamilyFor(ctx, r.fontFamily) else null,
+            letterSpacing = if (r.letterSpacing != 0f) androidx.compose.ui.unit.TextUnit(r.letterSpacing, androidx.compose.ui.unit.TextUnitType.Em) else androidx.compose.ui.unit.TextUnit.Unspecified,
+        )
+    }
+}
+
+/** A Text whose style is the current one plus the part's `*TextAppearance`; [color] (an explicit colour attr) wins over the style's. */
+@androidx.compose.runtime.Composable
+internal fun AppearText(
+    text: String,
+    appearance: String?,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    base: androidx.compose.ui.text.TextStyle? = null,
+) {
+    val extra = rememberAppearanceStyle(appearance)
+    val start = base ?: androidx.compose.material3.LocalTextStyle.current
+    androidx.compose.material3.Text(text, modifier = modifier, color = color, style = if (extra != null) start.merge(extra) else start)
+}
+
 /** Test access to [TextAppearances]. */
 @com.morpho.annot.MorphoInternalApi
 public object TextAppearancesForTest {

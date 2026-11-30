@@ -2,8 +2,8 @@
 
 Attribute names the XML/View side registers (see COVERAGE.md) that no string literal in `morpho-compose` mentions, so the Compose renderer
 does not read them. Found by searching the compose sources for each name; a name built at run time would show here wrongly, so check the
-code before treating one as a gap. 373 of 646 names. Fixed so far: rotation, rotationX, rotationY, scaleX, scaleY, translationX, translationY,
-translationZ, transformPivotX, transformPivotY (all views). Widget colours (sweep 2): Switch thumbTint/thumbColor/trackTint/trackColor, Slider and RangeSlider thumbColor/trackColor(Active/Inactive)/tickColor(Active/Inactive), Progress indicatorColor/progressTint/trackColor, Tabs tabTextColor/tabSelectedTextColor/tabIndicatorColor, Chip chipBackgroundColor/chipStrokeColor/chipStrokeWidth/textColor, CheckBox buttonTint, Card cardStrokeColor/cardStrokeWidth/cardElevation. Icons (sweep 3): Button icon, iconTint, iconGravity, iconPadding, iconSize; Chip chipIcon, checkedIcon, closeIcon (tap runs onCloseIconClick), their tints and sizes, and the Visible/Enabled flags. TextInputLayout (sweep 4): boxBackgroundMode (filled), boxBackgroundColor, boxStrokeColor, boxStrokeErrorColor, boxCornerRadius*, counterEnabled/counterMaxLength/counterTextColor, placeholderText/Color, cursorColor, errorTextColor, helperTextTextColor, prefix/suffixTextColor, start/endIconDrawable, start/endIconTint, endIconMode clear_text, hintEnabled, helperTextEnabled, errorEnabled. Text attrs (sweep 5): lineHeight, minEms, maxEms, autoSizeTextType/MinTextSize/MaxTextSize/StepGranularity, justificationMode, textIsSelectable, textScaleX, EditText cursorColor . boxStrokeWidth and boxStrokeWidthFocused (outlined box; the field is built from Material's own parts with the thickness passed in). Not done: counter overflow colours, endIcon modes other than clear_text and password_toggle. View flags (sweep 6): clickable, focusable, clipChildren, clipToOutline, foreground, backgroundTint (non-button views). Slider and RangeSlider shape (sweep 8): thumbWidth, thumbHeight, thumbTrackGapSize, trackInsideCornerSize, trackStopIndicatorSize, tickVisible. Switch (sweep 9): thumbIcon, thumbIconTint, thumbIconSize, thumbStrokeColor, switchPadding. Not done: thumbStrokeWidth, trackDecoration* and trackIcon* (Compose Switch has no setting for them). Toolbar (sweep 10): titleTextColor, subtitleTextColor, titleCentered, subtitleCentered, titleMargin Start/End/Top/Bottom, contentInset Start/End/Left/Right. Subtitle colour is mapper-tested only (small text has no solid pixel to sample). Not done: titleTextAppearance and subtitleTextAppearance (text appearance sweep), collapse*, expanded* and collapsed* (CollapsingToolbarLayout only). Text appearance (sweep 11): TextView textAppearance (size, colour, bold/italic, family, allCaps, letterSpacing from the style, read through Android's own style lookup; attrs on the view win). Not done yet: the per-part appearances on TextInputLayout, toolbar and navigation items. Tabs (sweep 7): tabIndicatorHeight, tabIndicatorFullWidth, tabMinWidth, tabPadding*, tabBackground (colour). The constrain* names are read in lower case by the constraint solver (`constrainBottomToBottom` as `bottomtobottom`), so they are no longer listed. Largest groups left: TextInputLayout box and counter attrs, text attrs (lineHeight,
+code before treating one as a gap. 364 of 646 names. Fixed so far: rotation, rotationX, rotationY, scaleX, scaleY, translationX, translationY,
+translationZ, transformPivotX, transformPivotY (all views). Widget colours (sweep 2): Switch thumbTint/thumbColor/trackTint/trackColor, Slider and RangeSlider thumbColor/trackColor(Active/Inactive)/tickColor(Active/Inactive), Progress indicatorColor/progressTint/trackColor, Tabs tabTextColor/tabSelectedTextColor/tabIndicatorColor, Chip chipBackgroundColor/chipStrokeColor/chipStrokeWidth/textColor, CheckBox buttonTint, Card cardStrokeColor/cardStrokeWidth/cardElevation. Icons (sweep 3): Button icon, iconTint, iconGravity, iconPadding, iconSize; Chip chipIcon, checkedIcon, closeIcon (tap runs onCloseIconClick), their tints and sizes, and the Visible/Enabled flags. TextInputLayout (sweep 4): boxBackgroundMode (filled), boxBackgroundColor, boxStrokeColor, boxStrokeErrorColor, boxCornerRadius*, counterEnabled/counterMaxLength/counterTextColor, placeholderText/Color, cursorColor, errorTextColor, helperTextTextColor, prefix/suffixTextColor, start/endIconDrawable, start/endIconTint, endIconMode clear_text, hintEnabled, helperTextEnabled, errorEnabled. Text attrs (sweep 5): lineHeight, minEms, maxEms, autoSizeTextType/MinTextSize/MaxTextSize/StepGranularity, justificationMode, textIsSelectable, textScaleX, EditText cursorColor . boxStrokeWidth and boxStrokeWidthFocused (outlined box; the field is built from Material's own parts with the thickness passed in). Not done: counter overflow colours, endIcon modes other than clear_text and password_toggle. View flags (sweep 6): clickable, focusable, clipChildren, clipToOutline, foreground, backgroundTint (non-button views). Slider and RangeSlider shape (sweep 8): thumbWidth, thumbHeight, thumbTrackGapSize, trackInsideCornerSize, trackStopIndicatorSize, tickVisible. Switch (sweep 9): thumbIcon, thumbIconTint, thumbIconSize, thumbStrokeColor, switchPadding. Not done: thumbStrokeWidth, trackDecoration* and trackIcon* (Compose Switch has no setting for them). Toolbar (sweep 10): titleTextColor, subtitleTextColor, titleCentered, subtitleCentered, titleMargin Start/End/Top/Bottom, contentInset Start/End/Left/Right. Subtitle colour is mapper-tested only (small text has no solid pixel to sample). Not done: titleTextAppearance and subtitleTextAppearance (text appearance sweep), collapse*, expanded* and collapsed* (CollapsingToolbarLayout only). Text appearance (sweep 11): TextView textAppearance (size, colour, bold/italic, family, allCaps, letterSpacing from the style, read through Android's own style lookup; attrs on the view win). Not done yet: the per-part appearances on TextInputLayout, toolbar and navigation items. Per-part text appearances (sweep 12): toolbar titleTextAppearance and subtitleTextAppearance; TextInputLayout hint, helperText, errorText, counter, prefix, suffix and placeholder TextAppearance. Not done: counterOverflowTextAppearance, navigation item appearances. Tabs (sweep 7): tabIndicatorHeight, tabIndicatorFullWidth, tabMinWidth, tabPadding*, tabBackground (colour). The constrain* names are read in lower case by the constraint solver (`constrainBottomToBottom` as `bottomtobottom`), so they are no longer listed. Largest groups left: TextInputLayout box and counter attrs, text attrs (lineHeight,
 maxEms, autoSize*, cursorColor, justificationMode), view flags (clickable, focusable, clipChildren).
 
 ```
@@ -17,18 +17,17 @@ closeIconEndPadding, closeIconStartPadding, collapseContentDescription, collapse
 collapsedTitleGravity, collapsedTitleTextAppearance, collapsedTitleTextColor, collapsedTitleTextSize, colorScheme, columnWidth, completionHint,
 completionThreshold, contentInsetEndWithActions, contentInsetStartWithNavigation, contentPadding, contentPaddingBottom, contentPaddingEnd,
 contentPaddingLeft, contentPaddingRight, contentPaddingStart, contentPaddingTop, contentScrim, continuousModeTickCount, counterOverflowTextAppearance,
-counterOverflowTextColor, counterTextAppearance, cropToPadding, cursorErrorColor, cursorVisible, defaultScrollFlagsEnabled, descendantFocusability,
-distanceToTrigger, dividerHeight, dividerInsetEnd, dividerInsetStart, dividerPadding, domStorageEnabled, drawableTintMode, drawerElevation,
-drawerLockMode, dropDownHorizontalOffset, dropDownVerticalOffset, dropDownWidth, duration, editable, elevationOverlayEnabled, endIconCheckable,
+counterOverflowTextColor, cropToPadding, cursorErrorColor, cursorVisible, defaultScrollFlagsEnabled, descendantFocusability, distanceToTrigger,
+dividerHeight, dividerInsetEnd, dividerInsetStart, dividerPadding, domStorageEnabled, drawableTintMode, drawerElevation, drawerLockMode,
+dropDownHorizontalOffset, dropDownVerticalOffset, dropDownWidth, duration, editable, elevationOverlayEnabled, endIconCheckable,
 endIconContentDescription, endIconMinSize, endIconScaleType, endIconTintMode, endInsetScrimEnabled, ensureMinTouchTargetSize, errorAccessibilityLabel,
-errorContentDescription, errorIconDrawable, errorIconTint, errorIconTintMode, errorShown, errorTextAppearance, expandedHintEnabled,
-expandedItemMinHeight, expandedSubtitleTextAppearance, expandedTitleGravity, expandedTitleMarginBottom, expandedTitleMarginEnd,
-expandedTitleMarginStart, expandedTitleMarginTop, expandedTitleSpacing, expandedTitleTextAppearance, expandedTitleTextColor, expandedTitleTextSize,
-extraMultilineHeightEnabled, fabAlignmentMode, fabAlignmentModeEndMargin, fabAnchorMode, fabAnimationMode, fabCradleMargin,
-fabCradleRoundedCornerRadius, fabCradleVerticalOffset, fabCustomSize, fabSize, fastScrollEnabled, fillViewport, firstBaselineToTopHeight,
-fitsSystemWindows, flexBasisPercent, flexGrow, flexShrink, flexWrap, focusableInTouchMode, forceApplySystemWindowInsetTop, gridAlignmentMode,
-gridColumnCount, gridRowCount, haloColor, haloRadius, hapticFeedbackEnabled, hasFixedSize, headerLayout, helperTextTextAppearance,
-hideAnimationBehavior, hideFriction, hideOnScroll, hideable, hintAnimationEnabled, hintMaxLines, hintTextAppearance,
+errorContentDescription, errorIconDrawable, errorIconTint, errorIconTintMode, errorShown, expandedHintEnabled, expandedItemMinHeight,
+expandedSubtitleTextAppearance, expandedTitleGravity, expandedTitleMarginBottom, expandedTitleMarginEnd, expandedTitleMarginStart,
+expandedTitleMarginTop, expandedTitleSpacing, expandedTitleTextAppearance, expandedTitleTextColor, expandedTitleTextSize, extraMultilineHeightEnabled,
+fabAlignmentMode, fabAlignmentModeEndMargin, fabAnchorMode, fabAnimationMode, fabCradleMargin, fabCradleRoundedCornerRadius, fabCradleVerticalOffset,
+fabCustomSize, fabSize, fastScrollEnabled, fillViewport, firstBaselineToTopHeight, fitsSystemWindows, flexBasisPercent, flexGrow, flexShrink, flexWrap,
+focusableInTouchMode, forceApplySystemWindowInsetTop, gridAlignmentMode, gridColumnCount, gridRowCount, haloColor, haloRadius, hapticFeedbackEnabled,
+hasFixedSize, headerLayout, hideAnimationBehavior, hideFriction, hideOnScroll, hideable, hintAnimationEnabled, hintMaxLines,
 horizontalItemTextAppearanceActive, horizontalItemTextAppearanceInactive, horizontalScrollbarEnabled, horizontalSpacing, html, iconEndPadding,
 iconLabelHorizontalSpacing, iconStartPadding, iconTintList, iconTintMode, iconified, imeOptions, importantForAccessibility, indicatorDirection,
 indicatorInset, indicatorSize, insetBottom, insetLeft, insetRight, insetTop, itemAnimator, itemBackground, itemGravity, itemHorizontalPadding,
@@ -42,22 +41,22 @@ navigationContentDescription, navigationIcon, navigationIconTint, nestedScrollin
 nextFocusRight, nextFocusUp, offscreenPageLimit, onAttach, onBlur, onContextClick, onDetach, onDoubleClick, onDrag, onEditorAction, onFocusChange,
 onFocusGained, onGenericMotion, onHover, onKey, onLayoutChange, onLoadAnimationFadeInEnabled, onLongClick, onRefresh, onScrollChanged, onTouch,
 opticalCenterEnabled, order, overScrollMode, overflowButtonIcon, overflowMode, paddingBottomSystemWindowInsets, paddingEndSystemWindowInsets,
-paddingStartSystemWindowInsets, paddingTopSystemWindowInsets, passwordToggleTint, passwordToggleTintMode, placeholderTextAppearance,
-prefixTextAppearance, progressBackgroundColor, progressMax, referencedIds, refreshing, rippleColor, scrimAnimationDuration, scrimColor,
-scrimVisibleHeightTrigger, scrollbarFadeDuration, scrollbarStyle, searchPrefixText, secondaryIconGravity, secondaryIconTintMode, secondaryProgress,
-selectionRequired, showAnimationBehavior, showDelay, showDividers, showText, simpleItemSelectedColor, soundEffectsEnabled, spacing, splitMotionEvents,
-splitTrack, stackFromBottom, startIconCheckable, startIconContentDescription, startIconMinSize, startIconScaleType, startIconTintMode,
-startInsetScrimEnabled, statusBarBackground, statusBarForeground, statusBarScrim, statusBarSpacerEnabled, stretchMode, strokeTint, stubLayout,
-subheaderInsetEnd, subheaderInsetStart, submenuDividersEnabled, submitButtonEnabled, subtitleTextAppearance, suffixTextAppearance, supportZoom,
-switchMinWidth, switchTextOff, switchTextOn, tabGravity, tabIndicatorAnimationDuration, tabIndicatorAnimationMode, tabIndicatorGravity, tabInlineLabel,
-tabMultiSelect, tabRippleColor, tabUnboundedRipple, tabsAutoRefresh, tabsSmoothScroll, tag, textCentered, textDirection, textEndPadding, textLocale,
-textOff, textOn, textStartPadding, thumbElevation, thumbIconTintMode, thumbRadius, thumbStrokeWidth, thumbTextPadding, thumbTintMode, tickMarkTintMode,
-tickRadiusActive, tickRadiusInactive, titleCollapseMode, titleEnabled, titleMaxLines, titleTextAppearance, toggleCheckedStateOnClick,
-topInsetScrimEnabled, trackCornerSize, trackDecoration, trackDecorationTint, trackDecorationTintMode, trackHeight, trackIconActiveColor,
-trackIconInactiveColor, trackIconSize, trackInnerCornerRadius, trackStopIndicatorPadding, trackTintMode, transcriptMode, transitionName,
-useCompatPadding, useDefaultMargins, useMaterialThemeColors, useWindowInsetsController, userAgent, verticalScrollbarEnabled, verticalSpacing,
-viewPager, weightSum
+paddingStartSystemWindowInsets, paddingTopSystemWindowInsets, passwordToggleTint, passwordToggleTintMode, progressBackgroundColor, progressMax,
+referencedIds, refreshing, rippleColor, scrimAnimationDuration, scrimColor, scrimVisibleHeightTrigger, scrollbarFadeDuration, scrollbarStyle,
+searchPrefixText, secondaryIconGravity, secondaryIconTintMode, secondaryProgress, selectionRequired, showAnimationBehavior, showDelay, showDividers,
+showText, simpleItemSelectedColor, soundEffectsEnabled, spacing, splitMotionEvents, splitTrack, stackFromBottom, startIconCheckable,
+startIconContentDescription, startIconMinSize, startIconScaleType, startIconTintMode, startInsetScrimEnabled, statusBarBackground, statusBarForeground,
+statusBarScrim, statusBarSpacerEnabled, stretchMode, strokeTint, stubLayout, subheaderInsetEnd, subheaderInsetStart, submenuDividersEnabled,
+submitButtonEnabled, supportZoom, switchMinWidth, switchTextOff, switchTextOn, tabGravity, tabIndicatorAnimationDuration, tabIndicatorAnimationMode,
+tabIndicatorGravity, tabInlineLabel, tabMultiSelect, tabRippleColor, tabUnboundedRipple, tabsAutoRefresh, tabsSmoothScroll, tag, textCentered,
+textDirection, textEndPadding, textLocale, textOff, textOn, textStartPadding, thumbElevation, thumbIconTintMode, thumbRadius, thumbStrokeWidth,
+thumbTextPadding, thumbTintMode, tickMarkTintMode, tickRadiusActive, tickRadiusInactive, titleCollapseMode, titleEnabled, titleMaxLines,
+toggleCheckedStateOnClick, topInsetScrimEnabled, trackCornerSize, trackDecoration, trackDecorationTint, trackDecorationTintMode, trackHeight,
+trackIconActiveColor, trackIconInactiveColor, trackIconSize, trackInnerCornerRadius, trackStopIndicatorPadding, trackTintMode, transcriptMode,
+transitionName, useCompatPadding, useDefaultMargins, useMaterialThemeColors, useWindowInsetsController, userAgent, verticalScrollbarEnabled,
+verticalSpacing, viewPager, weightSum
 ```
+
 
 
 
