@@ -1,0 +1,106 @@
+package com.morpho.compose.nativeui
+
+import android.content.Context
+import android.util.TypedValue
+
+/** What a `textAppearance` style sets; a null or false field means the style leaves it alone. */
+internal data class ResolvedAppearance(
+    val sizeSp: Float? = null,
+    val colorArgb: Int? = null,
+    val bold: Boolean = false,
+    val italic: Boolean = false,
+    val fontFamily: String = "",
+    val allCaps: Boolean = false,
+    val letterSpacing: Float = 0f,
+)
+
+/**
+ * Reads a `textAppearance` the way a TextView does: the style is applied with the public
+ * [Context.obtainStyledAttributes], so parents of the style and theme references resolve through Android. The forms are
+ * `@style/Name`, `@android:style/Name`, `?attr/name` and `?android:attr/name` (an attr whose value is a style).
+ */
+internal object TextAppearances {
+    private val ATTRS =
+        intArrayOf(
+            android.R.attr.textSize,
+            android.R.attr.textColor,
+            android.R.attr.textStyle,
+            android.R.attr.fontFamily,
+            android.R.attr.textAllCaps,
+            android.R.attr.letterSpacing,
+        )
+
+    fun styleId(
+        ctx: Context,
+        raw: String,
+    ): Int {
+        val s = raw.trim()
+        return when {
+            s.startsWith("@") -> com.morpho.core.render.MorphoResources.idOf(ctx, s, "style")
+            s.startsWith("?") -> {
+                val id = com.morpho.core.render.MorphoResources.attrId(ctx, s)
+                val tv = TypedValue()
+                if (id != 0 && ctx.theme.resolveAttribute(id, tv, true)) tv.resourceId else 0
+            }
+            else -> 0
+        }
+    }
+
+    fun resolve(
+        ctx: Context,
+        raw: String,
+    ): ResolvedAppearance? {
+        if (raw.isBlank()) return null
+        val id = styleId(ctx, raw)
+        if (id == 0) return null
+        val ta = ctx.obtainStyledAttributes(id, ATTRS)
+        try {
+            val dm = ctx.resources.displayMetrics
+            val scale = dm.density * ctx.resources.configuration.fontScale
+            val sizePx = ta.getDimension(0, -1f)
+            val style = ta.getInt(2, 0)
+            return ResolvedAppearance(
+                sizeSp = if (sizePx > 0f && scale > 0f) sizePx / scale else null,
+                colorArgb = ta.getColorStateList(1)?.defaultColor,
+                bold = style and 1 != 0,
+                italic = style and 2 != 0,
+                fontFamily = ta.getString(3)?.trim().orEmpty(),
+                allCaps = ta.hasValue(4) && ta.getBoolean(4, false),
+                letterSpacing = if (ta.hasValue(5)) ta.getFloat(5, 0f) else 0f,
+            )
+        } finally {
+            ta.recycle()
+        }
+    }
+}
+
+/** The spec with the style's values filled in where the layout set nothing itself (an attr on the view wins over its textAppearance). */
+@androidx.compose.runtime.Composable
+internal fun withAppearance(spec: NativeSpec.Text): NativeSpec.Text {
+    if (spec.textAppearance.isEmpty()) return spec
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    return androidx.compose.runtime.remember(spec, config) {
+        val r = TextAppearances.resolve(ctx, spec.textAppearance) ?: return@remember spec
+        spec.copy(
+            sizeSp = spec.sizeSp ?: r.sizeSp,
+            colorArgb = spec.colorArgb ?: r.colorArgb,
+            bold = spec.bold || r.bold,
+            italic = spec.italic || r.italic,
+            fontFamily = spec.fontFamily.ifEmpty { r.fontFamily },
+            allCaps = spec.allCaps || r.allCaps,
+            letterSpacing = if (spec.letterSpacing != 0f) spec.letterSpacing else r.letterSpacing,
+        )
+    }
+}
+
+/** Test access to [TextAppearances]. */
+@com.morpho.annot.MorphoInternalApi
+public object TextAppearancesForTest {
+    public data class Result(val sizeSp: Float?, val colorArgb: Int?, val bold: Boolean, val italic: Boolean, val allCaps: Boolean)
+
+    public fun resolve(
+        ctx: Context,
+        raw: String,
+    ): Result? = TextAppearances.resolve(ctx, raw)?.let { Result(it.sizeSp, it.colorArgb, it.bold, it.italic, it.allCaps) }
+}

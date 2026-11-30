@@ -121,9 +121,10 @@ internal fun RenderAppBar(
 
 @Composable
 internal fun RenderText(
-    spec: NativeSpec.Text,
+    specIn: NativeSpec.Text,
     m: Modifier,
 ) {
+    val spec = withAppearance(specIn)
     if (spec.drawableStart.isEmpty() && spec.drawableEnd.isEmpty() && spec.drawableTop.isEmpty() && spec.drawableBottom.isEmpty()) {
         TextCore(spec, m)
         return

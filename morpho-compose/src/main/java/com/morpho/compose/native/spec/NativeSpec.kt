@@ -94,6 +94,8 @@ public sealed interface NativeSpec {
 
     public data class Text(
         val text: String,
+        /** `textAppearance` style or theme attr (`@style/X`, `?attr/textAppearanceBodyLarge`); fills size, colour, style, family, caps and letter spacing the view itself did not set. */
+        val textAppearance: String = "",
         val sizeSp: Float? = null,
         val colorArgb: Int? = null,
         override val paddingDp: Float = 0f,

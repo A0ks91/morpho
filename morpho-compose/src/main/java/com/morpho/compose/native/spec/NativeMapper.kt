@@ -498,6 +498,7 @@ public object NativeMapper {
             "TextView", "AppCompatTextView", "MaterialTextView" ->
                 NativeSpec.Text(
                     text = a["text"]?.toString().orEmpty(),
+                    textAppearance = a["textAppearance"]?.toString().orEmpty(),
                     sizeSp = dp(a["textSize"]).takeIf { it > 0f },
                     colorArgb = color(a["textColor"]),
                     paddingDp = pad,

@@ -12,4 +12,10 @@
         <item name="cornerSizeBottomRight">0dp</item>
         <item name="cornerSizeBottomLeft">0dp</item>
     </style>
+    <style name="TextAppearance.MorphoTest.Big" parent="">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textColor">#FF00FF00</item>
+        <item name="android:textStyle">bold|italic</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
 </resources>

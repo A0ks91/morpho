@@ -190,4 +190,17 @@ class NativeTintsTest {
         assertEquals(6f, bar.contentInsetDp.end, 0.01f)
         assertEquals(-1f, bar.contentInsetDp.top, 0.01f)
     }
+
+    @Test fun textAppearanceIsMapped() {
+        val t = inner(spec("TextView", mapOf("text" to "x", "textAppearance" to "@style/TextAppearance.MorphoTest.Big"))) as NativeSpec.Text
+        assertEquals("@style/TextAppearance.MorphoTest.Big", t.textAppearance)
+    }
+
+    @Test fun textAppearanceStyleResolvesLikeTextView() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val r = com.morpho.compose.nativeui.TextAppearancesForTest.resolve(ctx, "@style/TextAppearance.MorphoTest.Big")!!
+        assertEquals(30f, r.sizeSp!!, 0.5f)
+        assertEquals(0xFF00FF00.toInt(), r.colorArgb)
+        assertTrue(r.bold && r.italic && r.allCaps)
+    }
 }

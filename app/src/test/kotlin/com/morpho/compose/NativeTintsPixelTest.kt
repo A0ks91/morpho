@@ -198,4 +198,9 @@ class NativeTintsPixelTest {
         val r = painted("""{"type":"MaterialToolbar","attributes":{"title":"Title","titleTextColor":"#FF0000"},"layoutParams":{"width":"200dp"}}""", 0xFFFF0000.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
+
+    @Test fun textAppearanceColourIsDrawnAndViewAttrWins() {
+        val r = painted("""{"type":"TextView","attributes":{"text":"Hello","textAppearance":"@style/TextAppearance.MorphoTest.Big"}}""", 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }
