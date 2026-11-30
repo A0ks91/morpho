@@ -134,4 +134,46 @@ class NativeTintsPixelTest {
         rule.onAllNodes(androidx.compose.ui.test.hasClickAction())[1].performClick()
         assertTrue("close action ran: $actions", actions == listOf("closeIt"))
     }
+
+    private fun countOf(json: String, colour: Int): Int {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        val px = IntArray(b.width * b.height)
+        b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
+        return px.count { it == colour }
+    }
+
+    @Test fun boxStrokeWidthThickensTheOutline() {
+        val thick = countOf("""{"type":"TextInputLayout","attributes":{"hint":"h","boxStrokeColor":"#FF0000","boxStrokeWidth":"8dp"},"layoutParams":{"width":"200dp"}}""", 0xFFFF0000.toInt())
+        assertTrue("8dp outline: $thick red pixels", thick > 2500)
+    }
+
+    @Test fun defaultOutlineIsThin() {
+        val thin = countOf("""{"type":"TextInputLayout","attributes":{"hint":"h","boxStrokeColor":"#FF0000"},"layoutParams":{"width":"200dp"}}""", 0xFFFF0000.toInt())
+        assertTrue("default outline: $thin red pixels", thin in 1..1500)
+    }
+
+    /** Share of its own bounding box that [colour] fills: 1 for a plain rectangle, less when the corners are cut away. */
+    private fun fillRatio(json: String, colour: Int): Float {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        var n = 0; var x0 = b.width; var x1 = -1; var y0 = b.height; var y1 = -1
+        for (y in 0 until b.height) for (x in 0 until b.width) if (b.getPixel(x, y) == colour) {
+            n++; x0 = minOf(x0, x); x1 = maxOf(x1, x); y0 = minOf(y0, y); y1 = maxOf(y1, y)
+        }
+        return if (n == 0) 0f else n.toFloat() / ((x1 - x0 + 1) * (y1 - y0 + 1))
+    }
+
+    @Test fun filledBoxCornersAreRoundedByTheRadius() {
+        val r = fillRatio("""{"type":"TextInputLayout","attributes":{"hint":"h","boxBackgroundMode":"filled","boxBackgroundColor":"#00FF00","boxCornerRadiusTopStart":"28dp","boxCornerRadiusTopEnd":"28dp","boxCornerRadiusBottomStart":"28dp","boxCornerRadiusBottomEnd":"28dp"},"layoutParams":{"width":"200dp"}}""", 0xFF00FF00.toInt())
+        assertTrue("rounded fill ratio $r", r in 0.3f..0.97f)
+    }
 }

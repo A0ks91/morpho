@@ -1,5 +1,7 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
@@ -433,6 +435,65 @@ internal fun RenderTextField(
                     focusedLeadingIconColor = u, focusedTrailingIconColor = u,
                 ),
             modifier = m,
+        )
+    } else if (spec.strokeWidthDp > 0f || spec.strokeWidthFocusedDp > 0f) {
+        // Material's OutlinedTextField has no stroke width setting, so the same field is put together from its parts
+        // with the border thicknesses passed to the container.
+        val colors =
+            if (plain) {
+                androidx.compose.material3.OutlinedTextFieldDefaults.colors()
+            } else {
+                androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
+                    unfocusedLabelColor = hint, disabledLabelColor = hint,
+                    focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
+                    focusedBorderColor = t["stroke"] ?: u, unfocusedBorderColor = t["stroke"] ?: u, errorBorderColor = t["errorStroke"] ?: u,
+                    cursorColor = t["cursor"] ?: u,
+                    focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
+                )
+            }
+        val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val boxShape = shape ?: androidx.compose.material3.OutlinedTextFieldDefaults.shape
+        val isError = spec.error != null
+        val unfocusedW = (if (spec.strokeWidthDp > 0f) spec.strokeWidthDp else 1f).dp
+        val focusedW = (if (spec.strokeWidthFocusedDp > 0f) spec.strokeWidthFocusedDp else 2f).dp
+        androidx.compose.foundation.text.BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            modifier = m.defaultMinSize(minWidth = androidx.compose.material3.OutlinedTextFieldDefaults.MinWidth, minHeight = androidx.compose.material3.OutlinedTextFieldDefaults.MinHeight),
+            enabled = spec.enabled,
+            textStyle = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
+            keyboardOptions = keyboard,
+            singleLine = spec.singleLine,
+            maxLines = maxLines,
+            visualTransformation = visual,
+            interactionSource = source,
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(if (t["cursor"] != null) t["cursor"]!! else androidx.compose.material3.MaterialTheme.colorScheme.primary),
+            decorationBox = { inner ->
+                androidx.compose.material3.OutlinedTextFieldDefaults.DecorationBox(
+                    value = value,
+                    innerTextField = inner,
+                    enabled = spec.enabled,
+                    singleLine = spec.singleLine,
+                    visualTransformation = visual,
+                    interactionSource = source,
+                    isError = isError,
+                    label = label,
+                    placeholder = placeholder,
+                    leadingIcon = leading,
+                    trailingIcon = trailing,
+                    prefix = spec.prefix?.let { p -> { Text(p, color = t["prefix"] ?: u) } },
+                    suffix = spec.suffix?.let { x -> { Text(x, color = t["suffix"] ?: u) } },
+                    supportingText = supporting,
+                    colors = colors,
+                    container = {
+                        androidx.compose.material3.OutlinedTextFieldDefaults.Container(
+                            enabled = spec.enabled, isError = isError, interactionSource = source, colors = colors, shape = boxShape,
+                            focusedBorderThickness = focusedW, unfocusedBorderThickness = unfocusedW,
+                        )
+                    },
+                )
+            },
         )
     } else {
         androidx.compose.material3.OutlinedTextField(

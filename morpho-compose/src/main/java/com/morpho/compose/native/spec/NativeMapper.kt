@@ -763,6 +763,8 @@ public object NativeMapper {
                             "helperTextTextColor" to "helperText", "prefixTextColor" to "prefix", "suffixTextColor" to "suffix",
                             "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon",
                         ) + (tints(fa, "cursorColor" to "cursor")),
+                    strokeWidthDp = dp(a["boxStrokeWidth"]),
+                    strokeWidthFocusedDp = dp(a["boxStrokeWidthFocused"]),
                 )
             }
             "RadioGroup" -> {

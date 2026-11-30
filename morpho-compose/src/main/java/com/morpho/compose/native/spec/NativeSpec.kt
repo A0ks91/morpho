@@ -196,6 +196,9 @@ public sealed interface NativeSpec {
         val clearText: Boolean = false,
         /** Box and text colours by role (`#hex`, `@color/x`, `?attr/x`): container, stroke, errorStroke, cursor, counter, errorText, helperText, prefix, suffix, placeholder, icon. */
         val tints: Map<String, String> = emptyMap(),
+        /** `boxStrokeWidth` (unfocused) and `boxStrokeWidthFocused` in dp for the outlined box; 0 keeps Material's 1dp and 2dp. */
+        val strokeWidthDp: Float = 0f,
+        val strokeWidthFocusedDp: Float = 0f,
     ) : NativeSpec
 
     public data class RadioGroup(

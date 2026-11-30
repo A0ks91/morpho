@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose TextInputLayout: `boxStrokeWidth` and `boxStrokeWidthFocused` for the outlined box. Material's OutlinedTextField has no thickness setting, so with either attr the field is assembled from Material's own BasicTextField and outlined-field decoration with the thicknesses passed in; fields without them are unchanged. Pixel tests check a thick and a default outline and the filled box corner radius. The cursor colour has no pixel test (the caret blinks and cannot be sampled reliably). No device check.
 - Tests for the Compose icons: button icon gravity top and start (position against the text), the checked chip icon, the close icon colour and position, and a tap on the close icon running the `onCloseIconClick` action. Pixel and tap tests, no device check.
 - XML importer: events Android XML has no attribute for (`app:onCloseIconClick` on a Chip, `app:onLongClick`, and the other Morpho events) are accepted by name and become the same actions as in JSON and MorphoML, in plain and typed XML. Importer tests pass.
 - Compose tabs: `tabIndicatorHeight`, `tabIndicatorFullWidth`, `tabMinWidth`, `tabPadding` and per-side `tabPadding*`, and a colour `tabBackground`. Untouched tab rows keep the Material defaults. Tests check the mapping and the background pixel. No device check.
