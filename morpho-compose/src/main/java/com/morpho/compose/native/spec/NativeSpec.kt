@@ -238,6 +238,27 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    public enum class PickerKind { DATE, TIME, NUMBER }
+
+    /**
+     * DatePicker / CalendarView (DATE), TimePicker (TIME) and NumberPicker (NUMBER).
+     * Dates are epoch millis (UTC), time is [hour]:[minute], a number is [value] in [min]..[max].
+     */
+    public data class Picker(
+        val kind: PickerKind,
+        val dateMillis: Long? = null,
+        val minDateMillis: Long? = null,
+        val maxDateMillis: Long? = null,
+        val hour: Int = 0,
+        val minute: Int = 0,
+        val is24Hour: Boolean = true,
+        val value: Int = 0,
+        val min: Int = 0,
+        val max: Int = 100,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class Dropdown(
         val entries: List<String>,
         val selected: Int = 0,

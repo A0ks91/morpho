@@ -543,6 +543,32 @@ public object NativeMapper {
                     stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
                 )
             }
+            "DatePicker", "CalendarView", "TimePicker", "NumberPicker" -> {
+                val kind =
+                    when (node.type) {
+                        "TimePicker" -> NativeSpec.PickerKind.TIME
+                        "NumberPicker" -> NativeSpec.PickerKind.NUMBER
+                        else -> NativeSpec.PickerKind.DATE
+                    }
+                val min = dp(a["minValue"]).toInt()
+                val max = dp(a["maxValue"]).toInt().takeIf { it > min } ?: (min + 100)
+                NativeSpec.Picker(
+                    kind = kind,
+                    dateMillis = pickerMillis(a["date"]),
+                    minDateMillis = pickerMillis(a["minDate"]),
+                    maxDateMillis = pickerMillis(a["maxDate"]),
+                    hour = dp(a["hour"]).toInt().coerceIn(0, 23),
+                    minute = dp(a["minute"]).toInt().coerceIn(0, 59),
+                    is24Hour = a["is24HourView"]?.toString() != "false",
+                    value = dp(a["value"]).toInt().coerceIn(min, max),
+                    min = min,
+                    max = max,
+                    action =
+                        listOf("onDateChanged", "onSelectedDayChange", "onTimeChanged", "onValueChange", "onValueChanged")
+                            .firstNotNullOfOrNull { node.interaction?.get(it)?.action },
+                    paddingDp = pad,
+                )
+            }
             "NavigationRailView" ->
                 NativeSpec.Rail(
                     items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
@@ -781,3 +807,12 @@ public object NativeMapper {
         return parsed
     }
 }
+
+/** A date attribute as epoch millis: a number, or `yyyy-MM-dd` (UTC, as the Compose date picker counts). */
+private fun pickerMillis(v: Any?): Long? =
+    when (v) {
+        is Number -> v.toLong()
+        is String ->
+            v.trim().toLongOrNull() ?: runCatching { java.time.LocalDate.parse(v.trim()).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull()
+        else -> null
+    }

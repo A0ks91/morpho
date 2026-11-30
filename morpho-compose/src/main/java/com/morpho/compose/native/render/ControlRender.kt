@@ -468,6 +468,55 @@ internal fun RenderRangeSlider(
     )
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun RenderPicker(
+    spec: NativeSpec.Picker,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    when (spec.kind) {
+        NativeSpec.PickerKind.DATE -> {
+            val selectable =
+                remember(spec.minDateMillis, spec.maxDateMillis) {
+                    object : androidx.compose.material3.SelectableDates {
+                        override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                            (spec.minDateMillis == null || utcTimeMillis >= spec.minDateMillis) &&
+                                (spec.maxDateMillis == null || utcTimeMillis <= spec.maxDateMillis)
+                    }
+                }
+            val state = androidx.compose.material3.rememberDatePickerState(initialSelectedDateMillis = spec.dateMillis, selectableDates = selectable)
+            val picked = state.selectedDateMillis
+            androidx.compose.runtime.LaunchedEffect(picked) {
+                if (picked != null && picked != spec.dateMillis) spec.action?.let { a -> onAction("$a:$picked") }
+            }
+            androidx.compose.material3.DatePicker(state = state, modifier = m)
+        }
+        NativeSpec.PickerKind.TIME -> {
+            val state = androidx.compose.material3.rememberTimePickerState(spec.hour, spec.minute, spec.is24Hour)
+            androidx.compose.runtime.LaunchedEffect(state.hour, state.minute) {
+                if (state.hour != spec.hour || state.minute != spec.minute) {
+                    spec.action?.let { a -> onAction("$a:%02d:%02d".format(state.hour, state.minute)) }
+                }
+            }
+            androidx.compose.material3.TimePicker(state = state, modifier = m)
+        }
+        NativeSpec.PickerKind.NUMBER -> {
+            // Compose has no scroll wheel; a stepper (up, value, down) keeps the same range and result.
+            var value by remember(spec) { mutableStateOf(spec.value) }
+            fun set(v: Int) {
+                value = v.coerceIn(spec.min, spec.max)
+                spec.action?.let { a -> onAction("$a:$value") }
+            }
+            androidx.compose.foundation.layout.Column(m, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                androidx.compose.material3.TextButton(onClick = { set(value + 1) }, enabled = value < spec.max) { Text("+") }
+                Text(value.toString(), style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
+                androidx.compose.material3.TextButton(onClick = { set(value - 1) }, enabled = value > spec.min) { Text("-") }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun RenderRail(
     spec: NativeSpec.Rail,
