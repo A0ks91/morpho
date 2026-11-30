@@ -191,6 +191,11 @@ class NativeTintsTest {
         assertTrue(!(inner(spec("MaterialSwitch", mapOf())) as NativeSpec.Switch).showText)
     }
 
+    @Test fun switchTextAppearanceIsMapped() {
+        val sw = inner(spec("MaterialSwitch", mapOf("showText" to "true", "switchTextOn" to "ON", "switchTextAppearance" to "@style/TextAppearance.MorphoTest.Big"))) as NativeSpec.Switch
+        assertEquals("@style/TextAppearance.MorphoTest.Big", sw.switchTextAppearance)
+    }
+
     @Test fun hintMaxLinesIsMapped() {
         val f = inner(spec("TextInputLayout", mapOf("hint" to "h", "hintMaxLines" to "2"))) as NativeSpec.TextField
         assertEquals(2, f.hintMaxLines)

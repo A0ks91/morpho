@@ -327,6 +327,8 @@ public sealed interface NativeSpec {
         val thumbTextPaddingDp: Float = 0f,
         /** `splitTrack`: the track is drawn as two halves that stop at the thumb instead of one bar behind it. */
         val splitTrack: Boolean = false,
+        /** `switchTextAppearance`: style for the in-track text (empty = small plain text). */
+        val switchTextAppearance: String = "",
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */

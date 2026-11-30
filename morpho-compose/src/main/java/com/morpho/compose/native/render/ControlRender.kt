@@ -762,10 +762,11 @@ private fun SwitchWithTrackText(
             Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(trackColor))
         }
         if (label.isNotEmpty()) {
+            val appearance = rememberAppearanceStyle(spec.switchTextAppearance.ifEmpty { null })
             Text(
                 label,
-                color = textColor,
-                fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp),
+                color = if (appearance == null) textColor else androidx.compose.ui.graphics.Color.Unspecified,
+                style = appearance ?: androidx.compose.ui.text.TextStyle(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp)),
                 maxLines = 1,
                 modifier =
                     (if (checked) Modifier.align(androidx.compose.ui.Alignment.CenterStart).padding(start = pad) else Modifier.align(androidx.compose.ui.Alignment.CenterEnd).padding(end = pad))
