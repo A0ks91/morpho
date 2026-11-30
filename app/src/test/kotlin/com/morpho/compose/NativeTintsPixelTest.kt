@@ -372,4 +372,19 @@ class NativeTintsPixelTest {
         val last = rule.onNodeWithText("Chip8", useUnmergedTree = true).fetchSemanticsNode().positionInRoot
         assertTrue("same row: ${first.y} vs ${last.y}, last x ${last.x}", kotlin.math.abs(first.y - last.y) < 2f && last.x > 200f * rule.density.density)
     }
+
+    @Test fun chipsInAGroupKeepTheirOwnColoursAndShape() {
+        val r = painted("""{"type":"ChipGroup","children":[{"type":"Chip","attributes":{"text":" ","chipBackgroundColor":"#00FF00","chipIcon":"@drawable/morpho_test_square","chipIconTint":"#FF00FF"}},{"type":"Chip","attributes":{"text":" ","chipBackgroundColor":"#0000FF"}}]}""", 0xFF00FF00.toInt(), 0xFF0000FF.toInt(), 0xFFFF00FF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun groupChipTapSelectsAndReportsTheIndex() {
+        val actions = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ChipGroup","attributes":{"singleSelection":true},"children":[{"type":"Chip","attributes":{"text":"One"}},{"type":"Chip","attributes":{"text":"Two"}}],"interaction":{"onCheckedChanged":{"action":"pick"}}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Two").performClick()
+        assertTrue("$actions", actions == listOf("pick:1"))
+        rule.onNodeWithText("Two").assertIsSelected()
+    }
 }

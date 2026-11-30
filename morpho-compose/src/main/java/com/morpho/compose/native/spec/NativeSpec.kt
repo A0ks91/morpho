@@ -215,6 +215,8 @@ public sealed interface NativeSpec {
 
     public data class ChipGroup(
         val labels: List<String>,
+        /** The child chips with their own attrs (colours, icons, corner radius, ...); each is drawn as a real chip. */
+        val chips: List<Chip> = labels.map { Chip(it, checkable = true) },
         val checked: Set<Int> = emptySet(),
         val singleSelection: Boolean = false,
         val action: String? = null,

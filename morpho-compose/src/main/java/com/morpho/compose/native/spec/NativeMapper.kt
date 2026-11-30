@@ -829,6 +829,12 @@ public object NativeMapper {
                 val chips = node.children.orEmpty().filter { it.type == "Chip" }
                 NativeSpec.ChipGroup(
                     labels = chips.map { it.attributes?.get("text")?.toString().orEmpty() },
+                    chips =
+                        chips.map { c ->
+                            var s = map(c)
+                            while (s is NativeSpec.Styled) s = s.child
+                            (s as? NativeSpec.Chip) ?: NativeSpec.Chip(c.attributes?.get("text")?.toString().orEmpty())
+                        },
                     checked = chips.indices.filter { i -> chips[i].attributes?.get("checked").let { it == true || it == "true" } }.toSet(),
                     singleSelection = flag("singleSelection"),
                     action = node.interaction?.get("onCheckedChanged")?.action,

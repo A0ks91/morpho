@@ -38,14 +38,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+
+/** A chip inside a ChipGroup: its position, whether the group has it checked, and what a tap does. */
+internal class ChipGroupState(val index: Int, val on: Boolean, val radio: Boolean, val onClick: () -> Unit)
 
 @Composable
 internal fun RenderChip(
     spec: NativeSpec.Chip,
     m: Modifier,
     onAction: (String) -> Unit,
+    group: ChipGroupState? = null,
 ) {
     val t = rememberTints(spec.tints)
     val border =
@@ -76,18 +81,35 @@ internal fun RenderChip(
     androidx.compose.runtime.CompositionLocalProvider(
         *(if (spec.touchTargetDp >= 0f) arrayOf(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides spec.touchTargetDp.dp) else emptyArray()),
     ) {
-    if (spec.checkable) {
-        var on by remember(spec) { mutableStateOf(spec.checked) }
+    if (spec.checkable || group != null) {
+        var own by remember(spec) { mutableStateOf(spec.checked) }
+        val on = group?.on ?: own
+        val scheme = androidx.compose.material3.MaterialTheme.colorScheme
         androidx.compose.material3.FilterChip(
-            leadingIcon = if (spec.chipIcon.isEmpty() && spec.checkedIcon.isEmpty()) null else ({ if (on && spec.checkedIcon.isNotEmpty()) leading(spec.checkedIcon, "checkedIcon") else leading(spec.chipIcon, "icon") }),
+            leadingIcon =
+                if (spec.chipIcon.isEmpty() && spec.checkedIcon.isEmpty() && group == null) {
+                    null
+                } else if (spec.chipIcon.isEmpty() && spec.checkedIcon.isEmpty()) {
+                    if (on) {
+                        { androidx.compose.foundation.Canvas(Modifier.size(18.dp).testTag("chip-check-${group!!.index}")) { drawIconPath(IconPaths.CHECK, scheme.onSecondaryContainer) } }
+                    } else {
+                        null
+                    }
+                } else {
+                    { if (on && spec.checkedIcon.isNotEmpty()) leading(spec.checkedIcon, "checkedIcon") else leading(spec.chipIcon, "icon") }
+                },
             trailingIcon = trailing,
             selected = on,
             onClick = {
-                on = !on
-                spec.action?.let { a -> onAction("$a:$on") }
+                if (group != null) {
+                    group.onClick()
+                } else {
+                    own = !own
+                    spec.action?.let { a -> onAction("$a:$own") }
+                }
             },
             label = labelBox,
-            modifier = sized,
+            modifier = if (group?.radio == true) sized.then(Modifier.semantics { role = androidx.compose.ui.semantics.Role.RadioButton }) else sized,
             shape = chipShape ?: androidx.compose.material3.FilterChipDefaults.shape,
             colors =
                 androidx.compose.material3.FilterChipDefaults.filterChipColors(
@@ -213,32 +235,18 @@ internal fun RenderChipGroup(
     val gx = (if (spec.spacingXDp >= 0f) spec.spacingXDp else 8f).dp
     val gyy = (if (spec.spacingYDp >= 0f) spec.spacingYDp else 8f).dp
     val chipsContent: @Composable () -> Unit = {
-        spec.labels.forEachIndexed { i, label ->
+        spec.chips.forEachIndexed { i, chip ->
             val on = i in checked
-            val shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
-            val scheme = androidx.compose.material3.MaterialTheme.colorScheme
-            Box(
-                Modifier
-                    .clip(shape)
-                    .background(if (on) scheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent)
-                    .border(1.dp, if (on) androidx.compose.ui.graphics.Color.Transparent else scheme.outline, shape)
-                    .selectable(selected = on, role = if (spec.singleSelection) androidx.compose.ui.semantics.Role.RadioButton else androidx.compose.ui.semantics.Role.Checkbox) {
-                        val next = !on
-                        checked = if (spec.singleSelection) setOf(i) else if (next) checked + i else checked - i
-                        spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:$i" else "$a:$i:$next") }
-                    }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    if (on) {
-                        androidx.compose.foundation.Canvas(Modifier.size(18.dp).testTag("chip-check-$i")) {
-                            drawIconPath(IconPaths.CHECK, scheme.onSecondaryContainer)
-                        }
-                        androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
-                    }
-                    Text(label, color = if (on) scheme.onSecondaryContainer else scheme.onSurfaceVariant)
-                }
-            }
+            RenderChip(
+                chip.copy(checkable = true),
+                Modifier,
+                onAction,
+                ChipGroupState(i, on, spec.singleSelection) {
+                    val next = !on
+                    checked = if (spec.singleSelection) setOf(i) else if (next) checked + i else checked - i
+                    spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:$i" else "$a:$i:$next") }
+                },
+            )
         }
     }
     if (spec.singleLine) {
