@@ -141,6 +141,7 @@ public object Attr {
     public const val ON_LAYOUT_CHANGE: Int = 419
     public const val ON_CONTEXT_CLICK: Int = 420
     public const val ON_REFRESH: Int = 421
+    public const val ON_CLOSE_ICON_CLICK: Int = 422
 
     // Accessibility attributes (500-599)
     public const val CONTENT_DESCRIPTION: Int = 500
@@ -915,6 +916,7 @@ public object Attr {
             ON_LAYOUT_CHANGE to "onLayoutChange",
             ON_CONTEXT_CLICK to "onContextClick",
             ON_REFRESH to "onRefresh",
+            ON_CLOSE_ICON_CLICK to "onCloseIconClick",
             CAL_DATE to "date",
             CAL_MIN_DATE to "minDate",
             CAL_MAX_DATE to "maxDate",

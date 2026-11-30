@@ -116,7 +116,7 @@ Code can also be added at runtime: see `docs/RUNTIME_MODULES.md` (`MorphoModules
 
 ## Events
 
-Layouts declare interactions inline: `interaction` in JSON, `onClick=action:target` in MorphoML. All 22 events are supported: `onClick onLongClick onDoubleClick onContextClick onTouch onKey onFocusChange onFocusGained onBlur onTextChanged onCheckedChanged onProgressChanged onItemSelected onEditorAction onScrollChanged onDrag onHover onGenericMotion onAttach onDetach onLayoutChange onRefresh`.
+Layouts declare interactions inline: `interaction` in JSON, `onClick=action:target` in MorphoML. All 23 events are supported: `onClick onLongClick onDoubleClick onContextClick onTouch onKey onFocusChange onFocusGained onBlur onTextChanged onCheckedChanged onProgressChanged onItemSelected onEditorAction onScrollChanged onDrag onHover onGenericMotion onAttach onDetach onLayoutChange onRefresh onCloseIconClick`.
 
 ```kotlin
 ActionRegistry.register("addToCart", object : ActionHandler {

@@ -47,8 +47,21 @@ public object ViewHooks {
     private val layoutParamHooks = CopyOnWriteArrayList<LayoutParamsHook>()
     private val childrenHooks = CopyOnWriteArrayList<ChildrenHook>()
 
+    /** A view with a close icon (a Material Chip) whose tap is the `onCloseIconClick` event. */
+    public interface CloseIconHook {
+        public fun isCloseable(view: View): Boolean
+
+        public fun setListener(
+            view: View,
+            listener: (() -> Unit)?,
+        )
+    }
+
     @Volatile
     public var refresh: RefreshHook? = null
+
+    @Volatile
+    public var closeIcon: CloseIconHook? = null
 
     public fun addLayoutParams(h: LayoutParamsHook) {
         layoutParamHooks.addIfAbsent(h)

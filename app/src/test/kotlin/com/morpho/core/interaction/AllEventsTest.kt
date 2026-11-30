@@ -130,4 +130,12 @@ class AllEventsTest {
         v.dispatchTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 1f, 1f, 0))
         assertEquals(0, seen.size)
     }
+
+    @Test fun chipCloseIconTapFiresOnCloseIconClick() {
+        ctx.setTheme(com.google.android.material.R.style.Theme_Material3_Light)
+        val v = inflate("Chip", "onCloseIconClick") as com.google.android.material.chip.Chip
+        v.isCloseIconVisible = true
+        v.performCloseIconClick()
+        assertEquals(1, seen.count { it.type == "onCloseIconClick" })
+    }
 }

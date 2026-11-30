@@ -556,6 +556,7 @@ public object MorphoMlVocabulary {
             "onLayoutChange",
             "onContextClick",
             "onRefresh",
+            "onCloseIconClick",
         )
 
     private val PARENT_PARAM_PREFIXES = listOf("constraint", "constrain", "layout_")

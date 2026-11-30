@@ -68,6 +68,17 @@ import com.morpho.view.adapter.ViewAdapter
         }
 
     override fun register() {
+        com.morpho.core.view.ViewHooks.closeIcon =
+            object : com.morpho.core.view.ViewHooks.CloseIconHook {
+                override fun isCloseable(view: View): Boolean = view is com.google.android.material.chip.Chip
+
+                override fun setListener(
+                    view: View,
+                    listener: (() -> Unit)?,
+                ) {
+                    (view as? com.google.android.material.chip.Chip)?.setOnCloseIconClickListener(listener?.let { l -> View.OnClickListener { l() } })
+                }
+            }
         com.morpho.view.adapter.CarouselManagers.register()
         com.morpho.view.adapter.DialogActions.register()
         com.morpho.core.view.ViewHooks

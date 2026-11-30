@@ -55,7 +55,7 @@ Programmatic control over an inflated tree:
 ### `ActionRegistry` / `ActionHandler` / `MorphoEvent` (core.events)
 Layouts declare interactions (`interaction` in JSON, `onClick=action:target` in MorphoML). Register named handlers with `ActionRegistry.register("name", handler)`. The `handle(context, view, binding, event)` overload receives a `MorphoEvent` with the event `type`, the new `value` (text, checked state, progress, key code, position), pointer `x`/`y`/`action`, and the raw `motionEvent`/`keyEvent` for the duration of the call.
 
-Supported events: `onClick`, `onLongClick`, `onDoubleClick`, `onContextClick`, `onTouch`, `onKey`, `onFocusChange`, `onFocusGained`, `onBlur`, `onTextChanged`, `onCheckedChanged`, `onProgressChanged`, `onItemSelected`, `onEditorAction`, `onScrollChanged`, `onDrag`, `onHover`, `onGenericMotion`, `onAttach`, `onDetach`, `onLayoutChange`, `onRefresh`.
+Supported events: `onClick`, `onLongClick`, `onDoubleClick`, `onContextClick`, `onTouch`, `onKey`, `onFocusChange`, `onFocusGained`, `onBlur`, `onTextChanged`, `onCheckedChanged`, `onProgressChanged`, `onItemSelected`, `onEditorAction`, `onScrollChanged`, `onDrag`, `onHover`, `onGenericMotion`, `onAttach`, `onDetach`, `onLayoutChange`, `onRefresh`, `onCloseIconClick` (a Material Chip's close icon).
 
 `InteractionController` (core.interaction) installs and scrubs listeners; it stores listener refs so pooled views reset cleanly.
 

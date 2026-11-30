@@ -96,7 +96,7 @@ An unmarked argument goes to one of these places by its name:
 - Events (value is `action` or `action:target`):
 
 <!-- list:events -->
-`onClick`, `onLongClick`, `onFocusChange`, `onTextChanged`, `onTouch`, `onKey`, `onScrollChanged`, `onDoubleClick`, `onDrag`, `onHover`, `onGenericMotion`, `onCheckedChanged`, `onEditorAction`, `onProgressChanged`, `onItemSelected`, `onBlur`, `onFocusGained`, `onAttach`, `onDetach`, `onLayoutChange`, `onContextClick`, `onRefresh`
+`onClick`, `onLongClick`, `onFocusChange`, `onTextChanged`, `onTouch`, `onKey`, `onScrollChanged`, `onDoubleClick`, `onDrag`, `onHover`, `onGenericMotion`, `onCheckedChanged`, `onEditorAction`, `onProgressChanged`, `onItemSelected`, `onBlur`, `onFocusGained`, `onAttach`, `onDetach`, `onLayoutChange`, `onContextClick`, `onRefresh`, `onCloseIconClick`
 
 - A string containing `@{...}` is a binding expression.
 - Everything else is a view attribute.

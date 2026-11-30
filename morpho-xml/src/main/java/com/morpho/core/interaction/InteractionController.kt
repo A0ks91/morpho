@@ -67,6 +67,7 @@ import com.morpho.core.view.ViewHooks
                 Attr.ON_CONTEXT_CLICK -> view.setOnContextClickListener(null)
                 Attr.ON_CHECKED_CHANGED -> (view as? CompoundButton)?.setOnCheckedChangeListener(null)
                 Attr.ON_EDITOR_ACTION -> (view as? TextView)?.setOnEditorActionListener(null)
+                Attr.ON_CLOSE_ICON_CLICK -> ViewHooks.closeIcon?.setListener(view, null)
             }
         }
     }
@@ -87,7 +88,7 @@ import com.morpho.core.view.ViewHooks
     }
 
     public companion object {
-        private val EVENT_IDS: Set<Int> = (Attr.ON_CLICK..Attr.ON_REFRESH).toHashSet()
+        private val EVENT_IDS: Set<Int> = (Attr.ON_CLICK..Attr.ON_CLOSE_ICON_CLICK).toHashSet()
 
         /** Streaming-friendly: the id of the event, looked up at event time. */
         private fun tagOf(view: View?): InteractionTag? = MorphoTags.getInteractionData(view) as? InteractionTag
@@ -186,6 +187,9 @@ import com.morpho.core.view.ViewHooks
             }
             if (tag.has(Attr.ON_REFRESH) && ViewHooks.refresh?.isRefreshLayout(view) == true) {
                 ViewHooks.refresh?.setListener(view) { fire(view, Attr.ON_REFRESH, MorphoEvent("onRefresh")) }
+            }
+            if (tag.has(Attr.ON_CLOSE_ICON_CLICK)) {
+                ViewHooks.closeIcon?.let { h -> if (h.isCloseable(view)) h.setListener(view) { fire(view, Attr.ON_CLOSE_ICON_CLICK, MorphoEvent("onCloseIconClick")) } }
             }
         }
 
