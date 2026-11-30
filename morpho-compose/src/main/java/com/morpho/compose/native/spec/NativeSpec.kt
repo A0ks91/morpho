@@ -233,6 +233,8 @@ public sealed interface NativeSpec {
     /** NavigationRailView: a vertical bar of text destinations (`menuItems`); the first is selected. */
     public data class Rail(
         val items: List<String>,
+        /** `menu`: an `@menu/...` resource; its titles and icons replace [items] when it resolves. */
+        val menu: String? = null,
         val selected: Int = 0,
         val action: String? = null,
         override val paddingDp: Float = 0f,

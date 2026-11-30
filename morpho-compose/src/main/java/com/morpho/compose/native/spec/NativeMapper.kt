@@ -571,6 +571,7 @@ public object NativeMapper {
             }
             "NavigationRailView" ->
                 NativeSpec.Rail(
+                    menu = a["menu"]?.toString(),
                     items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
                     action = node.interaction?.get("onItemSelected")?.action ?: node.interaction?.get("onMenuItemClick")?.action,
                     paddingDp = pad,

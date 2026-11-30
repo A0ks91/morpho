@@ -68,6 +68,7 @@ class NativeMapperTest {
         val clamped = spec.children[1] as NativeSpec.RangeSlider
         assertEquals(3f, clamped.start); assertEquals(10f, clamped.end)
         assertEquals(listOf("Home", "Search"), (spec.children[2] as NativeSpec.Rail).items)
+        assertEquals("@menu/rail", (map("""{"type":"NavigationRailView","attributes":{"menu":"@menu/rail"}}""") as NativeSpec.Rail).menu)
     }
 
     @Test fun pickersMap() {

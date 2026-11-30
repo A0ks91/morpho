@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -524,15 +525,44 @@ internal fun RenderRail(
     onAction: (String) -> Unit,
 ) {
     var selected by remember(spec) { mutableStateOf(spec.selected) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Titles and icons from the menu resource when there is one; otherwise the plain label list.
+    val entries =
+        remember(spec) {
+            val id = spec.menu?.let { com.morpho.core.render.MorphoResources.idOf(ctx, it, "menu") } ?: 0
+            if (id == 0) {
+                spec.items.map { it to null }
+            } else {
+                val menu = android.widget.PopupMenu(ctx, android.view.View(ctx)).menu
+                android.view.MenuInflater(ctx).inflate(id, menu)
+                (0 until menu.size()).map { i ->
+                    val item = menu.getItem(i)
+                    item.title.toString() to item.icon?.let { d ->
+                        val w = d.intrinsicWidth.takeIf { it > 0 } ?: 48
+                        val h = d.intrinsicHeight.takeIf { it > 0 } ?: 48
+                        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                        d.setBounds(0, 0, w, h)
+                        d.draw(android.graphics.Canvas(bmp))
+                        bmp.asImageBitmap()
+                    }
+                }
+            }
+        }
     androidx.compose.material3.NavigationRail(m) {
-        spec.items.forEachIndexed { i, label ->
+        entries.forEachIndexed { i, (label, icon) ->
             androidx.compose.material3.NavigationRailItem(
                 selected = i == selected,
                 onClick = {
                     selected = i
                     spec.action?.let { a -> onAction("$a:$label") }
                 },
-                icon = { Text(label.take(1).uppercase()) },
+                icon = {
+                    if (icon != null) {
+                        androidx.compose.material3.Icon(androidx.compose.ui.graphics.painter.BitmapPainter(icon), contentDescription = label, modifier = Modifier.size(24.dp))
+                    } else {
+                        Text(label.take(1).uppercase())
+                    }
+                },
                 label = { Text(label) },
             )
         }
