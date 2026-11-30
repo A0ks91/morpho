@@ -284,4 +284,19 @@ class NativeTintsTest {
         assertEquals("#FF00FF", t.tints["errorIcon"])
         assertEquals("#00FF00", t.tints["errorCursor"])
     }
+
+    @Test fun cardContentPaddingBecomesPadding() {
+        val c = spec("MaterialCardView", mapOf("contentPadding" to "12dp", "contentPaddingTop" to "30dp"))
+        val st = c as NativeSpec.Styled
+        assertEquals(30f, st.style.padding.top, 0f)
+        assertEquals(12f, (inner(c) as NativeSpec.Box).paddingDp, 0f)
+    }
+
+    @Test fun toolbarContentInsetsWithNavigationAndActions() {
+        val on = inner(spec("MaterialToolbar", mapOf("navigationIcon" to "@drawable/x", "menuItems" to "a", "contentInsetStart" to "4dp", "contentInsetStartWithNavigation" to "20dp", "contentInsetEndWithActions" to "9dp"))) as NativeSpec.AppBar
+        assertEquals(20f, on.contentInsetDp.start, 0f)
+        assertEquals(9f, on.contentInsetDp.end, 0f)
+        val off = inner(spec("MaterialToolbar", mapOf("contentInsetStart" to "4dp", "contentInsetStartWithNavigation" to "20dp"))) as NativeSpec.AppBar
+        assertEquals(4f, off.contentInsetDp.start, 0f)
+    }
 }

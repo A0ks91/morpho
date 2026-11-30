@@ -409,4 +409,12 @@ class NativeTintsPixelTest {
     @Test fun errorIconIsHiddenWithoutAnError() {
         org.junit.Assert.assertEquals(0, errorIconCount(""))
     }
+
+    @Test fun cardContentPaddingMovesTheContent() {
+        val s = NativeMapper.map(LayoutNode(type = "MaterialCardView", attributes = mapOf("contentPadding" to "30dp"), children = listOf(LayoutNode(type = "TextView", attributes = mapOf("text" to "Hello")))))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier) } }
+        rule.waitForIdle()
+        val b = rule.onNodeWithText("Hello").getBoundsInRoot()
+        assertTrue(b.left.value >= 29f && b.top.value >= 29f)
+    }
 }

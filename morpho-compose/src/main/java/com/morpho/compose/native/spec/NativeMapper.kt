@@ -12,6 +12,15 @@ public object NativeMapper {
     ): NativeSpec {
         val a = node.attributes.orEmpty()
         val lp = node.layoutParams.orEmpty()
+        // A Material card's contentPadding* is the space between the card edge and its content: the same as padding here.
+        if (node.type in CARD_TYPES && a.keys.any { it.startsWith("contentPadding") }) {
+            val moved = HashMap<String, Any>(a)
+            for (side in listOf("", "Start", "End", "Left", "Right", "Top", "Bottom")) {
+                val v = moved.remove("contentPadding$side")
+                if (v != null && moved["padding$side"] == null) moved["padding$side"] = v
+            }
+            return map(node.copy(attributes = moved), onUnsupported)
+        }
 
         fun p(key: String): Any? = lp[key] ?: a[key]
         val any: (String) -> Any? = ::p
@@ -215,6 +224,7 @@ public object NativeMapper {
 
     private val MARGIN_KEYS = InsetsKeys("margin")
     private val PADDING_KEYS = InsetsKeys("padding")
+    private val CARD_TYPES = setOf("MaterialCardView", "CardView", "CircularRevealCardView", "ListItemCardView")
     private val ZERO_INSETS = NativeSpec.Insets(left = 0f, top = 0f, right = 0f, bottom = 0f, start = 0f, end = 0f)
 
     /** No insets are the common case, so it shares one instance instead of allocating one per node. */
@@ -737,7 +747,13 @@ public object NativeMapper {
                     titleCentered = flag("titleCentered"),
                     subtitleCentered = flag("subtitleCentered"),
                     titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
-                    contentInsetDp = insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight"),
+                    contentInsetDp =
+                        insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight").let { i ->
+                            // With a navigation icon the start inset is contentInsetStartWithNavigation; with menu actions the end inset is contentInsetEndWithActions.
+                            val s2 = if (a["navigationIcon"] != null && a["contentInsetStartWithNavigation"] != null) dp(a["contentInsetStartWithNavigation"]) else i.start
+                            val e2 = if (!a["menuItems"]?.toString().isNullOrBlank() && a["contentInsetEndWithActions"] != null) dp(a["contentInsetEndWithActions"]) else i.end
+                            NativeSpec.Insets4(s2, i.top, e2, i.bottom)
+                        },
                 )
             "CollapsingToolbarLayout" ->
                 NativeSpec.CollapsingToolbar(
