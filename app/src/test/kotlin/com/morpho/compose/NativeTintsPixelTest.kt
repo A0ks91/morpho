@@ -221,6 +221,11 @@ class NativeTintsPixelTest {
         assertTrue("24dp track $n px", n > 1500)
     }
 
+    @Test fun progressSecondaryBarIsDrawnInItsTint() {
+        val n = countOf("""{"type":"LinearProgressIndicator","attributes":{"progress":25,"secondaryProgress":75,"indicatorColor":"#FF0000","secondaryProgressTint":"#00FF00"},"layoutParams":{"width":"200dp"}}""", 0xFF00FF00.toInt())
+        assertTrue("secondary bar $n px", n > 150)
+    }
+
     @Test fun switchShowTextDrawsTheFullTrack() {
         val n = countOf("""{"type":"MaterialSwitch","attributes":{"checked":true,"showText":true,"switchTextOn":"ON","trackTint":"#FF0000"}}""", 0xFFFF0000.toInt())
         assertTrue("full track $n px", n > 1000)

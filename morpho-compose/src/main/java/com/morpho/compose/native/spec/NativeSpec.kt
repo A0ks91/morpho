@@ -614,6 +614,8 @@ public sealed interface NativeSpec {
     public data class Progress(
         val fraction: Float = 0f,
         val indeterminate: Boolean = false,
+        /** `secondaryProgress` as a fraction; -1 = unset (no secondary bar). */
+        val secondaryFraction: Float = -1f,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec {

@@ -191,6 +191,21 @@ class NativeTintsTest {
         assertTrue(!(inner(spec("MaterialSwitch", mapOf())) as NativeSpec.Switch).showText)
     }
 
+    @Test fun progressMaxSecondaryAndBackgroundAreMapped() {
+        val pr =
+            inner(
+                spec(
+                    "LinearProgressIndicator",
+                    mapOf("progressMax" to "200", "progress" to "50", "secondaryProgress" to "150", "progressBackgroundColor" to "#111111", "secondaryProgressTint" to "#00FF00"),
+                ),
+            ) as NativeSpec.Progress
+        assertEquals(0.25f, pr.fraction, 0.001f)
+        assertEquals(0.75f, pr.secondaryFraction, 0.001f)
+        assertEquals("#111111", pr.tints["track"])
+        assertEquals("#00FF00", pr.tints["secondary"])
+        assertEquals(-1f, (inner(spec("LinearProgressIndicator", mapOf())) as NativeSpec.Progress).secondaryFraction, 0.001f)
+    }
+
     @Test fun switchTextAppearanceIsMapped() {
         val sw = inner(spec("MaterialSwitch", mapOf("showText" to "true", "switchTextOn" to "ON", "switchTextAppearance" to "@style/TextAppearance.MorphoTest.Big"))) as NativeSpec.Switch
         assertEquals("@style/TextAppearance.MorphoTest.Big", sw.switchTextAppearance)

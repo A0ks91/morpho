@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: ProgressBar reads progressMax, secondaryProgress (stacked second bar) and progressBackgroundColor.
 Compose: Switch switchTextAppearance styles the in-track text.
 Compose: Switch showText draws switchTextOn/switchTextOff inside the track, with switchMinWidth, thumbTextPadding and splitTrack.
 Compose: TextInputLayout hintMaxLines caps the floating hint's lines.

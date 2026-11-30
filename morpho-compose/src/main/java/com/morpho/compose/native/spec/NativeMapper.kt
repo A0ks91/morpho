@@ -743,11 +743,12 @@ public object NativeMapper {
                     boldActive = a["itemTextAppearanceActiveBoldEnabled"]?.toString()?.lowercase() != "false",
                 )
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
-                val max = dp(a["max"]).takeIf { it > 0f } ?: 100f
+                val max = dp(a["max"]).takeIf { it > 0f } ?: dp(a["progressMax"]).takeIf { it > 0f } ?: 100f
                 NativeSpec.Progress(
                     fraction = (dp(a["progress"]) / max).coerceIn(0f, 1f),
                     indeterminate = a["indeterminate"] == true || a["indeterminate"] == "true",
-                    tints = tints(a, "indicatorColor" to "indicator", "progressTint" to "indicator", "indeterminateTint" to "indicator", "trackColor" to "track"),
+                    secondaryFraction = if (a["secondaryProgress"] == null) -1f else (dp(a["secondaryProgress"]) / max).coerceIn(0f, 1f),
+                    tints = tints(a, "indicatorColor" to "indicator", "progressTint" to "indicator", "indeterminateTint" to "indicator", "trackColor" to "track", "progressBackgroundColor" to "track", "secondaryProgressTint" to "secondary"),
                 )
             }
             "RadioButton", "AppCompatRadioButton", "MaterialRadioButton" ->

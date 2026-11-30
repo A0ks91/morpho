@@ -70,6 +70,23 @@ internal fun RenderProgress(
     val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     if (spec.indeterminate) {
         androidx.compose.material3.CircularProgressIndicator(modifier = m, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
+    } else if (spec.secondaryFraction >= 0f) {
+        // Material's secondaryProgress: a second bar under the main one. Compose has one bar, so two are stacked.
+        val track = t["track"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+        androidx.compose.foundation.layout.Box(m) {
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { spec.secondaryFraction },
+                modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                color = t["secondary"] ?: main.copy(alpha = 0.5f),
+                trackColor = track,
+            )
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { spec.fraction },
+                modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                color = main,
+                trackColor = androidx.compose.ui.graphics.Color.Transparent,
+            )
+        }
     } else {
         androidx.compose.material3.LinearProgressIndicator(
             progress = { spec.fraction },
