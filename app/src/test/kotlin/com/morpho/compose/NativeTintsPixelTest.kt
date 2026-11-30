@@ -1,5 +1,7 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.getBoundsInRoot
+import com.morpho.core.parser.LayoutNode
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -386,5 +388,15 @@ class NativeTintsPixelTest {
         rule.onNodeWithText("Two").performClick()
         assertTrue("$actions", actions == listOf("pick:1"))
         rule.onNodeWithText("Two").assertIsSelected()
+    }
+
+    @Test fun collapsingToolbarTitleFollowsGravityAndMargins() {
+        val s = NativeMapper.map(LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("title" to "Big", "expandedTitleGravity" to "top|start", "expandedTitleMarginStart" to "40dp", "expandedTitleMarginTop" to "20dp", "expandedTitleTextSize" to "30sp")))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.size(300.dp)) } }
+        rule.waitForIdle()
+        val b = rule.onNode(androidx.compose.ui.test.hasTestTag("collapsing-title")).getBoundsInRoot()
+        org.junit.Assert.assertEquals(40f, b.left.value, 1f)
+        org.junit.Assert.assertEquals(20f, b.top.value, 1f)
+        assertTrue((b.bottom - b.top).value > 30f)
     }
 }

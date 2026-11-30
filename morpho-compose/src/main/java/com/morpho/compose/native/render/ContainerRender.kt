@@ -1,5 +1,9 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -149,6 +153,29 @@ internal fun RenderBox(
     onAction: (String) -> Unit,
 ) {
     Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
+}
+
+@Composable
+internal fun RenderCollapsingToolbar(
+    spec: NativeSpec.CollapsingToolbar,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val tints = rememberTints(if (spec.titleColor.isEmpty()) emptyMap() else mapOf("title" to spec.titleColor))
+    // Material's defaults for the expanded title margins are 32dp on every side.
+    fun mg(v: Float) = (if (v >= 0f) v else 32f).dp
+    Box(m, contentAlignment = boxAlign(spec.gravity)) {
+        spec.children.forEach { RenderSpec(it, Modifier, onAction) }
+        if (spec.titleEnabled && spec.title.isNotEmpty()) {
+            val base = if (spec.titleSizeSp > 0f) androidx.compose.ui.text.TextStyle(fontSize = spec.titleSizeSp.sp) else null
+            Box(
+                Modifier.matchParentSize().padding(start = mg(spec.titleMarginDp.start), top = mg(spec.titleMarginDp.top), end = mg(spec.titleMarginDp.end), bottom = mg(spec.titleMarginDp.bottom)),
+                contentAlignment = boxAlign(spec.titleGravity),
+            ) {
+                AppearText(spec.title, spec.titleAppearance.ifEmpty { null }, tints["title"] ?: androidx.compose.ui.graphics.Color.Unspecified, Modifier.testTag("collapsing-title"), base = base)
+            }
+        }
+    }
 }
 
 @Composable

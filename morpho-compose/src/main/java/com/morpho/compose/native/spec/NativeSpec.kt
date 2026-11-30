@@ -27,6 +27,21 @@ public sealed interface NativeSpec {
         val gravity: String = "",
     ) : NativeSpec
 
+    /** A CollapsingToolbarLayout drawn in its expanded state: its children plus the large title. */
+    public data class CollapsingToolbar(
+        val children: List<NativeSpec>,
+        override val paddingDp: Float = 0f,
+        val gravity: String = "",
+        val title: String = "",
+        val titleEnabled: Boolean = true,
+        val titleGravity: String = "bottom|start",
+        val titleMarginDp: Insets4 = Insets4(),
+        val titleSizeSp: Float = -1f,
+        val titleAppearance: String = "",
+        val titleColor: String = "",
+        val titleSpacingDp: Float = 0f,
+    ) : NativeSpec
+
     /** One cell of a [Table]: the first column it occupies and how many columns it spans. */
     public data class TableCell(
         val spec: NativeSpec,

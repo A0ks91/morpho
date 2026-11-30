@@ -32,9 +32,10 @@ class ComposeViewSweepTest {
     }
 
     @Test fun moreLibraryViewsMapToTheirBaseRenderer() {
-        for (type in listOf("ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "CircularRevealFrameLayout", "CollapsingToolbarLayout", "MaskableFrameLayout")) {
+        for (type in listOf("ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "CircularRevealFrameLayout", "MaskableFrameLayout")) {
             assertTrue(type, map("""{"type":"$type","children":[$child]}""") is NativeSpec.Box)
         }
+        assertTrue(map("""{"type":"CollapsingToolbarLayout","children":[$child]}""") is NativeSpec.CollapsingToolbar)
         for (type in listOf("AppBarLayout", "ButtonBarLayout", "FitWindowsLinearLayout", "OverflowLinearLayout")) {
             assertTrue(type, map("""{"type":"$type","children":[$child]}""") is NativeSpec.Column)
         }

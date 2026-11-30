@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+CollapsingToolbarLayout draws its expanded title with gravity, margins, size, colour and text appearance.
 ChipGroup renders per-chip attrs for its child Chips.
 - Compose chips: `chipCornerRadius`, `chipMinHeight`, `chipStartPadding`, `chipEndPadding`, `chipMinTouchTargetSize` and `chipText`; ChipGroup `chipSpacing` / `chipSpacingHorizontal` / `chipSpacingVertical` and `singleLine` (one scrollable row instead of wrapping). Chips inside a ChipGroup are still drawn from their labels only, so per-chip attrs do not apply there. Mapper test and pixel/position tests (square versus pill corners, min height, start padding, spacing, single row). No device check.
 - Compose navigation items: `itemBackground` (a colour; a drawable is ignored), `itemIconGravity=start` (icon beside the label, using Material's short navigation bar), `itemIconPadding`, `itemGravity` / `menuGravity` for the rail (top, center, bottom), and `itemTextAppearanceActiveBoldEnabled` (the selected label is bold unless false, like Material). Visual checks: the cut item shape shows cut corners against a pill, the icon sits beside the label, icon padding widens the gap, and the rail items move to the bottom. The ripple colour is not visually verified: Robolectric does not capture a pressed ripple. `itemAnimator` is a RecyclerView attribute and does not apply to navigation views. No device check.

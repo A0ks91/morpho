@@ -264,4 +264,15 @@ class NativeTintsTest {
         assertEquals(4f, g.spacingYDp, 0.01f)
         assertEquals(true, g.singleLine)
     }
+
+    @Test fun collapsingToolbarAttrsReachTheSpec() {
+        val c = inner(spec("CollapsingToolbarLayout", mapOf("title" to "Big", "expandedTitleGravity" to "top|end", "expandedTitleMarginStart" to "10dp", "expandedTitleMargin" to "4dp", "expandedTitleTextSize" to "30sp", "expandedTitleTextColor" to "#FF0000", "expandedTitleTextAppearance" to "@style/TextAppearance.MorphoTest.Big"))) as NativeSpec.CollapsingToolbar
+        assertEquals("Big", c.title)
+        assertEquals("top|end", c.titleGravity)
+        assertEquals(10f, c.titleMarginDp.start, 0f)
+        assertEquals(4f, c.titleMarginDp.bottom, 0f)
+        assertEquals(30f, c.titleSizeSp, 0f)
+        assertEquals("#FF0000", c.titleColor)
+        assertEquals(false, (inner(spec("CollapsingToolbarLayout", mapOf("title" to "x", "titleEnabled" to "false"))) as NativeSpec.CollapsingToolbar).titleEnabled)
+    }
 }

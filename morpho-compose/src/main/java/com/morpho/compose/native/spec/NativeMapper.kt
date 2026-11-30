@@ -416,7 +416,7 @@ public object NativeMapper {
             "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout",
             "ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "ActionBarOverlayLayout", "ActionBarContainer",
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
-            "ListItemCardView", "CollapsingToolbarLayout", "TabHost", "FragmentContainerView", "GestureOverlayView",
+            "ListItemCardView", "TabHost", "FragmentContainerView", "GestureOverlayView",
             ->
                 NativeSpec.Box(kids(), pad, gravity)
             // Vertical stacks unless the node says horizontal.
@@ -738,6 +738,24 @@ public object NativeMapper {
                     subtitleCentered = flag("subtitleCentered"),
                     titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
                     contentInsetDp = insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight"),
+                )
+            "CollapsingToolbarLayout" ->
+                NativeSpec.CollapsingToolbar(
+                    children = kids(),
+                    paddingDp = pad,
+                    gravity = gravity,
+                    title = a["title"]?.toString().orEmpty(),
+                    titleEnabled = a["titleEnabled"]?.toString()?.lowercase() != "false",
+                    titleGravity = a["expandedTitleGravity"]?.toString()?.takeIf { it.isNotBlank() } ?: "bottom|start",
+                    titleMarginDp =
+                        insets4(a, "expandedTitleMarginStart", "expandedTitleMarginTop", "expandedTitleMarginEnd", "expandedTitleMarginBottom", null, null).let { i ->
+                            val all = if (a["expandedTitleMargin"] == null) -1f else dp(a["expandedTitleMargin"])
+                            NativeSpec.Insets4(if (i.start >= 0f) i.start else all, if (i.top >= 0f) i.top else all, if (i.end >= 0f) i.end else all, if (i.bottom >= 0f) i.bottom else all)
+                        },
+                    titleSizeSp = if (a["expandedTitleTextSize"] == null) -1f else dp(a["expandedTitleTextSize"]),
+                    titleAppearance = a["expandedTitleTextAppearance"]?.toString().orEmpty(),
+                    titleColor = (a["expandedTitleTextColor"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null }.orEmpty(),
+                    titleSpacingDp = if (a["expandedTitleSpacing"] == null) 0f else dp(a["expandedTitleSpacing"]),
                 )
             "View" -> NativeSpec.Box(emptyList(), pad)
             "RecyclerView", "ListView", "GridView" -> {
