@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose now maps `MaterialButtonGroup` and split buttons (a row or column of their buttons), `BottomSheet` and `SideSheet` (their content stays in the screen; dragging and dimming are not drawn), `SearchBar` (a search field), `Snackbar` (Material 3 bar with an action) and `VideoView`, `SurfaceView`, `TextureView` (the real Android views hosted in Compose, video with the same URI rules as the View path). Before, all of these dropped their whole subtree. Not seen on a device.
 - Compose `NavigationRailView` reads its `menu` resource: titles and real icons replace the first-letter placeholder (falls back to `menuItems` text). Icons are drawn once to a bitmap; not seen on a device.
 - Compose now draws `DatePicker` and `CalendarView` (Material 3 date picker, `date`/`minDate`/`maxDate`), `TimePicker` (`hour`, `minute`, `is24HourView`) and `NumberPicker` (a plus/minus stepper, since Compose has no wheel). Each reports its value to the action: epoch millis, `HH:mm`, or the number. Before, all four dropped their view. `firstDayOfWeek` is not applied; nothing seen on a device.
 - Compose now draws `RangeSlider` (two thumbs, `values`, `stepSize`, reports `start,end`) and `NavigationRailView` (a vertical rail from `menuItems`, first item selected). Before, both dropped their view. Rail icons are the first letter of the label for now; not seen on a device.

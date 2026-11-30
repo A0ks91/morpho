@@ -261,6 +261,26 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    public enum class MediaKind { VIDEO, SURFACE, TEXTURE }
+
+    /** VideoView (with [uri], [loop], [autoplay], [controller]) and SurfaceView / TextureView hosts. */
+    public data class Media(
+        val kind: MediaKind,
+        val uri: String? = null,
+        val loop: Boolean = false,
+        val autoplay: Boolean = false,
+        val controller: Boolean = false,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    /** Snackbar: a dark bar with a [text] message and an optional [actionText] button. */
+    public data class Snack(
+        val text: String,
+        val actionText: String? = null,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class Dropdown(
         val entries: List<String>,
         val selected: Int = 0,

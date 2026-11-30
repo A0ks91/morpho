@@ -519,6 +519,49 @@ internal fun RenderPicker(
 }
 
 @Composable
+internal fun RenderSnack(
+    spec: NativeSpec.Snack,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    androidx.compose.material3.Snackbar(
+        modifier = m,
+        action =
+            spec.actionText?.let { label ->
+                { androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -> onAction(a) } }) { Text(label) } }
+            },
+    ) { Text(spec.text) }
+}
+
+@Composable
+internal fun RenderMedia(
+    spec: NativeSpec.Media,
+    m: Modifier,
+) {
+    androidx.compose.ui.viewinterop.AndroidView(
+        factory = { ctx ->
+            when (spec.kind) {
+                NativeSpec.MediaKind.SURFACE -> android.view.SurfaceView(ctx)
+                NativeSpec.MediaKind.TEXTURE -> android.view.TextureView(ctx)
+                NativeSpec.MediaKind.VIDEO ->
+                    android.widget.VideoView(ctx).apply {
+                        // Same rule as the View path: web, app resources and assets only.
+                        spec.uri?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { setVideoURI(android.net.Uri.parse(it.trim())) }
+                        if (spec.controller) setMediaController(android.widget.MediaController(ctx).also { it.setAnchorView(this) })
+                        if (spec.loop || spec.autoplay) {
+                            setOnPreparedListener { mp ->
+                                mp.isLooping = spec.loop
+                                if (spec.autoplay) start()
+                            }
+                        }
+                    }
+            }
+        },
+        modifier = m,
+    )
+}
+
+@Composable
 internal fun RenderRail(
     spec: NativeSpec.Rail,
     m: Modifier,

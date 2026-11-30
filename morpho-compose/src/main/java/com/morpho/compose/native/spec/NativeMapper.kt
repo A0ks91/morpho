@@ -420,6 +420,34 @@ public object NativeMapper {
                     NativeSpec.Row(kids(), pad, gravity)
                 }
             }
+            // A button group lays its buttons out like the toggle group; split buttons are two buttons side by side.
+            "MaterialButtonGroup", "SplitButtonLayout", "SplitButton" ->
+                if ((a["orientation"] as? String)?.trim()?.lowercase() == "vertical") {
+                    NativeSpec.Column(kids(), pad, gravity)
+                } else {
+                    NativeSpec.Row(kids(), pad, gravity)
+                }
+            // Sheets keep their content in the flow instead of dropping it; the sheet behaviour (drag, dim) is not drawn.
+            "BottomSheet", "SideSheet", "StandardBottomSheet", "ModalBottomSheet", "BottomSheetDialog", "SideSheetDialog" ->
+                NativeSpec.Column(kids(), pad, gravity)
+            "Snackbar" ->
+                NativeSpec.Snack(
+                    text = a["text"]?.toString().orEmpty(),
+                    actionText = a["actionText"]?.toString()?.takeIf { it.isNotEmpty() },
+                    action = node.interaction?.get("onActionClick")?.action ?: node.interaction?.get("onClick")?.action,
+                    paddingDp = pad,
+                )
+            "VideoView" ->
+                NativeSpec.Media(
+                    kind = NativeSpec.MediaKind.VIDEO,
+                    uri = a["videoUri"]?.toString(),
+                    loop = a["loop"] == true || a["loop"] == "true",
+                    autoplay = a["autoplay"] == true || a["autoplay"] == "true",
+                    controller = a["mediaController"] == true || a["mediaController"] == "true",
+                    paddingDp = pad,
+                )
+            "SurfaceView", "GLSurfaceView" -> NativeSpec.Media(NativeSpec.MediaKind.SURFACE, paddingDp = pad)
+            "TextureView", "MorphoTextureView" -> NativeSpec.Media(NativeSpec.MediaKind.TEXTURE, paddingDp = pad)
             "MaterialButtonToggleGroup" ->
                 if ((a["orientation"] as? String)?.trim()?.lowercase() == "vertical") {
                     NativeSpec.Column(kids(), pad, gravity)
@@ -678,7 +706,7 @@ public object NativeMapper {
                     paddingDp = pad,
                 )
             }
-            "SearchView", "MaterialSearchView" ->
+            "SearchView", "MaterialSearchView", "SearchBar" ->
                 NativeSpec.TextField(
                     text = a["query"]?.toString().orEmpty(),
                     hint = a["queryHint"]?.toString() ?: a["hint"]?.toString(),

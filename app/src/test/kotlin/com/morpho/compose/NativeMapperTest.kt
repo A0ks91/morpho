@@ -37,9 +37,9 @@ class NativeMapperTest {
 
     @Test fun unknownTypesAreReportedNotCrashed() {
         val seen = mutableListOf<String>()
-        val spec = map("""{"type":"FrameLayout","children":[{"type":"VideoView"}]}""", seen)
+        val spec = map("""{"type":"FrameLayout","children":[{"type":"ProgressBarX"}]}""", seen)
         assertTrue((spec as NativeSpec.Box).children.single() is NativeSpec.Unsupported)
-        assertEquals(listOf("VideoView"), seen)
+        assertEquals(listOf("ProgressBarX"), seen)
     }
 
     @Test fun editTextCheckBoxSwitchSliderMap() {
@@ -84,6 +84,25 @@ class NativeMapperTest {
         assertEquals(9, t.hour); assertEquals(30, t.minute); assertEquals(false, t.is24Hour)
         val n = spec.children[3] as NativeSpec.Picker
         assertEquals(5, n.value); assertEquals(1, n.min)
+    }
+
+    @Test fun sheetsMediaSnackbarAndGroupsMap() {
+        val spec = map("""{"type":"LinearLayout","children":[
+            {"type":"MaterialButtonGroup","children":[{"type":"Button","attributes":{"text":"a"}}]},
+            {"type":"BottomSheet","children":[{"type":"TextView","attributes":{"text":"in"}}]},
+            {"type":"SearchBar","attributes":{"hint":"Find"}},
+            {"type":"Snackbar","attributes":{"text":"Saved","actionText":"Undo"},"interaction":{"onActionClick":{"action":"undo"}}},
+            {"type":"VideoView","attributes":{"videoUri":"https://x.test/a.mp4","loop":true}},
+            {"type":"SurfaceView"},{"type":"TextureView"}]}""") as NativeSpec.Column
+        assertEquals(1, (spec.children[0] as NativeSpec.Row).children.size)
+        assertEquals(1, (spec.children[1] as NativeSpec.Column).children.size)
+        assertEquals("Find", (spec.children[2] as NativeSpec.TextField).hint)
+        val sn = spec.children[3] as NativeSpec.Snack
+        assertEquals("Saved", sn.text); assertEquals("Undo", sn.actionText); assertEquals("undo", sn.action)
+        val v = spec.children[4] as NativeSpec.Media
+        assertEquals(NativeSpec.MediaKind.VIDEO, v.kind); assertEquals(true, v.loop)
+        assertEquals(NativeSpec.MediaKind.SURFACE, (spec.children[5] as NativeSpec.Media).kind)
+        assertEquals(NativeSpec.MediaKind.TEXTURE, (spec.children[6] as NativeSpec.Media).kind)
     }
 
     @Test fun imageAndSpacerMap() {

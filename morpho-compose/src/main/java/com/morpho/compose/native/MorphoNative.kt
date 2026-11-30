@@ -106,6 +106,8 @@ internal fun RenderSpec(
         is NativeSpec.Slider -> RenderSlider(spec, m, onAction)
         is NativeSpec.RangeSlider -> RenderRangeSlider(spec, m, onAction)
         is NativeSpec.Picker -> RenderPicker(spec, m, onAction)
+        is NativeSpec.Media -> RenderMedia(spec, m)
+        is NativeSpec.Snack -> RenderSnack(spec, m, onAction)
         is NativeSpec.Rail -> RenderRail(spec, m, onAction)
         is NativeSpec.Spacer -> RenderSpacer(spec, modifier)
         is NativeSpec.Image -> RenderImage(spec, m)
