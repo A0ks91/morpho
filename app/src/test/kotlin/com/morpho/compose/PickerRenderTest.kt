@@ -1,0 +1,49 @@
+package com.morpho.compose
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.getBoundsInRoot
+import com.morpho.compose.nativeui.NativeSpec
+import com.morpho.compose.nativeui.MorphoNative
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class PickerRenderTest {
+    @get:Rule val rule = createComposeRule()
+
+    @Test fun numberWheelReportsTheSettledValue() {
+        val seen = mutableListOf<String>()
+        rule.setContent {
+            MorphoNative(NativeSpec.Picker(NativeSpec.PickerKind.NUMBER, value = 3, min = 1, max = 9, action = "n"), androidx.compose.ui.Modifier, onAction = { seen += it })
+        }
+        rule.onNodeWithTag("number-wheel").assertIsDisplayed()
+        rule.onNodeWithTag("number-wheel").performScrollToIndex(6)
+        rule.waitForIdle()
+        assertTrue(seen.toString(), seen.contains("n:7"))
+    }
+
+    private fun weekdayOrder(firstDay: Int): List<String> {
+        rule.setContent {
+            MorphoNative(NativeSpec.Picker(NativeSpec.PickerKind.DATE, dateMillis = 1767312000000L, firstDayOfWeek = firstDay), androidx.compose.ui.Modifier, onAction = { })
+        }
+        val names = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+        return names
+            .mapNotNull { n ->
+                val nodes = rule.onAllNodesWithContentDescription(n).fetchSemanticsNodes()
+                nodes.firstOrNull()?.let { n to it.boundsInRoot.left }
+            }.sortedBy { it.second }
+            .map { it.first }
+    }
+
+    @Test fun datePickerStartsTheWeekOnTheRequestedDay() {
+        assertEquals("Monday", weekdayOrder(2).first())
+    }
+}

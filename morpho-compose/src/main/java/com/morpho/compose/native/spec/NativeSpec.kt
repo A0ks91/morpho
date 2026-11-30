@@ -254,6 +254,8 @@ public sealed interface NativeSpec {
         val hour: Int = 0,
         val minute: Int = 0,
         val is24Hour: Boolean = true,
+        /** `firstDayOfWeek` as a java.util.Calendar day (1 Sunday .. 7 Saturday); 0 keeps the locale's own. */
+        val firstDayOfWeek: Int = 0,
         val value: Int = 0,
         val min: Int = 0,
         val max: Int = 100,

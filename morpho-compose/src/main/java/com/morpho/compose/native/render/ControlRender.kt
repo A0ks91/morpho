@@ -23,6 +23,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
@@ -478,20 +484,35 @@ internal fun RenderPicker(
 ) {
     when (spec.kind) {
         NativeSpec.PickerKind.DATE -> {
-            val selectable =
-                remember(spec.minDateMillis, spec.maxDateMillis) {
-                    object : androidx.compose.material3.SelectableDates {
-                        override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                            (spec.minDateMillis == null || utcTimeMillis >= spec.minDateMillis) &&
-                                (spec.maxDateMillis == null || utcTimeMillis <= spec.maxDateMillis)
+            // Material's picker takes its week start from the locale (read when the state is made), so both the
+            // state and the picker sit inside a configuration whose locale carries the Unicode `fw` keyword.
+            val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+            val withDay =
+                remember(cfg, spec.firstDayOfWeek) {
+                    if (spec.firstDayOfWeek !in 1..7) {
+                        cfg
+                    } else {
+                        val code = listOf("sun", "mon", "tue", "wed", "thu", "fri", "sat")[spec.firstDayOfWeek - 1]
+                        val locale = java.util.Locale.Builder().setLocale(cfg.locales[0]).setUnicodeLocaleKeyword("fw", code).build()
+                        android.content.res.Configuration(cfg).also { it.setLocale(locale) }
                     }
                 }
-            val state = androidx.compose.material3.rememberDatePickerState(initialSelectedDateMillis = spec.dateMillis, selectableDates = selectable)
-            val picked = state.selectedDateMillis
-            androidx.compose.runtime.LaunchedEffect(picked) {
-                if (picked != null && picked != spec.dateMillis) spec.action?.let { a -> onAction("$a:$picked") }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides withDay) {
+                val selectable =
+                    remember(spec.minDateMillis, spec.maxDateMillis) {
+                        object : androidx.compose.material3.SelectableDates {
+                            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                                (spec.minDateMillis == null || utcTimeMillis >= spec.minDateMillis) &&
+                                    (spec.maxDateMillis == null || utcTimeMillis <= spec.maxDateMillis)
+                        }
+                    }
+                val state = androidx.compose.material3.rememberDatePickerState(initialSelectedDateMillis = spec.dateMillis, selectableDates = selectable)
+                val picked = state.selectedDateMillis
+                androidx.compose.runtime.LaunchedEffect(picked) {
+                    if (picked != null && picked != spec.dateMillis) spec.action?.let { a -> onAction("$a:$picked") }
+                }
+                androidx.compose.material3.DatePicker(state = state, modifier = m)
             }
-            androidx.compose.material3.DatePicker(state = state, modifier = m)
         }
         NativeSpec.PickerKind.TIME -> {
             val state = androidx.compose.material3.rememberTimePickerState(spec.hour, spec.minute, spec.is24Hour)
@@ -503,17 +524,7 @@ internal fun RenderPicker(
             androidx.compose.material3.TimePicker(state = state, modifier = m)
         }
         NativeSpec.PickerKind.NUMBER -> {
-            // Compose has no scroll wheel; a stepper (up, value, down) keeps the same range and result.
-            var value by remember(spec) { mutableStateOf(spec.value) }
-            fun set(v: Int) {
-                value = v.coerceIn(spec.min, spec.max)
-                spec.action?.let { a -> onAction("$a:$value") }
-            }
-            androidx.compose.foundation.layout.Column(m, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                androidx.compose.material3.TextButton(onClick = { set(value + 1) }, enabled = value < spec.max) { Text("+") }
-                Text(value.toString(), style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
-                androidx.compose.material3.TextButton(onClick = { set(value - 1) }, enabled = value > spec.min) { Text("-") }
-            }
+            RenderNumberWheel(spec, m, onAction)
         }
     }
 }
@@ -559,6 +570,58 @@ internal fun RenderMedia(
         },
         modifier = m,
     )
+}
+
+/** A scroll wheel like NumberPicker: three rows, the middle one selected, snapping to whole values. */
+@Composable
+internal fun RenderNumberWheel(
+    spec: NativeSpec.Picker,
+    m: Modifier,
+    onAction: (String) -> Unit,
+) {
+    val count = spec.max - spec.min + 1
+    val rowHeight = 40.dp
+    val state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (spec.value - spec.min).coerceIn(0, count - 1))
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val settled = androidx.compose.runtime.snapshotFlow { if (state.isScrollInProgress) null else state.firstVisibleItemIndex }
+    androidx.compose.runtime.LaunchedEffect(spec) {
+        var last = spec.value
+        settled.collect { index ->
+            // The first visible row is the selected one because the list is padded by one row at the top.
+            if (index != null && spec.min + index != last) {
+                last = spec.min + index
+                spec.action?.let { a -> onAction("$a:$last") }
+            }
+        }
+    }
+    androidx.compose.foundation.lazy.LazyColumn(
+        state = state,
+        flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(state),
+        contentPadding = PaddingValues(vertical = rowHeight),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        modifier = m.height(rowHeight * 3).width(72.dp).testTag("number-wheel"),
+    ) {
+        items(count) { i ->
+            val selected = state.firstVisibleItemIndex == i
+            androidx.compose.foundation.layout.Box(
+                Modifier.height(rowHeight).fillMaxWidth().clickable { scope.launch { state.animateScrollToItem(i) } },
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                Text(
+                    (spec.min + i).toString(),
+                    style =
+                        if (selected) {
+                            androidx.compose.material3.MaterialTheme.typography.headlineSmall
+                        } else {
+                            androidx.compose.material3.MaterialTheme.typography.bodyLarge
+                        },
+                    color =
+                        androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                            .copy(alpha = if (selected) 1f else 0.5f),
+                )
+            }
+        }
+    }
 }
 
 @Composable

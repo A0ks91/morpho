@@ -587,6 +587,7 @@ public object NativeMapper {
                     maxDateMillis = pickerMillis(a["maxDate"]),
                     hour = dp(a["hour"]).toInt().coerceIn(0, 23),
                     minute = dp(a["minute"]).toInt().coerceIn(0, 59),
+                    firstDayOfWeek = dp(a["firstDayOfWeek"]).toInt().takeIf { it in 1..7 } ?: 0,
                     is24Hour = a["is24HourView"]?.toString() != "false",
                     value = dp(a["value"]).toInt().coerceIn(min, max),
                     min = min,

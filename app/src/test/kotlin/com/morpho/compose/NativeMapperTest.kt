@@ -74,12 +74,13 @@ class NativeMapperTest {
     @Test fun pickersMap() {
         val spec = map("""{"type":"LinearLayout","children":[
             {"type":"DatePicker","attributes":{"date":"2026-01-02","minDate":"2025-01-01"},"interaction":{"onDateChanged":{"action":"d"}}},
-            {"type":"CalendarView"},
+            {"type":"CalendarView","attributes":{"firstDayOfWeek":2}},
             {"type":"TimePicker","attributes":{"hour":9,"minute":30,"is24HourView":"false"}},
             {"type":"NumberPicker","attributes":{"minValue":1,"maxValue":5,"value":9}}]}""") as NativeSpec.Column
         val d = spec.children[0] as NativeSpec.Picker
         assertEquals(NativeSpec.PickerKind.DATE, d.kind); assertEquals(1767312000000L, d.dateMillis); assertEquals("d", d.action)
         assertEquals(NativeSpec.PickerKind.DATE, (spec.children[1] as NativeSpec.Picker).kind)
+        assertEquals(2, (spec.children[1] as NativeSpec.Picker).firstDayOfWeek)
         val t = spec.children[2] as NativeSpec.Picker
         assertEquals(9, t.hour); assertEquals(30, t.minute); assertEquals(false, t.is24Hour)
         val n = spec.children[3] as NativeSpec.Picker
