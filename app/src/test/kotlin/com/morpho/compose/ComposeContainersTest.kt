@@ -163,13 +163,17 @@ class ComposeContainersTest {
         assertEquals("mm:ss", (map("""{"type":"Chronometer","attributes":{"format":"mm:ss"}}""") as NativeSpec.Text).text)
     }
 
-    @Test fun aBottomNavigationIsABarWithItsItems() {
-        val bar = map("""{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search,Me","selectedItem":1}}""")
-        assertTrue(bar is NativeSpec.AppBar)
-        bar as NativeSpec.AppBar
-        assertTrue(bar.bottom)
+    @Test fun aBottomNavigationIsANavigationBarWithItsItems() {
+        val bar = map("""{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search,Me","selectedItem":1,"labelVisibilityMode":"labeled"}}""")
+        assertTrue(bar is NativeSpec.Rail)
+        bar as NativeSpec.Rail
+        assertEquals("bottom", bar.kind)
         assertEquals(listOf("Home", "Search", "Me"), bar.items)
-        assertTrue((map("""{"type":"NavigationView","attributes":{"menuItems":"A,B"}}""") as NativeSpec.AppBar).items == listOf("A", "B"))
+        assertEquals(1, bar.selected)
+        assertEquals("labeled", bar.labelMode)
+        val drawer = map("""{"type":"NavigationView","attributes":{"menuItems":"A,B"}}""") as NativeSpec.Rail
+        assertEquals("drawer", drawer.kind)
+        assertEquals(listOf("A", "B"), drawer.items)
     }
 
     @Test fun sliderStepSizeBecomesComposeSteps() {

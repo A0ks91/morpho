@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.longClick
@@ -264,6 +265,21 @@ class NativeTintsPixelTest {
 
     @Test fun railItemTextAppearanceColourIsDrawn() {
         val r = painted("""{"type":"NavigationRailView","attributes":{"menuItems":"Home,Search","itemTextAppearance":"@style/TextAppearance.MorphoTest.Big"}}""", 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun bottomNavigationSelectsAndReportsItems() {
+        val actions = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search,Me","selectedItem":0,"itemTextColor":"#FF0000"},"interaction":{"onItemSelected":{"action":"nav"}}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Search").performClick()
+        assertTrue("$actions", actions == listOf("nav:Search"))
+        rule.onNodeWithText("Search").assertIsSelected()
+    }
+
+    @Test fun navigationViewDrawsItsItemsInTheTextColour() {
+        val r = painted("""{"type":"NavigationView","attributes":{"menuItems":"Inbox,Sent","itemTextColor":"#FF0000"}}""", 0xFFFF0000.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
 }

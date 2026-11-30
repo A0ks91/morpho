@@ -672,8 +672,11 @@ public object NativeMapper {
                     paddingDp = pad,
                 )
             }
-            "NavigationRailView" ->
+            "NavigationRailView", "BottomNavigationView", "NavigationView" ->
                 NativeSpec.Rail(
+                    kind = when (node.type) { "BottomNavigationView" -> "bottom"; "NavigationView" -> "drawer"; else -> "rail" },
+                    labelMode = a["labelVisibilityMode"]?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "auto" },
+                    selected = dp(a["selectedItem"]).toInt().coerceAtLeast(0),
                     menu = a["menu"]?.toString(),
                     items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
                     action = node.interaction?.get("onItemSelected")?.action ?: node.interaction?.get("onMenuItemClick")?.action,
@@ -702,7 +705,7 @@ public object NativeMapper {
                     enabled = enabled,
                 )
             // A bottom navigation is the same bar at the bottom; its items come from the same menuItems list.
-            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar", "NavigationView", "BottomNavigationView" ->
+            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->
                 NativeSpec.AppBar(
                     title = a["title"]?.toString().orEmpty(),
                     subtitle = a["subtitle"]?.toString(),

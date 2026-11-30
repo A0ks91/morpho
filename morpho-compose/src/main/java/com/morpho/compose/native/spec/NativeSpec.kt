@@ -309,6 +309,10 @@ public sealed interface NativeSpec {
     /** NavigationRailView: a vertical bar of text destinations (`menuItems`); the first is selected. */
     public data class Rail(
         val items: List<String>,
+        /** rail (NavigationRailView), bottom (BottomNavigationView, a NavigationBar) or drawer (NavigationView, a column of drawer items). */
+        val kind: String = "rail",
+        /** `labelVisibilityMode` of a bottom bar: auto, selected, labeled or unlabeled. */
+        val labelMode: String = "auto",
         /** `menu`: an `@menu/...` resource; its titles and icons replace [items] when it resolves. */
         val menu: String? = null,
         val selected: Int = 0,
