@@ -325,6 +325,17 @@ public sealed interface NativeSpec {
         /** `itemIconSize` and `itemMinHeight` in dp; 0 = Material's default. */
         val itemIconSizeDp: Float = 0f,
         val itemMinHeightDp: Float = 0f,
+        /** NavigationView `headerLayout` (`@layout/...`), drawn above the items of a drawer. */
+        val headerLayout: String = "",
+        /** `itemActiveIndicatorStyle` (`@style/...`, its `android:color` paints the selected item's indicator). */
+        val indicatorStyle: String = "",
+        /** `itemPaddingTop`, `itemPaddingBottom`, `itemHorizontalPadding`, `itemVerticalPadding` (dp, -1 = not set), inside the item's highlight. */
+        val itemPaddingDp: Insets4 = Insets4(),
+        /** `itemShapeAppearance` style of a drawer item (the bar and rail indicator shape has no Compose setting). */
+        val itemShape: String = "",
+        /** `itemMaxLines` of the labels (0 = Material's default) and `itemSpacing` (dp) between rail and drawer items. */
+        val itemMaxLines: Int = 0,
+        val itemSpacingDp: Float = 0f,
     ) : NativeSpec
 
     public enum class PickerKind { DATE, TIME, NUMBER }

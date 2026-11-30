@@ -94,6 +94,21 @@ internal fun withAppearance(spec: NativeSpec.Text): NativeSpec.Text {
     }
 }
 
+/** The `android:color` a style sets (as `itemActiveIndicatorStyle` does), or null. */
+internal fun styleColor(
+    ctx: Context,
+    raw: String,
+): Int? {
+    val id = TextAppearances.styleId(ctx, raw)
+    if (id == 0) return null
+    val ta = ctx.obtainStyledAttributes(id, intArrayOf(android.R.attr.color))
+    try {
+        return ta.getColorStateList(0)?.defaultColor
+    } finally {
+        ta.recycle()
+    }
+}
+
 /** The text style a `*TextAppearance` adds to the current one; null when there is none or it does not resolve. */
 @androidx.compose.runtime.Composable
 internal fun rememberAppearanceStyle(raw: String?): androidx.compose.ui.text.TextStyle? {
@@ -121,10 +136,11 @@ internal fun AppearText(
     color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
     base: androidx.compose.ui.text.TextStyle? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val extra = rememberAppearanceStyle(appearance)
     val start = base ?: androidx.compose.material3.LocalTextStyle.current
-    androidx.compose.material3.Text(text, modifier = modifier, color = color, style = if (extra != null) start.merge(extra) else start)
+    androidx.compose.material3.Text(text, modifier = modifier, color = color, maxLines = maxLines, style = if (extra != null) start.merge(extra) else start)
 }
 
 /** Test access to [TextAppearances]. */

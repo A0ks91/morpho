@@ -681,12 +681,21 @@ public object NativeMapper {
                     items = a["menuItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
                     action = node.interaction?.get("onItemSelected")?.action ?: node.interaction?.get("onMenuItemClick")?.action,
                     paddingDp = pad,
-                    tints = tints(a, "itemTextColor" to "text", "itemIconTint" to "icon"),
+                    tints = tints(a, "itemTextColor" to "text", "itemIconTint" to "icon", "itemRippleColor" to "ripple"),
                     appearances =
                         mapOf("text" to "itemTextAppearance", "active" to "itemTextAppearanceActive", "inactive" to "itemTextAppearanceInactive")
                             .mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     itemIconSizeDp = dp(a["itemIconSize"]),
                     itemMinHeightDp = dp(a["itemMinHeight"]),
+                    headerLayout = a["headerLayout"]?.toString().orEmpty(),
+                    indicatorStyle = a["itemActiveIndicatorStyle"]?.toString().orEmpty(),
+                    itemPaddingDp = insets4(a, "itemHorizontalPadding", "itemPaddingTop", "itemHorizontalPadding", "itemPaddingBottom", null, null).let {
+                        val v = if (a["itemVerticalPadding"] == null) -1f else dp(a["itemVerticalPadding"])
+                        it.copy(top = if (it.top >= 0f) it.top else v, bottom = if (it.bottom >= 0f) it.bottom else v)
+                    },
+                    itemShape = a["itemShapeAppearance"]?.toString().orEmpty(),
+                    itemMaxLines = dp(a["itemMaxLines"]).toInt().coerceAtLeast(0),
+                    itemSpacingDp = dp(a["itemSpacing"]),
                 )
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
                 val max = dp(a["max"]).takeIf { it > 0f } ?: 100f

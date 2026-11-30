@@ -282,4 +282,23 @@ class NativeTintsPixelTest {
         val r = painted("""{"type":"NavigationView","attributes":{"menuItems":"Inbox,Sent","itemTextColor":"#FF0000"}}""", 0xFFFF0000.toInt())
         assertTrue(r.toString(), r.values.all { it })
     }
+
+    @Test fun navBarIndicatorStyleColourIsDrawn() {
+        val r = painted("""{"type":"BottomNavigationView","attributes":{"menuItems":"A,B","selectedItem":0,"itemActiveIndicatorStyle":"@style/Widget.MorphoTest.Indicator"}}""", 0xFF0000FF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun navigationViewDrawsItsHeaderLayout() {
+        painted("""{"type":"NavigationView","attributes":{"menuItems":"A","headerLayout":"@layout/morpho_test_nav_header"}}""")
+        val id = rule.activity.resources.getIdentifier("morpho_test_header_title", "id", rule.activity.packageName)
+        val title = rule.activity.window.decorView.findViewById<android.widget.TextView>(id)
+        assertTrue("header view found", title != null && title.text.toString() == "Header")
+    }
+
+    @Test fun navigationViewItemPaddingMakesItemsTaller() {
+        painted("""{"type":"NavigationView","attributes":{"menuItems":"Inbox","itemPaddingTop":"30dp","itemPaddingBottom":"30dp","itemRippleColor":"#FF0000","itemShapeAppearance":"@style/ShapeAppearance.MorphoTest.Cut30","itemMaxLines":1}}""")
+        val h = rule.onAllNodes(androidx.compose.ui.test.hasClickAction())[0].fetchSemanticsNode().size.height
+        val d = rule.density.density
+        assertTrue("item height $h px at density $d", h > 76 * d)
+    }
 }

@@ -966,6 +966,7 @@ internal fun RenderNumberWheel(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RenderRail(
     spec: NativeSpec.Rail,
@@ -1000,85 +1001,129 @@ internal fun RenderRail(
     val un = androidx.compose.ui.graphics.Color.Unspecified
     val iconSize = (if (spec.itemIconSizeDp > 0f) spec.itemIconSizeDp else 24f).dp
     val minH = if (spec.itemMinHeightDp > 0f) Modifier.heightIn(min = spec.itemMinHeightDp.dp) else Modifier
+    val pad = spec.itemPaddingDp
+    fun padDp(x: Float) = (if (x > 0f) x else 0f).dp
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    val indicator = remember(spec.indicatorStyle, config) { if (spec.indicatorStyle.isEmpty()) null else styleColor(ctx, spec.indicatorStyle) }
+    val indicatorColor = indicator?.let { androidx.compose.ui.graphics.Color(it) } ?: un
     val pick: (Int) -> Unit = { i ->
         selected = i
         spec.action?.let { a -> onAction("$a:${entries[i].first}") }
     }
     val iconOf: @Composable (Int) -> Unit = { i ->
         val (label, icon) = entries[i]
-        if (icon != null) {
-            androidx.compose.material3.Icon(androidx.compose.ui.graphics.painter.BitmapPainter(icon), contentDescription = label, modifier = Modifier.size(iconSize))
-        } else {
-            Text(label.take(1).uppercase())
+        Box(Modifier.padding(top = padDp(pad.top), start = padDp(pad.start))) {
+            if (icon != null) {
+                androidx.compose.material3.Icon(androidx.compose.ui.graphics.painter.BitmapPainter(icon), contentDescription = label, modifier = Modifier.size(iconSize))
+            } else {
+                Text(label.take(1).uppercase())
+            }
         }
     }
     val labelOf: @Composable (Int) -> Unit = { i ->
-        AppearText(entries[i].first, spec.appearances[if (i == selected) "active" else "inactive"] ?: spec.appearances["text"])
+        AppearText(
+            entries[i].first,
+            spec.appearances[if (i == selected) "active" else "inactive"] ?: spec.appearances["text"],
+            modifier = Modifier.padding(bottom = padDp(pad.bottom), end = padDp(pad.end)),
+            maxLines = if (spec.itemMaxLines > 0) spec.itemMaxLines else Int.MAX_VALUE,
+        )
     }
-    when (spec.kind) {
-        "bottom" -> {
-            val colors =
-                androidx.compose.material3.NavigationBarItemDefaults.colors(
-                    selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
-                    selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
-                )
-            androidx.compose.material3.NavigationBar(m) {
-                entries.indices.forEach { i ->
-                    NavigationBarItem(
-                        modifier = minH,
-                        colors = colors,
-                        selected = i == selected,
-                        onClick = { pick(i) },
-                        icon = { iconOf(i) },
-                        label = { labelOf(i) },
-                        alwaysShowLabel =
-                            when (spec.labelMode) {
-                                "selected" -> false
-                                "unlabeled" -> false
-                                "labeled" -> true
-                                else -> entries.size <= 3
-                            },
-                    )
-                }
-            }
+    val ripple = t["ripple"]
+    val withRipple: @Composable (@Composable () -> Unit) -> Unit = { body ->
+        if (ripple == null) {
+            body()
+        } else {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalRippleConfiguration provides androidx.compose.material3.RippleConfiguration(color = ripple),
+            ) { body() }
         }
-        "drawer" -> {
-            val colors =
-                androidx.compose.material3.NavigationDrawerItemDefaults.colors(
-                    selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
-                    selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
-                )
-            androidx.compose.material3.Surface(m) {
-                androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) {
+    }
+    withRipple {
+        when (spec.kind) {
+            "bottom" -> {
+                val colors =
+                    androidx.compose.material3.NavigationBarItemDefaults.colors(
+                        selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
+                        selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
+                        indicatorColor = indicatorColor,
+                    )
+                androidx.compose.material3.NavigationBar(m) {
                     entries.indices.forEach { i ->
-                        androidx.compose.material3.NavigationDrawerItem(
+                        NavigationBarItem(
                             modifier = minH,
                             colors = colors,
                             selected = i == selected,
                             onClick = { pick(i) },
                             icon = { iconOf(i) },
                             label = { labelOf(i) },
+                            alwaysShowLabel =
+                                when (spec.labelMode) {
+                                    "selected" -> false
+                                    "unlabeled" -> false
+                                    "labeled" -> true
+                                    else -> entries.size <= 3
+                                },
                         )
                     }
                 }
             }
-        }
-        else -> {
-            val itemColors =
-                androidx.compose.material3.NavigationRailItemDefaults.colors(
-                    selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
-                    selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
-                )
-            androidx.compose.material3.NavigationRail(m) {
-                entries.indices.forEach { i ->
-                    androidx.compose.material3.NavigationRailItem(
-                        modifier = minH,
-                        colors = itemColors,
-                        selected = i == selected,
-                        onClick = { pick(i) },
-                        icon = { iconOf(i) },
-                        label = { labelOf(i) },
+            "drawer" -> {
+                val colors =
+                    androidx.compose.material3.NavigationDrawerItemDefaults.colors(
+                        selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
+                        selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
+                        selectedContainerColor = if (indicator != null) indicatorColor else androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer,
                     )
+                val shape =
+                    remember(spec.itemShape, config) {
+                        val p = if (spec.itemShape.isEmpty()) null else ShapeRefs.fromStyle(ctx, spec.itemShape)
+                        if (p == null) null else ShapeRefs.build(p.cut ?: false, p.sizes, 0f)
+                    }
+                androidx.compose.material3.Surface(m) {
+                    androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) {
+                        if (spec.headerLayout.isNotEmpty()) {
+                            val layoutId = remember(spec.headerLayout) { com.morpho.core.render.MorphoResources.idOf(ctx, spec.headerLayout, "layout") }
+                            if (layoutId != 0) {
+                                androidx.compose.ui.viewinterop.AndroidView(
+                                    factory = { c -> android.view.LayoutInflater.from(c).inflate(layoutId, null) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                        entries.indices.forEach { i ->
+                            if (i > 0 && spec.itemSpacingDp > 0f) androidx.compose.foundation.layout.Spacer(Modifier.height(spec.itemSpacingDp.dp))
+                            androidx.compose.material3.NavigationDrawerItem(
+                                modifier = minH,
+                                colors = colors,
+                                selected = i == selected,
+                                onClick = { pick(i) },
+                                icon = { iconOf(i) },
+                                label = { Box(Modifier.padding(top = padDp(pad.top), bottom = padDp(pad.bottom))) { labelOf(i) } },
+                                shape = shape ?: androidx.compose.foundation.shape.CircleShape,
+                            )
+                        }
+                    }
+                }
+            }
+            else -> {
+                val itemColors =
+                    androidx.compose.material3.NavigationRailItemDefaults.colors(
+                        selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
+                        selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
+                        indicatorColor = indicatorColor,
+                    )
+                androidx.compose.material3.NavigationRail(m) {
+                    entries.indices.forEach { i ->
+                        if (i > 0 && spec.itemSpacingDp > 0f) androidx.compose.foundation.layout.Spacer(Modifier.height(spec.itemSpacingDp.dp))
+                        androidx.compose.material3.NavigationRailItem(
+                            modifier = minH,
+                            colors = itemColors,
+                            selected = i == selected,
+                            onClick = { pick(i) },
+                            icon = { iconOf(i) },
+                            label = { labelOf(i) },
+                        )
+                    }
                 }
             }
         }

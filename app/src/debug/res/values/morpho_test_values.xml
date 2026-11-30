@@ -18,4 +18,7 @@
         <item name="android:textStyle">bold|italic</item>
         <item name="android:textAllCaps">true</item>
     </style>
+    <style name="Widget.MorphoTest.Indicator" parent="">
+        <item name="android:color">#FF0000FF</item>
+    </style>
 </resources>

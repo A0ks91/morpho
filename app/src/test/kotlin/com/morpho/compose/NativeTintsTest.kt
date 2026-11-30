@@ -219,4 +219,20 @@ class NativeTintsTest {
         assertEquals(32f, r.itemIconSizeDp, 0.01f)
         assertEquals(60f, r.itemMinHeightDp, 0.01f)
     }
+
+    @Test fun navItemLooseEndsAreMapped() {
+        val nv = inner(spec("NavigationView", mapOf("menuItems" to "A,B", "headerLayout" to "@layout/h", "itemActiveIndicatorStyle" to "@style/S", "itemPaddingTop" to "3dp", "itemPaddingBottom" to "4dp", "itemHorizontalPadding" to "5dp", "itemVerticalPadding" to "9dp", "itemRippleColor" to "#112233", "itemShapeAppearance" to "@style/Sh", "itemMaxLines" to 2, "itemSpacing" to "7dp"))) as NativeSpec.Rail
+        assertEquals("@layout/h", nv.headerLayout)
+        assertEquals("@style/S", nv.indicatorStyle)
+        assertEquals(3f, nv.itemPaddingDp.top, 0.01f)
+        assertEquals(4f, nv.itemPaddingDp.bottom, 0.01f)
+        assertEquals(5f, nv.itemPaddingDp.start, 0.01f)
+        assertEquals("#112233", nv.tints["ripple"])
+        assertEquals("@style/Sh", nv.itemShape)
+        assertEquals(2, nv.itemMaxLines)
+        assertEquals(7f, nv.itemSpacingDp, 0.01f)
+        val v = inner(spec("NavigationView", mapOf("itemVerticalPadding" to "9dp"))) as NativeSpec.Rail
+        assertEquals(9f, v.itemPaddingDp.top, 0.01f)
+        assertEquals(9f, v.itemPaddingDp.bottom, 0.01f)
+    }
 }
