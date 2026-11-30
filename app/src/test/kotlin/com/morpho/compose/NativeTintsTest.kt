@@ -305,4 +305,13 @@ class NativeTintsTest {
         assertEquals("mini", f.sizeKind)
         assertEquals(72f, f.customSizeDp, 0f)
     }
+
+    @Test fun bottomAppBarFabAttrsReachTheSpec() {
+        val b = inner(spec("BottomAppBar", mapOf("fabAlignmentMode" to "end", "fabCradleMargin" to "9dp", "fabAlignmentModeEndMargin" to "20dp", "fabCradleVerticalOffset" to "4dp", "fabAnchorMode" to "embed"))) as NativeSpec.AppBar
+        assertEquals("end", b.fabAlignment)
+        assertEquals(9f, b.fabCradleMarginDp, 0f)
+        assertEquals(20f, b.fabEndMarginDp, 0f)
+        assertEquals(4f, b.fabCradleVerticalOffsetDp, 0f)
+        assertEquals("embed", b.fabAnchorMode)
+    }
 }

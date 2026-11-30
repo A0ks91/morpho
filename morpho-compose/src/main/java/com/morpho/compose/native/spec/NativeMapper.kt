@@ -746,6 +746,11 @@ public object NativeMapper {
                     appearances = mapOf("title" to "titleTextAppearance", "subtitle" to "subtitleTextAppearance").mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     titleCentered = flag("titleCentered"),
                     subtitleCentered = flag("subtitleCentered"),
+                    fabAlignment = if (node.type == "BottomAppBar") a["fabAlignmentMode"]?.toString()?.trim()?.lowercase()?.let { if (it == "1" || it == "end") "end" else if (it == "0" || it == "center") "center" else "" }.orEmpty() else "",
+                    fabEndMarginDp = if (a["fabAlignmentModeEndMargin"] == null) -1f else dp(a["fabAlignmentModeEndMargin"]),
+                    fabCradleMarginDp = if (a["fabCradleMargin"] == null) -1f else dp(a["fabCradleMargin"]),
+                    fabCradleVerticalOffsetDp = if (a["fabCradleVerticalOffset"] == null) 0f else dp(a["fabCradleVerticalOffset"]),
+                    fabAnchorMode = a["fabAnchorMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                     titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
                     contentInsetDp =
                         insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight").let { i ->

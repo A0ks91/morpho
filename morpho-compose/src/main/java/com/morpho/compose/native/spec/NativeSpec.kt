@@ -582,6 +582,13 @@ public sealed interface NativeSpec {
         /** `titleMarginStart/End/Top/Bottom` and `contentInsetStart/End/Left/Right` in dp; -1 = not set (the bar's own spacing). */
         val titleMarginDp: Insets4 = Insets4(),
         val contentInsetDp: Insets4 = Insets4(),
+        /** BottomAppBar `fabAlignmentMode`: "center", "end" or empty (no cradle). */
+        val fabAlignment: String = "",
+        val fabEndMarginDp: Float = -1f,
+        val fabCradleMarginDp: Float = -1f,
+        val fabCradleVerticalOffsetDp: Float = 0f,
+        /** `fabAnchorMode`: "cradle" (default) or "embed" (the FAB sits inside the bar, so no notch). */
+        val fabAnchorMode: String = "",
     ) : NativeSpec
 
     /** Four optional dp values (start, top, end, bottom); -1 means not set. */

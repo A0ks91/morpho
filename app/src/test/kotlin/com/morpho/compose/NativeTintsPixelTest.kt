@@ -1,5 +1,11 @@
 package com.morpho.compose
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getBoundsInRoot
 import com.morpho.core.parser.LayoutNode
@@ -434,4 +440,24 @@ class NativeTintsPixelTest {
     @Test fun fabLargeIsBigger() { org.junit.Assert.assertEquals(96f, fabWidth(mapOf("fabSize" to "large")), 1f) }
 
     @Test fun fabCustomSizeWins() { org.junit.Assert.assertEquals(72f, fabWidth(mapOf("fabSize" to "mini", "fabCustomSize" to "72dp")), 1f) }
+
+    /** Pixels at the top edge of a 300dp-wide BottomAppBar drawn over red: where the cradle is cut, red shows through. */
+    private fun barTopIsRed(attrs: Map<String, Any>, xDp: Int): Boolean {
+        val s = NativeMapper.map(LayoutNode(type = "BottomAppBar", attributes = attrs + mapOf("title" to "T")))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(300.dp).background(androidx.compose.ui.graphics.Color.Red)) { MorphoNative(s, androidx.compose.ui.Modifier.fillMaxWidth()) } }
+        rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val bm = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(bm))
+        val c = bm.getPixel((xDp * rule.activity.resources.displayMetrics.density).toInt(), 2)
+        return android.graphics.Color.red(c) > 230 && android.graphics.Color.green(c) < 30 && android.graphics.Color.blue(c) < 30
+    }
+
+    @Test fun bottomBarCradleIsCutAtTheCentre() { assertTrue(barTopIsRed(mapOf("fabAlignmentMode" to "center"), 150)) }
+
+    @Test fun bottomBarHasNoCutAwayFromTheCentre() { assertTrue(!barTopIsRed(mapOf("fabAlignmentMode" to "center"), 20)) }
+
+    @Test fun bottomBarCradleMovesToTheEnd() { assertTrue(barTopIsRed(mapOf("fabAlignmentMode" to "end"), 300 - 16 - 28)) }
+
+    @Test fun bottomBarWithoutFabModeIsSolid() { assertTrue(!barTopIsRed(emptyMap(), 150)) }
 }

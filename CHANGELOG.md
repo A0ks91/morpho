@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+BottomAppBar draws the FAB cradle (fabAlignmentMode, fabCradleMargin, fabCradleVerticalOffset, fabAlignmentModeEndMargin, fabAnchorMode).
 FloatingActionButton fabSize (mini, normal, large) and fabCustomSize.
 Card contentPadding* and toolbar contentInsetStartWithNavigation / contentInsetEndWithActions.
 TextInputLayout error icon, its tint and description, error accessibility label, cursorErrorColor.

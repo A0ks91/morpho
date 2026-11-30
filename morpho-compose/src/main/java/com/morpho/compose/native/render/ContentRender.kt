@@ -90,7 +90,25 @@ internal fun RenderAppBar(
     val inset = spec.contentInsetDp
     val tm = spec.titleMarginDp
     fun v(x: Float, d: Float) = (if (x >= 0f) x else d).dp
-    androidx.compose.material3.Surface(m, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val notch = spec.bottom && spec.fabAlignment.isNotEmpty() && spec.fabAnchorMode != "embed"
+    val barShape: androidx.compose.ui.graphics.Shape =
+        if (!notch) {
+            androidx.compose.ui.graphics.RectangleShape
+        } else {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            // Material: the cradle is the 56dp FAB's circle plus fabCradleMargin (5dp), centred on the top edge unless fabCradleVerticalOffset moves it.
+            val radius = with(d) { (28f + (if (spec.fabCradleMarginDp >= 0f) spec.fabCradleMarginDp else 5f)).dp.toPx() }
+            val endMargin = with(d) { (if (spec.fabEndMarginDp >= 0f) spec.fabEndMarginDp else 16f).dp.toPx() }
+            val offset = with(d) { spec.fabCradleVerticalOffsetDp.dp.toPx() }
+            androidx.compose.foundation.shape.GenericShape { size, _ ->
+                val cx = if (spec.fabAlignment == "end") (if (rtl) endMargin + with(d) { 28.dp.toPx() } else size.width - endMargin - with(d) { 28.dp.toPx() }) else size.width / 2f
+                val rect = androidx.compose.ui.graphics.Path().apply { addRect(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height)) }
+                val hole = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(cx - radius, offset - radius, cx + radius, offset + radius)) }
+                addPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, rect, hole))
+            }
+        }
+    androidx.compose.material3.Surface(m, shape = barShape, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
         Row(
             Modifier.fillMaxWidth().padding(start = v(inset.start, 16f), end = v(inset.end, 16f), top = 12.dp, bottom = 12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
