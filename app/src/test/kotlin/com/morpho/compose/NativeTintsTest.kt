@@ -148,4 +148,14 @@ class NativeTintsTest {
         val h = rule.onNodeWithText(text).fetchSemanticsNode().size.height
         assertTrue("text height $h fits the 50dp box (density 1)", h <= 50 * 2)
     }
+
+    @Test fun backgroundTintColoursACardThatHasNoOtherBackground() {
+        val card = (spec("MaterialCardView", mapOf("backgroundTint" to "#336699")) as NativeSpec.Styled).style
+        assertEquals(0xFF336699.toInt(), card.backgroundArgb)
+        // A card that sets its own colour keeps it; a plain view without a background has nothing to tint, as on Android.
+        val own = (spec("MaterialCardView", mapOf("cardBackgroundColor" to "#112233", "backgroundTint" to "#336699")) as NativeSpec.Styled).style
+        assertEquals(0xFF112233.toInt(), own.backgroundArgb)
+        val plain = (spec("TextView", mapOf("text" to "x", "backgroundTint" to "#336699")) as NativeSpec.Styled).style
+        assertEquals(null, plain.backgroundArgb)
+    }
 }

@@ -23,7 +23,7 @@ public object NativeMapper {
             NativeSpec.Style(
                 backgroundArgb =
                     color(a["background"])
-                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") color(a["cardBackgroundColor"]) else null,
+                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") color(a["cardBackgroundColor"]) ?: color(a["backgroundTint"]) else null,
                 alpha = (a["alpha"] as? Number)?.toFloat() ?: (a["alpha"] as? String)?.toFloatOrNull() ?: 1f,
                 visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
                 fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
@@ -45,7 +45,7 @@ public object NativeMapper {
                         } else {
                             0f
                         },
-                backgroundRef = ref(a["background"]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(a["cardBackgroundColor"]) else null,
+                backgroundRef = ref(a["background"]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(a["cardBackgroundColor"]) ?: ref(a["backgroundTint"]) else null,
                 cornerFamily = a["cornerFamily"]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
                 cornerSizesDp = cornerSizes(a),
                 shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
