@@ -135,6 +135,9 @@ private fun TextCore(
     spec: NativeSpec.Text,
     m: Modifier,
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val family = remember(spec.fontFamily) { fontFamilyFor(ctx, spec.fontFamily) }
+    val typeface = remember(spec.fontFamily) { typefaceFor(ctx, spec.fontFamily) }
     Text(
         text = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) },
         modifier = m,
@@ -147,8 +150,8 @@ private fun TextCore(
         maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
         minLines = if (spec.minLines > 0) minOf(spec.minLines, if (spec.maxLines > 0) spec.maxLines else spec.minLines) else 1,
         textAlign = textAlignmentFor(spec.textAlignment) ?: textAlignFor(spec.gravity),
-        fontFamily = fontFamilyFor(spec.fontFamily),
-        lineHeight = lineHeightFor(spec),
+        fontFamily = family,
+        lineHeight = lineHeightFor(spec, typeface, androidx.compose.material3.LocalTextStyle.current.fontSize),
         style =
             if (spec.shadowArgb != null && spec.shadowRadius > 0f) {
                 androidx.compose.ui.text.TextStyle(
@@ -204,23 +207,68 @@ internal fun textAlignmentFor(name: String): androidx.compose.ui.text.style.Text
         else -> null
     }
 
-internal fun fontFamilyFor(name: String): androidx.compose.ui.text.font.FontFamily? =
-    when (name) {
-        "sans-serif", "sans-serif-medium", "sans-serif-light", "sans-serif-condensed" -> androidx.compose.ui.text.font.FontFamily.SansSerif
-        "serif" -> androidx.compose.ui.text.font.FontFamily.Serif
-        "monospace" -> androidx.compose.ui.text.font.FontFamily.Monospace
-        "casual", "cursive" -> androidx.compose.ui.text.font.FontFamily.Cursive
-        else -> null
-    }
-
 /**
- * Android line height is the font's own line height times `lineSpacingMultiplier` plus `lineSpacingExtra`. Compose has no
- * font metrics at this point, so the font line height is taken as 1.2 times the text size (14sp when unset): close, not exact.
+ * The font for a `fontFamily` value. The four basic families map straight to Compose's. Any other name goes to Android:
+ * `@font/name` (a font file or an XML font family in res/font) is loaded through ResourcesCompat, and system names such as
+ * `sans-serif-medium`, `sans-serif-light` or `sans-serif-condensed` through Typeface.create, so the real weight is kept.
+ * Null when the font cannot be found (the default font stays).
  */
-internal fun lineHeightFor(spec: NativeSpec.Text): androidx.compose.ui.unit.TextUnit {
+@com.morpho.annot.MorphoInternalApi public fun fontFamilyFor(
+    ctx: android.content.Context,
+    name: String,
+): androidx.compose.ui.text.font.FontFamily? {
+    if (name.isEmpty()) return null
+    when (name.lowercase()) {
+        "sans-serif" -> return androidx.compose.ui.text.font.FontFamily.SansSerif
+        "serif" -> return androidx.compose.ui.text.font.FontFamily.Serif
+        "monospace" -> return androidx.compose.ui.text.font.FontFamily.Monospace
+        "casual", "cursive" -> return androidx.compose.ui.text.font.FontFamily.Cursive
+    }
+    return typefaceFor(ctx, name)?.let { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(it)) }
+}
+
+/** The Android typeface behind a `fontFamily` value, or null for none or an unknown resource. */
+@com.morpho.annot.MorphoInternalApi public fun typefaceFor(
+    ctx: android.content.Context,
+    name: String,
+): android.graphics.Typeface? {
+    if (name.isEmpty()) return null
+    if (name.startsWith("@")) {
+        val id = com.morpho.core.render.MorphoResources.idOf(ctx, name, "font")
+        return if (id == 0) null else runCatching { androidx.core.content.res.ResourcesCompat.getFont(ctx, id) }.getOrNull()
+    }
+    return android.graphics.Typeface.create(name, android.graphics.Typeface.NORMAL)
+}
+
+/** Android's line height: the font's own height (descent minus ascent) times `lineSpacingMultiplier`, plus `lineSpacingExtra`. */
+@com.morpho.annot.MorphoInternalApi public fun lineHeightPx(
+    ascent: Float,
+    descent: Float,
+    multiplier: Float,
+    extraPx: Float,
+): Float = (descent - ascent) * (if (multiplier > 0f) multiplier else 1f) + extraPx
+
+/** The line height for [spec] from the real font metrics at the real text size, or Unspecified when no line spacing is set. */
+@Composable
+internal fun lineHeightFor(
+    spec: NativeSpec.Text,
+    typeface: android.graphics.Typeface?,
+    fallbackSize: androidx.compose.ui.unit.TextUnit,
+): androidx.compose.ui.unit.TextUnit {
     if (spec.lineSpacingExtraSp == 0f && spec.lineSpacingMultiplier == 0f) return androidx.compose.ui.unit.TextUnit.Unspecified
-    val base = (spec.sizeSp ?: 14f) * 1.2f
-    return (base * (if (spec.lineSpacingMultiplier > 0f) spec.lineSpacingMultiplier else 1f) + spec.lineSpacingExtraSp).sp
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    return remember(spec.sizeSp, spec.lineSpacingExtraSp, spec.lineSpacingMultiplier, typeface, density, fallbackSize) {
+        with(density) {
+            val size = spec.sizeSp?.sp ?: fallbackSize
+            val paint =
+                android.graphics.Paint().also {
+                    it.textSize = size.toPx()
+                    if (typeface != null) it.typeface = typeface
+                }
+            val fm = paint.fontMetrics
+            lineHeightPx(fm.ascent, fm.descent, spec.lineSpacingMultiplier, spec.lineSpacingExtraSp.sp.toPx()).toSp()
+        }
+    }
 }
 
 internal fun contentScaleFor(name: String): androidx.compose.ui.layout.ContentScale =

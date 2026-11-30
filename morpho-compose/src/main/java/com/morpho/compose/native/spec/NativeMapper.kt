@@ -441,7 +441,7 @@ public object NativeMapper {
                     allCaps = flag("textAllCaps"),
                     letterSpacing = dp(a["letterSpacing"]),
                     ellipsize = a["ellipsize"]?.toString()?.trim()?.lowercase() in setOf("end", "start", "middle", "marquee"),
-                    fontFamily = a["fontFamily"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    fontFamily = a["fontFamily"]?.toString()?.trim().orEmpty(),
                     lineSpacingExtraSp = dp(a["lineSpacingExtra"]),
                     lineSpacingMultiplier = (a["lineSpacingMultiplier"] as? Number)?.toFloat() ?: a["lineSpacingMultiplier"]?.toString()?.toFloatOrNull() ?: 0f,
                     shadowArgb = color(a["shadowColor"]),

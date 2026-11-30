@@ -205,6 +205,18 @@ class NativeMapperTest {
         assertEquals(0xff00ff00.toInt(), f.hintArgb)
     }
 
+    @Test fun fontsAndLineHeightUseRealValues() {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        // Android line height is (descent - ascent) * multiplier + extra.
+        assertEquals(30f, com.morpho.compose.nativeui.lineHeightPx(-12f, 4f, 1.5f, 6f), 0.001f)
+        assertEquals(20f, com.morpho.compose.nativeui.lineHeightPx(-15f, 5f, 0f, 0f), 0.001f)
+        // A font resource that does not exist keeps the default; a system name gives a real typeface; a basic family needs none.
+        assertEquals(null, com.morpho.compose.nativeui.typefaceFor(ctx, "@font/nope"))
+        assertTrue(com.morpho.compose.nativeui.typefaceFor(ctx, "sans-serif-medium") != null)
+        assertTrue(com.morpho.compose.nativeui.fontFamilyFor(ctx, "serif") != null)
+        assertEquals(null, com.morpho.compose.nativeui.fontFamilyFor(ctx, ""))
+    }
+
     @Test fun fabKeepsItsIconName() {
         val spec = map("""{"type":"LinearLayout","children":[
             {"type":"FloatingActionButton","attributes":{"srcCompat":"@drawable/ic_add"}},
