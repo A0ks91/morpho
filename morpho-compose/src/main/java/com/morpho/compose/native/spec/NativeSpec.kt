@@ -222,6 +222,11 @@ public sealed interface NativeSpec {
         val scrollable: Boolean = false,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        /** `tabIndicatorHeight` (dp, 0 = default), `tabIndicatorFullWidth` (indicator spans the tab), `tabMinWidth` (dp), `tabPadding*` (dp per side). */
+        val indicatorHeightDp: Float = 0f,
+        val indicatorFullWidth: Boolean = false,
+        val tabMinWidthDp: Float = 0f,
+        val tabPadding: Insets = Insets(),
     ) : NativeSpec
 
     public data class Divider(

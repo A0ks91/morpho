@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -963,14 +964,30 @@ internal fun RenderTabs(
     var selected by remember(spec) { mutableStateOf(spec.selected) }
     val t = rememberTints(spec.tints)
     val indicator: @Composable androidx.compose.material3.TabIndicatorScope.() -> Unit = {
-        androidx.compose.material3.TabRowDefaults.PrimaryIndicator(
-            Modifier.tabIndicatorOffset(selected),
-            color = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary,
-        )
+        val color = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
+        if (spec.indicatorFullWidth) {
+            androidx.compose.material3.TabRowDefaults.SecondaryIndicator(
+                Modifier.tabIndicatorOffset(selected),
+                height = if (spec.indicatorHeightDp > 0f) spec.indicatorHeightDp.dp else 2.dp,
+                color = color,
+            )
+        } else {
+            androidx.compose.material3.TabRowDefaults.PrimaryIndicator(
+                Modifier.tabIndicatorOffset(selected),
+                height = if (spec.indicatorHeightDp > 0f) spec.indicatorHeightDp.dp else 3.dp,
+                color = color,
+            )
+        }
     }
+    val customIndicator = t.containsKey("indicator") || spec.indicatorHeightDp > 0f || spec.indicatorFullWidth
+    val container = t["container"] ?: androidx.compose.material3.TabRowDefaults.primaryContainerColor
+    var tabMod: Modifier = Modifier
+    if (spec.tabMinWidthDp > 0f) tabMod = tabMod.widthIn(min = spec.tabMinWidthDp.dp)
+    if (spec.tabPadding != NativeSpec.Insets()) tabMod = tabMod.insets(spec.tabPadding)
     val tabs: @Composable () -> Unit = {
         spec.tabs.forEachIndexed { i, label ->
             androidx.compose.material3.Tab(
+                modifier = tabMod,
                 selectedContentColor = t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current,
                 unselectedContentColor = t["text"] ?: t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current,
                 selected = i == selected,
@@ -983,15 +1000,15 @@ internal fun RenderTabs(
         }
     }
     if (spec.scrollable) {
-        if (t.containsKey("indicator")) {
-            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, edgePadding = 16.dp, indicator = indicator, tabs = tabs)
+        if (customIndicator) {
+            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, edgePadding = 16.dp, indicator = indicator, tabs = tabs)
         } else {
-            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, edgePadding = 16.dp, tabs = tabs)
+            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, edgePadding = 16.dp, tabs = tabs)
         }
-    } else if (t.containsKey("indicator")) {
-        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, indicator = indicator, tabs = tabs)
+    } else if (customIndicator) {
+        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, indicator = indicator, tabs = tabs)
     } else {
-        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, tabs = tabs)
+        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, tabs = tabs)
     }
 }
 

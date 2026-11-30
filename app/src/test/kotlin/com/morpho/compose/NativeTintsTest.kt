@@ -114,4 +114,10 @@ class NativeTintsTest {
         // A button keeps its own tap and tint: the flags build no style.
         assertTrue(spec("Button", mapOf("text" to "b", "clickable" to "true", "backgroundTint" to "#00FF00")) is NativeSpec.Button)
     }
+
+    @Test fun tabAttrsReachTheSpec() {
+        val x = inner(spec("TabLayout", mapOf("tabs" to "a,b", "tabIndicatorHeight" to "6dp", "tabIndicatorFullWidth" to "true", "tabMinWidth" to "90dp", "tabPadding" to "4dp", "tabPaddingTop" to "10dp", "tabBackground" to "#112233"))) as NativeSpec.Tabs
+        assertEquals(6f, x.indicatorHeightDp); assertTrue(x.indicatorFullWidth); assertEquals(90f, x.tabMinWidthDp)
+        assertEquals(4f, x.tabPadding.left); assertEquals(10f, x.tabPadding.top); assertEquals("#112233", x.tints["container"])
+    }
 }

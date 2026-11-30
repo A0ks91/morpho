@@ -74,4 +74,9 @@ class NativeTintsPixelTest {
         val f = painted("""{"type":"TextView","attributes":{"text":" ","background":"#0000FF","foreground":"#FFFF0000"},"layoutParams":{"width":"50dp","height":"50dp"}}""", 0xFFFF0000.toInt())
         assertTrue(f.toString(), f.values.all { it })
     }
+
+    @Test fun tabBackgroundPaintsTheRow() {
+        val r = painted("""{"type":"TabLayout","attributes":{"tabs":"a,b","tabBackground":"#123456"},"layoutParams":{"width":"200dp"}}""", 0xFF123456.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
 }

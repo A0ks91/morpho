@@ -154,6 +154,14 @@ public object NativeMapper {
      * Every attribute [NativeSpec.Style] reads. A node with none of them would build the default style, so the
      * style object is not built at all: most nodes in a screen set only a type, text and size.
      */
+    /** `tabPadding` for all sides, overridden per side by `tabPaddingStart/Top/End/Bottom`. */
+    private fun tabPadding(a: Map<String, Any?>): NativeSpec.Insets {
+        val all = dp(a["tabPadding"])
+        fun side(k: String) = if (a[k] != null) dp(a[k]) else all
+        val i = NativeSpec.Insets(left = side("tabPaddingStart"), top = side("tabPaddingTop"), right = side("tabPaddingEnd"), bottom = side("tabPaddingBottom"))
+        return if (i == NativeSpec.Insets()) ZERO_INSETS else i
+    }
+
     private fun flag(v: Any?): Boolean = v == true || v?.toString()?.trim()?.lowercase() == "true"
 
     /** Types that already handle their own tap and tint: the button family, chips, FABs and Material cards. */
@@ -798,7 +806,11 @@ public object NativeMapper {
                     action = node.interaction?.get("onItemSelected")?.action,
                     paddingDp = pad,
                     scrollable = a["tabMode"] == "scrollable",
-                    tints = tints(a, "tabTextColor" to "text", "tabSelectedTextColor" to "selectedText", "tabIndicatorColor" to "indicator", "tabIconTint" to "text"),
+                    tints = tints(a, "tabTextColor" to "text", "tabSelectedTextColor" to "selectedText", "tabIndicatorColor" to "indicator", "tabIconTint" to "text", "tabBackground" to "container"),
+                    indicatorHeightDp = dp(a["tabIndicatorHeight"]),
+                    indicatorFullWidth = flag(a["tabIndicatorFullWidth"]),
+                    tabMinWidthDp = dp(a["tabMinWidth"]),
+                    tabPadding = tabPadding(a),
                 )
             }
             "MaterialDivider" ->
