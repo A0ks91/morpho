@@ -299,4 +299,10 @@ class NativeTintsTest {
         val off = inner(spec("MaterialToolbar", mapOf("contentInsetStart" to "4dp", "contentInsetStartWithNavigation" to "20dp"))) as NativeSpec.AppBar
         assertEquals(4f, off.contentInsetDp.start, 0f)
     }
+
+    @Test fun fabSizeAttrsReachTheSpec() {
+        val f = inner(spec("FloatingActionButton", mapOf("fabSize" to "mini", "fabCustomSize" to "72dp"))) as NativeSpec.Fab
+        assertEquals("mini", f.sizeKind)
+        assertEquals(72f, f.customSizeDp, 0f)
+    }
 }

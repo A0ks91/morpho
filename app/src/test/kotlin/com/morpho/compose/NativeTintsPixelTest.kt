@@ -1,5 +1,6 @@
 package com.morpho.compose
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.getBoundsInRoot
 import com.morpho.core.parser.LayoutNode
 import android.graphics.Bitmap
@@ -417,4 +418,20 @@ class NativeTintsPixelTest {
         val b = rule.onNodeWithText("Hello").getBoundsInRoot()
         assertTrue(b.left.value >= 29f && b.top.value >= 29f)
     }
+
+    private fun fabWidth(attrs: Map<String, Any>): Float {
+        val s = NativeMapper.map(LayoutNode(type = "FloatingActionButton", attributes = attrs))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.testTag("fabbox")) { MorphoNative(s, androidx.compose.ui.Modifier) } } }
+        rule.waitForIdle()
+        val b = rule.onNode(androidx.compose.ui.test.hasTestTag("fabbox")).getBoundsInRoot()
+        return (b.right - b.left).value
+    }
+
+    @Test fun fabNormalIs56dp() { org.junit.Assert.assertEquals(56f, fabWidth(emptyMap()), 1f) }
+
+    @Test fun fabMiniIsSmaller() { org.junit.Assert.assertEquals(48f, fabWidth(mapOf("fabSize" to "mini")), 1f) }
+
+    @Test fun fabLargeIsBigger() { org.junit.Assert.assertEquals(96f, fabWidth(mapOf("fabSize" to "large")), 1f) }
+
+    @Test fun fabCustomSizeWins() { org.junit.Assert.assertEquals(72f, fabWidth(mapOf("fabSize" to "mini", "fabCustomSize" to "72dp")), 1f) }
 }

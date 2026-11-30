@@ -962,6 +962,8 @@ public object NativeMapper {
                     node.interaction?.get("onClick")?.action,
                     pad,
                     iconName = (a["src"] ?: a["srcCompat"] ?: a["icon"])?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty(),
+                    sizeKind = (a["fabSize"] ?: a["size"])?.toString()?.trim()?.lowercase().orEmpty(),
+                    customSizeDp = if (a["fabCustomSize"] == null) -1f else dp(a["fabCustomSize"]),
                 )
             "ViewPager2", "ViewPager" ->
                 NativeSpec.Pager(kids(), swipeEnabled = a["userInputEnabled"]?.toString() != "false", paddingDp = pad)

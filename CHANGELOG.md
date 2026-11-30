@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+FloatingActionButton fabSize (mini, normal, large) and fabCustomSize.
 Card contentPadding* and toolbar contentInsetStartWithNavigation / contentInsetEndWithActions.
 TextInputLayout error icon, its tint and description, error accessibility label, cursorErrorColor.
 CollapsingToolbarLayout draws its expanded title with gravity, margins, size, colour and text appearance.

@@ -537,6 +537,10 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
         /** `src` / `srcCompat` / `icon` drawable, same format as [Image.drawableName]; empty = none. */
         val iconName: String = "",
+        /** `fabSize` / `size`: mini, normal, large or auto (empty = normal). */
+        val sizeKind: String = "",
+        /** `fabCustomSize` in dp; -1 = not set. Wins over [sizeKind]. */
+        val customSizeDp: Float = -1f,
     ) : NativeSpec
 
     /** ViewPager2: swipeable pages, only the visible page is composed. */

@@ -166,8 +166,16 @@ internal fun RenderFab(
         )
     }
     if (spec.text.isEmpty()) {
-        androidx.compose.material3.FloatingActionButton(onClick = { spec.action?.let(onAction) }, modifier = m) {
-            if (iconRes != 0) icon() else Text("+")
+        val body: @Composable () -> Unit = { if (iconRes != 0) icon() else Text("+") }
+        val click = { spec.action?.let(onAction); Unit }
+        if (spec.customSizeDp > 0f) {
+            androidx.compose.material3.FloatingActionButton(onClick = click, modifier = m.size(spec.customSizeDp.dp), content = body)
+        } else if (spec.sizeKind == "mini") {
+            androidx.compose.material3.SmallFloatingActionButton(onClick = click, modifier = m, content = body)
+        } else if (spec.sizeKind == "large") {
+            androidx.compose.material3.LargeFloatingActionButton(onClick = click, modifier = m, content = body)
+        } else {
+            androidx.compose.material3.FloatingActionButton(onClick = click, modifier = m, content = body)
         }
     } else {
         androidx.compose.material3.ExtendedFloatingActionButton(
