@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -142,12 +144,35 @@ private fun TextCore(
     spec: NativeSpec.Text,
     m: Modifier,
 ) {
+    if (spec.selectable) {
+        androidx.compose.foundation.text.selection.SelectionContainer { TextCoreBody(spec, m) }
+    } else {
+        TextCoreBody(spec, m)
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun TextCoreBody(
+    spec: NativeSpec.Text,
+    m: Modifier,
+) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val family = remember(spec.fontFamily) { fontFamilyFor(ctx, spec.fontFamily) }
     val typeface = remember(spec.fontFamily) { typefaceFor(ctx, spec.fontFamily) }
     Text(
         text = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) },
-        modifier = m,
+        modifier = if (spec.minEms > 0 || spec.maxEms > 0) m.emWidth(spec) else m,
+        autoSize =
+            if (spec.autoSize) {
+                androidx.compose.foundation.text.TextAutoSize.StepBased(
+                    minFontSize = (if (spec.autoSizeMinSp > 0f) spec.autoSizeMinSp else 12f).sp,
+                    maxFontSize = (if (spec.autoSizeMaxSp > 0f) spec.autoSizeMaxSp else 112f).sp,
+                    stepSize = (if (spec.autoSizeStepSp > 0f) spec.autoSizeStepSp else 1f).sp,
+                )
+            } else {
+                null
+            },
         letterSpacing = if (spec.letterSpacing != 0f) spec.letterSpacing.em else androidx.compose.ui.unit.TextUnit.Unspecified,
         overflow = if (spec.ellipsize) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
         color = spec.colorArgb?.let { Color(it) } ?: Color.Unspecified,
@@ -156,9 +181,9 @@ private fun TextCore(
         fontStyle = if (spec.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
         maxLines = if (spec.maxLines > 0) spec.maxLines else Int.MAX_VALUE,
         minLines = if (spec.minLines > 0) minOf(spec.minLines, if (spec.maxLines > 0) spec.maxLines else spec.minLines) else 1,
-        textAlign = textAlignmentFor(spec.textAlignment) ?: textAlignFor(spec.gravity),
+        textAlign = textAlignmentFor(spec.textAlignment) ?: if (spec.justify && spec.gravity.isEmpty()) androidx.compose.ui.text.style.TextAlign.Justify else textAlignFor(spec.gravity),
         fontFamily = family,
-        lineHeight = lineHeightFor(spec, typeface, androidx.compose.material3.LocalTextStyle.current.fontSize),
+        lineHeight = if (spec.lineHeightSp > 0f) spec.lineHeightSp.sp else lineHeightFor(spec, typeface, androidx.compose.material3.LocalTextStyle.current.fontSize),
         style =
             if (spec.shadowArgb != null && spec.shadowRadius > 0f) {
                 androidx.compose.ui.text.TextStyle(
@@ -166,7 +191,21 @@ private fun TextCore(
                 )
             } else {
                 androidx.compose.ui.text.TextStyle.Default
+            }.let { base ->
+                if (spec.textScaleX != 1f) base.copy(textGeometricTransform = androidx.compose.ui.text.style.TextGeometricTransform(scaleX = spec.textScaleX)) else base
             },
+    )
+}
+
+/** `minEms` and `maxEms`: one em is the text size, so the limits follow the size the text is drawn at. */
+@Composable
+private fun Modifier.emWidth(spec: NativeSpec.Text): Modifier {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val size = spec.sizeSp?.sp ?: androidx.compose.material3.LocalTextStyle.current.fontSize
+    val em = with(density) { if (size.isSpecified) size.toDp() else 14.dp }
+    return widthIn(
+        min = if (spec.minEms > 0) em * spec.minEms else androidx.compose.ui.unit.Dp.Unspecified,
+        max = if (spec.maxEms > 0) em * spec.maxEms else androidx.compose.ui.unit.Dp.Unspecified,
     )
 }
 

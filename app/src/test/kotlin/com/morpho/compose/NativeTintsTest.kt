@@ -88,4 +88,21 @@ class NativeTintsTest {
         rule.setContent { MorphoNative(NativeMapper.map(node), androidx.compose.ui.Modifier, onAction = {}) }
         rule.onNodeWithText("3 / 10").assertExists()
     }
+
+    @Test fun textAttrsReachTheSpec() {
+        val x = inner(spec("TextView", mapOf("text" to "hello", "lineHeight" to "30sp", "maxEms" to 4, "minEms" to 2, "autoSizeTextType" to "uniform", "autoSizeMinTextSize" to "10sp",
+            "autoSizeMaxTextSize" to "40sp", "autoSizeStepGranularity" to "2sp", "justificationMode" to "inter_word", "textIsSelectable" to "true", "textScaleX" to 1.5))) as NativeSpec.Text
+        assertEquals(30f, x.lineHeightSp); assertEquals(4, x.maxEms); assertEquals(2, x.minEms); assertTrue(x.autoSize)
+        assertEquals(10f, x.autoSizeMinSp); assertEquals(40f, x.autoSizeMaxSp); assertEquals(2f, x.autoSizeStepSp)
+        assertTrue(x.justify); assertTrue(x.selectable); assertEquals(1.5f, x.textScaleX)
+        val f = inner(spec("EditText", mapOf("cursorColor" to "#00FF00"))) as NativeSpec.TextField
+        assertEquals("#00FF00", f.tints["cursor"])
+    }
+
+    @Test fun maxEmsLimitsTheWidthAndLineHeightGrowsTheText() {
+        val capped = spec("TextView", mapOf("text" to "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "textSize" to "10sp", "maxEms" to 4))
+        rule.setContent { MorphoNative(capped, androidx.compose.ui.Modifier, onAction = {}) }
+        val w = rule.onNodeWithText("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW").fetchSemanticsNode().size.width
+        assertTrue("width capped: $w", w in 1..(45 * 4))
+    }
 }

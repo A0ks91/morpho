@@ -124,6 +124,22 @@ public sealed interface NativeSpec {
         val drawablePaddingDp: Float = 0f,
         /** `autoLink` flags: any of web, email, phone, map, all, joined by `|`; empty = none. Web, email, phone and map addresses become tappable links. */
         val autoLink: String = "",
+        /** `lineHeight` (sp); 0 = not set. Wins over lineSpacingExtra and lineSpacingMultiplier. */
+        val lineHeightSp: Float = 0f,
+        /** `minEms` and `maxEms`: width limits in multiples of the text size; 0 = not set. */
+        val minEms: Int = 0,
+        val maxEms: Int = 0,
+        /** `autoSizeTextType="uniform"` with `autoSizeMinTextSize`, `autoSizeMaxTextSize` and `autoSizeStepGranularity` (sp). */
+        val autoSize: Boolean = false,
+        val autoSizeMinSp: Float = 0f,
+        val autoSizeMaxSp: Float = 0f,
+        val autoSizeStepSp: Float = 0f,
+        /** `justificationMode` inter_word. */
+        val justify: Boolean = false,
+        /** `textIsSelectable`. */
+        val selectable: Boolean = false,
+        /** `textScaleX`; 1 = normal. */
+        val textScaleX: Float = 1f,
     ) : NativeSpec
 
     public data class Button(

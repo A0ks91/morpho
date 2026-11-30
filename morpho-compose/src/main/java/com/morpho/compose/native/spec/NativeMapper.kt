@@ -491,6 +491,16 @@ public object NativeMapper {
                     fontFamily = a["fontFamily"]?.toString()?.trim().orEmpty(),
                     lineSpacingExtraSp = dp(a["lineSpacingExtra"]),
                     lineSpacingMultiplier = (a["lineSpacingMultiplier"] as? Number)?.toFloat() ?: a["lineSpacingMultiplier"]?.toString()?.toFloatOrNull() ?: 0f,
+                    lineHeightSp = dp(a["lineHeight"]),
+                    minEms = dp(a["minEms"]).toInt().coerceAtLeast(0),
+                    maxEms = dp(a["maxEms"]).toInt().coerceAtLeast(0),
+                    autoSize = a["autoSizeTextType"]?.toString()?.trim()?.lowercase() == "uniform",
+                    autoSizeMinSp = dp(a["autoSizeMinTextSize"]),
+                    autoSizeMaxSp = dp(a["autoSizeMaxTextSize"]),
+                    autoSizeStepSp = dp(a["autoSizeStepGranularity"]),
+                    justify = a["justificationMode"]?.toString()?.trim()?.lowercase() == "inter_word",
+                    selectable = flag("textIsSelectable"),
+                    textScaleX = num(a["textScaleX"], 1f),
                     shadowArgb = color(a["shadowColor"]),
                     shadowDx = dp(a["shadowDx"]),
                     shadowDy = dp(a["shadowDy"]),
@@ -543,6 +553,7 @@ public object NativeMapper {
                     maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
                     textArgb = color(a["textColor"]),
                     hintArgb = color(a["textColorHint"]),
+                    tints = tints(a, "cursorColor" to "cursor"),
                 )
             "CheckBox", "AppCompatCheckBox", "MaterialCheckBox", "CheckedTextView", "AppCompatCheckedTextView" ->
                 NativeSpec.CheckBox(
