@@ -2,6 +2,7 @@ package com.morpho.compose
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.morpho.compose.nativeui.MorphoNative
@@ -108,6 +109,29 @@ class NativeInputTabsTest {
         assertTrue(plain.smoothScroll)
         val p = map("""{"type":"ViewPager2","attributes":{"id":"@+id/pager"},"children":[{"type":"TextView","attributes":{"text":"p1"}}]}""") as NativeSpec.Pager
         assertEquals("pager", p.id)
+    }
+
+    @Test fun tabsAutoRefreshMaps() {
+        val t = map("""{"type":"TabLayout","attributes":{"tabs":"A,B","viewPager":"@id/pager","tabsAutoRefresh":true}}""") as NativeSpec.Tabs
+        assertTrue(t.autoRefresh)
+        assertTrue(!(map("""{"type":"TabLayout","attributes":{"tabs":"A,B"}}""") as NativeSpec.Tabs).autoRefresh)
+    }
+
+    @Test fun tabsAutoRefreshFollowsTheLinkedPagerPageCount() {
+        fun layout(pages: Int): String {
+            val pageNodes = (1..pages).joinToString(",") { """{"type":"TextView","attributes":{"text":"P$it"}}""" }
+            return """{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"ViewPager2","attributes":{"id":"pager"},"children":[$pageNodes]},{"type":"TabLayout","attributes":{"tabs":"A,B","viewPager":"@id/pager","tabsAutoRefresh":true}}]}}"""
+        }
+        val json = androidx.compose.runtime.mutableStateOf(layout(3))
+        rule.setContent { MorphoNative(json.value, onAction = {}) }
+        rule.waitForIdle()
+        rule.onNodeWithText("A").assertIsDisplayed()
+        rule.onNodeWithText("Tab 3").assertIsDisplayed()
+        assertTrue(rule.onAllNodesWithText("Tab 4").fetchSemanticsNodes().isEmpty())
+        // A host-driven spec refresh adds a page; the tab row rebuilds from the pager's live count.
+        rule.runOnIdle { json.value = layout(4) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Tab 4").assertIsDisplayed()
     }
 
     @Test fun scrollableTabsStillSelectAndReport() {

@@ -32,13 +32,13 @@ import androidx.compose.ui.Modifier
 @Composable
 internal fun RenderColumn(
     spec: NativeSpec.Column,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
     var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     Column(
-        if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
+        if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier,
         verticalArrangement = vArrangement(spec.gravity),
         horizontalAlignment = hAlign(spec.gravity),
     ) {
@@ -56,13 +56,13 @@ internal fun RenderColumn(
 @Composable
 internal fun RenderRow(
     spec: NativeSpec.Row,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
     var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     Row(
-        if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
+        if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier,
         horizontalArrangement = hArrangement(spec.gravity),
         verticalAlignment = vAlign(spec.gravity),
     ) {
@@ -80,7 +80,7 @@ internal fun RenderRow(
 @Composable
 internal fun RenderConstraintBox(
     spec: NativeSpec.ConstraintBox,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -91,7 +91,7 @@ internal fun RenderConstraintBox(
         }
     androidx.compose.ui.layout.Layout(
         content = { spec.children.forEach { RenderSpec(it.spec, Modifier, onAction) } },
-        modifier = m,
+        modifier = modifier,
     ) { measurables, constraints ->
         val parentW = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
         val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
@@ -127,7 +127,7 @@ internal fun RenderConstraintBox(
 @Composable
 internal fun RenderItemList(
     spec: NativeSpec.ItemList,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val items = LocalMorphoLists.current[spec.listId].orEmpty()
@@ -150,7 +150,7 @@ internal fun RenderItemList(
                     androidx.compose.foundation.lazy.grid.GridCells
                         .Fixed(spec.spans),
                 state = st,
-                modifier = m.scrollbarVGrid(st, spec.spans, spec.scrollbars),
+                modifier = modifier.scrollbarVGrid(st, spec.spans, spec.scrollbars),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
@@ -163,7 +163,7 @@ internal fun RenderItemList(
                     androidx.compose.foundation.lazy.grid.GridCells
                         .Fixed(spec.spans),
                 state = st,
-                modifier = m.scrollbarHGrid(st, spec.spans, spec.scrollbars),
+                modifier = modifier.scrollbarHGrid(st, spec.spans, spec.scrollbars),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
@@ -172,13 +172,13 @@ internal fun RenderItemList(
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
                 androidx.compose.foundation.lazy
-                .LazyColumn(m.scrollbarVLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
             }
         else ->
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
                 androidx.compose.foundation.lazy
-                .LazyRow(m.scrollbarHLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+                .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
             }
     }
 }
@@ -186,14 +186,14 @@ internal fun RenderItemList(
 @Composable
 internal fun RenderHScroll(
     spec: NativeSpec.HScroll,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
     var viewportW by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(
-        m.then(if (sb.inset && sb.horizontalEnabled) Modifier.padding(bottom = 4.dp) else Modifier)
+        modifier.then(if (sb.inset && sb.horizontalEnabled) Modifier.padding(bottom = 4.dp) else Modifier)
             .onSizeChanged { viewportW = it.width }
             .horizontalScroll(st)
             .scrollbarH(st, sb),
@@ -206,7 +206,7 @@ internal fun RenderHScroll(
 @Composable
 internal fun RenderBox(
     spec: NativeSpec.Box,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.coordinator && spec.children.any(::hasCollapsing)) {
@@ -235,7 +235,7 @@ internal fun RenderBox(
         val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
         var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         androidx.compose.runtime.CompositionLocalProvider(LocalCollapse provides st) {
-            Box(if (layoutAnim != null) m.onSizeChanged { animParentSize = it }.nestedScroll(connection) else m.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) {
+            Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it }.nestedScroll(connection) else modifier.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) {
                 spec.children.forEachIndexed { i, child ->
                     if (layoutAnim != null) {
                         LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
@@ -248,7 +248,7 @@ internal fun RenderBox(
     } else {
         val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
         var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-        Box(if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m, contentAlignment = boxAlign(spec.gravity)) {
+        Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier, contentAlignment = boxAlign(spec.gravity)) {
             spec.children.forEachIndexed { i, child ->
                 if (layoutAnim != null) {
                     LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
@@ -284,7 +284,7 @@ private fun hasCollapsing(spec: NativeSpec): Boolean =
 @Composable
 internal fun RenderCollapsingToolbar(
     spec: NativeSpec.CollapsingToolbar,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val st = LocalCollapse.current
@@ -315,7 +315,7 @@ internal fun RenderCollapsingToolbar(
             val h = if (st != null) (full + st.offsetPx).toInt().coerceIn(floor, full) else full
             layout(p.width, h) { p.placeRelative(0, 0) }
         }
-    Box(m.testTag("collapsing-toolbar").then(shrink).androidx_clip(), contentAlignment = boxAlign(spec.gravity)) {
+    Box(modifier.testTag("collapsing-toolbar").then(shrink).androidx_clip(), contentAlignment = boxAlign(spec.gravity)) {
         spec.children.forEachIndexed { i, child ->
             // layout_collapseMode: a pinned child stays put (the shrinking clip keeps it in view); a parallax child drifts up at
             // (1 - multiplier) of the collapse, the same end position Material's top-and-bottom offset of multiplier x collapse gives.
@@ -452,14 +452,14 @@ private fun Modifier.androidx_clip(): Modifier = this.clipToBounds()
 @Composable
 internal fun RenderScroll(
     spec: NativeSpec.Scroll,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
     var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(
-        m.then(if (sb.inset && sb.verticalEnabled) Modifier.padding(end = 4.dp) else Modifier)
+        modifier.then(if (sb.inset && sb.verticalEnabled) Modifier.padding(end = 4.dp) else Modifier)
             .onSizeChanged { viewportH = it.height }
             .verticalScroll(st)
             .scrollbarV(st, sb),
@@ -472,7 +472,7 @@ internal fun RenderScroll(
 @Composable
 internal fun RenderPager(
     spec: NativeSpec.Pager,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.pages.isEmpty()) return
@@ -486,7 +486,7 @@ internal fun RenderPager(
     }
     androidx.compose.foundation.pager.HorizontalPager(
         state = state,
-        modifier = m,
+        modifier = modifier,
         userScrollEnabled = spec.swipeEnabled,
     ) { page -> RenderSpec(spec.pages[page], Modifier, onAction) }
 }
@@ -494,7 +494,7 @@ internal fun RenderPager(
 @Composable
 internal fun RenderTable(
     spec: NativeSpec.Table,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -512,7 +512,7 @@ internal fun RenderTable(
                 }
             }
         },
-        modifier = if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
+        modifier = if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier,
     ) { measurables, constraints ->
         val flat = spec.rows.flatten()
         val wanted = flat.indices.map { i -> measurables[i].maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
@@ -546,7 +546,7 @@ private const val INTRINSIC_HEIGHT = 100_000
 @Composable
 internal fun RenderAbsolute(
     spec: NativeSpec.Absolute,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current.density
@@ -562,7 +562,7 @@ internal fun RenderAbsolute(
                 }
             }
         },
-        modifier = if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
+        modifier = if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier,
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val placed = measurables.map { it.measure(loose) }
@@ -579,7 +579,7 @@ internal fun RenderAbsolute(
 @Composable
 internal fun RenderFlipper(
     spec: NativeSpec.Flipper,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.children.isEmpty()) return
@@ -595,12 +595,12 @@ internal fun RenderFlipper(
     }
     val align = boxAlign(spec.gravity)
     if (spec.animation.isEmpty()) {
-        Box(m, contentAlignment = align) { RenderSpec(spec.children[index], Modifier, onAction) }
+        Box(modifier, contentAlignment = align) { RenderSpec(spec.children[index], Modifier, onAction) }
     } else {
         val slide = spec.animation == "slide"
         androidx.compose.animation.AnimatedContent(
             targetState = index,
-            modifier = m,
+            modifier = modifier,
             contentAlignment = align,
             transitionSpec = {
                 val forward = targetState >= initialState
@@ -623,7 +623,7 @@ internal fun RenderFlipper(
 @Composable
 internal fun RenderGrid(
     spec: NativeSpec.Grid,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -641,7 +641,7 @@ internal fun RenderGrid(
                 }
             }
         },
-        modifier = if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
+        modifier = if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier,
     ) { measurables, constraints ->
         val wanted = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
         val natural = TableSolver.columnWidths(columns, spec.cells.mapIndexed { i, c -> Triple(c.column, c.columnSpan, wanted[i]) })

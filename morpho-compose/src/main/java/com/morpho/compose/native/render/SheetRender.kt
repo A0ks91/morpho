@@ -37,7 +37,7 @@ private const val DRAG_THRESHOLD = 12f
 @Composable
 internal fun RenderSheet(
     spec: NativeSpec.Sheet,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     var state by remember(spec) { mutableStateOf(spec.state) }
@@ -52,8 +52,8 @@ internal fun RenderSheet(
     when {
         spec.modal && spec.edge == NativeSpec.SheetEdge.BOTTOM -> ModalBottom(state, ::set, content)
         spec.modal -> ModalSide(state, ::set, content)
-        spec.edge == NativeSpec.SheetEdge.BOTTOM -> StandardBottom(spec, state, ::set, m, content)
-        else -> StandardSide(spec, state, ::set, m, content)
+        spec.edge == NativeSpec.SheetEdge.BOTTOM -> StandardBottom(spec, state, ::set, modifier, content)
+        else -> StandardSide(spec, state, ::set, modifier, content)
     }
 }
 
@@ -98,11 +98,11 @@ private fun StandardBottom(
     spec: NativeSpec.Sheet,
     state: String,
     set: (String) -> Unit,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     if (state == "hidden") return
-    androidx.compose.material3.Surface(m.testTag("sheet"), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 1.dp) {
+    androidx.compose.material3.Surface(modifier.testTag("sheet"), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 1.dp) {
         Column {
             Handle(Orientation.Vertical, spec.draggable, state, set, Modifier.align(Alignment.CenterHorizontally))
             if (state == "expanded") {
@@ -119,11 +119,11 @@ private fun StandardSide(
     spec: NativeSpec.Sheet,
     state: String,
     set: (String) -> Unit,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     if (state == "hidden") return
-    androidx.compose.material3.Surface(m.testTag("sheet"), shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp), tonalElevation = 1.dp) {
+    androidx.compose.material3.Surface(modifier.testTag("sheet"), shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp), tonalElevation = 1.dp) {
         Row {
             Handle(Orientation.Horizontal, spec.draggable, state, set, Modifier.align(Alignment.CenterVertically))
             if (state == "expanded") {

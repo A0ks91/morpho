@@ -24,7 +24,7 @@ import com.morpho.core.render.WebUrls
 @Composable
 internal fun RenderWebView(
     spec: NativeSpec.WebView,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     androidx.compose.ui.viewinterop.AndroidView(
         factory = { ctx ->
@@ -44,7 +44,7 @@ internal fun RenderWebView(
             }
         },
         onRelease = { it.destroy() },
-        modifier = m,
+        modifier = modifier,
     )
 }
 
@@ -64,16 +64,16 @@ public fun webUrlToLoad(
 @Composable
 internal fun RenderProgress(
     spec: NativeSpec.Progress,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val t = rememberTints(spec.tints)
     val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     if (spec.indeterminate) {
-        androidx.compose.material3.CircularProgressIndicator(modifier = m, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
+        androidx.compose.material3.CircularProgressIndicator(modifier = modifier, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
     } else if (spec.secondaryFraction >= 0f) {
         // Material's secondaryProgress: a second bar under the main one. Compose has one bar, so two are stacked.
         val track = t["track"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
-        androidx.compose.foundation.layout.Box(m) {
+        androidx.compose.foundation.layout.Box(modifier) {
             androidx.compose.material3.LinearProgressIndicator(
                 progress = { spec.secondaryFraction },
                 modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
@@ -90,7 +90,7 @@ internal fun RenderProgress(
     } else {
         androidx.compose.material3.LinearProgressIndicator(
             progress = { spec.fraction },
-            modifier = m,
+            modifier = modifier,
             color = main,
             trackColor = t["track"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
         )
@@ -100,7 +100,7 @@ internal fun RenderProgress(
 @Composable
 internal fun RenderAppBar(
     spec: NativeSpec.AppBar,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val t = rememberTints(spec.tints)
@@ -156,7 +156,7 @@ internal fun RenderAppBar(
                 addPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, rect, hole))
             }
         }
-    androidx.compose.material3.Surface(m, shape = barShape, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
+    androidx.compose.material3.Surface(modifier, shape = barShape, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
         Row(
             Modifier.fillMaxWidth().padding(start = v(inset.start, 16f), end = v(inset.end, 16f), top = 12.dp, bottom = 12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
@@ -189,11 +189,11 @@ internal fun RenderAppBar(
 @Composable
 internal fun RenderText(
     specIn: NativeSpec.Text,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val spec = withAppearance(specIn)
     if (spec.drawableStart.isEmpty() && spec.drawableEnd.isEmpty() && spec.drawableTop.isEmpty() && spec.drawableBottom.isEmpty()) {
-        TextCore(spec, m)
+        TextCore(spec, modifier)
         return
     }
     val gap = spec.drawablePaddingDp.dp
@@ -209,7 +209,7 @@ internal fun RenderText(
             androidx.compose.foundation.layout.Spacer(if (vertical) Modifier.height(gap) else Modifier.width(gap))
         }
     }
-    androidx.compose.foundation.layout.Column(m, horizontalAlignment = horizontal) {
+    androidx.compose.foundation.layout.Column(modifier, horizontalAlignment = horizontal) {
         icon(spec.drawableTop)
         gapSpacer(spec.drawableTop, true)
         androidx.compose.foundation.layout.Row(verticalAlignment = center) {
@@ -227,12 +227,12 @@ internal fun RenderText(
 @Composable
 private fun TextCore(
     spec: NativeSpec.Text,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     if (spec.selectable) {
-        androidx.compose.foundation.text.selection.SelectionContainer { TextCoreBody(spec, m) }
+        androidx.compose.foundation.text.selection.SelectionContainer { TextCoreBody(spec, modifier) }
     } else {
-        TextCoreBody(spec, m)
+        TextCoreBody(spec, modifier)
     }
 }
 
@@ -240,13 +240,13 @@ private fun TextCore(
 @Composable
 private fun TextCoreBody(
     spec: NativeSpec.Text,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     if (!spec.autoSize) {
-        TextCoreContent(spec, m, null)
+        TextCoreContent(spec, modifier, null)
         return
     }
-    androidx.compose.foundation.layout.BoxWithConstraints(m) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val family = remember(spec.fontFamily) { fontFamilyFor(ctx, spec.fontFamily) }
         val density = androidx.compose.ui.platform.LocalDensity.current
@@ -305,7 +305,7 @@ private fun TextCoreBody(
 @Composable
 private fun TextCoreContent(
     spec: NativeSpec.Text,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
     chosenSp: Float?,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -313,7 +313,7 @@ private fun TextCoreContent(
     val typeface = remember(spec.fontFamily) { typefaceFor(ctx, spec.fontFamily) }
     Text(
         text = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) },
-        modifier = if (spec.minEms > 0 || spec.maxEms > 0) m.emWidth(spec) else m,
+        modifier = if (spec.minEms > 0 || spec.maxEms > 0) modifier.emWidth(spec) else modifier,
         letterSpacing = if (spec.letterSpacing != 0f) spec.letterSpacing.em else androidx.compose.ui.unit.TextUnit.Unspecified,
         overflow = if (spec.ellipsize) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
         color = spec.colorArgb?.let { Color(it) } ?: Color.Unspecified,
@@ -502,7 +502,7 @@ internal fun RenderSpacer(
 @Composable
 internal fun RenderImage(
     spec: NativeSpec.Image,
-    m: Modifier = Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // getIdentifier is a Resources lookup; do it once per spec, not per recomposition.
@@ -528,7 +528,7 @@ internal fun RenderImage(
                         androidx.compose.ui.graphics.ColorFilter.tint(Color(it), ColorRefs.blendMode(spec.tintMode) ?: androidx.compose.ui.graphics.BlendMode.SrcIn)
                     }
                 },
-            modifier = if (spec.widthDp > 0f || spec.heightDp > 0f) m.size(spec.widthDp.dp, spec.heightDp.dp) else m,
+            modifier = if (spec.widthDp > 0f || spec.heightDp > 0f) modifier.size(spec.widthDp.dp, spec.heightDp.dp) else modifier,
         )
     }
 }

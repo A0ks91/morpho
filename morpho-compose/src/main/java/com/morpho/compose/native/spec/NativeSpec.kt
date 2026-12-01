@@ -349,6 +349,8 @@ public sealed interface NativeSpec {
         val viewPager: String = "",
         /** `tabsSmoothScroll` (default true): a tab tap animates the linked pager instead of jumping. */
         val smoothScroll: Boolean = true,
+        /** `tabsAutoRefresh`: with a linked [viewPager], the tab list follows the pager's live page count. */
+        val autoRefresh: Boolean = false,
     ) : NativeSpec
 
     public data class Divider(

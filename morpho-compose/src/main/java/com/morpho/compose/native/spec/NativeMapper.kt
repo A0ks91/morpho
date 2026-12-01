@@ -1057,6 +1057,7 @@ public object NativeMapper {
                     unboundedRipple = flag(a["tabUnboundedRipple"]),
                     viewPager = a["viewPager"]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/").orEmpty(),
                     smoothScroll = a["tabsSmoothScroll"]?.let { it == true || it.toString() == "true" } ?: true,
+                    autoRefresh = flag(a["tabsAutoRefresh"]),
                 )
             }
             "MaterialDivider" ->
