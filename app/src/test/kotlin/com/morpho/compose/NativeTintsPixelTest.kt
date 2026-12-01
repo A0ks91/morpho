@@ -347,6 +347,25 @@ class NativeTintsPixelTest {
         assertTrue("$actions", actions == listOf("lc"))
     }
 
+    @Test fun longClickableChildSwallowsTheParentsLongClick() {
+        val actions = mutableListOf<String>()
+        fun content(attrs: String) = """{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"interaction":{"onLongClick":{"action":"plc"}},"children":[{"type":"TextView","attributes":{"text":"kid"$attrs}}]}}"""
+        var node = MoshiStreamingParser().parse(content(",\"longClickable\":\"true\"").byteInputStream())
+        rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onNodeWithText("kid").performTouchInput { longClick() }
+        assertTrue("$actions", actions.isEmpty())
+    }
+
+    @Test fun aPlainChildLetsTheParentsLongClickThrough() {
+        val actions = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"interaction":{"onLongClick":{"action":"plc"}},"children":[{"type":"TextView","attributes":{"text":"kid"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onNodeWithText("kid").performTouchInput { longClick() }
+        assertTrue("$actions", actions == listOf("plc"))
+    }
+
     @Test fun doubleClickRunsItsAction() {
         val actions = withEvents(""""onDoubleClick":{"action":"dc"}""")
         rule.onNodeWithText("t").performTouchInput { doubleClick() }

@@ -114,6 +114,7 @@ class NativeTintsTest {
         val st = (s as NativeSpec.Styled).style
         assertTrue(st.clickable); assertTrue(st.focusable); assertTrue(st.clip)
         assertTrue((spec("TextView", mapOf("text" to "x", "keepScreenOn" to "true")) as NativeSpec.Styled).style.keepScreenOn)
+        assertTrue((spec("TextView", mapOf("text" to "x", "longClickable" to "true")) as NativeSpec.Styled).style.longClickable)
         assertFalse(spec("TextView", mapOf("text" to "x")).let { it is NativeSpec.Styled && it.style.keepScreenOn })
         assertEquals(0x80FF0000.toInt(), st.foregroundArgb); assertEquals(0xFF00FF00.toInt(), st.backgroundTintArgb)
         // A button keeps its own tap and tint: the flags build no style.

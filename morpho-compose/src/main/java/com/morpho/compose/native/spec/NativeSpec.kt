@@ -934,6 +934,8 @@ public sealed interface NativeSpec {
         val focusable: Boolean = false,
         /** `clickable` true: the view takes taps, and runs [clickAction] (the `onClick` action) when there is one. */
         val clickable: Boolean = false,
+        /** `longClickable` true with no `onLongClick`: the view consumes long presses (and the touches behind them) so a parent's long click does not fire, like Android. With an `onLongClick` the listener wins, like Android. */
+        val longClickable: Boolean = false,
         val clickAction: String? = null,
         /** `foreground` colour drawn over the content, in the view's shape. */
         val foregroundArgb: Int? = null,

@@ -181,12 +181,12 @@ internal fun RenderStyled(
         }
     }
     val ripple = st.rippleArgb?.let { c -> androidx.compose.material3.ripple(color = Color(c)) }
-    if (st.clickable || st.checkable || longClick != null || doubleClick != null) {
+    if (st.clickable || st.checkable || longClick != null || doubleClick != null || st.longClickable) {
         sm =
-            if (longClick != null || doubleClick != null) {
+            if (longClick != null || doubleClick != null || st.longClickable) {
                 sm.combinedClickable(
                     onClick = tap,
-                    onLongClick = longClick?.let { a -> { onAction(a) } },
+                    onLongClick = longClick?.let { a -> { onAction(a) } } ?: {},
                     onDoubleClick = doubleClick?.let { a -> { onAction(a) } },
                 )
             } else if (ripple != null) {

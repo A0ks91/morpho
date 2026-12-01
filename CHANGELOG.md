@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Compose: longClickable consumes long presses (parent long click no longer fires through)
 - Compose: overScrollMode=never on scroll containers
 - Compose: FlexboxLayout flex attrs (flexWrap, justifyContent, alignItems, alignContent, layout_order, layout_flexGrow, layout_flexBasisPercent, layout_alignSelf)
 - Compose: keepScreenOn
