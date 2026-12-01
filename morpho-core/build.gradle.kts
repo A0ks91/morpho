@@ -7,7 +7,7 @@ plugins {
 // Shared by XML and Compose: parser, binding, state, resources, theme, view model. No View classes, no Compose.
 android {
     namespace = "com.morpho.module.core"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 24

@@ -7,7 +7,7 @@ plugins {
 // The View side: inflater, view pool, registry, framework-view adapters. Depends only on core.
 android {
     namespace = "com.morpho.module.xml"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 24
