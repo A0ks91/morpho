@@ -108,11 +108,25 @@ Code can also be added at runtime: see `docs/RUNTIME_MODULES.md` (`MorphoModules
 
 | Point | API |
 |-------|-----|
-| Custom view type | `ViewFactoryRegistry.register("MyView", MyViewAdapter())` |
+| Custom view type and attrs | `CustomViews.register("Gauge", { Gauge(it) }) { intAttr("max", default = 100) { v, x -> v.max = x } }`, then `{"type": "Gauge", "max": 50}` (see below) |
+| Custom view type, full control | `ViewFactoryRegistry.register("MyView", MyViewAdapter())` |
 | Custom action | `ActionRegistry.register("share", object : ActionHandler { override fun handle(context, view, binding) { ... } })` |
 | Navigation actions | `MorphoNavigation.install(allowedRoutes) { ctx, route -> ... }` adds `navigate`/`back` with a route allow-list |
 | Server-driven layouts | `SduiEngine(context, baseUrl)` with ETag caching, retry and request dedup |
 | Threads and tests | pass a `MorphoDispatchers` to `MorphoEngine` |
+
+### Custom views and attributes
+
+```kotlin
+CustomViews.register("Gauge", { Gauge(it) }) {
+    intAttr("max", default = 100) { view, value -> view.max = value }
+    floatAttr("level", default = 0f) { view, value -> view.level = value }
+    stringAttr("unit") { view, value -> view.unit = value }
+    boolAttr("animated", default = true) { view, value -> view.animated = value }
+}
+```
+
+`{"type": "Gauge", "max": 50, "level": 0.4, "unit": "km"}` now inflates a `Gauge`, and the common attributes (size, margins, background, click) work as on any view. An attribute with a `default` goes back to it when a layout leaves it out, so a pooled view never keeps the last screen's value. Without a default the attribute is only applied when set.
 
 ## Events
 

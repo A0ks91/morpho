@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `CustomViews.register(type, create) { intAttr/floatAttr/boolAttr/stringAttr }`: one call to add a custom view type and its attributes, with defaults that survive pooling.
 - TabLayout `tabsAutoRefresh`: a tab row linked to a ViewPager/ViewPager2 now rebuilds its tabs from the pager's live page count when the host refreshes the spec (`Tab N` fallback labels past the static TabItem list)
 - Tabs: TabItem icons with tabInlineLabel/tabIconPadding, tabIndicatorAnimationDuration/Mode (own two-edge animation), tabUnboundedRipple, and viewPager coupling with tabsSmoothScroll.
 -
