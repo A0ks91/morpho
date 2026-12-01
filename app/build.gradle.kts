@@ -61,7 +61,7 @@ android {
     }
     sourceSets {
         // The rail test style needs rail attrs that older Material versions lack.
-        if (findProperty("morpho.runtimeMaterialVersion") == null) getByName("debug").res.srcDir("src/railStyle/res")
+        if (findProperty("morpho.runtimeMaterialVersion") == null) getByName("debug").res.directories.add("src/railStyle/res")
     }
     testOptions {
         unitTests {

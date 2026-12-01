@@ -145,7 +145,7 @@ public object NativeMapper {
             when {
                 target != null -> out[target] = v
                 parentSides != null && (v == true || v?.toString()?.lowercase() == "true") -> for (side in parentSides) out[side] = "parent"
-                target == null && parentSides == null -> out[k] = v
+                parentSides == null -> out[k] = v
             }
         }
         return out

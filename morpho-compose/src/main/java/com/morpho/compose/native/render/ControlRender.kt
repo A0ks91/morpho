@@ -521,7 +521,7 @@ internal fun RenderTextField(
         val labelSlot = if (noHintAnim) null else label
         val placeholderSlot =
             if (noHintAnim) {
-                if (!floated) spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"], hint, maxLines = hintLines) } } else placeholder
+                if (!floated) spec.hint.let { h -> { AppearText(h, spec.appearances["hint"], hint, maxLines = hintLines) } } else placeholder
             } else {
                 placeholder
             }
@@ -591,7 +591,7 @@ internal fun RenderTextField(
                             .testTag("hint-caption"),
                     ) {
                         AppearText(
-                            spec.hint!!,
+                            spec.hint,
                             spec.appearances["hint"],
                             capColor,
                             base = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(lineHeight = 12.sp),

@@ -41,7 +41,7 @@ public enum class Reason { STALE_BASE, BAD_POSITION, OVERLAP, RESULT_HASH_MISMAT
 /** Applies a [LayoutPatch] to a layout text without side effects. */
 public object LayoutPatcher {
     public fun sha256(text: String): String {
-        val md = digest.get()
+        val md = digest.get() ?: MessageDigest.getInstance("SHA-256").also { digest.set(it) }
         md.reset()
         val d = md.digest(text.toByteArray(Charsets.UTF_8))
         val sb = StringBuilder(d.size * 2)

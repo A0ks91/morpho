@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
             var c: Class<*>? = owner.javaClass
             var found: Field? = null
             while (c != null && found == null) {
-                found = runCatching { c!!.getDeclaredField(name).also { it.isAccessible = true } }.getOrNull()
+                found = runCatching { c.getDeclaredField(name).also { it.isAccessible = true } }.getOrNull()
                 c = c.superclass
             }
             found ?: missing

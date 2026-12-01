@@ -6,6 +6,8 @@ package com.morpho.core.resource
  * Anything else with the `android` package falls back to one cached `getIdentifier` call
  * (see MorphoResources.strict).
  */
+// The deprecated `android.R` fields are referenced on purpose: only their constant ids are needed for lookup.
+@Suppress("DEPRECATION")
 internal object AndroidResourceIds {
     private val ids: HashMap<String, Int> =
         hashMapOf(

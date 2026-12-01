@@ -676,7 +676,7 @@ import com.morpho.core.render.Attr
             row<com.google.android.material.search.SearchView, CharSequence>(
                 Attr.TEXT,
                 text,
-                { it.text?.toString() },
+                { it.text.toString() },
                 { v, x -> v.setText(x) },
             ),
             row<com.google.android.material.search.SearchView, CharSequence>(Attr.HINT, text, { it.hint }, { v, x -> v.setHint(x) }),
