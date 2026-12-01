@@ -449,9 +449,9 @@ public object NativeMapper {
         return when (node.type) {
             "LinearLayout", "LinearLayoutCompat" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                    NativeSpec.Row(kids(), pad, gravity)
+                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
                 } else {
-                    NativeSpec.Column(kids(), pad, gravity)
+                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
                 }
             "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout", "TwoLineListItem", "DialerFilter" ->
                 NativeSpec.ConstraintBox(
@@ -495,7 +495,7 @@ public object NativeMapper {
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
             "ListItemCardView", "TabHost", "FragmentContainerView", "GestureOverlayView",
             ->
-                NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"))
+                NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
             // Vertical stacks unless the node says horizontal.
             "FitWindowsLinearLayout", "ButtonBarLayout", "OverflowLinearLayout", "CircularRevealLinearLayout", "AlertDialogLayout", "AppBarLayout" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {

@@ -4,6 +4,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -32,12 +33,21 @@ internal fun RenderColumn(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
+    val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+    var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     Column(
-        m,
+        if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
         verticalArrangement = vArrangement(spec.gravity),
         horizontalAlignment = hAlign(spec.gravity),
     ) {
-        spec.children.forEach { c -> RenderSpec(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
+        spec.children.forEachIndexed { i, c ->
+            val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
+            if (layoutAnim != null) {
+                LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, w) { RenderSpec(c, Modifier, onAction) }
+            } else {
+                RenderSpec(c, w, onAction)
+            }
+        }
     }
 }
 
@@ -47,12 +57,21 @@ internal fun RenderRow(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
+    val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+    var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     Row(
-        m,
+        if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
         horizontalArrangement = hArrangement(spec.gravity),
         verticalAlignment = vAlign(spec.gravity),
     ) {
-        spec.children.forEach { c -> RenderSpec(c, weightOf(c)?.let { Modifier.weight(it) } ?: Modifier, onAction) }
+        spec.children.forEachIndexed { i, c ->
+            val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
+            if (layoutAnim != null) {
+                LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, w) { RenderSpec(c, Modifier, onAction) }
+            } else {
+                RenderSpec(c, w, onAction)
+            }
+        }
     }
 }
 
@@ -186,7 +205,17 @@ internal fun RenderBox(
             Box(m.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
         }
     } else {
-        Box(m, contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
+        val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+        var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+        Box(if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m, contentAlignment = boxAlign(spec.gravity)) {
+            spec.children.forEachIndexed { i, child ->
+                if (layoutAnim != null) {
+                    LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
+                } else {
+                    RenderSpec(child, Modifier, onAction)
+                }
+            }
+        }
     }
 }
 

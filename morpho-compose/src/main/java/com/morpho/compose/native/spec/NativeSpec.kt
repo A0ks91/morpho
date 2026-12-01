@@ -13,12 +13,16 @@ public sealed interface NativeSpec {
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,
         val gravity: String = "",
+        /** `android:layoutAnimation` as an `@anim` ref, resolved by the renderer; children animate in on first layout. */
+        val layoutAnimationRef: String = "",
     ) : NativeSpec
 
     public data class Row(
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,
         val gravity: String = "",
+        /** `android:layoutAnimation` as an `@anim` ref, resolved by the renderer; children animate in on first layout. */
+        val layoutAnimationRef: String = "",
     ) : NativeSpec
 
     public data class Box(
@@ -27,6 +31,8 @@ public sealed interface NativeSpec {
         val gravity: String = "",
         /** A CoordinatorLayout: its scrolling children collapse a CollapsingToolbarLayout inside it. */
         val coordinator: Boolean = false,
+        /** `android:layoutAnimation` as an `@anim` ref, resolved by the renderer; children animate in on first layout. */
+        val layoutAnimationRef: String = "",
     ) : NativeSpec
 
     /** A CollapsingToolbarLayout drawn in its expanded state: its children plus the large title. */

@@ -223,6 +223,16 @@ class NativeMapperTest {
         assertTrue(plain.collapseModes.isEmpty())
     }
 
+    @Test fun layoutAnimationRefMapsOnViewGroups() {
+        val col = map("""{"type":"LinearLayout","attributes":{"layoutAnimation":"@anim/morpho_test_fall_down"}}""") as NativeSpec.Column
+        assertEquals("@anim/morpho_test_fall_down", col.layoutAnimationRef)
+        val row = map("""{"type":"LinearLayout","attributes":{"orientation":"horizontal","layoutAnimation":"@anim/x"}}""") as NativeSpec.Row
+        assertEquals("@anim/x", row.layoutAnimationRef)
+        val box = map("""{"type":"FrameLayout","attributes":{"layoutAnimation":"@anim/x"}}""") as NativeSpec.Box
+        assertEquals("@anim/x", box.layoutAnimationRef)
+        assertEquals("", (map("""{"type":"FrameLayout"}""") as NativeSpec.Box).layoutAnimationRef)
+    }
+
     @Test fun cardCompatPaddingMatchesMaterialCardView() {
         val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val density = base.resources.displayMetrics.density
