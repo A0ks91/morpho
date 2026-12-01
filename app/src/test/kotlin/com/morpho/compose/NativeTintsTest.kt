@@ -286,6 +286,18 @@ class NativeTintsTest {
         assertEquals("multiply", cb.buttonTintMode)
     }
 
+    @Test fun tickMarkAndCheckMarkAttrsAreMapped() {
+        val sl = inner(spec("SeekBar", mapOf("max" to "10", "tickMark" to "@drawable/x", "tickMarkTint" to "#112233", "tickMarkTintMode" to "Multiply"))) as NativeSpec.Slider
+        assertEquals("@drawable/x", sl.tickMark)
+        assertEquals("multiply", sl.tickMarkTintMode)
+        assertEquals("#112233", sl.tints["tickMark"])
+        val ct = inner(spec("CheckedTextView", mapOf("text" to "x", "checkMark" to "@drawable/y", "checkMarkTint" to "#445566", "checkMarkTintMode" to "screen"))) as NativeSpec.CheckBox
+        assertEquals(true, ct.checkedText)
+        assertEquals("@drawable/y", ct.checkMark)
+        assertEquals("screen", ct.checkMarkTintMode)
+        assertEquals("#445566", ct.tints["checkMark"])
+    }
+
     @Test fun switchSolidTintModesAreMapped() {
         val sw = inner(spec("MaterialSwitch", mapOf("thumbTint" to "#112233", "thumbTintMode" to "Multiply", "trackTintMode" to "screen"))) as NativeSpec.Switch
         assertEquals(mapOf("thumb" to "multiply", "track" to "screen"), sw.solidTintModes)

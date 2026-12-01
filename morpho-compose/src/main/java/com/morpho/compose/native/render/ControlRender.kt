@@ -793,6 +793,28 @@ internal fun RenderCheckBox(
         // The spec value is the initial state; the user owns it after the first toggle.
         var checked by remember(spec) { mutableStateOf(spec.checked) }
         val t = rememberTints(spec.tints)
+        if (spec.checkedText) {
+            val markTint = spec.tints["checkMark"]
+            Row(
+                Modifier.fillMaxWidth().clickable(enabled = spec.enabled) {
+                    checked = !checked
+                    spec.action?.let { a -> onAction("$a:$checked") }
+                },
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Text(spec.text, Modifier.weight(1f))
+                if (checked) {
+                    if (spec.checkMark.isNotEmpty()) {
+                        Box(Modifier.testTag("checkedtext-mark")) {
+                            RenderImage(NativeSpec.Image(drawableName = spec.checkMark, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(markTint), tintRef = NativeMapper.ref(markTint), tintMode = spec.checkMarkTintMode.ifEmpty { null }), Modifier)
+                        }
+                    } else {
+                        Text("\u2713", Modifier.testTag("checkedtext-mark"), color = t["checkMark"] ?: androidx.compose.ui.graphics.Color.Unspecified)
+                    }
+                }
+            }
+            return@Row
+        }
         // MaterialCheckBox errorShown puts the error state on the box drawable; a uniform buttonTint has no error entry and wins over it.
         val err = spec.errorShown && t["checked"] == null
         val errColor = if (err) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
@@ -954,6 +976,32 @@ private fun SwitchWithTrackText(
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RenderSlider(
+    spec: NativeSpec.Slider,
+    modifier: Modifier = Modifier,
+    onAction: (String) -> Unit,
+) {
+    if (spec.tickMark.isEmpty()) {
+        RenderSliderCore(spec, modifier, onAction)
+        return
+    }
+    // SeekBar tickMark: the drawable sits at every step over the track, which is inset by the thumb radius at both ends.
+    val steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize)
+    Box(modifier) {
+        RenderSliderCore(spec, Modifier, onAction)
+        val tint = spec.tints["tickMark"]
+        Row(Modifier.matchParentSize().padding(horizontal = 10.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            repeat(steps + 2) {
+                Box(Modifier.testTag("slider-tickmark")) {
+                    RenderImage(NativeSpec.Image(drawableName = spec.tickMark, widthDp = 4f, heightDp = 4f, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint), tintMode = spec.tickMarkTintMode.ifEmpty { null }), Modifier)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun RenderSliderCore(
     spec: NativeSpec.Slider,
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,

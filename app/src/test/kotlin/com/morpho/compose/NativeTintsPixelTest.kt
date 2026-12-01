@@ -298,6 +298,21 @@ class NativeTintsPixelTest {
         assertTrue(r.toString(), r.values.all { it })
     }
 
+    @Test fun seekBarTickMarkDrawableIsDrawnAtEveryStepInItsTint() {
+        val r = painted("""{"type":"SeekBar","attributes":{"max":"100","stepSize":"25","tickMark":"@drawable/morpho_test_square","tickMarkTint":"#00FFFF"},"layoutParams":{"width":"200dp"}}""", 0xFF00FFFF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun checkedTextViewDrawsItsCheckMarkInItsTintWhenChecked() {
+        val on = painted("""{"type":"CheckedTextView","attributes":{"text":"Row","checked":true,"checkMark":"@drawable/morpho_test_square","checkMarkTint":"#FF00FF"},"layoutParams":{"width":"200dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue(on.toString(), on.values.all { it })
+    }
+
+    @Test fun checkedTextViewHasNoCheckMarkWhenUnchecked() {
+        val off = painted("""{"type":"CheckedTextView","attributes":{"text":"Row","checked":false,"checkMark":"@drawable/morpho_test_square","checkMarkTint":"#FF00FF"},"layoutParams":{"width":"200dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue(off.toString(), off.values.none { it })
+    }
+
     @Test fun toolbarTitleIsDrawnInItsColour() {
         val r = painted("""{"type":"MaterialToolbar","attributes":{"title":"Title","titleTextColor":"#FF0000"},"layoutParams":{"width":"200dp"}}""", 0xFFFF0000.toInt())
         assertTrue(r.toString(), r.values.all { it })

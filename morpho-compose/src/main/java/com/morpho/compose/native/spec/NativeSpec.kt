@@ -387,6 +387,10 @@ public sealed interface NativeSpec {
         val errorLabel: String = "",
         /** `buttonTintMode`; empty = src_in. Composited over the default box colour. */
         val buttonTintMode: String = "",
+        /** CheckedTextView: a text row with a check mark at the end while checked, not a box. [checkMark] is the `checkMark` drawable (empty = a plain tick); `checkMarkTint` is the "checkMark" tint and [checkMarkTintMode] its mode. */
+        val checkedText: Boolean = false,
+        val checkMark: String = "",
+        val checkMarkTintMode: String = "",
     ) : NativeSpec
 
     public data class Switch(
@@ -464,6 +468,9 @@ public sealed interface NativeSpec {
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
         val look: SliderLook = SliderLook(),
+        /** SeekBar `tickMark` drawable drawn at every step instead of the tick dots, with `tickMarkTint` ("tickMark") and [tickMarkTintMode]. */
+        val tickMark: String = "",
+        val tickMarkTintMode: String = "",
     ) : NativeSpec
 
     /** RangeSlider: two thumbs, [start] and [end], inside [valueFrom]..[valueTo]. */

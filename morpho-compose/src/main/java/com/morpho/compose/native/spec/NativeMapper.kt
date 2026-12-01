@@ -718,7 +718,10 @@ public object NativeMapper {
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
-                    tints = tints(a, "buttonTint" to "checked"),
+                    tints = tints(a, "buttonTint" to "checked", "checkMarkTint" to "checkMark"),
+                    checkedText = node.type == "CheckedTextView" || node.type == "AppCompatCheckedTextView",
+                    checkMark = ref(a["checkMark"]).orEmpty(),
+                    checkMarkTintMode = a["checkMarkTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                     errorShown = flag(a["errorShown"]),
                     errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
                     buttonTintMode = a["buttonTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
@@ -759,8 +762,10 @@ public object NativeMapper {
                     action = node.interaction?.get("onProgressChanged")?.action,
                     paddingDp = pad,
                     stepSize = dp(a["stepSize"]).coerceAtLeast(0f),
-                    tints = sliderTints(a),
-                    look = sliderLook(a),
+                    tints = sliderTints(a) + tints(a, "tickMarkTint" to "tickMark"),
+                    look = sliderLook(a).let { if (a["tickMark"] != null) it.copy(tickVisible = false) else it },
+                    tickMark = ref(a["tickMark"]).orEmpty(),
+                    tickMarkTintMode = a["tickMarkTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                 )
             }
             "RangeSlider" -> {
