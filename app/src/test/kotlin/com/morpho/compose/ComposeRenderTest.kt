@@ -105,6 +105,24 @@ class ComposeRenderTest {
         assertTrue("overscroll at the end recorded: $over", over.isNotEmpty())
     }
 
+    @Test fun firstBaselineToTopHeightPushesTheTextDown() {
+        // The wrapper puts the first baseline 40dp from its top, so the glyphs start at 40 - baseline below the top.
+        show("""{"type":"TextView","attributes":{"text":"hi","firstBaselineToTopHeight":"40dp"}}""")
+        rule.waitForIdle()
+        val top = rule.onNodeWithText("hi").getBoundsInRoot().top.value
+        assertTrue("text starts well below the top: $top", top > 20f && top < 38f)
+    }
+
+    @Test fun lastBaselineToBottomHeightLiftsTheTextOffTheBottom() {
+        show("""{"type":"LinearLayout","attributes":{"orientation":"vertical"},"layoutParams":{"width":"match_parent","height":"80dp"},"children":[
+            {"type":"Space","layoutParams":{"width":"1dp","height":"0dp","weight":1}},
+            {"type":"TextView","attributes":{"text":"hi","lastBaselineToBottomHeight":"40dp"}}]}""")
+        rule.waitForIdle()
+        val gap = 80f - rule.onNodeWithText("hi").getBoundsInRoot().bottom.value
+        // The wrapper leaves 40 - descent under the glyphs; a plain text would sit at the bottom (gap 0).
+        assertTrue("text lifted off the bottom: $gap", gap > 25f && gap < 42f)
+    }
+
     @Test fun soundAndHapticsOffFlipTheHostFlagsDuringThePress() {
         var host: android.view.View? = null
         val flagsAtClick = mutableListOf<Pair<Boolean, Boolean>>()

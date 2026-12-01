@@ -278,6 +278,9 @@ public sealed interface NativeSpec {
         val selectable: Boolean = false,
         /** `textScaleX`; 1 = normal. */
         val textScaleX: Float = 1f,
+        /** `firstBaselineToTopHeight` and `lastBaselineToBottomHeight` (dp): the first/last baseline sits exactly that far from the view's top/bottom edge; 0 = not set. */
+        val firstBaselineToTopHeightDp: Float = 0f,
+        val lastBaselineToBottomHeightDp: Float = 0f,
     ) : NativeSpec
 
     public data class Button(

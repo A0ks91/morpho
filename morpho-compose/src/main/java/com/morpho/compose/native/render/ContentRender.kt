@@ -1,6 +1,7 @@
 package com.morpho.compose.nativeui
 
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
@@ -412,7 +413,19 @@ private fun TextCoreContent(
     val typeface = remember(spec.fontFamily) { typefaceFor(ctx, spec.fontFamily) }
     Text(
         text = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) },
-        modifier = if (spec.minEms > 0 || spec.maxEms > 0) modifier.emWidth(spec) else modifier,
+        modifier =
+            modifier
+                .let { m ->
+                    if (spec.firstBaselineToTopHeightDp > 0f || spec.lastBaselineToBottomHeightDp > 0f) {
+                        m.paddingFromBaseline(
+                            top = if (spec.firstBaselineToTopHeightDp > 0f) spec.firstBaselineToTopHeightDp.dp else androidx.compose.ui.unit.Dp.Unspecified,
+                            bottom = if (spec.lastBaselineToBottomHeightDp > 0f) spec.lastBaselineToBottomHeightDp.dp else androidx.compose.ui.unit.Dp.Unspecified,
+                        )
+                    } else {
+                        m
+                    }
+                }
+                .let { m -> if (spec.minEms > 0 || spec.maxEms > 0) m.emWidth(spec) else m },
         letterSpacing = if (spec.letterSpacing != 0f) spec.letterSpacing.em else androidx.compose.ui.unit.TextUnit.Unspecified,
         overflow = if (spec.ellipsize) androidx.compose.ui.text.style.TextOverflow.Ellipsis else androidx.compose.ui.text.style.TextOverflow.Clip,
         color = spec.colorArgb?.let { Color(it) } ?: Color.Unspecified,

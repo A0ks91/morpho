@@ -720,6 +720,8 @@ public object NativeMapper {
                     justify = a["justificationMode"]?.toString()?.trim()?.lowercase() == "inter_word",
                     selectable = flag("textIsSelectable"),
                     textScaleX = num(a["textScaleX"], 1f),
+                    firstBaselineToTopHeightDp = dp(a["firstBaselineToTopHeight"]),
+                    lastBaselineToBottomHeightDp = dp(a["lastBaselineToBottomHeight"]),
                     shadowArgb = color(a["shadowColor"]),
                     shadowDx = dp(a["shadowDx"]),
                     shadowDy = dp(a["shadowDy"]),

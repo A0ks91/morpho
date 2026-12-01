@@ -27,6 +27,12 @@ class NativeMapperTest {
         assertEquals(0xFFFF0000.toInt(), text.colorArgb)
     }
 
+    @Test fun baselineHeightsMapToDpFields() {
+        val t = map("""{"type":"TextView","attributes":{"text":"x","firstBaselineToTopHeight":"24dp","lastBaselineToBottomHeight":"12dp"}}""") as NativeSpec.Text
+        assertEquals(24f, t.firstBaselineToTopHeightDp)
+        assertEquals(12f, t.lastBaselineToBottomHeightDp)
+    }
+
     @Test fun horizontalBecomesRowAndButtonKeepsAction() {
         val spec = map("""{"type":"LinearLayout","attributes":{"orientation":"horizontal"},
             "children":[{"type":"Button","attributes":{"text":"Go"},"interaction":{"onClick":{"action":"navigate"}}}]}""")
