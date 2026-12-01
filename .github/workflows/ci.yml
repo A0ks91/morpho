@@ -5,9 +5,9 @@ on:
     branches: ["**"]
   pull_request:
 
-# A new push to a branch cancels the build still running for the older one.
+# One Morpho CI run at a time across the repo: a newer run (any branch, push or PR) cancels the one still building.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}
   cancel-in-progress: true
 
 env:
