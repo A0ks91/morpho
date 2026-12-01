@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.getBoundsInRoot
@@ -451,6 +452,15 @@ class NativeTintsPixelTest {
         rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
         rule.waitForIdle()
         rule.onNodeWithText("in:").assertIsDisplayed()
+    }
+
+    @Test fun textInputIconsTakeDescriptionAndMinSize() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextInputLayout","attributes":{"hint":"h","startIconDrawable":"@drawable/morpho_test_square","startIconContentDescription":"lead icon","startIconMinSize":"60dp"}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("lead icon").assertIsDisplayed()
+        val b = rule.onNodeWithTag("field-icon-start", useUnmergedTree = true).getBoundsInRoot()
+        org.junit.Assert.assertTrue("min size ${(b.right - b.left).value}", (b.right - b.left).value >= 59f)
     }
 
     @Test fun focusableInTouchModeMovesFocusOnTap() {

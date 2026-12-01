@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+TextInputLayout startIcon/endIcon ContentDescription, MinSize, ScaleType
 SearchBar searchPrefixText
 Toolbar titleMaxLines
 ImageView adjustViewBounds

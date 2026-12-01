@@ -460,8 +460,11 @@ private fun RenderTextFieldBody(
     val t = rememberTints(spec.tints)
     val iconTint = spec.tints["icon"]
     @Composable
-    fun fieldIcon(name: String) {
-        RenderImage(NativeSpec.Image(drawableName = name, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(iconTint), tintRef = NativeMapper.ref(iconTint), tintMode = spec.tintModes["icon"]), Modifier)
+    fun fieldIcon(name: String, side: String = "") {
+        val minDp = spec.iconMinSizeDp[side] ?: 0f
+        Box(Modifier.defaultMinSize(minDp.dp, minDp.dp).testTag("field-icon-$side"), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            RenderImage(NativeSpec.Image(drawableName = name, contentDescription = spec.iconDescriptions[side], widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(iconTint), tintRef = NativeMapper.ref(iconTint), tintMode = spec.tintModes["icon"], scaleType = spec.iconScaleTypes[side].orEmpty()), Modifier)
+        }
     }
     val supporting: (@Composable () -> Unit)? =
         if ((spec.error ?: spec.helper) == null && spec.counterMax <= 0) {
@@ -483,7 +486,7 @@ private fun RenderTextFieldBody(
         if (spec.search) {
             { FieldIcon(FieldIconKind.Search, Modifier.testTag("search-icon")) }
         } else if (spec.startIcon.isNotEmpty()) {
-            { fieldIcon(spec.startIcon) }
+            { fieldIcon(spec.startIcon, "start") }
         } else {
             null
         }
@@ -519,7 +522,7 @@ private fun RenderTextFieldBody(
                 }
             }
             spec.endIcon.isNotEmpty() -> {
-                { fieldIcon(spec.endIcon) }
+                { fieldIcon(spec.endIcon, "end") }
             }
             else -> null
         }
