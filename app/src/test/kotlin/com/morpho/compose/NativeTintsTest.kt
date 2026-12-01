@@ -119,6 +119,7 @@ class NativeTintsTest {
         assertTrue((spec("TextView", mapOf("text" to "x", "fitsSystemWindows" to "true")) as NativeSpec.Styled).style.fitsSystemWindows)
         assertEquals(setOf("top", "end"), (spec("TextView", mapOf("text" to "x", "paddingTopSystemWindowInsets" to "true", "paddingEndSystemWindowInsets" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
         assertEquals(setOf("top"), (spec("TextView", mapOf("text" to "x", "forceApplySystemWindowInsetTop" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
+        assertEquals("hello", (spec("TextView", mapOf("text" to "x", "tag" to "hello")) as NativeSpec.Styled).style.tag)
         assertFalse(spec("TextView", mapOf("text" to "x")).let { it is NativeSpec.Styled && it.style.keepScreenOn })
         val dn = NativeMapper.map(LayoutNode(type = "DrawerLayout", attributes = mapOf("scrimColor" to "#80FF0000", "drawerLockMode" to "locked_closed", "drawerElevation" to "8dp"), children = listOf(
             LayoutNode(type = "TextView", attributes = mapOf("text" to "main")),

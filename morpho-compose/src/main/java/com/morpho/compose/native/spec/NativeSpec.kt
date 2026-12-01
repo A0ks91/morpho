@@ -944,6 +944,8 @@ public sealed interface NativeSpec {
         val clip: Boolean = false,
         /** `keepScreenOn` true: the screen stays on while this view is shown. */
         val keepScreenOn: Boolean = false,
+        /** `android:tag`: exposed as the node's test tag so UI tests and tooling can find the view. */
+        val tag: String = "",
         /** `fitsSystemWindows` true: pad the view by the system bars (status and navigation), inside the margin like Android. */
         val fitsSystemWindows: Boolean = false,
         /** AppCompat `paddingTopSystemWindowInsets`/`Bottom`/`Start`/`End` (and `forceApplySystemWindowInsetTop` as top): pad only those sides by their system-bar inset. */

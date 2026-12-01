@@ -394,6 +394,13 @@ class NativeTintsPixelTest {
         rule.onNodeWithText("side").assertIsDisplayed()
     }
 
+    @Test fun tagBecomesTheNodeTestTag() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"t","tag":"my_tag"}}}""".byteInputStream())
+        rule.setContent { MorphoNative(NativeMapper.map(node), Modifier) {} }
+        rule.waitForIdle()
+        rule.onNodeWithTag("my_tag").assertIsDisplayed()
+    }
+
     @Test fun focusableInTouchModeMovesFocusOnTap() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
             {"type":"TextView","attributes":{"text":"one","focusable":"true","focusableInTouchMode":"true"}},
