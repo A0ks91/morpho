@@ -5,7 +5,7 @@ plugins {
 }
 
 group = (findProperty("GROUP") as String?) ?: "com.morpho.gradle"
-version = (findProperty("VERSION_NAME") as String?) ?: "1.0.0"
+version = (findProperty("VERSION_NAME") as String?) ?: "0.1.0"
 
 repositories {
     google()

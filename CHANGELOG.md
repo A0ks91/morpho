@@ -4,6 +4,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
 Compose: backgroundTintMode and CheckBox buttonTintMode
 Compose: Switch thumbTintMode and trackTintMode

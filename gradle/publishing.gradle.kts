@@ -3,7 +3,7 @@
 // Override the version on the command line, e.g. -PVERSION_NAME=1.0.0.
 
 val morphoGroup = (findProperty("GROUP") as String?) ?: "io.github.a0ks91"
-val morphoVersion = (findProperty("VERSION_NAME") as String?) ?: "0.1.0-SNAPSHOT"
+val morphoVersion = (findProperty("VERSION_NAME") as String?) ?: "0.1.0"
 
 val publishedModules = listOf(
     "morpho-core", "morpho-xml", "morpho-compose", "morpho-appcompat", "morpho-extras", "morpho-material", "app",

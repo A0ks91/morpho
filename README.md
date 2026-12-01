@@ -8,7 +8,7 @@ Morpho inflates native Android UI at runtime from JSON, MorphoML, Android XML or
 
 ## Install
 
-Current version: `0.1.0-SNAPSHOT` (experimental). It is served by JitPack from the `main` branch as `main-SNAPSHOT`. Nothing is on Maven Central.
+Current version: `v0.1.0` (experimental). JitPack serves it from the git tag `v0.1.0`. Nothing is on Maven Central.
 
 Add the JitPack repository, then one dependency brings everything (all modules, View and Compose paths):
 
@@ -23,7 +23,7 @@ dependencyResolutionManagement {
 }
 
 // app/build.gradle.kts
-dependencies { implementation("com.github.A0ks91.morpho:morpho:main-SNAPSHOT") }
+dependencies { implementation("com.github.A0ks91.morpho:morpho:v0.1.0") }
 ```
 
 Or pick modules and align them with the bom:
@@ -31,7 +31,7 @@ Or pick modules and align them with the bom:
 ```kotlin
 // build.gradle.kts (Kotlin DSL)
 dependencies {
-    implementation(platform("com.github.A0ks91.morpho:morpho-bom:main-SNAPSHOT"))
+    implementation(platform("com.github.A0ks91.morpho:morpho-bom:v0.1.0"))
     implementation("com.github.A0ks91.morpho:morpho-core")
     implementation("com.github.A0ks91.morpho:morpho-xml")
     implementation("com.github.A0ks91.morpho:morpho-compose")
@@ -44,7 +44,7 @@ dependencies {
 ```groovy
 // build.gradle (Groovy DSL)
 dependencies {
-    implementation platform('com.github.A0ks91.morpho:morpho-bom:main-SNAPSHOT')
+    implementation platform('com.github.A0ks91.morpho:morpho-bom:v0.1.0')
     implementation 'com.github.A0ks91.morpho:morpho-core'
     implementation 'com.github.A0ks91.morpho:morpho-xml'
     implementation 'com.github.A0ks91.morpho:morpho-compose'
@@ -54,9 +54,9 @@ dependencies {
 }
 ```
 
-Without the bom, give each line its version: `implementation("com.github.A0ks91.morpho:morpho-material:main-SNAPSHOT")`. The umbrella in Groovy: `implementation 'com.github.A0ks91.morpho:morpho:main-SNAPSHOT'`. You only need the modules you use; `morpho-xml` and `morpho-compose` bring `morpho-core` with them.
+Without the bom, give each line its version: `implementation("com.github.A0ks91.morpho:morpho-material:v0.1.0")`. The umbrella in Groovy: `implementation 'com.github.A0ks91.morpho:morpho:v0.1.0'`. You only need the modules you use; `morpho-xml` and `morpho-compose` bring `morpho-core` with them.
 
-Every module is built and published by the JitPack route (`jitpack.yml` runs `publishToMavenLocal` for all of them, and for the Gradle plugin, which is a separate build). Coordinates, all `com.github.A0ks91.morpho:<artifact>:main-SNAPSHOT`:
+Every module is built and published by the JitPack route (`jitpack.yml` runs `publishToMavenLocal` for all of them, and for the Gradle plugin, which is a separate build). Coordinates, all `com.github.A0ks91.morpho:<artifact>:v0.1.0`:
 
 | Artifact | What it is |
 | --- | --- |
@@ -77,14 +77,14 @@ KSP processor and Gradle plugin (only if you use them):
 // app/build.gradle.kts
 plugins {
     id("com.google.devtools.ksp")
-    id("com.morpho") version "main-SNAPSHOT"
+    id("com.morpho") version "v0.1.0"
 }
-dependencies { ksp("com.github.A0ks91.morpho:morpho-ksp-processor:main-SNAPSHOT") }
+dependencies { ksp("com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0") }
 ```
 
 ```groovy
 // build.gradle (Groovy DSL)
-dependencies { ksp 'com.github.A0ks91.morpho:morpho-ksp-processor:main-SNAPSHOT' }
+dependencies { ksp 'com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0' }
 ```
 
 ```kotlin
@@ -96,7 +96,7 @@ pluginManagement {
     }
     resolutionStrategy {
         eachPlugin {
-            if (requested.id.id == "com.morpho") useModule("com.github.A0ks91.morpho:morpho-gradle-plugin:main-SNAPSHOT")
+            if (requested.id.id == "com.morpho") useModule("com.github.A0ks91.morpho:morpho-gradle-plugin:v0.1.0")
         }
     }
 }
@@ -104,7 +104,7 @@ pluginManagement {
 
 Not published, on purpose: `:sample` (a demo app) and `:ksp-roundtwo-fixture` (a test fixture for the processor's second KSP round; it only exists so tests can check that generated code from one round is picked up in the next, no consumer needs it).
 
-A `main-SNAPSHOT` version always means the newest build of `main`; Gradle re-checks it daily by default (`resolutionStrategy.cacheChangingModulesFor(0, "seconds")` for every build). JitPack also serves a commit hash or a tag as the version.
+Every release is a git tag (`v0.1.0`); JitPack builds it on the first request and serves all modules at that tag. A commit hash or a branch name also works as a version for trying unreleased work.
 
 The repository is private, so JitPack needs an access token (add `credentials { username = providers.gradleProperty("authToken").get() }` to the JitPack `maven { }` block and put `authToken=...` in `~/.gradle/gradle.properties`). Steps: https://docs.jitpack.io/private/. Maven Central coordinates (`io.github.a0ks91`) are set up in the build but unused for now.
 
