@@ -47,7 +47,10 @@ public class CustomViewSpec<V : View> internal constructor() {
         set: (V, Int) -> Unit,
     ) {
         val id = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
-        setters += { v, bp -> if (bp.hasAttr(id)) set(v, bp.getIntAttr(id)) else if (default != null) set(v, default) }
+        setters += { v, bp ->
+            val value = if (bp.hasAttr(id)) bp.getIntAttr(id) else default
+            if (value != null) set(v, value)
+        }
     }
 
     public fun floatAttr(
@@ -56,7 +59,10 @@ public class CustomViewSpec<V : View> internal constructor() {
         set: (V, Float) -> Unit,
     ) {
         val id = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
-        setters += { v, bp -> if (bp.hasAttr(id)) set(v, bp.getFloatAttr(id)) else if (default != null) set(v, default) }
+        setters += { v, bp ->
+            val value = if (bp.hasAttr(id)) bp.getFloatAttr(id) else default
+            if (value != null) set(v, value)
+        }
     }
 
     public fun boolAttr(
@@ -65,7 +71,10 @@ public class CustomViewSpec<V : View> internal constructor() {
         set: (V, Boolean) -> Unit,
     ) {
         val id = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
-        setters += { v, bp -> if (bp.hasAttr(id)) set(v, bp.getBooleanAttr(id)) else if (default != null) set(v, default) }
+        setters += { v, bp ->
+            val value = if (bp.hasAttr(id)) bp.getBooleanAttr(id) else default
+            if (value != null) set(v, value)
+        }
     }
 
     public fun stringAttr(
