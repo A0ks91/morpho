@@ -127,7 +127,7 @@ public object NativeMapper {
                 backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"]),
                 backgroundTintRef = if (node.type in CLICK_OWN_TYPES) null else ref(a["backgroundTint"]),
                 backgroundTintMode = a["backgroundTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
-                viewId = node.id.orEmpty(),
+                viewId = if (flag(a["focusable"]) || listOf("nextFocusUp", "nextFocusDown", "nextFocusLeft", "nextFocusRight", "nextFocusForward").any { a[it] != null }) node.id.orEmpty() else "",
                 nextFocus = listOf("up" to "nextFocusUp", "down" to "nextFocusDown", "left" to "nextFocusLeft", "right" to "nextFocusRight", "next" to "nextFocusForward").mapNotNull { (role, key) -> a[key]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/")?.takeIf { it.isNotEmpty() }?.let { role to it } }.toMap(),
                 direction =
                     when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
