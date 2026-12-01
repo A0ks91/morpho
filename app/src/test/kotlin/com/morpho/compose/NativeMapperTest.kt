@@ -35,6 +35,24 @@ class NativeMapperTest {
         assertEquals("navigate", btn.action)
     }
 
+    @Test fun scrollbarAttrsMapOnScrollContainers() {
+        val spec = map("""{"type":"ScrollView","attributes":{"scrollbars":"vertical","scrollbarFadeDuration":"400","scrollbarStyle":"insideInset"},
+            "children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
+        assertTrue(spec.scrollbars.verticalEnabled)
+        org.junit.Assert.assertFalse(spec.scrollbars.horizontalEnabled)
+        assertEquals(400, spec.scrollbars.fadeDurationMs)
+        assertTrue(spec.scrollbars.inset)
+        // A per-axis flag wins over the mask; defaults stay enabled with no attrs.
+        val h = map("""{"type":"HorizontalScrollView","attributes":{"scrollbars":"none","horizontalScrollbarEnabled":"true"},
+            "children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.HScroll
+        assertTrue(h.scrollbars.horizontalEnabled)
+        org.junit.Assert.assertFalse(h.scrollbars.verticalEnabled)
+        val d = map("""{"type":"ScrollView","children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
+        assertTrue(d.scrollbars.verticalEnabled)
+        assertEquals(250, d.scrollbars.fadeDurationMs)
+        org.junit.Assert.assertFalse(d.scrollbars.inset)
+    }
+
     @Test fun unknownTypesAreReportedNotCrashed() {
         val seen = mutableListOf<String>()
         val spec = map("""{"type":"FrameLayout","children":[{"type":"ProgressBarX"}]}""", seen)

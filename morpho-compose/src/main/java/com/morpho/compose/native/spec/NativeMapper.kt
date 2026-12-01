@@ -231,6 +231,18 @@ public object NativeMapper {
         }
 
     /** True when the node sets anything the style reads. Over-approximates on purpose: a miss would drop a style. */
+    private fun scrollbars(a: Map<String, Any?>): NativeSpec.Scrollbars {
+        val mask = a["scrollbars"]?.toString()?.lowercase()
+        fun axis(name: String, bit: String) = a[name]?.let { it.toString() == "true" } ?: (mask?.contains(bit) ?: true)
+        val style = a["scrollbarStyle"]?.toString()?.lowercase().orEmpty()
+        return NativeSpec.Scrollbars(
+            verticalEnabled = axis("verticalScrollbarEnabled", "vertical"),
+            horizontalEnabled = axis("horizontalScrollbarEnabled", "horizontal"),
+            fadeDurationMs = a["scrollbarFadeDuration"]?.toString()?.toIntOrNull()?.coerceAtLeast(0) ?: 250,
+            inset = style == "insideinset" || style == "outsideinset",
+        )
+    }
+
     private fun hasStyleAttributes(
         a: Map<String, Any?>,
         lp: Map<String, Any?>,
@@ -579,7 +591,7 @@ public object NativeMapper {
                 } else {
                     NativeSpec.Row(kids(), pad, gravity)
                 }
-            "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad)
+            "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad, scrollbars(a))
             "TextView", "AppCompatTextView", "MaterialTextView" ->
                 NativeSpec.Text(
                     text = a["text"]?.toString().orEmpty(),
@@ -913,6 +925,7 @@ public object NativeMapper {
                             it != "@null" && it.lowercase() != "null"
                         }
                             ?: true,
+                    scrollbars = scrollbars(a),
                     paddingDp = pad,
                 )
             }
@@ -1093,7 +1106,7 @@ public object NativeMapper {
                 )
             "ViewPager2", "ViewPager" ->
                 NativeSpec.Pager(kids(), swipeEnabled = a["userInputEnabled"]?.toString() != "false", paddingDp = pad)
-            "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad)
+            "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad, scrollbars(a))
             "Guideline", "Barrier", "Group", "Layer", "Placeholder", "Flow" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView" ->

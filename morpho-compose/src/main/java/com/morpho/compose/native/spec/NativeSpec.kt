@@ -133,9 +133,24 @@ public sealed interface NativeSpec {
         val gravity: String = "",
     ) : NativeSpec
 
+    /** Resolved `android:scrollbars` state of a scroll container; drawn by render/Scrollbars.kt. */
+    public data class Scrollbars(
+        /** `verticalScrollbarEnabled`, else the `vertical` bit of `android:scrollbars`; views default to enabled. */
+        val verticalEnabled: Boolean = true,
+        /** `horizontalScrollbarEnabled`, else the `horizontal` bit of `android:scrollbars`. */
+        val horizontalEnabled: Boolean = true,
+        /** `android:scrollbarFadeDuration`; the platform default is 250ms. */
+        val fadeDurationMs: Int = 250,
+        /** Delay before the thumb fades; the platform default (android:scrollbarDefaultDelayBeforeFade is unmapped). */
+        val fadeDelayMs: Int = 300,
+        /** `insideInset`/`outsideInset` scrollbarStyle reserves edge space; the overlay styles draw over the content. */
+        val inset: Boolean = false,
+    )
+
     public data class Scroll(
         val child: NativeSpec,
         override val paddingDp: Float = 0f,
+        val scrollbars: Scrollbars = Scrollbars(),
     ) : NativeSpec
 
     public data class Text(
@@ -586,6 +601,7 @@ public sealed interface NativeSpec {
         val reverse: Boolean = false,
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
+        val scrollbars: Scrollbars = Scrollbars(),
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
@@ -646,6 +662,7 @@ public sealed interface NativeSpec {
     public data class HScroll(
         val child: NativeSpec,
         override val paddingDp: Float = 0f,
+        val scrollbars: Scrollbars = Scrollbars(),
     ) : NativeSpec
 
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */

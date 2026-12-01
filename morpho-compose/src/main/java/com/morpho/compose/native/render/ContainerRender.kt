@@ -155,11 +155,17 @@ internal fun RenderItemList(
                 modifier = m,
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
         spec.vertical ->
-            androidx.compose.foundation.lazy
-                .LazyColumn(m) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            run {
+                val st = androidx.compose.foundation.lazy.rememberLazyListState()
+                androidx.compose.foundation.lazy
+                .LazyColumn(m.scrollbarVLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            }
         else ->
-            androidx.compose.foundation.lazy
-                .LazyRow(m) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            run {
+                val st = androidx.compose.foundation.lazy.rememberLazyListState()
+                androidx.compose.foundation.lazy
+                .LazyRow(m.scrollbarHLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            }
     }
 }
 
@@ -169,7 +175,13 @@ internal fun RenderHScroll(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    Box(m.horizontalScroll(rememberScrollState())) { RenderSpec(spec.child, Modifier, onAction) }
+    val st = rememberScrollState()
+    val sb = spec.scrollbars
+    Box(
+        m.then(if (sb.inset && sb.horizontalEnabled) Modifier.padding(bottom = 4.dp) else Modifier)
+            .horizontalScroll(st)
+            .scrollbarH(st, sb),
+    ) { RenderSpec(spec.child, Modifier, onAction) }
 }
 
 @Composable
@@ -414,7 +426,13 @@ internal fun RenderScroll(
     m: Modifier,
     onAction: (String) -> Unit,
 ) {
-    Box(m.verticalScroll(rememberScrollState())) { RenderSpec(spec.child, Modifier, onAction) }
+    val st = rememberScrollState()
+    val sb = spec.scrollbars
+    Box(
+        m.then(if (sb.inset && sb.verticalEnabled) Modifier.padding(end = 4.dp) else Modifier)
+            .verticalScroll(st)
+            .scrollbarV(st, sb),
+    ) { RenderSpec(spec.child, Modifier, onAction) }
 }
 
 @Composable
