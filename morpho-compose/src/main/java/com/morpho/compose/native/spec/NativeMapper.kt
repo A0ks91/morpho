@@ -1138,6 +1138,7 @@ public object NativeMapper {
                         },
                     checked = chips.indices.filter { i -> chips[i].attributes?.get("checked").let { it == true || it == "true" } }.toSet(),
                     singleSelection = flag("singleSelection"),
+                    selectionRequired = flag("selectionRequired"),
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     spacingXDp = (a["chipSpacingHorizontal"] ?: a["chipSpacing"])?.let { dp(it) } ?: -1f,

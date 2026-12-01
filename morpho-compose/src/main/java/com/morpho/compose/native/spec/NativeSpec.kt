@@ -377,6 +377,8 @@ public sealed interface NativeSpec {
         val chips: List<Chip> = labels.map { Chip(it, checkable = true) },
         val checked: Set<Int> = emptySet(),
         val singleSelection: Boolean = false,
+        /** `selectionRequired`: the last checked chip cannot be unchecked. Without it a tap on the checked chip in a single selection group clears it (action `:-1`). */
+        val selectionRequired: Boolean = false,
         val action: String? = null,
         override val paddingDp: Float = 0f,
         /** `chipSpacingHorizontal` / `chipSpacingVertical` (`chipSpacing` sets both) in dp; -1 = 8dp. */

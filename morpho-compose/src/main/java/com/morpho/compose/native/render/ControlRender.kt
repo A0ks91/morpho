@@ -273,8 +273,9 @@ internal fun RenderChipGroup(
                 onAction,
                 ChipGroupState(i, on, spec.singleSelection) {
                     val next = !on
-                    checked = if (spec.singleSelection) setOf(i) else if (next) checked + i else checked - i
-                    spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:$i" else "$a:$i:$next") }
+                    if (!next && spec.selectionRequired && checked.size <= 1) return@ChipGroupState
+                    checked = if (spec.singleSelection) (if (next) setOf(i) else emptySet()) else if (next) checked + i else checked - i
+                    spec.action?.let { a -> onAction(if (spec.singleSelection) "$a:${if (next) i else -1}" else "$a:$i:$next") }
                 },
             )
         }

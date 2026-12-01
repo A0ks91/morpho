@@ -675,6 +675,27 @@ class NativeTintsPixelTest {
         rule.onNodeWithText("Two").assertIsSelected()
     }
 
+    @Test fun singleChipTapUnchecksUnlessSelectionRequired() {
+        fun run(extra: String): List<String> {
+            val actions = mutableListOf<String>()
+            val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ChipGroup","attributes":{"singleSelection":true$extra},"children":[{"type":"Chip","attributes":{"text":"One","checked":"true"}},{"type":"Chip","attributes":{"text":"Two"}}],"interaction":{"onCheckedChanged":{"action":"pick"}}}}""".byteInputStream())
+            rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+            rule.waitForIdle()
+            rule.onNodeWithText("One").performClick()
+            return actions
+        }
+        assertTrue(run(",\"selectionRequired\":true").isEmpty())
+    }
+
+    @Test fun singleChipTapOnCheckedChipClears() {
+        val actions = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ChipGroup","attributes":{"singleSelection":true},"children":[{"type":"Chip","attributes":{"text":"One","checked":"true"}},{"type":"Chip","attributes":{"text":"Two"}}],"interaction":{"onCheckedChanged":{"action":"pick"}}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onNodeWithText("One").performClick()
+        assertTrue("$actions", actions == listOf("pick:-1"))
+    }
+
     @Test fun collapsingToolbarTitleFollowsGravityAndMargins() {
         val s = NativeMapper.map(LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("title" to "Big", "expandedTitleGravity" to "top|start", "expandedTitleMarginStart" to "40dp", "expandedTitleMarginTop" to "20dp", "expandedTitleTextSize" to "30sp")))
         rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.size(300.dp)) } }

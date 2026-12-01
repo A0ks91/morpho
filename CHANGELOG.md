@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+ChipGroup selectionRequired; single selection tap on the checked chip clears it (action :-1)
 Chip icon, close icon and checked icon paddings, checkedIconSize, checkedIconMargin
 MaterialCheckBox checkedState (indeterminate) and toggleCheckedStateOnClick
 TextInputLayout startIcon/endIcon ContentDescription, MinSize, ScaleType
