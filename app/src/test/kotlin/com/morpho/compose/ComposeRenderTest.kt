@@ -1,5 +1,7 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertCountEquals
@@ -65,6 +67,14 @@ class ComposeRenderTest {
     @Test fun buttonInsetLeftShrinksTheDrawnButtonFromTheLeft() {
         show("""{"type":"MaterialButton","attributes":{"text":"Go","insetLeft":"40dp"}}""")
         assertTrue("left=${left("Go")}", left("Go") >= 39f)
+    }
+
+    @Test fun buttonTapInTheInsetRingStillClicks() {
+        val clicks = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"MaterialButton","attributes":{"text":"Go","insetLeft":"40dp"},"interaction":{"onClick":{"action":"go"}}}}""".byteInputStream())
+        rule.setContent { androidx.compose.foundation.layout.Box(Modifier.width(300.dp).testTag("root")) { MorphoNative(NativeMapper.map(node), Modifier) { clicks += it } } }
+        rule.onNodeWithTag("root").performTouchInput { click(androidx.compose.ui.geometry.Offset(10.dp.toPx(), 20.dp.toPx())) }
+        assertEquals(listOf("go"), clicks)
     }
 
     @Test fun buttonWithoutInsetKeepsItsOwnPadding() {

@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
@@ -326,6 +327,27 @@ internal fun RenderButton(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
+    val hasInset = spec.insetLeftDp >= 0f || spec.insetTopDp >= 0f || spec.insetRightDp >= 0f || spec.insetBottomDp >= 0f
+    if (hasInset) {
+        // Like an Android MaterialButton, the insets shrink what is drawn, not the view: the whole box, inset ring included, takes the tap.
+        // detectTapGestures (not clickable) so the ring adds no second semantics node: the Button inside stays the only accessibility target.
+        Box(
+            modifier.pointerInput(spec.enabled, spec.action) {
+                if (spec.enabled) detectTapGestures { spec.action?.let(onAction) }
+            },
+        ) { RenderButtonCore(spec, Modifier, true, onAction) }
+    } else {
+        RenderButtonCore(spec, modifier, false, onAction)
+    }
+}
+
+@Composable
+private fun RenderButtonCore(
+    spec: NativeSpec.Button,
+    modifier: Modifier,
+    hasInset: Boolean,
+    onAction: (String) -> Unit,
+) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val config = androidx.compose.ui.platform.LocalConfiguration.current
     val container = remember(spec.containerArgb, spec.containerRef, config) { spec.containerArgb ?: spec.containerRef?.let { ColorRefs.resolve(ctx, it) } }
@@ -333,12 +355,7 @@ internal fun RenderButton(
     Button(
         onClick = { spec.action?.let(onAction) },
         enabled = spec.enabled,
-        modifier =
-            if (spec.insetLeftDp >= 0f || spec.insetTopDp >= 0f || spec.insetRightDp >= 0f || spec.insetBottomDp >= 0f) {
-                modifier.padding(start = maxOf(spec.insetLeftDp, 0f).dp, top = maxOf(spec.insetTopDp, 0f).dp, end = maxOf(spec.insetRightDp, 0f).dp, bottom = maxOf(spec.insetBottomDp, 0f).dp)
-            } else {
-                modifier
-            },
+        modifier = if (hasInset) Modifier.padding(start = maxOf(spec.insetLeftDp, 0f).dp, top = maxOf(spec.insetTopDp, 0f).dp, end = maxOf(spec.insetRightDp, 0f).dp, bottom = maxOf(spec.insetBottomDp, 0f).dp) else modifier,
         colors =
             if (container != null || content != null) {
                 val d = androidx.compose.material3.ButtonDefaults.buttonColors()
@@ -2029,3 +2046,4 @@ internal fun RenderDivider(
         color = spec.colorArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.material3.DividerDefaults.color,
     )
 }
+
