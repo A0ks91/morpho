@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -193,6 +194,32 @@ internal fun RenderStyled(
                 if (focused) add("focused")
             }
         }
+    if (!st.soundEffects || !st.hapticFeedback) {
+        // soundEffectsEnabled / hapticFeedbackEnabled are host-view flags Compose never sets, so the node flips
+        // them off for the length of its own press: this handler sits outside the clickable and restores after the up.
+        val hostView = androidx.compose.ui.platform.LocalView.current
+        sm =
+            sm.pointerInput(st.soundEffects, st.hapticFeedback) {
+                awaitEachGesture {
+                    // The clickable inside consumes the down and up before this outer handler sees them (the main
+                    // pass runs child first), so consumption must be ignored or the press would never register here.
+                    awaitFirstDown(requireUnconsumed = false)
+                    val oldSound = hostView.isSoundEffectsEnabled
+                    val oldHaptic = hostView.isHapticFeedbackEnabled
+                    if (!st.soundEffects) hostView.isSoundEffectsEnabled = false
+                    if (!st.hapticFeedback) hostView.isHapticFeedbackEnabled = false
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.changes.all { it.changedToUpIgnoreConsumed() }) break
+                        }
+                    } finally {
+                        hostView.isSoundEffectsEnabled = oldSound
+                        hostView.isHapticFeedbackEnabled = oldHaptic
+                    }
+                }
+            }
+    }
     val ev = st.events
     val longClick = ev["onLongClick"]
     val doubleClick = ev["onDoubleClick"]

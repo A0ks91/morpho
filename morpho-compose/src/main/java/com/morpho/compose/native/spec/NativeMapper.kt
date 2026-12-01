@@ -114,6 +114,8 @@ public object NativeMapper {
                 translationZDp = dp(a["translationZ"]),
                 clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
                 keepScreenOn = flag(a["keepScreenOn"]),
+                soundEffects = a["soundEffectsEnabled"]?.let { flag(it) } ?: true,
+                hapticFeedback = a["hapticFeedbackEnabled"]?.let { flag(it) } ?: true,
                 tag = (a["tag"] as? String).orEmpty(),
                 fitsSystemWindows = flag(a["fitsSystemWindows"]),
                 systemInsetsSides =
@@ -258,7 +260,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "tag", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
                     "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )

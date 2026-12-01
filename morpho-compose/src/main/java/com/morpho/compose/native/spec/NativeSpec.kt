@@ -989,6 +989,10 @@ public sealed interface NativeSpec {
         val clip: Boolean = false,
         /** `keepScreenOn` true: the screen stays on while this view is shown. */
         val keepScreenOn: Boolean = false,
+        /** `soundEffectsEnabled` false: the view plays no click sound; handled per-node by flipping the host view flag during the press. */
+        val soundEffects: Boolean = true,
+        /** `hapticFeedbackEnabled` false: no haptic feedback on click or long press; same per-node handling as [soundEffects]. */
+        val hapticFeedback: Boolean = true,
         /** `android:tag`: exposed as the node's test tag so UI tests and tooling can find the view. */
         val tag: String = "",
         /** `fitsSystemWindows` true: pad the view by the system bars (status and navigation), inside the margin like Android. */

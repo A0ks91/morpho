@@ -69,6 +69,34 @@ class ComposeRenderTest {
         assertTrue("left=${left("Go")}", left("Go") >= 39f)
     }
 
+    @Test fun soundAndHapticsOffFlipTheHostFlagsDuringThePress() {
+        var host: android.view.View? = null
+        val flagsAtClick = mutableListOf<Pair<Boolean, Boolean>>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"Tap","clickable":"true","soundEffectsEnabled":"false","hapticFeedbackEnabled":"false"},"interaction":{"onClick":{"action":"tap"}}}}""".byteInputStream())
+        rule.setContent {
+            host = androidx.compose.ui.platform.LocalView.current
+            MorphoNative(NativeMapper.map(node), Modifier) { flagsAtClick += (host!!.isSoundEffectsEnabled to host!!.isHapticFeedbackEnabled) }
+        }
+        rule.waitForIdle()
+        assertTrue(host!!.isSoundEffectsEnabled); assertTrue(host!!.isHapticFeedbackEnabled)
+        rule.onNodeWithText("Tap").performTouchInput { click(center) }
+        rule.waitForIdle()
+        assertEquals(listOf(false to false), flagsAtClick)
+        assertTrue("flags restored after the press", host!!.isSoundEffectsEnabled && host!!.isHapticFeedbackEnabled)
+    }
+
+    @Test fun soundAndHapticsUnsetLeaveTheHostFlagsAlone() {
+        var host: android.view.View? = null
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"Tap","clickable":"true"},"interaction":{"onClick":{"action":"tap"}}}}""".byteInputStream())
+        rule.setContent {
+            host = androidx.compose.ui.platform.LocalView.current
+            MorphoNative(NativeMapper.map(node), Modifier) {}
+        }
+        rule.onNodeWithText("Tap").performTouchInput { click(center) }
+        rule.waitForIdle()
+        assertTrue(host!!.isSoundEffectsEnabled && host!!.isHapticFeedbackEnabled)
+    }
+
     @Test fun buttonTapInTheInsetRingStillClicks() {
         val clicks = mutableListOf<String>()
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"MaterialButton","attributes":{"text":"Go","insetLeft":"40dp"},"interaction":{"onClick":{"action":"go"}}}}""".byteInputStream())

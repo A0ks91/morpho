@@ -7,6 +7,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Compose: `soundEffectsEnabled`/`hapticFeedbackEnabled` false now suppress the host view's sound and haptic flags for the length of the node's own press.
+- Compose: FlexboxLayout `wrap_reverse` stacking and `flexShrink` proportional shrinking now run on Morpho's own flex line math (intrinsics-based single measure).
 Progress indicatorSize and indicatorDirection
 MaterialButtonToggleGroup singleSelection, selectionRequired, checkedButton, spacing
 ChipGroup selectionRequired; single selection tap on the checked chip clears it (action :-1)
