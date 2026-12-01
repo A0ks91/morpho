@@ -596,6 +596,7 @@ public object NativeMapper {
                     textRef = ref(a["textColor"]),
                     icon = drawableName(a["icon"]),
                     iconTint = (a["iconTint"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null },
+                    iconTintMode = (a["iconTintMode"] ?: a["buttonIconTintMode"])?.toString()?.trim()?.lowercase().orEmpty(),
                     iconGravity = a["iconGravity"]?.toString()?.trim().orEmpty().ifEmpty { "start" },
                     iconPaddingDp = dp(a["iconPadding"]),
                     iconSizeDp = dp(a["iconSize"]),
@@ -646,6 +647,7 @@ public object NativeMapper {
                     thumbTextPaddingDp = dp(a["thumbTextPadding"]),
                     splitTrack = a["splitTrack"] == true || a["splitTrack"] == "true",
                     switchTextAppearance = a["switchTextAppearance"]?.toString().orEmpty(),
+                    thumbIconTintMode = a["thumbIconTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                 )
             "SeekBar", "AppCompatSeekBar", "Slider" -> {
                 val from = dp(a["valueFrom"])
@@ -882,6 +884,7 @@ public object NativeMapper {
                     errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
                     clearText = a["endIconMode"]?.toString() == "clear_text",
                     hintMaxLines = dp(a["hintMaxLines"]).toInt().coerceAtLeast(0),
+                    tintModes = tintModes(a, "startIconTintMode" to "icon", "endIconTintMode" to "icon", "errorIconTintMode" to "errorIcon", "passwordToggleTintMode" to "passwordToggle"),
                     tints =
                         tints(
                             a,
@@ -889,6 +892,7 @@ public object NativeMapper {
                             "cursorColor" to "cursor", "counterTextColor" to "counter", "errorTextColor" to "errorText",
                             "helperTextTextColor" to "helperText", "prefixTextColor" to "prefix", "suffixTextColor" to "suffix",
                             "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon", "errorIconTint" to "errorIcon", "cursorErrorColor" to "errorCursor",
+                            "passwordToggleTint" to "passwordToggle",
                         ) + (tints(fa, "cursorColor" to "cursor")),
                     appearances =
                         mapOf(
@@ -1009,6 +1013,7 @@ public object NativeMapper {
                     touchTargetDp = a["chipMinTouchTargetSize"]?.let { dp(it) } ?: -1f,
                     tints = tints(a, "chipIconTint" to "icon", "closeIconTint" to "closeIcon", "checkedIconTint" to "checkedIcon", "chipBackgroundColor" to "container", "chipStrokeColor" to "stroke", "textColor" to "text") +
                         (a["chipStrokeWidth"]?.let { mapOf("strokeWidth" to dp(it).toString()) } ?: emptyMap()),
+                    tintModes = tintModes(a, "chipIconTintMode" to "icon", "checkedIconTintMode" to "checkedIcon", "closeIconTintMode" to "closeIcon"),
                 )
             "FloatingActionButton", "ExtendedFloatingActionButton" ->
                 NativeSpec.Fab(
@@ -1056,6 +1061,21 @@ public object NativeMapper {
         for ((attr, role) in roles) {
             val raw = (a[attr] as? String)?.trim() ?: continue
             if (!(raw.startsWith("#") || ref(raw) != null)) continue
+            val m = out ?: HashMap<String, String>().also { out = it }
+            if (!m.containsKey(role)) m[role] = raw
+        }
+        return out ?: emptyMap()
+    }
+
+    /** Like [tints] but for PorterDuff tint mode names (src_in, multiply, ...), keyed by the same roles. */
+    private fun tintModes(
+        a: Map<String, Any?>,
+        vararg roles: Pair<String, String>,
+    ): Map<String, String> {
+        var out: MutableMap<String, String>? = null
+        for ((attr, role) in roles) {
+            val raw = (a[attr] as? String)?.trim()?.lowercase() ?: continue
+            if (raw.isEmpty()) continue
             val m = out ?: HashMap<String, String>().also { out = it }
             if (!m.containsKey(role)) m[role] = raw
         }

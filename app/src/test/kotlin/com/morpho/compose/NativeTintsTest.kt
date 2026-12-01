@@ -191,6 +191,22 @@ class NativeTintsTest {
         assertTrue(!(inner(spec("MaterialSwitch", mapOf())) as NativeSpec.Switch).showText)
     }
 
+    @Test fun tintModesAreMapped() {
+        val b = inner(spec("MaterialButton", mapOf("text" to "x", "iconTintMode" to "multiply"))) as NativeSpec.Button
+        assertEquals("multiply", b.iconTintMode)
+        val c = inner(spec("Chip", mapOf("chipIconTintMode" to "multiply", "closeIconTintMode" to "src_atop", "checkedIconTintMode" to "screen"))) as NativeSpec.Chip
+        assertEquals("multiply", c.tintModes["icon"])
+        assertEquals("src_atop", c.tintModes["closeIcon"])
+        assertEquals("screen", c.tintModes["checkedIcon"])
+        val f = inner(spec("TextInputLayout", mapOf("hint" to "h", "startIconTintMode" to "add", "errorIconTintMode" to "multiply", "passwordToggleTint" to "#112233", "passwordToggleTintMode" to "src_over"))) as NativeSpec.TextField
+        assertEquals("add", f.tintModes["icon"])
+        assertEquals("multiply", f.tintModes["errorIcon"])
+        assertEquals("src_over", f.tintModes["passwordToggle"])
+        assertEquals("#112233", f.tints["passwordToggle"])
+        val sw = inner(spec("MaterialSwitch", mapOf("thumbIconTintMode" to "multiply"))) as NativeSpec.Switch
+        assertEquals("multiply", sw.thumbIconTintMode)
+    }
+
     @Test fun tabGravityIndicatorRippleAndMultiSelectAreMapped() {
         val tb =
             inner(

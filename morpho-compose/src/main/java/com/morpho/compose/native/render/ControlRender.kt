@@ -67,14 +67,14 @@ internal fun RenderChip(
         } else {
             {
                 RenderImage(
-                    NativeSpec.Image(drawableName = spec.closeIcon, widthDp = closeSize, heightDp = closeSize, tintArgb = NativeMapper.color(spec.tints["closeIcon"]), tintRef = NativeMapper.ref(spec.tints["closeIcon"])),
+                    NativeSpec.Image(drawableName = spec.closeIcon, widthDp = closeSize, heightDp = closeSize, tintArgb = NativeMapper.color(spec.tints["closeIcon"]), tintRef = NativeMapper.ref(spec.tints["closeIcon"]), tintMode = spec.tintModes["closeIcon"]),
                     Modifier.clickable { spec.closeAction?.let(onAction) },
                 )
             }
         }
     @Composable
     fun leading(name: String, tintKey: String) {
-        if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(spec.tints[tintKey]), tintRef = NativeMapper.ref(spec.tints[tintKey])), Modifier)
+        if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(spec.tints[tintKey]), tintRef = NativeMapper.ref(spec.tints[tintKey]), tintMode = spec.tintModes[tintKey]), Modifier)
     }
     val chipShape: androidx.compose.ui.graphics.Shape? = if (spec.cornerDp >= 0f) androidx.compose.foundation.shape.RoundedCornerShape(spec.cornerDp.dp) else null
     val sized = if (spec.minHeightDp >= 0f) m.heightIn(min = spec.minHeightDp.dp) else m
@@ -341,7 +341,7 @@ internal fun RenderButton(
             val size = if (spec.iconSizeDp > 0f) spec.iconSizeDp else 18f
             val gap = (if (spec.iconPaddingDp > 0f) spec.iconPaddingDp else 8f).dp
             val tint = spec.iconTint
-            val iconSpec = NativeSpec.Image(drawableName = spec.icon, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint))
+            val iconSpec = NativeSpec.Image(drawableName = spec.icon, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint), tintMode = spec.iconTintMode.ifEmpty { null })
             when (spec.iconGravity.lowercase()) {
                 "end", "textend" -> {
                     Text(spec.text)
@@ -377,7 +377,7 @@ internal fun RenderTextField(
     val iconTint = spec.tints["icon"]
     @Composable
     fun fieldIcon(name: String) {
-        RenderImage(NativeSpec.Image(drawableName = name, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(iconTint), tintRef = NativeMapper.ref(iconTint)), Modifier)
+        RenderImage(NativeSpec.Image(drawableName = name, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(iconTint), tintRef = NativeMapper.ref(iconTint), tintMode = spec.tintModes["icon"]), Modifier)
     }
     val supporting: (@Composable () -> Unit)? =
         if ((spec.error ?: spec.helper) == null && spec.counterMax <= 0) {
@@ -409,7 +409,7 @@ internal fun RenderTextField(
                 {
                     val et = spec.tints["errorIcon"]
                     RenderImage(
-                        NativeSpec.Image(drawableName = spec.errorIcon, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(et), tintRef = NativeMapper.ref(et)),
+                        NativeSpec.Image(drawableName = spec.errorIcon, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(et), tintRef = NativeMapper.ref(et), tintMode = spec.tintModes["errorIcon"]),
                         Modifier.testTag("error-icon").let { if (spec.errorIconDescription.isNotEmpty()) it.semantics { contentDescription = spec.errorIconDescription } else it },
                     )
                 }
@@ -430,6 +430,7 @@ internal fun RenderTextField(
                     FieldIcon(
                         if (revealed) FieldIconKind.EyeOff else FieldIconKind.Eye,
                         Modifier.testTag("password-toggle").clickable { revealed = !revealed },
+                        tint = t["passwordToggle"],
                     )
                 }
             }
@@ -641,8 +642,9 @@ private enum class FieldIconKind { Search, Clear, Eye, EyeOff }
 private fun FieldIcon(
     kind: FieldIconKind,
     modifier: Modifier,
+    tint: androidx.compose.ui.graphics.Color? = null,
 ) {
-    val color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+    val color = tint ?: androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     androidx.compose.foundation.Canvas(modifier.size(24.dp)) {
         drawIconPath(
             when (kind) {
@@ -708,7 +710,7 @@ internal fun RenderSwitch(
                     {
                         val size = if (spec.thumbIconSizeDp > 0f) spec.thumbIconSizeDp else 16f
                         val tint = spec.tints["thumbIcon"]
-                        RenderImage(NativeSpec.Image(drawableName = spec.thumbIcon, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint)), Modifier)
+                        RenderImage(NativeSpec.Image(drawableName = spec.thumbIcon, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint), tintMode = spec.thumbIconTintMode.ifEmpty { null }), Modifier)
                     }
                 },
             enabled = spec.enabled,

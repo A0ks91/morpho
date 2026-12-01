@@ -221,6 +221,11 @@ class NativeTintsPixelTest {
         assertTrue("24dp track $n px", n > 1500)
     }
 
+    @Test fun chipIconTintModeMultiplyKeepsTheBlackSquareBlack() {
+        val r = painted("""{"type":"Chip","attributes":{"text":"c","chipIcon":"@drawable/morpho_test_square","chipIconTint":"#FF00FF","chipIconTintMode":"multiply","chipIconSize":"40dp"}}""", 0xFFFF00FF.toInt())
+        assertTrue("multiply tint drew magenta: $r", r.values.none { it })
+    }
+
     @Test fun tabIndicatorStretchFillsTheTab() {
         val n = countOf("""{"type":"TabLayout","attributes":{"tabs":"a,b,c","tabIndicatorColor":"#FF0000","tabIndicatorGravity":"stretch"},"layoutParams":{"width":"300dp"}}""", 0xFFFF0000.toInt())
         assertTrue("stretch indicator $n px", n > 2000)

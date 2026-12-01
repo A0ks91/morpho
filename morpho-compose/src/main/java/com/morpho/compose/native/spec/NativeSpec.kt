@@ -195,6 +195,8 @@ public sealed interface NativeSpec {
         val iconGravity: String = "start",
         val iconPaddingDp: Float = 0f,
         val iconSizeDp: Float = 0f,
+        /** `iconTintMode` / `buttonIconTintMode` (src_in, src_atop, multiply, screen, add, src_over); empty = src_in like Android. */
+        val iconTintMode: String = "",
     ) : NativeSpec
 
     public data class TextField(
@@ -245,6 +247,8 @@ public sealed interface NativeSpec {
         val strokeWidthFocusedDp: Float = 0f,
         /** `hintMaxLines`: most lines the floating hint may take; 0 = no limit. */
         val hintMaxLines: Int = 0,
+        /** `startIconTintMode`, `endIconTintMode`, `errorIconTintMode`, `passwordToggleTintMode` by icon role; empty = src_in. */
+        val tintModes: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     public data class RadioGroup(
@@ -335,6 +339,8 @@ public sealed interface NativeSpec {
         val splitTrack: Boolean = false,
         /** `switchTextAppearance`: style for the in-track text (empty = small plain text). */
         val switchTextAppearance: String = "",
+        /** `thumbIconTintMode`; empty = src_in. */
+        val thumbIconTintMode: String = "",
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */
@@ -573,6 +579,8 @@ public sealed interface NativeSpec {
         val checked: Boolean = false,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        /** `chipIconTintMode` / `checkedIconTintMode` / `closeIconTintMode` by icon role; empty = src_in like Android. */
+        val tintModes: Map<String, String> = emptyMap(),
         /** `chipIcon`, `checkedIcon` (shown instead while checked) and `closeIcon` drawable names; `closeAction` runs when the close icon is tapped. */
         val chipIcon: String = "",
         val checkedIcon: String = "",
