@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+weightSum, fillViewport, grid spacing; per-element set timing; grid scrollbars
 scrollbars on scroll containers (flash-and-fade thumb, inset styles)
 layoutAnimation on view groups (staggered child enter animation)
 CollapsingToolbar: scrim trigger + duration, title fade mode, parallax/pin collapse modes (#444)
