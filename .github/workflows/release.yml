@@ -18,4 +18,4 @@ jobs:
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
-        run: ./gradlew :app:publishAllPublicationsToCentralRepository -PVERSION_NAME=${GITHUB_REF_NAME#v}
+        run: ./gradlew publishAllPublicationsToCentralRepository -PVERSION_NAME=${GITHUB_REF_NAME#v}
