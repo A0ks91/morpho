@@ -66,6 +66,21 @@ class NativeMapperTest {
         assertEquals(4f, grid.vSpacingDp)
     }
 
+    @Test fun layoutAnimationRefMapsOnEveryContainer() {
+        fun refOf(json: String) = when (val s = map(json)) {
+            is NativeSpec.Column -> s.layoutAnimationRef
+            is NativeSpec.Box -> s.layoutAnimationRef
+            is NativeSpec.Table -> s.layoutAnimationRef
+            is NativeSpec.Grid -> s.layoutAnimationRef
+            is NativeSpec.Absolute -> s.layoutAnimationRef
+            else -> "?"
+        }
+        assertEquals("@anim/x", refOf("""{"type":"TableLayout","attributes":{"layoutAnimation":"@anim/x"},"children":[{"type":"TableRow","children":[{"type":"TextView","attributes":{"text":"a"}}]}]}"""))
+        assertEquals("@anim/x", refOf("""{"type":"GridLayout","attributes":{"layoutAnimation":"@anim/x"},"children":[{"type":"TextView","attributes":{"text":"a"}}]}"""))
+        assertEquals("@anim/x", refOf("""{"type":"AbsoluteLayout","attributes":{"layoutAnimation":"@anim/x"},"children":[{"type":"TextView","attributes":{"text":"a"}}]}"""))
+        assertEquals("@anim/x", refOf("""{"type":"CoordinatorLayout","attributes":{"layoutAnimation":"@anim/x"},"children":[{"type":"TextView","attributes":{"text":"a"}}]}"""))
+    }
+
     @Test fun unknownTypesAreReportedNotCrashed() {
         val seen = mutableListOf<String>()
         val spec = map("""{"type":"FrameLayout","children":[{"type":"ProgressBarX"}]}""", seen)

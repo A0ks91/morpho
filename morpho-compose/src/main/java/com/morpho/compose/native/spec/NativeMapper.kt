@@ -408,7 +408,7 @@ public object NativeMapper {
             }
         val vertical = a["orientation"]?.toString()?.trim()?.lowercase() == "vertical"
         val placed = GridSolver.place(items, dp(a["columnCount"]).toInt(), dp(a["rowCount"]).toInt(), vertical)
-        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad)
+        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
     }
 
     private fun normalizedParams(child: LayoutNode): Map<String, Any?> =
@@ -517,7 +517,7 @@ public object NativeMapper {
                 }
             // A table lays out its columns together; a grid is a column of its children (Compose's Column cannot
             // equalize columns for a grid, which has no `layout_span` handling here).
-            "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty())
+            "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty(), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
             "GridLayout" -> gridSpec(node, onUnsupported, pad)
             "TableRow" -> NativeSpec.Row(kids(), pad, gravity)
             "AbsoluteLayout" ->
@@ -529,6 +529,7 @@ public object NativeMapper {
                         NativeSpec.AbsoluteChild(spec, dp(p["x"]), dp(p["y"]))
                     },
                     pad,
+                    layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(),
                 )
             // A flipper shows one child at a time: the one `displayedChild` names, with a fade or slide when it
             // has an in/out animation, and a timer when a ViewFlipper has `autoStart`.

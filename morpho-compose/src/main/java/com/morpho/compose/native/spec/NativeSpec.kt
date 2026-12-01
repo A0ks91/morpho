@@ -91,6 +91,7 @@ public sealed interface NativeSpec {
         /** `stretchColumns` and `shrinkColumns`: "0,2" or "*". */
         val stretch: String = "",
         val shrink: String = "",
+        val layoutAnimationRef: String = "",
     ) : NativeSpec
 
     public data class GridCell(
@@ -110,6 +111,7 @@ public sealed interface NativeSpec {
     public data class Grid(
         val cells: List<GridCell>,
         override val paddingDp: Float = 0f,
+        val layoutAnimationRef: String = "",
     ) : NativeSpec
 
     public data class AbsoluteChild(
@@ -122,6 +124,7 @@ public sealed interface NativeSpec {
     public data class Absolute(
         val children: List<AbsoluteChild>,
         override val paddingDp: Float = 0f,
+        val layoutAnimationRef: String = "",
     ) : NativeSpec
 
     /**

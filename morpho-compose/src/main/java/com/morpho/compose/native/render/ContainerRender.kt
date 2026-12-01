@@ -232,8 +232,18 @@ internal fun RenderBox(
                     }
                 }
             }
+        val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+        var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         androidx.compose.runtime.CompositionLocalProvider(LocalCollapse provides st) {
-            Box(m.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
+            Box(if (layoutAnim != null) m.onSizeChanged { animParentSize = it }.nestedScroll(connection) else m.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) {
+                spec.children.forEachIndexed { i, child ->
+                    if (layoutAnim != null) {
+                        LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
+                    } else {
+                        RenderSpec(child, Modifier, onAction)
+                    }
+                }
+            }
         }
     } else {
         val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
@@ -482,9 +492,20 @@ internal fun RenderTable(
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val columns = remember(spec) { spec.rows.maxOfOrNull { r -> r.maxOf { it.column + it.span } } ?: 0 }
+    val flatCells = remember(spec) { spec.rows.flatten() }
+    val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+    var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     androidx.compose.ui.layout.Layout(
-        content = { spec.rows.forEach { row -> row.forEach { RenderSpec(it.spec, Modifier, onAction) } } },
-        modifier = m,
+        content = {
+            flatCells.forEachIndexed { i, cell ->
+                if (layoutAnim != null) {
+                    LayoutAnimatedChild(i, flatCells.size, layoutAnim, animParentSize) { RenderSpec(cell.spec, Modifier, onAction) }
+                } else {
+                    RenderSpec(cell.spec, Modifier, onAction)
+                }
+            }
+        },
+        modifier = if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
     ) { measurables, constraints ->
         val flat = spec.rows.flatten()
         val wanted = flat.indices.map { i -> measurables[i].maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
@@ -522,9 +543,19 @@ internal fun RenderAbsolute(
     onAction: (String) -> Unit,
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+    var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     androidx.compose.ui.layout.Layout(
-        content = { spec.children.forEach { RenderSpec(it.spec, Modifier, onAction) } },
-        modifier = m,
+        content = {
+            spec.children.forEachIndexed { i, child ->
+                if (layoutAnim != null) {
+                    LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child.spec, Modifier, onAction) }
+                } else {
+                    RenderSpec(child.spec, Modifier, onAction)
+                }
+            }
+        },
+        modifier = if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val placed = measurables.map { it.measure(loose) }
@@ -591,9 +622,19 @@ internal fun RenderGrid(
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val columns = remember(spec) { spec.cells.maxOfOrNull { it.column + it.columnSpan } ?: 0 }
     val rows = remember(spec) { spec.cells.maxOfOrNull { it.row + it.rowSpan } ?: 0 }
+    val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+    var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     androidx.compose.ui.layout.Layout(
-        content = { spec.cells.forEach { RenderSpec(it.spec, Modifier, onAction) } },
-        modifier = m,
+        content = {
+            spec.cells.forEachIndexed { i, cell ->
+                if (layoutAnim != null) {
+                    LayoutAnimatedChild(i, spec.cells.size, layoutAnim, animParentSize) { RenderSpec(cell.spec, Modifier, onAction) }
+                } else {
+                    RenderSpec(cell.spec, Modifier, onAction)
+                }
+            }
+        },
+        modifier = if (layoutAnim != null) m.onSizeChanged { animParentSize = it } else m,
     ) { measurables, constraints ->
         val wanted = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
         val natural = TableSolver.columnWidths(columns, spec.cells.mapIndexed { i, c -> Triple(c.column, c.columnSpan, wanted[i]) })
