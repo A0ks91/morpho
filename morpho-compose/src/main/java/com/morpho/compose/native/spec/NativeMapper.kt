@@ -872,6 +872,16 @@ public object NativeMapper {
                     subtitleCollapsedAppearance = a["collapsedSubtitleTextAppearance"]?.toString().orEmpty(),
                     contentScrim = (a["contentScrim"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null }.orEmpty(),
                     statusBarScrim = (a["statusBarScrim"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null }.orEmpty(),
+                    scrimTriggerDp = if (a["scrimVisibleHeightTrigger"] == null) -1f else dp(a["scrimVisibleHeightTrigger"]),
+                    scrimDurationMs = a["scrimAnimationDuration"]?.toString()?.trim()?.toFloatOrNull()?.toInt() ?: -1,
+                    titleFade = a["titleCollapseMode"]?.toString()?.trim()?.lowercase() == "fade",
+                    collapseModes =
+                        node.children.orEmpty().map { c ->
+                            val clp = c.layoutParams.orEmpty() + c.attributes.orEmpty()
+                            val mode = (clp["collapseMode"] ?: clp["layout_collapseMode"])?.toString()?.trim()?.lowercase().orEmpty()
+                            val mult = (clp["collapseParallaxMultiplier"] ?: clp["layout_collapseParallaxMultiplier"])?.let { dp(it) } ?: 0.5f
+                            mode to mult
+                        },
                 )
             "View" -> NativeSpec.Box(emptyList(), pad)
             "RecyclerView", "ListView", "GridView" -> {

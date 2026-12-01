@@ -206,6 +206,23 @@ class NativeMapperTest {
         assertTrue(unset.hintAnimation)
     }
 
+    @Test fun collapsingToolbarScrimAndCollapseModesMap() {
+        val ct =
+            map(
+                """{"type":"CollapsingToolbarLayout","attributes":{"scrimVisibleHeightTrigger":"120dp","scrimAnimationDuration":"250","titleCollapseMode":"fade"},
+                "children":[{"type":"TextView","attributes":{"text":"a"},"layoutParams":{"collapseMode":"parallax","collapseParallaxMultiplier":"0.3"}},{"type":"TextView","attributes":{"text":"b"},"layoutParams":{"layout_collapseMode":"pin"}},{"type":"TextView","attributes":{"text":"c"}}]}""",
+            ) as NativeSpec.CollapsingToolbar
+        assertEquals(120f, ct.scrimTriggerDp)
+        assertEquals(250, ct.scrimDurationMs)
+        assertTrue(ct.titleFade)
+        assertEquals(listOf("parallax" to 0.3f, "pin" to 0.5f, "" to 0.5f), ct.collapseModes)
+        val plain = map("""{"type":"CollapsingToolbarLayout"}""") as NativeSpec.CollapsingToolbar
+        assertEquals(-1f, plain.scrimTriggerDp)
+        assertEquals(-1, plain.scrimDurationMs)
+        assertEquals(false, plain.titleFade)
+        assertTrue(plain.collapseModes.isEmpty())
+    }
+
     @Test fun cardCompatPaddingMatchesMaterialCardView() {
         val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val density = base.resources.displayMetrics.density

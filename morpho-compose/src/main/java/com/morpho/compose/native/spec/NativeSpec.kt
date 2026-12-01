@@ -55,6 +55,14 @@ public sealed interface NativeSpec {
         val statusBarScrim: String = "",
         /** `titleCollapseMode` / pin or parallax is `layout_collapseMode`; this is the collapse height floor, `collapsedItemMinHeight` is not used. */
         val minHeightDp: Float = 56f,
+        /** `scrimVisibleHeightTrigger` in dp: the scrim shows once the visible bar height drops under it; -1 = Material's default (the smaller of twice the collapsed height or the full height). */
+        val scrimTriggerDp: Float = -1f,
+        /** `scrimAnimationDuration` in ms for the scrim fade; -1 = Material's 600ms. */
+        val scrimDurationMs: Int = -1,
+        /** `titleCollapseMode` fade: the expanded title fades out and the collapsed one fades in instead of the title scaling down. */
+        val titleFade: Boolean = false,
+        /** Per child: `layout_collapseMode` ("pin" or "parallax") with `layout_collapseParallaxMultiplier`; a missing entry is the plain mode. */
+        val collapseModes: List<Pair<String, Float>> = emptyList(),
         /** The declared height in dp (0 = wrap content); kept here so the bar can shrink inside it as it collapses. */
         val heightDp: Float = 0f,
     ) : NativeSpec

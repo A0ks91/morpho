@@ -3,6 +3,7 @@ package com.morpho.compose
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsDisplayed
@@ -600,5 +601,62 @@ class NativeTintsPixelTest {
         rule.waitForIdle()
         assertTrue("height=${h()}", h() <= 60f)
         org.junit.Assert.assertEquals(1, rule.onAllNodes(androidx.compose.ui.test.hasTestTag("collapsing-scrim")).fetchSemanticsNodes().size)
+    }
+
+    private fun showCollapse(attrs: String, children: String = "") {
+        val kids = if (children.isEmpty()) "" else ""","children":[$children]"""
+        val json = """{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+            {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"60dp"}},{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]},
+            {"type":"AppBarLayout","layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[{"type":"CollapsingToolbarLayout","attributes":{$attrs},"layoutParams":{"width":"match_parent","height":"200dp"}$kids}]}]}"""
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+    }
+
+    private fun scrimCount() = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("collapsing-scrim")).fetchSemanticsNodes().size
+
+    @Test fun scrimWaitsForTheVisibleHeightTrigger() {
+        // A 190dp trigger: once 20dp of the 200dp bar has scrolled away the visible 180dp is under it, so the scrim fades in.
+        showCollapse(""""title":"Big","contentScrim":"#FF0000","scrimVisibleHeightTrigger":"190dp"""")
+        org.junit.Assert.assertEquals(0, scrimCount())
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = bottom - 70f, durationMillis = 500) }
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(1, scrimCount())
+    }
+
+    @Test fun scrimStaysHiddenUnderTheDefaultTriggerOnASmallScroll() {
+        // The default trigger is twice the collapsed height (112dp of 200dp); a 20dp scroll leaves 180dp visible, so no scrim yet.
+        showCollapse(""""title":"Big","contentScrim":"#FF0000"""")
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = bottom - 70f, durationMillis = 500) }
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(0, scrimCount())
+    }
+
+    @Test fun parallaxChildDriftsUpAtHalfTheCollapseWhileAPinnedOneStays() {
+        showCollapse(
+            "\"title\":\"Big\"",
+            // Para starts 100dp down so that after drifting up 72px it still sits inside the 56dp collapsed bar and stays readable.
+            """{"type":"TextView","attributes":{"text":"Para","paddingTop":"100dp"},"layoutParams":{"collapseMode":"parallax"}},{"type":"TextView","attributes":{"text":"Pin"},"layoutParams":{"collapseMode":"pin"}}""",
+        )
+        val paraTop0 = rule.onNodeWithText("Para").getBoundsInRoot().top.value
+        val pinTop0 = rule.onNodeWithText("Pin").getBoundsInRoot().top.value
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        val h = rule.onNode(androidx.compose.ui.test.hasTestTag("collapsing-toolbar")).getBoundsInRoot().let { (it.bottom - it.top).value }
+        assertTrue("the bar collapsed (height $h)", h <= 60f)
+        // The collapse runs 200 - 56 = 144px; the parallax child ends (1 - 0.5) x 144 = 72px above its start, the pinned one stays.
+        org.junit.Assert.assertEquals(paraTop0 - 72f, rule.onNodeWithText("Para").getBoundsInRoot().top.value, 4f)
+        org.junit.Assert.assertEquals(pinTop0, rule.onNodeWithText("Pin").getBoundsInRoot().top.value, 4f)
+    }
+
+    @Test fun titleFadeModeShowsTheCollapsedTitleInTheBar() {
+        showCollapse("\"title\":\"Big\",\"titleCollapseMode\":\"fade\",\"collapsedTitleTextSize\":\"20sp\"")
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        val h = rule.onNode(androidx.compose.ui.test.hasTestTag("collapsing-toolbar")).getBoundsInRoot().let { (it.bottom - it.top).value }
+        assertTrue("the bar collapsed (height $h)", h <= 60f)
+        val cap = rule.onNodeWithTag("collapsing-title-collapsed").getBoundsInRoot()
+        val centre = (cap.top.value + cap.bottom.value) / 2f
+        org.junit.Assert.assertEquals("the faded-in title sits in the middle of the collapsed bar", 28f, centre, 6f)
     }
 }
