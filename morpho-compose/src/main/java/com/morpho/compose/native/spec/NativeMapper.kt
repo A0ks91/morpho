@@ -115,6 +115,13 @@ public object NativeMapper {
                 clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
                 keepScreenOn = flag(a["keepScreenOn"]),
                 fitsSystemWindows = flag(a["fitsSystemWindows"]),
+                systemInsetsSides =
+                    buildSet {
+                        if (flag(a["paddingTopSystemWindowInsets"]) || flag(a["forceApplySystemWindowInsetTop"])) add("top")
+                        if (flag(a["paddingBottomSystemWindowInsets"])) add("bottom")
+                        if (flag(a["paddingStartSystemWindowInsets"])) add("start")
+                        if (flag(a["paddingEndSystemWindowInsets"])) add("end")
+                    },
                 focusable = flag(a["focusable"]),
                 focusableInTouchMode = flag(a["focusableInTouchMode"]),
                 clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
@@ -250,7 +257,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "fitsSystemWindows",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
                     "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )

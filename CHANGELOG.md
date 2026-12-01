@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Per-side system window inset padding (paddingTop/Bottom/Start/EndSystemWindowInsets, forceApplySystemWindowInsetTop)
 - Compose: fitsSystemWindows
 - Compose: focusableInTouchMode moves focus on tap
 - Compose: longClickable consumes long presses (parent long click no longer fires through)

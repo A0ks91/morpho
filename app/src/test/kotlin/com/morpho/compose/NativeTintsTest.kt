@@ -117,6 +117,8 @@ class NativeTintsTest {
         assertTrue((spec("TextView", mapOf("text" to "x", "longClickable" to "true")) as NativeSpec.Styled).style.longClickable)
         assertTrue((spec("TextView", mapOf("text" to "x", "focusable" to "true", "focusableInTouchMode" to "true")) as NativeSpec.Styled).style.focusableInTouchMode)
         assertTrue((spec("TextView", mapOf("text" to "x", "fitsSystemWindows" to "true")) as NativeSpec.Styled).style.fitsSystemWindows)
+        assertEquals(setOf("top", "end"), (spec("TextView", mapOf("text" to "x", "paddingTopSystemWindowInsets" to "true", "paddingEndSystemWindowInsets" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
+        assertEquals(setOf("top"), (spec("TextView", mapOf("text" to "x", "forceApplySystemWindowInsetTop" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
         assertFalse(spec("TextView", mapOf("text" to "x")).let { it is NativeSpec.Styled && it.style.keepScreenOn })
         assertEquals(0x80FF0000.toInt(), st.foregroundArgb); assertEquals(0xFF00FF00.toInt(), st.backgroundTintArgb)
         // A button keeps its own tap and tint: the flags build no style.
