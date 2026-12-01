@@ -115,6 +115,7 @@ public object NativeMapper {
                 clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
                 keepScreenOn = flag(a["keepScreenOn"]),
                 focusable = flag(a["focusable"]),
+                focusableInTouchMode = flag(a["focusableInTouchMode"]),
                 clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
                 longClickable = flag(a["longClickable"]) && node.type !in CLICK_OWN_TYPES,
                 clickAction = if (node.type in CLICK_OWN_TYPES) null else node.interaction?.get("onClick")?.action,
@@ -248,7 +249,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn",
                     "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )

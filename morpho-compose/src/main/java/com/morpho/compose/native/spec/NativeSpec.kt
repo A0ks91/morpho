@@ -932,6 +932,8 @@ public sealed interface NativeSpec {
         val keepScreenOn: Boolean = false,
         /** `focusable` true: the view takes keyboard focus. */
         val focusable: Boolean = false,
+        /** `focusableInTouchMode` true (with `focusable`): a tap moves focus to the view; Compose leaves focus unchanged on a tap otherwise. */
+        val focusableInTouchMode: Boolean = false,
         /** `clickable` true: the view takes taps, and runs [clickAction] (the `onClick` action) when there is one. */
         val clickable: Boolean = false,
         /** `longClickable` true with no `onLongClick`: the view consumes long presses (and the touches behind them) so a parent's long click does not fire, like Android. With an `onLongClick` the listener wins, like Android. */

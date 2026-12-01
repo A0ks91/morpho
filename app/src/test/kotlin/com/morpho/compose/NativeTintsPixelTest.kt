@@ -15,6 +15,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import com.morpho.core.parser.LayoutNode
 import android.graphics.Bitmap
@@ -345,6 +348,20 @@ class NativeTintsPixelTest {
         val actions = withEvents(""""onLongClick":{"action":"lc"},"onClick":{"action":"c"}""")
         rule.onNodeWithText("t").performTouchInput { longClick() }
         assertTrue("$actions", actions == listOf("lc"))
+    }
+
+    @Test fun focusableInTouchModeMovesFocusOnTap() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
+            {"type":"TextView","attributes":{"text":"one","focusable":"true","focusableInTouchMode":"true"}},
+            {"type":"TextView","attributes":{"text":"two","focusable":"true"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithText("two").performTouchInput { click(center) }
+        rule.waitForIdle()
+        rule.onNodeWithText("two").assertIsNotFocused()
+        rule.onNodeWithText("one").performTouchInput { click(center) }
+        rule.waitForIdle()
+        rule.onNodeWithText("one").assertIsFocused()
     }
 
     @Test fun longClickableChildSwallowsTheParentsLongClick() {

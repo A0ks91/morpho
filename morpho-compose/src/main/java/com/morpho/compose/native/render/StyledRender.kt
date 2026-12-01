@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -153,6 +154,15 @@ internal fun RenderStyled(
                 this.next = target("next")
             }.focusRequester(req).focusable()
     }
+    if (st.focusableInTouchMode && st.focusable) {
+        // Compose does not move focus on a tap; Android's focusableInTouchMode does.
+        val fr = remember { androidx.compose.ui.focus.FocusRequester() }
+        sm =
+            sm.focusRequester(fr).pointerInput(Unit) {
+                detectTapGestures(onPress = { fr.requestFocus(); tryAwaitRelease() })
+            }
+        if (!st.stateBackgrounds.containsKey("focused")) sm = sm.focusable()
+    }
     if (st.stateBackgrounds.containsKey("focused")) {
         val foc = remember { androidx.compose.runtime.mutableStateOf(false) }
         focused = foc.value
@@ -198,9 +208,10 @@ internal fun RenderStyled(
             } else {
                 sm.clickable(onClick = tap)
             }
-    } else if (st.focusable && !st.stateBackgrounds.containsKey("focused")) {
+    } else if (st.focusable && !st.focusableInTouchMode && !st.stateBackgrounds.containsKey("focused")) {
         sm = sm.focusable()
     }
+
     if (ev.isNotEmpty()) sm = sm.viewEvents(ev, onAction)
     val config = androidx.compose.ui.platform.LocalConfiguration.current
     // Resource and theme lookups run once per spec and configuration, not on every recomposition.
