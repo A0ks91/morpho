@@ -625,6 +625,7 @@ public object NativeMapper {
                     alignItems = a["alignItems"]?.toString()?.trim()?.lowercase() ?: "stretch",
                     alignContent = a["alignContent"]?.toString()?.trim()?.lowercase() ?: "stretch",
                     grows = kids0.map { dp(it.second["flexgrow"]) },
+                    shrinks = kids0.map { if (it.second["flexshrink"] == null) -1f else dp(it.second["flexshrink"]).coerceAtLeast(0f) },
                     basisPercents = kids0.map { dp(it.second["flexbasispercent"]).let { b -> if (b > 0f) b else -1f } },
                     orders = kids0.map { dp(it.second["order"]).toInt() },
                     alignSelfs = kids0.map { it.second["alignself"]?.toString()?.trim()?.lowercase().orEmpty() },

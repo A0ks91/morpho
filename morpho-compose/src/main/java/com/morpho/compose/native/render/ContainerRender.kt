@@ -148,7 +148,9 @@ internal fun RenderFlex(
     fun grow(i: Int) = spec.grows.getOrElse(i) { 0f }
     fun basis(i: Int) = spec.basisPercents.getOrElse(i) { -1f }
     fun align(i: Int) = spec.alignSelfs.getOrElse(i) { "" }.takeIf { it.isNotEmpty() && it != "auto" } ?: spec.alignItems
-    if (spec.wrap == "nowrap") {
+    if (spec.wrap == "wrap_reverse" || spec.shrinks.any { it >= 0f }) {
+        FlexLayoutBox(spec, horizontal, reversed, sorted, modifier, onAction)
+    } else if (spec.wrap == "nowrap") {
         if (horizontal) {
             Row(modifier, horizontalArrangement = flexMainH(spec.justify, reversed), verticalAlignment = when (spec.alignItems) { "flex_end" -> androidx.compose.ui.Alignment.Bottom; "center" -> androidx.compose.ui.Alignment.CenterVertically; else -> androidx.compose.ui.Alignment.Top }) {
                 idx.forEach { i ->
@@ -1024,5 +1026,69 @@ internal fun RenderToggleGroup(
         Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.spacingDp.dp)) { spec.buttons.forEachIndexed { i, c -> items(i, c) } }
     } else {
         Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.spacingDp.dp)) { spec.buttons.forEachIndexed { i, c -> items(i, c) } }
+    }
+}
+
+/**
+ * The flex container laid out by hand, for what Compose's Row, Column and Flow layouts cannot do: wrap_reverse (lines
+ * stack from the far cross edge) and layout_flexShrink (an overflowing line shrinks its children in proportion to
+ * shrink x base size). The same pieces as the flex spec: basis, grow, justify, align items and self, align content,
+ * layout_order (already in [order]) and the reverse directions.
+ */
+@Composable
+private fun FlexLayoutBox(
+    spec: NativeSpec.Flex,
+    horizontal: Boolean,
+    reversed: Boolean,
+    order: List<Int>,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+) {
+    androidx.compose.ui.layout.Layout(
+        content = { order.forEach { i -> RenderSpec(spec.children[i], Modifier, onAction) } },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val plan = FlexMath.Input(
+            horizontal = horizontal,
+            reversed = reversed,
+            wrap = spec.wrap != "nowrap",
+            wrapReverse = spec.wrap == "wrap_reverse",
+            justify = spec.justify,
+            alignContent = spec.alignContent,
+            mainMax = if (horizontal) (if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE) else (if (constraints.hasBoundedHeight) constraints.maxHeight else Int.MAX_VALUE),
+            crossBounded = if (horizontal) constraints.hasBoundedHeight else constraints.hasBoundedWidth,
+            crossMax = if (horizontal) (if (constraints.hasBoundedHeight) constraints.maxHeight else Int.MAX_VALUE) else (if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE),
+            grows = order.map { spec.grows.getOrElse(it) { 0f } },
+            shrinks = order.map { spec.shrinks.getOrElse(it) { -1f }.let { s -> if (s < 0f) 1f else s } },
+            basisPercents = order.map { spec.basisPercents.getOrElse(it) { -1f } },
+            aligns = order.map { (spec.alignSelfs.getOrElse(it) { "" }).takeIf { a -> a.isNotEmpty() && a != "auto" } ?: spec.alignItems },
+        )
+        // Compose measures each child once, so the planning pass reads base sizes through intrinsics
+        // (the sanctioned pre-measure probe) and only then measures with the final flex sizes.
+        val probe = 1_000_000
+        val baseMain = measurables.map { m ->
+            val cross = if (plan.crossMax != Int.MAX_VALUE) plan.crossMax else probe
+            if (horizontal) m.maxIntrinsicWidth(cross) else m.maxIntrinsicHeight(cross)
+        }
+        val sized = FlexMath.layout(
+            FlexMath.Input(plan.horizontal, plan.reversed, plan.wrap, plan.wrapReverse, plan.justify, plan.alignContent, plan.mainMax, plan.crossBounded, plan.crossMax, plan.grows, plan.shrinks, plan.basisPercents, plan.aligns, crossFill = if (horizontal) constraints.minHeight else constraints.minWidth),
+            baseMain,
+            baseMain.map { 0 },
+        ) { i, mainSize ->
+            val m = mainSize.coerceAtMost(probe)
+            if (horizontal) measurables[i].minIntrinsicHeight(m) else measurables[i].minIntrinsicWidth(m)
+        }
+        val placeables = sized.items.mapIndexed { i, it ->
+            val cf = it.crossFixed
+            val c = if (horizontal) androidx.compose.ui.unit.Constraints(it.main, it.main, cf ?: 0, cf ?: plan.crossMax) else androidx.compose.ui.unit.Constraints(cf ?: 0, cf ?: plan.crossMax, it.main, it.main)
+            measurables[i].measure(c)
+        }
+        val w = (if (horizontal) sized.mainExtent else sized.crossExtent).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val h = (if (horizontal) sized.crossExtent else sized.mainExtent).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(w, h) {
+            sized.items.forEachIndexed { i, it ->
+                if (horizontal) placeables[i].place(it.mainPos, it.crossPos) else placeables[i].place(it.crossPos, it.mainPos)
+            }
+        }
     }
 }
