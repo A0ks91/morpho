@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
@@ -183,7 +184,16 @@ internal fun RenderStyled(
     val tint = remember(st.backgroundTintArgb, st.backgroundTintRef, config) { st.backgroundTintArgb ?: st.backgroundTintRef?.let { ColorRefs.resolve(ctx, it) } }
     val picked = StateSelector.pick(baseFill, st.stateBackgrounds, active)
     // A tint keeps the alpha of the background it paints over, like a SRC_IN colour filter.
-    val fill = if (tint != null && picked != null) (tint and 0x00FFFFFF) or (picked and -0x1000000) else picked
+    val fill =
+        if (tint != null && picked != null) {
+            if (st.backgroundTintMode.isEmpty() || st.backgroundTintMode == "src_in") {
+                (tint and 0x00FFFFFF) or (picked and -0x1000000)
+            } else {
+                ColorRefs.composite(Color(picked), Color(tint), st.backgroundTintMode).toArgb()
+            }
+        } else {
+            picked
+        }
     if (st.gradient != null && st.backgroundArgb == fill) {
         sm = sm.background(remember(st.gradient) { st.gradient.toBrush() }, shape)
     } else if (fill != null) {

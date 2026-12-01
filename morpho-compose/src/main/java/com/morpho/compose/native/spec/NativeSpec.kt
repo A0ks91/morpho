@@ -385,6 +385,8 @@ public sealed interface NativeSpec {
         val errorShown: Boolean = false,
         /** MaterialCheckBox `errorAccessibilityLabel`: announced while the error is shown. */
         val errorLabel: String = "",
+        /** `buttonTintMode`; empty = src_in. Composited over the default box colour. */
+        val buttonTintMode: String = "",
     ) : NativeSpec
 
     public data class Switch(
@@ -883,6 +885,8 @@ public sealed interface NativeSpec {
         /** `backgroundTint` colour replacing the background colour (kept in alpha), for views whose own spec does not use it. */
         val backgroundTintArgb: Int? = null,
         val backgroundTintRef: String? = null,
+        /** `backgroundTintMode`; empty = src_in (the tint replaces the colour, alpha kept). */
+        val backgroundTintMode: String = "",
         /** View events by name (`onLongClick`, `onDoubleClick`, `onFocusChange`, `onTouch`, ...) to the action each runs. */
         val events: Map<String, String> = emptyMap(),
         /** `cardCheckable`: a tap toggles the card's checked state and reports `<action>:true` or `<action>:false`. */

@@ -281,6 +281,11 @@ class NativeTintsTest {
         assertTrue(!sl.look.isDefault)
     }
 
+    @Test fun backgroundAndButtonTintModesAreMapped() {
+        val cb = inner(spec("MaterialCheckBox", mapOf("buttonTint" to "#112233", "buttonTintMode" to "Multiply"))) as NativeSpec.CheckBox
+        assertEquals("multiply", cb.buttonTintMode)
+    }
+
     @Test fun switchSolidTintModesAreMapped() {
         val sw = inner(spec("MaterialSwitch", mapOf("thumbTint" to "#112233", "thumbTintMode" to "Multiply", "trackTintMode" to "screen"))) as NativeSpec.Switch
         assertEquals(mapOf("thumb" to "multiply", "track" to "screen"), sw.solidTintModes)

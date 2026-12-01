@@ -126,6 +126,7 @@ public object NativeMapper {
                 foregroundRef = ref(a["foreground"]),
                 backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"]),
                 backgroundTintRef = if (node.type in CLICK_OWN_TYPES) null else ref(a["backgroundTint"]),
+                backgroundTintMode = a["backgroundTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                 direction =
                     when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
                         "rtl" -> NativeSpec.Direction.RTL
@@ -720,6 +721,7 @@ public object NativeMapper {
                     tints = tints(a, "buttonTint" to "checked"),
                     errorShown = flag(a["errorShown"]),
                     errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
+                    buttonTintMode = a["buttonTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                 )
             "Switch", "SwitchCompat", "MaterialSwitch", "SwitchMaterial", "ToggleButton", "AppCompatToggleButton" ->
                 NativeSpec.Switch(

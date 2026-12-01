@@ -90,6 +90,11 @@ class NativeTintsPixelTest {
         assertTrue(r.toString(), r.values.all { it })
     }
 
+    @Test fun backgroundTintModeScreenMixesWithTheBackground() {
+        val r = painted("""{"type":"TextView","attributes":{"text":" ","background":"#0000FF","backgroundTint":"#FF0000","backgroundTintMode":"screen"},"layoutParams":{"width":"50dp","height":"50dp"}}""", 0xFFFF00FF.toInt(), 0xFFFF0000.toInt(), 0xFF0000FF.toInt())
+        assertTrue(r.toString(), r[0xFFFF00FF.toInt()] == true && r[0xFFFF0000.toInt()] == false && r[0xFF0000FF.toInt()] == false)
+    }
+
     @Test fun backgroundTintReplacesBackgroundColourAndForegroundDrawsOver() {
         val r = painted("""{"type":"TextView","attributes":{"text":" ","background":"#0000FF","backgroundTint":"#00FF00"},"layoutParams":{"width":"50dp","height":"50dp"}}""", 0xFF00FF00.toInt(), 0xFF0000FF.toInt())
         assertTrue(r.toString(), r[0xFF00FF00.toInt()] == true && r[0xFF0000FF.toInt()] == false)

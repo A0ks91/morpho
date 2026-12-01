@@ -799,7 +799,12 @@ internal fun RenderCheckBox(
         androidx.compose.material3.Checkbox(
             colors =
                 androidx.compose.material3.CheckboxDefaults.colors(
-                    checkedColor = if (err) errColor else t["checked"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    checkedColor =
+                        if (err) {
+                            errColor
+                        } else {
+                            t["checked"]?.let { c -> if (spec.buttonTintMode.isEmpty()) c else ColorRefs.composite(androidx.compose.material3.MaterialTheme.colorScheme.primary, c, spec.buttonTintMode) } ?: androidx.compose.ui.graphics.Color.Unspecified
+                        },
                     uncheckedColor = errColor,
                 ),
             modifier = if (spec.errorShown && spec.errorLabel.isNotEmpty()) Modifier.semantics { contentDescription = spec.errorLabel } else Modifier,
