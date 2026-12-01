@@ -211,8 +211,10 @@ public sealed interface NativeSpec {
         val fadeDelayMs: Int = 300,
         /** `insideInset`/`outsideInset` scrollbarStyle reserves edge space; the overlay styles draw over the content. */
         val inset: Boolean = false,
-        /** `overScrollMode="never"`: no glow or stretch at the scroll edges. `always` and `ifContentScrolls` keep the platform default. */
+        /** `overScrollMode="never"`: no glow or stretch at the scroll edges. */
         val overScrollNever: Boolean = false,
+        /** `overScrollMode="always"`: overscroll engages even when the content fits. Unset and `ifContentScrolls` engage only when the container can scroll. */
+        val overScrollAlways: Boolean = false,
     )
 
     public data class Scroll(

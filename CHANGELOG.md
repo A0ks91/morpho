@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Compose: `overScrollMode` is now real behaviour: `always` engages overscroll even when content fits, the default engages only when the container can scroll, and every overscroll delta is recorded through `LocalMorphoOverscrollRecorder`.
 - Compose: DrawerLayout swipes now follow DrawerLayout's settle rule (fling velocity threshold, half-open tiebreak) with the drawer tracking the finger, and `drawerElevation` draws its own edge shadow strip.
 - Compose: `soundEffectsEnabled`/`hapticFeedbackEnabled` false now suppress the host view's sound and haptic flags for the length of the node's own press.
 - Compose: FlexboxLayout `wrap_reverse` stacking and `flexShrink` proportional shrinking now run on Morpho's own flex line math (intrinsics-based single measure).

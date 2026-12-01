@@ -279,6 +279,7 @@ public object NativeMapper {
             fadeDurationMs = a["scrollbarFadeDuration"]?.toString()?.toIntOrNull()?.coerceAtLeast(0) ?: 250,
             inset = style == "insideinset" || style == "outsideinset",
             overScrollNever = overScroll == "never",
+            overScrollAlways = overScroll == "always",
         )
     }
 

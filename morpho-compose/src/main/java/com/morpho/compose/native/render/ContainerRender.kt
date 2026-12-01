@@ -338,12 +338,26 @@ internal fun RenderHScroll(
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
-    if (sb.overScrollNever) {
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalOverscrollFactory provides null) {
-            RenderHScrollBody(spec, modifier, onAction, st, sb)
-        }
-    } else {
+    OverscrollProvider(sb, canScroll = { st.maxValue > 0 }) {
         RenderHScrollBody(spec, modifier, onAction, st, sb)
+    }
+}
+
+/** Installs Morpho's overscroll handling for one scroll container: null for `never`, otherwise the recording wrapper. */
+@Composable
+private fun OverscrollProvider(sb: NativeSpec.Scrollbars, canScroll: () -> Boolean, content: @Composable () -> Unit) {
+    val recorder = LocalMorphoOverscrollRecorder.current
+    val platform = androidx.compose.foundation.LocalOverscrollFactory.current
+    val factory =
+        androidx.compose.runtime.remember(sb.overScrollNever, sb.overScrollAlways, platform, recorder) {
+            if (sb.overScrollNever) {
+                null
+            } else {
+                MorphoOverscrollFactory(if (sb.overScrollAlways) ({ true }) else canScroll, sb.overScrollAlways, recorder ?: {}, platform)
+            }
+        }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalOverscrollFactory provides factory) {
+        content()
     }
 }
 
@@ -646,11 +660,7 @@ internal fun RenderScroll(
     val st = rememberScrollState()
     val sb = spec.scrollbars
     var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    if (sb.overScrollNever) {
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalOverscrollFactory provides null) {
-            RenderScrollBody(spec, modifier, onAction, st, sb)
-        }
-    } else {
+    OverscrollProvider(sb, canScroll = { st.maxValue > 0 }) {
         RenderScrollBody(spec, modifier, onAction, st, sb)
     }
 }

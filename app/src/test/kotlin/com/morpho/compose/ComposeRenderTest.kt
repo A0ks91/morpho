@@ -1,6 +1,11 @@
 package com.morpho.compose
 
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
+import com.morpho.compose.nativeui.LocalMorphoOverscrollRecorder
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -67,6 +72,37 @@ class ComposeRenderTest {
     @Test fun buttonInsetLeftShrinksTheDrawnButtonFromTheLeft() {
         show("""{"type":"MaterialButton","attributes":{"text":"Go","insetLeft":"40dp"}}""")
         assertTrue("left=${left("Go")}", left("Go") >= 39f)
+    }
+
+    private fun overscrollNode(mode: String?, tall: Boolean) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ScrollView",${if (mode != null) "\"attributes\":{\"overScrollMode\":\"$mode\"}," else ""}"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+        ${if (tall) "{\"type\":\"Space\",\"attributes\":{\"width\":\"10dp\",\"height\":\"1500dp\"}}" else "{\"type\":\"TextView\",\"attributes\":{\"text\":\"short\"}}"}]}}""".byteInputStream())
+
+    private fun overscrollRecord(mode: String?, tall: Boolean, swipe: androidx.compose.ui.test.TouchInjectionScope.() -> Unit): List<androidx.compose.ui.geometry.Offset> {
+        val over = mutableListOf<androidx.compose.ui.geometry.Offset>()
+        rule.setContent {
+            CompositionLocalProvider(LocalMorphoOverscrollRecorder provides { o: androidx.compose.ui.geometry.Offset -> over += o }) {
+                androidx.compose.foundation.layout.Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(overscrollNode(mode, tall)), Modifier) {} }
+            }
+        }
+        rule.waitForIdle()
+        rule.onRoot().performTouchInput(swipe)
+        rule.waitForIdle()
+        return over
+    }
+
+    @Test fun overScrollAlwaysEngagesEvenWhenContentFits() {
+        val over = overscrollRecord("always", tall = false) { swipeDown(startY = centerY - 60f, endY = centerY + 120f, durationMillis = 300) }
+        assertTrue("overscroll recorded: $over", over.isNotEmpty())
+    }
+
+    @Test fun overScrollDefaultStaysOutWhenContentFits() {
+        val over = overscrollRecord(null, tall = false) { swipeDown(startY = centerY - 60f, endY = centerY + 120f, durationMillis = 300) }
+        assertTrue("no overscroll expected: $over", over.isEmpty())
+    }
+
+    @Test fun overScrollDefaultEngagesAtTheEndOfScrollableContent() {
+        val over = overscrollRecord(null, tall = true) { swipeUp(startY = centerY + 130f, endY = centerY - 1300f, durationMillis = 400) }
+        assertTrue("overscroll at the end recorded: $over", over.isNotEmpty())
     }
 
     @Test fun soundAndHapticsOffFlipTheHostFlagsDuringThePress() {
