@@ -435,7 +435,7 @@ internal fun RenderTextField(
             expanded = matches.isNotEmpty() && picked != typed,
             onDismissRequest = { picked = typed },
             properties = androidx.compose.ui.window.PopupProperties(focusable = false),
-            offset = androidx.compose.ui.unit.DpOffset(spec.dropDownHorizontalOffsetDp.dp, spec.dropDownVerticalOffsetDp.dp),
+            offset = PopupMath.dropdownOffset(spec.dropDownHorizontalOffsetDp, spec.dropDownVerticalOffsetDp),
             modifier = Modifier.testTag("autocomplete-popup"),
         ) {
             matches.forEachIndexed { i, item ->
@@ -1766,7 +1766,7 @@ internal fun RenderDropdown(
         androidx.compose.material3.DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            offset = androidx.compose.ui.unit.DpOffset(spec.dropDownHorizontalOffsetDp.dp, spec.dropDownVerticalOffsetDp.dp),
+            offset = PopupMath.dropdownOffset(spec.dropDownHorizontalOffsetDp, spec.dropDownVerticalOffsetDp),
             modifier =
                 when {
                     spec.dropDownWidthDp > 0f -> Modifier.width(spec.dropDownWidthDp.dp)
