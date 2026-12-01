@@ -63,6 +63,20 @@ public sealed interface NativeSpec {
         val layoutAnimationRef: String = "",
     ) : NativeSpec
 
+    /** A DrawerLayout: [content] fills it, each [DrawerPane] slides in from its edge over a scrim. */
+    public data class Drawer(
+        val content: List<NativeSpec>,
+        val panes: List<DrawerPane>,
+        val scrimArgb: Int? = null,
+        /** unlocked, locked_closed or locked_open. */
+        val lockMode: String = "unlocked",
+        val elevationDp: Float = 0f,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
+    /** One drawer of a [NativeSpec.Drawer]: from the end edge when [end], [widthDp] 0 meaning the 280dp default. */
+    public data class DrawerPane(val spec: NativeSpec, val end: Boolean, val widthDp: Float = 0f)
+
     /** A CollapsingToolbarLayout drawn in its expanded state: its children plus the large title. */
     public data class CollapsingToolbar(
         val children: List<NativeSpec>,

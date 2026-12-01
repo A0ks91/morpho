@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+DrawerLayout drawers (layout_gravity start/end children slide in over a scrim; scrimColor, drawerElevation, drawerLockMode)
 Per-side system window inset padding (paddingTop/Bottom/Start/EndSystemWindowInsets, forceApplySystemWindowInsetTop)
 - Compose: fitsSystemWindows
 - Compose: focusableInTouchMode moves focus on tap

@@ -3,6 +3,10 @@ package com.morpho.compose.nativeui
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -875,6 +879,66 @@ internal fun RenderGrid(
                 val origin = if (rtl) xs[columns] - xs[c.column] - cw else xs[c.column]
                 val x = origin + dx
                 p.place(x, ys[c.row] + GridSolver.offset(vAlign[i], cellHeight(c), p.height))
+            }
+        }
+    }
+}
+
+/**
+ * A DrawerLayout: the content fills the box and each drawer slides in from its edge over a scrim. A swipe from the edge
+ * opens it, a tap on the scrim or a swipe back closes it. `locked_closed` ignores the open swipe, `locked_open` starts
+ * open and cannot be closed by the user.
+ */
+@Composable
+internal fun RenderDrawer(
+    spec: NativeSpec.Drawer,
+    modifier: Modifier = Modifier,
+    onAction: (String) -> Unit,
+) {
+    var open by androidx.compose.runtime.remember(spec) { androidx.compose.runtime.mutableIntStateOf(if (spec.lockMode == "locked_open" && spec.panes.isNotEmpty()) 0 else -1) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val scrim = spec.scrimArgb ?: 0x99000000.toInt()
+    val canOpen = spec.lockMode == "unlocked"
+    val canClose = spec.lockMode == "unlocked"
+    Box(modifier) {
+        Box(Modifier.fillMaxWidth().fillMaxHeight()) { spec.content.forEach { RenderSpec(it, Modifier, onAction) } }
+        val edgePx = with(density) { 20.dp.toPx() }
+        spec.panes.forEachIndexed { i, pane ->
+            val progress by androidx.compose.animation.core.animateFloatAsState(if (open == i) 1f else 0f, label = "drawer")
+            val align = if (pane.end) androidx.compose.ui.Alignment.CenterEnd else androidx.compose.ui.Alignment.CenterStart
+            if (canOpen && open != i) {
+                Box(
+                    Modifier.align(align).fillMaxHeight().width(20.dp).testTag("drawer-edge-$i").pointerInput(i) {
+                        var total = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { total = 0f },
+                            onHorizontalDrag = { _, d -> total += d },
+                            onDragEnd = { if ((if (pane.end) -total else total) > edgePx) open = i },
+                        )
+                    },
+                )
+            }
+            if (progress > 0f) {
+                val widthDp = if (pane.widthDp > 0f) pane.widthDp else 280f
+                val widthPx = with(density) { widthDp.dp.toPx() }
+                Box(
+                    Modifier.fillMaxWidth().fillMaxHeight().background(androidx.compose.ui.graphics.Color(scrim).copy(alpha = androidx.compose.ui.graphics.Color(scrim).alpha * progress))
+                        .then(if (canClose) Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { open = -1 } else Modifier)
+                        .testTag("drawer-scrim-$i"),
+                )
+                Box(
+                    Modifier.align(align).width(widthDp.dp).fillMaxHeight()
+                        .graphicsLayer { translationX = (1f - progress) * widthPx * (if (pane.end) 1f else -1f) }
+                        .then(if (spec.elevationDp > 0f) Modifier.shadow(spec.elevationDp.dp) else Modifier)
+                        .pointerInput(i) {
+                            var total = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { total = 0f },
+                                onHorizontalDrag = { _, d -> total += d },
+                                onDragEnd = { if (canClose && (if (pane.end) total else -total) > edgePx) open = -1 },
+                            )
+                        },
+                ) { RenderSpec(pane.spec, Modifier, onAction) }
             }
         }
     }

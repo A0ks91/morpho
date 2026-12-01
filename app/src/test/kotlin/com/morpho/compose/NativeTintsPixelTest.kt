@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.getBoundsInRoot
 import com.morpho.core.parser.LayoutNode
 import android.graphics.Bitmap
@@ -361,6 +362,36 @@ class NativeTintsPixelTest {
         rule.waitForIdle()
         assertTrue("insets read", expectedTopPx >= 0)
         org.junit.Assert.assertEquals(expectedTopPx.toFloat(), rule.onNodeWithText("kid").getBoundsInRoot().top.value, 2f)
+    }
+
+    private fun drawerNode(lock: String) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"DrawerLayout","attributes":{"drawerLockMode":"$lock"},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+        {"type":"TextView","attributes":{"text":"main"}},
+        {"type":"TextView","layoutParams":{"layout_gravity":"start","width":"200dp"},"attributes":{"text":"side"}}]}}""".byteInputStream())
+
+    @Test fun drawerOpensBySwipeFromTheEdgeAndClosesOnScrimTap() {
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(drawerNode("unlocked")), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithText("main").assertIsDisplayed()
+        rule.onNodeWithText("side").assertDoesNotExist()
+        rule.onNodeWithTag("drawer-edge-0").performTouchInput { swipe(androidx.compose.ui.geometry.Offset(2f, 100f), androidx.compose.ui.geometry.Offset(300f, 100f)) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("side").assertIsDisplayed()
+        rule.onNodeWithTag("drawer-scrim-0").performTouchInput { click(androidx.compose.ui.geometry.Offset(width - 5f, 50f)) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("side").assertDoesNotExist()
+    }
+
+    @Test fun drawerLockModesHoldTheDrawerShutOrOpen() {
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(drawerNode("locked_closed")), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("drawer-edge-0").assertDoesNotExist()
+        rule.onNodeWithText("side").assertDoesNotExist()
+    }
+
+    @Test fun drawerLockedOpenStartsOpen() {
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(drawerNode("locked_open")), Modifier) {} } }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("side").assertIsDisplayed()
     }
 
     @Test fun focusableInTouchModeMovesFocusOnTap() {

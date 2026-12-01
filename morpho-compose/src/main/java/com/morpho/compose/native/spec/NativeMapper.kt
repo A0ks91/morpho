@@ -447,6 +447,16 @@ public object NativeMapper {
         return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
     }
 
+    /** "start" or "end" when a DrawerLayout child is a drawer (layout_gravity start/left or end/right), else null. */
+    private fun drawerSide(child: LayoutNode): String? {
+        val g = normalizedParams(child)["gravity"]?.toString()?.lowercase().orEmpty()
+        return when {
+            "start" in g || "left" in g -> "start"
+            "end" in g || "right" in g -> "end"
+            else -> null
+        }
+    }
+
     private fun normalizedParams(child: LayoutNode): Map<String, Any?> =
         (child.layoutParams.orEmpty() + child.attributes.orEmpty()).entries.associate { (k, v) ->
             com.morpho.core.parser.LayoutKeys
@@ -536,9 +546,23 @@ public object NativeMapper {
                     },
                     pad,
                 )
-            // DrawerLayout and SwipeRefreshLayout stack their content like a FrameLayout; the drawer and the refresh
+            "DrawerLayout" ->
+                if (node.children.orEmpty().none { drawerSide(it) != null }) {
+                    NativeSpec.Box(kids(), pad, gravity)
+                } else {
+                    val pairs = node.children.orEmpty().map { it to map(it, onUnsupported) }.filterNot { (_, sp) -> sp is NativeSpec.Unsupported && sp.type == "gone" }
+                    NativeSpec.Drawer(
+                        content = pairs.filter { drawerSide(it.first) == null }.map { it.second },
+                        panes = pairs.mapNotNull { (n, sp) -> drawerSide(n)?.let { side -> NativeSpec.DrawerPane(sp, side == "end", dp(normalizedParams(n)["width"])) } },
+                        scrimArgb = color(a["scrimColor"]),
+                        lockMode = a["drawerLockMode"]?.toString()?.trim()?.lowercase()?.takeIf { it in setOf("unlocked", "locked_closed", "locked_open") } ?: "unlocked",
+                        elevationDp = dp(a["drawerElevation"]).coerceAtLeast(0f),
+                        paddingDp = pad,
+                    )
+                }
+            // DrawerLayout without a drawer child and SwipeRefreshLayout stack their content like a FrameLayout; the drawer and the refresh
             // indicator are not drawn, but the screen inside them still renders instead of disappearing.
-            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "DrawerLayout", "SwipeRefreshLayout",
+            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "SwipeRefreshLayout",
             "ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "ActionBarOverlayLayout", "ActionBarContainer",
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
             "ListItemCardView", "TabHost", "FragmentContainerView", "GestureOverlayView",

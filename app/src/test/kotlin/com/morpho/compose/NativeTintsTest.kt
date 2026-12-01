@@ -120,6 +120,13 @@ class NativeTintsTest {
         assertEquals(setOf("top", "end"), (spec("TextView", mapOf("text" to "x", "paddingTopSystemWindowInsets" to "true", "paddingEndSystemWindowInsets" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
         assertEquals(setOf("top"), (spec("TextView", mapOf("text" to "x", "forceApplySystemWindowInsetTop" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
         assertFalse(spec("TextView", mapOf("text" to "x")).let { it is NativeSpec.Styled && it.style.keepScreenOn })
+        val dn = NativeMapper.map(LayoutNode(type = "DrawerLayout", attributes = mapOf("scrimColor" to "#80FF0000", "drawerLockMode" to "locked_closed", "drawerElevation" to "8dp"), children = listOf(
+            LayoutNode(type = "TextView", attributes = mapOf("text" to "main")),
+            LayoutNode(type = "TextView", layoutParams = mapOf("layout_gravity" to "end", "width" to "200dp"), attributes = mapOf("text" to "side")))))
+        val dr = inner(dn) as NativeSpec.Drawer
+        assertEquals(1, dr.content.size); assertEquals(1, dr.panes.size); assertTrue(dr.panes[0].end)
+        assertEquals(200f, dr.panes[0].widthDp, 0.1f); assertEquals("locked_closed", dr.lockMode)
+        assertEquals(0x80FF0000.toInt(), dr.scrimArgb); assertEquals(8f, dr.elevationDp, 0.1f)
         assertEquals(0x80FF0000.toInt(), st.foregroundArgb); assertEquals(0xFF00FF00.toInt(), st.backgroundTintArgb)
         // A button keeps its own tap and tint: the flags build no style.
         assertTrue(spec("Button", mapOf("text" to "b", "clickable" to "true", "backgroundTint" to "#00FF00")) is NativeSpec.Button)
