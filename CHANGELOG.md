@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: Spinner dropDownWidth sets the dropdown popup width
 Compose: importantForAccessibility (no, noHideDescendants) hides views from accessibility services
 Compose: GridView numColumns=auto_fit with columnWidth fits as many columns as the width allows.
 Compose: ListView divider colour and dividerHeight draw a line between items (vertical lists).

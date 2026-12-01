@@ -121,4 +121,20 @@ class NativeSpinnerRatingTest {
         rule.onNodeWithText("One").performClick()
         rule.onNodeWithTag("spinner-prompt").assertDoesNotExist()
     }
+
+    @Test fun dropDownWidthMapsDpAndMatchParent() {
+        fun w(v: String) = (map("""{"type":"Spinner","attributes":{"entries":"A,B","dropDownWidth":"$v"}}""") as NativeSpec.Dropdown).dropDownWidthDp
+        assertEquals(200f, w("200dp"), 0f)
+        assertEquals(-1f, w("match_parent"), 0f)
+        assertEquals(0f, w("wrap_content"), 0f)
+    }
+
+    @Test fun dropDownWidthSetsThePopupWidth() {
+        val spec = map("""{"type":"Spinner","attributes":{"entries":"One,Two","dropDownWidth":"220dp"}}""")
+        rule.setContent { MorphoNative(spec, onAction = {}) }
+        rule.onNodeWithText("One").performClick()
+        val widthPx = rule.onNodeWithTag("spinner-popup", useUnmergedTree = true).fetchSemanticsNode().size.width
+        val expected = 220f * androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources.displayMetrics.density
+        assertEquals(expected, widthPx.toFloat(), 2f)
+    }
 }

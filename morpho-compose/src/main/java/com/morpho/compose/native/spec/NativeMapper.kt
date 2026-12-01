@@ -1096,6 +1096,7 @@ public object NativeMapper {
                     selected = dp(a["selectedItem"]).toInt().takeIf { it in entries.indices } ?: 0,
                     prompt = a["prompt"]?.toString(),
                     action = node.interaction?.get("onItemSelected")?.action,
+                    dropDownWidthDp = a["dropDownWidth"]?.toString()?.trim()?.lowercase()?.let { if (it == "match_parent" || it == "fill_parent") -1f else if (it == "wrap_content") 0f else dp(it) } ?: 0f,
                     paddingDp = pad,
                     enabled = enabled,
                 )

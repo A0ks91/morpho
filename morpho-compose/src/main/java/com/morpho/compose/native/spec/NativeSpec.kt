@@ -568,6 +568,8 @@ public sealed interface NativeSpec {
         val action: String? = null,
         override val paddingDp: Float = 0f,
         val enabled: Boolean = true,
+        /** `dropDownWidth` in dp; -1 means match_parent (the spinner's own width), 0 leaves the default popup width. */
+        val dropDownWidthDp: Float = 0f,
     ) : NativeSpec
 
     public data class Rating(

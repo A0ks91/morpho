@@ -1,4 +1,5 @@
 package com.morpho.compose.nativeui
+import androidx.compose.ui.layout.onSizeChanged
 import android.annotation.SuppressLint
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -1547,7 +1548,9 @@ internal fun RenderDropdown(
 ) {
     var selected by remember(spec) { mutableIntStateOf(spec.selected) }
     var open by remember { mutableStateOf(false) }
-    androidx.compose.foundation.layout.Box(modifier) {
+    var anchorWidthPx by remember { mutableIntStateOf(0) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.foundation.layout.Box(modifier.onSizeChanged { anchorWidthPx = it.width }) {
         val active = spec.enabled && spec.entries.isNotEmpty()
         val line = androidx.compose.material3.MaterialTheme.colorScheme.outline
         val tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = if (active) 1f else 0.38f)
@@ -1572,7 +1575,16 @@ internal fun RenderDropdown(
             }
         }
         // Classic Spinner popup: the prompt (when set) as the popup title, then a plain list with the selected row highlighted.
-        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        androidx.compose.material3.DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            modifier =
+                when {
+                    spec.dropDownWidthDp > 0f -> Modifier.width(spec.dropDownWidthDp.dp)
+                    spec.dropDownWidthDp < 0f && anchorWidthPx > 0 -> Modifier.width(with(density) { anchorWidthPx.toDp() })
+                    else -> Modifier
+                }.testTag("spinner-popup"),
+        ) {
             spec.prompt?.takeIf { it.isNotEmpty() }?.let { title ->
                 Text(
                     title,
