@@ -28,6 +28,8 @@ dependencies {
 
 Through JitPack the group is `com.github.A0ks91` and the artifact is `morpho` (or `morpho-xml` and so on), with the tag or commit as the version, plus `maven("https://jitpack.io")` in `repositories`. Maven Central uses the `io.github.a0ks91` group above. To try it locally today, run `./gradlew publishToMavenLocal` and add `mavenLocal()` to `repositories`.
 
+Requirements for an app that uses it (checked with a throwaway consumer project against `publishToMavenLocal`): Kotlin 2.4 or newer (the libraries are built with Kotlin 2.4.21; an older compiler fails with an "incompatible version of Kotlin" metadata error), AGP 9.5 and `compileSdk` 37.1 (Compose 1.13 needs it), minSdk 24.
+
 ## Quick start
 
 Views:
