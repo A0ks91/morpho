@@ -659,6 +659,34 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertEquals(shown, barTop(), 2f)
     }
 
+    private val hideAndCollapseJson = """{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+        {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"400dp"}},{"type":"Space","attributes":{"width":"10dp","height":"400dp"}}]}]},
+        {"type":"AppBarLayout","layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[{"type":"CollapsingToolbarLayout","attributes":{"title":"Big"},"layoutParams":{"width":"match_parent","height":"200dp"}}]},
+        {"type":"BottomAppBar","attributes":{"title":"BarTitle","hideOnScroll":"true"},"layoutParams":{"width":"match_parent","height":"56dp","gravity":"bottom"}}]}"""
+
+    @Test fun hideOnScrollWorksAlongsideACollapsingToolbar() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$hideAndCollapseJson}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        fun barHeight() = rule.onNode(androidx.compose.ui.test.hasTestTag("collapsing-toolbar")).getBoundsInRoot().let { (it.bottom - it.top).value }
+        val shownTop = barTop()
+        org.junit.Assert.assertEquals(200f, barHeight(), 2f)
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 60f, endY = top + 60f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("bar collapsed: ${barHeight()}", barHeight() <= 60f)
+        assertTrue("bottom bar hid: $shownTop -> ${barTop()}", barTop() > shownTop + 20f)
+        rule.onRoot().performTouchInput {
+            down(androidx.compose.ui.geometry.Offset(width / 2f, height / 2f))
+            moveBy(androidx.compose.ui.geometry.Offset(0f, 40f))
+            moveBy(androidx.compose.ui.geometry.Offset(0f, 40f))
+            moveBy(androidx.compose.ui.geometry.Offset(0f, 40f))
+            up()
+        }
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(shownTop, barTop(), 2f)
+        org.junit.Assert.assertEquals(200f, barHeight(), 2f)
+    }
+
     @Test fun withoutHideOnScrollTheBottomBarStays() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":${hideBarJson(false)}}""".byteInputStream())
         rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }

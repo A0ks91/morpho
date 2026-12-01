@@ -221,35 +221,26 @@ internal fun RenderBox(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.coordinator && spec.children.any(::hasHideBar) && !spec.children.any(::hasCollapsing)) {
-        // hideOnScroll: a bottom bar slides away while a sibling scrolls forward and returns when it scrolls back.
+    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing))) {
+        // A CoordinatorLayout can hold a collapsing toolbar and a hideOnScroll bottom bar at once: a forward scroll
+        // collapses the bar first and slides the bottom bar away, a reverse scroll brings the bottom bar back at once
+        // and re-expands the bar once the scrolling child is back at its top.
         val hs = remember { HideScrollState() }
-        val connection =
-            remember(hs) {
-                object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
-                    override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
-                        if (available.y < 0f) hs.hidden = true else if (available.y > 0f) hs.hidden = false
-                        return androidx.compose.ui.geometry.Offset.Zero
-                    }
-                }
-            }
-        androidx.compose.runtime.CompositionLocalProvider(LocalHideOnScroll provides hs) {
-            Box(modifier.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) {
-                spec.children.forEach { RenderSpec(it, Modifier, onAction) }
-            }
-        }
-    } else if (spec.coordinator && spec.children.any(::hasCollapsing)) {
-        // A scrolling child collapses the bar first (scrolling up) and expands it again once that child is back at its top.
         val st = remember { CollapseState() }
         val connection =
-            remember(st) {
+            remember(hs, st) {
                 object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
                     override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
-                        if (available.y >= 0f || st.offsetPx <= -st.maxPx) return androidx.compose.ui.geometry.Offset.Zero
-                        val next = (st.offsetPx + available.y).coerceAtLeast(-st.maxPx)
-                        val used = next - st.offsetPx
-                        st.offsetPx = next
-                        return androidx.compose.ui.geometry.Offset(0f, used)
+                        if (available.y < 0f) {
+                            hs.hidden = true
+                            if (st.offsetPx <= -st.maxPx) return androidx.compose.ui.geometry.Offset.Zero
+                            val next = (st.offsetPx + available.y).coerceAtLeast(-st.maxPx)
+                            val used = next - st.offsetPx
+                            st.offsetPx = next
+                            return androidx.compose.ui.geometry.Offset(0f, used)
+                        }
+                        if (available.y > 0f) hs.hidden = false
+                        return androidx.compose.ui.geometry.Offset.Zero
                     }
 
                     override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
@@ -263,7 +254,7 @@ internal fun RenderBox(
             }
         val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
         var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-        androidx.compose.runtime.CompositionLocalProvider(LocalCollapse provides st) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalHideOnScroll provides hs, LocalCollapse provides st) {
             Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it }.nestedScroll(connection) else modifier.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) {
                 spec.children.forEachIndexed { i, child ->
                     if (layoutAnim != null) {
