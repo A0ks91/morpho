@@ -46,7 +46,8 @@ android {
 }
 
 dependencies {
-    implementation("androidx.tracing:tracing:2.0.1") // offline cache pin, same as :app
+    // Offline cache pin, same as :app.
+    implementation(libs.androidx.tracing)
     implementation(project(":app"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
