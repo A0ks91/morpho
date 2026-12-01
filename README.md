@@ -8,18 +8,25 @@ Morpho inflates native Android UI at runtime from JSON, MorphoML, Android XML or
 
 ## Install
 
-JitPack:
+Current version: `0.1.0-SNAPSHOT` (experimental, nothing published yet; the route is not decided).
+
+One artifact brings everything (all modules, View and Compose paths):
 
 ```kotlin
-repositories { maven("https://jitpack.io") }
-dependencies { implementation("com.github.A0ks91:morpho:<tag>") }
+dependencies { implementation("io.github.a0ks91:morpho:0.1.0-SNAPSHOT") }
 ```
 
-Maven Central (after the first release is published):
+Or pick modules and align them with the bom:
 
 ```kotlin
-dependencies { implementation("io.github.a0ks91:morpho:<version>") }
+dependencies {
+    implementation(platform("io.github.a0ks91:morpho-bom:0.1.0-SNAPSHOT"))
+    implementation("io.github.a0ks91:morpho-xml")      // View path
+    implementation("io.github.a0ks91:morpho-compose")  // Compose path
+}
 ```
+
+Through JitPack the group is `com.github.A0ks91` and the artifact is `morpho` (or `morpho-xml` and so on), with the tag or commit as the version, plus `maven("https://jitpack.io")` in `repositories`. Maven Central uses the `io.github.a0ks91` group above. To try it locally today, run `./gradlew publishToMavenLocal` and add `mavenLocal()` to `repositories`.
 
 ## Quick start
 
@@ -238,7 +245,7 @@ Notes on recent behavior:
 ./gradlew :sample:assembleDebug
 ```
 
-Publishing is configured in `app/build.gradle.kts` (`publishToMavenLocal` works with no credentials). Release signing and Central credentials come from environment variables or Gradle properties and are never stored in the repo.
+Publishing for every module and the bom is configured once in `gradle/publishing.gradle.kts` (`publishToMavenLocal` works with no credentials; the version comes from `-PVERSION_NAME`, default `0.1.0-SNAPSHOT`). Release signing and Central credentials come from environment variables or Gradle properties and are never stored in the repo.
 
 ## Status
 
