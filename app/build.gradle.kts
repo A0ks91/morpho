@@ -71,7 +71,10 @@ android {
             // Override with -Pmorpho.test.heapMb=N and -Pmorpho.test.forkEvery=N.
             val totalMb = (ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean).totalMemorySize / (1024 * 1024)
             val heapMb = (findProperty("morpho.test.heapMb") as String?)?.toInt() ?: (totalMb / 4).coerceIn(512, 2048).toInt()
-            val restartEvery = (findProperty("morpho.test.forkEvery") as String?)?.toLong() ?: if (totalMb >= 8192) 0L else if (totalMb >= 4096) 60L else 20L
+            // Robolectric and the native-graphics pixel tests fill the 256m metaspace cap as classes accumulate, so the
+            // test JVM must restart on every machine size. With restarts disabled (the old default for 8 GB+ machines)
+            // a big CI runner runs the whole suite in one JVM and dies with OutOfMemoryError: Metaspace.
+            val restartEvery = (findProperty("morpho.test.forkEvery") as String?)?.toLong() ?: 20L
             all {
                 it.maxHeapSize = "${heapMb}m"
                 it.maxParallelForks = 1
