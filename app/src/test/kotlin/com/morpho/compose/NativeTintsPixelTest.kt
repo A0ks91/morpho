@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -694,6 +695,21 @@ class NativeTintsPixelTest {
         rule.waitForIdle()
         rule.onNodeWithText("One").performClick()
         assertTrue("$actions", actions == listOf("pick:-1"))
+    }
+
+    @Test fun toggleGroupSingleSelectionRequiredAndSpacing() {
+        val actions = mutableListOf<String>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"MaterialButtonToggleGroup","attributes":{"singleSelection":"true","selectionRequired":"true","spacing":"10dp"},"children":[
+            {"type":"Button","attributes":{"text":"A","checked":"true"}},{"type":"Button","attributes":{"text":"B"}}],"interaction":{"onCheckedChanged":{"action":"tg"}}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("toggle-0").assertIsSelected()
+        rule.onNodeWithTag("toggle-0").performClick(); rule.waitForIdle()
+        org.junit.Assert.assertTrue("required keeps A: $actions", actions.isEmpty())
+        rule.onNodeWithTag("toggle-1").performClick(); rule.waitForIdle()
+        rule.onNodeWithTag("toggle-1").assertIsSelected()
+        org.junit.Assert.assertTrue("$actions", actions == listOf("tg:1:true"))
+        rule.onNodeWithTag("toggle-0").assertIsNotSelected()
     }
 
     @Test fun collapsingToolbarTitleFollowsGravityAndMargins() {

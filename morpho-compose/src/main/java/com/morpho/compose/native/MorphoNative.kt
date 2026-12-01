@@ -103,6 +103,7 @@ internal fun RenderSpec(
         is NativeSpec.RadioButton -> RenderRadioButton(spec, m, onAction)
         is NativeSpec.Box -> RenderBox(spec, m, onAction)
         is NativeSpec.Drawer -> RenderDrawer(spec, m, onAction)
+        is NativeSpec.ToggleGroup -> RenderToggleGroup(spec, m, onAction)
         is NativeSpec.CollapsingToolbar -> RenderCollapsingToolbar(spec, m, onAction)
         is NativeSpec.Table -> RenderTable(spec, m, onAction)
         is NativeSpec.Grid -> RenderGrid(spec, m, onAction)

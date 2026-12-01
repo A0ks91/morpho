@@ -70,6 +70,19 @@ public sealed interface NativeSpec {
         val layoutAnimationRef: String = "",
     ) : NativeSpec
 
+    /** A MaterialButtonToggleGroup: buttons in a row or column where a tap checks one (or toggles each). */
+    public data class ToggleGroup(
+        val buttons: List<NativeSpec>,
+        val vertical: Boolean = false,
+        val singleSelection: Boolean = false,
+        val selectionRequired: Boolean = false,
+        val checked: Set<Int> = emptySet(),
+        val spacingDp: Float = 0f,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+        val gravity: String = "",
+    ) : NativeSpec
+
     /** A DrawerLayout: [content] fills it, each [DrawerPane] slides in from its edge over a scrim. */
     public data class Drawer(
         val content: List<NativeSpec>,

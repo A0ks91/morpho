@@ -1,5 +1,8 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -958,5 +961,40 @@ private fun LinearDividerLine(dv: NativeSpec.LinearDividers, horizontalLine: Boo
         Box(Modifier.fillMaxWidth().padding(horizontal = dv.paddingDp.dp).height(dv.thicknessDp.dp).then(line).testTag("linear-divider"))
     } else {
         Box(Modifier.fillMaxHeight().padding(vertical = dv.paddingDp.dp).width(dv.thicknessDp.dp).then(line).testTag("linear-divider"))
+    }
+}
+
+/**
+ * A MaterialButtonToggleGroup: each button is checkable. In a single selection group a tap checks that button and
+ * unchecks the rest (a tap on the checked one clears it unless `selectionRequired`); otherwise a tap toggles it. A
+ * checked button takes the tonal secondary container colour. The action reports `index:checked`.
+ */
+@Composable
+internal fun RenderToggleGroup(
+    spec: NativeSpec.ToggleGroup,
+    modifier: Modifier = Modifier,
+    onAction: (String) -> Unit,
+) {
+    var checked by remember(spec) { androidx.compose.runtime.mutableStateOf(spec.checked) }
+    val tonal = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
+    val items: @Composable (Int, NativeSpec) -> Unit = { i, child ->
+        val on = i in checked
+        Box {
+            val shown = if (on && child is NativeSpec.Button && child.containerArgb == null && child.containerRef == null) child.copy(containerArgb = tonal.toArgb()) else child
+            RenderSpec(shown, Modifier, onAction)
+            Box(
+                Modifier.matchParentSize().testTag("toggle-$i").semantics { selected = on }.clickable {
+                    val next = !on
+                    if (!next && spec.selectionRequired && checked.size <= 1) return@clickable
+                    checked = if (spec.singleSelection) (if (next) setOf(i) else emptySet()) else if (next) checked + i else checked - i
+                    spec.action?.let { a -> onAction("$a:$i:$next") }
+                },
+            )
+        }
+    }
+    if (spec.vertical) {
+        Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.spacingDp.dp)) { spec.buttons.forEachIndexed { i, c -> items(i, c) } }
+    } else {
+        Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.spacingDp.dp)) { spec.buttons.forEachIndexed { i, c -> items(i, c) } }
     }
 }

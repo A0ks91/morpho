@@ -666,12 +666,25 @@ public object NativeMapper {
                 )
             "SurfaceView", "GLSurfaceView" -> NativeSpec.Media(NativeSpec.MediaKind.SURFACE, paddingDp = pad)
             "TextureView", "MorphoTextureView" -> NativeSpec.Media(NativeSpec.MediaKind.TEXTURE, paddingDp = pad)
-            "MaterialButtonToggleGroup" ->
-                if ((a["orientation"] as? String)?.trim()?.lowercase() == "vertical") {
-                    NativeSpec.Column(kids(), pad, gravity)
+            "MaterialButtonToggleGroup" -> {
+                val vertical = (a["orientation"] as? String)?.trim()?.lowercase() == "vertical"
+                val single = flag("singleSelection")
+                val required = flag("selectionRequired")
+                val children = node.children.orEmpty()
+                val firstId = a["checkedButton"]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/").orEmpty()
+                val checked =
+                    children.indices.filter { i ->
+                        val c = children[i]
+                        c.attributes?.get("checked").let { it == true || it == "true" } || (firstId.isNotEmpty() && c.attributes?.get("id")?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/") == firstId)
+                    }.let { if (single) it.take(1) else it }.toSet()
+                val groupSpec = NativeSpec.ToggleGroup(kids(), vertical, single, required, checked, dp(a["spacing"]).coerceAtLeast(0f), node.interaction?.get("onCheckedChanged")?.action, pad, gravity)
+                // Plain group: a row or column of the buttons, as before, unless any group attribute changes how they behave.
+                if (!single && !required && checked.isEmpty() && groupSpec.spacingDp == 0f && groupSpec.action == null) {
+                    if (vertical) NativeSpec.Column(groupSpec.buttons, pad, gravity) else NativeSpec.Row(groupSpec.buttons, pad, gravity)
                 } else {
-                    NativeSpec.Row(kids(), pad, gravity)
+                    groupSpec
                 }
+            }
             "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true")
             "TextView", "AppCompatTextView", "MaterialTextView" ->
                 NativeSpec.Text(
