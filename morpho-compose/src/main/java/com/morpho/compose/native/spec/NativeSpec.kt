@@ -752,6 +752,8 @@ public sealed interface NativeSpec {
         val fabCradleCornerDp: Float = -1f,
         /** `fabAnimationMode`: "slide" animates the cradle when the alignment changes, "scale" shrinks and regrows it. */
         val fabAnimationMode: String = "",
+        /** BottomAppBar `hideOnScroll`: inside a CoordinatorLayout the bar slides off the bottom while a sibling scrolls forward and back when it scrolls the other way. */
+        val hideOnScroll: Boolean = false,
     ) : NativeSpec
 
     /** Four optional dp values (start, top, end, bottom); -1 means not set. */

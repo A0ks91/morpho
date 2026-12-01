@@ -868,6 +868,7 @@ public object NativeMapper {
                     fabAnchorMode = a["fabAnchorMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                     fabCradleCornerDp = if (a["fabCradleRoundedCornerRadius"] == null) -1f else dp(a["fabCradleRoundedCornerRadius"]),
                     fabAnimationMode = a["fabAnimationMode"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    hideOnScroll = node.type == "BottomAppBar" && flag("hideOnScroll"),
                     titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
                     contentInsetDp =
                         insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight").let { i ->

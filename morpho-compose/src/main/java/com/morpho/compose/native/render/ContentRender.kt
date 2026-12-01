@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
@@ -156,7 +157,16 @@ internal fun RenderAppBar(
                 addPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, rect, hole))
             }
         }
-    androidx.compose.material3.Surface(modifier, shape = barShape, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
+    val hide = if (spec.hideOnScroll) LocalHideOnScroll.current else null
+    val hideTarget = if (hide?.hidden == true) 1f else 0f
+    val hideFraction by androidx.compose.animation.core.animateFloatAsState(hideTarget, label = "hideOnScroll")
+    val barModifier =
+        if (hide != null) {
+            modifier.graphicsLayer { translationY = hideFraction * size.height }
+        } else {
+            modifier
+        }
+    androidx.compose.material3.Surface(barModifier, shape = barShape, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
         Row(
             Modifier.fillMaxWidth().padding(start = v(inset.start, 16f), end = v(inset.end, 16f), top = 12.dp, bottom = 12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,

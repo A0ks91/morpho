@@ -221,7 +221,24 @@ internal fun RenderBox(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.coordinator && spec.children.any(::hasCollapsing)) {
+    if (spec.coordinator && spec.children.any(::hasHideBar) && !spec.children.any(::hasCollapsing)) {
+        // hideOnScroll: a bottom bar slides away while a sibling scrolls forward and returns when it scrolls back.
+        val hs = remember { HideScrollState() }
+        val connection =
+            remember(hs) {
+                object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                    override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                        if (available.y < 0f) hs.hidden = true else if (available.y > 0f) hs.hidden = false
+                        return androidx.compose.ui.geometry.Offset.Zero
+                    }
+                }
+            }
+        androidx.compose.runtime.CompositionLocalProvider(LocalHideOnScroll provides hs) {
+            Box(modifier.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) {
+                spec.children.forEach { RenderSpec(it, Modifier, onAction) }
+            }
+        }
+    } else if (spec.coordinator && spec.children.any(::hasCollapsing)) {
         // A scrolling child collapses the bar first (scrolling up) and expands it again once that child is back at its top.
         val st = remember { CollapseState() }
         val connection =
@@ -282,6 +299,22 @@ internal class CollapseState {
 }
 
 internal val LocalCollapse = androidx.compose.runtime.compositionLocalOf<CollapseState?> { null }
+
+internal class HideScrollState {
+    var hidden by androidx.compose.runtime.mutableStateOf(false)
+}
+
+internal val LocalHideOnScroll = androidx.compose.runtime.compositionLocalOf<HideScrollState?> { null }
+
+private fun hasHideBar(spec: NativeSpec): Boolean =
+    when (spec) {
+        is NativeSpec.AppBar -> spec.hideOnScroll
+        is NativeSpec.Box -> spec.children.any(::hasHideBar)
+        is NativeSpec.Column -> spec.children.any(::hasHideBar)
+        is NativeSpec.Row -> spec.children.any(::hasHideBar)
+        is NativeSpec.Styled -> hasHideBar(spec.child)
+        else -> false
+    }
 
 private fun hasCollapsing(spec: NativeSpec): Boolean =
     when (spec) {
