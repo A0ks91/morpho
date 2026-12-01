@@ -767,6 +767,9 @@ public sealed interface NativeSpec {
         /** `chipIconSize` and `closeIconSize` in dp; 0 = 18dp. */
         val chipIconSizeDp: Float = 0f,
         val closeIconSizeDp: Float = 0f,
+        /** `checkedIconSize` in dp (0 = chipIconSize) and the paddings around the icons by key: iconStart, iconEnd, closeStart, closeEnd, checkedMargin. */
+        val checkedIconSizeDp: Float = 0f,
+        val iconPaddingDp: Map<String, Float> = emptyMap(),
         /** `chipCornerRadius`, `chipMinHeight`, `chipStartPadding`, `chipEndPadding`, `chipMinTouchTargetSize` in dp; -1 = not set (Material's value). */
         val cornerDp: Float = -1f,
         val minHeightDp: Float = -1f,

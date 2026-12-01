@@ -478,6 +478,16 @@ class NativeTintsPixelTest {
         boxes[1].assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState, androidx.compose.ui.state.ToggleableState.Off))
     }
 
+    @Test fun chipIconPaddingsWidenTheIconSlots() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"Chip","attributes":{"text":"c","chipIcon":"@drawable/morpho_test_square","iconStartPadding":"10dp","iconEndPadding":"4dp","closeIcon":"@drawable/morpho_test_square","closeIconStartPadding":"6dp","closeIconEndPadding":"2dp"}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val i = rule.onNodeWithTag("chip-icon", useUnmergedTree = true).getBoundsInRoot()
+        org.junit.Assert.assertEquals(32f, (i.right - i.left).value, 1.5f)
+        val c = rule.onNodeWithTag("chip-close", useUnmergedTree = true).getBoundsInRoot()
+        org.junit.Assert.assertEquals(26f, (c.right - c.left).value, 1.5f)
+    }
+
     @Test fun focusableInTouchModeMovesFocusOnTap() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
             {"type":"TextView","attributes":{"text":"one","focusable":"true","focusableInTouchMode":"true"}},

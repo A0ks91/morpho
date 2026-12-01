@@ -79,13 +79,21 @@ internal fun RenderChip(
             {
                 RenderImage(
                     NativeSpec.Image(drawableName = spec.closeIcon, widthDp = closeSize, heightDp = closeSize, tintArgb = NativeMapper.color(spec.tints["closeIcon"]), tintRef = NativeMapper.ref(spec.tints["closeIcon"]), tintMode = spec.tintModes["closeIcon"]),
-                    Modifier.clickable { spec.closeAction?.let(onAction) },
+                    Modifier.clickable { spec.closeAction?.let(onAction) }.testTag("chip-close").padding(start = (spec.iconPaddingDp["closeStart"] ?: 0f).dp, end = (spec.iconPaddingDp["closeEnd"] ?: 0f).dp),
                 )
             }
         }
     @Composable
     fun leading(name: String, tintKey: String) {
-        if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(spec.tints[tintKey]), tintRef = NativeMapper.ref(spec.tints[tintKey]), tintMode = spec.tintModes[tintKey]), Modifier)
+        if (name.isNotEmpty()) {
+            val checked = tintKey == "checkedIcon"
+            val sz = if (checked && spec.checkedIconSizeDp > 0f) spec.checkedIconSizeDp else size
+            val pad = if (checked) (spec.iconPaddingDp["checkedMargin"] ?: 0f) else 0f
+            RenderImage(
+                NativeSpec.Image(drawableName = name, widthDp = sz, heightDp = sz, tintArgb = NativeMapper.color(spec.tints[tintKey]), tintRef = NativeMapper.ref(spec.tints[tintKey]), tintMode = spec.tintModes[tintKey]),
+                Modifier.testTag(if (checked) "chip-checked-icon" else "chip-icon").padding(start = ((spec.iconPaddingDp["iconStart"] ?: 0f) + pad).dp, end = ((spec.iconPaddingDp["iconEnd"] ?: 0f) + pad).dp),
+            )
+        }
     }
     val chipShape: androidx.compose.ui.graphics.Shape? = if (spec.cornerDp >= 0f) androidx.compose.foundation.shape.RoundedCornerShape(spec.cornerDp.dp) else null
     val sized = if (spec.minHeightDp >= 0f) modifier.heightIn(min = spec.minHeightDp.dp) else modifier

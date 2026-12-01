@@ -1233,6 +1233,9 @@ public object NativeMapper {
                     closeAction = node.interaction?.get("onCloseIconClick")?.action,
                     chipIconSizeDp = dp(a["chipIconSize"]),
                     closeIconSizeDp = dp(a["closeIconSize"]),
+                    checkedIconSizeDp = dp(a["checkedIconSize"]),
+                    iconPaddingDp = mapOf("iconStart" to "iconStartPadding", "iconEnd" to "iconEndPadding", "closeStart" to "closeIconStartPadding", "closeEnd" to "closeIconEndPadding", "checkedMargin" to "checkedIconMargin")
+                        .mapNotNull { (k, attr) -> a[attr]?.let { dp(it) }?.takeIf { it > 0f }?.let { k to it } }.toMap(),
                     cornerDp = a["chipCornerRadius"]?.let { dp(it) } ?: -1f,
                     minHeightDp = a["chipMinHeight"]?.let { dp(it) } ?: -1f,
                     startPaddingDp = a["chipStartPadding"]?.let { dp(it) } ?: -1f,
