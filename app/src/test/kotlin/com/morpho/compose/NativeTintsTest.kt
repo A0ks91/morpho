@@ -281,6 +281,11 @@ class NativeTintsTest {
         assertTrue(!sl.look.isDefault)
     }
 
+    @Test fun switchSolidTintModesAreMapped() {
+        val sw = inner(spec("MaterialSwitch", mapOf("thumbTint" to "#112233", "thumbTintMode" to "Multiply", "trackTintMode" to "screen"))) as NativeSpec.Switch
+        assertEquals(mapOf("thumb" to "multiply", "track" to "screen"), sw.solidTintModes)
+    }
+
     @Test fun switchThumbIconAttrsAreMapped() {
         val sw = inner(spec("MaterialSwitch", mapOf("thumbIcon" to "@drawable/x", "thumbIconTint" to "#112233", "thumbIconSize" to "20dp", "thumbStrokeColor" to "#445566", "switchPadding" to "12dp"))) as NativeSpec.Switch
         assertEquals("@drawable/x", sw.thumbIcon)

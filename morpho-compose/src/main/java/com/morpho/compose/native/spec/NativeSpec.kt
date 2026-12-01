@@ -414,6 +414,8 @@ public sealed interface NativeSpec {
         val splitTrack: Boolean = false,
         /** `switchTextAppearance`: style for the in-track text (empty = small plain text). */
         val switchTextAppearance: String = "",
+        /** `thumbTintMode` and `trackTintMode` by slot ("thumb", "track"); a missing slot = src_in. */
+        val solidTintModes: Map<String, String> = emptyMap(),
         /** `thumbIconTintMode`; empty = src_in. */
         val thumbIconTintMode: String = "",
         /** `thumbStrokeWidth` in dp (a ring round the thumb, in `thumbStrokeColor`); 0 = none. Drawn by hand, the Compose Switch has no setting for it. */

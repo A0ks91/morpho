@@ -44,6 +44,30 @@ internal object ColorRefs {
         }
     }
 
+    /**
+     * The colour Android shows when a solid-colour drawable [dst] is tinted with [src] in PorterDuff mode [mode]
+     * (src_in or empty: the tint itself; src_atop and src_over: the tint over the base; multiply, screen, add: per channel).
+     */
+    fun composite(dst: androidx.compose.ui.graphics.Color, src: androidx.compose.ui.graphics.Color, mode: String?): androidx.compose.ui.graphics.Color {
+        val m = mode?.trim()?.lowercase().orEmpty()
+        fun over(): androidx.compose.ui.graphics.Color {
+            val sa = src.alpha
+            val oa = sa + dst.alpha * (1f - sa)
+            if (oa <= 0f) return androidx.compose.ui.graphics.Color.Transparent
+            fun ch(s: Float, d: Float) = (s * sa + d * dst.alpha * (1f - sa)) / oa
+            return androidx.compose.ui.graphics.Color(ch(src.red, dst.red), ch(src.green, dst.green), ch(src.blue, dst.blue), oa)
+        }
+        fun perChannel(f: (Float, Float) -> Float) =
+            androidx.compose.ui.graphics.Color(f(src.red, dst.red).coerceIn(0f, 1f), f(src.green, dst.green).coerceIn(0f, 1f), f(src.blue, dst.blue).coerceIn(0f, 1f), (src.alpha * dst.alpha).coerceIn(0f, 1f))
+        return when (m) {
+            "src_over", "src_atop" -> over()
+            "multiply" -> perChannel { s, d -> s * d }
+            "screen" -> perChannel { s, d -> s + d - s * d }
+            "add" -> perChannel { s, d -> s + d }
+            else -> src
+        }
+    }
+
     /** Maps an Android PorterDuff tintMode name to a Compose blend mode; null for an unknown name. */
     fun blendMode(name: String?): androidx.compose.ui.graphics.BlendMode? =
         when (name?.trim()?.lowercase()) {
@@ -82,4 +106,5 @@ public object ColorRefsForTest {
     ): Int? = ColorRefs.resolve(ctx, raw)
 
     public fun blendMode(name: String?): androidx.compose.ui.graphics.BlendMode? = ColorRefs.blendMode(name)
+    public fun composite(dst: androidx.compose.ui.graphics.Color, src: androidx.compose.ui.graphics.Color, mode: String?): androidx.compose.ui.graphics.Color = ColorRefs.composite(dst, src, mode)
 }

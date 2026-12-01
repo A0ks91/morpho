@@ -743,6 +743,7 @@ public object NativeMapper {
                     thumbTextPaddingDp = dp(a["thumbTextPadding"]),
                     splitTrack = a["splitTrack"] == true || a["splitTrack"] == "true",
                     switchTextAppearance = a["switchTextAppearance"]?.toString().orEmpty(),
+                    solidTintModes = listOf("thumb" to "thumbTintMode", "track" to "trackTintMode").mapNotNull { (slot, key) -> a[key]?.toString()?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let { slot to it } }.toMap(),
                     thumbIconTintMode = a["thumbIconTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                 )
             "SeekBar", "AppCompatSeekBar", "Slider" -> {

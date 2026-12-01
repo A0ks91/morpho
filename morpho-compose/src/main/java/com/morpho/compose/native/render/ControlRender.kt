@@ -822,7 +822,14 @@ internal fun RenderSwitch(
 ) {
     Row(modifier, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         var checked by remember(spec) { mutableStateOf(spec.checked) }
-        val t = rememberTints(spec.tints)
+        val tRaw = rememberTints(spec.tints)
+        val sd = androidx.compose.material3.SwitchDefaults.colors()
+        val t = remember(tRaw, spec.solidTintModes, checked) {
+            if (spec.solidTintModes.isEmpty()) tRaw else tRaw.toMutableMap().also { m ->
+                spec.solidTintModes["thumb"]?.let { mode -> tRaw["thumb"]?.let { c -> m["thumb"] = ColorRefs.composite(if (checked) sd.checkedThumbColor else sd.uncheckedThumbColor, c, mode) } }
+                spec.solidTintModes["track"]?.let { mode -> tRaw["track"]?.let { c -> m["track"] = ColorRefs.composite(if (checked) sd.checkedTrackColor else sd.uncheckedTrackColor, c, mode) } }
+            }
+        }
         if (spec.showText || spec.thumbStrokeWidthDp > 0f || spec.trackDecoration.isNotEmpty()) {
             SwitchWithTrackText(spec, checked, t) { next ->
                 checked = next

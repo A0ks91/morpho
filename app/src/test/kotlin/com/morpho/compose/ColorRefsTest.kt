@@ -35,4 +35,19 @@ class ColorRefsTest {
         assertEquals(BlendMode.Plus, ColorRefsForTest.blendMode("add"))
         assertNull(ColorRefsForTest.blendMode("nope"))
     }
+
+    @Test fun solidTintModesCompositeOverTheBaseColour() {
+        val base = androidx.compose.ui.graphics.Color(0.5f, 0.5f, 0.5f, 1f)
+        val red = androidx.compose.ui.graphics.Color(1f, 0f, 0f, 1f)
+        assertEquals(red, ColorRefsForTest.composite(base, red, null))
+        assertEquals(red, ColorRefsForTest.composite(base, red, "src_in"))
+        assertEquals(androidx.compose.ui.graphics.Color(0.5f, 0f, 0f, 1f), ColorRefsForTest.composite(base, red, "multiply"))
+        assertEquals(androidx.compose.ui.graphics.Color(1f, 0.5f, 0.5f, 1f), ColorRefsForTest.composite(base, red, "screen"))
+        assertEquals(androidx.compose.ui.graphics.Color(1f, 0.5f, 0.5f, 1f), ColorRefsForTest.composite(base, red, "add"))
+        val half = red.copy(alpha = 0.5f)
+        val o = ColorRefsForTest.composite(base, half, "src_over")
+        assertEquals(0.75f, o.red, 0.01f)
+        assertEquals(0.25f, o.green, 0.01f)
+        assertEquals(1f, o.alpha, 0.01f)
+    }
 }
