@@ -463,7 +463,7 @@ internal fun RenderTextField(
         value = next
         spec.action?.let { a -> onAction("$a:$next") }
     }
-    val keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard))
+    val keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard), imeAction = imeActionFor(spec.imeAction))
     val hintLines = if (spec.hintMaxLines > 0) spec.hintMaxLines else Int.MAX_VALUE
     val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"], maxLines = hintLines) } }
     val placeholder: (@Composable () -> Unit)? = spec.placeholder?.let { h -> { AppearText(h, spec.appearances["placeholder"]) } }
@@ -645,6 +645,18 @@ internal fun RenderTextField(
         )
     }
 }
+
+private fun imeActionFor(kind: String): androidx.compose.ui.text.input.ImeAction =
+    when (kind) {
+        "done" -> androidx.compose.ui.text.input.ImeAction.Done
+        "next" -> androidx.compose.ui.text.input.ImeAction.Next
+        "search" -> androidx.compose.ui.text.input.ImeAction.Search
+        "send" -> androidx.compose.ui.text.input.ImeAction.Send
+        "go" -> androidx.compose.ui.text.input.ImeAction.Go
+        "previous" -> androidx.compose.ui.text.input.ImeAction.Previous
+        "none" -> androidx.compose.ui.text.input.ImeAction.None
+        else -> androidx.compose.ui.text.input.ImeAction.Default
+    }
 
 private fun keyboardTypeFor(kind: String): androidx.compose.ui.text.input.KeyboardType =
     when (kind) {

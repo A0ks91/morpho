@@ -256,6 +256,8 @@ public sealed interface NativeSpec {
         val passwordToggle: Boolean = false,
         /** Keyboard kind from `inputType`: "number", "decimal", "phone", "email", "uri", "password", "numberPassword" or empty for text. */
         val keyboard: String = "",
+        /** Keyboard action key from `imeOptions`: "done", "next", "search", "send", "go", "previous", "none" or empty for the default. */
+        val imeAction: String = "",
         /** Longest text the field accepts (`maxLength`); 0 means no limit. */
         val maxLength: Int = 0,
         /** `textColor` and `textColorHint` (the hint is the field's label here); null keeps the theme color. */

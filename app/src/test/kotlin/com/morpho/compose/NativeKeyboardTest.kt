@@ -26,4 +26,11 @@ class NativeKeyboardTest {
         assertEquals(6, field("""{"maxLength":6}""").maxLength)
         assertEquals(0, field("""{}""").maxLength)
     }
+
+    @Test fun imeOptionsSelectTheActionKey() {
+        assertEquals("done", field("""{"imeOptions":"actionDone"}""").imeAction)
+        assertEquals("search", field("""{"imeOptions":"actionSearch|flagNoExtractUi"}""").imeAction)
+        assertEquals("next", field("""{"imeOptions":"actionNext"}""").imeAction)
+        assertEquals("", field("""{}""").imeAction)
+    }
 }

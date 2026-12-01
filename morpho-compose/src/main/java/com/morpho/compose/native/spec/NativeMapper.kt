@@ -195,6 +195,21 @@ public object NativeMapper {
         }
     }
 
+    /** Keyboard action key for an `imeOptions` value such as `actionDone` or `actionSearch|flagNoExtractUi`; empty when none is named. */
+    @com.morpho.annot.MorphoInternalApi public fun imeActionKind(v: Any?): String {
+        val t = v?.toString()?.lowercase() ?: return ""
+        return when {
+            "actiondone" in t -> "done"
+            "actionnext" in t -> "next"
+            "actionsearch" in t -> "search"
+            "actionsend" in t -> "send"
+            "actiongo" in t -> "go"
+            "actionprevious" in t -> "previous"
+            "actionnone" in t -> "none"
+            else -> ""
+        }
+    }
+
     /** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */
     /**
      * Every attribute [NativeSpec.Style] reads. A node with none of them would build the default style, so the
@@ -674,6 +689,7 @@ public object NativeMapper {
                     singleLine = flag("singleLine") || dp(a["maxLines"]).toInt() == 1,
                     maxLines = dp(a["maxLines"]).toInt(),
                     keyboard = keyboardKind(a["inputType"]),
+                    imeAction = imeActionKind(a["imeOptions"]),
                     maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
                     textArgb = color(a["textColor"]),
                     hintArgb = color(a["textColorHint"]),
@@ -946,6 +962,7 @@ public object NativeMapper {
                     singleLine = fa["singleLine"] == true || fa["singleLine"] == "true",
                     maxLines = dp(fa["maxLines"]).toInt(),
                     keyboard = keyboardKind(fa["inputType"]),
+                    imeAction = imeActionKind(fa["imeOptions"]),
                     maxLength = dp(fa["maxLength"]).toInt().coerceAtLeast(0),
                     textArgb = color(fa["textColor"]),
                     hintArgb = color(fa["textColorHint"]) ?: color(a["hintTextColor"]),
