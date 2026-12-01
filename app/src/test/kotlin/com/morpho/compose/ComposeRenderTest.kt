@@ -1,5 +1,10 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.width
@@ -143,6 +148,23 @@ class ComposeRenderTest {
         val d = rule.onNodeWithText("d").getBoundsInRoot()
         assertTrue("a and c on one row", Math.abs(a.top.value - c.top.value) < 1f)
         assertTrue("d on the next row", d.top.value > a.top.value + 1f)
+    }
+
+    @Test fun autoCompleteShowsSuggestionsAfterTheThresholdAndPicksOne() {
+        show("""{"type":"AutoCompleteTextView","attributes":{"hint":"City","entries":"Cairo,Casablanca,Tanta,Tunis","completionThreshold":"2"}}""")
+        fun popup() = rule.onAllNodes(androidx.compose.ui.test.hasTestTag("autocomplete-item-0")).fetchSemanticsNodes().size
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("C")
+        rule.waitForIdle()
+        assertEquals("one character is below the threshold", 0, popup())
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("a")
+        rule.waitForIdle()
+        rule.onNodeWithText("Cairo").assertExists()
+        rule.onNodeWithText("Casablanca").assertExists()
+        rule.onAllNodesWithText("Tanta").assertCountEquals(0)
+        rule.onNodeWithText("Casablanca").performClick()
+        rule.waitForIdle()
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).assertTextContains("Casablanca")
+        assertEquals("popup closes after a pick", 0, popup())
     }
 
     @Test fun progressShowDelayHoldsTheBarBackThenShowsIt() {

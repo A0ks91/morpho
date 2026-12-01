@@ -471,4 +471,12 @@ class NativeMapperTest {
         assertTrue(p.gone)
         assertTrue("gone without a delay is still dropped", map("""{"type":"CircularProgressIndicator","attributes":{"visibility":"gone"}}""") is NativeSpec.Unsupported)
     }
+
+    @Test fun autoCompleteMapsSuggestionsAndThreshold() {
+        val f = map("""{"type":"MaterialAutoCompleteTextView","attributes":{"simpleItems":"A, B ,C","completionThreshold":"3"}}""") as NativeSpec.TextField
+        assertEquals(listOf("A", "B", "C"), f.suggestions)
+        assertEquals(3, f.completionThreshold)
+        assertEquals(2, (map("""{"type":"AutoCompleteTextView","attributes":{"entries":"A"}}""") as NativeSpec.TextField).completionThreshold)
+        assertTrue((map("""{"type":"EditText","attributes":{"entries":"A"}}""") as NativeSpec.TextField).suggestions.isEmpty())
+    }
 }

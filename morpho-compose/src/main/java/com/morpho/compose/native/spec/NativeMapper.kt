@@ -696,6 +696,14 @@ public object NativeMapper {
                     imeAction = imeActionKind(a["imeOptions"]),
                     readOnly = a["editable"]?.toString()?.trim()?.lowercase() == "false",
                     maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
+                    suggestions =
+                        if (node.type.contains("AutoComplete")) {
+                            (a["simpleItems"] ?: a["entries"])?.toString()?.takeIf { !it.startsWith("@") }?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+                        } else {
+                            emptyList()
+                        },
+                    completionThreshold = if (a["completionThreshold"] == null) 2 else dp(a["completionThreshold"]).toInt().coerceAtLeast(1),
+                    multiToken = node.type.contains("MultiAutoComplete"),
                     textArgb = color(a["textColor"]),
                     hintArgb = color(a["textColorHint"]),
                     tints = cursorTints(a),

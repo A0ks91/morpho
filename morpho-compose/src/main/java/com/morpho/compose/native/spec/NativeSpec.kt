@@ -260,6 +260,12 @@ public sealed interface NativeSpec {
         val imeAction: String = "",
         /** `editable="false"`: the text can be selected and copied but not changed. */
         val readOnly: Boolean = false,
+        /** AutoCompleteTextView suggestions (`simpleItems` or `entries`, comma separated); empty means a plain field. */
+        val suggestions: List<String> = emptyList(),
+        /** `completionThreshold`: characters typed before the suggestions show (Android's default is 2). */
+        val completionThreshold: Int = 2,
+        /** MultiAutoCompleteTextView: suggestions complete the text after the last comma. */
+        val multiToken: Boolean = false,
         /** Longest text the field accepts (`maxLength`); 0 means no limit. */
         val maxLength: Int = 0,
         /** `textColor` and `textColorHint` (the hint is the field's label here); null keeps the theme color. */

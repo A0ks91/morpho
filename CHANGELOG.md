@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: AutoCompleteTextView suggestion popup and completionThreshold
 Compose: progress indicator showDelay and minHideDelay
 Compose: BottomAppBar hideOnScroll
 Compose: Spinner dropDownWidth sets the dropdown popup width

@@ -380,7 +380,57 @@ internal fun RenderTextField(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    var value by remember(spec) { mutableStateOf(spec.text) }
+    if (spec.suggestions.isEmpty()) {
+        RenderTextFieldBody(spec, modifier, onAction, null)
+        return
+    }
+    // AutoCompleteTextView: a plain field plus a popup of the suggestions that start the typed word, shown once
+    // completionThreshold characters are typed. Android's default filter matches the start of the text or of any word.
+    val state = remember(spec) { mutableStateOf(spec.text) }
+    var picked by remember(spec) { mutableStateOf<String?>(null) }
+    val typed = state.value
+    val token = if (spec.multiToken) typed.substringAfterLast(',').trimStart() else typed
+    val matches =
+        if (token.length < spec.completionThreshold) {
+            emptyList()
+        } else {
+            val q = token.lowercase()
+            spec.suggestions.filter { item -> item.lowercase().let { it.startsWith(q) || it.split(' ').any { w -> w.startsWith(q) } } }
+        }
+    androidx.compose.foundation.layout.Box(modifier) {
+        RenderTextFieldBody(spec, Modifier, onAction, state)
+        androidx.compose.material3.DropdownMenu(
+            expanded = matches.isNotEmpty() && picked != typed,
+            onDismissRequest = { picked = typed },
+            properties = androidx.compose.ui.window.PopupProperties(focusable = false),
+            modifier = Modifier.testTag("autocomplete-popup"),
+        ) {
+            matches.forEachIndexed { i, item ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(item) },
+                    modifier = Modifier.testTag("autocomplete-item-$i"),
+                    onClick = {
+                        val next = if (spec.multiToken) typed.substringBeforeLast(',', "").let { head -> (if (head.isEmpty() && !typed.contains(',')) "" else "$head, ") + item + ", " } else item
+                        state.value = next
+                        picked = next
+                        spec.action?.let { a -> onAction("$a:$next") }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RenderTextFieldBody(
+    spec: NativeSpec.TextField,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+    external: androidx.compose.runtime.MutableState<String>?,
+) {
+    val ownState = remember(spec) { mutableStateOf(spec.text) }
+    val valueState: androidx.compose.runtime.MutableState<String> = external ?: ownState
+    var value by valueState
     var revealed by remember(spec) { mutableStateOf(false) }
     val hidden = spec.password && !revealed
     val t = rememberTints(spec.tints)
