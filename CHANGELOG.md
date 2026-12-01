@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+layoutAnimation on view groups (staggered child enter animation)
 CollapsingToolbar: scrim trigger + duration, title fade mode, parallax/pin collapse modes (#444)
 - Compose: MaterialCheckBox errorShown and errorAccessibilityLabel; hintAnimationEnabled=false on TextInputLayout draws the hint as an instant caption on the outline box.
 Compose: Material card cardCheckable, checked stroke, cardRippleColor, cardMaxElevation, cardUseCompatPadding, cardPreventCornerOverlap.
