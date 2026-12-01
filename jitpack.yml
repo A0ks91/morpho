@@ -1,6 +1,7 @@
-# JitPack build. Consumers use com.github.A0ks91.morpho:<module>:<branch>-SNAPSHOT (for example main-SNAPSHOT) or a tag.
+# JitPack build. Consumers use com.github.A0ks91.morpho:<artifact>:<branch>-SNAPSHOT (for example main-SNAPSHOT) or a tag.
 # The group is set here so the sibling dependencies inside every POM point at the same coordinates JitPack serves.
 jdk:
   - openjdk21
 install:
   - ./gradlew publishToMavenLocal -x test -PGROUP=com.github.A0ks91.morpho -PVERSION_NAME=$VERSION
+  - cd morpho-gradle-plugin && ../gradlew publishToMavenLocal -x test -PGROUP=com.github.A0ks91.morpho -PVERSION_NAME=$VERSION

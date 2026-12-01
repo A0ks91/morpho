@@ -1,10 +1,11 @@
 plugins {
     `kotlin-dsl`
     `java-gradle-plugin`
+    `maven-publish`
 }
 
-group = "com.morpho.gradle"
-version = "1.0.0"
+group = (findProperty("GROUP") as String?) ?: "com.morpho.gradle"
+version = (findProperty("VERSION_NAME") as String?) ?: "1.0.0"
 
 repositories {
     google()

@@ -56,7 +56,7 @@ dependencies {
 
 Without the bom, give each line its version: `implementation("com.github.A0ks91.morpho:morpho-material:main-SNAPSHOT")`. The umbrella in Groovy: `implementation 'com.github.A0ks91.morpho:morpho:main-SNAPSHOT'`. You only need the modules you use; `morpho-xml` and `morpho-compose` bring `morpho-core` with them.
 
-Every module is built and published by the JitPack route (`jitpack.yml` runs `publishToMavenLocal` for all of them). Coordinates, all `com.github.A0ks91.morpho:<artifact>:main-SNAPSHOT`:
+Every module is built and published by the JitPack route (`jitpack.yml` runs `publishToMavenLocal` for all of them, and for the Gradle plugin, which is a separate build). Coordinates, all `com.github.A0ks91.morpho:<artifact>:main-SNAPSHOT`:
 
 | Artifact | What it is |
 | --- | --- |
@@ -68,6 +68,41 @@ Every module is built and published by the JitPack route (`jitpack.yml` runs `pu
 | `morpho-appcompat` | AppCompat views and attributes (SwitchCompat, LinearLayoutCompat and internals) |
 | `morpho-material` | Material3 views and attributes (Carousel, date/time/bottom sheet actions and more) |
 | `morpho-extras` | Flexbox, SwipeRefreshLayout, ConstraintLayout, CoordinatorLayout, DrawerLayout, ViewPager2 and their layout params |
+| `morpho-ksp-processor` | KSP processor: generates view adapters and precompiled blueprints from `@MorphoAttr` and your layouts (use with `ksp(...)`) |
+| `morpho-gradle-plugin` | Gradle plugin `com.morpho`: builds the resource table from `res/values` |
+
+KSP processor and Gradle plugin (only if you use them):
+
+```kotlin
+// app/build.gradle.kts
+plugins {
+    id("com.google.devtools.ksp")
+    id("com.morpho") version "main-SNAPSHOT"
+}
+dependencies { ksp("com.github.A0ks91.morpho:morpho-ksp-processor:main-SNAPSHOT") }
+```
+
+```groovy
+// build.gradle (Groovy DSL)
+dependencies { ksp 'com.github.A0ks91.morpho:morpho-ksp-processor:main-SNAPSHOT' }
+```
+
+```kotlin
+// settings.gradle.kts: JitPack does not serve plugin markers, so map the plugin id to its module
+pluginManagement {
+    repositories {
+        gradlePluginPortal(); google(); mavenCentral()
+        maven("https://jitpack.io")
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "com.morpho") useModule("com.github.A0ks91.morpho:morpho-gradle-plugin:main-SNAPSHOT")
+        }
+    }
+}
+```
+
+Not published, on purpose: `:sample` (a demo app) and `:ksp-roundtwo-fixture` (a test fixture for the processor's second KSP round; it only exists so tests can check that generated code from one round is picked up in the next, no consumer needs it).
 
 A `main-SNAPSHOT` version always means the newest build of `main`; Gradle re-checks it daily by default (`resolutionStrategy.cacheChangingModulesFor(0, "seconds")` for every build). JitPack also serves a commit hash or a tag as the version.
 
