@@ -939,6 +939,7 @@ public object NativeMapper {
                         },
                     vertical = (a["orientation"]?.toString()?.lowercase() ?: "vertical") != "horizontal",
                     reverse = a["reverseLayout"] == true || a["reverseLayout"] == "true",
+                    stackFromBottom = a["stackFromBottom"] == true || a["stackFromBottom"] == "true",
                     itemAnimator =
                         a["itemAnimator"]?.toString()?.let {
                             it != "@null" && it.lowercase() != "null"

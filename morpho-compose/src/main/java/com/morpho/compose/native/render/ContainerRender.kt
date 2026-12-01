@@ -171,8 +171,11 @@ internal fun RenderItemList(
         spec.vertical ->
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
+                // stackFromBottom: the lazy list is laid out from the bottom, so its items are handed over last-first to read first-to-last.
+                val colData = if (spec.stackFromBottom) data.asReversed() else data
+                val colKeys = if (spec.stackFromBottom) remember(colData) { stableItemKeys(colData) } else keyOf
                 androidx.compose.foundation.lazy
-                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(colData[i]) } } }
             }
         else ->
             run {

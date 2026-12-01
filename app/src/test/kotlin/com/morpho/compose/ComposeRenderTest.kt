@@ -107,6 +107,24 @@ class ComposeRenderTest {
         assertTrue(rule.onNodeWithText("one").getBoundsInRoot().top.value < rule.onNodeWithText("two").getBoundsInRoot().top.value)
     }
 
+    private fun tallList(extra: String) = """{"type":"ListView","id":"feed","attributes":{$extra},"layoutParams":{"width":"match_parent","height":"300dp"},
+        "children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}"""
+
+    private val threeItems = mapOf("feed" to listOf(mapOf("title" to "one"), mapOf("title" to "two"), mapOf("title" to "three")))
+
+    @Test fun stackFromBottomSitsTheShortListAtTheBottomInOrder() {
+        show(tallList("\"stackFromBottom\":true"), lists = threeItems)
+        val one = rule.onNodeWithText("one").getBoundsInRoot()
+        val three = rule.onNodeWithText("three").getBoundsInRoot()
+        assertTrue("first stays above last", one.top.value < three.top.value)
+        assertTrue("last item touches the bottom (got ${three.bottom.value})", three.bottom.value > 280f)
+    }
+
+    @Test fun aListWithoutStackFromBottomStartsAtTheTop() {
+        show(tallList("\"dummy\":1"), lists = threeItems)
+        assertTrue(rule.onNodeWithText("one").getBoundsInRoot().top.value < 5f)
+    }
+
     @Test fun listsPassedAsAParameterRenderWithoutACompositionLocal() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"RecyclerView","id":"feed","children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}}""".byteInputStream())
         rule.setContent { MorphoNative(NativeMapper.map(node), Modifier, mapOf("feed" to listOf(mapOf("title" to "hoisted")))) {} }

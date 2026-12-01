@@ -630,6 +630,8 @@ public sealed interface NativeSpec {
         val spans: Int = 1,
         val vertical: Boolean = true,
         val reverse: Boolean = false,
+        /** `stackFromBottom` (ListView, vertical lists): items sit at the bottom edge and the list starts scrolled to its end. */
+        val stackFromBottom: Boolean = false,
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
         val scrollbars: Scrollbars = Scrollbars(),
