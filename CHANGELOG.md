@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: ListView divider colour and dividerHeight draw a line between items (vertical lists).
 Compose: stackFromBottom on ListView/RecyclerView lists stacks items from the bottom edge.
 Compose: cursorVisible=false hides the caret in EditText/TextInputLayout fields.
 Compose: editable=false on EditText/TextInputLayout makes the field read-only.

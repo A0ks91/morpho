@@ -17,6 +17,7 @@ import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.onAllNodesWithTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -118,6 +119,18 @@ class ComposeRenderTest {
         val three = rule.onNodeWithText("three").getBoundsInRoot()
         assertTrue("first stays above last", one.top.value < three.top.value)
         assertTrue("last item touches the bottom (got ${three.bottom.value})", three.bottom.value > 280f)
+    }
+
+    @Test fun listViewDividerDrawsALineBetweenItemsOnly() {
+        show(tallList("\"divider\":\"#FF0000\",\"dividerHeight\":\"2dp\""), lists = threeItems)
+        val dividers = rule.onAllNodesWithTag("list-divider").fetchSemanticsNodes()
+        assertEquals("two gaps between three items", 2, dividers.size)
+        assertEquals(2f, rule.onAllNodesWithTag("list-divider")[0].getBoundsInRoot().let { it.bottom.value - it.top.value }, 0.5f)
+    }
+
+    @Test fun noDividerAttrMeansNoLines() {
+        show(tallList("\"dummy\":1"), lists = threeItems)
+        assertEquals(0, rule.onAllNodesWithTag("list-divider").fetchSemanticsNodes().size)
     }
 
     @Test fun aListWithoutStackFromBottomStartsAtTheTop() {

@@ -940,6 +940,8 @@ public object NativeMapper {
                     vertical = (a["orientation"]?.toString()?.lowercase() ?: "vertical") != "horizontal",
                     reverse = a["reverseLayout"] == true || a["reverseLayout"] == "true",
                     stackFromBottom = a["stackFromBottom"] == true || a["stackFromBottom"] == "true",
+                    dividerArgb = color(a["divider"]),
+                    dividerHeightDp = dp(a["dividerHeight"]).takeIf { it > 0f } ?: 1f,
                     itemAnimator =
                         a["itemAnimator"]?.toString()?.let {
                             it != "@null" && it.lowercase() != "null"

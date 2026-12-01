@@ -175,7 +175,11 @@ internal fun RenderItemList(
                 val colData = if (spec.stackFromBottom) data.asReversed() else data
                 val colKeys = if (spec.stackFromBottom) remember(colData) { stableItemKeys(colData) } else keyOf
                 androidx.compose.foundation.lazy
-                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(colData[i]) } } }
+                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(colData[i]) }
+                    if (spec.dividerArgb != null && i < colData.size - 1) {
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(spec.dividerHeightDp.dp).background(androidx.compose.ui.graphics.Color(spec.dividerArgb)).testTag("list-divider"))
+                    }
+                } } }
             }
         else ->
             run {
