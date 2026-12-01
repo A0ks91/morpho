@@ -14,7 +14,10 @@ import android.content.Context
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.string(com.morpho.core.render.Attr.ORIENTATION)?.let {
             view.orientation =
-                if (it.trim().equals("vertical", true) || it.trim() == "1") 1 else 0
+                if (it.trim().equals("vertical", true) || it.trim() == "1")
+                    androidx.appcompat.widget.LinearLayoutCompat.VERTICAL
+                else
+                    androidx.appcompat.widget.LinearLayoutCompat.HORIZONTAL
         }
         blueprint.string(com.morpho.core.render.Attr.GRAVITY)?.let {
             view.gravity =

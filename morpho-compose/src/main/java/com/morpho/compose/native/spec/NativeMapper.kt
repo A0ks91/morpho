@@ -1248,7 +1248,16 @@ public object NativeMapper {
 private fun pickerMillis(v: Any?): Long? =
     when (v) {
         is Number -> v.toLong()
-        is String ->
-            v.trim().toLongOrNull() ?: runCatching { java.time.LocalDate.parse(v.trim()).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull()
+        is String -> v.trim().toLongOrNull() ?: isoDayUtcMillis(v.trim())
         else -> null
     }
+
+/** `yyyy-MM-dd` as UTC epoch millis, or null when the text is not a real calendar day. java.util.Calendar keeps minSdk 24 without desugaring. */
+private fun isoDayUtcMillis(s: String): Long? {
+    val m = Regex("""(\d{4})-(\d{2})-(\d{2})""").matchEntire(s) ?: return null
+    val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+    cal.isLenient = false
+    cal.clear()
+    cal.set(m.groupValues[1].toInt(), m.groupValues[2].toInt() - 1, m.groupValues[3].toInt())
+    return runCatching { cal.timeInMillis }.getOrNull()
+}

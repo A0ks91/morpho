@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.TypedValue
 
@@ -46,6 +47,9 @@ internal object TextAppearances {
         }
     }
 
+    // ATTRS is a hand-built array of android.R.attr ids, not an R.styleable constant: obtainStyledAttributes
+    // accepts any attribute ids, and the literal indices below index into that array.
+    @SuppressLint("ResourceType")
     fun resolve(
         ctx: Context,
         raw: String,

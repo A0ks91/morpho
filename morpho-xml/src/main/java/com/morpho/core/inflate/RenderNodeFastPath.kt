@@ -1,6 +1,5 @@
 package com.morpho.core.inflate
 
-import android.os.Build
 import android.view.View
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
@@ -22,7 +21,7 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public object RenderNodeFastPath {
     private var enabled = true
 
-    public fun isSupported(): Boolean = enabled && Build.VERSION.SDK_INT >= 11
+    public fun isSupported(): Boolean = enabled
 
     /** Applies the hardware layer when [blueprint] is marked with cacheLayer. */
     public fun applyIfMarked(
