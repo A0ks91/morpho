@@ -2043,7 +2043,7 @@ internal fun RenderDivider(
     modifier: Modifier = Modifier,
 ) {
     androidx.compose.material3.HorizontalDivider(
-        modifier = modifier,
+        modifier = modifier.padding(start = spec.insetStartDp.dp, end = spec.insetEndDp.dp),
         thickness = spec.thicknessDp.dp,
         color = spec.colorArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.material3.DividerDefaults.color,
     )

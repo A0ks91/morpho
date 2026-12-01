@@ -43,6 +43,7 @@ import com.morpho.compose.nativeui.MorphoNative
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -411,6 +412,18 @@ class NativeTintsPixelTest {
             return rule.onAllNodesWithTag("linear-divider").fetchSemanticsNodes().size
         }
         org.junit.Assert.assertEquals(2, count("middle"))
+    }
+
+    @Test fun dividerInsetsShortenTheLine() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"MaterialDivider","attributes":{"dividerThickness":"4dp","dividerColor":"#FF0000","dividerInsetStart":"30dp","dividerInsetEnd":"20dp"}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.width(200.dp).testTag("dv")) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val img = rule.onNodeWithTag("dv").captureToImage().toPixelMap()
+        val w = img.width
+        fun red(x: Int) = img[x, 1].let { it.red > 0.8f && it.green < 0.2f }
+        assertFalse("inset start", red(w * 15 / 200))
+        assertTrue("line", red(w / 2))
+        assertFalse("inset end", red(w * 190 / 200))
     }
 
     @Test fun focusableInTouchModeMovesFocusOnTap() {

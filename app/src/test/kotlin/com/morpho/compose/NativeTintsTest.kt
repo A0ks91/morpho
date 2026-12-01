@@ -122,6 +122,8 @@ class NativeTintsTest {
         assertEquals(setOf("top"), (spec("TextView", mapOf("text" to "x", "forceApplySystemWindowInsetTop" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
         assertEquals("hello", (spec("TextView", mapOf("text" to "x", "tag" to "hello")) as NativeSpec.Styled).style.tag)
         assertFalse(spec("TextView", mapOf("text" to "x")).let { it is NativeSpec.Styled && it.style.keepScreenOn })
+        val dvd = inner(NativeMapper.map(LayoutNode(type = "MaterialDivider", attributes = mapOf("dividerInsetStart" to "16dp", "dividerInsetEnd" to "8dp")))) as NativeSpec.Divider
+        assertEquals(16f, dvd.insetStartDp, 0.1f); assertEquals(8f, dvd.insetEndDp, 0.1f)
         val lin = NativeMapper.map(LayoutNode(type = "LinearLayout", attributes = mapOf("orientation" to "vertical", "showDividers" to "beginning|end", "divider" to "#FF0000", "dividerPadding" to "6dp"), children = listOf(LayoutNode(type = "TextView", attributes = mapOf("text" to "a"))))) as NativeSpec.Column
         assertEquals(setOf("beginning", "end"), lin.dividers!!.sides); assertEquals(6f, lin.dividers!!.paddingDp, 0.1f)
         assertNull((NativeMapper.map(LayoutNode(type = "LinearLayout", attributes = mapOf("orientation" to "vertical"))) as NativeSpec.Column).dividers)

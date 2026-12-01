@@ -424,6 +424,9 @@ public sealed interface NativeSpec {
     public data class Divider(
         val thicknessDp: Float = 1f,
         val colorArgb: Int? = null,
+        /** `dividerInsetStart` and `dividerInsetEnd`: the line stops short of the edges by these. */
+        val insetStartDp: Float = 0f,
+        val insetEndDp: Float = 0f,
     ) : NativeSpec {
         override val paddingDp: Float = 0f
     }

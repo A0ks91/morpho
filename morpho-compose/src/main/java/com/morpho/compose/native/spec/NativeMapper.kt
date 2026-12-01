@@ -1186,6 +1186,8 @@ public object NativeMapper {
                 NativeSpec.Divider(
                     thicknessDp = dp(a["dividerThickness"]).takeIf { it > 0f } ?: 1f,
                     colorArgb = color(a["dividerColor"]),
+                    insetStartDp = dp(a["dividerInsetStart"]).coerceAtLeast(0f),
+                    insetEndDp = dp(a["dividerInsetEnd"]).coerceAtLeast(0f),
                 )
             "Spinner", "AppCompatSpinner" -> {
                 val entries = a["entries"]?.toString()?.split(',', '\n')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()

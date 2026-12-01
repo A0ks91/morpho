@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+MaterialDivider dividerInsetStart and dividerInsetEnd
 LinearLayout showDividers, divider colour and dividerPadding
 android:tag exposed as the node's test tag
 DrawerLayout drawers (layout_gravity start/end children slide in over a scrim; scrimColor, drawerElevation, drawerLockMode)
