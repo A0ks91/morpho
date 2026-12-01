@@ -1267,6 +1267,7 @@ public object NativeMapper {
                     tintRef = ref(a["tint"]),
                     tintMode = a["tintMode"]?.toString(),
                     scaleType = a["scaleType"]?.toString()?.trim().orEmpty(),
+                    adjustViewBounds = flag(a["adjustViewBounds"]),
                 )
             else ->
                 if (ComposeTypes.get(node.type) != null) {

@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
@@ -612,10 +613,11 @@ internal fun RenderImage(
             }
         }
     if (resId != 0) {
+        val painter = androidx.compose.ui.res.painterResource(resId)
+        val ratio = painter.intrinsicSize.let { if (it != androidx.compose.ui.geometry.Size.Unspecified && it.height > 0f) it.width / it.height else 0f }
+        val sized = if (spec.widthDp > 0f || spec.heightDp > 0f) modifier.size(spec.widthDp.dp, spec.heightDp.dp) else modifier
         androidx.compose.foundation.Image(
-            painter =
-                androidx.compose.ui.res
-                    .painterResource(resId),
+            painter = painter,
             contentDescription = spec.contentDescription,
             contentScale = contentScaleFor(spec.scaleType),
             alignment = imageAlignmentFor(spec.scaleType),
@@ -625,7 +627,12 @@ internal fun RenderImage(
                         androidx.compose.ui.graphics.ColorFilter.tint(Color(it), ColorRefs.blendMode(spec.tintMode) ?: androidx.compose.ui.graphics.BlendMode.SrcIn)
                     }
                 },
-            modifier = if (spec.widthDp > 0f || spec.heightDp > 0f) modifier.size(spec.widthDp.dp, spec.heightDp.dp) else modifier,
+            modifier =
+                if (spec.adjustViewBounds && ratio > 0f && (spec.widthDp > 0f) != (spec.heightDp > 0f)) {
+                    (if (spec.widthDp > 0f) modifier.width(spec.widthDp.dp) else modifier.height(spec.heightDp.dp)).aspectRatio(ratio)
+                } else {
+                    sized
+                },
         )
     }
 }

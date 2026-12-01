@@ -685,6 +685,8 @@ public sealed interface NativeSpec {
         val tintMode: String? = null,
         /** `scaleType` (centerCrop, centerInside, fitCenter, fitXY, fitStart, fitEnd, center, matrix); empty = fitCenter. */
         val scaleType: String = "",
+        /** `adjustViewBounds`: with one side fixed, the other follows the picture's own proportions. */
+        val adjustViewBounds: Boolean = false,
     ) : NativeSpec
 
     /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */

@@ -426,6 +426,15 @@ class NativeTintsPixelTest {
         assertFalse("inset end", red(w * 190 / 200))
     }
 
+    @Test fun adjustViewBoundsKeepsThePictureProportions() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ImageView","attributes":{"src":"@drawable/morpho_test_wide","width":"100dp","adjustViewBounds":"true"}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier.testTag("img")) {} } }
+        rule.waitForIdle()
+        val b = rule.onNodeWithTag("img").getBoundsInRoot()
+        org.junit.Assert.assertEquals(100f, (b.right - b.left).value, 2f)
+        org.junit.Assert.assertEquals(50f, (b.bottom - b.top).value, 2f)
+    }
+
     @Test fun focusableInTouchModeMovesFocusOnTap() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
             {"type":"TextView","attributes":{"text":"one","focusable":"true","focusableInTouchMode":"true"}},
