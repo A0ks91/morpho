@@ -283,6 +283,16 @@ class NativeTintsPixelTest {
         assertTrue(r.toString(), r.values.all { it })
     }
 
+    @Test fun switchTrackDecorationAndThumbStrokeAreDrawn() {
+        val r = painted("""{"type":"MaterialSwitch","attributes":{"checked":true,"trackTint":"#0000FF","trackDecoration":"@drawable/morpho_test_square","trackDecorationTint":"#FF00FF","thumbStrokeWidth":"3dp","thumbStrokeColor":"#FF0000"}}""", 0xFFFF00FF.toInt(), 0xFFFF0000.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
+    @Test fun switchThumbIconShowsInTheHandDrawnThumb() {
+        val r = painted("""{"type":"MaterialSwitch","attributes":{"checked":true,"thumbStrokeWidth":"2dp","thumbIcon":"@drawable/morpho_test_square","thumbIconTint":"#00FF00","thumbIconSize":"16dp"}}""", 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
     @Test fun toolbarTitleIsDrawnInItsColour() {
         val r = painted("""{"type":"MaterialToolbar","attributes":{"title":"Title","titleTextColor":"#FF0000"},"layoutParams":{"width":"200dp"}}""", 0xFFFF0000.toInt())
         assertTrue(r.toString(), r.values.all { it })

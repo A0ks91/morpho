@@ -928,7 +928,14 @@ private fun SwitchWithTrackText(
                         Modifier
                     },
                 ),
-        )
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            if (spec.thumbIcon.isNotEmpty()) {
+                val size = if (spec.thumbIconSizeDp > 0f) spec.thumbIconSizeDp else 16f
+                val tint = spec.tints["thumbIcon"]
+                RenderImage(NativeSpec.Image(drawableName = spec.thumbIcon, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint), tintMode = spec.thumbIconTintMode.ifEmpty { null }), Modifier)
+            }
+        }
     }
 }
 
