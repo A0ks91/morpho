@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -795,7 +796,8 @@ internal fun RenderSlider(
 ) {
     run {
         var value by remember(spec) { mutableStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
-        val colors = sliderColors(rememberTints(spec.tints))
+        val tintMap = rememberTints(spec.tints)
+        val colors = sliderColors(tintMap)
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         if (spec.look.isDefault) androidx.compose.material3.Slider(
             value = value,
@@ -819,7 +821,7 @@ internal fun RenderSlider(
             modifier = m,
             colors = colors,
             interactionSource = source,
-            thumb = { LookThumb(spec.look, colors, source) },
+            thumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
             track = { state ->
                 if (spec.look.needsCustomTrack()) {
                     val from = state.valueRange.start
@@ -842,7 +844,8 @@ internal fun RenderRangeSlider(
     onAction: (String) -> Unit,
 ) {
     var range by remember(spec) { mutableStateOf(spec.start..spec.end) }
-    val colors = sliderColors(rememberTints(spec.tints))
+    val tintMap = rememberTints(spec.tints)
+    val colors = sliderColors(tintMap)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     if (spec.look.isDefault) androidx.compose.material3.RangeSlider(
         value = range,
@@ -866,8 +869,8 @@ internal fun RenderRangeSlider(
         colors = colors,
         startInteractionSource = source,
         endInteractionSource = source,
-        startThumb = { LookThumb(spec.look, colors, source) },
-        endThumb = { LookThumb(spec.look, colors, source) },
+        startThumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
+        endThumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
         track = { state ->
             if (spec.look.needsCustomTrack()) {
                 val from = state.valueRange.start
@@ -945,17 +948,46 @@ private fun LookThumb(
     look: NativeSpec.SliderLook,
     colors: androidx.compose.material3.SliderColors,
     source: androidx.compose.foundation.interaction.MutableInteractionSource,
+    haloColor: androidx.compose.ui.graphics.Color? = null,
 ) {
+    // haloRadius: the halo Material draws behind the thumb while it is pressed or dragged. The Material
+    // slider does not forward its gestures to the thumb's interaction source, so the thumb watches its own
+    // pointer stream passively (Initial pass: the slider may consume the events first).
+    var haloOn by remember { mutableStateOf(false) }
+    val haloWatch =
+        if (look.haloRadiusDp >= 0f) {
+            Modifier.pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        haloOn = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.any { it.pressed }
+                    }
+                }
+            }
+        } else {
+            Modifier
+        }
+    val haloMod =
+        if (look.haloRadiusDp >= 0f) {
+            haloWatch.drawBehind {
+                if (haloOn) drawCircle(haloColor ?: colors.thumbColor.copy(alpha = 0.12f), radius = look.haloRadiusDp.dp.toPx(), center = center)
+            }
+        } else {
+            Modifier
+        }
     if (look.thumbRadiusDp >= 0f) {
         // thumbRadius: a round thumb, drawn by hand because the Material thumb slot is a bar.
         val r = look.thumbRadiusDp.dp
         val elev = (if (look.thumbElevationDp >= 0f) look.thumbElevationDp else 1f).dp
         Box(
-            Modifier
+            haloMod
                 .size(r * 2)
                 .shadow(elev, androidx.compose.foundation.shape.CircleShape)
                 .background(colors.thumbColor, androidx.compose.foundation.shape.CircleShape),
         )
+    } else if (look.haloRadiusDp >= 0f) {
+        val w = if (look.thumbWidthDp >= 0f) look.thumbWidthDp.dp else 4.dp
+        val h = if (look.thumbHeightDp >= 0f) look.thumbHeightDp.dp else 44.dp
+        Box(haloMod.size(w, h).background(colors.thumbColor, androidx.compose.foundation.shape.RoundedCornerShape(w / 2)))
     } else {
         val w = if (look.thumbWidthDp >= 0f) look.thumbWidthDp.dp else 4.dp
         val h = if (look.thumbHeightDp >= 0f) look.thumbHeightDp.dp else 44.dp

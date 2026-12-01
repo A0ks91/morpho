@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: Slider haloRadius/haloColor draw the halo while the thumb is pressed or dragged.
 Compose: icon tint modes (iconTintMode, chip/start/end/error/checked/close/thumb tint modes) blend the tinted icon; passwordToggleTint colours the eye icon.
 Compose: TabLayout reads tabGravity, tabIndicatorGravity, tabRippleColor and tabMultiSelect.
 Compose: ProgressBar reads progressMax, secondaryProgress (stacked second bar) and progressBackgroundColor.

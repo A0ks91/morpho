@@ -1100,6 +1100,7 @@ public object NativeMapper {
             trackHeightDp = d("trackHeight"), trackCornerDp = d("trackCornerSize"),
             stopIndicatorPaddingDp = d("trackStopIndicatorPadding"),
             tickRadiusActiveDp = d("tickRadiusActive"), tickRadiusInactiveDp = d("tickRadiusInactive"),
+            haloRadiusDp = d("haloRadius"),
         )
     }
 
@@ -1110,7 +1111,7 @@ public object NativeMapper {
             "trackColorActive" to "active", "trackColor" to "active", "trackTint" to "active",
             "trackColorInactive" to "inactive",
             "tickColorActive" to "tickActive", "tickColor" to "tickActive",
-            "tickColorInactive" to "tickInactive",
+            "tickColorInactive" to "tickInactive", "haloColor" to "halo",
         )
 
     private fun num(

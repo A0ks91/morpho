@@ -160,6 +160,11 @@ class NativeTintsPixelTest {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
         rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
         rule.waitForIdle()
+        return countDecor(colour)
+    }
+
+    /** Counts [colour] pixels in a fresh draw of the decor view, in whatever state the last touch left it. */
+    private fun countDecor(colour: Int): Int {
         val v = rule.activity.window.decorView
         val b = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         v.draw(android.graphics.Canvas(b))
@@ -219,6 +224,21 @@ class NativeTintsPixelTest {
         val json = """{"type":"Slider","attributes":{"valueFrom":0,"valueTo":100,"value":50,"trackColorInactive":"#0000FF","trackHeight":"24dp"},"layoutParams":{"width":"280dp"}}"""
         val n = countOf(json, 0xFF0000FF.toInt())
         assertTrue("24dp track $n px", n > 1500)
+    }
+
+    @Test fun sliderHaloDrawsWhilePressed() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"Slider","attributes":{"valueFrom":0,"valueTo":100,"value":50,"haloRadius":"30dp","haloColor":"#00FF00"},"layoutParams":{"width":"280dp"}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(0, countDecor(0xFF00FF00.toInt()))
+        // The slider sits at the top of the box; the thumb is halfway across its 280dp width.
+        rule.onRoot().performTouchInput {
+            down(androidx.compose.ui.geometry.Offset(150.dp.toPx(), 24.dp.toPx()))
+            moveBy(androidx.compose.ui.geometry.Offset(8.dp.toPx(), 0f))
+        }
+        rule.waitForIdle()
+        val n = countDecor(0xFF00FF00.toInt())
+        assertTrue("halo $n px", n > 200)
     }
 
     @Test fun chipIconTintModeMultiplyKeepsTheBlackSquareBlack() {

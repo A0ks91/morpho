@@ -364,6 +364,8 @@ public sealed interface NativeSpec {
         /** `tickRadiusActive` / `tickRadiusInactive`: tick dot radii on each side of the value. */
         val tickRadiusActiveDp: Float = -1f,
         val tickRadiusInactiveDp: Float = -1f,
+        /** `haloRadius`: the halo drawn behind the thumb while it is pressed or dragged. */
+        val haloRadiusDp: Float = -1f,
     ) {
         val isDefault: Boolean get() = this == SliderLook()
     }
