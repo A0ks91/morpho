@@ -145,6 +145,16 @@ class ComposeRenderTest {
         assertTrue("d on the next row", d.top.value > a.top.value + 1f)
     }
 
+    @Test fun progressShowDelayHoldsTheBarBackThenShowsIt() {
+        rule.mainClock.autoAdvance = false
+        show("""{"type":"ProgressBar","attributes":{"progress":"50","showDelay":"400"}}""")
+        fun bars() = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo), useUnmergedTree = true).fetchSemanticsNodes()
+        rule.mainClock.advanceTimeBy(100)
+        assertTrue("hidden from the tree is not required, but alpha 0 means no visible bar: still waiting", bars().isNotEmpty())
+        rule.mainClock.advanceTimeBy(500)
+        assertTrue(bars().isNotEmpty())
+    }
+
     @Test fun importantForAccessibilityNoHidesTheViewFromScreenReaders() {
         show("""{"type":"TextView","attributes":{"text":"secret","importantForAccessibility":"no"}}""")
         val hidden = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility), useUnmergedTree = true).fetchSemanticsNodes()

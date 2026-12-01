@@ -463,4 +463,12 @@ class NativeMapperTest {
         val plain = (map("""{"type":"LinearLayout","children":[{"type":"TextView","attributes":{"text":"x","importantForAccessibility":"yes"}}]}""") as NativeSpec.Column).children.single()
         assertTrue("yes keeps the default, so no wrapper", plain !is NativeSpec.Styled)
     }
+
+    @Test fun progressDelaysAndGoneAreKept() {
+        val p = (map("""{"type":"CircularProgressIndicator","attributes":{"indeterminate":"true","showDelay":"300","minHideDelay":"500","visibility":"gone"}}""") as NativeSpec.Progress)
+        assertEquals(300, p.showDelayMs)
+        assertEquals(500, p.minHideDelayMs)
+        assertTrue(p.gone)
+        assertTrue("gone without a delay is still dropped", map("""{"type":"CircularProgressIndicator","attributes":{"visibility":"gone"}}""") is NativeSpec.Unsupported)
+    }
 }
