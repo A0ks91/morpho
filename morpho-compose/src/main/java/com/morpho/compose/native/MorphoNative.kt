@@ -27,6 +27,10 @@ public val LocalMorphoLists: androidx.compose.runtime.ProvidableCompositionLocal
 public val LocalMorphoSuggestions: androidx.compose.runtime.ProvidableCompositionLocal<Map<String, (String) -> List<String>>> =
     androidx.compose.runtime.compositionLocalOf { emptyMap() }
 
+/** View id to focus requester, so `nextFocus*` can point at another view. */
+internal val LocalFocusIds: androidx.compose.runtime.ProvidableCompositionLocal<MutableMap<String, androidx.compose.ui.focus.FocusRequester>?> =
+    androidx.compose.runtime.compositionLocalOf { null }
+
 internal fun weightOf(spec: NativeSpec): Float? = (spec as? NativeSpec.Styled)?.style?.weight?.takeIf { it > 0f }
 
 /**
@@ -71,7 +75,8 @@ public fun MorphoNative(
     lists: Map<String, List<Map<String, Any?>>> = LocalMorphoLists.current,
     onAction: (String) -> Unit = {},
 ) {
-    androidx.compose.runtime.CompositionLocalProvider(LocalMorphoLists provides lists) { RenderSpec(spec, modifier, onAction) }
+    val focusIds = remember { mutableMapOf<String, androidx.compose.ui.focus.FocusRequester>() }
+    androidx.compose.runtime.CompositionLocalProvider(LocalMorphoLists provides lists, LocalFocusIds provides focusIds) { RenderSpec(spec, modifier, onAction) }
 }
 
 @Composable

@@ -904,6 +904,9 @@ public sealed interface NativeSpec {
         val backgroundTintRef: String? = null,
         /** `backgroundTintMode`; empty = src_in (the tint replaces the colour, alpha kept). */
         val backgroundTintMode: String = "",
+        /** The view's own id and `nextFocusUp/Down/Left/Right/Forward` (role to target view id): keyboard and D-pad focus moves to that view instead of the nearest one. */
+        val viewId: String = "",
+        val nextFocus: Map<String, String> = emptyMap(),
         /** View events by name (`onLongClick`, `onDoubleClick`, `onFocusChange`, `onTouch`, ...) to the action each runs. */
         val events: Map<String, String> = emptyMap(),
         /** `cardCheckable`: a tap toggles the card's checked state and reports `<action>:true` or `<action>:false`. */

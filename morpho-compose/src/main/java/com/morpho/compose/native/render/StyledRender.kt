@@ -40,6 +40,8 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -128,6 +130,26 @@ internal fun RenderStyled(
                     down.value = false
                 }
             }
+    }
+    val focusIds = LocalFocusIds.current
+    if (focusIds != null && (st.nextFocus.isNotEmpty() || (st.viewId.isNotEmpty() && st.focusable))) {
+        val req = remember { androidx.compose.ui.focus.FocusRequester() }
+        if (st.viewId.isNotEmpty()) {
+            androidx.compose.runtime.DisposableEffect(st.viewId) {
+                focusIds[st.viewId] = req
+                onDispose { if (focusIds[st.viewId] === req) focusIds.remove(st.viewId) }
+            }
+        }
+        val next = st.nextFocus
+        sm =
+            sm.focusProperties {
+                fun target(role: String) = next[role]?.let { focusIds[it] } ?: androidx.compose.ui.focus.FocusRequester.Default
+                up = target("up")
+                down = target("down")
+                left = target("left")
+                right = target("right")
+                this.next = target("next")
+            }.focusRequester(req).focusable()
     }
     if (st.stateBackgrounds.containsKey("focused")) {
         val foc = remember { androidx.compose.runtime.mutableStateOf(false) }
