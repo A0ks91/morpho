@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Docs: the JitPack pluginManagement mapping for the com.morpho Gradle plugin is now verified against the live v0.1.0 artifact
 - Docs: Compose attr audit recounts the card contentPadding* names as done
 - Compose: collapsing toolbar and hideOnScroll bottom bar work together in one CoordinatorLayout
 Compose: Button insets; SeekBar tickMark positions follow the real track

@@ -102,6 +102,8 @@ pluginManagement {
 }
 ```
 
+(Checked end to end: a throwaway consumer with exactly this settings block resolved the plugin from the live JitPack `v0.1.0` artifact and ran `morphoPrecompileLayouts` on a layout.)
+
 Not published, on purpose: `:sample` (a demo app) and `:ksp-roundtwo-fixture` (a test fixture for the processor's second KSP round; it only exists so tests can check that generated code from one round is picked up in the next, no consumer needs it).
 
 Every release is a git tag (`v0.1.0`); JitPack builds it on the first request and serves all modules at that tag. A commit hash or a branch name also works as a version for trying unreleased work.
