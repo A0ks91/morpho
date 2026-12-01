@@ -139,16 +139,32 @@ internal fun RenderStyled(
     val ev = st.events
     val longClick = ev["onLongClick"]
     val doubleClick = ev["onDoubleClick"]
-    if (st.clickable || longClick != null || doubleClick != null) {
+    var checked by remember(st.checked) { mutableStateOf(st.checked) }
+    val tap: () -> Unit = {
+        if (st.checkable) {
+            checked = !checked
+            st.clickAction?.let { a -> onAction("$a:$checked") }
+        } else {
+            st.clickAction?.let(onAction)
+        }
+    }
+    val ripple = st.rippleArgb?.let { c -> androidx.compose.material3.ripple(color = Color(c)) }
+    if (st.clickable || st.checkable || longClick != null || doubleClick != null) {
         sm =
             if (longClick != null || doubleClick != null) {
                 sm.combinedClickable(
-                    onClick = { st.clickAction?.let(onAction) },
+                    onClick = tap,
                     onLongClick = longClick?.let { a -> { onAction(a) } },
                     onDoubleClick = doubleClick?.let { a -> { onAction(a) } },
                 )
+            } else if (ripple != null) {
+                sm.clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = ripple,
+                    onClick = tap,
+                )
             } else {
-                sm.clickable { st.clickAction?.let(onAction) }
+                sm.clickable(onClick = tap)
             }
     } else if (st.focusable && !st.stateBackgrounds.containsKey("focused")) {
         sm = sm.focusable()
@@ -167,6 +183,7 @@ internal fun RenderStyled(
         sm = sm.background(Color(fill), shape)
     }
     if (st.strokeArgb != null && st.strokeDp > 0f) sm = sm.border(st.strokeDp.dp, Color(st.strokeArgb), shape)
+    if (st.checkable && checked && st.checkedStrokeArgb != null) sm = sm.border(2.dp, Color(st.checkedStrokeArgb), shape)
     if (st.clip) sm = sm.clip(shape)
     val fg = remember(st.foregroundArgb, st.foregroundRef, config) { st.foregroundArgb ?: st.foregroundRef?.let { ColorRefs.resolve(ctx, it) } }
     if (fg != null) {

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="morpho_test_red">#FFFF0000</color>
+    <!-- A Material theme for tests that build real Material views (they refuse a plain theme). -->
+    <style name="MorphoTestMaterial" parent="Theme.MaterialComponents.Light" />
     <style name="ShapeAppearance.MorphoTest.Cut30" parent="">
         <item name="cornerFamily">cut</item>
         <item name="cornerSize">30dp</item>

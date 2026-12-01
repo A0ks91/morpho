@@ -48,6 +48,19 @@ class ComposeControlPixelTest {
         return b
     }
 
+    @Test fun checkedCardDrawsItsCheckedStroke() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCheckable":"true","checked":"true","cardCheckedStrokeColor":"#FF0000"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertEquals("checked card has a red stroke along its top edge", AColor.RED, b.getPixel(50, 1))
+        assertEquals(AColor.GREEN, b.getPixel(50, 50))
+    }
+
+    @Test fun uncheckedCardHasNoCheckedStroke() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCheckable":"true","checked":"false","cardCheckedStrokeColor":"#FF0000"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertEquals("unchecked card has no stroke", AColor.GREEN, b.getPixel(50, 1))
+    }
+
     @Test fun cardUsesItsCardBackgroundColorAndRoundedCorners() {
         show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCornerRadius":"30dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
         val b = bitmap()

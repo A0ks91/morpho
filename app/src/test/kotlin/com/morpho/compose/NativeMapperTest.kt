@@ -180,6 +180,34 @@ class NativeMapperTest {
         assertTrue(!off.itemAnimator)
     }
 
+    @Test fun cardCheckableMaxElevationAndRippleAreMapped() {
+        val card = map("{\"type\":\"MaterialCardView\",\"attributes\":{\"cardCheckable\":\"true\",\"checked\":\"true\",\"cardCheckedStrokeColor\":\"#FF0000\",\"cardRippleColor\":\"#0000FF\",\"cardElevation\":\"8dp\",\"cardMaxElevation\":\"2dp\"}}") as NativeSpec.Styled
+        val st = card.style
+        assertTrue(st.checkable)
+        assertTrue(st.checked)
+        assertEquals(0xFFFF0000.toInt(), st.checkedStrokeArgb)
+        assertEquals(0xFF0000FF.toInt(), st.rippleArgb)
+        assertEquals(2f, st.elevationDp, 0.01f)
+    }
+
+    @Test fun cardCompatPaddingMatchesMaterialCardView() {
+        val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val density = base.resources.displayMetrics.density
+        // MaterialCardView refuses a non-Material theme, so wrap the context in the test's Material theme.
+        val ctx = android.view.ContextThemeWrapper(base, com.morpho.R.style.MorphoTestMaterial)
+        val real = com.google.android.material.card.MaterialCardView(ctx)
+        real.setCardElevation(4f * density)
+        real.maxCardElevation = 6f * density
+        real.radius = 10f * density
+        real.useCompatPadding = true
+        real.preventCornerOverlap = true
+        real.measure(0, 0)
+        val card = map("{\"type\":\"MaterialCardView\",\"attributes\":{\"cardElevation\":\"4dp\",\"cardMaxElevation\":\"6dp\",\"cardCornerRadius\":\"10dp\",\"cardUseCompatPadding\":\"true\"}}") as NativeSpec.Styled
+        val pad = card.style.padding
+        assertEquals("compat padding left follows MaterialCardView", real.paddingLeft / density, pad.left, 1f)
+        assertEquals("compat padding top follows MaterialCardView", real.paddingTop / density, pad.top, 1f)
+    }
+
     @Test fun recyclerViewBecomesAnItemListWithTemplateAndLayoutKind() {
         val spec = map("""{"type":"RecyclerView","id":"feed","attributes":{"layoutManager":"grid","spanCount":3,"orientation":"vertical","reverseLayout":true},
             "children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}""") as NativeSpec.ItemList

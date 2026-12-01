@@ -776,6 +776,15 @@ public sealed interface NativeSpec {
         val backgroundTintRef: String? = null,
         /** View events by name (`onLongClick`, `onDoubleClick`, `onFocusChange`, `onTouch`, ...) to the action each runs. */
         val events: Map<String, String> = emptyMap(),
+        /** `cardCheckable`: a tap toggles the card's checked state and reports `<action>:true` or `<action>:false`. */
+        val checkable: Boolean = false,
+        val checked: Boolean = false,
+        /** `cardCheckedStrokeColor`: stroke drawn while a checkable card is checked. */
+        val checkedStrokeArgb: Int? = null,
+        /** `cardRippleColor`: colour of the tap ripple on a clickable view. */
+        val rippleArgb: Int? = null,
+        /** `cardMaxElevation`: cap on the elevation; 0 means no cap. */
+        val maxElevationDp: Float = 0f,
     ) {
         val hasTransform: Boolean
             get() = rotation != 0f || rotationX != 0f || rotationY != 0f || scaleX != 1f || scaleY != 1f || translationXDp != 0f || translationYDp != 0f

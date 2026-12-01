@@ -65,7 +65,7 @@ public object NativeMapper {
                 maxHeightDp = dp(a["maxHeight"]),
                 marginDp = dp(p("margin")),
                 margin = insets(MARGIN_KEYS, any),
-                padding = insets(PADDING_KEYS, any),
+                padding = plus(insets(PADDING_KEYS, any), cardCompatPadding(node, a)),
                 cornerDp =
                     dp(a["cornerRadius"]).takeIf { it > 0f }
                         ?: if (node.type == "MaterialCardView" || node.type == "CardView") {
@@ -79,7 +79,11 @@ public object NativeMapper {
                 shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
                 strokeArgb = color(a["strokeColor"]) ?: color(a["cardStrokeColor"]),
                 strokeDp = dp(a["strokeWidth"]).takeIf { it > 0f } ?: dp(a["cardStrokeWidth"]),
-                elevationDp = dp(a["elevation"]).takeIf { it > 0f } ?: dp(a["cardElevation"]),
+                elevationDp =
+                    (dp(a["elevation"]).takeIf { it > 0f } ?: dp(a["cardElevation"])).let { e ->
+                        val max = dp(a["cardMaxElevation"])
+                        if (max > 0f && e > max) max else e
+                    },
                 gradient = gradient(a["gradient"]),
                 pressedBackgroundArgb = color(a["backgroundPressed"]),
                 stateBackgrounds = stateBackgrounds(a),
@@ -108,6 +112,11 @@ public object NativeMapper {
                 clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
                 clickAction = if (node.type in CLICK_OWN_TYPES) null else node.interaction?.get("onClick")?.action,
                 events = VIEW_EVENTS.mapNotNull { n -> node.interaction?.get(n)?.action?.let { n to it } }.toMap(),
+                checkable = flag(a["cardCheckable"]),
+                checked = flag(a["cardCheckable"]) && flag(a["checked"]),
+                checkedStrokeArgb = color(a["cardCheckedStrokeColor"]),
+                rippleArgb = color(a["cardRippleColor"]),
+                maxElevationDp = dp(a["cardMaxElevation"]),
                 foregroundArgb = color(a["foreground"]),
                 foregroundRef = ref(a["foreground"]),
                 backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"]),
@@ -215,6 +224,7 @@ public object NativeMapper {
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
                     "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "clickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked",
+                    "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )
             for (st in StateSelector.STATES) add("background" + st.replaceFirstChar { it.uppercase() })
@@ -246,6 +256,43 @@ public object NativeMapper {
     private val LAYOUT_ALIASES = setOf("layoutGravity", "layoutWidth", "layoutHeight", "layoutWeight", "layoutMargin", "layoutMarginStart", "layoutMarginEnd", "layoutMarginLeft", "layoutMarginRight", "layoutMarginTop", "layoutMarginBottom", "layoutMarginHorizontal", "layoutMarginVertical")
     private val CARD_TYPES = setOf("MaterialCardView", "CardView", "CircularRevealCardView", "ListItemCardView")
     private val ZERO_INSETS = NativeSpec.Insets(left = 0f, top = 0f, right = 0f, bottom = 0f, start = 0f, end = 0f)
+
+    /** Adds two insets, side by side; the logical sides stay where they are. */
+    private fun plus(
+        a: NativeSpec.Insets,
+        b: NativeSpec.Insets,
+    ): NativeSpec.Insets {
+        if (b === ZERO_INSETS) return a
+        if (a === ZERO_INSETS) return b
+        return NativeSpec.Insets(
+            left = a.left + b.left,
+            top = a.top + b.top,
+            right = a.right + b.right,
+            bottom = a.bottom + b.bottom,
+            start = a.start,
+            end = a.end,
+        )
+    }
+
+    /**
+     * `cardUseCompatPadding` (and `cardPreventCornerOverlap`, on by default): the inset CardView adds around its
+     * content so the drawn shadow and the rounded corners do not cover it. Material's own figures:
+     * horizontal = maxElevation (+ 0.293 x cornerRadius when the corners are kept clear), vertical = 1.5 x maxElevation (+ the same).
+     */
+    private fun cardCompatPadding(
+        node: LayoutNode,
+        a: Map<String, Any?>,
+    ): NativeSpec.Insets {
+        if (node.type !in CARD_TYPES || !flag(a["cardUseCompatPadding"])) return ZERO_INSETS
+        // Measured against a real MaterialCardView: the inset follows the max elevation (2dp when unset), not the elevation.
+        val maxElev = dp(a["cardMaxElevation"]).takeIf { it > 0f } ?: 2f
+        val clearCorners = a["cardPreventCornerOverlap"]?.let { flag(it) } ?: true
+        val radius = dp(a["cardCornerRadius"]).takeIf { it > 0f } ?: dp(a["radius"])
+        val corner = if (clearCorners) (1f - 0.70710678f) * radius else 0f
+        val h = maxElev + corner
+        val v = maxElev * 1.5f + corner
+        return NativeSpec.Insets(left = h, top = v, right = h, bottom = v, start = 0f, end = 0f)
+    }
 
     /** No insets are the common case, so it shares one instance instead of allocating one per node. */
     private fun insets(
