@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.alpha
@@ -211,6 +214,40 @@ internal fun RenderAppBar(
             Modifier.fillMaxWidth().padding(start = v(inset.start, 16f), end = v(inset.end, 16f), top = 12.dp, bottom = 12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
+            var expanded by remember(spec) { mutableStateOf<String?>(null) }
+            val navTint = spec.navigationTint.takeIf { it.isNotEmpty() }
+            @Composable
+            fun startButton(icon: String, description: String, onClick: (() -> Unit)?) {
+                val tag = if (expanded != null) "appbar-collapse" else "appbar-navigation"
+                val m = Modifier.testTag(tag).semantics { if (description.isNotEmpty()) contentDescription = description }
+                androidx.compose.material3.IconButton(onClick = { onClick?.invoke() }, modifier = m) {
+                    if (icon.isNotEmpty()) {
+                        RenderImage(NativeSpec.Image(drawableName = icon, widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(navTint), tintRef = NativeMapper.ref(navTint)), Modifier)
+                    } else {
+                        Text("\u2190")
+                    }
+                }
+            }
+            val open = expanded
+            if (open != null) {
+                startButton(spec.collapseIcon, spec.collapseContentDescription) {
+                    spec.action?.let { a -> onAction("$a:$open:collapse") }
+                    expanded = null
+                }
+                var query by remember(open) { mutableStateOf("") }
+                androidx.compose.material3.OutlinedTextField(
+                    value = query,
+                    onValueChange = {
+                        query = it
+                        spec.action?.let { a -> onAction("$a:$open:query:$it") }
+                    },
+                    modifier = Modifier.weight(1f).testTag("appbar-actionview"),
+                    singleLine = true,
+                    placeholder = { Text(open) },
+                )
+                return@Row
+            }
+            if (spec.navigationIcon.isNotEmpty()) startButton(spec.navigationIcon, spec.navigationContentDescription, null)
             Column(
                 Modifier.weight(1f).padding(start = v(tm.start, 0f), end = v(tm.end, 0f), top = v(tm.top, 0f), bottom = v(tm.bottom, 0f)),
                 horizontalAlignment = if (spec.titleCentered) androidx.compose.ui.Alignment.CenterHorizontally else androidx.compose.ui.Alignment.Start,
@@ -230,7 +267,17 @@ internal fun RenderAppBar(
                 }
             }
             spec.items.forEach { item ->
-                androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -> onAction("$a:$item") } }) { Text(item) }
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        if (item in spec.actionViewItems) {
+                            expanded = item
+                            spec.action?.let { a -> onAction("$a:$item:expand") }
+                        } else {
+                            spec.action?.let { a -> onAction("$a:$item") }
+                        }
+                    },
+                    modifier = Modifier.testTag("appbar-item-$item"),
+                ) { Text(item) }
             }
         }
     }

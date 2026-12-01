@@ -777,6 +777,16 @@ public sealed interface NativeSpec {
         val fabAnimationMode: String = "",
         /** BottomAppBar `hideOnScroll`: inside a CoordinatorLayout the bar slides off the bottom while a sibling scrolls forward and back when it scrolls the other way. */
         val hideOnScroll: Boolean = false,
+        /** `navigationIcon` drawable and `navigationContentDescription`, drawn at the start of the bar; empty = none. */
+        val navigationIcon: String = "",
+        val navigationContentDescription: String = "",
+        /** `navigationIconTint` colour (hex or ref); applied to the navigation and collapse icons. */
+        val navigationTint: String = "",
+        /** `collapseIcon` / `collapseContentDescription`: the button at the start of the bar while an action view is expanded; empty icon = a plain back arrow. */
+        val collapseIcon: String = "",
+        val collapseContentDescription: String = "",
+        /** Morpho's own `actionViewItems` (comma list of menu item names): tapping one expands it into a text field that replaces the title and the other items; the collapse button closes it. */
+        val actionViewItems: List<String> = emptyList(),
     ) : NativeSpec
 
     /** Four optional dp values (start, top, end, bottom); -1 means not set. */

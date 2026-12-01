@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Compose: toolbar navigationIcon and expandable action view with collapseIcon
 Compose: backgroundTintMode and CheckBox buttonTintMode
 Compose: Switch thumbTintMode and trackTintMode
 Compose: Switch thumbStrokeWidth, trackDecoration and trackDecorationTint

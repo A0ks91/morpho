@@ -1,7 +1,10 @@
 package com.morpho.compose
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import com.morpho.compose.nativeui.NativeSpec
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.Modifier
 import com.morpho.compose.nativeui.MorphoNative
@@ -25,5 +28,38 @@ class ComposeBarsTest {
         rule.onNodeWithText("Inbox").assertExists(); rule.onNodeWithText("3 new").assertExists()
         rule.onNodeWithText("Share").performClick()
         assertEquals(listOf("menu:Share"), clicks)
+    }
+
+    private fun bar(attrs: String, clicks: MutableList<String>) {
+        val json = """{"version":1,"root":{"type":"MaterialToolbar","attributes":{$attrs},"interaction":{"onMenuItemClick":{"action":"menu"}}}}"""
+        val spec = NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()))
+        rule.setContent { MorphoNative(spec, Modifier) { clicks += it } }
+    }
+
+    @Test fun actionViewExpandsAndTheCollapseButtonCarriesItsIconAndDescription() {
+        val clicks = mutableListOf<String>()
+        bar(""""title":"Inbox","menuItems":"Search,Share","actionViewItems":"Search","collapseIcon":"@drawable/morpho_test_square","collapseContentDescription":"Close search"""", clicks)
+        rule.onNodeWithText("Inbox").assertExists()
+        rule.onNodeWithTag("appbar-item-Search").performClick()
+        rule.onNodeWithTag("appbar-actionview").assertExists()
+        rule.onNodeWithText("Inbox").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Close search").assertExists()
+        rule.onNodeWithTag("appbar-collapse", useUnmergedTree = true).performClick()
+        rule.onNodeWithText("Inbox").assertExists()
+        assertEquals(listOf("menu:Search:expand", "menu:Search:collapse"), clicks)
+    }
+
+    @Test fun navigationIconShowsWithItsDescription() {
+        bar(""""title":"Inbox","navigationIcon":"@drawable/morpho_test_square","navigationContentDescription":"Back"""", mutableListOf())
+        rule.onNodeWithContentDescription("Back").assertExists()
+    }
+
+    @Test fun actionViewAttrsAreMapped() {
+        val spec = NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"MaterialToolbar","attributes":{"collapseIcon":"@drawable/x","collapseContentDescription":"c","actionViewItems":"A, B","navigationIconTint":"#112233"}}}""".byteInputStream()))
+        val bar = (spec as? NativeSpec.AppBar) ?: error("not an app bar: $spec")
+        assertEquals("@drawable/x", bar.collapseIcon)
+        assertEquals("c", bar.collapseContentDescription)
+        assertEquals(listOf("A", "B"), bar.actionViewItems)
+        assertEquals("#112233", bar.navigationTint)
     }
 }

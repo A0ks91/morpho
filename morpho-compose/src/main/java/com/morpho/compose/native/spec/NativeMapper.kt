@@ -890,6 +890,12 @@ public object NativeMapper {
                     fabCradleCornerDp = if (a["fabCradleRoundedCornerRadius"] == null) -1f else dp(a["fabCradleRoundedCornerRadius"]),
                     fabAnimationMode = a["fabAnimationMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                     hideOnScroll = node.type == "BottomAppBar" && flag("hideOnScroll"),
+                    navigationIcon = ref(a["navigationIcon"]).orEmpty(),
+                    navigationContentDescription = a["navigationContentDescription"]?.toString().orEmpty(),
+                    navigationTint = a["navigationIconTint"]?.toString().orEmpty(),
+                    collapseIcon = ref(a["collapseIcon"]).orEmpty(),
+                    collapseContentDescription = a["collapseContentDescription"]?.toString().orEmpty(),
+                    actionViewItems = a["actionViewItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
                     titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
                     contentInsetDp =
                         insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight").let { i ->
