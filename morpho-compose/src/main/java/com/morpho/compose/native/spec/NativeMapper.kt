@@ -4,6 +4,7 @@ import androidx.core.graphics.toColorInt
 import com.morpho.core.parser.LayoutNode
 
 public object NativeMapper {
+    private val PROGRESS_TYPES = setOf("ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator")
     private val EDIT_TYPES = setOf("EditText", "TextInputEditText", "AppCompatEditText", "MaterialAutoCompleteTextView")
     private val IMAGE_TYPES = setOf("ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView")
 
@@ -45,7 +46,9 @@ public object NativeMapper {
         fun p(key: String): Any? = lp[key] ?: a[key]
         val any: (String) -> Any? = ::p
         val visibility = (a["visibility"] as? String)?.lowercase()
-        if (visibility == "gone") return NativeSpec.Unsupported("gone")
+        // A progress indicator with a minHideDelay stays in the tree while gone, so the delay can run before it leaves.
+        val keepForDelay = node.type in PROGRESS_TYPES && dp(a["minHideDelay"]) > 0f
+        if (visibility == "gone" && !keepForDelay) return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
         if (base is NativeSpec.Unsupported || !(hasStyleAttributes(a, lp) || VIEW_EVENTS.any { node.interaction?.get(it)?.action != null })) return base
         val style =
@@ -830,6 +833,9 @@ public object NativeMapper {
                 NativeSpec.Progress(
                     fraction = (dp(a["progress"]) / max).coerceIn(0f, 1f),
                     indeterminate = a["indeterminate"] == true || a["indeterminate"] == "true",
+                    showDelayMs = dp(a["showDelay"]).toInt().coerceAtLeast(0),
+                    minHideDelayMs = dp(a["minHideDelay"]).toInt().coerceAtLeast(0),
+                    gone = (a["visibility"] as? String)?.lowercase() == "gone",
                     secondaryFraction = if (a["secondaryProgress"] == null) -1f else (dp(a["secondaryProgress"]) / max).coerceIn(0f, 1f),
                     tints = tints(a, "indicatorColor" to "indicator", "progressTint" to "indicator", "indeterminateTint" to "indicator", "trackColor" to "track", "progressBackgroundColor" to "track", "secondaryProgressTint" to "secondary"),
                 )

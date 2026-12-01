@@ -67,6 +67,44 @@ internal fun RenderProgress(
     spec: NativeSpec.Progress,
     modifier: Modifier = Modifier,
 ) {
+    if (spec.showDelayMs <= 0 && spec.minHideDelayMs <= 0) {
+        RenderProgressBody(spec, modifier)
+        return
+    }
+    // Material keeps showDelay and minHideDelay private, so the timing is done here: the bar appears showDelay ms after it
+    // is first shown (a gone update before that means it never appears) and a gone update waits until it has been up minHideDelay ms.
+    var visible by remember { mutableStateOf(spec.showDelayMs <= 0 && !spec.gone) }
+    var held by remember { mutableStateOf(false) }
+    var started by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(spec.gone) {
+        if (!spec.gone && !started) {
+            started = true
+            try {
+                if (!visible) {
+                    kotlinx.coroutines.delay(spec.showDelayMs.toLong())
+                    visible = true
+                }
+                held = true
+                kotlinx.coroutines.delay(spec.minHideDelayMs.toLong())
+                held = false
+            } finally {
+                if (!visible) started = false
+            }
+        }
+    }
+    if (visible && (!spec.gone || held)) {
+        RenderProgressBody(spec, modifier)
+    } else if (!spec.gone) {
+        // Waiting for showDelay: keep the indicator's space so nothing jumps when it appears.
+        androidx.compose.foundation.layout.Box(modifier.alpha(0f)) { RenderProgressBody(spec, Modifier) }
+    }
+}
+
+@Composable
+private fun RenderProgressBody(
+    spec: NativeSpec.Progress,
+    modifier: Modifier = Modifier,
+) {
     val t = rememberTints(spec.tints)
     val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     if (spec.indeterminate) {

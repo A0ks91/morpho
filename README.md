@@ -36,7 +36,20 @@ dependencies {
 }
 ```
 
-Modules: `morpho-core`, `morpho-xml`, `morpho-compose`, `morpho-appcompat`, `morpho-extras`, `morpho-material`, the umbrella `morpho` and `morpho-bom`. A `main-SNAPSHOT` version always means the newest build of `main`; Gradle re-checks it daily by default (`resolutionStrategy.cacheChangingModulesFor(0, "seconds")` for every build). JitPack also serves a commit hash or a tag as the version.
+Every module is built and published by the JitPack route (`jitpack.yml` runs `publishToMavenLocal` for all of them). Coordinates, all `com.github.A0ks91.morpho:<artifact>:main-SNAPSHOT`:
+
+| Artifact | What it is |
+| --- | --- |
+| `morpho` | Umbrella: depends on every module below |
+| `morpho-bom` | Version alignment (use with `platform(...)`) |
+| `morpho-core` | Parsers, MorphoML, MRPH binary, compiler, differ, themes, linter, SDUI. No Android UI dependency on other Morpho modules |
+| `morpho-xml` | View path: inflate Views, Android XML import, custom views registry |
+| `morpho-compose` | Compose path |
+| `morpho-appcompat` | AppCompat views and attributes (SwitchCompat, LinearLayoutCompat and internals) |
+| `morpho-material` | Material3 views and attributes (Carousel, date/time/bottom sheet actions and more) |
+| `morpho-extras` | Flexbox, SwipeRefreshLayout, ConstraintLayout, CoordinatorLayout, DrawerLayout, ViewPager2 and their layout params |
+
+A `main-SNAPSHOT` version always means the newest build of `main`; Gradle re-checks it daily by default (`resolutionStrategy.cacheChangingModulesFor(0, "seconds")` for every build). JitPack also serves a commit hash or a tag as the version.
 
 The repository is private, so JitPack needs an access token (add `credentials { username = providers.gradleProperty("authToken").get() }` to the JitPack `maven { }` block and put `authToken=...` in `~/.gradle/gradle.properties`). Steps: https://docs.jitpack.io/private/. Maven Central coordinates (`io.github.a0ks91`) are set up in the build but unused for now.
 

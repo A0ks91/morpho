@@ -720,6 +720,12 @@ public sealed interface NativeSpec {
         val secondaryFraction: Float = -1f,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        /** `showDelay` in ms: the indicator stays hidden (its space kept) this long after it first appears. */
+        val showDelayMs: Int = 0,
+        /** `minHideDelay` in ms: once shown, a `visibility="gone"` update waits until it has been up this long. */
+        val minHideDelayMs: Int = 0,
+        /** `visibility="gone"`, kept in the tree (instead of dropped) only so [minHideDelayMs] can run. */
+        val gone: Boolean = false,
     ) : NativeSpec {
         override val paddingDp: Float = 0f
     }
