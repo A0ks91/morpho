@@ -28,7 +28,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -898,9 +901,11 @@ internal fun RenderGrid(
 }
 
 /**
- * A DrawerLayout: the content fills the box and each drawer slides in from its edge over a scrim. A swipe from the edge
- * opens it, a tap on the scrim or a swipe back closes it. `locked_closed` ignores the open swipe, `locked_open` starts
- * open and cannot be closed by the user.
+ * A DrawerLayout: the content fills the box and each drawer slides in from its edge over a scrim. A drag from the edge
+ * pulls the drawer out with the finger; the release settles by DrawerLayout's rule (a 400dp/s fling decides on its own,
+ * otherwise half open or more stays open, see [DrawerMath]). A tap on the scrim or a drag back closes it. The elevation
+ * shadow is our own gradient strip at the drawer's leading edge, scaling with the slide. `locked_closed` ignores the
+ * open swipe, `locked_open` starts open and cannot be closed by the user.
  */
 @Composable
 internal fun RenderDrawer(
@@ -913,45 +918,84 @@ internal fun RenderDrawer(
     val scrim = spec.scrimArgb ?: 0x99000000.toInt()
     val canOpen = spec.lockMode == "unlocked"
     val canClose = spec.lockMode == "unlocked"
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val minFling = with(density) { 400.dp.toPx() }
     Box(modifier) {
         Box(Modifier.fillMaxWidth().fillMaxHeight()) { spec.content.forEach { RenderSpec(it, Modifier, onAction) } }
-        val edgePx = with(density) { 20.dp.toPx() }
         spec.panes.forEachIndexed { i, pane ->
-            val progress by androidx.compose.animation.core.animateFloatAsState(if (open == i) 1f else 0f, label = "drawer")
+            val widthDp = if (pane.widthDp > 0f) pane.widthDp else 280f
+            val widthPx = with(density) { widthDp.dp.toPx() }
+            val progress = androidx.compose.runtime.remember(spec, i) { androidx.compose.animation.core.Animatable(if (spec.lockMode == "locked_open") 1f else 0f) }
+            val p = progress.value
             val align = if (pane.end) androidx.compose.ui.Alignment.CenterEnd else androidx.compose.ui.Alignment.CenterStart
-            if (canOpen && open != i) {
+            fun settle(openIt: Boolean) {
+                open = if (openIt) i else -1
+                scope.launch { progress.animateTo(if (openIt) 1f else 0f) }
+            }
+            if (canOpen && open == -1) {
                 Box(
-                    Modifier.align(align).fillMaxHeight().width(20.dp).testTag("drawer-edge-$i").pointerInput(i) {
-                        var total = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { total = 0f },
-                            onHorizontalDrag = { _, d -> total += d },
-                            onDragEnd = { if ((if (pane.end) -total else total) > edgePx) open = i },
-                        )
-                    },
+                    Modifier.align(align).fillMaxHeight().width(20.dp).testTag("drawer-edge-$i")
+                        .then(
+                            Modifier.draggable(
+                                orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
+                                state =
+                                    androidx.compose.foundation.gestures.rememberDraggableState { d ->
+                                        val towardOpen = if (pane.end) -d else d
+                                        scope.launch { progress.snapTo((progress.value + towardOpen / widthPx).coerceIn(0f, 1f)) }
+                                    },
+                                onDragStopped = { vel ->
+                                    val towardOpenVel = if (pane.end) -vel else vel
+                                    settle(DrawerMath.settle(progress.value, towardOpenVel, minFling))
+                                },
+                            ),
+                        ),
                 )
             }
-            if (progress > 0f) {
-                val widthDp = if (pane.widthDp > 0f) pane.widthDp else 280f
-                val widthPx = with(density) { widthDp.dp.toPx() }
+            if (p > 0f) {
                 Box(
-                    Modifier.fillMaxWidth().fillMaxHeight().background(androidx.compose.ui.graphics.Color(scrim).copy(alpha = androidx.compose.ui.graphics.Color(scrim).alpha * progress))
-                        .then(if (canClose) Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { open = -1 } else Modifier)
+                    Modifier.fillMaxWidth().fillMaxHeight().background(androidx.compose.ui.graphics.Color(scrim).copy(alpha = androidx.compose.ui.graphics.Color(scrim).alpha * p))
+                        .then(if (canClose) Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { settle(false) } else Modifier)
                         .testTag("drawer-scrim-$i"),
                 )
                 Box(
                     Modifier.align(align).width(widthDp.dp).fillMaxHeight()
-                        .graphicsLayer { translationX = (1f - progress) * widthPx * (if (pane.end) 1f else -1f) }
-                        .then(if (spec.elevationDp > 0f) Modifier.shadow(spec.elevationDp.dp) else Modifier)
-                        .pointerInput(i) {
-                            var total = 0f
-                            detectHorizontalDragGestures(
-                                onDragStart = { total = 0f },
-                                onHorizontalDrag = { _, d -> total += d },
-                                onDragEnd = { if (canClose && (if (pane.end) total else -total) > edgePx) open = -1 },
-                            )
-                        },
+                        .graphicsLayer { translationX = (1f - p) * widthPx * (if (pane.end) 1f else -1f) }
+                        .then(
+                            if (canClose) {
+                                Modifier.draggable(
+                                    orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
+                                    state =
+                                        androidx.compose.foundation.gestures.rememberDraggableState { d ->
+                                            val towardOpen = if (pane.end) -d else d
+                                            scope.launch { progress.snapTo((progress.value + towardOpen / widthPx).coerceIn(0f, 1f)) }
+                                        },
+                                    onDragStopped = { vel ->
+                                        val towardOpenVel = if (pane.end) -vel else vel
+                                        settle(DrawerMath.settle(progress.value, towardOpenVel, minFling))
+                                    },
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
                 ) { RenderSpec(pane.spec, Modifier, onAction) }
+                if (spec.elevationDp > 0f) {
+                    val stripDp = spec.elevationDp * DrawerMath.shadowFraction(p)
+                    if (stripDp > 0f) {
+                        val dark = androidx.compose.ui.graphics.Color(0x52000000)
+                        Box(
+                            Modifier.align(align)
+                                .offset { androidx.compose.ui.unit.IntOffset((p * widthPx * (if (pane.end) -1f else 1f)).toInt(), 0) }
+                                .width(stripDp.dp).fillMaxHeight()
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                        if (pane.end) listOf(androidx.compose.ui.graphics.Color.Transparent, dark) else listOf(dark, androidx.compose.ui.graphics.Color.Transparent),
+                                    ),
+                                )
+                                .testTag("drawer-shadow-$i"),
+                        )
+                    }
+                }
             }
         }
     }

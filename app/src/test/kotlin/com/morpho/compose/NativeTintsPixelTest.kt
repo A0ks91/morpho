@@ -393,6 +393,44 @@ class NativeTintsPixelTest {
         rule.onNodeWithText("side").assertDoesNotExist()
     }
 
+    @Test fun drawerFastFlingOpensEvenBelowHalfway() {
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(drawerNode("unlocked")), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("drawer-edge-0").performTouchInput { swipe(androidx.compose.ui.geometry.Offset(2f, 100f), androidx.compose.ui.geometry.Offset(62f, 100f), durationMillis = 50) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("side").assertIsDisplayed()
+    }
+
+    @Test fun drawerSlowShortDragSettlesShut() {
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(drawerNode("unlocked")), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("drawer-edge-0").performTouchInput { swipe(androidx.compose.ui.geometry.Offset(2f, 100f), androidx.compose.ui.geometry.Offset(62f, 100f), durationMillis = 600) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("side").assertDoesNotExist()
+    }
+
+    @Test fun drawerSlowDragPastHalfSettlesOpen() {
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(drawerNode("unlocked")), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("drawer-edge-0").performTouchInput { swipe(androidx.compose.ui.geometry.Offset(2f, 100f), androidx.compose.ui.geometry.Offset(182f, 100f), durationMillis = 1800) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
+        rule.onNodeWithText("side").assertIsDisplayed()
+    }
+
+    @Test fun drawerElevationDrawsAShadowStripAtTheLeadingEdge() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"DrawerLayout","attributes":{"drawerLockMode":"unlocked","drawerElevation":"8dp"},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+            {"type":"TextView","attributes":{"text":"main"}},
+            {"type":"TextView","layoutParams":{"layout_gravity":"start","width":"200dp"},"attributes":{"text":"side"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals(0, rule.onAllNodesWithTag("drawer-shadow-0").fetchSemanticsNodes().size)
+        rule.onNodeWithTag("drawer-edge-0").performTouchInput { swipe(androidx.compose.ui.geometry.Offset(2f, 100f), androidx.compose.ui.geometry.Offset(300f, 100f)) }
+        rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
+        val strip = rule.onNodeWithTag("drawer-shadow-0").getBoundsInRoot()
+        org.junit.Assert.assertEquals(8f, (strip.right - strip.left).value, 2f)
+        org.junit.Assert.assertEquals(200f, strip.left.value, 3f)
+    }
+
     @Test fun drawerLockedOpenStartsOpen() {
         rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(drawerNode("locked_open")), Modifier) {} } }
         rule.waitForIdle(); rule.mainClock.advanceTimeBy(600)
