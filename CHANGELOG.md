@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: cursorVisible=false hides the caret in EditText/TextInputLayout fields.
 Compose: editable=false on EditText/TextInputLayout makes the field read-only.
 Compose: imeOptions on EditText/TextInputLayout sets the keyboard action key.
 Compose attr audit: four per-state backgrounds were counted as gaps only because their names are built at run time; the gap list is now 205.

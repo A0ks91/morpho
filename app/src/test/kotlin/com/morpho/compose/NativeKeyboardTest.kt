@@ -39,4 +39,11 @@ class NativeKeyboardTest {
         assertEquals(true, field("""{"editable":"false"}""").readOnly)
         assertEquals(false, field("""{}""").readOnly)
     }
+
+    @Test fun cursorVisibleFalseHidesTheCaret() {
+        assertEquals("#00000000", field("""{"cursorVisible":false,"cursorColor":"#FF0000"}""").tints["cursor"])
+        assertEquals("#00000000", field("""{"cursorVisible":"false"}""").tints["cursor"])
+        assertEquals("#FF0000", field("""{"cursorVisible":true,"cursorColor":"#FF0000"}""").tints["cursor"])
+        assertEquals(null, field("""{}""").tints["cursor"])
+    }
 }

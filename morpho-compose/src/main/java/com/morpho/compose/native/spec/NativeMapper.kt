@@ -694,7 +694,7 @@ public object NativeMapper {
                     maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
                     textArgb = color(a["textColor"]),
                     hintArgb = color(a["textColorHint"]),
-                    tints = tints(a, "cursorColor" to "cursor"),
+                    tints = cursorTints(a),
                 )
             "CheckBox", "AppCompatCheckBox", "MaterialCheckBox", "CheckedTextView", "AppCompatCheckedTextView" ->
                 NativeSpec.CheckBox(
@@ -996,7 +996,7 @@ public object NativeMapper {
                             "helperTextTextColor" to "helperText", "prefixTextColor" to "prefix", "suffixTextColor" to "suffix",
                             "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon", "errorIconTint" to "errorIcon", "cursorErrorColor" to "errorCursor",
                             "passwordToggleTint" to "passwordToggle",
-                        ) + (tints(fa, "cursorColor" to "cursor")),
+                        ) + cursorTints(fa),
                     appearances =
                         mapOf(
                             "hint" to "hintTextAppearance", "helper" to "helperTextTextAppearance", "error" to "errorTextAppearance",
@@ -1184,6 +1184,12 @@ public object NativeMapper {
             if (!m.containsKey(role)) m[role] = raw
         }
         return out ?: emptyMap()
+    }
+
+    /** The cursor colour role, made fully transparent when `cursorVisible` is false (the caret is not drawn). */
+    private fun cursorTints(a: Map<String, Any?>): Map<String, String> {
+        val base = tints(a, "cursorColor" to "cursor")
+        return if (flag(a["cursorVisible"]).not() && a["cursorVisible"] != null) base + mapOf("cursor" to "#00000000", "errorCursor" to "#00000000") else base
     }
 
     /** Like [tints] but for PorterDuff tint mode names (src_in, multiply, ...), keyed by the same roles. */
