@@ -1,4 +1,5 @@
 package com.morpho.view.adapter
+import androidx.core.graphics.drawable.toDrawable
 
 import android.graphics.drawable.ColorDrawable
 import android.view.View
@@ -259,7 +260,7 @@ import com.morpho.core.render.Attr
                     if (v != 0) {
                         val fg = view.foreground
                         if (fg !is ColorDrawable || fg.color != v) {
-                            view.foreground = ColorDrawable(v)
+                            view.foreground = v.toDrawable()
                             changed = true
                         }
                     } else if (view.foreground != null) {

@@ -1,4 +1,5 @@
 package com.morpho.view.adapter
+import androidx.core.view.isVisible
 
 import android.content.Context
 import android.os.SystemClock
@@ -23,7 +24,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
             field = value.coerceAtLeast(0)
             cancel()
             // A layout that is visible from the start waits showDelay before it first appears, like Material's own attach path.
-            if (field > 0 && old == 0 && !shown && view.visibility == View.VISIBLE) {
+            if (field > 0 && old == 0 && !shown && view.isVisible) {
                 applyVisibility(View.INVISIBLE)
                 visShowPending = true
                 handler.postDelayed(visShow, field.toLong())

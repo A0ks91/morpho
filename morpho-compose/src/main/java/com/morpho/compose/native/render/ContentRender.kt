@@ -24,7 +24,7 @@ import com.morpho.core.render.WebUrls
 @Composable
 internal fun RenderWebView(
     spec: NativeSpec.WebView,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     androidx.compose.ui.viewinterop.AndroidView(
         factory = { ctx ->
@@ -64,7 +64,7 @@ public fun webUrlToLoad(
 @Composable
 internal fun RenderProgress(
     spec: NativeSpec.Progress,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     val t = rememberTints(spec.tints)
     val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
@@ -100,7 +100,7 @@ internal fun RenderProgress(
 @Composable
 internal fun RenderAppBar(
     spec: NativeSpec.AppBar,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val t = rememberTints(spec.tints)
@@ -167,14 +167,14 @@ internal fun RenderAppBar(
             ) {
                 val unset = androidx.compose.ui.graphics.Color.Unspecified
                 if (spec.title.isNotEmpty()) {
-                    AppearText(spec.title, spec.appearances["title"], t["title"] ?: unset, base = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                    AppearText(spec.title, spec.appearances["title"], color = t["title"] ?: unset, base = androidx.compose.material3.MaterialTheme.typography.titleLarge)
                 }
                 spec.subtitle?.let {
                     AppearText(
                         it,
                         spec.appearances["subtitle"],
-                        t["subtitle"] ?: unset,
                         if (spec.subtitleCentered && !spec.titleCentered) Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally) else Modifier,
+                        t["subtitle"] ?: unset,
                         base = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -189,7 +189,7 @@ internal fun RenderAppBar(
 @Composable
 internal fun RenderText(
     specIn: NativeSpec.Text,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     val spec = withAppearance(specIn)
     if (spec.drawableStart.isEmpty() && spec.drawableEnd.isEmpty() && spec.drawableTop.isEmpty() && spec.drawableBottom.isEmpty()) {
@@ -227,7 +227,7 @@ internal fun RenderText(
 @Composable
 private fun TextCore(
     spec: NativeSpec.Text,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     if (spec.selectable) {
         androidx.compose.foundation.text.selection.SelectionContainer { TextCoreBody(spec, m) }
@@ -240,7 +240,7 @@ private fun TextCore(
 @Composable
 private fun TextCoreBody(
     spec: NativeSpec.Text,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     if (!spec.autoSize) {
         TextCoreContent(spec, m, null)
@@ -305,7 +305,7 @@ private fun TextCoreBody(
 @Composable
 private fun TextCoreContent(
     spec: NativeSpec.Text,
-    m: Modifier,
+    m: Modifier = Modifier,
     chosenSp: Float?,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -502,7 +502,7 @@ internal fun RenderSpacer(
 @Composable
 internal fun RenderImage(
     spec: NativeSpec.Image,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // getIdentifier is a Resources lookup; do it once per spec, not per recomposition.

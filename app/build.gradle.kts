@@ -123,7 +123,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
 
     // Pins tracing to the version the full graph used before the split (offline cache and Robolectric agree on it).
-    testImplementation("androidx.tracing:tracing:2.0.1")
+    testImplementation(libs.androidx.tracing)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.ui.test.junit4)

@@ -1,4 +1,5 @@
 package com.morpho.core.inflate
+import androidx.core.util.size
 
 import com.morpho.core.parser.ViewBlueprint
 
@@ -127,8 +128,8 @@ import com.morpho.core.parser.ViewBlueprint
         // Compare general-purpose SparseArray attributes
         val oldAttrs = old.attrs
         val newAttrs = new.attrs
-        if (oldAttrs.size() != newAttrs.size()) return true
-        for (i in 0 until oldAttrs.size()) {
+        if (oldAttrs.size != newAttrs.size) return true
+        for (i in 0 until oldAttrs.size) {
             val key = oldAttrs.keyAt(i)
             if (newAttrs.indexOfKey(key) < 0) return true
             val oldVal = oldAttrs.valueAt(i)
@@ -161,7 +162,7 @@ import com.morpho.core.parser.ViewBlueprint
         newChildren: List<ViewBlueprint>,
     ): ChildDiffResult {
         if (oldChildren.isEmpty()) {
-            val actions = IntArray(newChildren.size) { ACTION_CREATE }
+            val actions = IntArray(newChildren.size)
             return ChildDiffResult(newChildren, actions)
         }
         if (newChildren.isEmpty()) {

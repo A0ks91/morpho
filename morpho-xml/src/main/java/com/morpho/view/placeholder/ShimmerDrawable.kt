@@ -1,4 +1,5 @@
 package com.morpho.view.placeholder
+import androidx.core.graphics.withClip
 
 import android.animation.ValueAnimator
 import android.graphics.Canvas
@@ -53,11 +54,10 @@ public class ShimmerDrawable(
             gradientWidth = w
         }
         paint.shader = gradient
-        val save = canvas.save()
-        canvas.clipRect(bounds)
-        canvas.translate(bounds.left + (progress * 2f - 1f) * w, bounds.top.toFloat())
-        canvas.drawRect(-w.toFloat(), 0f, 2f * w, bounds.height().toFloat(), paint)
-        canvas.restoreToCount(save)
+        canvas.withClip(bounds) {
+            translate(bounds.left + (progress * 2f - 1f) * w, bounds.top.toFloat())
+            drawRect(-w.toFloat(), 0f, 2f * w, bounds.height().toFloat(), paint)
+        }
     }
 
     override fun start() {

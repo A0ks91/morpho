@@ -1,4 +1,5 @@
 package com.morpho.compose.nativeui
+import androidx.compose.runtime.mutableFloatStateOf
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,7 +37,7 @@ private const val DRAG_THRESHOLD = 12f
 @Composable
 internal fun RenderSheet(
     spec: NativeSpec.Sheet,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     var state by remember(spec) { mutableStateOf(spec.state) }
@@ -65,7 +66,7 @@ private fun Handle(
     set: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var total by remember { mutableStateOf(0f) }
+    var total by remember { mutableFloatStateOf(0f) }
     val drag =
         rememberDraggableState { total += it }
     Box(
@@ -97,7 +98,7 @@ private fun StandardBottom(
     spec: NativeSpec.Sheet,
     state: String,
     set: (String) -> Unit,
-    m: Modifier,
+    m: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     if (state == "hidden") return
@@ -118,7 +119,7 @@ private fun StandardSide(
     spec: NativeSpec.Sheet,
     state: String,
     set: (String) -> Unit,
-    m: Modifier,
+    m: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     if (state == "hidden") return

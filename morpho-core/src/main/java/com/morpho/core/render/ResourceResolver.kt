@@ -1,4 +1,5 @@
 package com.morpho.core.render
+import androidx.core.graphics.toColorInt
 
 import android.content.Context
 import android.graphics.Color
@@ -96,7 +97,7 @@ import java.util.concurrent.ConcurrentHashMap
                     else -> hex
                 }
             return try {
-                Color.parseColor("#$expanded")
+                "#$expanded".toColorInt()
             } catch (e: Exception) {
                 Log.d("ResourceResolver", "Failed to parse color: $value", e)
                 null
@@ -146,7 +147,7 @@ import java.util.concurrent.ConcurrentHashMap
                 else -> return null
             }
         return try {
-            Color.parseColor("#$expanded")
+            "#$expanded".toColorInt()
         } catch (e: Exception) {
             null
         }

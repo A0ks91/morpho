@@ -1,4 +1,6 @@
 package com.morpho.view.adapter
+import androidx.core.view.size
+import androidx.core.graphics.drawable.toDrawable
 
 import android.content.Context
 import android.content.res.ColorStateList
@@ -28,13 +30,13 @@ import com.morpho.core.render.Attr
             },
         )
         MenuItems.populate(view.menu, blueprint, max = 5)
-        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size()) view.selectedItemId = i }
+        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.selectedItemId = i }
         // Typed-store aware readers (the handler above only sees the packed and sparse stores).
         blueprint.colorStateList(Attr.ITEM_ICON_TINT)?.let { view.itemIconTintList = it }
         blueprint.colorStateList(Attr.ITEM_TEXT_COLOR)?.let { view.itemTextColor = it }
         blueprint.colorStateList(Attr.ITEM_RIPPLE_COLOR)?.let { view.itemRippleColor = it }
         blueprint.colorStateList(Attr.ITEM_BACKGROUND)?.let {
-            view.itemBackground = android.graphics.drawable.ColorDrawable(it.defaultColor)
+            view.itemBackground = it.defaultColor.toDrawable()
         }
         blueprint.intOrNull(Attr.LABEL_VISIBILITY_MODE)?.let { view.labelVisibilityMode = it }
     }

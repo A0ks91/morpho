@@ -1,7 +1,7 @@
 package com.morpho.view.adapter
+import androidx.core.graphics.drawable.toDrawable
 
 import android.content.Context
-import android.graphics.drawable.ColorDrawable
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
@@ -19,7 +19,7 @@ import com.morpho.view.adapter.ViewPropertyApplier
         // CoordinatorLayout specific attributes
         val statusBarBackground = blueprint.getIntAttr(Attr.STATUS_BAR_BACKGROUND)
         if (statusBarBackground != 0) {
-            view.setStatusBarBackground(ColorDrawable(statusBarBackground))
+            view.setStatusBarBackground(statusBarBackground.toDrawable())
             synchronized(applied) { applied.add(view) }
         }
     }

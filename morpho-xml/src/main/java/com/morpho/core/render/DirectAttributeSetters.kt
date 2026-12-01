@@ -1,4 +1,5 @@
 package com.morpho.core.render
+import androidx.core.util.size
 
 import android.util.SparseArray
 import android.view.View
@@ -44,7 +45,7 @@ public object DirectAttributeSetters {
         view: View,
         attrs: SparseArray<Any?>,
     ) {
-        for (i in 0 until attrs.size()) {
+        for (i in 0 until attrs.size) {
             val key = attrs.keyAt(i)
             val value = attrs.valueAt(i) ?: continue
             apply(view, key, value)

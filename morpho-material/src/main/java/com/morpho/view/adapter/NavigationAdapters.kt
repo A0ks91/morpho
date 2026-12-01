@@ -1,4 +1,5 @@
 package com.morpho.view.adapter
+import androidx.core.view.size
 
 import android.content.Context
 import com.google.android.material.navigation.NavigationView
@@ -18,7 +19,7 @@ import com.morpho.core.render.Attr
     ) {
         base.applyAttributes(view, blueprint)
         MenuItems.populate(view.menu, blueprint, checkable = true)
-        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size()) view.setCheckedItem(i) }
+        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.setCheckedItem(i) }
     }
 
     override fun reset(view: NavigationView) {
@@ -37,7 +38,7 @@ import com.morpho.core.render.Attr
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         MenuItems.populate(view.menu, blueprint, max = view.maxItemCount)
-        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size()) view.selectedItemId = i }
+        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.selectedItemId = i }
         blueprint.colorStateList(Attr.ITEM_ICON_TINT)?.let { view.itemIconTintList = it }
         blueprint.colorStateList(Attr.ITEM_TEXT_COLOR)?.let { view.itemTextColor = it }
         blueprint.intOrNull(Attr.LABEL_VISIBILITY_MODE)?.let { view.labelVisibilityMode = it }

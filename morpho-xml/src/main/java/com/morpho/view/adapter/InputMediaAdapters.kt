@@ -1,4 +1,5 @@
 package com.morpho.view.adapter
+import androidx.core.net.toUri
 
 import android.content.Context
 import android.widget.AutoCompleteTextView
@@ -84,7 +85,7 @@ import java.util.Locale
         blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.getStringAttr(Attr.VIDEO_URI)?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { view.setVideoURI(android.net.Uri.parse(it.trim())) }
+        blueprint.getStringAttr(Attr.VIDEO_URI)?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { view.setVideoURI(it.trim().toUri()) }
         if (blueprint.flag(Attr.MEDIA_CONTROLLER) ==
             true
         ) {

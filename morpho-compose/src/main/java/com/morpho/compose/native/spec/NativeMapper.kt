@@ -1,4 +1,5 @@
 package com.morpho.compose.nativeui
+import androidx.core.graphics.toColorInt
 
 import com.morpho.core.parser.LayoutNode
 
@@ -1234,7 +1235,7 @@ public object NativeMapper {
         colorCache[s]?.let { return it }
         val parsed =
             try {
-                android.graphics.Color.parseColor(s)
+                s.toColorInt()
             } catch (e: IllegalArgumentException) {
                 return null
             }

@@ -1,4 +1,5 @@
 package com.morpho.core.parser
+import androidx.core.util.size
 
 import com.morpho.core.render.Attr
 
@@ -266,7 +267,7 @@ public class TypedAttributeArray(
         }
 
         public fun fromSparseArray(sparse: android.util.SparseArray<Any?>): TypedAttributeArray? {
-            val n = sparse.size()
+            val n = sparse.size
             if (n == 0) return null
             val intK = mutableListOf<Int>()
             val intV = mutableListOf<Int>()

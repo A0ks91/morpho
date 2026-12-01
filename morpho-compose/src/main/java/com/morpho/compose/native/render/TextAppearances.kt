@@ -137,8 +137,8 @@ internal fun rememberAppearanceStyle(raw: String?): androidx.compose.ui.text.Tex
 internal fun AppearText(
     text: String,
     appearance: String?,
-    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
     base: androidx.compose.ui.text.TextStyle? = null,
     maxLines: Int = Int.MAX_VALUE,
     bold: Boolean = false,

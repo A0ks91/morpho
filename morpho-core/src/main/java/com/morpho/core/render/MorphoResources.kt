@@ -1,4 +1,5 @@
 package com.morpho.core.render
+import android.annotation.SuppressLint
 
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -23,6 +24,8 @@ public fun interface ResourceLookup {
  * animations and styles. Colors, strings, dimensions, integers and booleans go through the
  * same lookup in [ResourceResolver].
  */
+// Name-based resource lookup is the documented fallback behind the build-time ResourceTable fast path; layouts name resources as strings.
+@SuppressLint("DiscouragedApi")
 public object MorphoResources {
     private val default =
         ResourceLookup { context, type, name ->

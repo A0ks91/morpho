@@ -1,4 +1,5 @@
 package com.morpho.view.adapter
+import android.annotation.SuppressLint
 
 import android.content.Context
 import com.google.android.material.navigationrail.NavigationRailFrameLayout
@@ -8,6 +9,8 @@ import com.google.android.material.navigationrail.NavigationRailView
  * NavigationRailView reads contentMarginTop and scrollingEnabled in its constructor but hands both to its content container,
  * whose setters are public. Setting them there does exactly what the constructor does, so no theme overlay is needed.
  */
+// Reads Material's navigation-rail defaults by resource name: there is no public API for them.
+@SuppressLint("DiscouragedApi")
 @com.morpho.annot.MorphoInternalApi public object RailContent {
     /** The container that holds the menu (and header). */
     public fun container(rail: NavigationRailView): NavigationRailFrameLayout? = (rail.menuView as? android.view.View)?.parent as? NavigationRailFrameLayout

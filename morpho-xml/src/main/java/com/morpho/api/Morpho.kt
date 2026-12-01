@@ -1,4 +1,5 @@
 package com.morpho.api
+import androidx.core.view.isNotEmpty
 
 import android.content.Context
 import android.view.View
@@ -67,7 +68,7 @@ public object Morpho {
                 ?.removePrefix(com.morpho.core.parser.IncludeResolver.STUB_TAG_PREFIX)
                 ?: return Result.failure(IllegalArgumentException("not a Morpho ViewStub"))
         val group = stub as? ViewGroup ?: return Result.failure(IllegalArgumentException("stub is not a container"))
-        if (group.childCount > 0) return Result.success(group.getChildAt(0))
+        if (group.isNotEmpty()) return Result.success(group.getChildAt(0))
         val stream =
             com.morpho.core.inflate.LayoutSources.opener
                 ?.invoke(name)

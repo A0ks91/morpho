@@ -1,4 +1,5 @@
 package com.morpho.core.inflate
+import androidx.core.util.size
 
 import android.content.Context
 import android.view.View
@@ -184,7 +185,7 @@ import com.morpho.view.adapter.ViewAdapter
     }
 
     private fun keyCapacity(bp: ViewBlueprint): Int {
-        var total = bp.attrs.size()
+        var total = bp.attrs.size
         bp.typedAttrs?.let { t ->
             total += t.intKeys.size + t.floatKeys.size + t.stringKeys.size + t.boolKeys.size
         }
@@ -198,7 +199,7 @@ import com.morpho.view.adapter.ViewAdapter
         offset: Int,
     ): Int {
         var n = offset
-        for (i in 0 until bp.attrs.size()) buf[n++] = bp.attrs.keyAt(i)
+        for (i in 0 until bp.attrs.size) buf[n++] = bp.attrs.keyAt(i)
         bp.typedAttrs?.let { t ->
             t.intKeys.forEach { buf[n++] = it }
             t.floatKeys.forEach { buf[n++] = it }

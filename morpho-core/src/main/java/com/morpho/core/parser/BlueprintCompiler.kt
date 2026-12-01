@@ -1,4 +1,5 @@
 package com.morpho.core.parser
+import androidx.core.util.size
 
 import android.util.SparseArray
 import com.morpho.core.bind.BindingDeclaration
@@ -142,7 +143,7 @@ public class BlueprintCompiler {
 
         val nodeBindings = mutableListOf<BindingDeclaration>()
 
-        val size = attrs.size()
+        val size = attrs.size
         for (i in 0 until size) {
             val key = attrs.keyAt(i)
             val value = attrs.valueAt(i)

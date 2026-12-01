@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- build.gradle.kts keeps a literal Material coordinate on purpose: -Pmorpho.materialVersion=X
+     builds and tests against another Material version (drift check), which a catalog reference cannot do. -->
+<lint>
+    <issue id="UseTomlInstead" severity="ignore" />
+</lint>

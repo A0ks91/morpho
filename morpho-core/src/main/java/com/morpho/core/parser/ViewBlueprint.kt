@@ -1,4 +1,5 @@
 package com.morpho.core.parser
+import androidx.core.util.size
 
 import android.util.SparseArray
 import com.morpho.core.lifecycle.PersistenceMode
@@ -72,7 +73,7 @@ public data class ViewBlueprint(
     public fun attrKeys(): IntArray {
         val packed = packedAttrs
         val typed = typedAttrs
-        val sparse = attrs.size()
+        val sparse = attrs.size
         val out =
             IntArray(
                 (packed?.size ?: 0) + (typed?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + sparse,
@@ -186,7 +187,7 @@ public data class ViewBlueprint(
     public fun getAttrCount(): Int =
         packedAttrs?.size
             ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
-            ?: attrs.size()
+            ?: attrs.size
 
     public fun getInteraction(eventId: Int): ActionBinding? {
         for (i in interactKeys.indices) {
@@ -232,8 +233,8 @@ public data class ViewBlueprint(
             return typedAttrs == other.typedAttrs
         }
         // Fall back to SparseArray comparison
-        val size = attrs.size()
-        if (size != other.attrs.size()) return false
+        val size = attrs.size
+        if (size != other.attrs.size) return false
         for (i in 0 until size) {
             val key = attrs.keyAt(i)
             val value = attrs.valueAt(i)
@@ -260,7 +261,7 @@ public data class ViewBlueprint(
         } else if (typedAttrs != null) {
             result = 31 * result + typedAttrs.hashCode()
         } else {
-            val size = attrs.size()
+            val size = attrs.size
             for (i in 0 until size) {
                 result = 31 * result + attrs.keyAt(i)
                 val value = attrs.valueAt(i)

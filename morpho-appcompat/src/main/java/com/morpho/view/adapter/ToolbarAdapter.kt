@@ -1,4 +1,5 @@
 package com.morpho.view.adapter
+import androidx.core.view.isNotEmpty
 
 import android.content.Context
 import androidx.appcompat.widget.Toolbar
@@ -31,7 +32,7 @@ import com.morpho.view.adapter.ViewPropertyApplier
         val navigationIcon = blueprint.getIntAttr(Attr.NAVIGATION_ICON)
         if (navigationIcon != 0) view.setNavigationIcon(navigationIcon) else if (view.navigationIcon != null) view.navigationIcon = null
 
-        if (MenuItems.titles(blueprint).isEmpty() && view.menu.size() > 0) view.menu.clear()
+        if (MenuItems.titles(blueprint).isEmpty() && view.menu.isNotEmpty()) view.menu.clear()
         MenuItems.populate(view.menu, blueprint, showAsAction = true)
 
         if (blueprint.hasAttr(Attr.CONTENT_INSET_START) || blueprint.hasAttr(Attr.CONTENT_INSET_END)) {

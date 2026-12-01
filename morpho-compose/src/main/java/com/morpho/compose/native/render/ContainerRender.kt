@@ -32,7 +32,7 @@ import androidx.compose.ui.Modifier
 @Composable
 internal fun RenderColumn(
     spec: NativeSpec.Column,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
@@ -56,7 +56,7 @@ internal fun RenderColumn(
 @Composable
 internal fun RenderRow(
     spec: NativeSpec.Row,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
@@ -80,7 +80,7 @@ internal fun RenderRow(
 @Composable
 internal fun RenderConstraintBox(
     spec: NativeSpec.ConstraintBox,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -127,7 +127,7 @@ internal fun RenderConstraintBox(
 @Composable
 internal fun RenderItemList(
     spec: NativeSpec.ItemList,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val items = LocalMorphoLists.current[spec.listId].orEmpty()
@@ -186,7 +186,7 @@ internal fun RenderItemList(
 @Composable
 internal fun RenderHScroll(
     spec: NativeSpec.HScroll,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val st = rememberScrollState()
@@ -206,7 +206,7 @@ internal fun RenderHScroll(
 @Composable
 internal fun RenderBox(
     spec: NativeSpec.Box,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.coordinator && spec.children.any(::hasCollapsing)) {
@@ -284,7 +284,7 @@ private fun hasCollapsing(spec: NativeSpec): Boolean =
 @Composable
 internal fun RenderCollapsingToolbar(
     spec: NativeSpec.CollapsingToolbar,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val st = LocalCollapse.current
@@ -391,10 +391,10 @@ internal fun RenderCollapsingToolbar(
                 val collapsedOnly = tints["collapsed"] ?: expandedColor
                 Box(placeAt(expandedAlign, left, top, right, bottom).graphicsLayer { alpha = 1f - ft }) {
                     Column(Modifier.testTag("collapsing-title-box")) {
-                        AppearText(spec.title, spec.titleAppearance.ifEmpty { null }, expandedColor, Modifier.testTag("collapsing-title"), base = androidx.compose.ui.text.TextStyle(fontSize = (if (expandedSize > 0f) expandedSize else 28f).sp))
+                        AppearText(spec.title, spec.titleAppearance.ifEmpty { null }, Modifier.testTag("collapsing-title"), expandedColor, base = androidx.compose.ui.text.TextStyle(fontSize = (if (expandedSize > 0f) expandedSize else 28f).sp))
                         if (spec.subtitle.isNotEmpty()) {
                             androidx.compose.foundation.layout.Spacer(Modifier.height(spec.titleSpacingDp.dp))
-                            AppearText(spec.subtitle, spec.subtitleAppearance.ifEmpty { null }, expandedColor, Modifier.testTag("collapsing-subtitle"))
+                            AppearText(spec.subtitle, spec.subtitleAppearance.ifEmpty { null }, Modifier.testTag("collapsing-subtitle"), expandedColor)
                         }
                     }
                 }
@@ -408,10 +408,10 @@ internal fun RenderCollapsingToolbar(
                         contentAlignment = collapsedAlign,
                     ) {
                     Column(Modifier.padding(start = 16.dp, end = 16.dp)) {
-                        AppearText(spec.title, spec.titleCollapsedAppearance.ifEmpty { spec.titleAppearance }.ifEmpty { null }, collapsedOnly, Modifier.testTag("collapsing-title-collapsed"), base = androidx.compose.ui.text.TextStyle(fontSize = collapsedSize.sp))
+                        AppearText(spec.title, spec.titleCollapsedAppearance.ifEmpty { spec.titleAppearance }.ifEmpty { null }, Modifier.testTag("collapsing-title-collapsed"), collapsedOnly, base = androidx.compose.ui.text.TextStyle(fontSize = collapsedSize.sp))
                         if (spec.subtitle.isNotEmpty()) {
                             androidx.compose.foundation.layout.Spacer(Modifier.height(spec.titleSpacingDp.dp))
-                            AppearText(spec.subtitle, spec.subtitleCollapsedAppearance.ifEmpty { spec.subtitleAppearance }.ifEmpty { null }, collapsedOnly)
+                            AppearText(spec.subtitle, spec.subtitleCollapsedAppearance.ifEmpty { spec.subtitleAppearance }.ifEmpty { null }, color = collapsedOnly)
                         }
                     }
                     }
@@ -435,10 +435,10 @@ internal fun RenderCollapsingToolbar(
                     },
                 ) {
                     Column(Modifier.testTag("collapsing-title-box")) {
-                        AppearText(spec.title, appearance, color, Modifier.testTag("collapsing-title"), base = base)
+                        AppearText(spec.title, appearance, Modifier.testTag("collapsing-title"), color, base = base)
                         if (spec.subtitle.isNotEmpty()) {
                             androidx.compose.foundation.layout.Spacer(Modifier.height(spec.titleSpacingDp.dp))
-                            AppearText(spec.subtitle, (if (fraction >= 0.5f) spec.subtitleCollapsedAppearance.ifEmpty { spec.subtitleAppearance } else spec.subtitleAppearance).ifEmpty { null }, color, Modifier.testTag("collapsing-subtitle"))
+                            AppearText(spec.subtitle, (if (fraction >= 0.5f) spec.subtitleCollapsedAppearance.ifEmpty { spec.subtitleAppearance } else spec.subtitleAppearance).ifEmpty { null }, Modifier.testTag("collapsing-subtitle"), color)
                         }
                     }
                 }
@@ -452,7 +452,7 @@ private fun Modifier.androidx_clip(): Modifier = this.clipToBounds()
 @Composable
 internal fun RenderScroll(
     spec: NativeSpec.Scroll,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val st = rememberScrollState()
@@ -472,7 +472,7 @@ internal fun RenderScroll(
 @Composable
 internal fun RenderPager(
     spec: NativeSpec.Pager,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.pages.isEmpty()) return
@@ -487,7 +487,7 @@ internal fun RenderPager(
 @Composable
 internal fun RenderTable(
     spec: NativeSpec.Table,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -539,7 +539,7 @@ private const val INTRINSIC_HEIGHT = 100_000
 @Composable
 internal fun RenderAbsolute(
     spec: NativeSpec.Absolute,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current.density
@@ -572,7 +572,7 @@ internal fun RenderAbsolute(
 @Composable
 internal fun RenderFlipper(
     spec: NativeSpec.Flipper,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.children.isEmpty()) return
@@ -616,7 +616,7 @@ internal fun RenderFlipper(
 @Composable
 internal fun RenderGrid(
     spec: NativeSpec.Grid,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl

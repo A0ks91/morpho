@@ -1,4 +1,5 @@
 package com.morpho.core.inflate
+import androidx.core.util.isEmpty
 
 import android.content.Context
 import android.view.ContextThemeWrapper
@@ -164,7 +165,7 @@ import com.morpho.view.adapter.ViewAdapter
         val attrs = blueprint.attrs
         // Runs for every view: bail out before any lookup when there are no attributes, and use one
         // binary search on the sorted key array instead of a name lookup per attribute.
-        if (attrs.size() == 0) return context
+        if (attrs.isEmpty()) return context
         val idx = attrs.indexOfKey(themeAttrId())
         if (idx < 0) return context
         val themeRef = attrs.valueAt(idx)?.toString() ?: return context

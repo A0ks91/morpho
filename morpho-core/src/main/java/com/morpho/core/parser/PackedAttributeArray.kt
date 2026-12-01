@@ -1,4 +1,5 @@
 package com.morpho.core.parser
+import androidx.core.util.isEmpty
 
 /**
  * Packed key/value attribute storage with a 2-bit type tag embedded in the
@@ -145,7 +146,7 @@ public class PackedAttributeArray private constructor(
         @com.morpho.annot.MorphoInternalApi public fun fromSortedPairs(pairs: LongArray): PackedAttributeArray = PackedAttributeArray(pairs)
 
         public fun fromSparseArray(sparse: android.util.SparseArray<Any?>): PackedAttributeArray? {
-            if (sparse.size() == 0) return null
+            if (sparse.isEmpty()) return null
             val arr = LongArray(sparse.size())
             for (i in 0 until sparse.size()) {
                 arr[i] = packTyped(sparse.keyAt(i), sparse.valueAt(i))

@@ -1,4 +1,5 @@
 package com.morpho.core.view
+import androidx.core.view.isVisible
 
 import android.content.Context
 import android.graphics.Canvas
@@ -34,7 +35,7 @@ public class MorphoOptimizedViewGroup(
                 var sc = -1
                 for (i in childIndex + 1 until count) {
                     val sibling = getChildAt(i)
-                    if (sibling.visibility == View.VISIBLE && sibling.isTrulyOpaque) {
+                    if (sibling.isVisible && sibling.isTrulyOpaque) {
                         // Sibling is opaque, get its bounds relative to us
                         siblingRect.set(sibling.left, sibling.top, sibling.right, sibling.bottom)
                         childRect.set(child.left, child.top, child.right, child.bottom)

@@ -1,4 +1,9 @@
 package com.morpho.compose.nativeui
+import android.annotation.SuppressLint
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.core.net.toUri
+import androidx.core.view.get
 
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.foundation.layout.defaultMinSize
@@ -54,7 +59,7 @@ internal class ChipGroupState(val index: Int, val on: Boolean, val radio: Boolea
 @Composable
 internal fun RenderChip(
     spec: NativeSpec.Chip,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
     group: ChipGroupState? = null,
 ) {
@@ -148,7 +153,7 @@ internal fun RenderChip(
 @Composable
 internal fun RenderFab(
     spec: NativeSpec.Fab,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -195,7 +200,7 @@ internal fun RenderFab(
 @Composable
 internal fun RenderRadioButton(
     spec: NativeSpec.RadioButton,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     var selected by remember(spec) { mutableStateOf(spec.checked) }
@@ -210,7 +215,7 @@ private fun RadioRow(
     text: String,
     selected: Boolean,
     enabled: Boolean,
-    m: Modifier,
+    m: Modifier = Modifier,
     onSelect: () -> Unit,
 ) {
     Row(m.selectable(selected = selected, enabled = enabled, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onSelect), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -223,10 +228,10 @@ private fun RadioRow(
 @Composable
 internal fun RenderRadioGroup(
     spec: NativeSpec.RadioGroup,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    var selected by remember(spec) { mutableStateOf(spec.checked) }
+    var selected by remember(spec) { mutableIntStateOf(spec.checked) }
     val options: @Composable () -> Unit = {
         spec.options.forEachIndexed { i, option ->
             RadioRow(option.text, i == selected, option.enabled, Modifier) {
@@ -242,7 +247,7 @@ internal fun RenderRadioGroup(
 @Composable
 internal fun RenderChipGroup(
     spec: NativeSpec.ChipGroup,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     var checked by remember(spec) { mutableStateOf(spec.checked) }
@@ -316,7 +321,7 @@ private fun WrappingRow(
 @Composable
 internal fun RenderButton(
     spec: NativeSpec.Button,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -370,7 +375,7 @@ internal fun RenderButton(
 @Composable
 internal fun RenderTextField(
     spec: NativeSpec.TextField,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     var value by remember(spec) { mutableStateOf(spec.text) }
@@ -390,10 +395,10 @@ internal fun RenderTextField(
                 androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
                     val msg = spec.error ?: spec.helper
                     val msgColor = if (spec.error != null) t["errorText"] else t["helperText"]
-                    if (msg != null) AppearText(msg, spec.appearances[if (spec.error != null) "error" else "helper"], msgColor ?: androidx.compose.ui.graphics.Color.Unspecified, Modifier.weight(1f).let { if (spec.error != null && spec.errorLabel.isNotEmpty()) it.semantics { contentDescription = spec.errorLabel } else it })
+                    if (msg != null) AppearText(msg, spec.appearances[if (spec.error != null) "error" else "helper"], Modifier.weight(1f).let { if (spec.error != null && spec.errorLabel.isNotEmpty()) it.semantics { contentDescription = spec.errorLabel } else it }, msgColor ?: androidx.compose.ui.graphics.Color.Unspecified)
                     if (spec.counterMax > 0) {
                         if (msg == null) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                        AppearText("${value.length} / ${spec.counterMax}", spec.appearances["counter"], t["counter"] ?: androidx.compose.ui.graphics.Color.Unspecified)
+                        AppearText("${value.length} / ${spec.counterMax}", spec.appearances["counter"], color = t["counter"] ?: androidx.compose.ui.graphics.Color.Unspecified)
                     }
                 }
             }
@@ -473,8 +478,8 @@ internal fun RenderTextField(
             placeholder = placeholder,
             supportingText = supporting,
             isError = spec.error != null,
-            prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
-            suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
+            prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], color = t["prefix"] ?: u) } },
+            suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], color = t["suffix"] ?: u) } },
             leadingIcon = leading,
             trailingIcon = trailing,
             enabled = spec.enabled,
@@ -521,7 +526,7 @@ internal fun RenderTextField(
         val labelSlot = if (noHintAnim) null else label
         val placeholderSlot =
             if (noHintAnim) {
-                if (!floated) spec.hint.let { h -> { AppearText(h, spec.appearances["hint"], hint, maxLines = hintLines) } } else placeholder
+                if (!floated) spec.hint.let { h -> { AppearText(h, spec.appearances["hint"], color = hint, maxLines = hintLines) } } else placeholder
             } else {
                 placeholder
             }
@@ -555,8 +560,8 @@ internal fun RenderTextField(
                         placeholder = placeholderSlot,
                         leadingIcon = leading,
                         trailingIcon = trailing,
-                        prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
-                        suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
+                        prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], color = t["prefix"] ?: u) } },
+                        suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], color = t["suffix"] ?: u) } },
                         supportingText = supporting,
                         colors = colors,
                         container = {
@@ -593,7 +598,7 @@ internal fun RenderTextField(
                         AppearText(
                             spec.hint,
                             spec.appearances["hint"],
-                            capColor,
+                            color = capColor,
                             base = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(lineHeight = 12.sp),
                             maxLines = hintLines,
                         )
@@ -612,8 +617,8 @@ internal fun RenderTextField(
             placeholder = placeholder,
             supportingText = supporting,
             isError = spec.error != null,
-            prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
-            suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
+            prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], color = t["prefix"] ?: u) } },
+            suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], color = t["suffix"] ?: u) } },
             leadingIcon = leading,
             trailingIcon = trailing,
             enabled = spec.enabled,
@@ -713,7 +718,7 @@ private fun FieldIcon(
 @Composable
 internal fun RenderCheckBox(
     spec: NativeSpec.CheckBox,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -744,7 +749,7 @@ internal fun RenderCheckBox(
 @Composable
 internal fun RenderSwitch(
     spec: NativeSpec.Switch,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     Row(m, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -838,7 +843,7 @@ private fun SwitchWithTrackText(
         Box(
             Modifier
                 .align(androidx.compose.ui.Alignment.CenterStart)
-                .offset(x = thumbX)
+                .offset { androidx.compose.ui.unit.IntOffset(thumbX.roundToPx(), 0) }
                 .size(24.dp)
                 .shadow(1.dp, androidx.compose.foundation.shape.CircleShape)
                 .background(thumbColor, androidx.compose.foundation.shape.CircleShape),
@@ -850,11 +855,11 @@ private fun SwitchWithTrackText(
 @Composable
 internal fun RenderSlider(
     spec: NativeSpec.Slider,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     run {
-        var value by remember(spec) { mutableStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
+        var value by remember(spec) { mutableFloatStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
         val tintMap = rememberTints(spec.tints)
         val colors = sliderColors(tintMap)
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -899,7 +904,7 @@ internal fun RenderSlider(
 @Composable
 internal fun RenderRangeSlider(
     spec: NativeSpec.RangeSlider,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     var range by remember(spec) { mutableStateOf(spec.start..spec.end) }
@@ -1162,11 +1167,13 @@ private fun sliderColors(t: Map<String, androidx.compose.ui.graphics.Color>): an
     )
 }
 
+// Morpho sets the locale from a layout attribute only to drive the picker's first day of week; no language packs are downloaded.
+@SuppressLint("AppBundleLocaleChanges")
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RenderPicker(
     spec: NativeSpec.Picker,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     when (spec.kind) {
@@ -1219,7 +1226,7 @@ internal fun RenderPicker(
 @Composable
 internal fun RenderSnack(
     spec: NativeSpec.Snack,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     androidx.compose.material3.Snackbar(
@@ -1234,7 +1241,7 @@ internal fun RenderSnack(
 @Composable
 internal fun RenderMedia(
     spec: NativeSpec.Media,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     androidx.compose.ui.viewinterop.AndroidView(
         factory = { ctx ->
@@ -1244,7 +1251,7 @@ internal fun RenderMedia(
                 NativeSpec.MediaKind.VIDEO ->
                     android.widget.VideoView(ctx).apply {
                         // Same rule as the View path: web, app resources and assets only.
-                        spec.uri?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { setVideoURI(android.net.Uri.parse(it.trim())) }
+                        spec.uri?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { setVideoURI(it.trim().toUri()) }
                         if (spec.controller) setMediaController(android.widget.MediaController(ctx).also { it.setAnchorView(this) })
                         if (spec.loop || spec.autoplay) {
                             setOnPreparedListener { mp ->
@@ -1263,7 +1270,7 @@ internal fun RenderMedia(
 @Composable
 internal fun RenderNumberWheel(
     spec: NativeSpec.Picker,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     val count = spec.max - spec.min + 1
@@ -1281,6 +1288,7 @@ internal fun RenderNumberWheel(
             }
         }
     }
+    val firstVisible by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { state.firstVisibleItemIndex } }
     androidx.compose.foundation.lazy.LazyColumn(
         state = state,
         flingBehavior = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(state),
@@ -1289,7 +1297,7 @@ internal fun RenderNumberWheel(
         modifier = m.height(rowHeight * 3).width(72.dp).testTag("number-wheel"),
     ) {
         items(count) { i ->
-            val selected = state.firstVisibleItemIndex == i
+            val selected = firstVisible == i
             androidx.compose.foundation.layout.Box(
                 Modifier.height(rowHeight).fillMaxWidth().clickable { scope.launch { state.animateScrollToItem(i) } },
                 contentAlignment = androidx.compose.ui.Alignment.Center,
@@ -1315,10 +1323,10 @@ internal fun RenderNumberWheel(
 @Composable
 internal fun RenderRail(
     spec: NativeSpec.Rail,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    var selected by remember(spec) { mutableStateOf(spec.selected) }
+    var selected by remember(spec) { mutableIntStateOf(spec.selected) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // Titles and icons from the menu resource when there is one; otherwise the plain label list.
     val entries =
@@ -1330,11 +1338,11 @@ internal fun RenderRail(
                 val menu = android.widget.PopupMenu(ctx, android.view.View(ctx)).menu
                 android.view.MenuInflater(ctx).inflate(id, menu)
                 (0 until menu.size()).map { i ->
-                    val item = menu.getItem(i)
+                    val item = menu[i]
                     item.title.toString() to item.icon?.let { d ->
                         val w = d.intrinsicWidth.takeIf { it > 0 } ?: 48
                         val h = d.intrinsicHeight.takeIf { it > 0 } ?: 48
-                        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                        val bmp = androidx.core.graphics.createBitmap(w, h)
                         d.setBounds(0, 0, w, h)
                         d.draw(android.graphics.Canvas(bmp))
                         bmp.asImageBitmap()
@@ -1501,10 +1509,10 @@ internal fun RenderRail(
 @Composable
 internal fun RenderDropdown(
     spec: NativeSpec.Dropdown,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    var selected by remember(spec) { mutableStateOf(spec.selected) }
+    var selected by remember(spec) { mutableIntStateOf(spec.selected) }
     var open by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box(m) {
         val active = spec.enabled && spec.entries.isNotEmpty()
@@ -1563,10 +1571,10 @@ private fun Modifier.androidxSelected(on: Boolean): Modifier = semantics { selec
 @Composable
 internal fun RenderRating(
     spec: NativeSpec.Rating,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    var value by remember(spec) { mutableStateOf(spec.rating) }
+    var value by remember(spec) { mutableFloatStateOf(spec.rating) }
     // stepSize 0.5 (or finer) lets a tap on the left half of a star give a half star, like Android's RatingBar.
     val halves = spec.step > 0f && spec.step <= 0.5f
     fun pick(v: Float) {
@@ -1613,11 +1621,11 @@ private fun RatingStar(
 @Composable
 internal fun RenderTabs(
     spec: NativeSpec.Tabs,
-    m: Modifier,
+    m: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
     if (spec.tabs.isEmpty()) return
-    var selected by remember(spec) { mutableStateOf(spec.selected) }
+    var selected by remember(spec) { mutableIntStateOf(spec.selected) }
     var selectedSet by remember(spec) { mutableStateOf(setOf(spec.selected)) }
     fun isOn(i: Int) = if (spec.multiSelect) i in selectedSet else i == selected
     fun tap(i: Int) {
@@ -1718,7 +1726,7 @@ internal fun RenderTabs(
 @Composable
 internal fun RenderDivider(
     spec: NativeSpec.Divider,
-    m: Modifier,
+    m: Modifier = Modifier,
 ) {
     androidx.compose.material3.HorizontalDivider(
         modifier = m,

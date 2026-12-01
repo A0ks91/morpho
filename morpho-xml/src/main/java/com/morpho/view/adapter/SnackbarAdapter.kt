@@ -1,4 +1,5 @@
 package com.morpho.view.adapter
+import androidx.core.graphics.toColorInt
 
 import android.content.Context
 import android.graphics.Color
@@ -21,7 +22,7 @@ import com.morpho.core.render.Attr
         }
     public val action: TextView =
         TextView(context).apply {
-            setTextColor(Color.parseColor("#BB86FC"))
+            setTextColor("#BB86FC".toColorInt())
             textSize = 14f
             visibility = GONE
             setPadding(32, 0, 0, 0)
@@ -86,7 +87,7 @@ import com.morpho.core.render.Attr
         super.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         background =
             GradientDrawable().apply {
-                setColor(Color.parseColor("#323232"))
+                setColor("#323232".toColorInt())
                 cornerRadius = 12f
             }
     }

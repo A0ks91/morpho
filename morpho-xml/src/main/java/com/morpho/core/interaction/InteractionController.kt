@@ -1,4 +1,5 @@
 package com.morpho.core.interaction
+import android.annotation.SuppressLint
 
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -333,6 +334,8 @@ import com.morpho.core.view.ViewHooks
             }
 
         /** One touch listener serving both onTouch (raw stream) and onDoubleClick (gesture). */
+        // Observe-only: onTouch returns false so clicks, scrolls and long presses keep working; performClick does not apply.
+        @SuppressLint("ClickableViewAccessibility")
         private class TouchHub(
             view: View,
         ) : View.OnTouchListener {

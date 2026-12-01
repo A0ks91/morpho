@@ -1,4 +1,5 @@
 package com.morpho.compose.nativeui
+import android.annotation.SuppressLint
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -24,6 +25,8 @@ import androidx.compose.ui.unit.dp
  * example as the `placeholder` of MorphoComposableLazy. The sweep is one animated float read only while drawing, so it does not
  * recompose its parent.
  */
+// Public API: the default modifier carries the placeholder's shape (full width, 96dp tall), which is the point of the component.
+@SuppressLint("ModifierParameter")
 @Composable
 public fun MorphoShimmerPlaceholder(
     modifier: Modifier = Modifier.fillMaxWidth().height(96.dp),

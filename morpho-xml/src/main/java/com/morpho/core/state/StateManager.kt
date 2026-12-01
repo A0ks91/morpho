@@ -1,4 +1,6 @@
 package com.morpho.core.state
+import androidx.core.util.isEmpty
+import androidx.core.util.size
 
 import android.content.Context
 import android.util.SparseArray
@@ -39,7 +41,7 @@ public object StateManager {
     ) {
         val scopeStore = memoryStore.getOrPut(scope) { SparseArray() }
         synchronized(scopeStore) {
-            if (scopeStore.size() == 0) {
+            if (scopeStore.isEmpty()) {
                 StateSyncEngine.readFromDisk(context, scope)?.let { diskMap ->
                     diskMap.forEach { (idKey, state) ->
                         val idInt = idKey.toIntOrNull() ?: return@forEach
@@ -94,7 +96,7 @@ public object StateManager {
         reuse: HashMap<String, ViewState>,
     ) {
         reuse.clear()
-        for (i in 0 until store.size()) {
+        for (i in 0 until store.size) {
             reuse[store.keyAt(i).toString()] = store.valueAt(i)
         }
     }
