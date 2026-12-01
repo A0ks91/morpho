@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Compose: MaterialCheckBox errorShown and errorAccessibilityLabel; hintAnimationEnabled=false on TextInputLayout draws the hint as an instant caption on the outline box.
 Compose: Material card cardCheckable, checked stroke, cardRippleColor, cardMaxElevation, cardUseCompatPadding, cardPreventCornerOverlap.
 Compose: android:itemAnimator on lists - items animate on add/remove/move (animateItem); @null disables.
 Compose: BottomAppBar fabCradleRoundedCornerRadius (rounded cradle shoulders) and fabAnimationMode (slide/scale cradle animation).

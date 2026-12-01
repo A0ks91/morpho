@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -123,6 +126,80 @@ class ComposeControlPixelTest {
     @Test fun textInputLayoutPaintsItsHintAndOutline() {
         show("""{"type":"TextInputLayout","attributes":{"hint":"Email"},"children":[{"type":"TextInputEditText","attributes":{"text":"a"}}]}""", 300)
         assertTrue("a text field paints its container", painted(bitmap(), 0, 0, 300, 100) > 200)
+    }
+
+    private var lastThemeColour: Int = 0
+
+    private fun showWithThemeError(json: String) {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent {
+            lastThemeColour = androidx.compose.material3.MaterialTheme.colorScheme.error.toArgb()
+            Box(Modifier.size(100.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test fun errorCheckBoxDrawsItsBoxInTheThemeErrorColour() {
+        showWithThemeError("""{"type":"MaterialCheckBox","attributes":{"text":"x","errorShown":"true","checked":"true"}}""")
+        val b = bitmap()
+        var painted = 0
+        for (y in 18..30) for (x in 18..30) if (b.getPixel(x, y) == lastThemeColour) painted++
+        assertTrue("an error checkbox fills its box with the theme error colour (got $painted of 169)", painted > 100)
+    }
+
+    @Test fun errorCheckBoxKeepsAPlainButtonTint() {
+        // A uniform buttonTint has no error state entry, so it wins over the error colour, like on a real MaterialCheckBox.
+        show("""{"type":"MaterialCheckBox","attributes":{"text":"x","errorShown":"true","checked":"true","buttonTint":"#00FF00"}}""")
+        val b = bitmap()
+        var green = 0
+        for (y in 18..30) for (x in 18..30) if (b.getPixel(x, y) == AColor.GREEN) green++ // the white check stroke covers a few pixels
+        assertTrue("a plain buttonTint wins over the error colour (got $green of 169)", green > 100)
+    }
+
+    @Test fun errorCheckBoxAnnouncesItsAccessibilityLabel() {
+        show("""{"type":"MaterialCheckBox","attributes":{"text":"x","errorShown":"true","errorAccessibilityLabel":"invalid date"}}""")
+        rule.onNodeWithContentDescription("invalid date", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun hintWithoutAnimationStaysInsideWhileEmpty() {
+        show("""{"type":"TextInputLayout","attributes":{"hint":"Email","hintAnimationEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""", 300)
+        rule.onNodeWithTag("hint-caption", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText("Email", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun hintWithoutAnimationFloatsACaptionOnTheBorderWhenFilled() {
+        show("""{"type":"TextInputLayout","attributes":{"hint":"Email","hintAnimationEnabled":"false"},"children":[{"type":"TextInputEditText","attributes":{"text":"a"}}]}""", 300)
+        rule.onNodeWithTag("hint-caption", useUnmergedTree = true).assertExists()
+        val cap = rule.onNodeWithTag("hint-caption", useUnmergedTree = true).getBoundsInRoot()
+        val b = bitmap()
+        val bg = b.getPixel(250, 95) // clear of the field
+        val borderRow = (0..40).firstOrNull { y -> b.getPixel(250, y) != bg } ?: -1
+        assertTrue("the outline top border is drawn (row $borderRow)", borderRow >= 0)
+        val centre = ((cap.top + cap.bottom) / 2).value // density is 1, so dp and px match
+        assertEquals("the caption straddles the top border", borderRow.toDouble(), centre.toDouble(), 3.0)
+    }
+
+    @Test fun hintCaptionSpaceMatchesTextInputLayout() {
+        val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val density = base.resources.displayMetrics.density
+        val ctx = android.view.ContextThemeWrapper(base, com.morpho.R.style.MorphoTestMaterial)
+        val real = com.google.android.material.textfield.TextInputLayout(ctx)
+        real.setBoxBackgroundMode(com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE)
+        real.hint = "Email"
+        val et = com.google.android.material.textfield.TextInputEditText(ctx)
+        et.setText("a")
+        real.addView(et)
+        real.measure(android.view.View.MeasureSpec.makeMeasureSpec(300, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.UNSPECIFIED)
+        real.layout(0, 0, real.measuredWidth, real.measuredHeight)
+        // The room a real TextInputLayout leaves above the box for the collapsed hint (half the label height, as the
+        // input frame's top margin); the renderer must leave the same room over the field.
+        val frame = et.parent as android.view.View
+        show("""{"type":"TextInputLayout","attributes":{"hint":"Email","hintAnimationEnabled":"false"},"children":[{"type":"TextInputEditText","attributes":{"text":"a"}}]}""", 300)
+        val b = bitmap()
+        val bg = b.getPixel(250, 95)
+        val borderRow = (0..40).firstOrNull { y -> b.getPixel(250, y) != bg } ?: -1
+        assertTrue(borderRow >= 0)
+        assertEquals("room above the box follows TextInputLayout", (frame.top + et.top) / density, borderRow.toFloat(), 2.5f)
     }
 
     @Test fun spinnerPaintsItsValueArrowAndUnderline() {

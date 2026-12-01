@@ -247,6 +247,8 @@ public sealed interface NativeSpec {
         val strokeWidthFocusedDp: Float = 0f,
         /** `hintMaxLines`: most lines the floating hint may take; 0 = no limit. */
         val hintMaxLines: Int = 0,
+        /** `hintAnimationEnabled`; false switches the hint between its inside and floating positions instantly (a hand-drawn caption on the outline box; the filled box keeps the Compose label). */
+        val hintAnimation: Boolean = true,
         /** `startIconTintMode`, `endIconTintMode`, `errorIconTintMode`, `passwordToggleTintMode` by icon role; empty = src_in. */
         val tintModes: Map<String, String> = emptyMap(),
     ) : NativeSpec
@@ -310,6 +312,10 @@ public sealed interface NativeSpec {
         val enabled: Boolean = true,
         /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
         val tints: Map<String, String> = emptyMap(),
+        /** MaterialCheckBox `errorShown`: draw the box in the theme error colour (a plain buttonTint wins, like a uniform ColorStateList). */
+        val errorShown: Boolean = false,
+        /** MaterialCheckBox `errorAccessibilityLabel`: announced while the error is shown. */
+        val errorLabel: String = "",
     ) : NativeSpec
 
     public data class Switch(

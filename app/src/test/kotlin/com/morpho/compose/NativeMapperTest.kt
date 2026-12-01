@@ -190,6 +190,22 @@ class NativeMapperTest {
         assertEquals(2f, st.elevationDp, 0.01f)
     }
 
+    @Test fun checkBoxErrorShownAndAccessibilityLabelMap() {
+        val cb = map("""{"type":"MaterialCheckBox","attributes":{"text":"x","errorShown":"true","errorAccessibilityLabel":"invalid date"}}""") as NativeSpec.CheckBox
+        assertTrue(cb.errorShown)
+        assertEquals("invalid date", cb.errorLabel)
+        val plain = map("""{"type":"CheckBox","attributes":{"text":"x"}}""") as NativeSpec.CheckBox
+        assertEquals(false, plain.errorShown)
+        assertEquals("", plain.errorLabel)
+    }
+
+    @Test fun hintAnimationEnabledMapsAndDefaultsToTrue() {
+        val off = map("""{"type":"TextInputLayout","attributes":{"hint":"Email","hintAnimationEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""") as NativeSpec.TextField
+        assertEquals(false, off.hintAnimation)
+        val unset = map("""{"type":"TextInputLayout","attributes":{"hint":"Email"},"children":[{"type":"TextInputEditText"}]}""") as NativeSpec.TextField
+        assertTrue(unset.hintAnimation)
+    }
+
     @Test fun cardCompatPaddingMatchesMaterialCardView() {
         val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val density = base.resources.displayMetrics.density

@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -40,6 +41,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
@@ -493,9 +495,12 @@ internal fun RenderTextField(
                 ),
             modifier = m,
         )
-    } else if (spec.strokeWidthDp > 0f || spec.strokeWidthFocusedDp > 0f) {
+    } else if (spec.strokeWidthDp > 0f || spec.strokeWidthFocusedDp > 0f || (spec.hint != null && !spec.hintAnimation)) {
         // Material's OutlinedTextField has no stroke width setting, so the same field is put together from its parts
         // with the border thicknesses passed to the container.
+        // hintAnimationEnabled=false joins this path too: the Compose label animation has no switch, so the hint is
+        // drawn by hand - an inside hint that jumps to a floating caption the moment the field gains focus or text.
+        val noHintAnim = spec.hint != null && !spec.hintAnimation
         val colors =
             if (plain) {
                 androidx.compose.material3.OutlinedTextFieldDefaults.colors()
@@ -510,48 +515,94 @@ internal fun RenderTextField(
                 )
             }
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val focused by source.collectIsFocusedAsState()
+        // With the animation off the hint has two still positions: inside while empty and unfocused, floating otherwise.
+        val floated = focused || value.isNotEmpty()
+        val labelSlot = if (noHintAnim) null else label
+        val placeholderSlot =
+            if (noHintAnim) {
+                if (!floated) spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"], hint, maxLines = hintLines) } } else placeholder
+            } else {
+                placeholder
+            }
         val boxShape = shape ?: androidx.compose.material3.OutlinedTextFieldDefaults.shape
         val isError = spec.error != null
         val unfocusedW = (if (spec.strokeWidthDp > 0f) spec.strokeWidthDp else 1f).dp
         val focusedW = (if (spec.strokeWidthFocusedDp > 0f) spec.strokeWidthFocusedDp else 2f).dp
-        androidx.compose.foundation.text.BasicTextField(
-            value = value,
-            onValueChange = onChange,
-            modifier = m.defaultMinSize(minWidth = androidx.compose.material3.OutlinedTextFieldDefaults.MinWidth, minHeight = androidx.compose.material3.OutlinedTextFieldDefaults.MinHeight),
-            enabled = spec.enabled,
-            textStyle = fieldStyle.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
-            keyboardOptions = keyboard,
-            singleLine = spec.singleLine,
-            maxLines = maxLines,
-            visualTransformation = visual,
-            interactionSource = source,
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(if (spec.error != null && t["errorCursor"] != null) t["errorCursor"]!! else if (t["cursor"] != null) t["cursor"]!! else androidx.compose.material3.MaterialTheme.colorScheme.primary),
-            decorationBox = { inner ->
-                androidx.compose.material3.OutlinedTextFieldDefaults.DecorationBox(
-                    value = value,
-                    innerTextField = inner,
-                    enabled = spec.enabled,
-                    singleLine = spec.singleLine,
-                    visualTransformation = visual,
-                    interactionSource = source,
-                    isError = isError,
-                    label = label,
-                    placeholder = placeholder,
-                    leadingIcon = leading,
-                    trailingIcon = trailing,
-                    prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
-                    suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
-                    supportingText = supporting,
-                    colors = colors,
-                    container = {
-                        androidx.compose.material3.OutlinedTextFieldDefaults.Container(
-                            enabled = spec.enabled, isError = isError, interactionSource = source, colors = colors, shape = boxShape,
-                            focusedBorderThickness = focusedW, unfocusedBorderThickness = unfocusedW,
+        val fieldCore: @Composable (androidx.compose.ui.Modifier) -> Unit = { fm ->
+            androidx.compose.foundation.text.BasicTextField(
+                value = value,
+                onValueChange = onChange,
+                modifier = fm.defaultMinSize(minWidth = androidx.compose.material3.OutlinedTextFieldDefaults.MinWidth, minHeight = androidx.compose.material3.OutlinedTextFieldDefaults.MinHeight),
+                enabled = spec.enabled,
+                textStyle = fieldStyle.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
+                keyboardOptions = keyboard,
+                singleLine = spec.singleLine,
+                maxLines = maxLines,
+                visualTransformation = visual,
+                interactionSource = source,
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(if (spec.error != null && t["errorCursor"] != null) t["errorCursor"]!! else if (t["cursor"] != null) t["cursor"]!! else androidx.compose.material3.MaterialTheme.colorScheme.primary),
+                decorationBox = { inner ->
+                    androidx.compose.material3.OutlinedTextFieldDefaults.DecorationBox(
+                        value = value,
+                        innerTextField = inner,
+                        enabled = spec.enabled,
+                        singleLine = spec.singleLine,
+                        visualTransformation = visual,
+                        interactionSource = source,
+                        isError = isError,
+                        label = labelSlot,
+                        placeholder = placeholderSlot,
+                        leadingIcon = leading,
+                        trailingIcon = trailing,
+                        prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], t["prefix"] ?: u) } },
+                        suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], t["suffix"] ?: u) } },
+                        supportingText = supporting,
+                        colors = colors,
+                        container = {
+                            androidx.compose.material3.OutlinedTextFieldDefaults.Container(
+                                enabled = spec.enabled, isError = isError, interactionSource = source, colors = colors, shape = boxShape,
+                                focusedBorderThickness = focusedW, unfocusedBorderThickness = unfocusedW,
+                            )
+                        },
+                    )
+                },
+            )
+        }
+        if (noHintAnim) {
+            // The floating caption straddles the top border over a surface-coloured notch mask, like TextInputLayout's cutout.
+            val capColor =
+                when {
+                    spec.error != null -> androidx.compose.material3.MaterialTheme.colorScheme.error
+                    hint.isSpecified -> hint
+                    focused -> androidx.compose.material3.MaterialTheme.colorScheme.primary
+                    else -> androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            // A real TextInputLayout leaves half the collapsed label's height above the box (measured: ~5dp for the
+            // 12sp label); 6dp here keeps the room and the straddle within a pixel of the real view.
+            androidx.compose.foundation.layout.Box(m.padding(top = 6.dp)) {
+                fieldCore(Modifier)
+                if (floated) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.align(androidx.compose.ui.Alignment.TopStart).offset(y = (-6).dp)
+                            .padding(start = 12.dp)
+                            .background(androidx.compose.material3.MaterialTheme.colorScheme.surface)
+                            .padding(horizontal = 4.dp)
+                            .testTag("hint-caption"),
+                    ) {
+                        AppearText(
+                            spec.hint!!,
+                            spec.appearances["hint"],
+                            capColor,
+                            base = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(lineHeight = 12.sp),
+                            maxLines = hintLines,
                         )
-                    },
-                )
-            },
-        )
+                    }
+                }
+            }
+        } else {
+            fieldCore(m)
+        }
     } else {
         androidx.compose.material3.OutlinedTextField(
             value = value,
@@ -669,8 +720,16 @@ internal fun RenderCheckBox(
         // The spec value is the initial state; the user owns it after the first toggle.
         var checked by remember(spec) { mutableStateOf(spec.checked) }
         val t = rememberTints(spec.tints)
+        // MaterialCheckBox errorShown puts the error state on the box drawable; a uniform buttonTint has no error entry and wins over it.
+        val err = spec.errorShown && t["checked"] == null
+        val errColor = if (err) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
         androidx.compose.material3.Checkbox(
-            colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = t["checked"] ?: androidx.compose.ui.graphics.Color.Unspecified),
+            colors =
+                androidx.compose.material3.CheckboxDefaults.colors(
+                    checkedColor = if (err) errColor else t["checked"] ?: androidx.compose.ui.graphics.Color.Unspecified,
+                    uncheckedColor = errColor,
+                ),
+            modifier = if (spec.errorShown && spec.errorLabel.isNotEmpty()) Modifier.semantics { contentDescription = spec.errorLabel } else Modifier,
             enabled = spec.enabled,
             checked = checked,
             onCheckedChange = {

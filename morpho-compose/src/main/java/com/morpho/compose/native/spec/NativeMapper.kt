@@ -673,6 +673,8 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                     tints = tints(a, "buttonTint" to "checked"),
+                    errorShown = flag(a["errorShown"]),
+                    errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
                 )
             "Switch", "SwitchCompat", "MaterialSwitch", "SwitchMaterial", "ToggleButton", "AppCompatToggleButton" ->
                 NativeSpec.Switch(
@@ -938,6 +940,7 @@ public object NativeMapper {
                     errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
                     clearText = a["endIconMode"]?.toString() == "clear_text",
                     hintMaxLines = dp(a["hintMaxLines"]).toInt().coerceAtLeast(0),
+                    hintAnimation = !a.containsKey("hintAnimationEnabled") || flag(a["hintAnimationEnabled"]),
                     tintModes = tintModes(a, "startIconTintMode" to "icon", "endIconTintMode" to "icon", "errorIconTintMode" to "errorIcon", "passwordToggleTintMode" to "passwordToggle"),
                     tints =
                         tints(
