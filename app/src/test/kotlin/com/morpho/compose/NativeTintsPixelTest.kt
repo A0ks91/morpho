@@ -435,6 +435,17 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertEquals(50f, (b.bottom - b.top).value, 2f)
     }
 
+    @Test fun toolbarTitleMaxLinesCapsTheTitleHeight() {
+        fun heightFor(extra: String): Float {
+            val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"MaterialToolbar","attributes":{"title":"A very long toolbar title that has to wrap across several lines of text here"$extra}}}""".byteInputStream())
+            rule.setContent { Box(Modifier.width(120.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+            rule.waitForIdle()
+            return rule.onNodeWithTag("appbar-title").getBoundsInRoot().let { (it.bottom - it.top).value }
+        }
+        val capped = heightFor(",\"titleMaxLines\":\"1\"")
+        assertTrue("capped $capped", capped in 1f..40f)
+    }
+
     @Test fun focusableInTouchModeMovesFocusOnTap() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
             {"type":"TextView","attributes":{"text":"one","focusable":"true","focusableInTouchMode":"true"}},

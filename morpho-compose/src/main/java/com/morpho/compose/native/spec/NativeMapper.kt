@@ -951,6 +951,7 @@ public object NativeMapper {
                     tints = tints(a, "titleTextColor" to "title", "subtitleTextColor" to "subtitle"),
                     appearances = mapOf("title" to "titleTextAppearance", "subtitle" to "subtitleTextAppearance").mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     titleCentered = flag("titleCentered"),
+                    titleMaxLines = dp(a["titleMaxLines"]).toInt().coerceAtLeast(0),
                     subtitleCentered = flag("subtitleCentered"),
                     fabAlignment = if (node.type == "BottomAppBar") a["fabAlignmentMode"]?.toString()?.trim()?.lowercase()?.let { if (it == "1" || it == "end") "end" else if (it == "0" || it == "center") "center" else "" }.orEmpty() else "",
                     fabEndMarginDp = if (a["fabAlignmentModeEndMargin"] == null) -1f else dp(a["fabAlignmentModeEndMargin"]),

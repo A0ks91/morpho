@@ -831,6 +831,8 @@ public sealed interface NativeSpec {
         val appearances: Map<String, String> = emptyMap(),
         val titleCentered: Boolean = false,
         val subtitleCentered: Boolean = false,
+        /** `titleMaxLines`: the title is cut with an ellipsis after this many lines (0 = no cap). */
+        val titleMaxLines: Int = 0,
         /** `titleMarginStart/End/Top/Bottom` and `contentInsetStart/End/Left/Right` in dp; -1 = not set (the bar's own spacing). */
         val titleMarginDp: Insets4 = Insets4(),
         val contentInsetDp: Insets4 = Insets4(),

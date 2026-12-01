@@ -255,7 +255,7 @@ internal fun RenderAppBar(
             ) {
                 val unset = androidx.compose.ui.graphics.Color.Unspecified
                 if (spec.title.isNotEmpty()) {
-                    AppearText(spec.title, spec.appearances["title"], color = t["title"] ?: unset, base = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                    AppearText(spec.title, spec.appearances["title"], Modifier.testTag("appbar-title"), color = t["title"] ?: unset, base = androidx.compose.material3.MaterialTheme.typography.titleLarge, maxLines = if (spec.titleMaxLines > 0) spec.titleMaxLines else Int.MAX_VALUE)
                 }
                 spec.subtitle?.let {
                     AppearText(

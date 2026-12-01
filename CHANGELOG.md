@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Toolbar titleMaxLines
 ImageView adjustViewBounds
 MaterialDivider dividerInsetStart and dividerInsetEnd
 LinearLayout showDividers, divider colour and dividerPadding
