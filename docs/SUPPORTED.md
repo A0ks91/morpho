@@ -60,7 +60,9 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 - Focused-state backgrounds apply only to a focusable view. That is how Android's own state lists behave, so the Views and Compose paths agree; set `focusable` to get the focused look.
 - `isScrollContainer` reads true only while a view is attached to a window (Android sets the flag on attach), so a pooled view that was never attached is restored to false.
 
-### Impossible without reflection (checked against vendor code)
+### Handled by Morpho's own logic where the vendor gives no setter
+
+Nothing is left on the impossible list. Progress indicator delays and the AutoComplete popup are built in Morpho (see their sections).
 
 - Most text appearances (NavigationView, TextInputLayout, CollapsingToolbarLayout, Toolbar): no public getter, so the original cannot be read back. Handled instead by restoring the widget's default style on reset.
 
