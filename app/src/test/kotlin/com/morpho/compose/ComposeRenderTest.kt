@@ -133,6 +133,18 @@ class ComposeRenderTest {
         assertEquals(0, rule.onAllNodesWithTag("list-divider").fetchSemanticsNodes().size)
     }
 
+    @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
+        // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
+        val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"100dp"},"layoutParams":{"width":"match_parent","height":"300dp"},
+            "children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}"""
+        show(grid, lists = mapOf("feed" to listOf("a", "b", "c", "d").map { mapOf("title" to it) }))
+        val a = rule.onNodeWithText("a").getBoundsInRoot()
+        val c = rule.onNodeWithText("c").getBoundsInRoot()
+        val d = rule.onNodeWithText("d").getBoundsInRoot()
+        assertTrue("a and c on one row", Math.abs(a.top.value - c.top.value) < 1f)
+        assertTrue("d on the next row", d.top.value > a.top.value + 1f)
+    }
+
     @Test fun aListWithoutStackFromBottomStartsAtTheTop() {
         show(tallList("\"dummy\":1"), lists = threeItems)
         assertTrue(rule.onNodeWithText("one").getBoundsInRoot().top.value < 5f)

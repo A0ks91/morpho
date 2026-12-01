@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: GridView numColumns=auto_fit with columnWidth fits as many columns as the width allows.
 Compose: ListView divider colour and dividerHeight draw a line between items (vertical lists).
 Compose: stackFromBottom on ListView/RecyclerView lists stacks items from the bottom edge.
 Compose: cursorVisible=false hides the caret in EditText/TextInputLayout fields.

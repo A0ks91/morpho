@@ -635,6 +635,8 @@ public sealed interface NativeSpec {
         /** ListView `divider` given as a colour and `dividerHeight` (dp, default 1): a line between items in vertical lists. Null draws none. */
         val dividerArgb: Int? = null,
         val dividerHeightDp: Float = 1f,
+        /** GridView `numColumns="auto_fit"` with `columnWidth` (dp): as many columns as fit, each at least this wide. 0 means fixed [spans]. */
+        val columnWidthDp: Float = 0f,
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
         val scrollbars: Scrollbars = Scrollbars(),

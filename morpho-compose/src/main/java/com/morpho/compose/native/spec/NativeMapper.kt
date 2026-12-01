@@ -942,6 +942,7 @@ public object NativeMapper {
                     stackFromBottom = a["stackFromBottom"] == true || a["stackFromBottom"] == "true",
                     dividerArgb = color(a["divider"]),
                     dividerHeightDp = dp(a["dividerHeight"]).takeIf { it > 0f } ?: 1f,
+                    columnWidthDp = if (a["numColumns"]?.toString()?.trim()?.lowercase() == "auto_fit") dp(a["columnWidth"]) else 0f,
                     itemAnimator =
                         a["itemAnimator"]?.toString()?.let {
                             it != "@null" && it.lowercase() != "null"

@@ -147,8 +147,13 @@ internal fun RenderItemList(
                 val st = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns =
-                    androidx.compose.foundation.lazy.grid.GridCells
-                        .Fixed(spec.spans),
+                    if (spec.columnWidthDp > 0f) {
+                        androidx.compose.foundation.lazy.grid.GridCells
+                            .Adaptive(spec.columnWidthDp.dp)
+                    } else {
+                        androidx.compose.foundation.lazy.grid.GridCells
+                            .Fixed(spec.spans)
+                    },
                 state = st,
                 modifier = modifier.scrollbarVGrid(st, spec.spans, spec.scrollbars),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
