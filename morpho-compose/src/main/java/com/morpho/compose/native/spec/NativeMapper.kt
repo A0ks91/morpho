@@ -448,6 +448,13 @@ public object NativeMapper {
         return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
     }
 
+    private fun linearDividers(a: Map<String, Any?>): NativeSpec.LinearDividers? {
+        val sides = a["showDividers"]?.toString()?.lowercase()?.split('|')?.map { it.trim() }?.filter { it in setOf("beginning", "middle", "end") }?.toSet().orEmpty()
+        val argb = color(a["divider"]) ?: return null
+        if (sides.isEmpty()) return null
+        return NativeSpec.LinearDividers(argb, sides, dp(a["dividerPadding"]).coerceAtLeast(0f))
+    }
+
     /** "start" or "end" when a DrawerLayout child is a drawer (layout_gravity start/left or end/right), else null. */
     private fun drawerSide(child: LayoutNode): String? {
         val g = normalizedParams(child)["gravity"]?.toString()?.lowercase().orEmpty()
@@ -508,9 +515,9 @@ public object NativeMapper {
         return when (node.type) {
             "LinearLayout", "LinearLayoutCompat" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f))
+                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a))
                 } else {
-                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f))
+                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a))
                 }
             "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout", "TwoLineListItem", "DialerFilter" ->
                 NativeSpec.ConstraintBox(

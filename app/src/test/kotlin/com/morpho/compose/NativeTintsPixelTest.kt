@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.getBoundsInRoot
 import com.morpho.core.parser.LayoutNode
@@ -399,6 +400,17 @@ class NativeTintsPixelTest {
         rule.setContent { MorphoNative(NativeMapper.map(node), Modifier) {} }
         rule.waitForIdle()
         rule.onNodeWithTag("my_tag").assertIsDisplayed()
+    }
+
+    @Test fun linearLayoutDrawsDividersBetweenAndAroundChildren() {
+        fun count(show: String): Int {
+            val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical","showDividers":"$show","divider":"#FF0000","dividerPadding":"4dp"},"children":[
+                {"type":"TextView","attributes":{"text":"a"}},{"type":"TextView","attributes":{"text":"b"}},{"type":"TextView","attributes":{"text":"c"}}]}}""".byteInputStream())
+            rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+            rule.waitForIdle()
+            return rule.onAllNodesWithTag("linear-divider").fetchSemanticsNodes().size
+        }
+        org.junit.Assert.assertEquals(2, count("middle"))
     }
 
     @Test fun focusableInTouchModeMovesFocusOnTap() {

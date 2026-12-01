@@ -47,6 +47,8 @@ internal fun RenderColumn(
         verticalArrangement = vArrangement(spec.gravity),
         horizontalAlignment = hAlign(spec.gravity),
     ) {
+        val dv = spec.dividers
+        if (dv != null && "beginning" in dv.sides) LinearDividerLine(dv, true)
         spec.children.forEachIndexed { i, c ->
             val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
             if (layoutAnim != null) {
@@ -54,6 +56,7 @@ internal fun RenderColumn(
             } else {
                 RenderSpec(c, w, onAction)
             }
+            if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, true)
         }
     }
 }
@@ -71,6 +74,8 @@ internal fun RenderRow(
         horizontalArrangement = hArrangement(spec.gravity),
         verticalAlignment = vAlign(spec.gravity),
     ) {
+        val dv = spec.dividers
+        if (dv != null && "beginning" in dv.sides) LinearDividerLine(dv, false)
         spec.children.forEachIndexed { i, c ->
             val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
             if (layoutAnim != null) {
@@ -78,6 +83,7 @@ internal fun RenderRow(
             } else {
                 RenderSpec(c, w, onAction)
             }
+            if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, false)
         }
     }
 }
@@ -941,5 +947,16 @@ internal fun RenderDrawer(
                 ) { RenderSpec(pane.spec, Modifier, onAction) }
             }
         }
+    }
+}
+
+/** One divider line of a LinearLayout, padded at its two ends by `dividerPadding`. */
+@Composable
+private fun LinearDividerLine(dv: NativeSpec.LinearDividers, horizontalLine: Boolean) {
+    val line = Modifier.background(androidx.compose.ui.graphics.Color(dv.argb))
+    if (horizontalLine) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = dv.paddingDp.dp).height(dv.thicknessDp.dp).then(line).testTag("linear-divider"))
+    } else {
+        Box(Modifier.fillMaxHeight().padding(vertical = dv.paddingDp.dp).width(dv.thicknessDp.dp).then(line).testTag("linear-divider"))
     }
 }

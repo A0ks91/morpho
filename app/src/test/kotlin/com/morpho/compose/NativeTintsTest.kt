@@ -15,6 +15,7 @@ import com.morpho.compose.nativeui.NativeSpec
 import com.morpho.core.parser.LayoutNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -121,6 +122,9 @@ class NativeTintsTest {
         assertEquals(setOf("top"), (spec("TextView", mapOf("text" to "x", "forceApplySystemWindowInsetTop" to "true")) as NativeSpec.Styled).style.systemInsetsSides)
         assertEquals("hello", (spec("TextView", mapOf("text" to "x", "tag" to "hello")) as NativeSpec.Styled).style.tag)
         assertFalse(spec("TextView", mapOf("text" to "x")).let { it is NativeSpec.Styled && it.style.keepScreenOn })
+        val lin = NativeMapper.map(LayoutNode(type = "LinearLayout", attributes = mapOf("orientation" to "vertical", "showDividers" to "beginning|end", "divider" to "#FF0000", "dividerPadding" to "6dp"), children = listOf(LayoutNode(type = "TextView", attributes = mapOf("text" to "a"))))) as NativeSpec.Column
+        assertEquals(setOf("beginning", "end"), lin.dividers!!.sides); assertEquals(6f, lin.dividers!!.paddingDp, 0.1f)
+        assertNull((NativeMapper.map(LayoutNode(type = "LinearLayout", attributes = mapOf("orientation" to "vertical"))) as NativeSpec.Column).dividers)
         val dn = NativeMapper.map(LayoutNode(type = "DrawerLayout", attributes = mapOf("scrimColor" to "#80FF0000", "drawerLockMode" to "locked_closed", "drawerElevation" to "8dp"), children = listOf(
             LayoutNode(type = "TextView", attributes = mapOf("text" to "main")),
             LayoutNode(type = "TextView", layoutParams = mapOf("layout_gravity" to "end", "width" to "200dp"), attributes = mapOf("text" to "side")))))

@@ -9,6 +9,9 @@ import com.morpho.core.parser.LayoutNode
 public sealed interface NativeSpec {
     public val paddingDp: Float
 
+    /** Divider lines of a LinearLayout: [sides] holds beginning, middle and/or end. */
+    public data class LinearDividers(val argb: Int, val sides: Set<String>, val paddingDp: Float = 0f, val thicknessDp: Float = 1f)
+
     public data class Column(
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,
@@ -17,6 +20,8 @@ public sealed interface NativeSpec {
         val layoutAnimationRef: String = "",
         /** `android:weightSum`; weights that do not reach it leave the rest of the space empty. 0 = sum of weights. */
         val weightSum: Float = 0f,
+        /** `showDividers` with `divider` (a colour) and `dividerPadding`: lines drawn between, before or after the children. */
+        val dividers: LinearDividers? = null,
     ) : NativeSpec
 
     public data class Row(
@@ -27,6 +32,8 @@ public sealed interface NativeSpec {
         val layoutAnimationRef: String = "",
         /** `android:weightSum`; weights that do not reach it leave the rest of the space empty. 0 = sum of weights. */
         val weightSum: Float = 0f,
+        /** `showDividers` with `divider` (a colour) and `dividerPadding`: lines drawn between, before or after the children. */
+        val dividers: LinearDividers? = null,
     ) : NativeSpec
 
     /** FlexboxLayout: a row or column that can wrap its children into lines, with flex justify and align control. */
