@@ -1149,6 +1149,7 @@ public object NativeMapper {
                     enabled = enabled,
                     singleLine = true,
                     search = true,
+                    prefix = a["searchPrefixText"]?.toString()?.takeIf { it.isNotEmpty() },
                     textCentered = flag("textCentered"),
                 )
             "TabLayout" -> {

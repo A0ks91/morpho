@@ -446,6 +446,13 @@ class NativeTintsPixelTest {
         assertTrue("capped $capped", capped in 1f..40f)
     }
 
+    @Test fun searchBarPrefixTextShowsBeforeTheQuery() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"SearchBar","attributes":{"text":"cats","searchPrefixText":"in:"}}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithText("in:").assertIsDisplayed()
+    }
+
     @Test fun focusableInTouchModeMovesFocusOnTap() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
             {"type":"TextView","attributes":{"text":"one","focusable":"true","focusableInTouchMode":"true"}},
