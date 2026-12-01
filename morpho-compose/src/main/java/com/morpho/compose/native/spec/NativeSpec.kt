@@ -269,6 +269,9 @@ public sealed interface NativeSpec {
         val suggestions: List<String> = emptyList(),
         /** `completionThreshold`: characters typed before the suggestions show (Android's default is 2). */
         val completionThreshold: Int = 2,
+        /** `dropDownHorizontalOffset` / `dropDownVerticalOffset` in dp; shift the suggestion popup from the field. */
+        val dropDownHorizontalOffsetDp: Float = 0f,
+        val dropDownVerticalOffsetDp: Float = 0f,
         /** MultiAutoCompleteTextView: suggestions complete the text after the last comma. */
         val multiToken: Boolean = false,
         /** True for AutoComplete types; [suggestionsId] (the node id) selects a runtime provider from LocalMorphoSuggestions. */
@@ -599,6 +602,9 @@ public sealed interface NativeSpec {
         val enabled: Boolean = true,
         /** `dropDownWidth` in dp; -1 means match_parent (the spinner's own width), 0 leaves the default popup width. */
         val dropDownWidthDp: Float = 0f,
+        /** `dropDownHorizontalOffset` / `dropDownVerticalOffset` in dp; shift the popup from its anchor. */
+        val dropDownHorizontalOffsetDp: Float = 0f,
+        val dropDownVerticalOffsetDp: Float = 0f,
     ) : NativeSpec
 
     public data class Rating(

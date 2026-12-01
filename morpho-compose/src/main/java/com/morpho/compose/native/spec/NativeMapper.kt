@@ -712,6 +712,8 @@ public object NativeMapper {
                     autoComplete = node.type.contains("AutoComplete"),
                     suggestionsId = node.id.orEmpty(),
                     completionThreshold = if (a["completionThreshold"] == null) 2 else dp(a["completionThreshold"]).toInt().coerceAtLeast(1),
+                    dropDownHorizontalOffsetDp = dp(a["dropDownHorizontalOffset"]),
+                    dropDownVerticalOffsetDp = dp(a["dropDownVerticalOffset"]),
                     multiToken = node.type.contains("MultiAutoComplete"),
                     textArgb = color(a["textColor"]),
                     hintArgb = color(a["textColorHint"]),
@@ -1136,6 +1138,8 @@ public object NativeMapper {
                     prompt = a["prompt"]?.toString(),
                     action = node.interaction?.get("onItemSelected")?.action,
                     dropDownWidthDp = a["dropDownWidth"]?.toString()?.trim()?.lowercase()?.let { if (it == "match_parent" || it == "fill_parent") -1f else if (it == "wrap_content") 0f else dp(it) } ?: 0f,
+                    dropDownHorizontalOffsetDp = dp(a["dropDownHorizontalOffset"]),
+                    dropDownVerticalOffsetDp = dp(a["dropDownVerticalOffset"]),
                     paddingDp = pad,
                     enabled = enabled,
                 )

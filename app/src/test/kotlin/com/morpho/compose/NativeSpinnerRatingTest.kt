@@ -137,4 +137,15 @@ class NativeSpinnerRatingTest {
         val expected = 220f * androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources.displayMetrics.density
         assertEquals(expected, widthPx.toFloat(), 2f)
     }
+
+    @Test fun dropDownOffsetsMapToDp() {
+        val s = map("""{"type":"Spinner","attributes":{"entries":"A,B","dropDownHorizontalOffset":"12dp","dropDownVerticalOffset":"30dp"}}""") as NativeSpec.Dropdown
+        assertEquals(12f, s.dropDownHorizontalOffsetDp, 0f)
+        assertEquals(30f, s.dropDownVerticalOffsetDp, 0f)
+        val plain = map("""{"type":"Spinner","attributes":{"entries":"A,B"}}""") as NativeSpec.Dropdown
+        assertEquals(0f, plain.dropDownHorizontalOffsetDp, 0f)
+        assertEquals(0f, plain.dropDownVerticalOffsetDp, 0f)
+    }
+
+
 }
