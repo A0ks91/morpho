@@ -6,7 +6,7 @@ Status: proposals only. Nothing here is implemented, and no speed figure below i
 
 Measured, 601 nodes: JSON 108,286 bytes, 611.6 us parse. MorphoML 68,900 bytes, 839 us parse (text, slower than JSON in that table's parser). MRPH binary 23,603 bytes, 143.9 us decode. A cache hit on an already parsed tree is 62.7 us. So binary decode is about 4x faster and about 4.6x smaller than JSON, and a cache hit is another 2x on top. Inflation of Views (not format work) is a separate, larger cost on a device and is not covered here.
 
-What the binary form still spends time on: decoding every string-table entry from UTF-8 up front, turning attribute names into ids by lookup after decode, boxing values into `Any`, and building the whole tree even when a list shows only the first screen.
+Likely remaining costs in the binary path (a guess from the format layout, not profiled): turning string-table entries into strings, turning attribute names into ids by lookup, boxing values into `Any`, and building the whole tree even when a list shows only the first screen. Profile these first; the proposals below target them.
 
 ## 1. Binary format version 3
 
