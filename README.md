@@ -8,25 +8,37 @@ Morpho inflates native Android UI at runtime from JSON, MorphoML, Android XML or
 
 ## Install
 
-Current version: `0.1.0-SNAPSHOT` (experimental, nothing published yet; the route is not decided).
+Current version: `0.1.0-SNAPSHOT` (experimental). It is served by JitPack from the `main` branch as `main-SNAPSHOT`. Nothing is on Maven Central.
 
-One artifact brings everything (all modules, View and Compose paths):
+Add the JitPack repository, then one dependency brings everything (all modules, View and Compose paths):
 
 ```kotlin
-dependencies { implementation("io.github.a0ks91:morpho:0.1.0-SNAPSHOT") }
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
+}
+
+// app/build.gradle.kts
+dependencies { implementation("com.github.A0ks91.morpho:morpho:main-SNAPSHOT") }
 ```
 
 Or pick modules and align them with the bom:
 
 ```kotlin
 dependencies {
-    implementation(platform("io.github.a0ks91:morpho-bom:0.1.0-SNAPSHOT"))
-    implementation("io.github.a0ks91:morpho-xml")      // View path
-    implementation("io.github.a0ks91:morpho-compose")  // Compose path
+    implementation(platform("com.github.A0ks91.morpho:morpho-bom:main-SNAPSHOT"))
+    implementation("com.github.A0ks91.morpho:morpho-xml")      // View path
+    implementation("com.github.A0ks91.morpho:morpho-compose")  // Compose path
 }
 ```
 
-Through JitPack the group is `com.github.A0ks91` and the artifact is `morpho` (or `morpho-xml` and so on), with the tag or commit as the version, plus `maven("https://jitpack.io")` in `repositories`. Maven Central uses the `io.github.a0ks91` group above. To try it locally today, run `./gradlew publishToMavenLocal` and add `mavenLocal()` to `repositories`.
+Modules: `morpho-core`, `morpho-xml`, `morpho-compose`, `morpho-appcompat`, `morpho-extras`, `morpho-material`, the umbrella `morpho` and `morpho-bom`. A `main-SNAPSHOT` version always means the newest build of `main`; Gradle re-checks it daily by default (`resolutionStrategy.cacheChangingModulesFor(0, "seconds")` for every build). JitPack also serves a commit hash or a tag as the version.
+
+The repository is private, so JitPack needs an access token (add `credentials { username = providers.gradleProperty("authToken").get() }` to the JitPack `maven { }` block and put `authToken=...` in `~/.gradle/gradle.properties`). Steps: https://docs.jitpack.io/private/. Maven Central coordinates (`io.github.a0ks91`) are set up in the build but unused for now.
 
 Requirements for an app that uses it (checked with a throwaway consumer project against `publishToMavenLocal`): Kotlin 2.4 or newer (the libraries are built with Kotlin 2.4.21; an older compiler fails with an "incompatible version of Kotlin" metadata error), AGP 9.5 and `compileSdk` 37.1 (Compose 1.13 needs it), minSdk 24.
 
