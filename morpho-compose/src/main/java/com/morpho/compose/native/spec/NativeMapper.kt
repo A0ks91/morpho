@@ -113,6 +113,7 @@ public object NativeMapper {
                 accessibility = a["importantForAccessibility"]?.toString()?.trim()?.lowercase()?.let { if (it == "no") "no" else if (it == "nohidedescendants") "noHideDescendants" else "" }.orEmpty(),
                 translationZDp = dp(a["translationZ"]),
                 clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
+                keepScreenOn = flag(a["keepScreenOn"]),
                 focusable = flag(a["focusable"]),
                 clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
                 clickAction = if (node.type in CLICK_OWN_TYPES) null else node.interaction?.get("onClick")?.action,
@@ -246,7 +247,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "clickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "clickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn",
                     "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )

@@ -14,6 +14,7 @@ import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.compose.nativeui.NativeSpec
 import com.morpho.core.parser.LayoutNode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -112,6 +113,8 @@ class NativeTintsTest {
         val s = spec("TextView", mapOf("text" to "x", "clickable" to "true", "focusable" to true, "clipChildren" to "true", "foreground" to "#80FF0000", "backgroundTint" to "#00FF00", "background" to "#0000FF"))
         val st = (s as NativeSpec.Styled).style
         assertTrue(st.clickable); assertTrue(st.focusable); assertTrue(st.clip)
+        assertTrue((spec("TextView", mapOf("text" to "x", "keepScreenOn" to "true")) as NativeSpec.Styled).style.keepScreenOn)
+        assertFalse(spec("TextView", mapOf("text" to "x")).let { it is NativeSpec.Styled && it.style.keepScreenOn })
         assertEquals(0x80FF0000.toInt(), st.foregroundArgb); assertEquals(0xFF00FF00.toInt(), st.backgroundTintArgb)
         // A button keeps its own tap and tint: the flags build no style.
         assertTrue(spec("Button", mapOf("text" to "b", "clickable" to "true", "backgroundTint" to "#00FF00")) is NativeSpec.Button)

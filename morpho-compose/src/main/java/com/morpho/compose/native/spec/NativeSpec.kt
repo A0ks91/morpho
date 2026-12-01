@@ -902,6 +902,8 @@ public sealed interface NativeSpec {
         val translationZDp: Float = 0f,
         /** `clipChildren`/`clipToOutline` true: clip the content to the view bounds or its shape. Unset keeps Compose's default (no clip). */
         val clip: Boolean = false,
+        /** `keepScreenOn` true: the screen stays on while this view is shown. */
+        val keepScreenOn: Boolean = false,
         /** `focusable` true: the view takes keyboard focus. */
         val focusable: Boolean = false,
         /** `clickable` true: the view takes taps, and runs [clickAction] (the `onClick` action) when there is one. */

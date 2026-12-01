@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
@@ -60,6 +61,7 @@ internal fun RenderStyled(
         "no" -> sm = sm.semantics { hideFromAccessibility() }
         "noHideDescendants" -> sm = sm.clearAndSetSemantics { hideFromAccessibility() }
     }
+    if (st.keepScreenOn) sm = sm.keepScreenOn()
     if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
     if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
     if (st.fillWidth) {
