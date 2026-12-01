@@ -258,6 +258,8 @@ public sealed interface NativeSpec {
         val keyboard: String = "",
         /** Keyboard action key from `imeOptions`: "done", "next", "search", "send", "go", "previous", "none" or empty for the default. */
         val imeAction: String = "",
+        /** `editable="false"`: the text can be selected and copied but not changed. */
+        val readOnly: Boolean = false,
         /** Longest text the field accepts (`maxLength`); 0 means no limit. */
         val maxLength: Int = 0,
         /** `textColor` and `textColorHint` (the hint is the field's label here); null keeps the theme color. */

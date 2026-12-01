@@ -33,4 +33,10 @@ class NativeKeyboardTest {
         assertEquals("next", field("""{"imeOptions":"actionNext"}""").imeAction)
         assertEquals("", field("""{}""").imeAction)
     }
+
+    @Test fun editableFalseMakesTheFieldReadOnly() {
+        assertEquals(true, field("""{"editable":false}""").readOnly)
+        assertEquals(true, field("""{"editable":"false"}""").readOnly)
+        assertEquals(false, field("""{}""").readOnly)
+    }
 }

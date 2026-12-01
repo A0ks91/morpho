@@ -22,4 +22,20 @@ class ImeActionRenderTest {
         val node = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(SemanticsProperties.ImeAction)).fetchSemanticsNodes().first()
         assertEquals(ImeAction.Search, node.config[SemanticsProperties.ImeAction])
     }
+
+    @Test fun aReadOnlyFieldCannotBeEdited() {
+        rule.setContent {
+            MorphoNative(NativeSpec.TextField(text = "fixed", hint = "q", readOnly = true), androidx.compose.ui.Modifier, onAction = {})
+        }
+        val editable = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetText)).fetchSemanticsNodes()
+        assertEquals(0, editable.size)
+    }
+
+    @Test fun anEditableFieldCanBeEdited() {
+        rule.setContent {
+            MorphoNative(NativeSpec.TextField(text = "x", hint = "q"), androidx.compose.ui.Modifier, onAction = {})
+        }
+        val editable = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetText)).fetchSemanticsNodes()
+        assertEquals(1, editable.size)
+    }
 }
