@@ -318,6 +318,23 @@ internal fun RenderHScroll(
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
+    if (sb.overScrollNever) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalOverscrollFactory provides null) {
+            RenderHScrollBody(spec, modifier, onAction, st, sb)
+        }
+    } else {
+        RenderHScrollBody(spec, modifier, onAction, st, sb)
+    }
+}
+
+@Composable
+private fun RenderHScrollBody(
+    spec: NativeSpec.HScroll,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+    st: androidx.compose.foundation.ScrollState,
+    sb: NativeSpec.Scrollbars,
+) {
     var viewportW by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(
         modifier.then(if (sb.inset && sb.horizontalEnabled) Modifier.padding(bottom = 4.dp) else Modifier)
@@ -608,6 +625,24 @@ internal fun RenderScroll(
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
+    var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    if (sb.overScrollNever) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalOverscrollFactory provides null) {
+            RenderScrollBody(spec, modifier, onAction, st, sb)
+        }
+    } else {
+        RenderScrollBody(spec, modifier, onAction, st, sb)
+    }
+}
+
+@Composable
+private fun RenderScrollBody(
+    spec: NativeSpec.Scroll,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+    st: androidx.compose.foundation.ScrollState,
+    sb: NativeSpec.Scrollbars,
+) {
     var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(
         modifier.then(if (sb.inset && sb.verticalEnabled) Modifier.padding(end = 4.dp) else Modifier)

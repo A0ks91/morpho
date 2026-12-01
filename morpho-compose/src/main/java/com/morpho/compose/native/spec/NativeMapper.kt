@@ -256,6 +256,7 @@ public object NativeMapper {
 
     /** True when the node sets anything the style reads. Over-approximates on purpose: a miss would drop a style. */
     private fun scrollbars(a: Map<String, Any?>): NativeSpec.Scrollbars {
+        val overScroll = a["overScrollMode"]?.toString()?.trim()?.lowercase().orEmpty()
         val mask = a["scrollbars"]?.toString()?.lowercase()
         fun axis(name: String, bit: String) = a[name]?.let { it.toString() == "true" } ?: (mask?.contains(bit) ?: true)
         val style = a["scrollbarStyle"]?.toString()?.lowercase().orEmpty()
@@ -264,6 +265,7 @@ public object NativeMapper {
             horizontalEnabled = axis("horizontalScrollbarEnabled", "horizontal"),
             fadeDurationMs = a["scrollbarFadeDuration"]?.toString()?.toIntOrNull()?.coerceAtLeast(0) ?: 250,
             inset = style == "insideinset" || style == "outsideinset",
+            overScrollNever = overScroll == "never",
         )
     }
 

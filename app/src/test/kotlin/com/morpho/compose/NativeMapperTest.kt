@@ -47,6 +47,10 @@ class NativeMapperTest {
             "children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.HScroll
         assertTrue(h.scrollbars.horizontalEnabled)
         org.junit.Assert.assertFalse(h.scrollbars.verticalEnabled)
+        val never = map("""{"type":"ScrollView","attributes":{"overScrollMode":"never"},"children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
+        assertTrue(never.scrollbars.overScrollNever)
+        val always = map("""{"type":"ScrollView","attributes":{"overScrollMode":"always"},"children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
+        org.junit.Assert.assertFalse(always.scrollbars.overScrollNever)
         val d = map("""{"type":"ScrollView","children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
         assertTrue(d.scrollbars.verticalEnabled)
         assertEquals(250, d.scrollbars.fadeDurationMs)
