@@ -283,6 +283,12 @@ public sealed interface NativeSpec {
         val indicatorFullWidth: Boolean = false,
         val tabMinWidthDp: Float = 0f,
         val tabPadding: Insets = Insets(),
+        /** `tabGravity`: "center" packs the tabs in the middle instead of sharing the width. */
+        val tabGravity: String = "",
+        /** `tabIndicatorGravity`: "top" or "stretch" (bottom when unset). */
+        val indicatorGravity: String = "",
+        /** `tabMultiSelect`: taps toggle tabs instead of choosing one. */
+        val multiSelect: Boolean = false,
     ) : NativeSpec
 
     public data class Divider(

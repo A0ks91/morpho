@@ -951,11 +951,14 @@ public object NativeMapper {
                     action = node.interaction?.get("onItemSelected")?.action,
                     paddingDp = pad,
                     scrollable = a["tabMode"] == "scrollable",
-                    tints = tints(a, "tabTextColor" to "text", "tabSelectedTextColor" to "selectedText", "tabIndicatorColor" to "indicator", "tabIconTint" to "text", "tabBackground" to "container"),
+                    tints = tints(a, "tabTextColor" to "text", "tabSelectedTextColor" to "selectedText", "tabIndicatorColor" to "indicator", "tabIconTint" to "text", "tabBackground" to "container", "tabRippleColor" to "ripple"),
                     indicatorHeightDp = dp(a["tabIndicatorHeight"]),
                     indicatorFullWidth = flag(a["tabIndicatorFullWidth"]),
                     tabMinWidthDp = dp(a["tabMinWidth"]),
                     tabPadding = tabPadding(a),
+                    tabGravity = a["tabGravity"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    indicatorGravity = a["tabIndicatorGravity"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    multiSelect = a["tabMultiSelect"] == true || a["tabMultiSelect"] == "true",
                 )
             }
             "MaterialDivider" ->

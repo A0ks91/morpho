@@ -191,6 +191,20 @@ class NativeTintsTest {
         assertTrue(!(inner(spec("MaterialSwitch", mapOf())) as NativeSpec.Switch).showText)
     }
 
+    @Test fun tabGravityIndicatorRippleAndMultiSelectAreMapped() {
+        val tb =
+            inner(
+                spec(
+                    "TabLayout",
+                    mapOf("tabs" to "a,b", "tabGravity" to "center", "tabIndicatorGravity" to "top", "tabMultiSelect" to "true", "tabRippleColor" to "#123123"),
+                ),
+            ) as NativeSpec.Tabs
+        assertEquals("center", tb.tabGravity)
+        assertEquals("top", tb.indicatorGravity)
+        assertTrue(tb.multiSelect)
+        assertEquals("#123123", tb.tints["ripple"])
+    }
+
     @Test fun progressMaxSecondaryAndBackgroundAreMapped() {
         val pr =
             inner(

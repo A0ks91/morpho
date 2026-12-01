@@ -221,6 +221,21 @@ class NativeTintsPixelTest {
         assertTrue("24dp track $n px", n > 1500)
     }
 
+    @Test fun tabIndicatorStretchFillsTheTab() {
+        val n = countOf("""{"type":"TabLayout","attributes":{"tabs":"a,b,c","tabIndicatorColor":"#FF0000","tabIndicatorGravity":"stretch"},"layoutParams":{"width":"300dp"}}""", 0xFFFF0000.toInt())
+        assertTrue("stretch indicator $n px", n > 2000)
+    }
+
+    @Test fun tabGravityFillSpreadsTheTabs() {
+        val fill = left("TabLayout", mapOf("tabs" to "A,B,C"), "A")
+        assertTrue("fill=$fill", fill < 60f)
+    }
+
+    @Test fun tabGravityCenterPacksTheTabs() {
+        val centered = left("TabLayout", mapOf("tabs" to "A,B,C", "tabGravity" to "center"), "A")
+        assertTrue("centered=$centered", centered > 75f)
+    }
+
     @Test fun progressSecondaryBarIsDrawnInItsTint() {
         val n = countOf("""{"type":"LinearProgressIndicator","attributes":{"progress":25,"secondaryProgress":75,"indicatorColor":"#FF0000","secondaryProgressTint":"#00FF00"},"layoutParams":{"width":"200dp"}}""", 0xFF00FF00.toInt())
         assertTrue("secondary bar $n px", n > 150)

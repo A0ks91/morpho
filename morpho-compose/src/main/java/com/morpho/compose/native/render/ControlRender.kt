@@ -1516,6 +1516,7 @@ private fun RatingStar(
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RenderTabs(
     spec: NativeSpec.Tabs,
@@ -1524,53 +1525,100 @@ internal fun RenderTabs(
 ) {
     if (spec.tabs.isEmpty()) return
     var selected by remember(spec) { mutableStateOf(spec.selected) }
-    val t = rememberTints(spec.tints)
-    val indicator: @Composable androidx.compose.material3.TabIndicatorScope.() -> Unit = {
-        val color = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
-        if (spec.indicatorFullWidth) {
-            androidx.compose.material3.TabRowDefaults.SecondaryIndicator(
-                Modifier.tabIndicatorOffset(selected),
-                height = if (spec.indicatorHeightDp > 0f) spec.indicatorHeightDp.dp else 2.dp,
-                color = color,
-            )
+    var selectedSet by remember(spec) { mutableStateOf(setOf(spec.selected)) }
+    fun isOn(i: Int) = if (spec.multiSelect) i in selectedSet else i == selected
+    fun tap(i: Int) {
+        if (spec.multiSelect) {
+            val on = i !in selectedSet
+            selectedSet = if (on) selectedSet + i else selectedSet - i
+            selected = i
+            spec.action?.let { a -> onAction("$a:$i:$on") }
         } else {
-            androidx.compose.material3.TabRowDefaults.PrimaryIndicator(
-                Modifier.tabIndicatorOffset(selected),
-                height = if (spec.indicatorHeightDp > 0f) spec.indicatorHeightDp.dp else 3.dp,
-                color = color,
-            )
+            selected = i
+            spec.action?.let { a -> onAction("$a:$i") }
         }
     }
-    val customIndicator = t.containsKey("indicator") || spec.indicatorHeightDp > 0f || spec.indicatorFullWidth
+    val t = rememberTints(spec.tints)
+    val indicatorColor = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val indicatorH = (if (spec.indicatorHeightDp > 0f) spec.indicatorHeightDp else if (spec.indicatorFullWidth) 2f else 3f).dp
+    val indicator: @Composable androidx.compose.material3.TabIndicatorScope.() -> Unit = {
+        when (spec.indicatorGravity) {
+            // tabIndicatorGravity: top draws the bar at the tab's top, stretch fills the whole tab height.
+            "top" ->
+                Box(Modifier.fillMaxSize()) {
+                    androidx.compose.material3.TabRowDefaults.SecondaryIndicator(
+                        Modifier.align(androidx.compose.ui.Alignment.TopStart).tabIndicatorOffset(selected),
+                        height = indicatorH,
+                        color = indicatorColor,
+                    )
+                }
+            "stretch" -> Box(Modifier.tabIndicatorOffset(selected).fillMaxHeight().background(indicatorColor))
+            else ->
+                if (spec.indicatorFullWidth) {
+                    androidx.compose.material3.TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(selected), height = indicatorH, color = indicatorColor)
+                } else {
+                    androidx.compose.material3.TabRowDefaults.PrimaryIndicator(Modifier.tabIndicatorOffset(selected), height = indicatorH, color = indicatorColor)
+                }
+        }
+    }
+    val customIndicator = t.containsKey("indicator") || spec.indicatorHeightDp > 0f || spec.indicatorFullWidth || spec.indicatorGravity.isNotEmpty()
     val container = t["container"] ?: androidx.compose.material3.TabRowDefaults.primaryContainerColor
     var tabMod: Modifier = Modifier
     if (spec.tabMinWidthDp > 0f) tabMod = tabMod.widthIn(min = spec.tabMinWidthDp.dp)
     if (spec.tabPadding != NativeSpec.Insets()) tabMod = tabMod.insets(spec.tabPadding)
-    val tabs: @Composable () -> Unit = {
-        spec.tabs.forEachIndexed { i, label ->
-            androidx.compose.material3.Tab(
-                modifier = tabMod,
-                selectedContentColor = t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current,
-                unselectedContentColor = t["text"] ?: t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current,
-                selected = i == selected,
-                onClick = {
-                    selected = i
-                    spec.action?.let { a -> onAction("$a:$i") }
-                },
-                text = { Text(label) },
-            )
+    val selectedContent = t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current
+    val unselectedContent = t["text"] ?: t["selectedText"] ?: androidx.compose.material3.LocalContentColor.current
+    val content: @Composable () -> Unit = {
+        if (spec.tabGravity == "center" && !spec.scrollable) {
+            // tabGravity="center": the tabs pack in the middle, each carrying the indicator under the selected one.
+            Row(m.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                spec.tabs.forEachIndexed { i, label ->
+                    androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        androidx.compose.material3.Tab(
+                            modifier = tabMod,
+                            selectedContentColor = selectedContent,
+                            unselectedContentColor = unselectedContent,
+                            selected = isOn(i),
+                            onClick = { tap(i) },
+                            text = { Text(label) },
+                        )
+                        if (isOn(i)) Box(Modifier.height(indicatorH).fillMaxWidth().background(indicatorColor))
+                    }
+                }
+            }
+        } else {
+            val tabs: @Composable () -> Unit = {
+                spec.tabs.forEachIndexed { i, label ->
+                    androidx.compose.material3.Tab(
+                        modifier = tabMod,
+                        selectedContentColor = selectedContent,
+                        unselectedContentColor = unselectedContent,
+                        selected = isOn(i),
+                        onClick = { tap(i) },
+                        text = { Text(label) },
+                    )
+                }
+            }
+            if (spec.scrollable) {
+                if (customIndicator) {
+                    androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, edgePadding = 16.dp, indicator = indicator, tabs = tabs)
+                } else {
+                    androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, edgePadding = 16.dp, tabs = tabs)
+                }
+            } else if (customIndicator) {
+                androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, indicator = indicator, tabs = tabs)
+            } else {
+                androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, tabs = tabs)
+            }
         }
     }
-    if (spec.scrollable) {
-        if (customIndicator) {
-            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, edgePadding = 16.dp, indicator = indicator, tabs = tabs)
-        } else {
-            androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, edgePadding = 16.dp, tabs = tabs)
-        }
-    } else if (customIndicator) {
-        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, indicator = indicator, tabs = tabs)
+    val ripple = t["ripple"]
+    if (ripple != null) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalRippleConfiguration provides androidx.compose.material3.RippleConfiguration(color = ripple),
+        ) { content() }
     } else {
-        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = m, containerColor = container, tabs = tabs)
+        content()
     }
 }
 
