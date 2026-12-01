@@ -165,7 +165,7 @@ The layout format has no drawable value type, but a `@drawable/name` (or `@andro
 - Drawable references: MaterialSwitch thumbIcon and trackDecoration, MaterialCheckBox buttonIcon, TextInputLayout errorIconDrawable, Toolbar collapseIcon, AppBarLayout statusBarForeground, MaterialButtonGroup overflowButtonIcon, SwitchCompat thumb and track (morpho-appcompat).
 - Text appearance references (`@style/Name`): NavigationBarView itemTextAppearanceActive, itemTextAppearanceInactive, horizontalItemTextAppearanceActive and horizontalItemTextAppearanceInactive; NavigationView itemTextAppearance; TextInputLayout placeholder, error, helperText, hint, counter, counterOverflow, prefix and suffix text appearances; CollapsingToolbarLayout collapsed and expanded title and subtitle text appearances; Toolbar titleTextAppearance and subtitleTextAppearance.
 
-A reference that does not resolve is skipped without a crash. Limits: the framework offers no getter for most text appearances, so a pooled view that is reused keeps the last appearance instead of getting the original one back; the tests check that the attr applies without error and, where a getter exists (placeholder and the four navigation bar appearances), the applied value.
+A reference that does not resolve is skipped without a crash. The framework offers no getter for most text appearances, so a reset puts back the widget's default style appearance, read from the theme the same way the widget's own constructor does (see `UnrestorableAttrPoolTest`). Where a getter exists (placeholder and the four navigation bar appearances), the tests check the applied value.
 
 ## Attr sweep 8: attrs that turned out to have a public API, and tab sizing
 
