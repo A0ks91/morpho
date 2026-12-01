@@ -49,6 +49,28 @@ class ComposeRenderTest {
     }
 
     private fun left(text: String) = rule.onNodeWithText(text).getBoundsInRoot().left.value
+
+    @Test fun seekBarTickMarksSitOnTheRealTrackInsetByHalfTheThumb() {
+        show("""{"type":"SeekBar","attributes":{"max":"100","stepSize":"25","thumbRadius":"10dp","tickMark":"@drawable/morpho_test_square"}}""", width = 200)
+        rule.waitForIdle()
+        val ticks = rule.onAllNodesWithTag("slider-tickmark", useUnmergedTree = true)
+        assertEquals(5, ticks.fetchSemanticsNodes().size)
+        val centres = (0 until 5).map { ticks[it].getBoundsInRoot().let { b -> (b.left.value + b.right.value) / 2f } }
+        // Thumb radius 10dp: the track runs from 10dp to 190dp of the 200dp slider, so the ticks are 45dp apart.
+        assertEquals(10f, centres.first(), 1.5f)
+        assertEquals(190f, centres.last(), 1.5f)
+        assertEquals(45f, centres[1] - centres[0], 1.5f)
+    }
+
+    @Test fun buttonInsetLeftShrinksTheDrawnButtonFromTheLeft() {
+        show("""{"type":"MaterialButton","attributes":{"text":"Go","insetLeft":"40dp"}}""")
+        assertTrue("left=${left("Go")}", left("Go") >= 39f)
+    }
+
+    @Test fun buttonWithoutInsetKeepsItsOwnPadding() {
+        show("""{"type":"MaterialButton","attributes":{"text":"Go"}}""")
+        assertTrue("left=${left("Go")}", left("Go") < 40f)
+    }
     private fun right(text: String) = rule.onNodeWithText(text).getBoundsInRoot().right.value
 
     private val row = """{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"layoutParams":{"width":"match_parent"},"children":[

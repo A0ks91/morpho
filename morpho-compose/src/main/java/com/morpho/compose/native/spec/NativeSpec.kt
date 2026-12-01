@@ -232,6 +232,11 @@ public sealed interface NativeSpec {
         val iconTint: String? = null,
         val iconGravity: String = "start",
         val iconPaddingDp: Float = 0f,
+        /** `insetLeft/Top/Right/Bottom` in dp (-1 = not set, the Material default 6dp top and bottom applies only when any is set): the drawn button shrinks by these on each side. */
+        val insetLeftDp: Float = -1f,
+        val insetTopDp: Float = -1f,
+        val insetRightDp: Float = -1f,
+        val insetBottomDp: Float = -1f,
         val iconSizeDp: Float = 0f,
         /** `iconTintMode` / `buttonIconTintMode` (src_in, src_atop, multiply, screen, add, src_over); empty = src_in like Android. */
         val iconTintMode: String = "",

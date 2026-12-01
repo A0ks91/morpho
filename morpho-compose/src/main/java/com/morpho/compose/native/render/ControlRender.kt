@@ -333,7 +333,12 @@ internal fun RenderButton(
     Button(
         onClick = { spec.action?.let(onAction) },
         enabled = spec.enabled,
-        modifier = modifier,
+        modifier =
+            if (spec.insetLeftDp >= 0f || spec.insetTopDp >= 0f || spec.insetRightDp >= 0f || spec.insetBottomDp >= 0f) {
+                modifier.padding(start = maxOf(spec.insetLeftDp, 0f).dp, top = maxOf(spec.insetTopDp, 0f).dp, end = maxOf(spec.insetRightDp, 0f).dp, bottom = maxOf(spec.insetBottomDp, 0f).dp)
+            } else {
+                modifier
+            },
         colors =
             if (container != null || content != null) {
                 val d = androidx.compose.material3.ButtonDefaults.buttonColors()
@@ -980,24 +985,38 @@ internal fun RenderSlider(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.tickMark.isEmpty()) {
-        RenderSliderCore(spec, modifier, onAction)
-        return
-    }
-    // SeekBar tickMark: the drawable sits at every step over the track, which is inset by the thumb radius at both ends.
-    val steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize)
-    Box(modifier) {
-        RenderSliderCore(spec, Modifier, onAction)
-        val tint = spec.tints["tickMark"]
-        Row(Modifier.matchParentSize().padding(horizontal = 10.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            repeat(steps + 2) {
+    RenderSliderCore(spec, modifier, onAction)
+}
+
+/**
+ * SeekBar `tickMark`: the drawable centred on every step. It is drawn inside the slider's own track slot, so the positions come from the
+ * real track the Slider measured (the full width less the thumb width, inset by half the thumb at each end), not from an assumed inset.
+ */
+@Composable
+internal fun TickMarks(spec: NativeSpec.Slider, steps: Int) {
+    val tint = spec.tints["tickMark"]
+    val count = steps + 2
+    androidx.compose.ui.layout.Layout(
+        content = {
+            repeat(count) {
                 Box(Modifier.testTag("slider-tickmark")) {
                     RenderImage(NativeSpec.Image(drawableName = spec.tickMark, widthDp = 4f, heightDp = 4f, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint), tintMode = spec.tickMarkTintMode.ifEmpty { null }), Modifier)
                 }
             }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(androidx.compose.ui.unit.Constraints()) }
+        val w = constraints.maxWidth
+        val h = placeables.maxOfOrNull { it.height } ?: 0
+        layout(w, h) {
+            placeables.forEachIndexed { i, p -> p.placeRelative(tickCenterX(w, count, i) - p.width / 2, (h - p.height) / 2) }
         }
     }
 }
+
+/** The x of tick [index] of [count] along a track [width] px wide, ends included (the first and last sit on the track ends). */
+internal fun tickCenterX(width: Int, count: Int, index: Int): Int = if (count <= 1) width / 2 else Math.round(width.toFloat() * index / (count - 1))
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -1038,13 +1057,16 @@ private fun RenderSliderCore(
             interactionSource = source,
             thumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
             track = { state ->
-                if (spec.look.needsCustomTrack()) {
-                    val from = state.trackRange.start
-                    val span = state.trackRange.endInclusive - from
-                    val f = if (span > 0f) ((state.value - from) / span).coerceIn(0f, 1f) else 0f
-                    LookTrackCanvas(spec.look, colors, state.steps, 0f, f, thumbAtStart = false)
-                } else {
-                    LookTrack(state, spec.look, colors)
+                Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    if (spec.look.needsCustomTrack()) {
+                        val from = state.trackRange.start
+                        val span = state.trackRange.endInclusive - from
+                        val f = if (span > 0f) ((state.value - from) / span).coerceIn(0f, 1f) else 0f
+                        LookTrackCanvas(spec.look, colors, state.steps, 0f, f, thumbAtStart = false)
+                    } else {
+                        LookTrack(state, spec.look, colors)
+                    }
+                    if (spec.tickMark.isNotEmpty()) TickMarks(spec, state.steps)
                 }
             },
         )

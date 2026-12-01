@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Compose: Button insets; SeekBar tickMark positions follow the real track
 Compose: nextFocus attributes route keyboard and D-pad focus to the named view
 Compose: SeekBar tickMark and CheckedTextView checkMark with tints and tint modes
 Compose: toolbar navigationIcon and expandable action view with collapseIcon

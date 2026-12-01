@@ -682,6 +682,10 @@ public object NativeMapper {
                     iconTintMode = (a["iconTintMode"] ?: a["buttonIconTintMode"])?.toString()?.trim()?.lowercase().orEmpty(),
                     iconGravity = a["iconGravity"]?.toString()?.trim().orEmpty().ifEmpty { "start" },
                     iconPaddingDp = dp(a["iconPadding"]),
+                    insetLeftDp = if (a["insetLeft"] == null) -1f else dp(a["insetLeft"]),
+                    insetTopDp = if (a["insetTop"] == null) -1f else dp(a["insetTop"]),
+                    insetRightDp = if (a["insetRight"] == null) -1f else dp(a["insetRight"]),
+                    insetBottomDp = if (a["insetBottom"] == null) -1f else dp(a["insetBottom"]),
                     iconSizeDp = dp(a["iconSize"]),
                 )
             "EditText", "TextInputEditText", "AppCompatEditText", "AutoCompleteTextView", "MultiAutoCompleteTextView", "MaterialAutoCompleteTextView", "AppCompatAutoCompleteTextView", "AppCompatMultiAutoCompleteTextView" ->
