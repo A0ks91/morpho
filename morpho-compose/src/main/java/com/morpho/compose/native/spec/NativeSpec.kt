@@ -839,6 +839,10 @@ public sealed interface NativeSpec {
         val minHideDelayMs: Int = 0,
         /** `visibility="gone"`, kept in the tree (instead of dropped) only so [minHideDelayMs] can run. */
         val gone: Boolean = false,
+        /** `indicatorSize` in dp for the circular indicator (0 = 40dp). */
+        val indicatorSizeDp: Float = 0f,
+        /** `indicatorDirection` right_to_left (linear) or counterclockwise (circular): the indicator runs the other way. */
+        val reverse: Boolean = false,
     ) : NativeSpec {
         override val paddingDp: Float = 0f
     }

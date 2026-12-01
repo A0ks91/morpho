@@ -712,6 +712,15 @@ class NativeTintsPixelTest {
         rule.onNodeWithTag("toggle-0").assertIsNotSelected()
     }
 
+    @Test fun progressIndicatorSizeSetsTheCircleSize() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"CircularProgressIndicator","attributes":{"indeterminate":"true","indicatorSize":"72dp"}}}""".byteInputStream())
+        rule.mainClock.autoAdvance = false
+        rule.setContent { Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.mainClock.advanceTimeBy(100)
+        val b = rule.onNodeWithTag("progress-indicator", useUnmergedTree = true).getBoundsInRoot()
+        org.junit.Assert.assertEquals(72f, (b.right - b.left).value, 1.5f)
+    }
+
     @Test fun collapsingToolbarTitleFollowsGravityAndMargins() {
         val s = NativeMapper.map(LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("title" to "Big", "expandedTitleGravity" to "top|start", "expandedTitleMarginStart" to "40dp", "expandedTitleMarginTop" to "20dp", "expandedTitleTextSize" to "30sp")))
         rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.size(300.dp)) } }

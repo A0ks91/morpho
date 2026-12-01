@@ -109,12 +109,13 @@ internal fun RenderProgress(
 @Composable
 private fun RenderProgressBody(
     spec: NativeSpec.Progress,
-    modifier: Modifier = Modifier,
+    modifierIn: Modifier = Modifier,
 ) {
+    val modifier = (if (spec.reverse) modifierIn.graphicsLayer { scaleX = -1f } else modifierIn).testTag("progress-indicator")
     val t = rememberTints(spec.tints)
     val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     if (spec.indeterminate) {
-        androidx.compose.material3.CircularProgressIndicator(modifier = modifier, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
+        androidx.compose.material3.CircularProgressIndicator(modifier = if (spec.indicatorSizeDp > 0f) modifier.size(spec.indicatorSizeDp.dp) else modifier, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
     } else if (spec.secondaryFraction >= 0f) {
         // Material's secondaryProgress: a second bar under the main one. Compose has one bar, so two are stacked.
         val track = t["track"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
