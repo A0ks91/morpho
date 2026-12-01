@@ -1,5 +1,6 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
@@ -188,6 +189,22 @@ class ComposeRenderTest {
         rule.onNodeWithText("Abville").assertExists()
         rule.onNodeWithText("Abburg").assertExists()
         assertTrue(seen.contains("Ab"))
+    }
+
+    @Test fun switchThumbStrokeWidthDrawsARingAndPlainSwitchHasNone() {
+        show("""{"type":"Switch","attributes":{"text":"S","thumbStrokeWidth":"2dp","thumbStrokeColor":"#FF0000"}}""")
+        rule.onNodeWithTag("switch-thumb-stroke", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun switchWithoutThumbStrokeKeepsTheMaterialSwitch() {
+        show("""{"type":"Switch","attributes":{"text":"S"}}""")
+        rule.onAllNodesWithTag("switch-thumb-stroke", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test fun switchTrackDecorationIsMapped() {
+        val sw = NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"Switch","attributes":{"text":"S","trackDecoration":"@drawable/deco","thumbStrokeWidth":"3dp"}}}""".byteInputStream())) as com.morpho.compose.nativeui.NativeSpec.Switch
+        assertEquals("deco", sw.trackDecoration.substringAfterLast('/'))
+        assertEquals(3f, sw.thumbStrokeWidthDp, 0f)
     }
 
     @Test fun progressShowDelayHoldsTheBarBackThenShowsIt() {

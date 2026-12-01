@@ -823,7 +823,7 @@ internal fun RenderSwitch(
     Row(modifier, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         var checked by remember(spec) { mutableStateOf(spec.checked) }
         val t = rememberTints(spec.tints)
-        if (spec.showText) {
+        if (spec.showText || spec.thumbStrokeWidthDp > 0f || spec.trackDecoration.isNotEmpty()) {
             SwitchWithTrackText(spec, checked, t) { next ->
                 checked = next
                 spec.action?.let { a -> onAction("$a:$next") }
@@ -896,6 +896,12 @@ private fun SwitchWithTrackText(
         } else {
             Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(trackColor))
         }
+        if (spec.trackDecoration.isNotEmpty()) {
+            val tint = spec.tints["trackDecoration"]
+            Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                RenderImage(NativeSpec.Image(drawableName = spec.trackDecoration, widthDp = 0f, heightDp = 0f, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint)), Modifier.fillMaxSize())
+            }
+        }
         if (label.isNotEmpty()) {
             val appearance = rememberAppearanceStyle(spec.switchTextAppearance.ifEmpty { null })
             Text(
@@ -914,7 +920,14 @@ private fun SwitchWithTrackText(
                 .offset { androidx.compose.ui.unit.IntOffset(thumbX.roundToPx(), 0) }
                 .size(24.dp)
                 .shadow(1.dp, androidx.compose.foundation.shape.CircleShape)
-                .background(thumbColor, androidx.compose.foundation.shape.CircleShape),
+                .background(thumbColor, androidx.compose.foundation.shape.CircleShape)
+                .then(
+                    if (spec.thumbStrokeWidthDp > 0f) {
+                        Modifier.border(spec.thumbStrokeWidthDp.dp, t["stroke"] ?: androidx.compose.material3.MaterialTheme.colorScheme.outline, androidx.compose.foundation.shape.CircleShape).testTag("switch-thumb-stroke")
+                    } else {
+                        Modifier
+                    },
+                ),
         )
     }
 }

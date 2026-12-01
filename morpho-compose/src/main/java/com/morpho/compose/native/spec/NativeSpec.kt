@@ -416,6 +416,10 @@ public sealed interface NativeSpec {
         val switchTextAppearance: String = "",
         /** `thumbIconTintMode`; empty = src_in. */
         val thumbIconTintMode: String = "",
+        /** `thumbStrokeWidth` in dp (a ring round the thumb, in `thumbStrokeColor`); 0 = none. Drawn by hand, the Compose Switch has no setting for it. */
+        val thumbStrokeWidthDp: Float = 0f,
+        /** `trackDecoration` drawable name, drawn over the track (tinted by the `trackDecoration` role from `trackDecorationTint`). */
+        val trackDecoration: String = "",
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */
