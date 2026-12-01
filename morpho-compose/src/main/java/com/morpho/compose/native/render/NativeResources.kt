@@ -44,6 +44,15 @@ internal object NativeResources {
         for ((k, v) in m) {
             if (v !is String || v.length < 4 || v[0] != '@') continue
             val ref = MorphoResources.parse(v) ?: continue
+            if (ref.type == "array" && (k == "simpleItems" || k == "entries")) {
+                val id = ctx.resources.getIdentifier(ref.name, "array", ref.pkg ?: ctx.packageName)
+                val items = if (id != 0) runCatching { ctx.resources.getStringArray(id) }.getOrNull() else null
+                if (items != null) {
+                    if (out == null) out = LinkedHashMap(m)
+                    out[k] = items.joinToString("\n")
+                }
+                continue
+            }
             if (ref.type !in TYPES) continue
             val r = ResourceResolver.resolve(ctx, v) ?: continue
             val text =

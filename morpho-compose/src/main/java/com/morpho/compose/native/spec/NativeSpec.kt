@@ -266,6 +266,9 @@ public sealed interface NativeSpec {
         val completionThreshold: Int = 2,
         /** MultiAutoCompleteTextView: suggestions complete the text after the last comma. */
         val multiToken: Boolean = false,
+        /** True for AutoComplete types; [suggestionsId] (the node id) selects a runtime provider from LocalMorphoSuggestions. */
+        val autoComplete: Boolean = false,
+        val suggestionsId: String = "",
         /** Longest text the field accepts (`maxLength`); 0 means no limit. */
         val maxLength: Int = 0,
         /** `textColor` and `textColorHint` (the hint is the field's label here); null keeps the theme color. */

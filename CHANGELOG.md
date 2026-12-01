@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+Compose: AutoComplete suggestions from @array references and a runtime provider by node id
 Compose: AutoCompleteTextView suggestion popup and completionThreshold
 Compose: progress indicator showDelay and minHideDelay
 Compose: BottomAppBar hideOnScroll

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only fixture for the AutoComplete @array test; not part of the published release build. -->
+<resources>
+    <string-array name="morpho_test_cities">
+        <item>Cairo</item>
+        <item>Casablanca</item>
+        <item>Tanta</item>
+    </string-array>
+</resources>

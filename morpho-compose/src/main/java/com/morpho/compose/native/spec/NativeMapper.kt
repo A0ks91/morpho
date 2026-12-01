@@ -698,10 +698,12 @@ public object NativeMapper {
                     maxLength = dp(a["maxLength"]).toInt().coerceAtLeast(0),
                     suggestions =
                         if (node.type.contains("AutoComplete")) {
-                            (a["simpleItems"] ?: a["entries"])?.toString()?.takeIf { !it.startsWith("@") }?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+                            (a["simpleItems"] ?: a["entries"])?.toString()?.takeIf { !it.startsWith("@") }?.split(',', '\n')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
                         } else {
                             emptyList()
                         },
+                    autoComplete = node.type.contains("AutoComplete"),
+                    suggestionsId = node.id.orEmpty(),
                     completionThreshold = if (a["completionThreshold"] == null) 2 else dp(a["completionThreshold"]).toInt().coerceAtLeast(1),
                     multiToken = node.type.contains("MultiAutoComplete"),
                     textArgb = color(a["textColor"]),
@@ -1105,7 +1107,7 @@ public object NativeMapper {
                     colorArgb = color(a["dividerColor"]),
                 )
             "Spinner", "AppCompatSpinner" -> {
-                val entries = a["entries"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+                val entries = a["entries"]?.toString()?.split(',', '\n')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
                 NativeSpec.Dropdown(
                     entries = entries,
                     selected = dp(a["selectedItem"]).toInt().takeIf { it in entries.indices } ?: 0,

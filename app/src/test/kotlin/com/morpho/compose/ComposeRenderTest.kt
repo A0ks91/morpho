@@ -167,6 +167,29 @@ class ComposeRenderTest {
         assertEquals("popup closes after a pick", 0, popup())
     }
 
+    @Test fun autoCompleteReadsAnArrayReference() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val node = com.morpho.core.parser.MoshiStreamingParser().parse("""{"version":1,"root":{"type":"AutoCompleteTextView","attributes":{"simpleItems":"@array/morpho_test_cities"}}}""".byteInputStream())
+        val resolved = com.morpho.compose.nativeui.NativeResourcesForTest.resolve(ctx, node)
+        val f = NativeMapper.map(resolved) as com.morpho.compose.nativeui.NativeSpec.TextField
+        assertEquals(listOf("Cairo", "Casablanca", "Tanta"), f.suggestions)
+    }
+
+    @Test fun autoCompleteUsesARuntimeProviderById() {
+        val spec = NativeMapper.map(com.morpho.core.parser.MoshiStreamingParser().parse("""{"version":1,"root":{"type":"AutoCompleteTextView","id":"city","attributes":{"hint":"City"}}}""".byteInputStream()))
+        val seen = mutableListOf<String>()
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.morpho.compose.nativeui.LocalMorphoSuggestions provides mapOf("city" to { q: String -> seen += q; listOf("${q}ville", "${q}burg") }),
+            ) { com.morpho.compose.nativeui.MorphoNative(spec, onAction = {}) }
+        }
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("Ab")
+        rule.waitForIdle()
+        rule.onNodeWithText("Abville").assertExists()
+        rule.onNodeWithText("Abburg").assertExists()
+        assertTrue(seen.contains("Ab"))
+    }
+
     @Test fun progressShowDelayHoldsTheBarBackThenShowsIt() {
         rule.mainClock.autoAdvance = false
         show("""{"type":"ProgressBar","attributes":{"progress":"50","showDelay":"400"}}""")

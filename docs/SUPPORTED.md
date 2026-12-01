@@ -225,3 +225,5 @@ Named fragments (`Fragment` nodes and `FragmentContainerView` with a `name`): th
 
 
 Progress indicator `showDelay` and `minHideDelay` work on both paths. Material keeps them private, so Morpho times them itself: the View path in `ProgressDelays`, the Compose path in `RenderProgress` (the bar appears `showDelay` ms after it is first shown, and a `visibility="gone"` update waits until it has been up `minHideDelay` ms). Compose covers `gone`; an `invisible` update is not delayed.
+
+AutoCompleteTextView and MultiAutoCompleteTextView (Compose): suggestions come from `simpleItems` or `entries` (a comma list or an `@array/` reference), or from a runtime provider. Provide `LocalMorphoSuggestions` as a map from the node id to `(String) -> List<String>`; the function gets the text being completed and returns what to show, so it can read state or a live source. `completionThreshold` (default 2) sets how many characters open the popup.

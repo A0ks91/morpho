@@ -380,7 +380,8 @@ internal fun RenderTextField(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.suggestions.isEmpty()) {
+    val provider = if (spec.autoComplete && spec.suggestionsId.isNotEmpty()) LocalMorphoSuggestions.current[spec.suggestionsId] else null
+    if (spec.suggestions.isEmpty() && provider == null) {
         RenderTextFieldBody(spec, modifier, onAction, null)
         return
     }
@@ -395,7 +396,7 @@ internal fun RenderTextField(
             emptyList()
         } else {
             val q = token.lowercase()
-            spec.suggestions.filter { item -> item.lowercase().let { it.startsWith(q) || it.split(' ').any { w -> w.startsWith(q) } } }
+            if (provider != null) provider(token) else spec.suggestions.filter { item -> item.lowercase().let { it.startsWith(q) || it.split(' ').any { w -> w.startsWith(q) } } }
         }
     androidx.compose.foundation.layout.Box(modifier) {
         RenderTextFieldBody(spec, Modifier, onAction, state)

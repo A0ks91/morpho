@@ -18,6 +18,15 @@ import com.morpho.core.parser.LayoutNode
 public val LocalMorphoLists: androidx.compose.runtime.ProvidableCompositionLocal<Map<String, List<Map<String, Any?>>>> =
     androidx.compose.runtime.compositionLocalOf { emptyMap() }
 
+/**
+ * Suggestion providers for AutoCompleteTextView and MultiAutoCompleteTextView nodes, keyed by the node's id. Each provider gets the
+ * text being completed and returns the suggestions to show, so it can be a fixed list, a filter over state, or a lookup that reads a
+ * live source (it runs in composition, so state it reads re-filters the popup). A node with no provider uses its `simpleItems` or
+ * `entries` list. The completionThreshold still decides when the popup opens.
+ */
+public val LocalMorphoSuggestions: androidx.compose.runtime.ProvidableCompositionLocal<Map<String, (String) -> List<String>>> =
+    androidx.compose.runtime.compositionLocalOf { emptyMap() }
+
 internal fun weightOf(spec: NativeSpec): Float? = (spec as? NativeSpec.Styled)?.style?.weight?.takeIf { it > 0f }
 
 /**
