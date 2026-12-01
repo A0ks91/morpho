@@ -29,12 +29,32 @@ dependencies { implementation("com.github.A0ks91.morpho:morpho:main-SNAPSHOT") }
 Or pick modules and align them with the bom:
 
 ```kotlin
+// build.gradle.kts (Kotlin DSL)
 dependencies {
     implementation(platform("com.github.A0ks91.morpho:morpho-bom:main-SNAPSHOT"))
-    implementation("com.github.A0ks91.morpho:morpho-xml")      // View path
-    implementation("com.github.A0ks91.morpho:morpho-compose")  // Compose path
+    implementation("com.github.A0ks91.morpho:morpho-core")
+    implementation("com.github.A0ks91.morpho:morpho-xml")
+    implementation("com.github.A0ks91.morpho:morpho-compose")
+    implementation("com.github.A0ks91.morpho:morpho-appcompat")
+    implementation("com.github.A0ks91.morpho:morpho-material")
+    implementation("com.github.A0ks91.morpho:morpho-extras")
 }
 ```
+
+```groovy
+// build.gradle (Groovy DSL)
+dependencies {
+    implementation platform('com.github.A0ks91.morpho:morpho-bom:main-SNAPSHOT')
+    implementation 'com.github.A0ks91.morpho:morpho-core'
+    implementation 'com.github.A0ks91.morpho:morpho-xml'
+    implementation 'com.github.A0ks91.morpho:morpho-compose'
+    implementation 'com.github.A0ks91.morpho:morpho-appcompat'
+    implementation 'com.github.A0ks91.morpho:morpho-material'
+    implementation 'com.github.A0ks91.morpho:morpho-extras'
+}
+```
+
+Without the bom, give each line its version: `implementation("com.github.A0ks91.morpho:morpho-material:main-SNAPSHOT")`. The umbrella in Groovy: `implementation 'com.github.A0ks91.morpho:morpho:main-SNAPSHOT'`. You only need the modules you use; `morpho-xml` and `morpho-compose` bring `morpho-core` with them.
 
 Every module is built and published by the JitPack route (`jitpack.yml` runs `publishToMavenLocal` for all of them). Coordinates, all `com.github.A0ks91.morpho:<artifact>:main-SNAPSHOT`:
 
