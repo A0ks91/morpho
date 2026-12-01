@@ -7,7 +7,9 @@ plugins {
 // AppCompat views and MorphoActivity, on top of xml.
 android {
     namespace = "com.morpho.module.appcompat"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24

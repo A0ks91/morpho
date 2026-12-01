@@ -7,7 +7,9 @@ plugins {
 // Material Components views, on top of appcompat and extras.
 android {
     namespace = "com.morpho.module.material"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24

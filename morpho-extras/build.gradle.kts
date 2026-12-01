@@ -7,7 +7,9 @@ plugins {
 // ConstraintLayout, Flexbox, CardView, SwipeRefresh, Coordinator, DrawerLayout, ViewPager2, on top of xml.
 android {
     namespace = "com.morpho.module.extras"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24

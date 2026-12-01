@@ -15,7 +15,9 @@ version = (findProperty("VERSION_NAME") as String?) ?: "0.1.0"
 
 android {
     namespace = "com.morpho"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24

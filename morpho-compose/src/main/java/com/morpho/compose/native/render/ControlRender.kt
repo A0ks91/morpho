@@ -876,21 +876,24 @@ internal fun RenderSlider(
             modifier = modifier,
             colors = colors,
         ) else androidx.compose.material3.Slider(
-            value = value,
+            // material3 1.5.0 dropped the value overload that takes thumb and track slots, so the state
+            // overload is used, with the same state the value overload built.
+            state =
+                remember(spec.valueFrom, spec.valueTo, spec.stepSize) {
+                    androidx.compose.material3.SliderState(value = value, steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize), trackRange = spec.valueFrom..spec.valueTo)
+                }.also { it.value = value },
             onValueChange = {
                 value = it
                 spec.action?.let { a -> onAction("$a:$it") }
             },
-            valueRange = spec.valueFrom..spec.valueTo,
-            steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
             modifier = modifier,
             colors = colors,
             interactionSource = source,
             thumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
             track = { state ->
                 if (spec.look.needsCustomTrack()) {
-                    val from = state.valueRange.start
-                    val span = state.valueRange.endInclusive - from
+                    val from = state.trackRange.start
+                    val span = state.trackRange.endInclusive - from
                     val f = if (span > 0f) ((state.value - from) / span).coerceIn(0f, 1f) else 0f
                     LookTrackCanvas(spec.look, colors, state.steps, 0f, f, thumbAtStart = false)
                 } else {
@@ -923,26 +926,36 @@ internal fun RenderRangeSlider(
         modifier = modifier,
         colors = colors,
     ) else androidx.compose.material3.RangeSlider(
-        value = range,
+        // material3 1.5.0 dropped the value overload that takes thumb and track slots, so the state overload is used.
+        state =
+            remember(spec.valueFrom, spec.valueTo, spec.stepSize) {
+                androidx.compose.material3.RangeSliderState(
+                    startValue = range.start,
+                    endValue = range.endInclusive,
+                    steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
+                    trackRange = spec.valueFrom..spec.valueTo,
+                )
+            }.also {
+                it.startValue = range.start
+                it.endValue = range.endInclusive
+            },
         onValueChange = {
             range = it
             spec.action?.let { a -> onAction("$a:${it.start},${it.endInclusive}") }
         },
-        valueRange = spec.valueFrom..spec.valueTo,
-        steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
         modifier = modifier,
         colors = colors,
-        startInteractionSource = source,
-        endInteractionSource = source,
+        startThumbInteractionSource = source,
+        endThumbInteractionSource = source,
         startThumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
         endThumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
         track = { state ->
             if (spec.look.needsCustomTrack()) {
-                val from = state.valueRange.start
-                val span = state.valueRange.endInclusive - from
+                val from = state.trackRange.start
+                val span = state.trackRange.endInclusive - from
                 if (span > 0f) {
-                    val f0 = ((state.activeRangeStart - from) / span).coerceIn(0f, 1f)
-                    val f1 = ((state.activeRangeEnd - from) / span).coerceIn(0f, 1f)
+                    val f0 = ((state.startValue - from) / span).coerceIn(0f, 1f)
+                    val f1 = ((state.endValue - from) / span).coerceIn(0f, 1f)
                     LookTrackCanvas(spec.look, colors, state.steps, f0, f1, thumbAtStart = true)
                 } else {
                     LookRangeTrack(state, spec.look, colors)
@@ -1201,7 +1214,11 @@ internal fun RenderPicker(
                                     (spec.maxDateMillis == null || utcTimeMillis <= spec.maxDateMillis)
                         }
                     }
-                val state = androidx.compose.material3.rememberDatePickerState(initialSelectedDateMillis = spec.dateMillis, selectableDates = selectable)
+                // material3 1.5.0 takes the picker's locale (and so its week start) from LocalLocale, so the locale is passed in.
+                val state =
+                    remember(withDay, spec.dateMillis, selectable) {
+                        androidx.compose.material3.DatePickerState(locale = withDay.locales[0], initialSelectedDateMillis = spec.dateMillis, selectableDates = selectable)
+                    }
                 val picked = state.selectedDateMillis
                 androidx.compose.runtime.LaunchedEffect(picked) {
                     if (picked != null && picked != spec.dateMillis) spec.action?.let { a -> onAction("$a:$picked") }
@@ -1416,7 +1433,7 @@ internal fun RenderRail(
                                 colors =
                                     androidx.compose.material3.ShortNavigationBarItemDefaults.colors(
                                         selectedIconColor = t["icon"] ?: un, unselectedIconColor = t["icon"] ?: un,
-                                        selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
+                                        selectedTextColorTopIconPosition = t["text"] ?: un, selectedTextColorStartIconPosition = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
                                         selectedIndicatorColor = indicatorColor,
                                     ),
                             )

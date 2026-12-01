@@ -8,7 +8,9 @@ plugins {
 // The Compose side: native Compose renderer. Depends only on core, never on XML.
 android {
     namespace = "com.morpho.module.compose"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24
