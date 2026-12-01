@@ -90,6 +90,26 @@ class ComposeRenderTest {
         return over
     }
 
+    private fun clipToPaddingHeadTop(clip: Boolean): Float {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ScrollView","attributes":{"padding":"20dp"${if (clip) "" else ",\"clipToPadding\":\"false\""}},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+            {"type":"TextView","attributes":{"text":"head","textSize":"20sp"}}]}}""".byteInputStream())
+        rule.setContent { androidx.compose.foundation.layout.Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        return rule.onNodeWithText("head").getBoundsInRoot().top.value
+    }
+
+    @Test fun clipToPaddingAppliesThePaddingOnceAtRest() {
+        // Default: outer padding holds the head text 20dp down, exactly once.
+        val top = clipToPaddingHeadTop(clip = true)
+        assertTrue("head at 20: $top", top in 19f..21f)
+    }
+
+    @Test fun clipToPaddingFalseMovesThePaddingInsideTheScroll() {
+        // clipToPadding=false: the padding becomes content padding; at rest the head still sits 20dp down (once, not twice and not zero).
+        val top = clipToPaddingHeadTop(clip = false)
+        assertTrue("head at 20: $top", top in 19f..21f)
+    }
+
     @Test fun overScrollAlwaysEngagesEvenWhenContentFits() {
         val over = overscrollRecord("always", tall = false) { swipeDown(startY = centerY - 60f, endY = centerY + 120f, durationMillis = 300) }
         assertTrue("overscroll recorded: $over", over.isNotEmpty())

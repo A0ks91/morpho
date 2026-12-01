@@ -280,6 +280,8 @@ internal fun RenderItemList(
     }
     val data = if (spec.reverse) items.asReversed() else items
     val keyOf = remember(data) { stableItemKeys(data) }
+    // clipToPadding=false: the padding is content padding, so it scrolls away with the items.
+    val cp = if (!spec.clipToPadding && spec.paddingDp > 0f) androidx.compose.foundation.layout.PaddingValues(spec.paddingDp.dp) else androidx.compose.foundation.layout.PaddingValues()
     when {
         spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
             run {
@@ -294,6 +296,7 @@ internal fun RenderItemList(
                             .Fixed(spec.spans)
                     },
                 state = st,
+                contentPadding = cp,
                 modifier = modifier.scrollbarVGrid(st, spec.spans, spec.scrollbars),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
@@ -307,6 +310,7 @@ internal fun RenderItemList(
                     androidx.compose.foundation.lazy.grid.GridCells
                         .Fixed(spec.spans),
                 state = st,
+                contentPadding = cp,
                 modifier = modifier.scrollbarHGrid(st, spec.spans, spec.scrollbars),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
@@ -319,7 +323,7 @@ internal fun RenderItemList(
                 val colData = if (spec.stackFromBottom) data.asReversed() else data
                 val colKeys = if (spec.stackFromBottom) remember(colData) { stableItemKeys(colData) } else keyOf
                 androidx.compose.foundation.lazy
-                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(colData[i]) }
+                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom, contentPadding = cp) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(colData[i]) }
                     if (spec.dividerArgb != null && i < colData.size - 1) {
                         androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(spec.dividerHeightDp.dp).background(androidx.compose.ui.graphics.Color(spec.dividerArgb)).testTag("list-divider"))
                     }
@@ -329,7 +333,7 @@ internal fun RenderItemList(
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
                 androidx.compose.foundation.lazy
-                .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars), st) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+                .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars), st, contentPadding = cp) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
             }
     }
 }
@@ -381,7 +385,9 @@ private fun RenderHScrollBody(
             .scrollbarH(st, sb),
     ) {
         val minW = if (spec.fillViewport && viewportW > 0) with(androidx.compose.ui.platform.LocalDensity.current) { viewportW.toDp() } else 0.dp
-        Box(if (minW > 0.dp) Modifier.widthIn(min = minW) else Modifier) { RenderSpec(spec.child, Modifier, onAction) }
+        // clipToPadding=false: the padding lives inside the scroll, so it scrolls away with the content.
+        val innerPad = if (!spec.clipToPadding && spec.paddingDp > 0f) Modifier.padding(spec.paddingDp.dp) else Modifier
+        Box(innerPad.then(if (minW > 0.dp) Modifier.widthIn(min = minW) else Modifier)) { RenderSpec(spec.child, Modifier, onAction) }
     }
 }
 
@@ -685,7 +691,9 @@ private fun RenderScrollBody(
             .scrollbarV(st, sb),
     ) {
         val minH = if (spec.fillViewport && viewportH > 0) with(androidx.compose.ui.platform.LocalDensity.current) { viewportH.toDp() } else 0.dp
-        Box(if (minH > 0.dp) Modifier.heightIn(min = minH) else Modifier) { RenderSpec(spec.child, Modifier, onAction) }
+        // clipToPadding=false: the padding lives inside the scroll, so it scrolls away with the content.
+        val innerPad = if (!spec.clipToPadding && spec.paddingDp > 0f) Modifier.padding(spec.paddingDp.dp) else Modifier
+        Box(innerPad.then(if (minH > 0.dp) Modifier.heightIn(min = minH) else Modifier)) { RenderSpec(spec.child, Modifier, onAction) }
     }
 }
 

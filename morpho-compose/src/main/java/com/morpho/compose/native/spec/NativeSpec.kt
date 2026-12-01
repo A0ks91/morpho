@@ -223,6 +223,8 @@ public sealed interface NativeSpec {
         val scrollbars: Scrollbars = Scrollbars(),
         /** `android:fillViewport`: the child is stretched to at least the viewport's size along the scroll axis. */
         val fillViewport: Boolean = false,
+        /** `android:clipToPadding` (default true): false lets the padding scroll away with the content instead of holding it fixed at the edges. */
+        val clipToPadding: Boolean = true,
     ) : NativeSpec
 
     public data class Text(
@@ -762,6 +764,8 @@ public sealed interface NativeSpec {
         val hSpacingDp: Float = 0f,
         val vSpacingDp: Float = 0f,
         override val paddingDp: Float = 0f,
+        /** `android:clipToPadding` (default true): false lets the padding scroll away with the items instead of holding it fixed at the edges. */
+        val clipToPadding: Boolean = true,
     ) : NativeSpec
 
     public data class WebView(
@@ -829,6 +833,8 @@ public sealed interface NativeSpec {
         val scrollbars: Scrollbars = Scrollbars(),
         /** `android:fillViewport`: the child is stretched to at least the viewport's size along the scroll axis. */
         val fillViewport: Boolean = false,
+        /** `android:clipToPadding` (default true): false lets the padding scroll away with the content instead of holding it fixed at the edges. */
+        val clipToPadding: Boolean = true,
     ) : NativeSpec
 
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */

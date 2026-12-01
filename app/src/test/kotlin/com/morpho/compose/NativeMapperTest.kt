@@ -41,6 +41,16 @@ class NativeMapperTest {
         assertFalse(off.baselineAligned)
     }
 
+    @Test fun clipToPaddingMapsOnScrollContainers() {
+        val scrollOff = map("""{"type":"ScrollView","attributes":{"padding":"8dp","clipToPadding":"false"},"children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
+        assertFalse(scrollOff.clipToPadding)
+        assertEquals(8f, scrollOff.paddingDp)
+        val scrollOn = map("""{"type":"ScrollView","attributes":{"padding":"8dp"},"children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
+        assertTrue(scrollOn.clipToPadding)
+        val hOff = map("""{"type":"HorizontalScrollView","attributes":{"clipToPadding":"false"},"children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.HScroll
+        assertFalse(hOff.clipToPadding)
+    }
+
     @Test fun horizontalBecomesRowAndButtonKeepsAction() {
         val spec = map("""{"type":"LinearLayout","attributes":{"orientation":"horizontal"},
             "children":[{"type":"Button","attributes":{"text":"Go"},"interaction":{"onClick":{"action":"navigate"}}}]}""")
