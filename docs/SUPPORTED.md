@@ -56,8 +56,14 @@ both paths: `background`, `cornerRadius`, `strokeColor`, `strokeWidth`, `gradien
 
 ## Known limits
 
-- Shadow pixels are not covered by tests (Robolectric draws no shadow in a software Bitmap).
-- Compose focused-state backgrounds depend on the view being focusable.
+- Shadow pixels are not covered by tests (Robolectric draws no shadow in a software Bitmap). Needs a device.
+- Focused-state backgrounds apply only to a focusable view. That is how Android's own state lists behave, so the Views and Compose paths agree; set `focusable` to get the focused look.
+- `isScrollContainer` reads true only while a view is attached to a window (Android sets the flag on attach), so a pooled view that was never attached is restored to false.
+
+### Impossible without reflection (checked against vendor code)
+
+- Progress indicator `showDelay` and `minHideDelay`: in Material 1.14.0 `BaseProgressIndicator` keeps both as final private fields set in the constructor, with no setter (checked with `javap -p` on the 1.14.0 AAR).
+- Most text appearances (NavigationView, TextInputLayout, CollapsingToolbarLayout, Toolbar): no public getter, so the original cannot be read back. Handled instead by restoring the widget's default style on reset.
 
 ## Bars and menus
 - `menuItems` ("Home,Search,Me") builds menu entries on Toolbar/MaterialToolbar (shown as action when room) and BottomNavigationView (max 5, extras ignored). `selectedItem` picks the checked bottom-nav item. Bad values are ignored, never thrown.
