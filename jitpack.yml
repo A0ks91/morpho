@@ -4,5 +4,5 @@ jdk:
   - openjdk21
 install:
   # Plugin first, main build last: JitPack serves the artifacts of the final install step.
-  - cd morpho-gradle-plugin && ../gradlew publishToMavenLocal -x test -PGROUP=com.github.A0ks91.morpho -PVERSION_NAME=$VERSION
+  - (cd morpho-gradle-plugin && ../gradlew publishToMavenLocal -x test -PGROUP=com.github.A0ks91.morpho -PVERSION_NAME=$VERSION)
   - ./gradlew publishToMavenLocal -x test -PGROUP=com.github.A0ks91.morpho -PVERSION_NAME=$VERSION
