@@ -841,6 +841,8 @@ public sealed interface NativeSpec {
         val translationYDp: Float = 0f,
         val pivotXDp: Float = Float.NaN,
         val pivotYDp: Float = Float.NaN,
+        /** `importantForAccessibility`: "no" hides this view from screen readers, "noHideDescendants" hides it and everything inside; empty leaves the default. */
+        val accessibility: String = "",
         /** `translationZ` (dp) adds to the elevation shadow. */
         val translationZDp: Float = 0f,
         /** `clipChildren`/`clipToOutline` true: clip the content to the view bounds or its shape. Unset keeps Compose's default (no clip). */

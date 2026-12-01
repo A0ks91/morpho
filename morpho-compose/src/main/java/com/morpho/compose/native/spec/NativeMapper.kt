@@ -107,6 +107,7 @@ public object NativeMapper {
                 translationYDp = dp(a["translationY"]),
                 pivotXDp = if (a["transformPivotX"] == null) Float.NaN else dp(a["transformPivotX"]),
                 pivotYDp = if (a["transformPivotY"] == null) Float.NaN else dp(a["transformPivotY"]),
+                accessibility = a["importantForAccessibility"]?.toString()?.trim()?.lowercase()?.let { if (it == "no") "no" else if (it == "nohidedescendants") "noHideDescendants" else "" }.orEmpty(),
                 translationZDp = dp(a["translationZ"]),
                 clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
                 focusable = flag(a["focusable"]),
@@ -232,7 +233,7 @@ public object NativeMapper {
         buildSet {
             addAll(
                 listOf(
-                    "background", "cardBackgroundColor", "cardStrokeColor", "cardStrokeWidth", "cardElevation", "alpha", "rotation", "rotationX", "rotationY", "scaleX", "scaleY", "translationX", "translationY", "translationZ", "transformPivotX", "transformPivotY", "visibility", "width", "height", "weight", "minWidth", "minHeight", "maxWidth", "maxHeight",
+                    "background", "cardBackgroundColor", "cardStrokeColor", "cardStrokeWidth", "cardElevation", "alpha", "rotation", "rotationX", "rotationY", "scaleX", "scaleY", "translationX", "translationY", "translationZ", "transformPivotX", "transformPivotY", "importantForAccessibility", "visibility", "width", "height", "weight", "minWidth", "minHeight", "maxWidth", "maxHeight",
                     "margin", "marginHorizontal", "marginVertical", "marginStart", "marginEnd", "marginLeft",
                     "marginTop", "marginRight", "marginBottom", "padding", "paddingHorizontal", "paddingVertical",
                     "paddingStart", "paddingEnd", "paddingLeft", "paddingTop", "paddingRight", "paddingBottom",

@@ -455,4 +455,12 @@ class NativeMapperTest {
         assertEquals("menu", top.action); assertTrue(!top.bottom)
         assertTrue((map("""{"type":"BottomAppBar"}""") as NativeSpec.AppBar).bottom)
     }
+
+    @Test fun importantForAccessibilityMapsToTheStyle() {
+        fun acc(v: String) = ((map("""{"type":"LinearLayout","children":[{"type":"TextView","attributes":{"text":"x","importantForAccessibility":"$v"}}]}""") as NativeSpec.Column).children.single() as NativeSpec.Styled).style.accessibility
+        assertEquals("no", acc("no"))
+        assertEquals("noHideDescendants", acc("noHideDescendants"))
+        val plain = (map("""{"type":"LinearLayout","children":[{"type":"TextView","attributes":{"text":"x","importantForAccessibility":"yes"}}]}""") as NativeSpec.Column).children.single()
+        assertTrue("yes keeps the default, so no wrapper", plain !is NativeSpec.Styled)
+    }
 }

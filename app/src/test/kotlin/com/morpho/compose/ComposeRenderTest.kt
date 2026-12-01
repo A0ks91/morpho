@@ -145,6 +145,18 @@ class ComposeRenderTest {
         assertTrue("d on the next row", d.top.value > a.top.value + 1f)
     }
 
+    @Test fun importantForAccessibilityNoHidesTheViewFromScreenReaders() {
+        show("""{"type":"TextView","attributes":{"text":"secret","importantForAccessibility":"no"}}""")
+        val hidden = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility), useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue("one node is marked hidden", hidden.isNotEmpty())
+    }
+
+    @Test fun otherViewsStayVisibleToScreenReaders() {
+        show("""{"type":"TextView","attributes":{"text":"shown"}}""")
+        val hidden = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility), useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(0, hidden.size)
+    }
+
     @Test fun aListWithoutStackFromBottomStartsAtTheTop() {
         show(tallList("\"dummy\":1"), lists = threeItems)
         assertTrue(rule.onNodeWithText("one").getBoundsInRoot().top.value < 5f)

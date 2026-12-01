@@ -23,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -49,6 +52,10 @@ internal fun RenderStyled(
     // Alpha must come first: a modifier only affects what is drawn after it in the chain.
     if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
         sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
+    }
+    when (st.accessibility) {
+        "no" -> sm = sm.semantics { hideFromAccessibility() }
+        "noHideDescendants" -> sm = sm.clearAndSetSemantics { hideFromAccessibility() }
     }
     if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
     if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
