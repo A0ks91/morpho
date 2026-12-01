@@ -564,6 +564,8 @@ public sealed interface NativeSpec {
         val spans: Int = 1,
         val vertical: Boolean = true,
         val reverse: Boolean = false,
+        /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
+        val itemAnimator: Boolean = true,
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 

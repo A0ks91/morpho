@@ -125,20 +125,20 @@ internal fun RenderItemList(
                     androidx.compose.foundation.lazy.grid.GridCells
                         .Fixed(spec.spans),
                 modifier = m,
-            ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+            ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
         spec.kind == NativeSpec.ListKind.GRID ->
             androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
                 rows =
                     androidx.compose.foundation.lazy.grid.GridCells
                         .Fixed(spec.spans),
                 modifier = m,
-            ) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+            ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
         spec.vertical ->
             androidx.compose.foundation.lazy
-                .LazyColumn(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+                .LazyColumn(m) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
         else ->
             androidx.compose.foundation.lazy
-                .LazyRow(m) { items(data.size, key = keyOf) { itemContent(data[it]) } }
+                .LazyRow(m) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
     }
 }
 

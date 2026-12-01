@@ -171,6 +171,15 @@ class NativeMapperTest {
         assertEquals(NativeSpec.Insets(5f, 7f, 5f, 7f), st.padding)
     }
 
+    @Test fun itemAnimatorAttrDisablesItemAnimationsAtNull() {
+        val on = map("{\"type\":\"RecyclerView\",\"id\":\"a\"}") as NativeSpec.ItemList
+        val named = map("{\"type\":\"RecyclerView\",\"id\":\"b\",\"attributes\":{\"itemAnimator\":\"androidx.recyclerview.widget.DefaultItemAnimator\"}}") as NativeSpec.ItemList
+        val off = map("{\"type\":\"RecyclerView\",\"id\":\"c\",\"attributes\":{\"itemAnimator\":\"@null\"}}") as NativeSpec.ItemList
+        assertTrue(on.itemAnimator)
+        assertTrue(named.itemAnimator)
+        assertTrue(!off.itemAnimator)
+    }
+
     @Test fun recyclerViewBecomesAnItemListWithTemplateAndLayoutKind() {
         val spec = map("""{"type":"RecyclerView","id":"feed","attributes":{"layoutManager":"grid","spanCount":3,"orientation":"vertical","reverseLayout":true},
             "children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}""") as NativeSpec.ItemList
