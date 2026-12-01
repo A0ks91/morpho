@@ -453,6 +453,10 @@ public sealed interface NativeSpec {
         val checkedText: Boolean = false,
         val checkMark: String = "",
         val checkMarkTintMode: String = "",
+        /** MaterialCheckBox `checkedState` indeterminate: a dash in the box until the first tap, which checks it. */
+        val indeterminate: Boolean = false,
+        /** MaterialCheckBox `toggleCheckedStateOnClick`; false = a tap leaves the state alone. */
+        val toggleOnClick: Boolean = true,
     ) : NativeSpec
 
     public data class Switch(

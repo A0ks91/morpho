@@ -779,7 +779,9 @@ public object NativeMapper {
             "CheckBox", "AppCompatCheckBox", "MaterialCheckBox", "CheckedTextView", "AppCompatCheckedTextView" ->
                 NativeSpec.CheckBox(
                     text = a["text"]?.toString().orEmpty(),
-                    checked = a["checked"] == true || a["checked"] == "true",
+                    checked = a["checked"] == true || a["checked"] == "true" || a["checkedState"]?.toString()?.trim()?.lowercase() in setOf("1", "checked"),
+                    indeterminate = a["checkedState"]?.toString()?.trim()?.lowercase() in setOf("2", "indeterminate"),
+                    toggleOnClick = a["toggleCheckedStateOnClick"]?.let { flag(it) } ?: true,
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,

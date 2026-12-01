@@ -818,6 +818,7 @@ internal fun RenderCheckBox(
     Row(modifier, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         // The spec value is the initial state; the user owns it after the first toggle.
         var checked by remember(spec) { mutableStateOf(spec.checked) }
+        var indet by remember(spec) { mutableStateOf(spec.indeterminate) }
         val t = rememberTints(spec.tints)
         if (spec.checkedText) {
             val markTint = spec.tints["checkMark"]
@@ -844,7 +845,8 @@ internal fun RenderCheckBox(
         // MaterialCheckBox errorShown puts the error state on the box drawable; a uniform buttonTint has no error entry and wins over it.
         val err = spec.errorShown && t["checked"] == null
         val errColor = if (err) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
-        androidx.compose.material3.Checkbox(
+        androidx.compose.material3.TriStateCheckbox(
+            state = if (indet) androidx.compose.ui.state.ToggleableState.Indeterminate else if (checked) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off,
             colors =
                 androidx.compose.material3.CheckboxDefaults.colors(
                     checkedColor =
@@ -857,10 +859,13 @@ internal fun RenderCheckBox(
                 ),
             modifier = if (spec.errorShown && spec.errorLabel.isNotEmpty()) Modifier.semantics { contentDescription = spec.errorLabel } else Modifier,
             enabled = spec.enabled,
-            checked = checked,
-            onCheckedChange = {
-                checked = it
-                spec.action?.let { a -> onAction("$a:$it") }
+            onClick = {
+                if (spec.toggleOnClick) {
+                    val next = if (indet) true else !checked
+                    indet = false
+                    checked = next
+                    spec.action?.let { a -> onAction("$a:$next") }
+                }
             },
         )
         if (spec.text.isNotEmpty()) Text(spec.text)

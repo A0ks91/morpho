@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.swipe
@@ -461,6 +462,20 @@ class NativeTintsPixelTest {
         rule.onNodeWithContentDescription("lead icon").assertIsDisplayed()
         val b = rule.onNodeWithTag("field-icon-start", useUnmergedTree = true).getBoundsInRoot()
         org.junit.Assert.assertTrue("min size ${(b.right - b.left).value}", (b.right - b.left).value >= 59f)
+    }
+
+    @Test fun checkBoxIndeterminateStateAndToggleLock() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
+            {"type":"MaterialCheckBox","attributes":{"text":"tri","checkedState":"indeterminate"}},
+            {"type":"MaterialCheckBox","attributes":{"text":"locked","toggleCheckedStateOnClick":"false"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val boxes = rule.onAllNodes(androidx.compose.ui.test.hasClickAction())
+        boxes[0].assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState, androidx.compose.ui.state.ToggleableState.Indeterminate))
+        boxes[0].performClick(); rule.waitForIdle()
+        boxes[0].assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState, androidx.compose.ui.state.ToggleableState.On))
+        boxes[1].performClick(); rule.waitForIdle()
+        boxes[1].assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState, androidx.compose.ui.state.ToggleableState.Off))
     }
 
     @Test fun focusableInTouchModeMovesFocusOnTap() {
