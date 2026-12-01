@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.background
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -72,6 +73,120 @@ internal fun RenderRow(
                 LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, w) { RenderSpec(c, Modifier, onAction) }
             } else {
                 RenderSpec(c, w, onAction)
+            }
+        }
+    }
+}
+
+private fun flexMainH(justify: String, reversed: Boolean): androidx.compose.foundation.layout.Arrangement.Horizontal =
+    when (justify) {
+        "flex_end" -> if (reversed) androidx.compose.foundation.layout.Arrangement.Start else androidx.compose.foundation.layout.Arrangement.End
+        "center" -> androidx.compose.foundation.layout.Arrangement.Center
+        "space_between" -> androidx.compose.foundation.layout.Arrangement.SpaceBetween
+        "space_around" -> androidx.compose.foundation.layout.Arrangement.SpaceAround
+        "space_evenly" -> androidx.compose.foundation.layout.Arrangement.SpaceEvenly
+        else -> if (reversed) androidx.compose.foundation.layout.Arrangement.End else androidx.compose.foundation.layout.Arrangement.Start
+    }
+
+private fun flexMainV(justify: String, reversed: Boolean): androidx.compose.foundation.layout.Arrangement.Vertical =
+    when (justify) {
+        "flex_end" -> if (reversed) androidx.compose.foundation.layout.Arrangement.Top else androidx.compose.foundation.layout.Arrangement.Bottom
+        "center" -> androidx.compose.foundation.layout.Arrangement.Center
+        "space_between" -> androidx.compose.foundation.layout.Arrangement.SpaceBetween
+        "space_around" -> androidx.compose.foundation.layout.Arrangement.SpaceAround
+        "space_evenly" -> androidx.compose.foundation.layout.Arrangement.SpaceEvenly
+        else -> if (reversed) androidx.compose.foundation.layout.Arrangement.Bottom else androidx.compose.foundation.layout.Arrangement.Top
+    }
+
+private fun flexLinesV(alignContent: String): androidx.compose.foundation.layout.Arrangement.Vertical =
+    when (alignContent) {
+        "flex_end" -> androidx.compose.foundation.layout.Arrangement.Bottom
+        "center" -> androidx.compose.foundation.layout.Arrangement.Center
+        "space_between" -> androidx.compose.foundation.layout.Arrangement.SpaceBetween
+        "space_around" -> androidx.compose.foundation.layout.Arrangement.SpaceAround
+        "space_evenly" -> androidx.compose.foundation.layout.Arrangement.SpaceEvenly
+        else -> androidx.compose.foundation.layout.Arrangement.Top
+    }
+
+private fun flexLinesH(alignContent: String): androidx.compose.foundation.layout.Arrangement.Horizontal =
+    when (alignContent) {
+        "flex_end" -> androidx.compose.foundation.layout.Arrangement.End
+        "center" -> androidx.compose.foundation.layout.Arrangement.Center
+        "space_between" -> androidx.compose.foundation.layout.Arrangement.SpaceBetween
+        "space_around" -> androidx.compose.foundation.layout.Arrangement.SpaceAround
+        "space_evenly" -> androidx.compose.foundation.layout.Arrangement.SpaceEvenly
+        else -> androidx.compose.foundation.layout.Arrangement.Start
+    }
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+internal fun RenderFlex(
+    spec: NativeSpec.Flex,
+    modifier: Modifier = Modifier,
+    onAction: (String) -> Unit,
+) {
+    val horizontal = spec.direction != "column" && spec.direction != "column_reverse"
+    val reversed = spec.direction.endsWith("_reverse")
+    // layout_order: ascending wins; ties keep the document order (sortedBy is stable). A reverse direction mirrors the result.
+    val sorted = spec.children.indices.sortedBy { spec.orders.getOrElse(it) { 0 } }
+    val idx = if (reversed) sorted.asReversed() else sorted
+    fun grow(i: Int) = spec.grows.getOrElse(i) { 0f }
+    fun basis(i: Int) = spec.basisPercents.getOrElse(i) { -1f }
+    fun align(i: Int) = spec.alignSelfs.getOrElse(i) { "" }.takeIf { it.isNotEmpty() && it != "auto" } ?: spec.alignItems
+    if (spec.wrap == "nowrap") {
+        if (horizontal) {
+            Row(modifier, horizontalArrangement = flexMainH(spec.justify, reversed), verticalAlignment = when (spec.alignItems) { "flex_end" -> androidx.compose.ui.Alignment.Bottom; "center" -> androidx.compose.ui.Alignment.CenterVertically; else -> androidx.compose.ui.Alignment.Top }) {
+                idx.forEach { i ->
+                    var m: Modifier = Modifier
+                    if (grow(i) > 0f) m = m.weight(grow(i))
+                    if (basis(i) >= 0f) m = m.fillMaxWidth(basis(i).coerceAtMost(1f))
+                    RenderSpec(spec.children[i], m, onAction)
+                }
+            }
+        } else {
+            Column(modifier, verticalArrangement = flexMainV(spec.justify, reversed), horizontalAlignment = when (spec.alignItems) { "flex_end" -> androidx.compose.ui.Alignment.End; "center" -> androidx.compose.ui.Alignment.CenterHorizontally; else -> androidx.compose.ui.Alignment.Start }) {
+                idx.forEach { i ->
+                    var m: Modifier = Modifier
+                    if (grow(i) > 0f) m = m.weight(grow(i))
+                    if (basis(i) >= 0f) m = m.fillMaxHeight(basis(i).coerceAtMost(1f))
+                    RenderSpec(spec.children[i], m, onAction)
+                }
+            }
+        }
+    } else if (horizontal) {
+        androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = flexMainH(spec.justify, reversed), verticalArrangement = flexLinesV(spec.alignContent)) {
+            idx.forEach { i ->
+                var m: Modifier = Modifier
+                if (grow(i) > 0f) m = m.weight(grow(i))
+                if (basis(i) >= 0f) m = m.fillMaxWidth(basis(i).coerceAtMost(1f))
+                m =
+                    m.then(
+                        when (align(i)) {
+                            "stretch" -> Modifier.fillMaxRowHeight(1f)
+                            "center" -> Modifier.align(androidx.compose.ui.Alignment.CenterVertically)
+                            "flex_end" -> Modifier.align(androidx.compose.ui.Alignment.Bottom)
+                            else -> Modifier
+                        },
+                    )
+                RenderSpec(spec.children[i], m, onAction)
+            }
+        }
+    } else {
+        androidx.compose.foundation.layout.FlowColumn(modifier, verticalArrangement = flexMainV(spec.justify, reversed), horizontalArrangement = flexLinesH(spec.alignContent)) {
+            idx.forEach { i ->
+                var m: Modifier = Modifier
+                if (grow(i) > 0f) m = m.weight(grow(i))
+                if (basis(i) >= 0f) m = m.fillMaxHeight(basis(i).coerceAtMost(1f))
+                m =
+                    m.then(
+                        when (align(i)) {
+                            "stretch" -> Modifier.fillMaxColumnWidth(1f)
+                            "center" -> Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally)
+                            "flex_end" -> Modifier.align(androidx.compose.ui.Alignment.End)
+                            else -> Modifier
+                        },
+                    )
+                RenderSpec(spec.children[i], m, onAction)
             }
         }
     }

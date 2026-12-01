@@ -29,6 +29,30 @@ public sealed interface NativeSpec {
         val weightSum: Float = 0f,
     ) : NativeSpec
 
+    /** FlexboxLayout: a row or column that can wrap its children into lines, with flex justify and align control. */
+    public data class Flex(
+        val children: List<NativeSpec>,
+        /** `flexDirection`: row (default), row_reverse, column, column_reverse. */
+        val direction: String = "row",
+        /** `flexWrap`: nowrap (default) or wrap; wrap_reverse is drawn as wrap (the line order stays normal). */
+        val wrap: String = "nowrap",
+        /** `justifyContent`: flex_start (default), flex_end, center, space_between, space_around, space_evenly. */
+        val justify: String = "flex_start",
+        /** `alignItems`: flex_start, flex_end, center, stretch (default); baseline is drawn as flex_start. */
+        val alignItems: String = "stretch",
+        /** `alignContent`: stretch (default, drawn as flex_start), flex_start, flex_end, center, space_between, space_around, space_evenly. */
+        val alignContent: String = "stretch",
+        /** Per-child `layout_flexGrow` in child order (0 = none); `layout_flexShrink` has no Compose setting and is not applied. */
+        val grows: List<Float> = emptyList(),
+        /** Per-child `layout_flexBasisPercent` in child order (negative = unset): a fraction of the container on the main axis. */
+        val basisPercents: List<Float> = emptyList(),
+        /** Per-child `layout_order` in child order (0 = default); children draw in ascending order. */
+        val orders: List<Int> = emptyList(),
+        /** Per-child `layout_alignSelf` in child order; empty or "auto" follows [alignItems]. */
+        val alignSelfs: List<String> = emptyList(),
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     public data class Box(
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,

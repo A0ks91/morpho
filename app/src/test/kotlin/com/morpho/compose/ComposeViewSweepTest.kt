@@ -63,9 +63,23 @@ class ComposeViewSweepTest {
     }
 
     @Test fun flexboxReadsFlexDirectionAndDefaultsToARow() {
-        assertTrue(map("""{"type":"FlexboxLayout","children":[$child]}""") is NativeSpec.Row)
-        assertTrue(map("""{"type":"FlexboxLayout","attributes":{"flexDirection":"column"},"children":[$child]}""") is NativeSpec.Column)
-        assertTrue(map("""{"type":"FlexboxLayout","attributes":{"orientation":"vertical"},"children":[$child]}""") is NativeSpec.Column)
+        assertEquals("row", (map("""{"type":"FlexboxLayout","children":[$child]}""") as NativeSpec.Flex).direction)
+        assertEquals("column", (map("""{"type":"FlexboxLayout","attributes":{"flexDirection":"column"},"children":[$child]}""") as NativeSpec.Flex).direction)
+        assertEquals("column", (map("""{"type":"FlexboxLayout","attributes":{"orientation":"vertical"},"children":[$child]}""") as NativeSpec.Flex).direction)
+    }
+
+    @Test fun flexboxReadsTheFlexAttrs() {
+        val f = map("""{"type":"FlexboxLayout","attributes":{"flexWrap":"wrap","justifyContent":"space_between","alignItems":"center","alignContent":"flex_end"},"children":[
+            {"type":"TextView","attributes":{"text":"a"},"layoutParams":{"flexGrow":1,"flexBasisPercent":0.5,"order":2,"alignSelf":"flex_end"}},
+            {"type":"TextView","attributes":{"text":"b"}}]}""") as NativeSpec.Flex
+        assertEquals("wrap", f.wrap)
+        assertEquals("space_between", f.justify)
+        assertEquals("center", f.alignItems)
+        assertEquals("flex_end", f.alignContent)
+        assertEquals(listOf(1f, 0f), f.grows)
+        assertEquals(listOf(0.5f, -1f), f.basisPercents)
+        assertEquals(listOf(2, 0), f.orders)
+        assertEquals(listOf("flex_end", ""), f.alignSelfs)
     }
 
     @Test fun aToggleGroupIsARowUnlessItIsVertical() {

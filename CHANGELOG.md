@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Compose: FlexboxLayout flex attrs (flexWrap, justifyContent, alignItems, alignContent, layout_order, layout_flexGrow, layout_flexBasisPercent, layout_alignSelf)
 - Compose: keepScreenOn
 - Compose: Spinner and AutoComplete dropDownHorizontalOffset / dropDownVerticalOffset
 - Docs: the JitPack pluginManagement mapping for the com.morpho Gradle plugin is now verified against the live v0.1.0 artifact

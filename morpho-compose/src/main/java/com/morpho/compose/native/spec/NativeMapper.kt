@@ -566,12 +566,24 @@ public object NativeMapper {
             }
             "FlexboxLayout" -> {
                 // Flexbox defaults to a row, unlike LinearLayout: read flexDirection first, then orientation.
-                val dir = (a["flexDirection"] ?: a["orientation"])?.toString()?.trim()?.lowercase()
-                if (dir == "column" || dir == "column_reverse" || dir == "vertical") {
-                    NativeSpec.Column(kids(), pad, gravity)
-                } else {
-                    NativeSpec.Row(kids(), pad, gravity)
-                }
+                val dir = (a["flexDirection"] ?: a["orientation"])?.toString()?.trim()?.lowercase() ?: "row"
+                val kids0 =
+                    node.children.orEmpty()
+                        .map { map(it, onUnsupported) to normalizedParams(it) }
+                        .filterNot { it.first is NativeSpec.Unsupported && (it.first as NativeSpec.Unsupported).type == "gone" }
+                NativeSpec.Flex(
+                    children = kids0.map { it.first },
+                    direction = if (dir == "vertical") "column" else dir,
+                    wrap = a["flexWrap"]?.toString()?.trim()?.lowercase() ?: "nowrap",
+                    justify = a["justifyContent"]?.toString()?.trim()?.lowercase() ?: "flex_start",
+                    alignItems = a["alignItems"]?.toString()?.trim()?.lowercase() ?: "stretch",
+                    alignContent = a["alignContent"]?.toString()?.trim()?.lowercase() ?: "stretch",
+                    grows = kids0.map { dp(it.second["flexgrow"]) },
+                    basisPercents = kids0.map { dp(it.second["flexbasispercent"]).let { b -> if (b > 0f) b else -1f } },
+                    orders = kids0.map { dp(it.second["order"]).toInt() },
+                    alignSelfs = kids0.map { it.second["alignself"]?.toString()?.trim()?.lowercase().orEmpty() },
+                    paddingDp = pad,
+                )
             }
             // A button group lays its buttons out like the toggle group; split buttons are two buttons side by side.
             "MaterialButtonGroup", "SplitButtonLayout", "SplitButton", "MaterialSplitButton" ->

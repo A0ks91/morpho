@@ -617,6 +617,43 @@ class NativeTintsPixelTest {
         rule.onNodeWithText("ON").assertIsDisplayed()
     }
 
+    @Test fun flexWrapMovesTheOverflowChildToANewLine() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"FlexboxLayout","attributes":{"flexWrap":"wrap"},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+            {"type":"TextView","attributes":{"text":"AAA"},"layoutParams":{"width":"200dp"}},
+            {"type":"TextView","attributes":{"text":"BBB"},"layoutParams":{"width":"200dp"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val a = rule.onNodeWithText("AAA").getBoundsInRoot()
+        val b = rule.onNodeWithText("BBB").getBoundsInRoot()
+        assertTrue("BBB on its own line: a=$a b=$b", b.top.value > a.top.value + 5f)
+        org.junit.Assert.assertEquals(a.left.value, b.left.value, 2f)
+    }
+
+    @Test fun flexJustifySpaceBetweenPushesTheLastChildToTheEnd() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"FlexboxLayout","attributes":{"justifyContent":"space_between"},"layoutParams":{"width":"match_parent","height":"40dp"},"children":[
+            {"type":"TextView","attributes":{"text":"AAA"}},
+            {"type":"TextView","attributes":{"text":"BBB"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val a = rule.onNodeWithText("AAA").getBoundsInRoot()
+        val b = rule.onNodeWithText("BBB").getBoundsInRoot()
+        org.junit.Assert.assertEquals(0f, a.left.value, 2f)
+        assertTrue("BBB at the end: ${b.right.value}", b.right.value > 250f)
+        org.junit.Assert.assertEquals(a.top.value, b.top.value, 2f)
+    }
+
+    @Test fun flexGrowTakesTheRemainingWidth() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"FlexboxLayout","layoutParams":{"width":"match_parent","height":"40dp"},"children":[
+            {"type":"TextView","attributes":{"text":"AAA"}},
+            {"type":"TextView","attributes":{"text":"BBB"},"layoutParams":{"flexGrow":1}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val a = rule.onNodeWithText("AAA").getBoundsInRoot()
+        val b = rule.onNodeWithText("BBB").getBoundsInRoot()
+        val aw = (a.right - a.left).value; val bw = (b.right - b.left).value
+        assertTrue("growing child wider: a=$aw b=$bw", bw > aw * 3f)
+    }
+
     private val collapseJson = """{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"60dp"}},{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]},
         {"type":"AppBarLayout","layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[{"type":"CollapsingToolbarLayout","attributes":{"title":"Big","contentScrim":"#FF0000","collapsedTitleTextSize":"20sp","expandedTitleTextSize":"34sp"},"layoutParams":{"width":"match_parent","height":"200dp"}}]}]}"""

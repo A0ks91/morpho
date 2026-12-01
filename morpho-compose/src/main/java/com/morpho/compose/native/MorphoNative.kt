@@ -89,6 +89,7 @@ internal fun RenderSpec(
     when (spec) {
         is NativeSpec.Column -> RenderColumn(spec, m, onAction)
         is NativeSpec.Row -> RenderRow(spec, m, onAction)
+        is NativeSpec.Flex -> RenderFlex(spec, m, onAction)
         is NativeSpec.Styled -> RenderStyled(spec, modifier, onAction)
         is NativeSpec.ConstraintBox -> RenderConstraintBox(spec, m, onAction)
         is NativeSpec.ItemList -> RenderItemList(spec, m, onAction)
