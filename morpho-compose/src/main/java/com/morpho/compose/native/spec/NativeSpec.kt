@@ -930,6 +930,8 @@ public sealed interface NativeSpec {
         val clip: Boolean = false,
         /** `keepScreenOn` true: the screen stays on while this view is shown. */
         val keepScreenOn: Boolean = false,
+        /** `fitsSystemWindows` true: pad the view by the system bars (status and navigation), inside the margin like Android. */
+        val fitsSystemWindows: Boolean = false,
         /** `focusable` true: the view takes keyboard focus. */
         val focusable: Boolean = false,
         /** `focusableInTouchMode` true (with `focusable`): a tap moves focus to the view; Compose leaves focus unchanged on a tap otherwise. */

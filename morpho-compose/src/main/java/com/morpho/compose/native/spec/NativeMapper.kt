@@ -114,6 +114,7 @@ public object NativeMapper {
                 translationZDp = dp(a["translationZ"]),
                 clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
                 keepScreenOn = flag(a["keepScreenOn"]),
+                fitsSystemWindows = flag(a["fitsSystemWindows"]),
                 focusable = flag(a["focusable"]),
                 focusableInTouchMode = flag(a["focusableInTouchMode"]),
                 clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
@@ -249,7 +250,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "fitsSystemWindows",
                     "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )

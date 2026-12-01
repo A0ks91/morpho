@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
@@ -348,6 +349,18 @@ class NativeTintsPixelTest {
         val actions = withEvents(""""onLongClick":{"action":"lc"},"onClick":{"action":"c"}""")
         rule.onNodeWithText("t").performTouchInput { longClick() }
         assertTrue("$actions", actions == listOf("lc"))
+    }
+
+    @Test fun fitsSystemWindowsPadsByTheSystemBars() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"kid","fitsSystemWindows":"true"}}}""".byteInputStream())
+        var expectedTopPx = -1
+        rule.setContent {
+            expectedTopPx = androidx.compose.foundation.layout.WindowInsets.systemBars.getTop(androidx.compose.ui.platform.LocalDensity.current)
+            MorphoNative(NativeMapper.map(node), Modifier) {}
+        }
+        rule.waitForIdle()
+        assertTrue("insets read", expectedTopPx >= 0)
+        org.junit.Assert.assertEquals(expectedTopPx.toFloat(), rule.onNodeWithText("kid").getBoundsInRoot().top.value, 2f)
     }
 
     @Test fun focusableInTouchModeMovesFocusOnTap() {

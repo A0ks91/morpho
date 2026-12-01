@@ -1,5 +1,8 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.widthIn
@@ -65,6 +68,7 @@ internal fun RenderStyled(
     if (st.keepScreenOn) sm = sm.keepScreenOn()
     if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
     if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
+    if (st.fitsSystemWindows) sm = sm.windowInsetsPadding(WindowInsets.systemBars)
     if (st.fillWidth) {
         sm = sm.fillMaxWidth()
     } else if (st.widthDp > 0f) {
