@@ -118,10 +118,41 @@ internal fun RenderAppBar(
             val radius = with(d) { (28f + (if (spec.fabCradleMarginDp >= 0f) spec.fabCradleMarginDp else 5f)).dp.toPx() }
             val endMargin = with(d) { (if (spec.fabEndMarginDp >= 0f) spec.fabEndMarginDp else 16f).dp.toPx() }
             val offset = with(d) { spec.fabCradleVerticalOffsetDp.dp.toPx() }
+            val corner = with(d) { (if (spec.fabCradleCornerDp >= 0f) spec.fabCradleCornerDp else 0f).dp.toPx() }
+            // fabAnimationMode: "slide" eases the cradle to a new alignment, "scale" shrinks it away and back.
+            val slide by androidx.compose.animation.core.animateFloatAsState(if (spec.fabAlignment == "end") 1f else 0f, label = "fabSlide")
+            val scale = remember { androidx.compose.animation.core.Animatable(1f) }
+            androidx.compose.runtime.LaunchedEffect(spec.fabAlignment) {
+                if (spec.fabAnimationMode == "scale") {
+                    scale.snapTo(0f)
+                    scale.animateTo(1f, androidx.compose.animation.core.tween(150))
+                }
+            }
             androidx.compose.foundation.shape.GenericShape { size, _ ->
-                val cx = if (spec.fabAlignment == "end") (if (rtl) endMargin + with(d) { 28.dp.toPx() } else size.width - endMargin - with(d) { 28.dp.toPx() }) else size.width / 2f
+                val cxEnd = if (rtl) endMargin + with(d) { 28.dp.toPx() } else size.width - endMargin - with(d) { 28.dp.toPx() }
+                val cxStill = if (spec.fabAlignment == "end") cxEnd else size.width / 2f
+                val cx = if (spec.fabAnimationMode == "slide") size.width / 2f + (cxEnd - size.width / 2f) * slide else cxStill
+                val r = if (spec.fabAnimationMode == "scale") radius * scale.value else radius
                 val rect = androidx.compose.ui.graphics.Path().apply { addRect(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height)) }
-                val hole = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(cx - radius, offset - radius, cx + radius, offset + radius)) }
+                val hole =
+                    if (corner <= 0f || r <= 0f) {
+                        androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(cx - r, offset - r, cx + r, offset + r)) }
+                    } else {
+                        // Rounded shoulders: a fillet circle of the corner radius, tangent to the top edge and the cradle circle.
+                        val c = corner.coerceAtMost(r)
+                        val half = kotlin.math.sqrt((r + c) * (r + c) - (c - offset) * (c - offset))
+                        val fxL = cx - half
+                        val fxR = cx + half
+                        val aL = Math.toDegrees(kotlin.math.atan2((c - offset).toDouble(), (fxL - cx).toDouble())).toFloat()
+                        val aR = Math.toDegrees(kotlin.math.atan2((c - offset).toDouble(), (fxR - cx).toDouble())).toFloat()
+                        androidx.compose.ui.graphics.Path().apply {
+                            moveTo(fxL, 0f)
+                            arcTo(androidx.compose.ui.geometry.Rect(fxL - c, 0f, fxL + c, 2f * c), 270f, 90f - aR, false)
+                            arcTo(androidx.compose.ui.geometry.Rect(cx - r, offset - r, cx + r, offset + r), aL, aR - aL, false)
+                            arcTo(androidx.compose.ui.geometry.Rect(fxR - c, 0f, fxR + c, 2f * c), 180f + aR, 90f - aR, false)
+                            close()
+                        }
+                    }
                 addPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, rect, hole))
             }
         }

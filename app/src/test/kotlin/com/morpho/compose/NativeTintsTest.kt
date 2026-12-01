@@ -191,6 +191,18 @@ class NativeTintsTest {
         assertTrue(!(inner(spec("MaterialSwitch", mapOf())) as NativeSpec.Switch).showText)
     }
 
+    @Test fun haloAttrsAreMapped() {
+        val sl = inner(spec("Slider", mapOf("haloRadius" to "30dp", "haloColor" to "#00FF00"))) as NativeSpec.Slider
+        assertEquals(30f, sl.look.haloRadiusDp, 0.01f)
+        assertEquals("#00FF00", sl.tints["halo"])
+    }
+
+    @Test fun cradleCornerAndAnimationModeAreMapped() {
+        val b = inner(spec("BottomAppBar", mapOf("fabAlignmentMode" to "center", "fabCradleRoundedCornerRadius" to "12dp", "fabAnimationMode" to "scale"))) as NativeSpec.AppBar
+        assertEquals(12f, b.fabCradleCornerDp, 0.01f)
+        assertEquals("scale", b.fabAnimationMode)
+    }
+
     @Test fun tintModesAreMapped() {
         val b = inner(spec("MaterialButton", mapOf("text" to "x", "iconTintMode" to "multiply"))) as NativeSpec.Button
         assertEquals("multiply", b.iconTintMode)

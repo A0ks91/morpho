@@ -662,6 +662,10 @@ public sealed interface NativeSpec {
         val fabCradleVerticalOffsetDp: Float = 0f,
         /** `fabAnchorMode`: "cradle" (default) or "embed" (the FAB sits inside the bar, so no notch). */
         val fabAnchorMode: String = "",
+        /** `fabCradleRoundedCornerRadius`: rounds the shoulders where the cradle meets the bar's top edge; -1 = plain circle. */
+        val fabCradleCornerDp: Float = -1f,
+        /** `fabAnimationMode`: "slide" animates the cradle when the alignment changes, "scale" shrinks and regrows it. */
+        val fabAnimationMode: String = "",
     ) : NativeSpec
 
     /** Four optional dp values (start, top, end, bottom); -1 means not set. */

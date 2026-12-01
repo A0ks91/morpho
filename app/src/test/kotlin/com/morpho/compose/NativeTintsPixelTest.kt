@@ -514,18 +514,22 @@ class NativeTintsPixelTest {
     @Test fun fabCustomSizeWins() { org.junit.Assert.assertEquals(72f, fabWidth(mapOf("fabSize" to "mini", "fabCustomSize" to "72dp")), 1f) }
 
     /** Pixels at the top edge of a 300dp-wide BottomAppBar drawn over red: where the cradle is cut, red shows through. */
-    private fun barTopIsRed(attrs: Map<String, Any>, xDp: Int): Boolean {
+    private fun barTopIsRed(attrs: Map<String, Any>, xDp: Int, yPx: Int = 2): Boolean {
         val s = NativeMapper.map(LayoutNode(type = "BottomAppBar", attributes = attrs + mapOf("title" to "T")))
         rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(300.dp).background(androidx.compose.ui.graphics.Color.Red)) { MorphoNative(s, androidx.compose.ui.Modifier.fillMaxWidth()) } }
         rule.waitForIdle()
         val v = rule.activity.window.decorView
         val bm = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         v.draw(android.graphics.Canvas(bm))
-        val c = bm.getPixel((xDp * rule.activity.resources.displayMetrics.density).toInt(), 2)
+        val c = bm.getPixel((xDp * rule.activity.resources.displayMetrics.density).toInt(), yPx)
         return android.graphics.Color.red(c) > 230 && android.graphics.Color.green(c) < 30 && android.graphics.Color.blue(c) < 30
     }
 
     @Test fun bottomBarCradleIsCutAtTheCentre() { assertTrue(barTopIsRed(mapOf("fabAlignmentMode" to "center"), 150)) }
+
+    @Test fun cradleRoundedCornersWidenTheCut() { assertTrue(barTopIsRed(mapOf("fabAlignmentMode" to "center", "fabCradleRoundedCornerRadius" to "32dp"), 190)) }
+
+    @Test fun plainCradleDoesNotReachThatFar() { assertTrue(!barTopIsRed(mapOf("fabAlignmentMode" to "center"), 190)) }
 
     @Test fun bottomBarHasNoCutAwayFromTheCentre() { assertTrue(!barTopIsRed(mapOf("fabAlignmentMode" to "center"), 20)) }
 
