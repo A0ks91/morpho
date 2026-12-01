@@ -1,7 +1,7 @@
 name: Release
+# Maven Central is not used: Morpho is served by JitPack from git tags. This job only runs when started by hand, with Central credentials set as repository secrets.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 jobs:
   publish:
     runs-on: ubuntu-latest

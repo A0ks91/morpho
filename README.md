@@ -106,7 +106,7 @@ Not published, on purpose: `:sample` (a demo app) and `:ksp-roundtwo-fixture` (a
 
 Every release is a git tag (`v0.1.0`); JitPack builds it on the first request and serves all modules at that tag. A commit hash or a branch name also works as a version for trying unreleased work.
 
-The repository is private, so JitPack needs an access token (add `credentials { username = providers.gradleProperty("authToken").get() }` to the JitPack `maven { }` block and put `authToken=...` in `~/.gradle/gradle.properties`). Steps: https://docs.jitpack.io/private/. Maven Central coordinates (`io.github.a0ks91`) are set up in the build but unused for now.
+The repository is public, so no access token is needed. Maven Central is not used; the `io.github.a0ks91` publishing setup in the build is optional and the release workflow only runs when started by hand.
 
 Requirements for an app that uses it (checked with a throwaway consumer project against `publishToMavenLocal`): Kotlin 2.4 or newer (the libraries are built with Kotlin 2.4.21; an older compiler fails with an "incompatible version of Kotlin" metadata error), AGP 9.5 and `compileSdk` 37.1 (Compose 1.13 needs it), minSdk 24.
 
