@@ -450,9 +450,11 @@ public object NativeMapper {
 
     private fun linearDividers(a: Map<String, Any?>): NativeSpec.LinearDividers? {
         val sides = a["showDividers"]?.toString()?.lowercase()?.split('|')?.map { it.trim() }?.filter { it in setOf("beginning", "middle", "end") }?.toSet().orEmpty()
-        val argb = color(a["divider"]) ?: return null
         if (sides.isEmpty()) return null
-        return NativeSpec.LinearDividers(argb, sides, dp(a["dividerPadding"]).coerceAtLeast(0f))
+        val argb = color(a["divider"])
+        val drawable = (a["divider"] as? String)?.trim()?.takeIf { argb == null && (it.startsWith("@drawable/") || it.startsWith("@mipmap/")) }.orEmpty()
+        if (argb == null && drawable.isEmpty()) return null
+        return NativeSpec.LinearDividers(argb ?: 0, sides, dp(a["dividerPadding"]).coerceAtLeast(0f), drawable = drawable)
     }
 
     /** "start" or "end" when a DrawerLayout child is a drawer (layout_gravity start/left or end/right), else null. */

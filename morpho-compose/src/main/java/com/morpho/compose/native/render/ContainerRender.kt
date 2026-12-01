@@ -1,5 +1,7 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.toArgb
@@ -953,9 +955,35 @@ internal fun RenderDrawer(
     }
 }
 
-/** One divider line of a LinearLayout, padded at its two ends by `dividerPadding`. */
+/**
+ * One divider of a LinearLayout, padded at its two ends by `dividerPadding`. A colour is a 1dp line; a drawable
+ * (shape, vector, bitmap) is drawn at its own size across the layout: its height on a vertical list, its width on a row.
+ */
 @Composable
 private fun LinearDividerLine(dv: NativeSpec.LinearDividers, horizontalLine: Boolean) {
+    if (dv.drawable.isNotEmpty()) {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val drawable =
+            remember(dv.drawable) {
+                val ref = dv.drawable
+                val id = com.morpho.core.render.MorphoResources.idOf(ctx, ref, "drawable").takeIf { it != 0 } ?: com.morpho.core.render.MorphoResources.idOf(ctx, ref, "mipmap")
+                if (id == 0) null else androidx.core.content.ContextCompat.getDrawable(ctx, id)?.mutate()
+            }
+        if (drawable != null) {
+            val thickPx = (if (horizontalLine) drawable.intrinsicHeight else drawable.intrinsicWidth).takeIf { it > 0 } ?: with(density) { 1.dp.roundToPx() }
+            val thick = with(density) { thickPx.toDp() }
+            val pad = dv.paddingDp.dp
+            val box = if (horizontalLine) Modifier.fillMaxWidth().padding(horizontal = pad).height(thick) else Modifier.fillMaxHeight().padding(vertical = pad).width(thick)
+            androidx.compose.foundation.Canvas(box.testTag("linear-divider")) {
+                drawIntoCanvas { c ->
+                    drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+                    drawable.draw(c.nativeCanvas)
+                }
+            }
+            return
+        }
+    }
     val line = Modifier.background(androidx.compose.ui.graphics.Color(dv.argb))
     if (horizontalLine) {
         Box(Modifier.fillMaxWidth().padding(horizontal = dv.paddingDp.dp).height(dv.thicknessDp.dp).then(line).testTag("linear-divider"))

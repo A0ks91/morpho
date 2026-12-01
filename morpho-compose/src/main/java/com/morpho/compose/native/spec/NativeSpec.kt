@@ -10,7 +10,7 @@ public sealed interface NativeSpec {
     public val paddingDp: Float
 
     /** Divider lines of a LinearLayout: [sides] holds beginning, middle and/or end. */
-    public data class LinearDividers(val argb: Int, val sides: Set<String>, val paddingDp: Float = 0f, val thicknessDp: Float = 1f)
+    public data class LinearDividers(val argb: Int, val sides: Set<String>, val paddingDp: Float = 0f, val thicknessDp: Float = 1f, val drawable: String = "")
 
     public data class Column(
         val children: List<NativeSpec>,

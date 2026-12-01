@@ -489,6 +489,21 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertEquals(26f, (c.right - c.left).value, 1.5f)
     }
 
+    @Test fun linearDividerDrawableDrawsAtItsOwnSize() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical","showDividers":"middle","divider":"@drawable/morpho_test_divider_shape"},"children":[
+            {"type":"TextView","attributes":{"text":"a"}},{"type":"TextView","attributes":{"text":"b"}}]}}""".byteInputStream())
+        var density = 1f
+        rule.setContent { density = androidx.compose.ui.platform.LocalDensity.current.density; Box(Modifier.width(200.dp).testTag("host")) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val d = rule.onNodeWithTag("linear-divider", useUnmergedTree = true).getBoundsInRoot()
+        org.junit.Assert.assertEquals(6f, (d.bottom - d.top).value, 0.6f)
+        org.junit.Assert.assertEquals(200f, (d.right - d.left).value, 1f)
+        val img = rule.onNodeWithTag("host").captureToImage().toPixelMap()
+        val y = ((d.top.value + d.bottom.value) / 2f * density).toInt()
+        val p = img[img.width / 2, y]
+        assertTrue("divider pixel $p", p.red > 0.8f && p.green < 0.2f && p.blue < 0.2f)
+    }
+
     @Test fun focusableInTouchModeMovesFocusOnTap() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
             {"type":"TextView","attributes":{"text":"one","focusable":"true","focusableInTouchMode":"true"}},
@@ -719,6 +734,38 @@ class NativeTintsPixelTest {
         rule.mainClock.advanceTimeBy(100)
         val b = rule.onNodeWithTag("progress-indicator", useUnmergedTree = true).getBoundsInRoot()
         org.junit.Assert.assertEquals(72f, (b.right - b.left).value, 1.5f)
+    }
+
+    private fun injectBars(top: Int, bottom: Int, left: Int = 0, right: Int = 0) {
+        rule.runOnUiThread {
+            val decor = rule.activity.window.decorView
+            val insets = android.view.WindowInsets.Builder()
+                .setInsets(android.view.WindowInsets.Type.systemBars(), android.graphics.Insets.of(left, top, right, bottom))
+                .build()
+            decor.dispatchApplyWindowInsets(insets)
+        }
+        rule.waitForIdle()
+    }
+
+    @Test fun injectedSystemBarsPadTheViewByTheirExactSize() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"inset","paddingTopSystemWindowInsets":"true","paddingBottomSystemWindowInsets":"true"}}}""".byteInputStream())
+        var density = 1f
+        rule.setContent { density = androidx.compose.ui.platform.LocalDensity.current.density; Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        injectBars(top = 72, bottom = 120)
+        val b = rule.onNodeWithText("inset").getBoundsInRoot()
+        org.junit.Assert.assertEquals(72f / density, b.top.value, 1f)
+        val root = rule.onRoot().getBoundsInRoot()
+        org.junit.Assert.assertTrue("bottom edge ${b.bottom.value} vs ${root.bottom.value - 120f / density}", b.bottom.value <= root.bottom.value - 120f / density + 1f)
+    }
+
+    @Test fun injectedSystemBarsPadFitsSystemWindowsAndStartEnd() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"fit","fitsSystemWindows":"true"}}}""".byteInputStream())
+        var density = 1f
+        rule.setContent { density = androidx.compose.ui.platform.LocalDensity.current.density; Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        injectBars(top = 60, bottom = 90, left = 30, right = 30)
+        val b = rule.onNodeWithText("fit").getBoundsInRoot()
+        org.junit.Assert.assertEquals(60f / density, b.top.value, 1f)
+        org.junit.Assert.assertEquals(30f / density, b.left.value, 1f)
     }
 
     @Test fun collapsingToolbarTitleFollowsGravityAndMargins() {
