@@ -6,6 +6,11 @@ plugins {
 
 // ConstraintLayout, Flexbox, CardView, SwipeRefresh, Coordinator, DrawerLayout, ViewPager2, on top of xml.
 android {
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
     namespace = "com.morpho.module.extras"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }

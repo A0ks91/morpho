@@ -6,6 +6,11 @@ plugins {
 
 // Material Components views, on top of appcompat and extras.
 android {
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
     namespace = "com.morpho.module.material"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }

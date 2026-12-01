@@ -6,6 +6,11 @@ plugins {
 
 // Shared by XML and Compose: parser, binding, state, resources, theme, view model. No View classes, no Compose.
 android {
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
     namespace = "com.morpho.module.core"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }

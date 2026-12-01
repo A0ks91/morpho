@@ -7,6 +7,11 @@ plugins {
 
 // The Compose side: native Compose renderer. Depends only on core, never on XML.
 android {
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
     namespace = "com.morpho.module.compose"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }

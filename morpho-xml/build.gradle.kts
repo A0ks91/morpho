@@ -6,6 +6,11 @@ plugins {
 
 // The View side: inflater, view pool, registry, framework-view adapters. Depends only on core.
 android {
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
     namespace = "com.morpho.module.xml"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }

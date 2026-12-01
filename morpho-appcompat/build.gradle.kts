@@ -6,6 +6,11 @@ plugins {
 
 // AppCompat views and MorphoActivity, on top of xml.
 android {
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
     namespace = "com.morpho.module.appcompat"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }

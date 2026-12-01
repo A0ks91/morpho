@@ -20,3 +20,5 @@ subprojects {
         }
     }
 }
+
+apply(from = "gradle/publishing.gradle.kts")
