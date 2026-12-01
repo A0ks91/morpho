@@ -333,6 +333,22 @@ public sealed interface NativeSpec {
         val indicatorGravity: String = "",
         /** `tabMultiSelect`: taps toggle tabs instead of choosing one. */
         val multiSelect: Boolean = false,
+        /** Tab icons from TabItem `android:icon` ("" for none), aligned with [tabs]. */
+        val icons: List<String> = emptyList(),
+        /** `tabInlineLabel`: the icon sits beside the label instead of above it. */
+        val inlineLabel: Boolean = false,
+        /** `tabIconPadding` (dp; 0 = Material's default 8dp). */
+        val iconPaddingDp: Float = 0f,
+        /** `tabIndicatorAnimationDuration` (ms; -1 = the row's own default). */
+        val indicatorAnimDurationMs: Int = -1,
+        /** `tabIndicatorAnimationMode`: "linear" or "elastic" (unset = Material's default easing). */
+        val indicatorAnimMode: String = "",
+        /** `tabUnboundedRipple`: the ripple fills the whole row instead of the tab's bounds. */
+        val unboundedRipple: Boolean = false,
+        /** `viewPager`: android:id of a ViewPager/ViewPager2 in the same layout; selection syncs both ways. */
+        val viewPager: String = "",
+        /** `tabsSmoothScroll` (default true): a tab tap animates the linked pager instead of jumping. */
+        val smoothScroll: Boolean = true,
     ) : NativeSpec
 
     public data class Divider(
@@ -669,6 +685,8 @@ public sealed interface NativeSpec {
         val pages: List<NativeSpec>,
         val swipeEnabled: Boolean = true,
         override val paddingDp: Float = 0f,
+        /** android:id, so a TabLayout with `viewPager` can find this pager. */
+        val id: String = "",
     ) : NativeSpec
 
     public data class HScroll(

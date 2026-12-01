@@ -1030,8 +1030,10 @@ public object NativeMapper {
                 )
             "TabLayout" -> {
                 val fromAttr = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
-                val fromItems = node.children.orEmpty().filter { it.type == "TabItem" }
-                    .map { it.attributes?.get("text")?.toString().orEmpty() }
+                val itemNodes = node.children.orEmpty().filter { it.type == "TabItem" }
+                val fromItems =
+                    itemNodes
+                        .map { it.attributes?.get("text")?.toString().orEmpty() }
                 val tabs = fromAttr.ifEmpty { fromItems }
                 NativeSpec.Tabs(
                     tabs = tabs,
@@ -1039,7 +1041,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onItemSelected")?.action,
                     paddingDp = pad,
                     scrollable = a["tabMode"] == "scrollable",
-                    tints = tints(a, "tabTextColor" to "text", "tabSelectedTextColor" to "selectedText", "tabIndicatorColor" to "indicator", "tabIconTint" to "text", "tabBackground" to "container", "tabRippleColor" to "ripple"),
+                    tints = tints(a, "tabTextColor" to "text", "tabSelectedTextColor" to "selectedText", "tabIndicatorColor" to "indicator", "tabIconTint" to "icon", "tabBackground" to "container", "tabRippleColor" to "ripple"),
                     indicatorHeightDp = dp(a["tabIndicatorHeight"]),
                     indicatorFullWidth = flag(a["tabIndicatorFullWidth"]),
                     tabMinWidthDp = dp(a["tabMinWidth"]),
@@ -1047,6 +1049,14 @@ public object NativeMapper {
                     tabGravity = a["tabGravity"]?.toString()?.trim()?.lowercase().orEmpty(),
                     indicatorGravity = a["tabIndicatorGravity"]?.toString()?.trim()?.lowercase().orEmpty(),
                     multiSelect = a["tabMultiSelect"] == true || a["tabMultiSelect"] == "true",
+                    icons = if (fromAttr.isEmpty()) itemNodes.map { it.attributes?.get("icon")?.toString()?.trim().orEmpty() } else emptyList(),
+                    inlineLabel = flag(a["tabInlineLabel"]),
+                    iconPaddingDp = dp(a["tabIconPadding"]),
+                    indicatorAnimDurationMs = a["tabIndicatorAnimationDuration"]?.toString()?.toIntOrNull() ?: -1,
+                    indicatorAnimMode = a["tabIndicatorAnimationMode"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    unboundedRipple = flag(a["tabUnboundedRipple"]),
+                    viewPager = a["viewPager"]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/").orEmpty(),
+                    smoothScroll = a["tabsSmoothScroll"]?.let { it == true || it.toString() == "true" } ?: true,
                 )
             }
             "MaterialDivider" ->
@@ -1109,7 +1119,12 @@ public object NativeMapper {
                     customSizeDp = if (a["fabCustomSize"] == null) -1f else dp(a["fabCustomSize"]),
                 )
             "ViewPager2", "ViewPager" ->
-                NativeSpec.Pager(kids(), swipeEnabled = a["userInputEnabled"]?.toString() != "false", paddingDp = pad)
+                NativeSpec.Pager(
+                    kids(),
+                    swipeEnabled = a["userInputEnabled"]?.toString() != "false",
+                    paddingDp = pad,
+                    id = a["id"]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/").orEmpty(),
+                )
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true")
             "Guideline", "Barrier", "Group", "Layer", "Placeholder", "Flow" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))

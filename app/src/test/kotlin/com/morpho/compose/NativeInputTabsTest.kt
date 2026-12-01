@@ -74,6 +74,42 @@ class NativeInputTabsTest {
         assertTrue(!(map("""{"type":"TabLayout","attributes":{"tabs":"A,B"}}""") as NativeSpec.Tabs).scrollable)
     }
 
+    @Test fun tabIconsInlineLabelAndPaddingMap() {
+        val t = map("""{"type":"TabLayout","attributes":{"tabInlineLabel":true,"tabIconPadding":12},"children":[{"type":"TabItem","attributes":{"text":"One","icon":"@drawable/ic_one"}},{"type":"TabItem","attributes":{"text":"Two"}}]}""") as NativeSpec.Tabs
+        assertEquals(listOf("@drawable/ic_one", ""), t.icons)
+        assertTrue(t.inlineLabel)
+        assertEquals(12f, t.iconPaddingDp, 0.001f)
+        val plain = map("""{"type":"TabLayout","attributes":{"tabs":"A,B"}}""") as NativeSpec.Tabs
+        assertEquals(emptyList<String>(), plain.icons)
+        assertTrue(!plain.inlineLabel)
+    }
+
+    @Test fun tabIndicatorAnimationDurationAndModeMap() {
+        val t = map("""{"type":"TabLayout","attributes":{"tabs":"A,B","tabIndicatorAnimationDuration":400,"tabIndicatorAnimationMode":"elastic"}}""") as NativeSpec.Tabs
+        assertEquals(400, t.indicatorAnimDurationMs)
+        assertEquals("elastic", t.indicatorAnimMode)
+        val plain = map("""{"type":"TabLayout","attributes":{"tabs":"A,B"}}""") as NativeSpec.Tabs
+        assertEquals(-1, plain.indicatorAnimDurationMs)
+        assertEquals("", plain.indicatorAnimMode)
+    }
+
+    @Test fun tabUnboundedRippleMaps() {
+        val t = map("""{"type":"TabLayout","attributes":{"tabs":"A,B","tabUnboundedRipple":true}}""") as NativeSpec.Tabs
+        assertTrue(t.unboundedRipple)
+        assertTrue(!(map("""{"type":"TabLayout","attributes":{"tabs":"A,B"}}""") as NativeSpec.Tabs).unboundedRipple)
+    }
+
+    @Test fun viewPagerCouplingMaps() {
+        val t = map("""{"type":"TabLayout","attributes":{"tabs":"A,B","viewPager":"@id/pager","tabsSmoothScroll":false}}""") as NativeSpec.Tabs
+        assertEquals("pager", t.viewPager)
+        assertTrue(!t.smoothScroll)
+        val plain = map("""{"type":"TabLayout","attributes":{"tabs":"A,B"}}""") as NativeSpec.Tabs
+        assertEquals("", plain.viewPager)
+        assertTrue(plain.smoothScroll)
+        val p = map("""{"type":"ViewPager2","attributes":{"id":"@+id/pager"},"children":[{"type":"TextView","attributes":{"text":"p1"}}]}""") as NativeSpec.Pager
+        assertEquals("pager", p.id)
+    }
+
     @Test fun scrollableTabsStillSelectAndReport() {
         val actions = mutableListOf<String>()
         val spec = map("""{"type":"TabLayout","attributes":{"tabMode":"scrollable"},"interaction":{"onItemSelected":{"action":"tab"}},"children":[{"type":"TabItem","attributes":{"text":"One"}},{"type":"TabItem","attributes":{"text":"Two"}},{"type":"TabItem","attributes":{"text":"Three"}}]}""")

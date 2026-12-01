@@ -477,6 +477,13 @@ internal fun RenderPager(
 ) {
     if (spec.pages.isEmpty()) return
     val state = androidx.compose.foundation.pager.rememberPagerState { spec.pages.size }
+    if (spec.id.isNotEmpty()) {
+        val registry = LocalPagerRegistry.current
+        androidx.compose.runtime.DisposableEffect(spec.id, state) {
+            registry[spec.id] = state
+            onDispose { registry.remove(spec.id) }
+        }
+    }
     androidx.compose.foundation.pager.HorizontalPager(
         state = state,
         modifier = m,

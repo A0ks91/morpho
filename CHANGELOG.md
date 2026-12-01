@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Tabs: TabItem icons with tabInlineLabel/tabIconPadding, tabIndicatorAnimationDuration/Mode (own two-edge animation), tabUnboundedRipple, and viewPager coupling with tabsSmoothScroll.
 -
 weightSum, fillViewport, grid spacing; per-element set timing; grid scrollbars
 scrollbars on scroll containers (flash-and-fade thumb, inset styles)
