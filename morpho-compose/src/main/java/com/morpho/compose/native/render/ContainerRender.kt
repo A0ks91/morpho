@@ -83,13 +83,17 @@ internal fun RenderRow(
         verticalAlignment = vAlign(spec.gravity),
     ) {
         val dv = spec.dividers
+        // Android baseline-aligns a horizontal LinearLayout's text children unless the gravity pins them vertically.
+        val alignBaseline = spec.baselineAligned && vAlign(spec.gravity) == androidx.compose.ui.Alignment.Top
         if (dv != null && "beginning" in dv.sides) LinearDividerLine(dv, false)
         spec.children.forEachIndexed { i, c ->
             val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
+            // alignByBaseline asks the child for its first baseline; only text cores provide one.
+            val wm = if (alignBaseline && c is NativeSpec.Text) w.then(Modifier.alignByBaseline()) else w
             if (layoutAnim != null) {
-                LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, w) { RenderSpec(c, Modifier, onAction) }
+                LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, wm) { RenderSpec(c, Modifier, onAction) }
             } else {
-                RenderSpec(c, w, onAction)
+                RenderSpec(c, wm, onAction)
             }
             if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, false)
         }

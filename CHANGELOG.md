@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+LinearLayout: horizontal rows baseline-align their text children like Android does by default; baselineAligned=false or a vertical gravity keeps the old top alignment.
 Text: firstBaselineToTopHeight/lastBaselineToBottomHeight set the padding from the text's first/last baseline to the element edge, matching Android's baseline-relative text placement.
 - Compose: dropdown popup placement is pinned as plain layout math (`PopupMath`): below the anchor plus `dropDownHorizontalOffset`/`dropDownVerticalOffset`, flipping above when it runs off the parent bottom.
 - Compose: `overScrollMode` is now real behaviour: `always` engages overscroll even when content fits, the default engages only when the container can scroll, and every overscroll delta is recorded through `LocalMorphoOverscrollRecorder`.

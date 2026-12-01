@@ -123,6 +123,38 @@ class ComposeRenderTest {
         assertTrue("text lifted off the bottom: $gap", gap > 25f && gap < 42f)
     }
 
+    @Test fun rowTextsAlignOnTheirBaselineByDefault() {
+        show("""{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"children":[
+            {"type":"TextView","attributes":{"text":"Big","textSize":"30sp"}},
+            {"type":"TextView","attributes":{"text":"small","textSize":"12sp"}}]}""")
+        rule.waitForIdle()
+        val bigTop = rule.onNodeWithText("Big").getBoundsInRoot().top.value
+        val smallTop = rule.onNodeWithText("small").getBoundsInRoot().top.value
+        // Baseline alignment shifts the small text down so the two first baselines share a line.
+        assertTrue("small text shifted down: big=$bigTop small=$smallTop", smallTop > bigTop + 3f)
+    }
+
+    @Test fun rowTextsAlignToTheTopWhenBaselineAlignedOff() {
+        show("""{"type":"LinearLayout","attributes":{"orientation":"horizontal","baselineAligned":"false"},"children":[
+            {"type":"TextView","attributes":{"text":"Big","textSize":"30sp"}},
+            {"type":"TextView","attributes":{"text":"small","textSize":"12sp"}}]}""")
+        rule.waitForIdle()
+        val bigTop = rule.onNodeWithText("Big").getBoundsInRoot().top.value
+        val smallTop = rule.onNodeWithText("small").getBoundsInRoot().top.value
+        assertTrue("both tops flush: big=$bigTop small=$smallTop", kotlin.math.abs(bigTop - smallTop) < 1f)
+    }
+
+    @Test fun verticalGravityKeepsTextsOffTheBaselinePath() {
+        show("""{"type":"LinearLayout","attributes":{"orientation":"horizontal","gravity":"center_vertical"},"layoutParams":{"width":"match_parent","height":"80dp"},"children":[
+            {"type":"TextView","attributes":{"text":"Big","textSize":"30sp"}},
+            {"type":"TextView","attributes":{"text":"small","textSize":"12sp"}}]}""")
+        rule.waitForIdle()
+        val bigMid = rule.onNodeWithText("Big").getBoundsInRoot().let { (it.top.value + it.bottom.value) / 2f }
+        val smallMid = rule.onNodeWithText("small").getBoundsInRoot().let { (it.top.value + it.bottom.value) / 2f }
+        // A vertical gravity wins over baseline alignment: both texts centre in the 80dp row.
+        assertTrue("both centred: big=$bigMid small=$smallMid", kotlin.math.abs(bigMid - smallMid) < 1f)
+    }
+
     @Test fun soundAndHapticsOffFlipTheHostFlagsDuringThePress() {
         var host: android.view.View? = null
         val flagsAtClick = mutableListOf<Pair<Boolean, Boolean>>()

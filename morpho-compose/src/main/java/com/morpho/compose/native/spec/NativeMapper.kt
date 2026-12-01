@@ -520,7 +520,7 @@ public object NativeMapper {
         return when (node.type) {
             "LinearLayout", "LinearLayoutCompat" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a))
+                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a), baselineAligned = a["baselineAligned"]?.toString() != "false")
                 } else {
                     NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a))
                 }

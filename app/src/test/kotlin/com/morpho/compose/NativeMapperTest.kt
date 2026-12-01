@@ -6,6 +6,7 @@ import com.morpho.compose.nativeui.NativeItemBinder
 import com.morpho.compose.nativeui.NativeSpec
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +32,13 @@ class NativeMapperTest {
         val t = map("""{"type":"TextView","attributes":{"text":"x","firstBaselineToTopHeight":"24dp","lastBaselineToBottomHeight":"12dp"}}""") as NativeSpec.Text
         assertEquals(24f, t.firstBaselineToTopHeightDp)
         assertEquals(12f, t.lastBaselineToBottomHeightDp)
+    }
+
+    @Test fun baselineAlignedDefaultsTrueAndMapsFalse() {
+        val on = map("""{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"children":[]}""") as NativeSpec.Row
+        assertTrue(on.baselineAligned)
+        val off = map("""{"type":"LinearLayout","attributes":{"orientation":"horizontal","baselineAligned":"false"},"children":[]}""") as NativeSpec.Row
+        assertFalse(off.baselineAligned)
     }
 
     @Test fun horizontalBecomesRowAndButtonKeepsAction() {

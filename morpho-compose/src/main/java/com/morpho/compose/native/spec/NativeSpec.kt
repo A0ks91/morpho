@@ -34,9 +34,9 @@ public sealed interface NativeSpec {
         val weightSum: Float = 0f,
         /** `showDividers` with `divider` (a colour) and `dividerPadding`: lines drawn between, before or after the children. */
         val dividers: LinearDividers? = null,
+        /** `android:baselineAligned` (default true): text children line up on their first baseline unless the gravity pins them vertically. */
+        val baselineAligned: Boolean = true,
     ) : NativeSpec
-
-    /** FlexboxLayout: a row or column that can wrap its children into lines, with flex justify and align control. */
     public data class Flex(
         val children: List<NativeSpec>,
         /** `flexDirection`: row (default), row_reverse, column, column_reverse. */
