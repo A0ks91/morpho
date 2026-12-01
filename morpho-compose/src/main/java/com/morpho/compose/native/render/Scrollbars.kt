@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -123,6 +124,45 @@ internal fun Modifier.scrollbarHLazy(state: LazyListState, sb: NativeSpec.Scroll
                 val inItem = if (avgItem > 0f) state.firstVisibleItemScrollOffset / avgItem else 0f
                 val max = (total - visible.size).toFloat()
                 drawThumb(false, (state.firstVisibleItemIndex + inItem) / max, visible.size.toFloat() / total, alpha.value)
+            }
+        }
+    }
+
+/** Grids scroll by lines of [spans] cells; the thumb is line-granular, matching GridView's approximate bar. */
+internal fun Modifier.scrollbarVGrid(state: LazyGridState, spans: Int, sb: NativeSpec.Scrollbars): Modifier =
+    if (!sb.verticalEnabled) this
+    else this.composed {
+        val alpha = rememberScrollbarAlpha(sb) { state.firstVisibleItemIndex * 1_000_000 + state.firstVisibleItemScrollOffset }
+        drawWithContent {
+            drawContent()
+            val info = state.layoutInfo
+            val lines = (info.totalItemsCount + spans - 1) / spans
+            val visible = info.visibleItemsInfo
+            val visibleLines = (visible.size + spans - 1) / spans
+            if (lines > visibleLines && visible.isNotEmpty()) {
+                val avgLine = visible.sumOf { it.size.height }.toFloat() / visible.size
+                val inLine = if (avgLine > 0f) state.firstVisibleItemScrollOffset / avgLine else 0f
+                val max = (lines - visibleLines).toFloat()
+                drawThumb(true, (state.firstVisibleItemIndex / spans + inLine) / max, visibleLines.toFloat() / lines, alpha.value)
+            }
+        }
+    }
+
+internal fun Modifier.scrollbarHGrid(state: LazyGridState, spans: Int, sb: NativeSpec.Scrollbars): Modifier =
+    if (!sb.horizontalEnabled) this
+    else this.composed {
+        val alpha = rememberScrollbarAlpha(sb) { state.firstVisibleItemIndex * 1_000_000 + state.firstVisibleItemScrollOffset }
+        drawWithContent {
+            drawContent()
+            val info = state.layoutInfo
+            val lines = (info.totalItemsCount + spans - 1) / spans
+            val visible = info.visibleItemsInfo
+            val visibleLines = (visible.size + spans - 1) / spans
+            if (lines > visibleLines && visible.isNotEmpty()) {
+                val avgLine = visible.sumOf { it.size.width }.toFloat() / visible.size
+                val inLine = if (avgLine > 0f) state.firstVisibleItemScrollOffset / avgLine else 0f
+                val max = (lines - visibleLines).toFloat()
+                drawThumb(false, (state.firstVisibleItemIndex / spans + inLine) / max, visibleLines.toFloat() / lines, alpha.value)
             }
         }
     }

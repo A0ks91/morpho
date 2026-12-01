@@ -15,6 +15,8 @@ public sealed interface NativeSpec {
         val gravity: String = "",
         /** `android:layoutAnimation` as an `@anim` ref, resolved by the renderer; children animate in on first layout. */
         val layoutAnimationRef: String = "",
+        /** `android:weightSum`; weights that do not reach it leave the rest of the space empty. 0 = sum of weights. */
+        val weightSum: Float = 0f,
     ) : NativeSpec
 
     public data class Row(
@@ -23,6 +25,8 @@ public sealed interface NativeSpec {
         val gravity: String = "",
         /** `android:layoutAnimation` as an `@anim` ref, resolved by the renderer; children animate in on first layout. */
         val layoutAnimationRef: String = "",
+        /** `android:weightSum`; weights that do not reach it leave the rest of the space empty. 0 = sum of weights. */
+        val weightSum: Float = 0f,
     ) : NativeSpec
 
     public data class Box(
@@ -151,6 +155,8 @@ public sealed interface NativeSpec {
         val child: NativeSpec,
         override val paddingDp: Float = 0f,
         val scrollbars: Scrollbars = Scrollbars(),
+        /** `android:fillViewport`: the child is stretched to at least the viewport's size along the scroll axis. */
+        val fillViewport: Boolean = false,
     ) : NativeSpec
 
     public data class Text(
@@ -602,6 +608,9 @@ public sealed interface NativeSpec {
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
         val scrollbars: Scrollbars = Scrollbars(),
+        /** GridView's `horizontalSpacing`/`verticalSpacing` between cells; 0 outside grids. */
+        val hSpacingDp: Float = 0f,
+        val vSpacingDp: Float = 0f,
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
@@ -663,6 +672,8 @@ public sealed interface NativeSpec {
         val child: NativeSpec,
         override val paddingDp: Float = 0f,
         val scrollbars: Scrollbars = Scrollbars(),
+        /** `android:fillViewport`: the child is stretched to at least the viewport's size along the scroll axis. */
+        val fillViewport: Boolean = false,
     ) : NativeSpec
 
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */

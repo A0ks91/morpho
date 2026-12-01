@@ -461,9 +461,9 @@ public object NativeMapper {
         return when (node.type) {
             "LinearLayout", "LinearLayoutCompat" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
+                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f))
                 } else {
-                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
+                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f))
                 }
             "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout", "TwoLineListItem", "DialerFilter" ->
                 NativeSpec.ConstraintBox(
@@ -591,7 +591,7 @@ public object NativeMapper {
                 } else {
                     NativeSpec.Row(kids(), pad, gravity)
                 }
-            "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad, scrollbars(a))
+            "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true")
             "TextView", "AppCompatTextView", "MaterialTextView" ->
                 NativeSpec.Text(
                     text = a["text"]?.toString().orEmpty(),
@@ -926,6 +926,8 @@ public object NativeMapper {
                         }
                             ?: true,
                     scrollbars = scrollbars(a),
+                    hSpacingDp = dp(a["horizontalSpacing"]).coerceAtLeast(0f),
+                    vSpacingDp = dp(a["verticalSpacing"]).coerceAtLeast(0f),
                     paddingDp = pad,
                 )
             }
@@ -1106,7 +1108,7 @@ public object NativeMapper {
                 )
             "ViewPager2", "ViewPager" ->
                 NativeSpec.Pager(kids(), swipeEnabled = a["userInputEnabled"]?.toString() != "false", paddingDp = pad)
-            "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad, scrollbars(a))
+            "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true")
             "Guideline", "Barrier", "Group", "Layer", "Placeholder", "Flow" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView" ->

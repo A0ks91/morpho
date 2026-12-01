@@ -53,6 +53,19 @@ class NativeMapperTest {
         org.junit.Assert.assertFalse(d.scrollbars.inset)
     }
 
+    @Test fun weightSumFillViewportAndGridSpacingMap() {
+        val col = map("""{"type":"LinearLayout","attributes":{"orientation":"vertical","weightSum":"4"},
+            "children":[{"type":"TextView","attributes":{"text":"a"}}]}""") as NativeSpec.Column
+        assertEquals(4f, col.weightSum)
+        val sv = map("""{"type":"ScrollView","attributes":{"fillViewport":"true"},
+            "children":[{"type":"TextView","attributes":{"text":"x"}}]}""") as NativeSpec.Scroll
+        assertTrue(sv.fillViewport)
+        val grid = map("""{"type":"GridView","attributes":{"numColumns":"2","horizontalSpacing":"8dp","verticalSpacing":"4dp"},
+            "children":[{"type":"TextView","attributes":{"text":"@{item.t}"}}]}""") as NativeSpec.ItemList
+        assertEquals(8f, grid.hSpacingDp)
+        assertEquals(4f, grid.vSpacingDp)
+    }
+
     @Test fun unknownTypesAreReportedNotCrashed() {
         val seen = mutableListOf<String>()
         val spec = map("""{"type":"FrameLayout","children":[{"type":"ProgressBarX"}]}""", seen)

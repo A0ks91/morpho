@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -141,19 +143,31 @@ internal fun RenderItemList(
     val keyOf = remember(data) { stableItemKeys(data) }
     when {
         spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
-            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            run {
+                val st = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns =
                     androidx.compose.foundation.lazy.grid.GridCells
                         .Fixed(spec.spans),
-                modifier = m,
+                state = st,
+                modifier = m.scrollbarVGrid(st, spec.spans, spec.scrollbars),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            }
         spec.kind == NativeSpec.ListKind.GRID ->
-            androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
+            run {
+                val st = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+                androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
                 rows =
                     androidx.compose.foundation.lazy.grid.GridCells
                         .Fixed(spec.spans),
-                modifier = m,
+                state = st,
+                modifier = m.scrollbarHGrid(st, spec.spans, spec.scrollbars),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            }
         spec.vertical ->
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -177,11 +191,16 @@ internal fun RenderHScroll(
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
+    var viewportW by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(
         m.then(if (sb.inset && sb.horizontalEnabled) Modifier.padding(bottom = 4.dp) else Modifier)
+            .onSizeChanged { viewportW = it.width }
             .horizontalScroll(st)
             .scrollbarH(st, sb),
-    ) { RenderSpec(spec.child, Modifier, onAction) }
+    ) {
+        val minW = if (spec.fillViewport && viewportW > 0) with(androidx.compose.ui.platform.LocalDensity.current) { viewportW.toDp() } else 0.dp
+        Box(if (minW > 0.dp) Modifier.widthIn(min = minW) else Modifier) { RenderSpec(spec.child, Modifier, onAction) }
+    }
 }
 
 @Composable
@@ -428,11 +447,16 @@ internal fun RenderScroll(
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
+    var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(
         m.then(if (sb.inset && sb.verticalEnabled) Modifier.padding(end = 4.dp) else Modifier)
+            .onSizeChanged { viewportH = it.height }
             .verticalScroll(st)
             .scrollbarV(st, sb),
-    ) { RenderSpec(spec.child, Modifier, onAction) }
+    ) {
+        val minH = if (spec.fillViewport && viewportH > 0) with(androidx.compose.ui.platform.LocalDensity.current) { viewportH.toDp() } else 0.dp
+        Box(if (minH > 0.dp) Modifier.heightIn(min = minH) else Modifier) { RenderSpec(spec.child, Modifier, onAction) }
+    }
 }
 
 @Composable
