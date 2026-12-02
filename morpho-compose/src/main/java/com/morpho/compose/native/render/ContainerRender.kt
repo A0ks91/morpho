@@ -551,7 +551,7 @@ internal fun RenderBox(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing))) {
+    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing) || spec.children.any(::hasLiftBar))) {
         // A CoordinatorLayout can hold a collapsing toolbar and a hideOnScroll bottom bar at once: a forward scroll
         // collapses the bar first and slides the bottom bar away, a reverse scroll brings the bottom bar back at once
         // and re-expands the bar once the scrolling child is back at its top.
@@ -574,6 +574,8 @@ internal fun RenderBox(
                     }
 
                     override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
+                        // liftOnScroll: how far the scrolling child has moved off its top (content moving up is a negative consumed y).
+                        hs.scrolledPx = (hs.scrolledPx - consumed.y).coerceAtLeast(0f)
                         if (available.y <= 0f || st.offsetPx >= 0f) return androidx.compose.ui.geometry.Offset.Zero
                         val next = (st.offsetPx + available.y).coerceAtMost(0f)
                         val used = next - st.offsetPx
@@ -623,9 +625,22 @@ internal val LocalCollapse = androidx.compose.runtime.compositionLocalOf<Collaps
 
 internal class HideScrollState {
     var hidden by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Distance the scrolling child sits below its top, in px; above 0 a liftOnScroll bar is lifted. */
+    var scrolledPx by androidx.compose.runtime.mutableFloatStateOf(0f)
 }
 
 internal val LocalHideOnScroll = androidx.compose.runtime.compositionLocalOf<HideScrollState?> { null }
+
+private fun hasLiftBar(spec: NativeSpec): Boolean =
+    when (spec) {
+        is NativeSpec.AppBar -> spec.liftOnScroll
+        is NativeSpec.Box -> spec.children.any(::hasLiftBar)
+        is NativeSpec.Column -> spec.children.any(::hasLiftBar)
+        is NativeSpec.Row -> spec.children.any(::hasLiftBar)
+        is NativeSpec.Styled -> hasLiftBar(spec.child)
+        else -> false
+    }
 
 private fun hasHideBar(spec: NativeSpec): Boolean =
     when (spec) {

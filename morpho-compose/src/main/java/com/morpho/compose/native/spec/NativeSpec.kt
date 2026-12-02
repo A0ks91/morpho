@@ -1003,6 +1003,8 @@ public sealed interface NativeSpec {
         val fabAnimationMode: String = "",
         /** BottomAppBar `hideOnScroll`: inside a CoordinatorLayout the bar slides off the bottom while a sibling scrolls forward and back when it scrolls the other way. */
         val hideOnScroll: Boolean = false,
+        /** `liftOnScroll`: the bar takes `liftOnScrollColor` (tint role "lift", default surfaceContainer) while the scrolling child is off its top. */
+        val liftOnScroll: Boolean = false,
         /** `navigationIcon` drawable and `navigationContentDescription`, drawn at the start of the bar; empty = none. */
         val navigationIcon: String = "",
         val navigationContentDescription: String = "",

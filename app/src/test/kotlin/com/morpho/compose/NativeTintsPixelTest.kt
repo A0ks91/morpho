@@ -1109,6 +1109,30 @@ class NativeTintsPixelTest {
         {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"400dp"}},{"type":"Space","attributes":{"width":"10dp","height":"400dp"}}]}]},
         {"type":"BottomAppBar","attributes":{"title":"BarTitle","hideOnScroll":"$hide"},"layoutParams":{"width":"match_parent","height":"56dp","gravity":"bottom"}}]}"""
 
+    private fun liftJson(lift: Boolean) = """{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+        {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"400dp"}},{"type":"Space","attributes":{"width":"10dp","height":"400dp"}}]}]},
+        {"type":"MaterialToolbar","attributes":{"title":"BarTitle","liftOnScroll":"$lift","liftOnScrollColor":"#FF0000"},"layoutParams":{"width":"match_parent","height":"56dp"}}]}"""
+
+    private fun redPixels(): Int {
+        val v = rule.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        val px = IntArray(b.width * b.height)
+        b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
+        return px.count { it == 0xFFFF0000.toInt() }
+    }
+
+    @Test fun liftOnScrollBarTakesItsLiftColorOnlyAfterTheChildScrolls() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":${liftJson(true)}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        org.junit.Assert.assertEquals("at the top the bar is not lifted", 0, redPixels())
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 60f, endY = top + 60f, durationMillis = 200) }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(300)
+        assertTrue("lifted bar paints liftOnScrollColor", redPixels() > 100)
+    }
+
     private fun barTop(): Float = rule.onNodeWithText("BarTitle", useUnmergedTree = true).getBoundsInRoot().top.value
 
     @Test fun hideOnScrollSlidesTheBottomBarAwayAndBack() {

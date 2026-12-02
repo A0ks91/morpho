@@ -338,7 +338,13 @@ internal fun RenderAppBar(
         } else {
             modifier
         }
-    androidx.compose.material3.Surface(barModifier, shape = barShape, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
+    // liftOnScroll (AppBarLayout): while the scrolling child is off its top the bar takes liftOnScrollColor (M3 default
+    // colorSurfaceContainer), faded over app_bar_elevation_anim_duration (150ms).
+    val lifted = spec.liftOnScroll && (LocalHideOnScroll.current?.scrolledPx ?: 0f) > 0f
+    val restColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    val liftColor = t["lift"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainer
+    val barColor by androidx.compose.animation.animateColorAsState(if (lifted) liftColor else restColor, androidx.compose.animation.core.tween(150), label = "liftOnScroll")
+    androidx.compose.material3.Surface(barModifier, shape = barShape, color = barColor, tonalElevation = if (spec.bottom) 3.dp else 0.dp) {
         Row(
             Modifier.fillMaxWidth().padding(start = v(inset.start, 16f), end = v(inset.end, 16f), top = 12.dp, bottom = 12.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
