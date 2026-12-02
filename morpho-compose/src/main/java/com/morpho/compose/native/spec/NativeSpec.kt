@@ -122,6 +122,10 @@ public sealed interface NativeSpec {
     /** A CollapsingToolbarLayout drawn in its expanded state: its children plus the large title. */
     public data class CollapsingToolbar(
         val children: List<NativeSpec>,
+        /** `titleMaxLines` / `maxLines` of the expanded title (0 = unset, no cap). */
+        val titleMaxLines: Int = 0,
+        /** `extraMultilineHeightEnabled`: the bar grows by the title's extra lines when it wraps. */
+        val extraMultilineHeight: Boolean = false,
         override val paddingDp: Float = 0f,
         val gravity: String = "",
         val title: String = "",

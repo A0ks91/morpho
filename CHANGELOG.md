@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- CollapsingToolbarLayout: `extraMultilineHeightEnabled` grows the bar by the extra lines of a wrapped expanded title (with `titleMaxLines` above 1); the title now wraps inside its margins and honours `titleMaxLines`/`maxLines` when set
 - TextInputLayout: `expandedHintEnabled=false` keeps the hint floating above the text while the field is empty and unfocused (outlined and filled boxes)
 - App bars: `liftOnScroll` and `liftOnScrollColor` colour the bar (default surfaceContainer, 150ms fade) once the scrolling child is off its top
 - Slider: a floating value label near the top of the window moves down to stay fully visible instead of being clipped

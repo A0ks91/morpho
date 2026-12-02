@@ -899,6 +899,26 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertEquals(30f / density, b.left.value, 1f)
     }
 
+    private fun collapsingHeight(extra: Boolean, lines: Int): Float {
+        val s = NativeMapper.map(LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("title" to "Long wrapping title words here", "expandedTitleTextSize" to "20sp", "expandedTitleMargin" to "16dp", "titleMaxLines" to "$lines", "extraMultilineHeightEnabled" to "$extra"), layoutParams = mapOf("height" to "100dp")))
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.width(140.dp)) } }
+        rule.waitForIdle()
+        return rule.onNode(androidx.compose.ui.test.hasTestTag("collapsing-toolbar")).getBoundsInRoot().let { (it.bottom - it.top).value }
+    }
+
+    @Test fun collapsingToolbarGrowsForWrappedTitleWithExtraMultilineHeight() {
+        val h = collapsingHeight(true, 3)
+        assertTrue("height $h", h > 120f)
+    }
+
+    @Test fun collapsingToolbarKeepsItsHeightWithoutExtraMultilineHeight() {
+        org.junit.Assert.assertEquals(100f, collapsingHeight(false, 3), 1f)
+    }
+
+    @Test fun collapsingToolbarKeepsItsHeightWhenTheTitleIsCappedToOneLine() {
+        org.junit.Assert.assertEquals(100f, collapsingHeight(true, 1), 1f)
+    }
+
     @Test fun collapsingToolbarTitleFollowsGravityAndMargins() {
         val s = NativeMapper.map(LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("title" to "Big", "expandedTitleGravity" to "top|start", "expandedTitleMarginStart" to "40dp", "expandedTitleMarginTop" to "20dp", "expandedTitleTextSize" to "30sp")))
         rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.size(300.dp)) } }

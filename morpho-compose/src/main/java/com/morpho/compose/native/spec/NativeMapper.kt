@@ -1100,6 +1100,8 @@ public object NativeMapper {
             "CollapsingToolbarLayout" ->
                 NativeSpec.CollapsingToolbar(
                     children = kids(),
+                    titleMaxLines = (a["titleMaxLines"] ?: a["maxLines"])?.let { dp(it).toInt().coerceAtLeast(0) } ?: 0,
+                    extraMultilineHeight = flag("extraMultilineHeightEnabled"),
                     paddingDp = pad,
                     gravity = gravity,
                     title = a["title"]?.toString().orEmpty(),

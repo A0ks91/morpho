@@ -683,10 +683,14 @@ internal fun RenderCollapsingToolbar(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val minPx = with(density) { spec.minHeightDp.dp.roundToPx() }
     val fraction = if (st != null && st.maxPx > 0f) (-st.offsetPx / st.maxPx).coerceIn(0f, 1f) else 0f
+    val extraTitleLinePx = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val shrink =
         Modifier.layout { measurable, constraints ->
             val fixed = with(density) { spec.heightDp.dp.roundToPx() }
-            val p = measurable.measure(if (fixed > 0) constraints.copy(minHeight = fixed, maxHeight = fixed) else constraints)
+            // extraMultilineHeightEnabled: the bar is taller by (lines - 1) single-line heights of the wrapped expanded title
+            // (CollapsingToolbarLayout.onMeasure; only with titleMaxLines above 1).
+            val extra = if (spec.extraMultilineHeight && spec.titleMaxLines > 1) extraTitleLinePx.intValue else 0
+            val p = measurable.measure(if (fixed > 0) constraints.copy(minHeight = fixed + extra, maxHeight = fixed + extra) else constraints.copy(minHeight = constraints.minHeight + extra, maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight + extra else constraints.maxHeight))
             val full = p.height
             val floor = minOf(minPx, full)
             if (st != null) {
@@ -800,7 +804,8 @@ internal fun RenderCollapsingToolbar(
             } else {
                 Box(
                     Modifier.matchParentSize().layout { measurable, constraints ->
-                        val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                        // The expanded title wraps inside the margins (CollapsingToolbarLayout's expanded bounds).
+                        val p = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = (constraints.maxWidth - left - right).coerceAtLeast(0)))
                         val w = constraints.maxWidth
                         val h = constraints.maxHeight
                         val eSpace = androidx.compose.ui.unit.IntSize((w - left - right).coerceAtLeast(0), (h - top - bottom).coerceAtLeast(0))
@@ -816,7 +821,11 @@ internal fun RenderCollapsingToolbar(
                     },
                 ) {
                     Column(Modifier.testTag("collapsing-title-box")) {
-                        AppearText(spec.title, appearance, Modifier.testTag("collapsing-title"), color, base = base)
+                        AppearText(
+                            spec.title, appearance, Modifier.testTag("collapsing-title"), color, base = base,
+                            maxLines = if (spec.titleMaxLines > 0) spec.titleMaxLines else Int.MAX_VALUE,
+                            onTextLayout = { r -> if (spec.extraMultilineHeight && r.lineCount > 1) extraTitleLinePx.intValue = Math.round(r.getLineBottom(0) - r.getLineTop(0)) * (r.lineCount - 1) else extraTitleLinePx.intValue = 0 },
+                        )
                         if (spec.subtitle.isNotEmpty()) {
                             androidx.compose.foundation.layout.Spacer(Modifier.height(spec.titleSpacingDp.dp))
                             AppearText(spec.subtitle, (if (fraction >= 0.5f) spec.subtitleCollapsedAppearance.ifEmpty { spec.subtitleAppearance } else spec.subtitleAppearance).ifEmpty { null }, Modifier.testTag("collapsing-subtitle"), color)
