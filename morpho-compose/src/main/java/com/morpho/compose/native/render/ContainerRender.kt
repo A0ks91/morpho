@@ -870,6 +870,7 @@ internal fun RenderPager(
         state = state,
         modifier = modifier,
         userScrollEnabled = spec.swipeEnabled,
+        beyondViewportPageCount = spec.offscreenPages,
     ) { page -> RenderSpec(spec.pages[page], Modifier, onAction) }
 }
 

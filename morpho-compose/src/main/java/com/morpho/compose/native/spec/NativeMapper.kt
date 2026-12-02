@@ -1333,6 +1333,9 @@ public object NativeMapper {
                     swipeEnabled = a["userInputEnabled"]?.toString() != "false",
                     paddingDp = pad,
                     id = a["id"]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/").orEmpty(),
+                    offscreenPages =
+                        a["offscreenPageLimit"]?.let { dp(it).toInt().coerceAtLeast(if (node.type == "ViewPager") 1 else 0) }
+                            ?: if (node.type == "ViewPager") 1 else 0,
                 )
             "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true", clipToPadding = a["clipToPadding"]?.toString() != "false")
             "Guideline", "Barrier", "Group", "Layer", "Placeholder", "Flow" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)

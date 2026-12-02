@@ -887,6 +887,8 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
         /** android:id, so a TabLayout with `viewPager` can find this pager. */
         val id: String = "",
+        /** `offscreenPageLimit`: pages kept composed past the visible one (ViewPager default 1 and minimum 1; ViewPager2 default 0). */
+        val offscreenPages: Int = 0,
     ) : NativeSpec
 
     public data class HScroll(

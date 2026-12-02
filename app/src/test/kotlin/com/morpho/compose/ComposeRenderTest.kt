@@ -189,6 +189,23 @@ class ComposeRenderTest {
     private fun overscrollNode(mode: String?, tall: Boolean) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ScrollView",${if (mode != null) "\"attributes\":{\"overScrollMode\":\"$mode\"}," else ""}"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         ${if (tall) "{\"type\":\"Space\",\"attributes\":{\"width\":\"10dp\",\"height\":\"1500dp\"}}" else "{\"type\":\"TextView\",\"attributes\":{\"text\":\"short\"}}"}]}}""".byteInputStream())
 
+    @Test fun pagerOffscreenPageLimitKeepsPagesComposed() {
+        // With the limit at 1 the next page is composed ahead of the viewport; unset (ViewPager2 default 0) only the visible page exists.
+        fun pager(tag: String, extra: String) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ViewPager2","attributes":{"tag":"$tag"$extra},"layoutParams":{"width":"match_parent","height":"100dp"},"children":[
+            {"type":"TextView","attributes":{"text":"P0-$tag"}},
+            {"type":"TextView","attributes":{"text":"P1-$tag"}}]}}""".byteInputStream())
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(NativeMapper.map(pager("off", "")), Modifier) {}
+                MorphoNative(NativeMapper.map(pager("on", ",\"offscreenPageLimit\":\"1\"")), Modifier) {}
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("P0-off", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("P1-off", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText("P1-on", useUnmergedTree = true).assertExists()
+    }
+
     @Test fun webViewSettingsAttrsReachTheHostedSettings() {
         // The settings attrs land on the hosted WebView's real WebSettings; unset attrs keep the vendor defaults
         // (javaScript and DOM storage off, zoom supported, the view's own user agent).

@@ -422,6 +422,18 @@ class NativeTintsTest {
         assertEquals(60f, r.itemMinHeightDp, 0.01f)
     }
 
+    @Test fun pagerOffscreenPageLimitIsMapped() {
+        val two = inner(spec("ViewPager2", mapOf("offscreenPageLimit" to "2"))) as NativeSpec.Pager
+        assertEquals(2, two.offscreenPages)
+        // ViewPager's own default and floor are 1; ViewPager2's default is no prefetch.
+        val vp = inner(spec("ViewPager", mapOf("tag" to "x"))) as NativeSpec.Pager
+        assertEquals(1, vp.offscreenPages)
+        val vpFloor = inner(spec("ViewPager", mapOf("offscreenPageLimit" to "0"))) as NativeSpec.Pager
+        assertEquals(1, vpFloor.offscreenPages)
+        val vp2 = inner(spec("ViewPager2", mapOf("tag" to "x"))) as NativeSpec.Pager
+        assertEquals(0, vp2.offscreenPages)
+    }
+
     @Test fun webViewSettingsAreMapped() {
         val w = inner(spec("WebView", mapOf("url" to "https://example.com", "javaScriptEnabled" to "true", "domStorageEnabled" to "true", "supportZoom" to "false", "userAgent" to "Custom/1.0"))) as NativeSpec.WebView
         assertTrue(w.javaScriptEnabled)
