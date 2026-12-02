@@ -196,6 +196,12 @@ class NativeTintsTest {
         assertEquals(0xFF111111.toInt(), both.rippleArgb)
     }
 
+    @Test fun counterOverflowColourAndAppearanceReachTheSpec() {
+        val f = inner(spec("TextInputLayout", mapOf("counterEnabled" to "true", "counterMaxLength" to "3", "counterOverflowTextColor" to "#FF0000", "counterOverflowTextAppearance" to "@style/big"))) as NativeSpec.TextField
+        assertEquals("#FF0000", f.tints["counterOverflow"])
+        assertEquals("@style/big", f.appearances["counterOverflow"])
+    }
+
     @Test fun tintListAliasesResolveLikeThePlainTint() {
         // backgroundTintList / iconTintList are the color-state-list spellings; the Compose slots take one
         // colour, so the reference resolves its default state (ColorRefs reads the list's default colour).

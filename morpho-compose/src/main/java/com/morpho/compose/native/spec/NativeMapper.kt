@@ -1133,7 +1133,7 @@ public object NativeMapper {
                         tints(
                             a,
                             "boxBackgroundColor" to "container", "boxStrokeColor" to "stroke", "boxStrokeErrorColor" to "errorStroke",
-                            "cursorColor" to "cursor", "counterTextColor" to "counter", "errorTextColor" to "errorText",
+                            "cursorColor" to "cursor", "counterTextColor" to "counter", "counterOverflowTextColor" to "counterOverflow", "errorTextColor" to "errorText",
                             "helperTextTextColor" to "helperText", "prefixTextColor" to "prefix", "suffixTextColor" to "suffix",
                             "placeholderTextColor" to "placeholder", "endIconTint" to "icon", "startIconTint" to "icon", "errorIconTint" to "errorIcon", "cursorErrorColor" to "errorCursor",
                             "passwordToggleTint" to "passwordToggle",
@@ -1141,7 +1141,7 @@ public object NativeMapper {
                     appearances =
                         mapOf(
                             "hint" to "hintTextAppearance", "helper" to "helperTextTextAppearance", "error" to "errorTextAppearance",
-                            "counter" to "counterTextAppearance", "prefix" to "prefixTextAppearance", "suffix" to "suffixTextAppearance",
+                            "counter" to "counterTextAppearance", "counterOverflow" to "counterOverflowTextAppearance", "prefix" to "prefixTextAppearance", "suffix" to "suffixTextAppearance",
                             "placeholder" to "placeholderTextAppearance",
                         ).mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     strokeWidthDp = dp(a["boxStrokeWidth"]),

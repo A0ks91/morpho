@@ -486,7 +486,10 @@ private fun RenderTextFieldBody(
                     if (msg != null) AppearText(msg, spec.appearances[if (spec.error != null) "error" else "helper"], Modifier.weight(1f).let { if (spec.error != null && spec.errorLabel.isNotEmpty()) it.semantics { contentDescription = spec.errorLabel } else it }, msgColor ?: androidx.compose.ui.graphics.Color.Unspecified)
                     if (spec.counterMax > 0) {
                         if (msg == null) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                        AppearText("${value.length} / ${spec.counterMax}", spec.appearances["counter"], color = t["counter"] ?: androidx.compose.ui.graphics.Color.Unspecified)
+                        // Past the max the counter switches to the overflow colour/appearance (Material's default is the error colour).
+                        val over = value.length > spec.counterMax
+                        val counterColor = if (over) t["counterOverflow"] ?: androidx.compose.material3.MaterialTheme.colorScheme.error else t["counter"]
+                        AppearText("${value.length} / ${spec.counterMax}", spec.appearances[if (over) "counterOverflow" else "counter"] ?: spec.appearances["counter"], color = counterColor ?: androidx.compose.ui.graphics.Color.Unspecified)
                     }
                 }
             }
