@@ -153,6 +153,10 @@ internal fun RenderRow(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
+    if (spec.measureWithLargestChild && spec.dividers == null && spec.layoutAnimationRef.isEmpty() && spec.children.any { weightOf(it) != null }) {
+        LargestChildRow(spec, modifier, onAction)
+        return
+    }
     val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
     var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     Row(
@@ -1445,6 +1449,55 @@ internal class GridViewStretchArrangement(override val spacing: androidx.compose
         for (i in 0 until n) {
             outPositions[i] = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) x else totalSize - x - sizes[i]
             x += sizes[i] + gap
+        }
+    }
+}
+
+
+/**
+ * LinearLayout measureWithLargestChild (horizontal). Vendor measureHorizontal: when the width is not exact, every child counts as the
+ * widest child toward the total and weighted children are re-measured to exactly that width; with an exact width the flag changes nothing
+ * and weights share the room left by the unweighted children.
+ */
+@Composable
+private fun LargestChildRow(spec: NativeSpec.Row, modifier: Modifier, onAction: (String) -> Unit) {
+    androidx.compose.ui.layout.Layout(
+        content = { spec.children.forEach { c -> androidx.compose.foundation.layout.Box { RenderSpec(c, Modifier, onAction) } } },
+        modifier = modifier,
+    ) { ms, cons ->
+        val weights = spec.children.map { weightOf(it) ?: 0f }
+        val loose = androidx.compose.ui.unit.Constraints(0, if (cons.hasBoundedWidth) cons.maxWidth else androidx.compose.ui.unit.Constraints.Infinity, 0, if (cons.hasBoundedHeight) cons.maxHeight else androidx.compose.ui.unit.Constraints.Infinity)
+        val placeables: List<androidx.compose.ui.layout.Placeable>
+        val total: Int
+        if (cons.hasFixedWidth) {
+            val natural = ms.mapIndexed { i, m -> if (weights[i] > 0f) null else m.measure(loose) }
+            val left = (cons.maxWidth - natural.sumOf { it?.width ?: 0 }).coerceAtLeast(0)
+            val sum = weights.sum()
+            var given = 0
+            var seen = 0f
+            val lastWeighted = weights.indexOfLast { it > 0f }
+            placeables = ms.mapIndexed { i, m ->
+                natural[i] ?: run {
+                    seen += weights[i]
+                    val w = if (i == lastWeighted) left - given else (left * seen / sum).toInt() - given
+                    given += w
+                    m.measure(androidx.compose.ui.unit.Constraints(w, w, 0, loose.maxHeight))
+                }
+            }
+            total = cons.maxWidth
+        } else {
+            // Compose measures a child once, so the natural width comes from its intrinsic width.
+            val largest = (ms.maxOfOrNull { it.maxIntrinsicWidth(loose.maxHeight) } ?: 0).coerceAtMost(loose.maxWidth)
+            placeables = ms.mapIndexed { i, m -> if (weights[i] > 0f) m.measure(androidx.compose.ui.unit.Constraints(largest, largest, 0, loose.maxHeight)) else m.measure(loose) }
+            total = largest * ms.size
+        }
+        val w = total.coerceIn(cons.minWidth, cons.maxWidth)
+        val h = (placeables.maxOfOrNull { it.height } ?: 0).coerceIn(cons.minHeight, cons.maxHeight)
+        val xs = IntArray(placeables.size)
+        layout(w, h) {
+            with(hArrangement(spec.gravity)) { arrange(w, IntArray(placeables.size) { placeables[it].width }, layoutDirection, xs) }
+            val v = vAlign(spec.gravity)
+            placeables.forEachIndexed { i, p -> p.placeRelative(xs[i], v.align(p.height, h)) }
         }
     }
 }

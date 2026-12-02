@@ -38,6 +38,8 @@ public sealed interface NativeSpec {
         val dividers: LinearDividers? = null,
         /** `android:baselineAligned` (default true): text children line up on their first baseline unless the gravity pins them vertically. */
         val baselineAligned: Boolean = true,
+        /** `android:measureWithLargestChild`: in a wrap_content row every weighted child is as wide as the widest child. */
+        val measureWithLargestChild: Boolean = false,
         /** `android:animateLayoutChanges`: the container animates its own size when children change. */
         val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
