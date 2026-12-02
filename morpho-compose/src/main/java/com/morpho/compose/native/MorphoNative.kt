@@ -134,6 +134,7 @@ internal fun RenderSpec(
         is NativeSpec.Table -> RenderTable(spec, am, onAction)
         is NativeSpec.Grid -> RenderGrid(spec, am, onAction)
         is NativeSpec.Absolute -> RenderAbsolute(spec, am, onAction)
+        is NativeSpec.Inflated -> RenderInflated(spec, m)
         is NativeSpec.Flipper -> RenderFlipper(spec, m, onAction)
         is NativeSpec.Scroll -> RenderScroll(spec, if (spec.clipToPadding) m else modifier, onAction)
         is NativeSpec.Text -> RenderText(spec, m)

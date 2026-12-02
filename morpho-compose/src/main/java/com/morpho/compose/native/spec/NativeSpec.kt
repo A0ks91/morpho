@@ -216,6 +216,9 @@ public sealed interface NativeSpec {
         val yDp: Float,
     )
 
+    /** A ViewStub that has been made visible: it is replaced by the layout resource named by `stubLayout` (or `layout`). */
+    public data class Inflated(val layout: String, override val paddingDp: Float = 0f) : NativeSpec
+
     /** AbsoluteLayout: each child sits at its own `layout_x` and `layout_y`. */
     public data class Absolute(
         val children: List<AbsoluteChild>,

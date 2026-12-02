@@ -1549,3 +1549,17 @@ private fun LargestChildColumn(spec: NativeSpec.Column, modifier: Modifier, onAc
         }
     }
 }
+
+
+/** A ViewStub made visible: inflate its layout resource where the stub sat. */
+@Composable
+internal fun RenderInflated(spec: NativeSpec.Inflated, modifier: Modifier = Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val layoutId = remember(spec.layout) { com.morpho.core.render.MorphoResources.idOf(ctx, spec.layout, "layout") }
+    if (layoutId != 0) {
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { c -> android.view.LayoutInflater.from(c).inflate(layoutId, null) },
+            modifier = modifier.testTag("stub-inflated"),
+        )
+    }
+}

@@ -687,6 +687,17 @@ class ComposeRenderTest {
         assertTrue("rail width " + (b.right.value - b.left.value), b.right.value - b.left.value >= 299f)
     }
 
+    @Test fun aVisibleViewStubInflatesItsLayout() {
+        show("""{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"ViewStub","attributes":{"stubLayout":"@layout/morpho_test_nav_header","visibility":"visible"}}]}""")
+        rule.onNodeWithTag("stub-inflated").assertExists()
+    }
+
+    @Test fun aViewStubStaysGoneUntilItIsMadeVisible() {
+        show("""{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"ViewStub","attributes":{"stubLayout":"@layout/morpho_test_nav_header"}},{"type":"TextView","attributes":{"text":"after"}}]}""")
+        rule.onNodeWithTag("stub-inflated").assertDoesNotExist()
+        rule.onNodeWithText("after").assertExists()
+    }
+
     @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
         // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
         val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"100dp"},"layoutParams":{"width":"match_parent","height":"300dp"},

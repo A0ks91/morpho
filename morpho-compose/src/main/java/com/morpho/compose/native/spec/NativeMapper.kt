@@ -667,6 +667,9 @@ public object NativeMapper {
             "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty(), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
             "GridLayout" -> gridSpec(node, onUnsupported, pad)
             "TableRow" -> NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+            // A ViewStub is gone until it is made visible, which inflates its layout in its place.
+            "ViewStub" ->
+                (a["stubLayout"] ?: a["layout"])?.toString()?.takeIf { it.isNotBlank() && a["visibility"] != null }?.let { NativeSpec.Inflated(it, pad) } ?: NativeSpec.Unsupported("gone")
             "AbsoluteLayout" ->
                 NativeSpec.Absolute(
                     node.children.orEmpty().mapNotNull { child ->
