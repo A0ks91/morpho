@@ -335,6 +335,11 @@ public sealed interface NativeSpec {
         val iconSizeDp: Float = 0f,
         /** `iconTintMode` / `buttonIconTintMode` (src_in, src_atop, multiply, screen, add, src_over); empty = src_in like Android. */
         val iconTintMode: String = "",
+        /** `secondaryIcon` (Material 1.14): a second icon beside the label, placed by `secondaryIconGravity` (default end), tinted by `secondaryIconTint` and `secondaryIconTintMode`. */
+        val secondaryIcon: String = "",
+        val secondaryIconGravity: String = "end",
+        val secondaryIconTint: String? = null,
+        val secondaryIconTintMode: String = "",
         /** `opticalCenterEnabled`: inside a horizontal toggle group the content shifts by 0.11 x the button's left-right corner-size difference (vendor formula), so an asymmetric shape still reads centered. Outside a group it does nothing, like Material. */
         val opticalCenter: Boolean = false,
         /** The shift the group computed for [opticalCenter], in dp (positive moves the content toward the end edge). */

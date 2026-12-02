@@ -403,6 +403,10 @@ private fun RenderButtonCore(
 
 @Composable
 private fun ButtonContent(spec: NativeSpec.Button) {
+    if (spec.secondaryIcon.isNotEmpty()) {
+        ButtonContentWithSecondary(spec)
+        return
+    }
     androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         if (spec.icon.isEmpty()) {
             Text(spec.text)
@@ -429,6 +433,39 @@ private fun ButtonContent(spec: NativeSpec.Button) {
                     Text(spec.text)
                 }
             }
+        }
+    }
+}
+
+/**
+ * Material 1.14 secondaryIcon: the button holds two icons. Each icon sits by its own gravity (start side, end side or above the text);
+ * the primary icon keeps iconGravity (default start), the secondary one secondaryIconGravity (default end), both sized by iconSize
+ * (18dp when unset here) with iconPadding as the gap to the text.
+ */
+@Composable
+private fun ButtonContentWithSecondary(spec: NativeSpec.Button) {
+    val size = if (spec.iconSizeDp > 0f) spec.iconSizeDp else 18f
+    val gap = (if (spec.iconPaddingDp > 0f) spec.iconPaddingDp else 8f).dp
+    fun img(name: String, tint: String?, mode: String) = NativeSpec.Image(drawableName = name, widthDp = size, heightDp = size, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint), tintMode = mode.ifEmpty { null })
+    fun side(g: String) = when (g.lowercase()) { "end", "textend" -> 1; "top", "texttop" -> 2; else -> 0 }
+    val icons = buildList {
+        if (spec.icon.isNotEmpty()) add(side(spec.iconGravity) to img(spec.icon, spec.iconTint, spec.iconTintMode))
+        add(side(spec.secondaryIconGravity) to img(spec.secondaryIcon, spec.secondaryIconTint, spec.secondaryIconTintMode))
+    }
+    val top = icons.filter { it.first == 2 }
+    val inner: @Composable () -> Unit = {
+        androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            icons.filter { it.first == 0 }.forEach { (_, i) -> RenderImage(i, Modifier); androidx.compose.foundation.layout.Spacer(Modifier.width(gap)) }
+            Text(spec.text)
+            icons.filter { it.first == 1 }.forEach { (_, i) -> androidx.compose.foundation.layout.Spacer(Modifier.width(gap)); RenderImage(i, Modifier) }
+        }
+    }
+    if (top.isEmpty()) {
+        inner()
+    } else {
+        androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            top.forEach { (_, i) -> RenderImage(i, Modifier); androidx.compose.foundation.layout.Spacer(Modifier.height(gap)) }
+            inner()
         }
     }
 }

@@ -82,6 +82,26 @@ class ComposeControlPixelTest {
         return Triple(rows.minOrNull() ?: -1, rows.maxOrNull() ?: -1, rows.size)
     }
 
+    private fun minX(b: Bitmap, color: Int): Int {
+        for (x in 0 until b.width) for (y in 0 until b.height) if (b.getPixel(x, y) == color) return x
+        return -1
+    }
+
+    @Test fun buttonSecondaryIconSitsAtTheEndByDefaultAndFollowsItsGravity() {
+        fun btn(extra: String) = """{"type":"Button","attributes":{"text":"Go","icon":"@drawable/morpho_test_square","iconTint":"#FF0000","secondaryIcon":"@drawable/morpho_test_square","secondaryIconTint":"#0000FF"$extra}}"""
+        show(btn(""), 300)
+        val b = bitmap()
+        val r = minX(b, AColor.BLUE); val l = minX(b, AColor.RED)
+        assertTrue("both icons drawn: red at $l, blue at $r", l >= 0 && r >= 0)
+        assertTrue("primary starts at the start, secondary after the label: red $l, blue $r", l < r)
+    }
+
+    @Test fun buttonSecondaryIconGravityStartPutsItBesideThePrimary() {
+        show("""{"type":"Button","attributes":{"text":"Go","icon":"@drawable/morpho_test_square","iconTint":"#FF0000","iconGravity":"end","secondaryIcon":"@drawable/morpho_test_square","secondaryIconTint":"#0000FF","secondaryIconGravity":"start"}}""", 300)
+        val b = bitmap()
+        assertTrue("start-gravity secondary icon left of an end-gravity primary: blue ${minX(b, AColor.BLUE)}, red ${minX(b, AColor.RED)}", minX(b, AColor.BLUE) in 0 until minX(b, AColor.RED))
+    }
+
     @Test fun showOutwardGrowsUpFromTheBottomEdge() {
         val (top, bottom, n) = growRows("showAnimationBehavior")
         assertTrue("mid-grow the bar is thinner than 4px: $n rows", n in 1..3)
