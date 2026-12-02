@@ -413,6 +413,11 @@ class NativeTintsTest {
         assertEquals(setOf("hint", "helper", "error", "counter", "prefix", "suffix", "placeholder"), f.appearances.keys)
     }
 
+    @Test fun railCollapsedItemMinHeightWinsOverItemMinHeight() {
+        val r = inner(spec("NavigationRailView", mapOf("menuItems" to "A,B", "itemMinHeight" to "60dp", "collapsedItemMinHeight" to "72dp"))) as NativeSpec.Rail
+        assertEquals(72f, r.itemMinHeightDp, 0.01f)
+    }
+
     @Test fun railItemAttrsAreMapped() {
         val r = inner(spec("NavigationRailView", mapOf("menuItems" to "A,B", "itemTextColor" to "#112233", "itemIconTint" to "#445566", "itemTextAppearanceActive" to "@style/A", "itemTextAppearanceInactive" to "@style/B", "itemTextAppearance" to "@style/C", "itemIconSize" to "32dp", "itemMinHeight" to "60dp"))) as NativeSpec.Rail
         assertEquals("#112233", r.tints["text"])

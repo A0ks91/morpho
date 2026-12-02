@@ -1023,7 +1023,8 @@ public object NativeMapper {
                         mapOf("text" to "itemTextAppearance", "active" to "itemTextAppearanceActive", "inactive" to "itemTextAppearanceInactive")
                             .mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     itemIconSizeDp = dp(a["itemIconSize"]),
-                    itemMinHeightDp = dp(a["itemMinHeight"]),
+                    // NavigationRailView.setCollapsedItemMinHeight wins over itemMinHeight while the rail is collapsed, the only state drawn here.
+                    itemMinHeightDp = if (node.type == "NavigationRailView" && a["collapsedItemMinHeight"] != null) dp(a["collapsedItemMinHeight"]) else dp(a["itemMinHeight"]),
                     headerLayout = a["headerLayout"]?.toString().orEmpty(),
                     indicatorStyle = a["itemActiveIndicatorStyle"]?.toString().orEmpty(),
                     itemPaddingDp = insets4(a, "itemHorizontalPadding", "itemPaddingTop", "itemHorizontalPadding", "itemPaddingBottom", null, null).let {
