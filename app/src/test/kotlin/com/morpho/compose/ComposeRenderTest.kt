@@ -63,6 +63,21 @@ class ComposeRenderTest {
     private fun choiceList(mode: String) = """{"type":"ListView","id":"feed","attributes":{"choiceMode":"$mode"},"layoutParams":{"width":"match_parent","height":"300dp"},
         "children":[{"type":"TextView","attributes":{"text":"@{item.title}","textSize":"20sp"}}]}"""
 
+    @Test fun activeIndicatorLabelPaddingSetsTheIndicatorToLabelGap() {
+        // The gap between the selected item's indicator pill and its label (vendor default 4dp). Compose's item
+        // spacing is fixed, so a set value draws the item by hand; the gap's height is the padding exactly.
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search","selectedItem":1,"activeIndicatorLabelPadding":"16dp"}}}""".byteInputStream())), Modifier) {}
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search","selectedItem":1}}}""".byteInputStream())), Modifier) {}
+            }
+        }
+        rule.onAllNodesWithTag("nav-label-gap-1", useUnmergedTree = true).assertCountEquals(1)
+        // A pure vertical spacer has zero width, so its bounds rect degenerates; assert its measured height.
+        val h = rule.onNodeWithTag("nav-label-gap-1", useUnmergedTree = true).fetchSemanticsNode().size.height
+        assertTrue("gap is the 16dp padding: $h", h in 15..17)
+    }
+
     @Test fun multipleModalSelectsThroughMorphosOwnSelectionMode() {
         // The platform's MULTIPLE_MODAL starts an action mode on a long press; Morpho draws its own: a long press
         // starts selection (checking that row), taps toggle, the top bar's Done leaves it, checks persist.

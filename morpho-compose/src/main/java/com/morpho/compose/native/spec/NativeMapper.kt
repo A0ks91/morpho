@@ -957,6 +957,7 @@ public object NativeMapper {
                     boldActive = a["itemTextAppearanceActiveBoldEnabled"]?.toString()?.lowercase() != "false",
                     topInsetScrimEnabled = a["topInsetScrimEnabled"]?.toString()?.lowercase() != "false",
                     bottomInsetScrimEnabled = a["bottomInsetScrimEnabled"]?.toString()?.lowercase() != "false",
+                    activeIndicatorLabelPaddingDp = a["activeIndicatorLabelPadding"]?.let { dp(it) } ?: -1f,
                     startInsetScrimEnabled = a["startInsetScrimEnabled"]?.toString()?.lowercase() != "false",
                     endInsetScrimEnabled = a["endInsetScrimEnabled"]?.toString()?.lowercase() != "false",
                     insetScrimColorArgb = color(a["insetForeground"]),

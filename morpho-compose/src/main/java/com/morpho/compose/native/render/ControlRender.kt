@@ -1670,6 +1670,27 @@ internal fun RenderRail(
             bold = spec.boldActive && i == selected,
         )
     }
+    // activeIndicatorLabelPadding (NavigationBarView): the gap between the selected item's indicator pill and its
+    // label (vendor default 4dp). Compose's item slots have a fixed spacing, so a set value draws the item by hand
+    // after the Material3 item: the 64x32 pill, the icon, the gap, the label.
+    val handItemContent: @Composable (Int) -> Unit = { i ->
+        val showLabel =
+            when (spec.labelMode) {
+                "selected" -> i == selected
+                "unlabeled" -> false
+                else -> true
+            }
+        Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+            if (i == selected) Box(Modifier.width(64.dp).height(32.dp).background(indicatorColor, androidx.compose.foundation.shape.CircleShape))
+            val iconColor = t["icon"] ?: if (i == selected) androidx.compose.material3.MaterialTheme.colorScheme.onSecondaryContainer else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides iconColor) { iconOf(i) }
+        }
+        if (showLabel) {
+            androidx.compose.foundation.layout.Spacer(Modifier.height(spec.activeIndicatorLabelPaddingDp.dp).testTag("nav-label-gap-$i"))
+            val labelColor = t["text"] ?: if (i == selected) androidx.compose.material3.MaterialTheme.colorScheme.onSurface else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides labelColor) { labelOf(i) }
+        }
+    }
     val ripple = t["ripple"]
     val withRipple: @Composable (@Composable () -> Unit) -> Unit = { body ->
         if (ripple == null) {
@@ -1689,7 +1710,17 @@ internal fun RenderRail(
                         selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
                         indicatorColor = indicatorColor,
                     )
-                if (spec.itemIconGravity == "start") {
+                if (spec.activeIndicatorLabelPaddingDp >= 0f) {
+                    androidx.compose.material3.NavigationBar(modifier) {
+                        entries.indices.forEach { i ->
+                            androidx.compose.foundation.layout.Column(
+                                minH.weight(1f).clickable { pick(i) }.testTag("nav-item-$i"),
+                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                            ) { handItemContent(i) }
+                        }
+                    }
+                } else if (spec.itemIconGravity == "start") {
                     androidx.compose.material3.ShortNavigationBar(modifier) {
                         entries.indices.forEach { i ->
                             androidx.compose.material3.ShortNavigationBarItem(
@@ -1795,6 +1826,13 @@ internal fun RenderRail(
                     if (spec.menuGravity == "center" || spec.menuGravity == "bottom") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     entries.indices.forEach { i ->
                         if (i > 0 && spec.itemSpacingDp > 0f) androidx.compose.foundation.layout.Spacer(Modifier.height(spec.itemSpacingDp.dp))
+                        if (spec.activeIndicatorLabelPaddingDp >= 0f) {
+                            androidx.compose.foundation.layout.Column(
+                                minH.clickable { pick(i) }.testTag("nav-item-$i"),
+                                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                            ) { handItemContent(i) }
+                        } else {
                         androidx.compose.material3.NavigationRailItem(
                             modifier = minH,
                             colors = itemColors,
@@ -1803,6 +1841,7 @@ internal fun RenderRail(
                             icon = { iconOf(i) },
                             label = { labelOf(i) },
                         )
+                        }
                     }
                     if (spec.menuGravity == "center") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                 }
