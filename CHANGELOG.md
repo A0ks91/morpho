@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- CircularProgressIndicator: `indicatorInset` adds the gap between the ring and the view edge
 - NavigationBarView: `labelMaxLines` caps the item label lines
 - MaterialButton: `secondaryIcon` with `secondaryIconGravity`, `secondaryIconTint` and `secondaryIconTintMode`
 - FloatingActionButton: `useCompatPadding` adds Material's shadow and touch-target inset around the button

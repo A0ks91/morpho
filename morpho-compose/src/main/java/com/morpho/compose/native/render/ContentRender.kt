@@ -1,6 +1,7 @@
 package com.morpho.compose.nativeui
 
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.width
@@ -170,7 +171,10 @@ private fun RenderProgressBody(
     val t = rememberTints(spec.tints)
     val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     if (spec.indeterminate) {
-        androidx.compose.material3.CircularProgressIndicator(modifier = if (spec.indicatorSizeDp > 0f) modifier.size(spec.indicatorSizeDp.dp) else modifier, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
+        // indicatorInset (vendor CircularDrawingDelegate): the view is indicatorSize + 2 x inset wide, the ring sits inside it.
+        val ring = if (spec.indicatorSizeDp > 0f) Modifier.size(spec.indicatorSizeDp.dp) else Modifier
+        val withInset = if (spec.indicatorInsetDp >= 0f) modifier.padding(spec.indicatorInsetDp.dp) else modifier
+        androidx.compose.material3.CircularProgressIndicator(modifier = withInset.then(ring), color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
     } else if (spec.trackInnerCornerRadiusDp >= 0f && spec.secondaryFraction < 0f) {
         // trackInnerCornerRadius: Compose's indicator exposes no junction corner, so the bar is drawn by hand -
         // outer ends fully rounded, the corners where the active bar meets the track take this radius, and the

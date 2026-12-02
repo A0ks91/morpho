@@ -856,6 +856,17 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertEquals(72f, (b.right - b.left).value, 1.5f)
     }
 
+    @Test fun progressIndicatorInsetWidensTheViewAroundTheRing() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"children":[
+            {"type":"CircularProgressIndicator","attributes":{"indeterminate":"true","indicatorSize":"72dp","indicatorInset":"10dp"}},
+            {"type":"TextView","attributes":{"text":"after"}}]}}""".byteInputStream())
+        rule.mainClock.autoAdvance = false
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.mainClock.advanceTimeBy(100)
+        val left = rule.onNodeWithText("after").getBoundsInRoot().left.value
+        org.junit.Assert.assertEquals("vendor view = indicatorSize + 2 x inset, so the next sibling starts at 92", 92f, left, 1.5f)
+    }
+
     private fun injectBars(top: Int, bottom: Int, left: Int = 0, right: Int = 0) {
         rule.runOnUiThread {
             val decor = rule.activity.window.decorView

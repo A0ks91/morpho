@@ -1015,6 +1015,7 @@ public object NativeMapper {
                     indicatorSizeDp = dp(a["indicatorSize"]).coerceAtLeast(0f),
                     reverse = a["indicatorDirection"]?.toString()?.trim()?.lowercase() in setOf("right_to_left", "counterclockwise", "2", "3"),
                     trackInnerCornerRadiusDp = if (a["trackInnerCornerRadius"] == null) -1f else dp(a["trackInnerCornerRadius"]),
+                    indicatorInsetDp = if (a["indicatorInset"] == null) -1f else dp(a["indicatorInset"]).coerceAtLeast(0f),
                     showAnimationBehavior = a["showAnimationBehavior"]?.toString()?.trim()?.lowercase() ?: "",
                     hideAnimationBehavior = a["hideAnimationBehavior"]?.toString()?.trim()?.lowercase() ?: "",
                     secondaryFraction = if (a["secondaryProgress"] == null) -1f else (dp(a["secondaryProgress"]) / max).coerceIn(0f, 1f),

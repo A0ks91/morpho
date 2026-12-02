@@ -953,6 +953,8 @@ public sealed interface NativeSpec {
         /** `trackInnerCornerRadius`: the corner radius where the active bar meets the track; -1 = unset (Compose's own drawing). */
         val trackInnerCornerRadiusDp: Float = -1f,
         /** `showAnimationBehavior`: "", "none", "outward" or "inward" (vendor default is none). */
+        /** `indicatorInset` in dp for the circular indicator: the gap between the ring and the view edge on every side (-1 = unset; the view is then the ring itself). */
+        val indicatorInsetDp: Float = -1f,
         val showAnimationBehavior: String = "",
         /** `hideAnimationBehavior`: "", "none", "outward", "inward" or "escape" (vendor default is none). */
         val hideAnimationBehavior: String = "",
