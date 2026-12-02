@@ -485,7 +485,7 @@ internal fun RenderText(
     val horizontal = androidx.compose.ui.Alignment.CenterHorizontally
     @Composable
     fun icon(name: String) {
-        if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name), Modifier)
+        if (name.isNotEmpty()) RenderImage(NativeSpec.Image(drawableName = name, tintArgb = spec.drawableTintArgb, tintRef = spec.drawableTintRef, tintMode = spec.drawableTintMode), Modifier)
     }
     @Composable
     fun gapSpacer(name: String, vertical: Boolean) {

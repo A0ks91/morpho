@@ -816,6 +816,9 @@ public object NativeMapper {
                     drawableTop = drawableName(a["drawableTop"]),
                     drawableBottom = drawableName(a["drawableBottom"]),
                     drawablePaddingDp = dp(a["drawablePadding"]),
+                    drawableTintArgb = color(a["drawableTint"]),
+                    drawableTintRef = ref(a["drawableTint"]),
+                    drawableTintMode = a["drawableTintMode"]?.toString(),
                     autoLink = a["autoLink"]?.toString()?.trim()?.lowercase().orEmpty(),
                 )
             // A clock is a text view whose value Android updates itself; the static form shows its format.

@@ -304,6 +304,10 @@ public sealed interface NativeSpec {
         val drawableTop: String = "",
         val drawableBottom: String = "",
         val drawablePaddingDp: Float = 0f,
+        /** `drawableTint` (colour or reference) and `drawableTintMode` for the compound drawables. */
+        val drawableTintArgb: Int? = null,
+        val drawableTintRef: String? = null,
+        val drawableTintMode: String? = null,
         /** `autoLink` flags: any of web, email, phone, map, all, joined by `|`; empty = none. Web, email, phone and map addresses become tappable links. */
         val autoLink: String = "",
         /** `lineHeight` (sp); 0 = not set. Wins over lineSpacingExtra and lineSpacingMultiplier. */

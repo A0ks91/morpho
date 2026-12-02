@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- TextView drawableTint and drawableTintMode colour the compound drawables.
 - ViewStub stubLayout: a visible stub inflates its layout in place.
 - NavigationRailView submenuDividersEnabled draws a divider before each submenu in the expanded rail.
 - horizontalItemTextAppearanceActive and horizontalItemTextAppearanceInactive for icon-beside-label navigation items.

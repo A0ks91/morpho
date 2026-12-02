@@ -716,6 +716,11 @@ class NativeTintsPixelTest {
         assertTrue(r.toString(), r.values.all { it })
     }
 
+    @Test fun compoundDrawableTintColoursTheDrawable() {
+        val r = painted("""{"type":"TextView","attributes":{"text":"x","drawableStart":"@drawable/morpho_test_square","drawableTint":"#FF0000"}}""", 0xFFFF0000.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
     @Test fun navigationViewDrawsItsHeaderLayout() {
         painted("""{"type":"NavigationView","attributes":{"menuItems":"A","headerLayout":"@layout/morpho_test_nav_header"}}""")
         val id = rule.activity.resources.getIdentifier("morpho_test_header_title", "id", rule.activity.packageName)
