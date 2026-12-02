@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -475,6 +476,12 @@ private fun RenderTextFieldBody(
     var value by valueState
     var revealed by remember(spec) { mutableStateOf(false) }
     val hidden = spec.password && !revealed
+    // SearchView's autoShowKeyboard: the field takes focus when it first shows, so the keyboard opens.
+    // The keyboard showing itself is device-side, untestable here.
+    val autoFocus = spec.search && spec.autoShowKeyboard && spec.enabled && !spec.readOnly
+    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    if (autoFocus) androidx.compose.runtime.LaunchedEffect(Unit) { searchFocus.requestFocus() }
+    val fieldModifier = if (autoFocus) modifier.focusRequester(searchFocus) else modifier
     val t = rememberTints(spec.tints)
     val iconTint = spec.tints["icon"]
     @Composable
@@ -599,7 +606,7 @@ private fun RenderTextFieldBody(
                     focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
                     focusedLeadingIconColor = u, focusedTrailingIconColor = u,
                 ),
-            modifier = modifier,
+            modifier = fieldModifier,
         )
     } else if (spec.strokeWidthDp > 0f || spec.strokeWidthFocusedDp > 0f || (spec.hint != null && !spec.hintAnimation)) {
         // Material's OutlinedTextField has no stroke width setting, so the same field is put together from its parts
@@ -708,7 +715,7 @@ private fun RenderTextFieldBody(
                 }
             }
         } else {
-            fieldCore(modifier)
+            fieldCore(fieldModifier)
         }
     } else {
         androidx.compose.material3.OutlinedTextField(
@@ -743,7 +750,7 @@ private fun RenderTextFieldBody(
                         focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
                     )
                 },
-            modifier = modifier,
+            modifier = fieldModifier,
         )
     }
 }

@@ -1201,6 +1201,7 @@ public object NativeMapper {
                     search = true,
                     prefix = a["searchPrefixText"]?.toString()?.takeIf { it.isNotEmpty() },
                     textCentered = flag("textCentered"),
+                    autoShowKeyboard = flag(a["autoShowKeyboard"]),
                 )
             "TabLayout" -> {
                 val fromAttr = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()

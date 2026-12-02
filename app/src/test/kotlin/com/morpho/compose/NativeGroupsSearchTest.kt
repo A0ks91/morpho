@@ -1,6 +1,8 @@
 package com.morpho.compose
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -56,6 +58,8 @@ class NativeGroupsSearchTest {
         assertEquals("Find", s.hint)
         assertTrue(s.singleLine)
         assertEquals("q", s.action)
+        assertEquals(false, s.autoShowKeyboard)
+        assertTrue((map("""{"type":"SearchView","attributes":{"autoShowKeyboard":true},"children":[]}""") as NativeSpec.TextField).autoShowKeyboard)
     }
 
     private val search = """{"type":"SearchView","attributes":{"query":"abc","queryHint":"Find"},"interaction":{"onTextChanged":{"action":"q"}}}"""
@@ -68,6 +72,19 @@ class NativeGroupsSearchTest {
         rule.onNodeWithTag("search-clear", useUnmergedTree = true).assertExists().performClick()
         assertEquals(listOf("q:"), actions)
         rule.onNodeWithTag("search-clear", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test fun autoShowKeyboardFocusesTheSearchFieldOnlyWhenSet() {
+        // Vendor SearchView: the keyboard opens when the view shows (keyboard display itself is device-side);
+        // here the field's focus is the testable part.
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(map("""{"type":"SearchView","attributes":{"autoShowKeyboard":true},"interaction":{"onTextChanged":{"action":"a"}}}"""), onAction = {})
+                MorphoNative(map(search), onAction = {})
+            }
+        }
+        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[0].assertIsFocused()
+        rule.onAllNodes(androidx.compose.ui.test.hasSetTextAction())[1].assertIsNotFocused()
     }
 
     private fun shown(): String =

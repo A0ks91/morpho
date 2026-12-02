@@ -340,6 +340,8 @@ public sealed interface NativeSpec {
         val search: Boolean = false,
         /** `textCentered` (SearchBar): the query text is centred in the field. */
         val textCentered: Boolean = false,
+        /** `autoShowKeyboard` (SearchView): the field takes focus when it first shows, so the keyboard opens. */
+        val autoShowKeyboard: Boolean = false,
         val passwordToggle: Boolean = false,
         /** Keyboard kind from `inputType`: "number", "decimal", "phone", "email", "uri", "password", "numberPassword" or empty for text. */
         val keyboard: String = "",
