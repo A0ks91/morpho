@@ -420,7 +420,9 @@ internal fun RenderItemList(
                 val st = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns =
-                    if (spec.columnWidthDp > 0f) {
+                    if (spec.columnWidthDp > 0f && spec.stretchMode != "columnWidth") {
+                        GridViewStretchCells(spec.columnWidthDp.dp, spec.stretchMode)
+                    } else if (spec.columnWidthDp > 0f) {
                         androidx.compose.foundation.lazy.grid.GridCells
                             .Adaptive(spec.columnWidthDp.dp)
                     } else {
@@ -430,7 +432,7 @@ internal fun RenderItemList(
                 state = st,
                 contentPadding = cp,
                 modifier = modifier.scrollbarVGrid(st, spec.spans, spec.scrollbars),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
+                horizontalArrangement = if (spec.columnWidthDp > 0f && spec.stretchMode != "columnWidth") GridViewStretchArrangement(spec.hSpacingDp.dp, spec.stretchMode) else androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
             }
@@ -1402,6 +1404,47 @@ private fun FlexLayoutBox(
             sized.items.forEachIndexed { i, it ->
                 if (horizontal) placeables[i].place(it.mainPos, it.crossPos) else placeables[i].place(it.crossPos, it.mainPos)
             }
+        }
+    }
+}
+
+
+/**
+ * GridView.determineColumns for an auto_fit grid that is not stretching its columns: n = (available + spacing) / (column + spacing),
+ * every column keeps the requested width, and [GridViewStretchArrangement] places the leftover room.
+ */
+internal class GridViewStretchCells(private val column: androidx.compose.ui.unit.Dp, @Suppress("unused") private val mode: String) : androidx.compose.foundation.lazy.grid.GridCells {
+    override fun androidx.compose.ui.unit.Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val w = column.roundToPx()
+        val n = ((availableSize + spacing) / (w + spacing).coerceAtLeast(1)).coerceAtLeast(1)
+        return List(n) { w }
+    }
+}
+
+/**
+ * GridView stretchMode placement: none keeps the requested gap and leaves the leftover at the end; spacingWidth adds leftover / (n - 1)
+ * to each gap between columns; spacingWidthUniform adds leftover / (n + 1) to every gap, the edges included.
+ */
+internal class GridViewStretchArrangement(override val spacing: androidx.compose.ui.unit.Dp, private val mode: String) : androidx.compose.foundation.layout.Arrangement.Horizontal {
+    override fun androidx.compose.ui.unit.Density.arrange(
+        totalSize: Int,
+        sizes: IntArray,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        outPositions: IntArray,
+    ) {
+        val n = sizes.size
+        val req = spacing.roundToPx()
+        val left = totalSize - sizes.sum() - (n - 1).coerceAtLeast(0) * req
+        val gap =
+            when (mode) {
+                "spacingWidth" -> if (n > 1) req + left / (n - 1) else req
+                "spacingWidthUniform" -> req + left / (n + 1)
+                else -> req
+            }
+        var x = if (mode == "spacingWidthUniform") gap else 0
+        for (i in 0 until n) {
+            outPositions[i] = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Ltr) x else totalSize - x - sizes[i]
+            x += sizes[i] + gap
         }
     }
 }

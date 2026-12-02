@@ -593,6 +593,28 @@ class ComposeRenderTest {
         assertEquals(0, rule.onAllNodesWithTag("list-divider").fetchSemanticsNodes().size)
     }
 
+    private fun stretchLefts(mode: String): List<Float> {
+        val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"70dp","stretchMode":"$mode"},"layoutParams":{"width":"match_parent","height":"300dp"},
+            "children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}"""
+        show(grid, lists = mapOf("feed" to listOf("a", "b", "c", "d").map { mapOf("title" to it) }))
+        return listOf("a", "b", "c").map { rule.onNodeWithText(it).getBoundsInRoot().left.value }
+    }
+
+    @Test fun gridViewStretchModeNoneLeavesTheLeftoverAtTheEnd() {
+        val l = stretchLefts("none")
+        assertEquals(listOf(0f, 70f, 140f), l.map { Math.round(it).toFloat() })
+    }
+
+    @Test fun gridViewStretchModeSpacingWidthSpreadsTheLeftoverBetweenColumns() {
+        val l = stretchLefts("spacingWidth")
+        assertEquals(listOf(0f, 76f, 152f), l.map { Math.round(it).toFloat() })
+    }
+
+    @Test fun gridViewStretchModeSpacingWidthUniformIncludesTheEdges() {
+        val l = stretchLefts("spacingWidthUniform")
+        assertEquals(listOf(4f, 78f, 152f), l.map { Math.round(it).toFloat() })
+    }
+
     @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
         // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
         val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"100dp"},"layoutParams":{"width":"match_parent","height":"300dp"},

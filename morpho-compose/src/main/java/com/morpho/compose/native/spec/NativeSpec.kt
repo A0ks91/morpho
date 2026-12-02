@@ -861,6 +861,8 @@ public sealed interface NativeSpec {
         val dividerHeightDp: Float = 1f,
         /** GridView `numColumns="auto_fit"` with `columnWidth` (dp): as many columns as fit, each at least this wide. 0 means fixed [spans]. */
         val columnWidthDp: Float = 0f,
+        /** GridView `stretchMode` for an auto_fit grid: "columnWidth" (default), "none", "spacingWidth" or "spacingWidthUniform". */
+        val stretchMode: String = "columnWidth",
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
         val scrollbars: Scrollbars = Scrollbars(),

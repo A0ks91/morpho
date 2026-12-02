@@ -1185,6 +1185,13 @@ public object NativeMapper {
                     dividerArgb = color(a["divider"]),
                     dividerHeightDp = dp(a["dividerHeight"]).takeIf { it > 0f } ?: 1f,
                     columnWidthDp = if (a["numColumns"]?.toString()?.trim()?.lowercase() == "auto_fit") dp(a["columnWidth"]) else 0f,
+                    stretchMode =
+                        when (a["stretchMode"]?.toString()?.trim()?.lowercase()) {
+                            "none", "0" -> "none"
+                            "spacingwidth", "1" -> "spacingWidth"
+                            "spacingwidthuniform", "3" -> "spacingWidthUniform"
+                            else -> "columnWidth"
+                        },
                     itemAnimator =
                         a["itemAnimator"]?.toString()?.let {
                             it != "@null" && it.lowercase() != "null"
