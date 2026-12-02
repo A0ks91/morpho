@@ -42,6 +42,79 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
+/** One child slot in a LayoutTransition container: content-keyed so a child that left can play its exit animation. */
+private class TransitionChild(
+    val key: Int,
+    val spec: NativeSpec,
+    val visible: androidx.compose.animation.core.MutableTransitionState<Boolean>,
+)
+
+/** Content key: the spec's identity plus its occurrence index among equal siblings, so removing one sibling shifts no other key. */
+private fun transitionKeys(children: List<NativeSpec>): List<Int> {
+    val seen = HashMap<NativeSpec, Int>()
+    return children.map { c ->
+        val k = seen[c] ?: 0
+        seen[c] = k + 1
+        c.hashCode() * 31 + k
+    }
+}
+
+/**
+ * `android:animateLayoutChanges` on a linear container: children appear, disappear and shift the way Android's
+ * LayoutTransition plays them - an arriving child fades in while it expands, a leaving child fades out while it
+ * shrinks, and the siblings follow the animating child's size. The first composition draws everything at once
+ * (Android plays no transition for the first layout).
+ */
+@Composable
+internal fun TransitionChildren(
+    children: List<NativeSpec>,
+    vertical: Boolean,
+    childModifier: (Int, NativeSpec) -> Modifier,
+    onAction: (String) -> Unit,
+) {
+    val rendered =
+        androidx.compose.runtime.remember {
+            val keys = transitionKeys(children)
+            androidx.compose.runtime.mutableStateListOf<TransitionChild>().also { list ->
+                children.forEachIndexed { i, c -> list.add(TransitionChild(keys[i], c, androidx.compose.animation.core.MutableTransitionState(true))) }
+            }
+        }
+    androidx.compose.runtime.LaunchedEffect(children) {
+        val keys = transitionKeys(children)
+        val byKey = keys.mapIndexed { i, k -> k to children[i] }.toMap()
+        val next =
+            keys.map { k ->
+                rendered.find { it.key == k }?.let { TransitionChild(k, byKey.getValue(k), it.visible) }
+                    ?: TransitionChild(k, byKey.getValue(k), androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true })
+            }.toMutableList()
+        rendered.forEachIndexed { oldIdx, slot ->
+            if (slot.key !in byKey) {
+                slot.visible.targetState = false
+                next.add(minOf(oldIdx, next.size), slot)
+            }
+        }
+        rendered.clear()
+        rendered.addAll(next)
+    }
+    rendered.forEachIndexed { i, slot ->
+        androidx.compose.runtime.key(slot.key) {
+            androidx.compose.animation.AnimatedVisibility(
+                visibleState = slot.visible,
+                modifier = childModifier(i, slot.spec),
+                enter =
+                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300)) +
+                        if (vertical) androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(300)) else androidx.compose.animation.expandHorizontally(androidx.compose.animation.core.tween(300)),
+                exit =
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(300)) +
+                        if (vertical) androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(300)) else androidx.compose.animation.shrinkHorizontally(androidx.compose.animation.core.tween(300)),
+            ) {
+                if (!slot.visible.targetState && slot.visible.isIdle) androidx.compose.runtime.SideEffect { rendered.remove(slot) }
+                RenderSpec(slot.spec, Modifier, onAction)
+            }
+        }
+    }
+}
+
 @Composable
 internal fun RenderColumn(
     spec: NativeSpec.Column,
@@ -57,14 +130,18 @@ internal fun RenderColumn(
     ) {
         val dv = spec.dividers
         if (dv != null && "beginning" in dv.sides) LinearDividerLine(dv, true)
-        spec.children.forEachIndexed { i, c ->
-            val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
-            if (layoutAnim != null) {
-                LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, w) { RenderSpec(c, Modifier, onAction) }
-            } else {
-                RenderSpec(c, w, onAction)
+        if (spec.animateLayoutChanges && dv == null && layoutAnim == null) {
+            TransitionChildren(spec.children, vertical = true, childModifier = { _, c -> weightOf(c)?.let { Modifier.weight(it) } ?: Modifier }, onAction = onAction)
+        } else {
+            spec.children.forEachIndexed { i, c ->
+                val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
+                if (layoutAnim != null) {
+                    LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, w) { RenderSpec(c, Modifier, onAction) }
+                } else {
+                    RenderSpec(c, w, onAction)
+                }
+                if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, true)
             }
-            if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, true)
         }
     }
 }
@@ -86,16 +163,20 @@ internal fun RenderRow(
         // Android baseline-aligns a horizontal LinearLayout's text children unless the gravity pins them vertically.
         val alignBaseline = spec.baselineAligned && vAlign(spec.gravity) == androidx.compose.ui.Alignment.Top
         if (dv != null && "beginning" in dv.sides) LinearDividerLine(dv, false)
-        spec.children.forEachIndexed { i, c ->
-            val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
-            // alignByBaseline asks the child for its first baseline; only text cores provide one.
-            val wm = if (alignBaseline && c is NativeSpec.Text) w.then(Modifier.alignByBaseline()) else w
-            if (layoutAnim != null) {
-                LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, wm) { RenderSpec(c, Modifier, onAction) }
-            } else {
-                RenderSpec(c, wm, onAction)
+        if (spec.animateLayoutChanges && dv == null && layoutAnim == null) {
+            TransitionChildren(spec.children, vertical = false, childModifier = { _, c -> weightOf(c)?.let { Modifier.weight(it) } ?: Modifier }, onAction = onAction)
+        } else {
+            spec.children.forEachIndexed { i, c ->
+                val w = weightOf(c)?.let { Modifier.weight(it) } ?: Modifier
+                // alignByBaseline asks the child for its first baseline; only text cores provide one.
+                val wm = if (alignBaseline && c is NativeSpec.Text) w.then(Modifier.alignByBaseline()) else w
+                if (layoutAnim != null) {
+                    LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, wm) { RenderSpec(c, Modifier, onAction) }
+                } else {
+                    RenderSpec(c, wm, onAction)
+                }
+                if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, false)
             }
-            if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, false)
         }
     }
 }

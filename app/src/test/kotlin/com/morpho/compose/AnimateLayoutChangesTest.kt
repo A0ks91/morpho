@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -74,6 +75,60 @@ class AnimateLayoutChangesTest {
         rule.mainClock.advanceTimeBy(5000)
         rule.waitForIdle()
         return Triple(start, mid, height)
+    }
+
+    private fun swapJson(anim: Boolean, kids: List<String>): String =
+        "{\"version\":1,\"root\":{\"type\":\"LinearLayout\"" +
+            (if (anim) ",\"attributes\":{\"animateLayoutChanges\":\"true\"}" else "") +
+            ",\"layoutParams\":{\"width\":\"match_parent\",\"height\":\"wrap_content\"}" +
+            ",\"children\":[" +
+            kids.joinToString(",") { "{\"type\":\"Space\",\"attributes\":{\"tag\":\"$it\",\"width\":\"match_parent\",\"height\":\"40dp\"}}" } +
+            "]}}"
+
+    /** The list swap runs from a LaunchedEffect inside the composition: a write driven by the paused test clock recomposes, a write from the test body does not. */
+    private fun runSwap(anim: Boolean, from: List<String>, to: List<String>): Triple<Int, Int, Int> {
+        rule.mainClock.autoAdvance = false
+        var height by mutableIntStateOf(0)
+        rule.setContent {
+            var kids by remember { mutableStateOf(from) }
+            LaunchedEffect(Unit) {
+                delay(500)
+                kids = to
+            }
+            val node = MoshiStreamingParser().parse(swapJson(anim, kids).byteInputStream())
+            MorphoNative(NativeMapper.map(node), Modifier.onSizeChanged { height = it.height }) {}
+        }
+        rule.waitForIdle()
+        val start = height
+        rule.mainClock.advanceTimeBy(650)
+        rule.waitForIdle()
+        val mid = height
+        rule.mainClock.advanceTimeBy(5000)
+        rule.waitForIdle()
+        return Triple(start, mid, height)
+    }
+
+    @Test fun removedChildShrinksOutOverTheTransition() {
+        val d = rule.activity.resources.displayMetrics.density
+        val (start, mid, end) = runSwap(anim = true, from = listOf("A", "B"), to = listOf("A"))
+        assertEquals((80 * d).toInt(), start)
+        assertTrue("mid-exit height between ${(40 * d).toInt()} and $start, was $mid", mid in ((40 * d).toInt() + 1) until (80 * d).toInt())
+        assertEquals("settles without the removed child", (40 * d).toInt(), end)
+    }
+
+    @Test fun removedChildSnapsWithoutTheFlag() {
+        val d = rule.activity.resources.displayMetrics.density
+        val (_, mid, end) = runSwap(anim = false, from = listOf("A", "B"), to = listOf("A"))
+        assertEquals("no flag: the child vanishes at once", (40 * d).toInt(), mid)
+        assertEquals((40 * d).toInt(), end)
+    }
+
+    @Test fun addedChildExpandsInOverTheTransition() {
+        val d = rule.activity.resources.displayMetrics.density
+        val (start, mid, end) = runSwap(anim = true, from = listOf("A"), to = listOf("A", "B"))
+        assertEquals((40 * d).toInt(), start)
+        assertTrue("mid-enter height between $start and ${(80 * d).toInt()}, was $mid", mid in ((40 * d).toInt() + 1) until (80 * d).toInt())
+        assertEquals((80 * d).toInt(), end)
     }
 
     @Test fun animateLayoutChangesAnimatesTheContainerSize() {
