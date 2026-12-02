@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Toolbar: logo drawn between the nav icon and title with logoDescription, logoScaleType, and maxImageSize caps
 ViewPager: offscreenPageLimit keeps extra pages composed past the viewport
 WebView: javaScriptEnabled, domStorageEnabled, supportZoom and userAgent reach the hosted WebView's settings
 SwipeRefreshLayout: pull-to-refresh works (refreshing, onRefresh, distanceToTrigger)
