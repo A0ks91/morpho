@@ -1,5 +1,6 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.performClick
 import android.graphics.Bitmap
 import android.graphics.Color as AColor
 import androidx.activity.ComponentActivity
@@ -231,6 +232,13 @@ class ComposeControlPixelTest {
         rule.onNodeWithTag("chip-check-1", useUnmergedTree = true).assertDoesNotExist()
         val b = bitmap()
         assertTrue("the chip must paint fill, outline and check", painted(b, 0, 0, 120, 40) > 300)
+    }
+
+    @Test fun iconifiedSearchViewShowsOnlyTheIconUntilTapped() {
+        show("""{"type":"SearchView","attributes":{"queryHint":"Find me","iconified":"true"}}""", 300)
+        rule.onNodeWithText("Find me", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("search-icon", useUnmergedTree = true).performClick()
+        rule.onNodeWithText("Find me", useUnmergedTree = true).assertExists()
     }
 
     @Test fun searchSubmitButtonShowsWithAQueryWhenEnabled() {

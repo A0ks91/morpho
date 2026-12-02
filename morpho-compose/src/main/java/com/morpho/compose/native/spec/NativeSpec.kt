@@ -368,6 +368,8 @@ public sealed interface NativeSpec {
         val prefix: String? = null,
         val suffix: String? = null,
         val search: Boolean = false,
+        /** SearchView `iconifiedByDefault` / `iconified`: collapsed to the search icon until it is tapped (null = unset, always expanded). */
+        val iconified: Boolean? = null,
         /** SearchView `submitButtonEnabled`: a go button shows beside the clear button while there is a query. */
         val submitButton: Boolean = false,
         /** SearchView `onQueryTextSubmit` action; the go button fires "action:query". */

@@ -1294,6 +1294,7 @@ public object NativeMapper {
                     textCentered = flag("textCentered"),
                     autoShowKeyboard = flag(a["autoShowKeyboard"]),
                     submitButton = flag(a["submitButtonEnabled"]),
+                    iconified = (a["iconified"] ?: a["iconifiedByDefault"])?.let { flag(it) },
                     submitAction = node.interaction?.get("onQueryTextSubmit")?.action,
                 )
             "TabLayout" -> {

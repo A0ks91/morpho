@@ -542,6 +542,12 @@ private fun RenderTextFieldBody(
     val valueState: androidx.compose.runtime.MutableState<String> = external ?: ownState
     var value by valueState
     var revealed by remember(spec) { mutableStateOf(false) }
+    // SearchView iconified: only the search icon shows until it is tapped, then the field opens (and stays open).
+    var expandedSearch by remember(spec) { mutableStateOf(!(spec.search && spec.iconified == true)) }
+    if (!expandedSearch && valueState.value.isEmpty()) {
+        FieldIcon(FieldIconKind.Search, modifier.testTag("search-icon").clickable { expandedSearch = true })
+        return
+    }
     val hidden = spec.password && !revealed
     // SearchView's autoShowKeyboard: the field takes focus when it first shows, so the keyboard opens.
     // The keyboard showing itself is device-side, untestable here.
