@@ -264,6 +264,28 @@ class ComposeControlPixelTest {
         org.junit.Assert.assertEquals("gap ${label.left.value - icon.right.value}", 20f, label.left.value - icon.right.value, 1.5f)
     }
 
+    private fun navLabelHeight(scaling: Boolean): Float {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search","labelFontScalingEnabled":"$scaling"}}}""".byteInputStream())
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 2f)) {
+                Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} }
+            }
+        }
+        rule.waitForIdle()
+        return rule.onNodeWithText("Home", useUnmergedTree = true).getBoundsInRoot().let { (it.bottom - it.top).value }
+    }
+
+    @Test fun labelFontScalingOffKeepsTheLabelAtItsUnscaledSize() {
+        val h = navLabelHeight(false)
+        org.junit.Assert.assertTrue("height $h", h < 20f)
+    }
+
+    @Test fun labelFontScalingOnFollowsTheSystemFontScale() {
+        val h = navLabelHeight(true)
+        org.junit.Assert.assertTrue("height $h", h > 24f)
+    }
+
     @Test fun searchSubmitButtonShowsWithAQueryWhenEnabled() {
         show("""{"type":"SearchView","attributes":{"query":"cats","submitButtonEnabled":"true"}}""", 300)
         rule.onNodeWithTag("search-submit", useUnmergedTree = true).assertExists()

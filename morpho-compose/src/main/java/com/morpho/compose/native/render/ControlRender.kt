@@ -1957,13 +1957,19 @@ internal fun RenderRail(
         }
     }
     val labelOf: @Composable (Int) -> Unit = { i ->
-        AppearText(
-            entries[i].first,
-            spec.appearances[if (i == selected) "active" else "inactive"] ?: spec.appearances["text"],
-            modifier = Modifier.padding(bottom = padDp(pad.bottom), end = padDp(pad.end)),
-            maxLines = if (spec.itemMaxLines > 0) spec.itemMaxLines else Int.MAX_VALUE,
-            bold = spec.boldActive && i == selected,
-        )
+        // labelFontScalingEnabled=false: the label is laid out with the font scale pinned to 1, so its sp size stays as written.
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides if (spec.labelFontScaling) dens else androidx.compose.ui.unit.Density(dens.density, 1f),
+        ) {
+            AppearText(
+                entries[i].first,
+                spec.appearances[if (i == selected) "active" else "inactive"] ?: spec.appearances["text"],
+                modifier = Modifier.padding(bottom = padDp(pad.bottom), end = padDp(pad.end)),
+                maxLines = if (spec.itemMaxLines > 0) spec.itemMaxLines else Int.MAX_VALUE,
+                bold = spec.boldActive && i == selected,
+            )
+        }
     }
     // activeIndicatorLabelPadding (NavigationBarView): the gap between the selected item's indicator pill and its
     // label (vendor default 4dp). Compose's item slots have a fixed spacing, so a set value draws the item by hand
