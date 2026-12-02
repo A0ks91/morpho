@@ -1,5 +1,6 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,20 @@ internal val LocalFocusIds: androidx.compose.runtime.ProvidableCompositionLocal<
     androidx.compose.runtime.compositionLocalOf { null }
 
 internal fun weightOf(spec: NativeSpec): Float? = (spec as? NativeSpec.Styled)?.style?.weight?.takeIf { it > 0f }
+
+/** Whether this container spec carries `android:animateLayoutChanges=true`. */
+internal fun NativeSpec.animatesLayoutChanges(): Boolean =
+    when (this) {
+        is NativeSpec.Column -> animateLayoutChanges
+        is NativeSpec.Row -> animateLayoutChanges
+        is NativeSpec.Box -> animateLayoutChanges
+        is NativeSpec.Flex -> animateLayoutChanges
+        is NativeSpec.Grid -> animateLayoutChanges
+        is NativeSpec.Table -> animateLayoutChanges
+        is NativeSpec.Absolute -> animateLayoutChanges
+        is NativeSpec.ConstraintBox -> animateLayoutChanges
+        else -> false
+    }
 
 /**
  * Draws a Morpho layout with real Compose elements instead of hosting Android
@@ -86,12 +101,14 @@ internal fun RenderSpec(
     onAction: (String) -> Unit,
 ) {
     val m = modifier.padding(spec.paddingDp.dp)
+    // `android:animateLayoutChanges`: the container animates its own size when children change (Android's LayoutTransition.CHANGING).
+    val am = if (spec.animatesLayoutChanges()) m.animateContentSize() else m
     when (spec) {
-        is NativeSpec.Column -> RenderColumn(spec, m, onAction)
-        is NativeSpec.Row -> RenderRow(spec, m, onAction)
-        is NativeSpec.Flex -> RenderFlex(spec, m, onAction)
+        is NativeSpec.Column -> RenderColumn(spec, am, onAction)
+        is NativeSpec.Row -> RenderRow(spec, am, onAction)
+        is NativeSpec.Flex -> RenderFlex(spec, am, onAction)
         is NativeSpec.Styled -> RenderStyled(spec, modifier, onAction)
-        is NativeSpec.ConstraintBox -> RenderConstraintBox(spec, m, onAction)
+        is NativeSpec.ConstraintBox -> RenderConstraintBox(spec, am, onAction)
         is NativeSpec.ItemList -> RenderItemList(spec, if (spec.clipToPadding) m else modifier, onAction)
         is NativeSpec.WebView -> RenderWebView(spec, m)
         is NativeSpec.Chip -> RenderChip(spec, m, onAction)
@@ -101,13 +118,13 @@ internal fun RenderSpec(
         is NativeSpec.Progress -> RenderProgress(spec, m)
         is NativeSpec.AppBar -> RenderAppBar(spec, m, onAction)
         is NativeSpec.RadioButton -> RenderRadioButton(spec, m, onAction)
-        is NativeSpec.Box -> RenderBox(spec, m, onAction)
+        is NativeSpec.Box -> RenderBox(spec, am, onAction)
         is NativeSpec.Drawer -> RenderDrawer(spec, m, onAction)
         is NativeSpec.ToggleGroup -> RenderToggleGroup(spec, m, onAction)
         is NativeSpec.CollapsingToolbar -> RenderCollapsingToolbar(spec, m, onAction)
-        is NativeSpec.Table -> RenderTable(spec, m, onAction)
-        is NativeSpec.Grid -> RenderGrid(spec, m, onAction)
-        is NativeSpec.Absolute -> RenderAbsolute(spec, m, onAction)
+        is NativeSpec.Table -> RenderTable(spec, am, onAction)
+        is NativeSpec.Grid -> RenderGrid(spec, am, onAction)
+        is NativeSpec.Absolute -> RenderAbsolute(spec, am, onAction)
         is NativeSpec.Flipper -> RenderFlipper(spec, m, onAction)
         is NativeSpec.Scroll -> RenderScroll(spec, if (spec.clipToPadding) m else modifier, onAction)
         is NativeSpec.Text -> RenderText(spec, m)

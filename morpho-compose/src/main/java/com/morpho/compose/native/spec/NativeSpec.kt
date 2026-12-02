@@ -22,6 +22,8 @@ public sealed interface NativeSpec {
         val weightSum: Float = 0f,
         /** `showDividers` with `divider` (a colour) and `dividerPadding`: lines drawn between, before or after the children. */
         val dividers: LinearDividers? = null,
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
     public data class Row(
@@ -36,6 +38,8 @@ public sealed interface NativeSpec {
         val dividers: LinearDividers? = null,
         /** `android:baselineAligned` (default true): text children line up on their first baseline unless the gravity pins them vertically. */
         val baselineAligned: Boolean = true,
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
     public data class Flex(
         val children: List<NativeSpec>,
@@ -59,6 +63,8 @@ public sealed interface NativeSpec {
         /** Per-child `layout_alignSelf` in child order; empty or "auto" follows [alignItems]. */
         val alignSelfs: List<String> = emptyList(),
         override val paddingDp: Float = 0f,
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
     public data class Box(
@@ -69,6 +75,8 @@ public sealed interface NativeSpec {
         val coordinator: Boolean = false,
         /** `android:layoutAnimation` as an `@anim` ref, resolved by the renderer; children animate in on first layout. */
         val layoutAnimationRef: String = "",
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
     /** A MaterialButtonToggleGroup: buttons in a row or column where a tap checks one (or toggles each). */
@@ -151,6 +159,8 @@ public sealed interface NativeSpec {
         val stretch: String = "",
         val shrink: String = "",
         val layoutAnimationRef: String = "",
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
     public data class GridCell(
@@ -171,6 +181,8 @@ public sealed interface NativeSpec {
         val cells: List<GridCell>,
         override val paddingDp: Float = 0f,
         val layoutAnimationRef: String = "",
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
     public data class AbsoluteChild(
@@ -184,6 +196,8 @@ public sealed interface NativeSpec {
         val children: List<AbsoluteChild>,
         override val paddingDp: Float = 0f,
         val layoutAnimationRef: String = "",
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
     /**
@@ -735,6 +749,8 @@ public sealed interface NativeSpec {
     public data class ConstraintBox(
         val children: List<ConstraintChild>,
         override val paddingDp: Float = 0f,
+        /** `android:animateLayoutChanges`: the container animates its own size when children change. */
+        val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
     public enum class ListKind { LINEAR, GRID }

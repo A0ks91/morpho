@@ -116,6 +116,35 @@ class NativeMapperTest {
         assertEquals("@anim/x", refOf("""{"type":"CoordinatorLayout","attributes":{"layoutAnimation":"@anim/x"},"children":[{"type":"TextView","attributes":{"text":"a"}}]}"""))
     }
 
+    @Test fun animateLayoutChangesMapsOnContainers() {
+        fun flagOf(json: String) =
+            when (val s = map(json)) {
+                is NativeSpec.Column -> s.animateLayoutChanges
+                is NativeSpec.Row -> s.animateLayoutChanges
+                is NativeSpec.Box -> s.animateLayoutChanges
+                is NativeSpec.Flex -> s.animateLayoutChanges
+                is NativeSpec.Table -> s.animateLayoutChanges
+                is NativeSpec.Grid -> s.animateLayoutChanges
+                is NativeSpec.Absolute -> s.animateLayoutChanges
+                is NativeSpec.ConstraintBox -> s.animateLayoutChanges
+                else -> null
+            }
+        val kid = """{"type":"TextView","attributes":{"text":"a"}}"""
+        val on = """"attributes":{"animateLayoutChanges":"true"}"""
+        assertEquals(true, flagOf("""{"type":"LinearLayout",$on,"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"LinearLayout","attributes":{"orientation":"horizontal","animateLayoutChanges":"true"},"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"FrameLayout",$on,"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"CoordinatorLayout",$on,"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"ConstraintLayout",$on,"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"FlexboxLayout",$on,"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"GridLayout",$on,"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"AbsoluteLayout",$on,"children":[$kid]}"""))
+        assertEquals(true, flagOf("""{"type":"TableLayout",$on,"children":[{"type":"TableRow","children":[$kid]}]}"""))
+        assertEquals(true, flagOf("""{"type":"TableRow",$on,"children":[$kid]}"""))
+        assertEquals(false, flagOf("""{"type":"LinearLayout","children":[$kid]}"""))
+        assertEquals(false, flagOf("""{"type":"FrameLayout","children":[$kid]}"""))
+    }
+
     @Test fun unknownTypesAreReportedNotCrashed() {
         val seen = mutableListOf<String>()
         val spec = map("""{"type":"FrameLayout","children":[{"type":"ProgressBarX"}]}""", seen)

@@ -411,6 +411,8 @@ public object NativeMapper {
     }
 
     /** A GridLayout as cells with a row, column and spans, placed the way Android's auto placement does. */
+    private fun animLayoutChanges(a: Map<String, Any?>): Boolean = a["animateLayoutChanges"]?.toString()?.trim()?.lowercase() == "true"
+
     private fun gridSpec(
         node: LayoutNode,
         onUnsupported: (String) -> Unit,
@@ -448,7 +450,7 @@ public object NativeMapper {
             }
         val vertical = a["orientation"]?.toString()?.trim()?.lowercase() == "vertical"
         val placed = GridSolver.place(items, dp(a["columnCount"]).toInt(), dp(a["rowCount"]).toInt(), vertical)
-        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
+        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
     }
 
     private fun linearDividers(a: Map<String, Any?>): NativeSpec.LinearDividers? {
@@ -520,9 +522,9 @@ public object NativeMapper {
         return when (node.type) {
             "LinearLayout", "LinearLayoutCompat" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a), baselineAligned = a["baselineAligned"]?.toString() != "false")
+                    NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a), baselineAligned = a["baselineAligned"]?.toString() != "false", animateLayoutChanges = animLayoutChanges(a))
                 } else {
-                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a))
+                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a), animateLayoutChanges = animLayoutChanges(a))
                 }
             "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout", "TwoLineListItem", "DialerFilter" ->
                 NativeSpec.ConstraintBox(
@@ -558,10 +560,11 @@ public object NativeMapper {
                         )
                     },
                     pad,
+                    animateLayoutChanges = animLayoutChanges(a),
                 )
             "DrawerLayout" ->
                 if (node.children.orEmpty().none { drawerSide(it) != null }) {
-                    NativeSpec.Box(kids(), pad, gravity)
+                    NativeSpec.Box(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
                 } else {
                     val pairs = node.children.orEmpty().map { it to map(it, onUnsupported) }.filterNot { (_, sp) -> sp is NativeSpec.Unsupported && sp.type == "gone" }
                     NativeSpec.Drawer(
@@ -580,19 +583,19 @@ public object NativeMapper {
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
             "ListItemCardView", "TabHost", "FragmentContainerView", "GestureOverlayView",
             ->
-                NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
+                NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
             // Vertical stacks unless the node says horizontal.
             "FitWindowsLinearLayout", "ButtonBarLayout", "OverflowLinearLayout", "CircularRevealLinearLayout", "AlertDialogLayout", "AppBarLayout" ->
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                    NativeSpec.Row(kids(), pad, gravity)
+                    NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
                 } else {
-                    NativeSpec.Column(kids(), pad, gravity)
+                    NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
                 }
             // A table lays out its columns together; a grid is a column of its children (Compose's Column cannot
             // equalize columns for a grid, which has no `layout_span` handling here).
-            "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty(), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty())
+            "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty(), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
             "GridLayout" -> gridSpec(node, onUnsupported, pad)
-            "TableRow" -> NativeSpec.Row(kids(), pad, gravity)
+            "TableRow" -> NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
             "AbsoluteLayout" ->
                 NativeSpec.Absolute(
                     node.children.orEmpty().mapNotNull { child ->
@@ -603,6 +606,7 @@ public object NativeMapper {
                     },
                     pad,
                     layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(),
+                    animateLayoutChanges = animLayoutChanges(a),
                 )
             // A flipper shows one child at a time: the one `displayedChild` names, with a fade or slide when it
             // has an in/out animation, and a timer when a ViewFlipper has `autoStart`.
@@ -633,14 +637,15 @@ public object NativeMapper {
                     orders = kids0.map { dp(it.second["order"]).toInt() },
                     alignSelfs = kids0.map { it.second["alignself"]?.toString()?.trim()?.lowercase().orEmpty() },
                     paddingDp = pad,
+                    animateLayoutChanges = animLayoutChanges(a),
                 )
             }
             // A button group lays its buttons out like the toggle group; split buttons are two buttons side by side.
             "MaterialButtonGroup", "SplitButtonLayout", "SplitButton", "MaterialSplitButton" ->
                 if ((a["orientation"] as? String)?.trim()?.lowercase() == "vertical") {
-                    NativeSpec.Column(kids(), pad, gravity)
+                    NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
                 } else {
-                    NativeSpec.Row(kids(), pad, gravity)
+                    NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
                 }
             // Sheets keep their content in the flow instead of dropping it; the sheet behaviour (drag, dim) is not drawn.
             "BottomSheet", "SideSheet", "StandardBottomSheet", "ModalBottomSheet", "BottomSheetDialog", "SideSheetDialog" ->
@@ -1039,7 +1044,7 @@ public object NativeMapper {
                             mode to mult
                         },
                 )
-            "View" -> NativeSpec.Box(emptyList(), pad)
+            "View" -> NativeSpec.Box(emptyList(), pad, animateLayoutChanges = animLayoutChanges(a))
             "RecyclerView", "ListView", "GridView" -> {
                 val manager = a["layoutManager"]?.toString()?.lowercase().orEmpty()
                 val spans = dp(a["spanCount"]).toInt().coerceIn(1, 64)
