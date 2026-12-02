@@ -489,6 +489,10 @@ class NativeTintsTest {
         assertEquals("#112233", nv.tints["ripple"])
         assertEquals("@style/Sh", nv.itemShape)
         assertEquals(2, nv.itemMaxLines)
+        val bar = inner(spec("BottomNavigationView", mapOf("menuItems" to "A,B", "labelMaxLines" to 2))) as NativeSpec.Rail
+        assertEquals("labelMaxLines caps bar labels like itemMaxLines", 2, bar.itemMaxLines)
+        val both = inner(spec("BottomNavigationView", mapOf("menuItems" to "A,B", "labelMaxLines" to 2, "itemMaxLines" to 3))) as NativeSpec.Rail
+        assertEquals("itemMaxLines wins when both are set", 3, both.itemMaxLines)
         assertEquals(7f, nv.itemSpacingDp, 0.01f)
         val v = inner(spec("NavigationView", mapOf("itemVerticalPadding" to "9dp"))) as NativeSpec.Rail
         assertEquals(9f, v.itemPaddingDp.top, 0.01f)
