@@ -210,6 +210,8 @@ class NativeMapperTest {
         assertEquals("Find", (spec.children[2] as NativeSpec.TextField).hint)
         val sn = spec.children[3] as NativeSpec.Snack
         assertEquals("Saved", sn.text); assertEquals("Undo", sn.actionText); assertEquals("undo", sn.action)
+        assertEquals(false, sn.animated)
+        assertTrue((map("""{"type":"Snackbar","attributes":{"text":"x","animated":true}}""") as NativeSpec.Snack).animated)
         val v = spec.children[4] as NativeSpec.Media
         assertEquals(NativeSpec.MediaKind.VIDEO, v.kind); assertEquals(true, v.loop)
         assertEquals(NativeSpec.MediaKind.SURFACE, (spec.children[5] as NativeSpec.Media).kind)

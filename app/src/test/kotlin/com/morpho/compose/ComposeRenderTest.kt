@@ -57,6 +57,25 @@ class ComposeRenderTest {
 
     private fun left(text: String) = rule.onNodeWithText(text).getBoundsInRoot().left.value
 
+    @Test fun anAnimatedSnackbarSlidesInWhileAPlainOneSnaps() {
+        // Morpho's XML snackbar slides up 48px and fades in over 200ms on show; without `animated` it snaps.
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"Snackbar","attributes":{"text":"Still"}}}""".byteInputStream())), Modifier) {}
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"Snackbar","attributes":{"text":"Moves","animated":true}}}""".byteInputStream())), Modifier) {}
+            }
+        }
+        rule.mainClock.advanceTimeBy(100)
+        val stillMid = rule.onNodeWithText("Still").getBoundsInRoot()
+        val movesMid = rule.onNodeWithText("Moves").getBoundsInRoot()
+        rule.mainClock.advanceTimeBy(1000)
+        val stillEnd = rule.onNodeWithText("Still").getBoundsInRoot()
+        val movesEnd = rule.onNodeWithText("Moves").getBoundsInRoot()
+        assertEquals(stillMid, stillEnd)
+        assertTrue(movesMid.top > movesEnd.top)
+    }
+
     @Test fun aDrawerMenuDrawsInsetScrimBandsOnlyWhenEnabled() {
         // The bands cover the status/nav bar inset areas (vendor ScrimInsetsFrameLayout, default #40000000);
         // the band heights follow the system bars, so their size is device-side - existence is what is tested.

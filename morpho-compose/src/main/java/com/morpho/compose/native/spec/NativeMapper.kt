@@ -673,6 +673,7 @@ public object NativeMapper {
             "Snackbar" ->
                 NativeSpec.Snack(
                     text = a["text"]?.toString().orEmpty(),
+                    animated = flag(a["animated"]),
                     actionText = a["actionText"]?.toString()?.takeIf { it.isNotEmpty() },
                     action = node.interaction?.get("onActionClick")?.action ?: node.interaction?.get("onClick")?.action,
                     paddingDp = pad,

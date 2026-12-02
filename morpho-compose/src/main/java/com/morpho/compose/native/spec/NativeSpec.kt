@@ -700,6 +700,8 @@ public sealed interface NativeSpec {
         val text: String,
         val actionText: String? = null,
         val action: String? = null,
+        /** `animated` (Morpho's own snackbar flag): the bar slides up and fades in over 200ms when it shows. */
+        val animated: Boolean = false,
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 

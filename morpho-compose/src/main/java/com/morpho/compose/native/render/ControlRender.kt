@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -1511,8 +1512,12 @@ internal fun RenderSnack(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
+    // Morpho's XML snackbar slides up and fades in over 200ms on show when its `animated` flag is set
+    // (its 150ms dismiss fade is a runtime hide with no trigger in a static layout).
+    val appear = remember(spec) { androidx.compose.animation.core.Animatable(if (spec.animated) 0f else 1f) }
+    if (spec.animated) androidx.compose.runtime.LaunchedEffect(Unit) { appear.animateTo(1f, androidx.compose.animation.core.tween(200)) }
     androidx.compose.material3.Snackbar(
-        modifier = modifier,
+        modifier = modifier.graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 48f },
         action =
             spec.actionText?.let { label ->
                 { androidx.compose.material3.TextButton(onClick = { spec.action?.let { a -> onAction(a) } }) { Text(label) } }
