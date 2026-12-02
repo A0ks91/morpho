@@ -173,6 +173,7 @@ internal fun RenderStyled(
                 this.next = target("next")
             }.focusRequester(req).focusable()
     }
+    if (st.blockDescendantFocus) sm = sm.focusProperties { canFocus = false }
     if (st.focusableInTouchMode && st.focusable) {
         // Compose does not move focus on a tap; Android's focusableInTouchMode does.
         val fr = remember { androidx.compose.ui.focus.FocusRequester() }

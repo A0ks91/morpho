@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- descendantFocusability blocksDescendants keeps focus out of a view's children.
 - LinearLayout measureWithLargestChild for horizontal rows and vertical columns, following the vendor measureHorizontal and measureVertical rule.
 - GridView stretchMode for auto_fit grids (none, spacingWidth, spacingWidthUniform) with the vendor spacing formulas.
 - GridLayout: `useDefaultMargins` gives every child without its own margin 4dp on each side (half of Android's 8dp default gap), none for a Space (layout-tested: 4dp from the edge, 8dp between cells)

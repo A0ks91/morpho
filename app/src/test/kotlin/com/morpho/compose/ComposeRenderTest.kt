@@ -33,6 +33,7 @@ import com.morpho.compose.nativeui.MorphoNative
 import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.onAllNodesWithTag
 import org.junit.Rule
@@ -634,6 +635,19 @@ class ComposeRenderTest {
         val b = rule.onNodeWithText("two").getBoundsInRoot()
         assertTrue("two starts after one's tall cell: " + b.top.value + " vs " + a.bottom.value, b.top.value > a.bottom.value + 20f)
     }
+
+    private fun tapFocusable(blocks: Boolean): Boolean {
+        val attr = if (blocks) ",\"descendantFocusability\":\"blocksDescendants\"" else ""
+        val json = """{"type":"FrameLayout","attributes":{"background":"#FFFFFF"$attr},"layoutParams":{"width":"match_parent","height":"match_parent"},
+            "children":[{"type":"TextView","attributes":{"text":"field","focusable":"true","focusableInTouchMode":"true"}}]}"""
+        show(json)
+        rule.onNodeWithText("field").performClick()
+        return rule.onNodeWithText("field").fetchSemanticsNode().config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Focused) { false } == true
+    }
+
+    @Test fun focusableChildTakesFocusOnATap() { assertTrue(tapFocusable(false)) }
+
+    @Test fun blocksDescendantsKeepsFocusOutOfTheChildren() { assertFalse(tapFocusable(true)) }
 
     @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
         // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
