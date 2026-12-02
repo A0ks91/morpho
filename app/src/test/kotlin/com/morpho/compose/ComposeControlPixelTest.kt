@@ -58,6 +58,27 @@ class ComposeControlPixelTest {
         assertEquals(AColor.GREEN, b.getPixel(50, 50))
     }
 
+    @Test fun checkedCardDrawsItsCheckedIconAtTheGravityCorner() {
+        // Default gravity top_end: the red-tinted icon sits near the top right, the top left stays card green.
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCheckable":"true","checked":"true","checkedIcon":"@drawable/morpho_test_square","checkedIconTint":"#FF0000","checkedIconMargin":"4dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertEquals("top_end corner holds the tinted icon", AColor.RED, b.getPixel(84, 16))
+        assertEquals("top_start corner stays card colour", AColor.GREEN, b.getPixel(16, 16))
+    }
+
+    @Test fun checkedCardCheckedIconHonoursBottomStart() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCheckable":"true","checked":"true","checkedIcon":"@drawable/morpho_test_square","checkedIconTint":"#FF0000","checkedIconMargin":"4dp","checkedIconGravity":"bottom_start"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertEquals("bottom_start corner holds the tinted icon", AColor.RED, b.getPixel(16, 84))
+        assertEquals("top_end corner stays card colour", AColor.GREEN, b.getPixel(84, 16))
+    }
+
+    @Test fun uncheckedCardDrawsNoCheckedIcon() {
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCheckable":"true","checked":"false","checkedIcon":"@drawable/morpho_test_square","checkedIconTint":"#FF0000","checkedIconMargin":"4dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        val b = bitmap()
+        assertEquals("no icon while unchecked", AColor.GREEN, b.getPixel(84, 16))
+    }
+
     @Test fun uncheckedCardHasNoCheckedStroke() {
         show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCheckable":"true","checked":"false","cardCheckedStrokeColor":"#FF0000"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
         val b = bitmap()

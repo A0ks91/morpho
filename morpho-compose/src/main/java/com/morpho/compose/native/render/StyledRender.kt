@@ -294,17 +294,44 @@ internal fun RenderStyled(
         }
     }
     if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
-    if (st.direction == NativeSpec.Direction.INHERIT) {
-        RenderSpec(spec.child, sm, onAction)
+    val styledContent: @androidx.compose.runtime.Composable () -> Unit = {
+        if (st.direction == NativeSpec.Direction.INHERIT) {
+            RenderSpec(spec.child, sm, onAction)
+        } else {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides
+                    if (st.direction == NativeSpec.Direction.RTL) {
+                        androidx.compose.ui.unit.LayoutDirection.Rtl
+                    } else {
+                        androidx.compose.ui.unit.LayoutDirection.Ltr
+                    },
+            ) { RenderSpec(spec.child, sm, onAction) }
+        }
+    }
+    // MaterialCardView's checked icon overlays a corner of the card while checked; MaterialCardViewHelper swaps start and end in RTL.
+    if (st.checkable && checked && st.cardCheckedIcon.isNotEmpty()) {
+        val atEnd = st.cardCheckedIconEnd != (st.direction == NativeSpec.Direction.RTL)
+        val align =
+            if (st.cardCheckedIconBottom) {
+                if (atEnd) androidx.compose.ui.Alignment.BottomEnd else androidx.compose.ui.Alignment.BottomStart
+            } else {
+                if (atEnd) androidx.compose.ui.Alignment.TopEnd else androidx.compose.ui.Alignment.TopStart
+            }
+        androidx.compose.foundation.layout.Box {
+            styledContent()
+            RenderImage(
+                NativeSpec.Image(
+                    drawableName = st.cardCheckedIcon,
+                    widthDp = st.cardCheckedIconSizeDp,
+                    heightDp = st.cardCheckedIconSizeDp,
+                    tintArgb = st.cardCheckedIconTintArgb,
+                    tintRef = st.cardCheckedIconTintRef,
+                ),
+                Modifier.align(align).padding(st.cardCheckedIconMarginDp.dp).testTag("card-checked-icon"),
+            )
+        }
     } else {
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.ui.platform.LocalLayoutDirection provides
-                if (st.direction == NativeSpec.Direction.RTL) {
-                    androidx.compose.ui.unit.LayoutDirection.Rtl
-                } else {
-                    androidx.compose.ui.unit.LayoutDirection.Ltr
-                },
-        ) { RenderSpec(spec.child, sm, onAction) }
+        styledContent()
     }
 }
 

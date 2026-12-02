@@ -137,6 +137,14 @@ public object NativeMapper {
                 // MaterialCardView cardForegroundColor is the ripple colour of its foreground drawable: the same slot as cardRippleColor here.
                 rippleArgb = color(a["cardRippleColor"] ?: a["cardForegroundColor"]),
                 maxElevationDp = dp(a["cardMaxElevation"]),
+                // MaterialCardView checked icon (checkedIcon/Gravity/Size/Margin/Tint): an overlay at a card corner while checked. M3 cards ship no default icon.
+                cardCheckedIcon = if (node.type in CARD_TYPES) drawableName(a["checkedIcon"]) else "",
+                cardCheckedIconTintArgb = if (node.type in CARD_TYPES) color(a["checkedIconTint"]) else null,
+                cardCheckedIconTintRef = if (node.type in CARD_TYPES) ref(a["checkedIconTint"]) ?: if (a["checkedIcon"] != null && a["checkedIconTint"] == null) "?attr/colorSecondary" else null else null,
+                cardCheckedIconSizeDp = if (node.type in CARD_TYPES) dp(a["checkedIconSize"]).let { if (it > 0f) it else 24f } else 24f,
+                cardCheckedIconMarginDp = if (node.type in CARD_TYPES) dp(a["checkedIconMargin"]) else 0f,
+                cardCheckedIconEnd = node.type !in CARD_TYPES || a["checkedIconGravity"]?.toString()?.trim()?.lowercase()?.contains("start") != true,
+                cardCheckedIconBottom = node.type in CARD_TYPES && a["checkedIconGravity"]?.toString()?.trim()?.lowercase()?.contains("bottom") == true,
                 foregroundArgb = color(a["foreground"]),
                 foregroundRef = ref(a["foreground"]),
                 backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"] ?: a["backgroundTintList"]),
@@ -263,6 +271,7 @@ public object NativeMapper {
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
                     "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "backgroundTintList", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
                     "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardForegroundColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
+                    "checkedIcon", "checkedIconTint", "checkedIconSize", "checkedIconMargin", "checkedIconGravity",
                 ),
             )
             for (st in StateSelector.STATES) add("background" + st.replaceFirstChar { it.uppercase() })

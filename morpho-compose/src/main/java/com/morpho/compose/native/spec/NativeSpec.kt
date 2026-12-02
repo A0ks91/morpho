@@ -1061,6 +1061,18 @@ public sealed interface NativeSpec {
         val rippleArgb: Int? = null,
         /** `cardMaxElevation`: cap on the elevation; 0 means no cap. */
         val maxElevationDp: Float = 0f,
+        /** `checkedIcon` on a checkable card: a drawable drawn at a card corner while the card is checked. Material3 cards ship no default icon. */
+        val cardCheckedIcon: String = "",
+        /** `checkedIconTint`; while checked, the Material default is the checked entry of m3_card_stroke_color (?attr/colorSecondary). */
+        val cardCheckedIconTintArgb: Int? = null,
+        val cardCheckedIconTintRef: String? = null,
+        /** `checkedIconSize`; the Material3 card style's default is 24dp. */
+        val cardCheckedIconSizeDp: Float = 24f,
+        /** `checkedIconMargin`: the icon's inset from the card's edges. */
+        val cardCheckedIconMarginDp: Float = 0f,
+        /** `checkedIconGravity` (top_end by default): the corner the icon sits in. */
+        val cardCheckedIconEnd: Boolean = true,
+        val cardCheckedIconBottom: Boolean = false,
     ) {
         val hasTransform: Boolean
             get() = rotation != 0f || rotationX != 0f || rotationY != 0f || scaleX != 1f || scaleY != 1f || translationXDp != 0f || translationYDp != 0f

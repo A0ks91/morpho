@@ -290,6 +290,28 @@ class NativeMapperTest {
         assertTrue(!off.itemAnimator)
     }
 
+    @Test fun cardCheckedIconAttrsAreMapped() {
+        val card = map("{\"type\":\"MaterialCardView\",\"attributes\":{\"cardCheckable\":\"true\",\"checkedIcon\":\"@drawable/morpho_test_square\",\"checkedIconTint\":\"#FF0000\",\"checkedIconSize\":\"18dp\",\"checkedIconMargin\":\"6dp\",\"checkedIconGravity\":\"bottom_start\"}}") as NativeSpec.Styled
+        val st = card.style
+        assertEquals("morpho_test_square", st.cardCheckedIcon)
+        assertEquals(0xFFFF0000.toInt(), st.cardCheckedIconTintArgb)
+        assertEquals(18f, st.cardCheckedIconSizeDp, 0.01f)
+        assertEquals(6f, st.cardCheckedIconMarginDp, 0.01f)
+        assertFalse(st.cardCheckedIconEnd)
+        assertTrue(st.cardCheckedIconBottom)
+        // Defaults: top_end gravity, 24dp size, no margin, and the Material checked-icon tint default while no tint is written.
+        val plain = (map("{\"type\":\"MaterialCardView\",\"attributes\":{\"cardCheckable\":\"true\",\"checkedIcon\":\"@drawable/morpho_test_square\"}}") as NativeSpec.Styled).style
+        assertTrue(plain.cardCheckedIconEnd)
+        assertFalse(plain.cardCheckedIconBottom)
+        assertEquals(24f, plain.cardCheckedIconSizeDp, 0.01f)
+        assertEquals(0f, plain.cardCheckedIconMarginDp, 0.01f)
+        assertEquals("?attr/colorSecondary", plain.cardCheckedIconTintRef)
+        // A card without checkedIcon carries no overlay (Material3 cards ship no default icon).
+        val none = (map("{\"type\":\"MaterialCardView\",\"attributes\":{\"cardCheckable\":\"true\"}}") as NativeSpec.Styled).style
+        assertEquals("", none.cardCheckedIcon)
+        assertEquals(null, none.cardCheckedIconTintRef)
+    }
+
     @Test fun cardCheckableMaxElevationAndRippleAreMapped() {
         val card = map("{\"type\":\"MaterialCardView\",\"attributes\":{\"cardCheckable\":\"true\",\"checked\":\"true\",\"cardCheckedStrokeColor\":\"#FF0000\",\"cardRippleColor\":\"#0000FF\",\"cardElevation\":\"8dp\",\"cardMaxElevation\":\"2dp\"}}") as NativeSpec.Styled
         val st = card.style
