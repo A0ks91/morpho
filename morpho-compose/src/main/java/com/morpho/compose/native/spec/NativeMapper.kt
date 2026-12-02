@@ -456,8 +456,17 @@ public object NativeMapper {
         pad: Float,
     ): NativeSpec {
         val a = node.attributes.orEmpty()
+        // useDefaultMargins (GridLayout.getDefaultMargin): every child without a margin of its own gets half of the 8dp default
+        // gap, 4dp, on each side; a Space child gets none.
+        val defaultMargins = flag(a["useDefaultMargins"])
         val kids =
-            node.children.orEmpty().mapNotNull { child ->
+            node.children.orEmpty().mapNotNull { rawChild ->
+                val child =
+                    if (defaultMargins && rawChild.type != "Space" && normalizedParams(rawChild).keys.none { it.startsWith("margin") }) {
+                        rawChild.copy(layoutParams = rawChild.layoutParams.orEmpty() + ("margin" to "4dp"))
+                    } else {
+                        rawChild
+                    }
                 val spec = map(child, onUnsupported)
                 if (spec is NativeSpec.Unsupported && spec.type == "gone") null else child to spec
             }

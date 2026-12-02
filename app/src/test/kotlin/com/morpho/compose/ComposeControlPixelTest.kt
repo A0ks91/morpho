@@ -286,6 +286,15 @@ class ComposeControlPixelTest {
         org.junit.Assert.assertTrue("height $h", h > 24f)
     }
 
+    @Test fun gridUseDefaultMarginsGivesEachChildFourDpPerSide() {
+        show("""{"type":"GridLayout","attributes":{"columnCount":2,"useDefaultMargins":"true"},"children":[{"type":"TextView","attributes":{"text":"AA"}},{"type":"TextView","attributes":{"text":"BB"}}]}""", 300)
+        val a = rule.onNodeWithText("AA", useUnmergedTree = true).getBoundsInRoot()
+        val b = rule.onNodeWithText("BB", useUnmergedTree = true).getBoundsInRoot()
+        org.junit.Assert.assertEquals(4f, a.left.value, 1f)
+        org.junit.Assert.assertEquals(4f, a.top.value, 1f)
+        org.junit.Assert.assertEquals("gap ${b.left.value - a.right.value}", 8f, b.left.value - a.right.value, 1.5f)
+    }
+
     @Test fun searchSubmitButtonShowsWithAQueryWhenEnabled() {
         show("""{"type":"SearchView","attributes":{"query":"cats","submitButtonEnabled":"true"}}""", 300)
         rule.onNodeWithTag("search-submit", useUnmergedTree = true).assertExists()
