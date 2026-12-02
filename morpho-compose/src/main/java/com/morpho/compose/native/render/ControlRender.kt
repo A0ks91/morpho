@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.foundation.layout.Box
@@ -1740,7 +1741,14 @@ internal fun RenderRail(
                 val scrimBand = spec.insetScrimColorArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color(0x40000000)
                 val scrimTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
                 val scrimBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                // Material 1.14 adds the start and end bands; their widths follow the system insets' start and end.
+                val sideInsets = WindowInsets.systemBars.asPaddingValues()
+                val scrimStart = sideInsets.calculateLeftPadding(androidx.compose.ui.platform.LocalLayoutDirection.current)
+                val scrimEnd = sideInsets.calculateRightPadding(androidx.compose.ui.platform.LocalLayoutDirection.current)
                 androidx.compose.material3.Surface(modifier) {
+                    Box {
+                        if (spec.startInsetScrimEnabled) Box(Modifier.align(androidx.compose.ui.Alignment.CenterStart).fillMaxHeight().width(scrimStart).background(scrimBand).testTag("drawer-start-inset-scrim"))
+                        if (spec.endInsetScrimEnabled) Box(Modifier.align(androidx.compose.ui.Alignment.CenterEnd).fillMaxHeight().width(scrimEnd).background(scrimBand).testTag("drawer-end-inset-scrim"))
                     androidx.compose.foundation.layout.Column {
                         if (spec.topInsetScrimEnabled) Box(Modifier.fillMaxWidth().height(scrimTop).background(scrimBand).testTag("drawer-top-inset-scrim"))
                         androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) {
@@ -1767,6 +1775,7 @@ internal fun RenderRail(
                         }
                         }
                         if (spec.bottomInsetScrimEnabled) Box(Modifier.fillMaxWidth().height(scrimBottom).background(scrimBand).testTag("drawer-bottom-inset-scrim"))
+                    }
                     }
                 }
             }

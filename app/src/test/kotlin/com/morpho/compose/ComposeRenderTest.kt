@@ -63,11 +63,13 @@ class ComposeRenderTest {
         rule.setContent {
             androidx.compose.foundation.layout.Column {
                 MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"NavigationView","attributes":{"menuItems":"A,B"}}}""".byteInputStream())), Modifier) {}
-                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"NavigationView","attributes":{"menuItems":"A,B","topInsetScrimEnabled":false,"bottomInsetScrimEnabled":false}}}""".byteInputStream())), Modifier) {}
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"NavigationView","attributes":{"menuItems":"A,B","topInsetScrimEnabled":false,"bottomInsetScrimEnabled":false,"startInsetScrimEnabled":false,"endInsetScrimEnabled":false}}}""".byteInputStream())), Modifier) {}
             }
         }
         rule.onAllNodesWithTag("drawer-top-inset-scrim").assertCountEquals(1)
         rule.onAllNodesWithTag("drawer-bottom-inset-scrim").assertCountEquals(1)
+        rule.onAllNodesWithTag("drawer-start-inset-scrim").assertCountEquals(1)
+        rule.onAllNodesWithTag("drawer-end-inset-scrim").assertCountEquals(1)
     }
 
     @Test fun seekBarTickMarksSitOnTheRealTrackInsetByHalfTheThumb() {

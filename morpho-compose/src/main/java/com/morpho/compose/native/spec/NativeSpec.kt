@@ -637,6 +637,9 @@ public sealed interface NativeSpec {
         /** NavigationView `topInsetScrimEnabled` / `bottomInsetScrimEnabled` (default true): a scrim band over the status-bar and nav-bar areas of a drawer menu; `insetForeground` sets the band colour (vendor default #40000000). */
         val topInsetScrimEnabled: Boolean = true,
         val bottomInsetScrimEnabled: Boolean = true,
+        /** NavigationView `startInsetScrimEnabled` / `endInsetScrimEnabled` (Material 1.14, default true): the same scrim bands over the drawer's start and end inset areas. */
+        val startInsetScrimEnabled: Boolean = true,
+        val endInsetScrimEnabled: Boolean = true,
         val insetScrimColorArgb: Int? = null,
     ) : NativeSpec
 
