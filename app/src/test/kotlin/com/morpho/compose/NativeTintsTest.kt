@@ -172,6 +172,23 @@ class NativeTintsTest {
         assertTrue("text height $h fits the 50dp box (density 1)", h <= 50 * 2)
     }
 
+    @Test fun tintListAliasesResolveLikeThePlainTint() {
+        // backgroundTintList / iconTintList are the color-state-list spellings; the Compose slots take one
+        // colour, so the reference resolves its default state (ColorRefs reads the list's default colour).
+        val st = (spec("TextView", mapOf("text" to "x", "backgroundTintList" to "#00FF00")) as NativeSpec.Styled).style
+        assertEquals(0xFF00FF00.toInt(), st.backgroundTintArgb)
+        val withRef = (spec("TextView", mapOf("text" to "x", "backgroundTintList" to "@color/x")) as NativeSpec.Styled).style
+        assertEquals("@color/x", withRef.backgroundTintRef)
+        val card = (spec("MaterialCardView", mapOf("backgroundTintList" to "#336699")) as NativeSpec.Styled).style
+        assertEquals(0xFF336699.toInt(), card.backgroundArgb)
+        val btn = inner(spec("Button", mapOf("text" to "b", "backgroundTintList" to "#112233", "iconTintList" to "#445566"))) as NativeSpec.Button
+        assertEquals(0xFF112233.toInt(), btn.containerArgb)
+        assertEquals("#445566", btn.iconTint)
+        // The plain tint still wins when both are written.
+        val both = (spec("TextView", mapOf("text" to "x", "backgroundTint" to "#123456", "backgroundTintList" to "#00FF00")) as NativeSpec.Styled).style
+        assertEquals(0xFF123456.toInt(), both.backgroundTintArgb)
+    }
+
     @Test fun backgroundTintColoursACardThatHasNoOtherBackground() {
         val card = (spec("MaterialCardView", mapOf("backgroundTint" to "#336699")) as NativeSpec.Styled).style
         assertEquals(0xFF336699.toInt(), card.backgroundArgb)

@@ -55,7 +55,7 @@ public object NativeMapper {
             NativeSpec.Style(
                 backgroundArgb =
                     color(a["background"])
-                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") color(a["cardBackgroundColor"]) ?: color(a["backgroundTint"]) else null,
+                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") color(a["cardBackgroundColor"]) ?: color(a["backgroundTint"] ?: a["backgroundTintList"]) else null,
                 alpha = (a["alpha"] as? Number)?.toFloat() ?: (a["alpha"] as? String)?.toFloatOrNull() ?: 1f,
                 visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
                 fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
@@ -77,7 +77,7 @@ public object NativeMapper {
                         } else {
                             0f
                         },
-                backgroundRef = ref(a["background"]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(a["cardBackgroundColor"]) ?: ref(a["backgroundTint"]) else null,
+                backgroundRef = ref(a["background"]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(a["cardBackgroundColor"]) ?: ref(a["backgroundTint"] ?: a["backgroundTintList"]) else null,
                 cornerFamily = a["cornerFamily"]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
                 cornerSizesDp = cornerSizes(a),
                 shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
@@ -138,8 +138,8 @@ public object NativeMapper {
                 maxElevationDp = dp(a["cardMaxElevation"]),
                 foregroundArgb = color(a["foreground"]),
                 foregroundRef = ref(a["foreground"]),
-                backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"]),
-                backgroundTintRef = if (node.type in CLICK_OWN_TYPES) null else ref(a["backgroundTint"]),
+                backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"] ?: a["backgroundTintList"]),
+                backgroundTintRef = if (node.type in CLICK_OWN_TYPES) null else ref(a["backgroundTint"] ?: a["backgroundTintList"]),
                 backgroundTintMode = a["backgroundTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                 viewId = if (flag(a["focusable"]) || listOf("nextFocusUp", "nextFocusDown", "nextFocusLeft", "nextFocusRight", "nextFocusForward").any { a[it] != null }) node.id.orEmpty() else "",
                 nextFocus = listOf("up" to "nextFocusUp", "down" to "nextFocusDown", "left" to "nextFocusLeft", "right" to "nextFocusRight", "next" to "nextFocusForward").mapNotNull { (role, key) -> a[key]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/")?.takeIf { it.isNotEmpty() }?.let { role to it } }.toMap(),
@@ -260,7 +260,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "backgroundTintList", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
                     "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )
@@ -756,12 +756,12 @@ public object NativeMapper {
                     action = node.interaction?.get("onClick")?.action,
                     enabled = enabled,
                     paddingDp = pad,
-                    containerArgb = color(a["backgroundTint"]),
+                    containerArgb = color(a["backgroundTint"] ?: a["backgroundTintList"]),
                     textArgb = color(a["textColor"]),
-                    containerRef = ref(a["backgroundTint"]),
+                    containerRef = ref(a["backgroundTint"] ?: a["backgroundTintList"]),
                     textRef = ref(a["textColor"]),
                     icon = drawableName(a["icon"]),
-                    iconTint = (a["iconTint"] as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null },
+                    iconTint = ((a["iconTint"] ?: a["iconTintList"]) as? String)?.trim()?.takeIf { it.startsWith("#") || ref(it) != null },
                     iconTintMode = (a["iconTintMode"] ?: a["buttonIconTintMode"])?.toString()?.trim()?.lowercase().orEmpty(),
                     iconGravity = a["iconGravity"]?.toString()?.trim().orEmpty().ifEmpty { "start" },
                     iconPaddingDp = dp(a["iconPadding"]),
