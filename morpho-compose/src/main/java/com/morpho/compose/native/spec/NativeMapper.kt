@@ -1282,7 +1282,15 @@ public object NativeMapper {
                     action = node.interaction?.get("onProgressChanged")?.action,
                     paddingDp = pad,
                 )
-            "WebView" -> NativeSpec.WebView(a["url"]?.toString().orEmpty(), pad)
+            "WebView" ->
+                NativeSpec.WebView(
+                    a["url"]?.toString().orEmpty(),
+                    pad,
+                    javaScriptEnabled = a["javaScriptEnabled"]?.toString()?.trim()?.lowercase() == "true",
+                    domStorageEnabled = a["domStorageEnabled"]?.toString()?.trim()?.lowercase() == "true",
+                    supportZoom = a["supportZoom"]?.toString()?.trim()?.lowercase() != "false",
+                    userAgent = a["userAgent"]?.toString().orEmpty(),
+                )
             "Chip" ->
                 NativeSpec.Chip(
                     (a["text"] ?: a["chipText"])?.toString().orEmpty(),

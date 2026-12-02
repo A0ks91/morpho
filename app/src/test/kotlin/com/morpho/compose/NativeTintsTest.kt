@@ -422,6 +422,19 @@ class NativeTintsTest {
         assertEquals(60f, r.itemMinHeightDp, 0.01f)
     }
 
+    @Test fun webViewSettingsAreMapped() {
+        val w = inner(spec("WebView", mapOf("url" to "https://example.com", "javaScriptEnabled" to "true", "domStorageEnabled" to "true", "supportZoom" to "false", "userAgent" to "Custom/1.0"))) as NativeSpec.WebView
+        assertTrue(w.javaScriptEnabled)
+        assertTrue(w.domStorageEnabled)
+        assertTrue(!w.supportZoom)
+        assertEquals("Custom/1.0", w.userAgent)
+        val plain = inner(spec("WebView", mapOf("url" to "https://example.com"))) as NativeSpec.WebView
+        assertTrue(!plain.javaScriptEnabled)
+        assertTrue(!plain.domStorageEnabled)
+        assertTrue(plain.supportZoom)
+        assertEquals("", plain.userAgent)
+    }
+
     @Test fun swipeRefreshLayoutIsMapped() {
         val r = inner(
             NativeMapper.map(

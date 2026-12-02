@@ -825,6 +825,14 @@ public sealed interface NativeSpec {
     public data class WebView(
         val url: String,
         override val paddingDp: Float = 0f,
+        /** `javaScriptEnabled` on the hosted WebView's settings (vendor default false). */
+        val javaScriptEnabled: Boolean = false,
+        /** `domStorageEnabled` on the hosted WebView's settings (vendor default false). */
+        val domStorageEnabled: Boolean = false,
+        /** `supportZoom` on the hosted WebView's settings (vendor default true). */
+        val supportZoom: Boolean = true,
+        /** `userAgent` on the hosted WebView's settings; empty keeps the view's own default. */
+        val userAgent: String = "",
     ) : NativeSpec
 
     public data class Chip(

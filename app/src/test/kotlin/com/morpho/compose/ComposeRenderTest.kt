@@ -189,6 +189,41 @@ class ComposeRenderTest {
     private fun overscrollNode(mode: String?, tall: Boolean) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ScrollView",${if (mode != null) "\"attributes\":{\"overScrollMode\":\"$mode\"}," else ""}"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         ${if (tall) "{\"type\":\"Space\",\"attributes\":{\"width\":\"10dp\",\"height\":\"1500dp\"}}" else "{\"type\":\"TextView\",\"attributes\":{\"text\":\"short\"}}"}]}}""".byteInputStream())
 
+    @Test fun webViewSettingsAttrsReachTheHostedSettings() {
+        // The settings attrs land on the hosted WebView's real WebSettings; unset attrs keep the vendor defaults
+        // (javaScript and DOM storage off, zoom supported, the view's own user agent).
+        var host: android.view.View? = null
+        val tuned = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"WebView","attributes":{"url":"https://example.com/","javaScriptEnabled":"true","domStorageEnabled":"true","supportZoom":"false","userAgent":"Custom/1.0"},"layoutParams":{"width":"match_parent","height":"100dp"}}}""".byteInputStream())
+        val plain = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"WebView","attributes":{"url":"https://example.com/"},"layoutParams":{"width":"match_parent","height":"100dp"}}}""".byteInputStream())
+        rule.setContent {
+            host = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(NativeMapper.map(tuned), Modifier) {}
+                MorphoNative(NativeMapper.map(plain), Modifier) {}
+            }
+        }
+        rule.waitForIdle()
+        val views = mutableListOf<android.webkit.WebView>()
+        val queue = ArrayDeque<android.view.View>()
+        queue.add(host!!)
+        while (queue.isNotEmpty()) {
+            val v = queue.removeFirst()
+            if (v is android.webkit.WebView) views += v
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) queue.add(v.getChildAt(i))
+        }
+        assertEquals("two hosted WebViews: $views", 2, views.size)
+        val tunedSettings = views[0].settings
+        assertTrue(tunedSettings.javaScriptEnabled)
+        assertTrue(tunedSettings.domStorageEnabled)
+        assertTrue(!tunedSettings.supportZoom())
+        assertEquals("Custom/1.0", tunedSettings.userAgentString)
+        val plainSettings = views[1].settings
+        assertTrue(!plainSettings.javaScriptEnabled)
+        assertTrue(!plainSettings.domStorageEnabled)
+        assertTrue(plainSettings.supportZoom())
+        assertTrue("the default view keeps its own user agent: ${plainSettings.userAgentString}", plainSettings.userAgentString != "Custom/1.0")
+    }
+
     private fun refreshNode(triggerDp: Int?) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"SwipeRefreshLayout",${if (triggerDp != null) "\"attributes\":{\"distanceToTrigger\":\"${triggerDp}dp\"}," else ""}"interaction":{"onRefresh":{"action":"reload"}},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]}}""".byteInputStream())
 

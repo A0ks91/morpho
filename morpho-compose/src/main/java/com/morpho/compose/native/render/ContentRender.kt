@@ -37,6 +37,7 @@ internal fun RenderWebView(
     androidx.compose.ui.viewinterop.AndroidView(
         factory = { ctx ->
             android.webkit.WebView(ctx).apply {
+                applyMorphoWebSettings(spec)
                 webUrlToLoad(null, spec.url)?.let {
                     setTag(WEB_LOADED_TAG, it)
                     loadUrl(it)
@@ -46,6 +47,7 @@ internal fun RenderWebView(
         // Compare with what this view was asked to load, not with WebView.url: after a redirect the two differ and
         // every update would load the page again.
         update = { w ->
+            w.applyMorphoWebSettings(spec)
             webUrlToLoad(w.getTag(WEB_LOADED_TAG) as? String, spec.url)?.let {
                 w.setTag(WEB_LOADED_TAG, it)
                 w.loadUrl(it)
@@ -57,6 +59,14 @@ internal fun RenderWebView(
 }
 
 private const val WEB_LOADED_TAG = 0x7A0B1C66
+
+/** The layout's WebView settings attrs, applied on create and on every spec update so a refresh restates them. */
+private fun android.webkit.WebView.applyMorphoWebSettings(spec: NativeSpec.WebView) {
+    settings.javaScriptEnabled = spec.javaScriptEnabled
+    settings.domStorageEnabled = spec.domStorageEnabled
+    settings.setSupportZoom(spec.supportZoom)
+    if (spec.userAgent.isNotEmpty()) settings.userAgentString = spec.userAgent
+}
 
 /** The url to load, or null when it is not allowed or is the one already requested. */
 @com.morpho.annot.MorphoInternalApi
