@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- View events: `onDrag` reports a system drag-and-drop session over the view with Android's DragEvent action and position (`:<action>:<x>,<y>`); starting a drag is device-side, so the test checks the target installs and renders
 - ScrollView and HorizontalScrollView: `onScrollChanged` runs each time the scroll position changes, with `:0,<scrollY>` or `:<scrollX>,0` in px (tests swipe and read the reported position; a view that cannot scroll fires nothing)
 - NavigationRailView expanded rail: `itemActiveIndicatorStyle` now paints the selected item indicator there too (it already did in the collapsed rail); icon, text and ripple tints already applied
 - EditText family: `onEditorAction` runs when the keyboard action key is pressed, with Android's action id (`:2` go, `:3` search, `:4` send, `:5` next, `:6` done, `:7` previous)

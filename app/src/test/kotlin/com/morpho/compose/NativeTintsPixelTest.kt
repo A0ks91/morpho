@@ -432,6 +432,13 @@ class NativeTintsPixelTest {
         assertTrue("$actions", actions == listOf("lc"))
     }
 
+    @Test fun aViewWithOnDragRendersItsTarget() {
+        // A drag session itself is device-side: the check is that the target installs and the view still renders and fires nothing yet.
+        val actions = withEvents(""""onDrag":{"action":"dg"}""")
+        rule.onNodeWithText("t").assertIsDisplayed()
+        assertTrue("$actions", actions.isEmpty())
+    }
+
     @Test fun fitsSystemWindowsPadsByTheSystemBars() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"kid","fitsSystemWindows":"true"}}}""".byteInputStream())
         var expectedTopPx = -1

@@ -33,6 +33,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.draganddrop.toAndroidDragEvent
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -359,7 +361,8 @@ private fun NativeSpec.Gradient.toBrush(): androidx.compose.ui.graphics.Brush {
 /**
  * The plain view events: `onFocusChange` runs its action with `:true` or `:false`, `onFocusGained` and `onBlur` when focus arrives or leaves,
  * `onAttach` / `onDetach` when the view enters or leaves the composition, `onLayoutChange` with `:left,top,right,bottom` (px) when it moves or
- * resizes, `onTouch` with `:down` or `:up` (the touch still reaches the content), `onHover` with `:enter` or `:exit`, `onContextClick` on a secondary-button press, `onGenericMotion` with `:move` or `:scroll`, and `onKey` with
+ * resizes, `onTouch` with `:down` or `:up` (the touch still reaches the content), `onHover` with `:enter` or `:exit`, `onContextClick` on a secondary-button press, `onGenericMotion` with `:move` or `:scroll`, `onDrag` with
+ * `:<drag action>:<x>,<y>` for a system drag-and-drop session over the view, and `onKey` with
  * `:<android keycode>:down` or `:up` (the key is not consumed).
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -438,6 +441,30 @@ private fun Modifier.viewEvents(
                     }
                 }
             }
+    }
+    // onDrag: a system drag-and-drop session over the view, reported with Android's DragEvent action and position:
+    // :<action>:<x>,<y> (started 1, location 2, entered 3, exited 4, ended 5, drop 6). Only a real drag session reaches it.
+    ev["onDrag"]?.let { a ->
+        val target =
+            remember(a) {
+                object : androidx.compose.ui.draganddrop.DragAndDropTarget {
+                    private fun report(e: androidx.compose.ui.draganddrop.DragAndDropEvent) {
+                        val d = e.toAndroidDragEvent()
+                        act.value("$a:${d.action}:${d.x.toInt()},${d.y.toInt()}")
+                    }
+                    override fun onDrop(e: androidx.compose.ui.draganddrop.DragAndDropEvent): Boolean {
+                        report(e)
+                        return true
+                    }
+                    override fun onStarted(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
+                    override fun onEntered(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
+                    override fun onMoved(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
+                    override fun onExited(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
+                    override fun onChanged(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
+                    override fun onEnded(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
+                }
+            }
+        m = m.dragAndDropTarget(shouldStartDragAndDrop = { true }, target = target)
     }
     ev["onKey"]?.let { a ->
         m =
