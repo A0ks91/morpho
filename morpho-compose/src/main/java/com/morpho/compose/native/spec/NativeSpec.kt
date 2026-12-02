@@ -663,8 +663,8 @@ public sealed interface NativeSpec {
         val itemPaddingDp: Insets4 = Insets4(),
         /** `itemShapeAppearance` style of a drawer item (the bar and rail indicator shape has no Compose setting). */
         val itemShape: String = "",
-        /** `itemMaxLines` of the labels (0 = Material's default) and `itemSpacing` (dp) between rail and drawer items. */
-        val itemMaxLines: Int = 0,
+        /** `itemMaxLines` of the labels (Material's default is 1: NavigationBarView reads labelMaxLines with a default of 1 and NavigationView itemMaxLines defaults to 1) and `itemSpacing` (dp) between rail and drawer items. */
+        val itemMaxLines: Int = 1,
         val itemSpacingDp: Float = 0f,
         /** `itemIconGravity` (top or start: start puts the icon beside the label in a bottom bar), `itemIconPadding` (dp between icon and label), `itemGravity`/`menuGravity` (top, center, bottom: where a rail's items sit). */
         val itemIconGravity: String = "top",

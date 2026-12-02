@@ -479,6 +479,11 @@ class NativeTintsTest {
         assertEquals(null, plain.action)
     }
 
+    @Test fun navLabelsDefaultToOneLineLikeMaterial() {
+        val bar = inner(spec("BottomNavigationView", mapOf("menuItems" to "A,B"))) as NativeSpec.Rail
+        assertEquals("NavigationBarView reads labelMaxLines with a default of 1", 1, bar.itemMaxLines)
+    }
+
     @Test fun navItemLooseEndsAreMapped() {
         val nv = inner(spec("NavigationView", mapOf("menuItems" to "A,B", "headerLayout" to "@layout/h", "itemActiveIndicatorStyle" to "@style/S", "itemPaddingTop" to "3dp", "itemPaddingBottom" to "4dp", "itemHorizontalPadding" to "5dp", "itemVerticalPadding" to "9dp", "itemRippleColor" to "#112233", "itemShapeAppearance" to "@style/Sh", "itemMaxLines" to 2, "itemSpacing" to "7dp"))) as NativeSpec.Rail
         assertEquals("@layout/h", nv.headerLayout)

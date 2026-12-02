@@ -994,7 +994,7 @@ public object NativeMapper {
                         it.copy(top = if (it.top >= 0f) it.top else v, bottom = if (it.bottom >= 0f) it.bottom else v)
                     },
                     itemShape = a["itemShapeAppearance"]?.toString().orEmpty(),
-                    itemMaxLines = (dp(a["itemMaxLines"]).toInt().takeIf { it > 0 } ?: dp(a["labelMaxLines"]).toInt()).coerceAtLeast(0),
+                    itemMaxLines = (dp(a["itemMaxLines"]).toInt().takeIf { it > 0 } ?: dp(a["labelMaxLines"]).toInt().takeIf { it > 0 } ?: 1),
                     itemSpacingDp = dp(a["itemSpacing"]),
                     itemIconGravity = a["itemIconGravity"]?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "top" },
                     itemIconPaddingDp = dp(a["itemIconPadding"]),
