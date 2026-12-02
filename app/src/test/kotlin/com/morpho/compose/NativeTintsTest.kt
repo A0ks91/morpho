@@ -436,6 +436,13 @@ class NativeTintsTest {
         val v = inner(spec("NavigationView", mapOf("itemVerticalPadding" to "9dp"))) as NativeSpec.Rail
         assertEquals(9f, v.itemPaddingDp.top, 0.01f)
         assertEquals(9f, v.itemPaddingDp.bottom, 0.01f)
+        assertTrue(v.topInsetScrimEnabled)
+        assertTrue(v.bottomInsetScrimEnabled)
+        assertEquals(null, v.insetScrimColorArgb)
+        val scr = inner(spec("NavigationView", mapOf("topInsetScrimEnabled" to false, "insetForeground" to "#80112233"))) as NativeSpec.Rail
+        assertEquals(false, scr.topInsetScrimEnabled)
+        assertTrue(scr.bottomInsetScrimEnabled)
+        assertEquals(0x80112233.toInt(), scr.insetScrimColorArgb)
     }
 
     @Test fun navGravityIconPaddingBoldAndBackgroundAreMapped() {

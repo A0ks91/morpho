@@ -954,6 +954,9 @@ public object NativeMapper {
                     itemIconPaddingDp = dp(a["itemIconPadding"]),
                     menuGravity = (a["menuGravity"] ?: a["itemGravity"])?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "top" },
                     boldActive = a["itemTextAppearanceActiveBoldEnabled"]?.toString()?.lowercase() != "false",
+                    topInsetScrimEnabled = a["topInsetScrimEnabled"]?.toString()?.lowercase() != "false",
+                    bottomInsetScrimEnabled = a["bottomInsetScrimEnabled"]?.toString()?.lowercase() != "false",
+                    insetScrimColorArgb = color(a["insetForeground"]),
                 )
             "ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator" -> {
                 val max = dp(a["max"]).takeIf { it > 0f } ?: dp(a["progressMax"]).takeIf { it > 0f } ?: 100f

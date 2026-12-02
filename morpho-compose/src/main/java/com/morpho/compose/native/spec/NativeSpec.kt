@@ -634,6 +634,10 @@ public sealed interface NativeSpec {
         val menuGravity: String = "top",
         /** `itemTextAppearanceActiveBoldEnabled` (Material's default is true): the selected item's label is bold. */
         val boldActive: Boolean = true,
+        /** NavigationView `topInsetScrimEnabled` / `bottomInsetScrimEnabled` (default true): a scrim band over the status-bar and nav-bar areas of a drawer menu; `insetForeground` sets the band colour (vendor default #40000000). */
+        val topInsetScrimEnabled: Boolean = true,
+        val bottomInsetScrimEnabled: Boolean = true,
+        val insetScrimColorArgb: Int? = null,
     ) : NativeSpec
 
     public enum class PickerKind { DATE, TIME, NUMBER }

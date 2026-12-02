@@ -57,6 +57,19 @@ class ComposeRenderTest {
 
     private fun left(text: String) = rule.onNodeWithText(text).getBoundsInRoot().left.value
 
+    @Test fun aDrawerMenuDrawsInsetScrimBandsOnlyWhenEnabled() {
+        // The bands cover the status/nav bar inset areas (vendor ScrimInsetsFrameLayout, default #40000000);
+        // the band heights follow the system bars, so their size is device-side - existence is what is tested.
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"NavigationView","attributes":{"menuItems":"A,B"}}}""".byteInputStream())), Modifier) {}
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"NavigationView","attributes":{"menuItems":"A,B","topInsetScrimEnabled":false,"bottomInsetScrimEnabled":false}}}""".byteInputStream())), Modifier) {}
+            }
+        }
+        rule.onAllNodesWithTag("drawer-top-inset-scrim").assertCountEquals(1)
+        rule.onAllNodesWithTag("drawer-bottom-inset-scrim").assertCountEquals(1)
+    }
+
     @Test fun seekBarTickMarksSitOnTheRealTrackInsetByHalfTheThumb() {
         show("""{"type":"SeekBar","attributes":{"max":"100","stepSize":"25","thumbRadius":"10dp","tickMark":"@drawable/morpho_test_square"}}""", width = 200)
         rule.waitForIdle()

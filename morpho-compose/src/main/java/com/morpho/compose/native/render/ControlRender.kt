@@ -20,6 +20,10 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.foundation.layout.Box
@@ -1730,8 +1734,16 @@ internal fun RenderRail(
                         val p = if (spec.itemShape.isEmpty()) null else ShapeRefs.fromStyle(ctx, spec.itemShape)
                         if (p == null) null else ShapeRefs.build(p.cut ?: false, p.sizes, 0f)
                     }
+                // NavigationView extends ScrimInsetsFrameLayout: a scrim band covers the status-bar and nav-bar
+                // inset areas of the drawer menu (vendor default colour #40000000), each gated on its own flag.
+                // The band heights follow the system bars; their real size is device-side.
+                val scrimBand = spec.insetScrimColorArgb?.let { androidx.compose.ui.graphics.Color(it) } ?: androidx.compose.ui.graphics.Color(0x40000000)
+                val scrimTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+                val scrimBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 androidx.compose.material3.Surface(modifier) {
-                    androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) {
+                    androidx.compose.foundation.layout.Column {
+                        if (spec.topInsetScrimEnabled) Box(Modifier.fillMaxWidth().height(scrimTop).background(scrimBand).testTag("drawer-top-inset-scrim"))
+                        androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(12.dp)) {
                         if (spec.headerLayout.isNotEmpty()) {
                             val layoutId = remember(spec.headerLayout) { com.morpho.core.render.MorphoResources.idOf(ctx, spec.headerLayout, "layout") }
                             if (layoutId != 0) {
@@ -1753,6 +1765,8 @@ internal fun RenderRail(
                                 shape = shape ?: androidx.compose.foundation.shape.CircleShape,
                             )
                         }
+                        }
+                        if (spec.bottomInsetScrimEnabled) Box(Modifier.fillMaxWidth().height(scrimBottom).background(scrimBand).testTag("drawer-bottom-inset-scrim"))
                     }
                 }
             }
