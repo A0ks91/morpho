@@ -1020,8 +1020,14 @@ public object NativeMapper {
                     paddingDp = pad,
                     tints = tints(a, "itemTextColor" to "text", "itemIconTint" to "icon", "itemRippleColor" to "ripple", "itemBackground" to "background"),
                     appearances =
-                        mapOf("text" to "itemTextAppearance", "active" to "itemTextAppearanceActive", "inactive" to "itemTextAppearanceInactive")
-                            .mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
+                        // Items laid out icon-beside-label (itemIconGravity start, or the expanded rail) read horizontalItemTextAppearanceActive/Inactive first.
+                        (a["itemIconGravity"]?.toString()?.trim()?.lowercase() == "start" || (node.type == "NavigationRailView" && a["expanded"]?.toString() == "true")).let { horizontal ->
+                            mapOf(
+                                "text" to listOf("itemTextAppearance"),
+                                "active" to (if (horizontal) listOf("horizontalItemTextAppearanceActive") else emptyList()) + "itemTextAppearanceActive",
+                                "inactive" to (if (horizontal) listOf("horizontalItemTextAppearanceInactive") else emptyList()) + "itemTextAppearanceInactive",
+                            ).mapNotNull { (role, attrs) -> attrs.firstNotNullOfOrNull { attr -> a[attr]?.toString()?.takeIf { it.isNotBlank() } }?.let { role to it } }.toMap()
+                        },
                     itemIconSizeDp = dp(a["itemIconSize"]),
                     // NavigationRailView picks collapsedItemMinHeight or expandedItemMinHeight by state, each falling back to itemMinHeight (vendor constructor).
                     itemMinHeightDp =

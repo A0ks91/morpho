@@ -418,6 +418,16 @@ class NativeTintsTest {
         assertEquals(72f, r.itemMinHeightDp, 0.01f)
     }
 
+    @Test fun horizontalItemTextAppearancesApplyOnlyToIconBesideLabelItems() {
+        val attrs = mapOf("menuItems" to "A,B", "itemTextAppearanceActive" to "@style/A", "horizontalItemTextAppearanceActive" to "@style/H", "horizontalItemTextAppearanceInactive" to "@style/HI")
+        val top = inner(spec("NavigationRailView", attrs)) as NativeSpec.Rail
+        assertEquals("@style/A", top.appearances["active"])
+        assertEquals(null, top.appearances["inactive"])
+        val side = inner(spec("NavigationRailView", attrs + ("expanded" to "true"))) as NativeSpec.Rail
+        assertEquals("@style/H", side.appearances["active"])
+        assertEquals("@style/HI", side.appearances["inactive"])
+    }
+
     @Test fun railItemAttrsAreMapped() {
         val r = inner(spec("NavigationRailView", mapOf("menuItems" to "A,B", "itemTextColor" to "#112233", "itemIconTint" to "#445566", "itemTextAppearanceActive" to "@style/A", "itemTextAppearanceInactive" to "@style/B", "itemTextAppearance" to "@style/C", "itemIconSize" to "32dp", "itemMinHeight" to "60dp"))) as NativeSpec.Rail
         assertEquals("#112233", r.tints["text"])
