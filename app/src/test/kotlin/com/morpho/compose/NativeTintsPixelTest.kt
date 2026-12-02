@@ -220,6 +220,74 @@ class NativeTintsPixelTest {
         assertTrue("rounded fill ratio $r", r in 0.3f..0.97f)
     }
 
+    private fun bitmapOf(json: String): Bitmap {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val b = Bitmap.createBitmap(v.width.coerceAtLeast(1), v.height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(b))
+        return b
+    }
+
+    /** The active run's [first, last] x and the track's own [left, right] on the row where the track sits. */
+    private fun activeRunOnTrackRow(b: Bitmap, active: Int, inactive: Int): IntArray {
+        var bestRow = -1
+        var best = 0
+        for (y in 0 until b.height) {
+            var n = 0
+            for (x in 0 until b.width) {
+                val p = b.getPixel(x, y)
+                if (p == active || p == inactive) n++
+            }
+            if (n > best) {
+                best = n
+                bestRow = y
+            }
+        }
+        assertTrue("track row found", bestRow >= 0)
+        var aMin = -1
+        var aMax = -1
+        var tMin = -1
+        var tMax = -1
+        for (x in 0 until b.width) {
+            val p = b.getPixel(x, bestRow)
+            if (p == active || p == inactive) {
+                if (tMin < 0) tMin = x
+                tMax = x
+            }
+            if (p == active) {
+                if (aMin < 0) aMin = x
+                aMax = x
+            }
+        }
+        assertTrue("active pixels on the row", aMin >= 0)
+        return intArrayOf(aMin, aMax, tMin, tMax)
+    }
+
+    private val centeredSlider = """{"type":"Slider","attributes":{"valueFrom":0,"valueTo":100,"value":%d,"centered":"true","trackColorActive":"#FF0000","trackColorInactive":"#0000FF","trackHeight":"24dp"},"layoutParams":{"width":"280dp"}}"""
+
+    @Test fun centeredSliderBelowTheMiddleActivatesFromThumbToCenter() {
+        val (aMin, aMax, tMin, tMax) = activeRunOnTrackRow(bitmapOf(centeredSlider.format(25)), 0xFFFF0000.toInt(), 0xFF0000FF.toInt())
+        val trackCenter = (tMin + tMax) / 2
+        assertTrue("active run ends near the center: $aMax vs $trackCenter", aMax in (trackCenter - 14)..(trackCenter + 14))
+        assertTrue("inactive track before the active run: $aMin vs $tMin", aMin > tMin + 10)
+        assertTrue("inactive track after the center: $tMax vs $aMax", tMax > aMax + 30)
+    }
+
+    @Test fun centeredSliderAboveTheMiddleActivatesFromCenterToThumb() {
+        val (aMin, aMax, tMin, tMax) = activeRunOnTrackRow(bitmapOf(centeredSlider.format(75)), 0xFFFF0000.toInt(), 0xFF0000FF.toInt())
+        val trackCenter = (tMin + tMax) / 2
+        assertTrue("active run starts near the center: $aMin vs $trackCenter", aMin in (trackCenter - 14)..(trackCenter + 14))
+        assertTrue("inactive track after the active run: $aMax vs $tMax", aMax < tMax - 10)
+        assertTrue("inactive track before the center: $aMin vs $tMin", aMin > tMin + 30)
+    }
+
+    @Test fun plainSliderActivatesFromTheStartEdge() {
+        val (aMin, _, tMin, _) = activeRunOnTrackRow(bitmapOf("""{"type":"Slider","attributes":{"valueFrom":0,"valueTo":100,"value":25,"trackColorActive":"#FF0000","trackColorInactive":"#0000FF","trackHeight":"24dp"},"layoutParams":{"width":"280dp"}}"""), 0xFFFF0000.toInt(), 0xFF0000FF.toInt())
+        assertTrue("active run starts at the track's start: $aMin vs $tMin", aMin <= tMin + 10)
+    }
+
     private val sliderJson = """{"type":"Slider","attributes":{"valueFrom":0,"valueTo":100,"value":50,"thumbColor":"#FF0000"%s},"layoutParams":{"width":"280dp"}}"""
 
     @Test fun sliderDefaultThumbIsThin() {

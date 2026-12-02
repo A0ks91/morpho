@@ -1138,7 +1138,13 @@ private fun RenderSliderCore(
                         val from = state.trackRange.start
                         val span = state.trackRange.endInclusive - from
                         val f = if (span > 0f) ((state.value - from) / span).coerceIn(0f, 1f) else 0f
-                        LookTrackCanvas(spec.look, colors, state.steps, 0f, f, thumbAtStart = false)
+                        // Centered: the active track runs between the track's center and the thumb, flush at the center, gapped at the thumb.
+                        if (spec.look.centered) {
+                            if (f >= 0.5f) LookTrackCanvas(spec.look, colors, state.steps, 0.5f, f, gapAtStart = false, gapAtEnd = true)
+                            else LookTrackCanvas(spec.look, colors, state.steps, f, 0.5f, gapAtStart = true, gapAtEnd = false)
+                        } else {
+                            LookTrackCanvas(spec.look, colors, state.steps, 0f, f, gapAtStart = false, gapAtEnd = true)
+                        }
                     } else {
                         LookTrack(state, spec.look, colors)
                     }
@@ -1201,7 +1207,7 @@ internal fun RenderRangeSlider(
                 if (span > 0f) {
                     val f0 = ((state.startValue - from) / span).coerceIn(0f, 1f)
                     val f1 = ((state.endValue - from) / span).coerceIn(0f, 1f)
-                    LookTrackCanvas(spec.look, colors, state.steps, f0, f1, thumbAtStart = true)
+                    LookTrackCanvas(spec.look, colors, state.steps, f0, f1, gapAtStart = true, gapAtEnd = true)
                 } else {
                     LookRangeTrack(state, spec.look, colors)
                 }
@@ -1214,7 +1220,7 @@ internal fun RenderRangeSlider(
 
 /** True when a set attr needs the hand-drawn track (the Material track slot takes none of them). */
 private fun NativeSpec.SliderLook.needsCustomTrack(): Boolean =
-    trackHeightDp >= 0f || trackCornerDp >= 0f || stopIndicatorPaddingDp >= 0f || tickRadiusActiveDp >= 0f || tickRadiusInactiveDp >= 0f
+    trackHeightDp >= 0f || trackCornerDp >= 0f || stopIndicatorPaddingDp >= 0f || tickRadiusActiveDp >= 0f || tickRadiusInactiveDp >= 0f || centered
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -1357,7 +1363,8 @@ private fun LookTrackCanvas(
     steps: Int,
     activeFrom: Float,
     activeTo: Float,
-    thumbAtStart: Boolean,
+    gapAtStart: Boolean,
+    gapAtEnd: Boolean,
 ) {
     val h = (if (look.trackHeightDp >= 0f) look.trackHeightDp else 4f).dp
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -1385,18 +1392,18 @@ private fun LookTrackCanvas(
         val hi = maxOf(activeFrom, activeTo)
         val left = minOf(x(lo), x(hi))
         val right = maxOf(x(lo), x(hi))
-        val a0 = left + (if (thumbAtStart) off else 0f)
-        val a1 = right - off
-        // Segments: absolute track ends get the outer corner, gap ends the inner corner.
-        if (thumbAtStart) trackSegment(0f, left - off, inactive, outer, inner)
-        trackSegment(a0, a1, active, if (thumbAtStart) inner else outer, inner)
-        trackSegment(right + off, w, inactive, inner, outer)
+        val a0 = left + (if (gapAtStart) off else 0f)
+        val a1 = right - (if (gapAtEnd) off else 0f)
+        // Segments: absolute track ends and flush ends get the outer corner, gap ends the inner corner.
+        if (lo > 0.0001f) trackSegment(0f, left - (if (gapAtStart) off else 0f), inactive, outer, if (gapAtStart) inner else outer)
+        trackSegment(a0, a1, active, if (gapAtStart) inner else outer, if (gapAtEnd) inner else outer)
+        trackSegment(right + (if (gapAtEnd) off else 0f), w, inactive, if (gapAtEnd) inner else outer, outer)
         // Stop indicator: a dot inside the active track at each thumb-facing end.
         val stopR = (if (look.stopIndicatorDp > 0f) look.stopIndicatorDp else 4f).dp.toPx() / 2f
         val stopPad = (if (look.stopIndicatorPaddingDp >= 0f) look.stopIndicatorPaddingDp else 2f).dp.toPx()
         if (stopR > 0f && a1 - a0 > 2f * (stopPad + stopR)) {
-            if (thumbAtStart) drawCircle(active, stopR, androidx.compose.ui.geometry.Offset(a0 + stopPad + stopR, cy))
-            drawCircle(active, stopR, androidx.compose.ui.geometry.Offset(a1 - stopPad - stopR, cy))
+            if (gapAtStart) drawCircle(active, stopR, androidx.compose.ui.geometry.Offset(a0 + stopPad + stopR, cy))
+            if (gapAtEnd) drawCircle(active, stopR, androidx.compose.ui.geometry.Offset(a1 - stopPad - stopR, cy))
         }
         // Ticks between the steps, skipping the thumb zones.
         if (steps > 0 && look.tickVisible) {
@@ -1405,8 +1412,8 @@ private fun LookTrackCanvas(
             for (i in 1..steps) {
                 val fr = i.toFloat() / (steps + 1)
                 val tx = w * fr
-                if (thumbAtStart && kotlin.math.abs(tx - left) < off) continue
-                if (kotlin.math.abs(tx - right) < off) continue
+                if (gapAtStart && kotlin.math.abs(tx - left) < off) continue
+                if (gapAtEnd && kotlin.math.abs(tx - right) < off) continue
                 val on = fr in lo..hi
                 drawCircle(if (on) tickActive else tickInactive, if (on) rA else rI, androidx.compose.ui.geometry.Offset(tx, cy))
             }

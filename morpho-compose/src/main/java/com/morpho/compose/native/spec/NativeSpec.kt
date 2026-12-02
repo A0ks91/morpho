@@ -560,6 +560,8 @@ public sealed interface NativeSpec {
         val tickRadiusInactiveDp: Float = -1f,
         /** `haloRadius`: the halo drawn behind the thumb while it is pressed or dragged. */
         val haloRadiusDp: Float = -1f,
+        /** `centered`: the active track runs from the track's center to the thumb instead of from the start edge (Material 1.13+). */
+        val centered: Boolean = false,
     ) {
         val isDefault: Boolean get() = this == SliderLook()
     }

@@ -290,6 +290,17 @@ class NativeMapperTest {
         assertTrue(!off.itemAnimator)
     }
 
+    @Test fun sliderCenteredIsMappedAndDefaultsToTheMidpoint() {
+        val s = map("{\"type\":\"Slider\",\"attributes\":{\"valueFrom\":0,\"valueTo\":100,\"centered\":\"true\"}}") as NativeSpec.Slider
+        assertTrue(s.look.centered)
+        assertEquals("a centered slider with no written value starts at the midpoint", 50f, s.value, 0.01f)
+        val written = map("{\"type\":\"Slider\",\"attributes\":{\"valueFrom\":0,\"valueTo\":100,\"value\":25,\"centered\":\"true\"}}") as NativeSpec.Slider
+        assertEquals(25f, written.value, 0.01f)
+        val plain = map("{\"type\":\"Slider\",\"attributes\":{\"valueFrom\":0,\"valueTo\":100}}") as NativeSpec.Slider
+        assertFalse(plain.look.centered)
+        assertEquals(0f, plain.value, 0.01f)
+    }
+
     @Test fun completionHintIsMapped() {
         val f = map("{\"type\":\"AutoCompleteTextView\",\"attributes\":{\"completionHint\":\"Pick one\"}}") as NativeSpec.TextField
         assertEquals("Pick one", f.completionHint)

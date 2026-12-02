@@ -860,7 +860,8 @@ public object NativeMapper {
                 val from = dp(a["valueFrom"])
                 val to = dp(a["valueTo"]).takeIf { it > 0f } ?: dp(a["max"]).takeIf { it > 0f } ?: 100f
                 NativeSpec.Slider(
-                    value = dp(a["progress"]).takeIf { it > 0f } ?: dp(a["value"]),
+                    // A centered slider with no written value starts at the midpoint, like Material's setCentered.
+                    value = dp(a["progress"]).takeIf { it > 0f } ?: if (a["value"] != null) dp(a["value"]) else if (flag(a["centered"])) (from + if (to > from) to else from + 100f) / 2f else dp(a["value"]),
                     valueFrom = from,
                     // An empty or backwards range would crash the Compose slider; keep a usable one.
                     valueTo = if (to > from) to else from + 100f,
@@ -1388,6 +1389,7 @@ public object NativeMapper {
             stopIndicatorPaddingDp = d("trackStopIndicatorPadding"),
             tickRadiusActiveDp = d("tickRadiusActive"), tickRadiusInactiveDp = d("tickRadiusInactive"),
             haloRadiusDp = d("haloRadius"),
+            centered = flag(a["centered"]),
         )
     }
 
