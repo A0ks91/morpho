@@ -649,6 +649,19 @@ class ComposeRenderTest {
 
     @Test fun blocksDescendantsKeepsFocusOutOfTheChildren() { assertFalse(tapFocusable(true)) }
 
+    private fun afterFrameLeft(measureAll: Boolean): Float {
+        val json = """{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"layoutParams":{"width":"match_parent","height":"wrap_content"},
+            "children":[{"type":"FrameLayout","attributes":{"measureAllChildren":"$measureAll"},"layoutParams":{"width":"wrap_content","height":"wrap_content"},
+              "children":[{"type":"TextView","attributes":{"text":"a"}},{"type":"View","attributes":{"visibility":"gone"},"layoutParams":{"width":"200dp","height":"10dp"}}]},
+            {"type":"TextView","attributes":{"text":"z"}}]}"""
+        show(json)
+        return rule.onNodeWithText("z").getBoundsInRoot().left.value
+    }
+
+    @Test fun measureAllChildrenKeepsAGoneChildInTheFrameSize() { assertTrue(afterFrameLeft(true) >= 199f) }
+
+    @Test fun withoutMeasureAllChildrenAGoneChildTakesNoRoom() { assertTrue(afterFrameLeft(false) < 100f) }
+
     @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
         // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
         val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"100dp"},"layoutParams":{"width":"match_parent","height":"300dp"},

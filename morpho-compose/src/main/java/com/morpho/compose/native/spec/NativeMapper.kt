@@ -561,10 +561,19 @@ public object NativeMapper {
             }
         val enabled = flag("enabled", true)
 
+        // FrameLayout.onMeasure measures a GONE child when measureAllChildren is set, so it still takes part in the frame's size.
+        val measureAll = node.type == "FrameLayout" && flag("measureAllChildren", false)
+
         fun kids() =
             node.children
                 .orEmpty()
-                .map { map(it, onUnsupported) }
+                .map { c ->
+                    if (measureAll && (c.attributes?.get("visibility") as? String)?.lowercase() == "gone") {
+                        map(c.copy(attributes = c.attributes.orEmpty() + ("visibility" to "invisible")), onUnsupported)
+                    } else {
+                        map(c, onUnsupported)
+                    }
+                }
                 .filterNot { it is NativeSpec.Unsupported && it.type == "gone" }
         return when (node.type) {
             "LinearLayout", "LinearLayoutCompat" ->
