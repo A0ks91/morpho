@@ -965,6 +965,13 @@ public sealed interface NativeSpec {
         val collapseContentDescription: String = "",
         /** Morpho's own `actionViewItems` (comma list of menu item names): tapping one expands it into a text field that replaces the title and the other items; the collapse button closes it. */
         val actionViewItems: List<String> = emptyList(),
+        /** `logo` drawable, drawn between the navigation icon and the title (empty = none); `logoDescription` is its content description. */
+        val logo: String = "",
+        val logoDescription: String = "",
+        /** `logoScaleType` on the logo image (empty = the image view's default). */
+        val logoScaleType: String = "",
+        /** `maxImageSize`: caps the logo's width and height in dp; -1 = no cap. */
+        val maxImageSizeDp: Float = -1f,
     ) : NativeSpec
 
     /** Four optional dp values (start, top, end, bottom); -1 means not set. */

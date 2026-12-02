@@ -189,6 +189,27 @@ class ComposeRenderTest {
     private fun overscrollNode(mode: String?, tall: Boolean) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ScrollView",${if (mode != null) "\"attributes\":{\"overScrollMode\":\"$mode\"}," else ""}"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         ${if (tall) "{\"type\":\"Space\",\"attributes\":{\"width\":\"10dp\",\"height\":\"1500dp\"}}" else "{\"type\":\"TextView\",\"attributes\":{\"text\":\"short\"}}"}]}}""".byteInputStream())
 
+    @Test fun toolbarLogoDrawsBetweenNavIconAndTitle() {
+        // The logo sits between the navigation icon and the title, carries its content description, and maxImageSize caps it.
+        fun bar(attrs: String) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"Toolbar","attributes":{"title":"T","navigationIcon":"@drawable/morpho_test_square"$attrs},"layoutParams":{"width":"match_parent"}}}""".byteInputStream())
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(NativeMapper.map(bar(",\"logo\":\"@drawable/morpho_test_square\",\"logoDescription\":\"Brand\"")), Modifier) {}
+                MorphoNative(NativeMapper.map(bar(",\"logo\":\"@drawable/morpho_test_square\",\"maxImageSize\":\"20dp\"")), Modifier) {}
+            }
+        }
+        rule.waitForIdle()
+        val logos = rule.onAllNodesWithTag("appbar-logo", useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals("one logo per bar: ${logos.size}", 2, logos.size)
+        val nav = rule.onAllNodesWithTag("appbar-navigation", useUnmergedTree = true).fetchSemanticsNodes()
+        val title = rule.onAllNodesWithTag("appbar-title", useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue("logo sits right of the navigation icon", logos[0].boundsInRoot.left >= nav[0].boundsInRoot.right - 1f)
+        assertTrue("logo sits left of the title", logos[0].boundsInRoot.right <= title[0].boundsInRoot.left + 1f)
+        assertEquals("Brand", logos[0].config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { emptyList() }.joinToString())
+        val capped = logos[1].boundsInRoot
+        assertTrue("maxImageSize 20dp caps the logo: ${capped.width}", capped.width <= 20.5f && capped.height <= 20.5f)
+    }
+
     @Test fun pagerOffscreenPageLimitKeepsPagesComposed() {
         // With the limit at 1 the next page is composed ahead of the viewport; unset (ViewPager2 default 0) only the visible page exists.
         fun pager(tag: String, extra: String) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ViewPager2","attributes":{"tag":"$tag"$extra},"layoutParams":{"width":"match_parent","height":"100dp"},"children":[

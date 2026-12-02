@@ -1026,6 +1026,10 @@ public object NativeMapper {
                     collapseIcon = ref(a["collapseIcon"]).orEmpty(),
                     collapseContentDescription = a["collapseContentDescription"]?.toString().orEmpty(),
                     actionViewItems = a["actionViewItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
+                    logo = ref(a["logo"]).orEmpty(),
+                    logoDescription = a["logoDescription"]?.toString().orEmpty(),
+                    logoScaleType = a["logoScaleType"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    maxImageSizeDp = if (a["maxImageSize"] == null) -1f else dp(a["maxImageSize"]),
                     titleMarginDp = insets4(a, "titleMarginStart", "titleMarginTop", "titleMarginEnd", "titleMarginBottom", null, null),
                     contentInsetDp =
                         insets4(a, "contentInsetStart", null, "contentInsetEnd", null, "contentInsetLeft", "contentInsetRight").let { i ->

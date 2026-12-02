@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -261,6 +262,23 @@ internal fun RenderAppBar(
                 return@Row
             }
             if (spec.navigationIcon.isNotEmpty()) startButton(spec.navigationIcon, spec.navigationContentDescription, null)
+            if (spec.logo.isNotEmpty()) {
+                // The logo sits between the navigation icon and the title, like a Toolbar; maxImageSize caps it.
+                val logoMod =
+                    if (spec.maxImageSizeDp > 0f) {
+                        Modifier.sizeIn(maxWidth = spec.maxImageSizeDp.dp, maxHeight = spec.maxImageSizeDp.dp).testTag("appbar-logo")
+                    } else {
+                        Modifier.testTag("appbar-logo")
+                    }
+                RenderImage(
+                    NativeSpec.Image(
+                        drawableName = spec.logo,
+                        contentDescription = spec.logoDescription.takeIf { it.isNotEmpty() },
+                        scaleType = spec.logoScaleType,
+                    ),
+                    logoMod,
+                )
+            }
             Column(
                 Modifier.weight(1f).padding(start = v(tm.start, 0f), end = v(tm.end, 0f), top = v(tm.top, 0f), bottom = v(tm.bottom, 0f)),
                 horizontalAlignment = if (spec.titleCentered) androidx.compose.ui.Alignment.CenterHorizontally else androidx.compose.ui.Alignment.Start,

@@ -422,6 +422,19 @@ class NativeTintsTest {
         assertEquals(60f, r.itemMinHeightDp, 0.01f)
     }
 
+    @Test fun toolbarLogoIsMapped() {
+        val bar = inner(spec("Toolbar", mapOf("logo" to "@drawable/morpho_test_square", "logoDescription" to "Brand", "logoScaleType" to "center_crop", "maxImageSize" to "40dp"))) as NativeSpec.AppBar
+        assertEquals("@drawable/morpho_test_square", bar.logo)
+        assertEquals("Brand", bar.logoDescription)
+        assertEquals("center_crop", bar.logoScaleType)
+        assertEquals(40f, bar.maxImageSizeDp, 0.01f)
+        val plain = inner(spec("Toolbar", mapOf("tag" to "x"))) as NativeSpec.AppBar
+        assertEquals("", plain.logo)
+        assertEquals("", plain.logoDescription)
+        assertEquals("", plain.logoScaleType)
+        assertEquals(-1f, plain.maxImageSizeDp, 0.01f)
+    }
+
     @Test fun pagerOffscreenPageLimitIsMapped() {
         val two = inner(spec("ViewPager2", mapOf("offscreenPageLimit" to "2"))) as NativeSpec.Pager
         assertEquals(2, two.offscreenPages)
