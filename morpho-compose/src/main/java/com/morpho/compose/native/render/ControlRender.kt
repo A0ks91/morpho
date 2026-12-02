@@ -43,6 +43,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -508,7 +509,16 @@ private fun RenderTextFieldBody(
     @Composable
     fun fieldIcon(name: String, side: String = "") {
         val minDp = spec.iconMinSizeDp[side] ?: 0f
-        Box(Modifier.defaultMinSize(minDp.dp, minDp.dp).testTag("field-icon-$side"), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        // Checkable icon (CheckableImageButton): a tap toggles its checked state, exposed to screen readers as a checkbox.
+        var iconChecked by remember { mutableStateOf(false) }
+        val checkable = side in spec.iconCheckable
+        val toggle =
+            if (checkable) {
+                Modifier.toggleable(value = iconChecked, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = { iconChecked = it })
+            } else {
+                Modifier
+            }
+        Box(toggle.defaultMinSize(minDp.dp, minDp.dp).testTag("field-icon-$side"), contentAlignment = androidx.compose.ui.Alignment.Center) {
             RenderImage(NativeSpec.Image(drawableName = name, contentDescription = spec.iconDescriptions[side], widthDp = 24f, heightDp = 24f, tintArgb = NativeMapper.color(iconTint), tintRef = NativeMapper.ref(iconTint), tintMode = spec.tintModes["icon"], scaleType = spec.iconScaleTypes[side].orEmpty()), Modifier)
         }
     }

@@ -1163,6 +1163,7 @@ public object NativeMapper {
                     startIcon = drawableName(a["startIconDrawable"]),
                     endIcon = drawableName(a["endIconDrawable"]),
                     iconDescriptions = listOf("start", "end").mapNotNull { sd -> a["${sd}IconContentDescription"]?.toString()?.takeIf { it.isNotEmpty() }?.let { sd to it } }.toMap(),
+                    iconCheckable = listOf("start", "end").filter { sd -> flag(a["${sd}IconCheckable"]) }.toSet(),
                     iconMinSizeDp = listOf("start", "end").mapNotNull { sd -> dp(a["${sd}IconMinSize"]).takeIf { it > 0f }?.let { sd to it } }.toMap(),
                     iconScaleTypes = listOf("start", "end").mapNotNull { sd -> a["${sd}IconScaleType"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { sd to it } }.toMap(),
                     errorIcon = drawableName(a["errorIconDrawable"]),

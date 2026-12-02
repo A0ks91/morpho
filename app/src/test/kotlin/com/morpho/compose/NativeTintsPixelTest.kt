@@ -571,6 +571,20 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertTrue("min size ${(b.right - b.left).value}", (b.right - b.left).value >= 59f)
     }
 
+    @Test fun checkableEndIconTogglesOnTapAndPlainOneDoesNot() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
+            {"type":"TextInputLayout","attributes":{"hint":"a","endIconDrawable":"@drawable/morpho_test_square","endIconCheckable":"true"}},
+            {"type":"TextInputLayout","attributes":{"hint":"b","endIconDrawable":"@drawable/morpho_test_square"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val icons = rule.onAllNodesWithTag("field-icon-end", useUnmergedTree = true)
+        val tState = androidx.compose.ui.semantics.SemanticsProperties.ToggleableState
+        icons[0].assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(tState, androidx.compose.ui.state.ToggleableState.Off))
+        icons[0].performClick(); rule.waitForIdle()
+        icons[0].assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(tState, androidx.compose.ui.state.ToggleableState.On))
+        icons[1].assert(androidx.compose.ui.test.SemanticsMatcher.keyNotDefined(tState))
+    }
+
     @Test fun checkBoxIndeterminateStateAndToggleLock() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[
             {"type":"MaterialCheckBox","attributes":{"text":"tri","checkedState":"indeterminate"}},

@@ -398,6 +398,8 @@ public sealed interface NativeSpec {
         val endIcon: String = "",
         /** `startIconContentDescription`, `startIconMinSize`, `startIconScaleType` and the end versions; keys "start" and "end". */
         val iconDescriptions: Map<String, String> = emptyMap(),
+        /** `startIconCheckable` / `endIconCheckable`: sides ("start", "end") whose icon toggles a checked state on tap (CheckableImageButton). */
+        val iconCheckable: Set<String> = emptySet(),
         val iconMinSizeDp: Map<String, Float> = emptyMap(),
         val iconScaleTypes: Map<String, String> = emptyMap(),
         val errorIcon: String = "",

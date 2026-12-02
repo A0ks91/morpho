@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- TextInputLayout: `startIconCheckable` and `endIconCheckable` make the icon toggle its checked state on tap
 - Progress: `showAnimationBehavior` (outward, inward) and `hideAnimationBehavior` (outward, inward, escape) animate the indicator in and out over 500ms like Material
 - Sheets: `hideable` on bottom sheets (standard: a drag-down from collapsed hides only when set, vendor default stays no-hide; modal: refuses the hidden state when false) and `hideFriction` on side sheets (hide-directed drags move by this fraction, vendor default 0.1)
 LinearProgressIndicator: trackInnerCornerRadius rounds the junction corners between the bar and the track
