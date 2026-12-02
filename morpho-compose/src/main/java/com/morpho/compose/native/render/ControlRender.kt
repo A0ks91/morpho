@@ -8,6 +8,7 @@ import androidx.core.view.get
 
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.asImageBitmap
@@ -383,6 +384,20 @@ private fun RenderButtonCore(
                 androidx.compose.material3.ButtonDefaults.buttonColors()
             },
     ) {
+        // opticalCenterEnabled: the toggle group computed this shift from the button's corner asymmetry
+        // (vendor OPTICAL_CENTER_RATIO); it moves the content, not the button.
+        val shift = spec.opticalCenterShiftDp
+        if (shift != 0f) {
+            Box(Modifier.offset(x = shift.dp)) { ButtonContent(spec) }
+        } else {
+            ButtonContent(spec)
+        }
+    }
+}
+
+@Composable
+private fun ButtonContent(spec: NativeSpec.Button) {
+    androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
         if (spec.icon.isEmpty()) {
             Text(spec.text)
         } else {

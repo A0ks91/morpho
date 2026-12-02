@@ -790,6 +790,7 @@ public object NativeMapper {
                     insetRightDp = if (a["insetRight"] == null) -1f else dp(a["insetRight"]),
                     insetBottomDp = if (a["insetBottom"] == null) -1f else dp(a["insetBottom"]),
                     iconSizeDp = dp(a["iconSize"]),
+                    opticalCenter = flag(a["opticalCenterEnabled"]),
                 )
             "EditText", "TextInputEditText", "AppCompatEditText", "AutoCompleteTextView", "MultiAutoCompleteTextView", "MaterialAutoCompleteTextView", "AppCompatAutoCompleteTextView", "AppCompatMultiAutoCompleteTextView" ->
                 NativeSpec.TextField(

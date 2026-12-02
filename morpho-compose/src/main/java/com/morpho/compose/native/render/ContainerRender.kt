@@ -1269,8 +1269,33 @@ internal fun RenderToggleGroup(
     if (spec.vertical) {
         Column(modifier, verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.spacingDp.dp)) { spec.buttons.forEachIndexed { i, c -> items(i, c) } }
     } else {
-        Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.spacingDp.dp)) { spec.buttons.forEachIndexed { i, c -> items(i, c) } }
+        Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.spacingDp.dp)) { spec.buttons.forEachIndexed { i, c -> items(i, opticalCentered(c)) } }
     }
+}
+
+/**
+ * MaterialButton `opticalCenterEnabled` (vendor MaterialButton.OPTICAL_CENTER_RATIO = 0.11, applied only inside a
+ * horizontal button group): the content shifts by 0.11 x ((left corner sizes) - (right corner sizes)) / 2, so an
+ * asymmetric shape still reads centered. A per-corner size that is unset takes the uniform cornerRadius; with no
+ * corners written at all the shape is symmetric and nothing shifts.
+ */
+private fun opticalCentered(child: NativeSpec): NativeSpec {
+    val (button, style) = when (child) {
+        is NativeSpec.Button -> child to null
+        is NativeSpec.Styled -> (child.child as? NativeSpec.Button ?: return child) to child.style
+        else -> return child
+    }
+    if (!button.opticalCenter) return child
+    val corners = style?.cornerSizesDp.orEmpty()
+    val base = style?.cornerDp ?: 0f
+    if (corners.size < 4 && base <= 0f) return child
+    fun c(i: Int) = corners.getOrElse(i) { -1f }.takeIf { it >= 0f } ?: base
+    // cornerSizesDp order TL TR BR BL: (TL + BL - TR - BR) / 2 is the vendor's left-right corner difference.
+    val diff = (c(0) + c(3) - c(1) - c(2)) / 2f
+    val shift = (diff * 0.11f * 100f).toInt() / 100f
+    if (shift == 0f) return child
+    val shifted = button.copy(opticalCenterShiftDp = shift)
+    return if (style != null) NativeSpec.Styled(shifted, style) else shifted
 }
 
 /**

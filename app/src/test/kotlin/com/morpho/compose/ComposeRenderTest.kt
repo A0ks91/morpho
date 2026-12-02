@@ -181,6 +181,22 @@ class ComposeRenderTest {
         assertEquals(45f, centres[1] - centres[0], 1.5f)
     }
 
+    @Test fun opticalCenterShiftsToggleButtonContentByTheCornerDifference() {
+        fun group(optical: Boolean) =
+            """{"version":1,"root":{"type":"MaterialButtonToggleGroup","attributes":{"singleSelection":true},"children":[{"type":"MaterialButton","attributes":{"text":"Go","checked":true,"cornerSizeTopLeft":"24dp","cornerSizeBottomLeft":"24dp","opticalCenterEnabled":$optical}}]}}"""
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse(group(false).byteInputStream())), Modifier) {}
+                MorphoNative(NativeMapper.map(MoshiStreamingParser().parse(group(true).byteInputStream())), Modifier) {}
+            }
+        }
+        val texts = rule.onAllNodesWithText("Go", useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(2, texts.size)
+        // 24dp left corners, 0 right: the content moves 0.11 x (24+24)/2 = 2.64dp toward the end edge.
+        val delta = texts[1].boundsInRoot.left - texts[0].boundsInRoot.left
+        assertTrue("delta=$delta", delta > 1.5f && delta < 4f)
+    }
+
     @Test fun sliderTrackIconsDrawAtTheTrackEnds() {
         show("""{"type":"Slider","attributes":{"value":"50","trackIconActiveStart":"@drawable/morpho_test_square","trackIconInactiveEnd":"@drawable/morpho_test_square","trackIconSize":"12dp","continuousModeTickCount":"5"}}""", width = 200)
         rule.waitForIdle()
