@@ -416,6 +416,23 @@ class NativeMapperTest {
         assertEquals("compat padding top follows MaterialCardView", real.paddingTop / density, pad.top, 1f)
     }
 
+    @Test fun fabCompatPaddingMatchesTheRealButton() {
+        val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val density = base.resources.displayMetrics.density
+        val ctx = android.view.ContextThemeWrapper(base, com.morpho.R.style.MorphoTestMaterial)
+        for ((attr, size) in listOf("normal" to com.google.android.material.floatingactionbutton.FloatingActionButton.SIZE_NORMAL, "mini" to com.google.android.material.floatingactionbutton.FloatingActionButton.SIZE_MINI)) {
+            val real = com.google.android.material.floatingactionbutton.FloatingActionButton(ctx)
+            real.size = size
+            real.useCompatPadding = true
+            real.measure(0, 0)
+            val fab = map("{\"type\":\"FloatingActionButton\",\"attributes\":{\"fabSize\":\"" + attr + "\",\"useCompatPadding\":\"true\"}}") as NativeSpec.Styled
+            val pad = fab.style.padding
+            val own = if (attr == "mini") 40f else 56f
+            assertEquals(attr + " horizontal", (real.measuredWidth / density - own) / 2f, pad.left, 1f)
+            assertEquals(attr + " vertical", (real.measuredHeight / density - own) / 2f, pad.top, 1f)
+        }
+    }
+
     @Test fun recyclerViewBecomesAnItemListWithTemplateAndLayoutKind() {
         val spec = map("""{"type":"RecyclerView","id":"feed","attributes":{"layoutManager":"grid","spanCount":3,"orientation":"vertical","reverseLayout":true},
             "children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}""") as NativeSpec.ItemList

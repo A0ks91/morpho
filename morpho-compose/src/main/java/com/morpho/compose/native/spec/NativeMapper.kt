@@ -69,7 +69,7 @@ public object NativeMapper {
                 maxHeightDp = dp(a["maxHeight"]),
                 marginDp = dp(p("margin")),
                 margin = insets(MARGIN_KEYS, any),
-                padding = plus(insets(PADDING_KEYS, any), cardCompatPadding(node, a)),
+                padding = plus(plus(insets(PADDING_KEYS, any), cardCompatPadding(node, a)), fabCompatPadding(node, a)),
                 cornerDp =
                     dp(a["cornerRadius"]).takeIf { it > 0f }
                         ?: if (node.type == "MaterialCardView" || node.type == "CardView") {
@@ -271,7 +271,7 @@ public object NativeMapper {
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
                     "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "backgroundTintList", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "cacheLayer", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
-                    "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardForegroundColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
+                    "useCompatPadding", "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardForegroundColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                     "checkedIcon", "checkedIconTint", "checkedIconSize", "checkedIconMargin", "checkedIconGravity",
                 ),
             )
@@ -354,6 +354,29 @@ public object NativeMapper {
         val corner = if (clearCorners) (1f - 0.70710678f) * radius else 0f
         val h = maxElev + corner
         val v = maxElev * 1.5f + corner
+        return NativeSpec.Insets(left = h, top = v, right = h, bottom = v, start = 0f, end = 0f)
+    }
+
+    /**
+     * FloatingActionButton `useCompatPadding` (FloatingActionButtonImpl.getPadding): horizontal = max(touch-target padding, ceil(elevation + pressedTranslationZ)),
+     * vertical = max(touch-target padding, ceil(1.5 x that shadow size)); the touch-target padding is (48dp - button size) / 2 while ensureMinTouchTargetSize is on.
+     * Defaults of the Material 3 FAB style: elevation 6dp, pressedTranslationZ 0dp.
+     */
+    private fun fabCompatPadding(
+        node: LayoutNode,
+        a: Map<String, Any?>,
+    ): NativeSpec.Insets {
+        if (node.type != "FloatingActionButton" || !flag(a["useCompatPadding"])) return ZERO_INSETS
+        val size = dp(a["fabCustomSize"]).takeIf { it > 0f } ?: when ((a["fabSize"] ?: a["size"])?.toString()?.trim()?.lowercase()) {
+            "mini" -> 40f
+            "large" -> 96f
+            else -> 56f
+        }
+        val ensure = a["ensureMinTouchTargetSize"]?.toString()?.trim()?.lowercase() != "false"
+        val touch = if (ensure) maxOf(((48f - size) / 2f).toInt().toFloat(), 0f) else 0f
+        val shadow = (if (a["elevation"] != null) dp(a["elevation"]) else 6f) + dp(a["pressedTranslationZ"])
+        val h = maxOf(touch, kotlin.math.ceil(shadow))
+        val v = maxOf(touch, kotlin.math.ceil(shadow * 1.5f))
         return NativeSpec.Insets(left = h, top = v, right = h, bottom = v, start = 0f, end = 0f)
     }
 
@@ -1341,7 +1364,8 @@ public object NativeMapper {
                     iconName = (a["src"] ?: a["srcCompat"] ?: a["icon"])?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty(),
                     sizeKind = (a["fabSize"] ?: a["size"])?.toString()?.trim()?.lowercase().orEmpty(),
                     customSizeDp = if (a["fabCustomSize"] == null) -1f else dp(a["fabCustomSize"]),
-                    ensureMinTouchTarget = a["ensureMinTouchTargetSize"]?.toString()?.trim()?.lowercase() != "false",
+                    // With useCompatPadding the inset already carries the touch target (see fabCompatPadding), so the button must not add its own.
+                    ensureMinTouchTarget = a["ensureMinTouchTargetSize"]?.toString()?.trim()?.lowercase() != "false" && !flag(a["useCompatPadding"]),
                 )
             "ViewPager2", "ViewPager" ->
                 NativeSpec.Pager(
