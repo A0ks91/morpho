@@ -128,6 +128,53 @@ private fun RenderProgressBody(
     val main = t["indicator"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
     if (spec.indeterminate) {
         androidx.compose.material3.CircularProgressIndicator(modifier = if (spec.indicatorSizeDp > 0f) modifier.size(spec.indicatorSizeDp.dp) else modifier, color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
+    } else if (spec.trackInnerCornerRadiusDp >= 0f && spec.secondaryFraction < 0f) {
+        // trackInnerCornerRadius: Compose's indicator exposes no junction corner, so the bar is drawn by hand -
+        // outer ends fully rounded, the corners where the active bar meets the track take this radius, and the
+        // gap between the parts matches what Compose's own indicator leaves.
+        val track = t["track"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+        val f = spec.fraction.coerceIn(0f, 1f)
+        androidx.compose.foundation.Canvas(modifier.fillMaxWidth().height(4.dp)) {
+            val hPx = size.height
+            val wPx = size.width
+            val outer = hPx / 2f
+            val inner = spec.trackInnerCornerRadiusDp.dp.toPx().coerceIn(0f, outer)
+            val gap = if (f > 0f && f < 1f) 4.dp.toPx() else 0f
+            val activeEnd = f * wPx - gap / 2f
+            val trackStart = f * wPx + gap / 2f
+            if (activeEnd > 0f) {
+                drawPath(
+                    androidx.compose.ui.graphics.Path().apply {
+                        addRoundRect(
+                            androidx.compose.ui.geometry.RoundRect(
+                                androidx.compose.ui.geometry.Rect(0f, 0f, activeEnd, hPx),
+                                topLeft = androidx.compose.ui.geometry.CornerRadius(outer),
+                                bottomLeft = androidx.compose.ui.geometry.CornerRadius(outer),
+                                topRight = androidx.compose.ui.geometry.CornerRadius(if (f >= 1f) outer else inner),
+                                bottomRight = androidx.compose.ui.geometry.CornerRadius(if (f >= 1f) outer else inner),
+                            )
+                        )
+                    },
+                    main,
+                )
+            }
+            if (trackStart < wPx) {
+                drawPath(
+                    androidx.compose.ui.graphics.Path().apply {
+                        addRoundRect(
+                            androidx.compose.ui.geometry.RoundRect(
+                                androidx.compose.ui.geometry.Rect(trackStart, 0f, wPx, hPx),
+                                topLeft = androidx.compose.ui.geometry.CornerRadius(if (f <= 0f) outer else inner),
+                                bottomLeft = androidx.compose.ui.geometry.CornerRadius(if (f <= 0f) outer else inner),
+                                topRight = androidx.compose.ui.geometry.CornerRadius(outer),
+                                bottomRight = androidx.compose.ui.geometry.CornerRadius(outer),
+                            )
+                        )
+                    },
+                    track,
+                )
+            }
+        }
     } else if (spec.secondaryFraction >= 0f) {
         // Material's secondaryProgress: a second bar under the main one. Compose has one bar, so two are stacked.
         val track = t["track"] ?: androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant

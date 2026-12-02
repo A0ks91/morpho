@@ -937,6 +937,8 @@ public sealed interface NativeSpec {
         val indicatorSizeDp: Float = 0f,
         /** `indicatorDirection` right_to_left (linear) or counterclockwise (circular): the indicator runs the other way. */
         val reverse: Boolean = false,
+        /** `trackInnerCornerRadius`: the corner radius where the active bar meets the track; -1 = unset (Compose's own drawing). */
+        val trackInnerCornerRadiusDp: Float = -1f,
     ) : NativeSpec {
         override val paddingDp: Float = 0f
     }

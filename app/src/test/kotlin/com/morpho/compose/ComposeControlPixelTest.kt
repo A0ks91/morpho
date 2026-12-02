@@ -73,6 +73,16 @@ class ComposeControlPixelTest {
         assertEquals("top_end corner stays card colour", AColor.GREEN, b.getPixel(84, 16))
     }
 
+    @Test fun trackInnerCornerRadiusZeroSquaresTheProgressJunction() {
+        // 50% progress, 100dp wide: the active bar runs to x=48 (4dp gap), the track from x=52. With the junction
+        // corner squared (0dp) the top row just before the gap is filled; a rounded junction would cut that pixel.
+        show("""{"type":"LinearProgressIndicator","attributes":{"progress":"50","trackInnerCornerRadius":"0dp","indicatorColor":"#FF0000","trackColor":"#0000FF"},"layoutParams":{"width":"100dp","height":"4dp"}}""")
+        val b = bitmap()
+        assertEquals("active bar mid-height", AColor.RED, b.getPixel(20, 2))
+        assertEquals("track right of the gap", AColor.BLUE, b.getPixel(90, 2))
+        assertEquals("squared junction fills the top row up to the gap", AColor.RED, b.getPixel(47, 0))
+    }
+
     @Test fun uncheckedCardDrawsNoCheckedIcon() {
         show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#00FF00","cardCheckable":"true","checked":"false","checkedIcon":"@drawable/morpho_test_square","checkedIconTint":"#FF0000","checkedIconMargin":"4dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
         val b = bitmap()

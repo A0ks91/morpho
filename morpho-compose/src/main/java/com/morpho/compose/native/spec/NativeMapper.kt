@@ -985,6 +985,7 @@ public object NativeMapper {
                     gone = (a["visibility"] as? String)?.lowercase() == "gone",
                     indicatorSizeDp = dp(a["indicatorSize"]).coerceAtLeast(0f),
                     reverse = a["indicatorDirection"]?.toString()?.trim()?.lowercase() in setOf("right_to_left", "counterclockwise", "2", "3"),
+                    trackInnerCornerRadiusDp = if (a["trackInnerCornerRadius"] == null) -1f else dp(a["trackInnerCornerRadius"]),
                     secondaryFraction = if (a["secondaryProgress"] == null) -1f else (dp(a["secondaryProgress"]) / max).coerceIn(0f, 1f),
                     tints = tints(a, "indicatorColor" to "indicator", "progressTint" to "indicator", "indeterminateTint" to "indicator", "trackColor" to "track", "progressBackgroundColor" to "track", "secondaryProgressTint" to "secondary"),
                 )
