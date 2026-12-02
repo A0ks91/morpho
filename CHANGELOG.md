@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- NavigationRailView expanded state (wide rail, labels beside icons) and expandedItemMinHeight.
 - NavigationRailView collapsedItemMinHeight.
 - FrameLayout measureAllChildren keeps a gone child in the frame size.
 - descendantFocusability blocksDescendants keeps focus out of a view's children.

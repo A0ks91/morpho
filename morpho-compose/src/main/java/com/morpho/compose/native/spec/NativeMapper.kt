@@ -1023,8 +1023,15 @@ public object NativeMapper {
                         mapOf("text" to "itemTextAppearance", "active" to "itemTextAppearanceActive", "inactive" to "itemTextAppearanceInactive")
                             .mapNotNull { (role, attr) -> a[attr]?.toString()?.takeIf { it.isNotBlank() }?.let { role to it } }.toMap(),
                     itemIconSizeDp = dp(a["itemIconSize"]),
-                    // NavigationRailView.setCollapsedItemMinHeight wins over itemMinHeight while the rail is collapsed, the only state drawn here.
-                    itemMinHeightDp = if (node.type == "NavigationRailView" && a["collapsedItemMinHeight"] != null) dp(a["collapsedItemMinHeight"]) else dp(a["itemMinHeight"]),
+                    // NavigationRailView picks collapsedItemMinHeight or expandedItemMinHeight by state, each falling back to itemMinHeight (vendor constructor).
+                    itemMinHeightDp =
+                        if (node.type == "NavigationRailView") {
+                            val key = if (a["expanded"]?.toString() == "true") "expandedItemMinHeight" else "collapsedItemMinHeight"
+                            if (a[key] != null) dp(a[key]) else dp(a["itemMinHeight"])
+                        } else {
+                            dp(a["itemMinHeight"])
+                        },
+                    expandedRail = node.type == "NavigationRailView" && a["expanded"]?.toString() == "true",
                     headerLayout = a["headerLayout"]?.toString().orEmpty(),
                     indicatorStyle = a["itemActiveIndicatorStyle"]?.toString().orEmpty(),
                     itemPaddingDp = insets4(a, "itemHorizontalPadding", "itemPaddingTop", "itemHorizontalPadding", "itemPaddingBottom", null, null).let {

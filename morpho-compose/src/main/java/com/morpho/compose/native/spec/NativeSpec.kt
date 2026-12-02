@@ -677,6 +677,8 @@ public sealed interface NativeSpec {
         /** `itemIconSize` and `itemMinHeight` in dp; 0 = Material's default. */
         val itemIconSizeDp: Float = 0f,
         val itemMinHeightDp: Float = 0f,
+        /** NavigationRailView `expanded`: the wide rail with the labels beside the icons. */
+        val expandedRail: Boolean = false,
         /** NavigationView `headerLayout` (`@layout/...`), drawn above the items of a drawer. */
         val headerLayout: String = "",
         /** `itemActiveIndicatorStyle` (`@style/...`, its `android:color` paints the selected item's indicator). */

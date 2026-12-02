@@ -2152,6 +2152,9 @@ internal fun RenderRail(
                         selectedTextColor = t["text"] ?: un, unselectedTextColor = t["text"] ?: un,
                         indicatorColor = indicatorColor,
                     )
+                if (spec.expandedRail) {
+                    ExpandedRail(entries.size, selected, modifier, minH, t["icon"] ?: un, t["text"] ?: un, { iconOf(it) }, { labelOf(it) }, pick)
+                } else
                 androidx.compose.material3.NavigationRail(modifier) {
                     if (spec.menuGravity == "center" || spec.menuGravity == "bottom") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                     entries.indices.forEach { i ->
@@ -2518,3 +2521,39 @@ internal fun RenderDivider(
     )
 }
 
+
+
+/** NavigationRailView `expanded`: the wide rail, items with the label beside the icon (Material 1.14 expanded state). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ExpandedRail(
+    count: Int,
+    selected: Int,
+    modifier: Modifier,
+    itemModifier: Modifier,
+    iconTint: androidx.compose.ui.graphics.Color,
+    textTint: androidx.compose.ui.graphics.Color,
+    icon: @Composable (Int) -> Unit,
+    label: @Composable (Int) -> Unit,
+    pick: (Int) -> Unit,
+) {
+    val state = androidx.compose.material3.rememberWideNavigationRailState(androidx.compose.material3.WideNavigationRailValue.Expanded)
+    val colors =
+        androidx.compose.material3.WideNavigationRailItemDefaults.colors(
+            selectedIconColor = iconTint, unselectedIconColor = iconTint,
+            selectedTextColorTopIconPosition = textTint, selectedTextColorStartIconPosition = textTint, unselectedTextColor = textTint,
+        )
+    androidx.compose.material3.WideNavigationRail(modifier = modifier, state = state) {
+        (0 until count).forEach { i ->
+            androidx.compose.material3.WideNavigationRailItem(
+                railExpanded = true,
+                modifier = itemModifier.testTag("nav-item-$i"),
+                colors = colors,
+                selected = i == selected,
+                onClick = { pick(i) },
+                icon = { icon(i) },
+                label = { label(i) },
+            )
+        }
+    }
+}

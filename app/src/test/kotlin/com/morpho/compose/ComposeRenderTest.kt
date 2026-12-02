@@ -662,6 +662,24 @@ class ComposeRenderTest {
 
     @Test fun withoutMeasureAllChildrenAGoneChildTakesNoRoom() { assertTrue(afterFrameLeft(false) < 100f) }
 
+    private fun railLabelBounds(expanded: Boolean): androidx.compose.ui.geometry.Rect {
+        val json = """{"type":"NavigationRailView","attributes":{"menuItems":"Home,Search","expanded":"$expanded"},"layoutParams":{"width":"wrap_content","height":"match_parent"}}"""
+        show(json)
+        return rule.onAllNodesWithText("Home", useUnmergedTree = true)[0].getBoundsInRoot().let {
+            androidx.compose.ui.geometry.Rect(it.left.value, it.top.value, it.right.value, it.bottom.value)
+        }
+    }
+
+    @Test fun expandedRailPutsTheLabelBesideTheIcon() {
+        val b = railLabelBounds(true)
+        assertTrue("expanded label bounds $b", b.left >= 50f)
+    }
+
+    @Test fun collapsedRailPutsTheLabelUnderTheIcon() {
+        val b = railLabelBounds(false)
+        assertTrue("collapsed label bounds $b", b.left < 50f)
+    }
+
     @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
         // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
         val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"100dp"},"layoutParams":{"width":"match_parent","height":"300dp"},
