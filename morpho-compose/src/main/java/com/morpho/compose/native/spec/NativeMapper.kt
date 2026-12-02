@@ -805,6 +805,7 @@ public object NativeMapper {
                     autoComplete = node.type.contains("AutoComplete"),
                     suggestionsId = node.id.orEmpty(),
                     completionThreshold = if (a["completionThreshold"] == null) 2 else dp(a["completionThreshold"]).toInt().coerceAtLeast(1),
+                    completionHint = if (node.type.contains("AutoComplete")) a["completionHint"]?.toString().orEmpty() else "",
                     dropDownHorizontalOffsetDp = dp(a["dropDownHorizontalOffset"]),
                     dropDownVerticalOffsetDp = dp(a["dropDownVerticalOffset"]),
                     multiToken = node.type.contains("MultiAutoComplete"),

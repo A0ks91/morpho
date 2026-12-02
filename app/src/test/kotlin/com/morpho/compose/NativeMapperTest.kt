@@ -290,6 +290,13 @@ class NativeMapperTest {
         assertTrue(!off.itemAnimator)
     }
 
+    @Test fun completionHintIsMapped() {
+        val f = map("{\"type\":\"AutoCompleteTextView\",\"attributes\":{\"completionHint\":\"Pick one\"}}") as NativeSpec.TextField
+        assertEquals("Pick one", f.completionHint)
+        val plain = map("{\"type\":\"EditText\",\"attributes\":{\"completionHint\":\"Pick one\"}}") as NativeSpec.TextField
+        assertEquals("not an AutoComplete attr", "", plain.completionHint)
+    }
+
     @Test fun cardCheckedIconAttrsAreMapped() {
         val card = map("{\"type\":\"MaterialCardView\",\"attributes\":{\"cardCheckable\":\"true\",\"checkedIcon\":\"@drawable/morpho_test_square\",\"checkedIconTint\":\"#FF0000\",\"checkedIconSize\":\"18dp\",\"checkedIconMargin\":\"6dp\",\"checkedIconGravity\":\"bottom_start\"}}") as NativeSpec.Styled
         val st = card.style

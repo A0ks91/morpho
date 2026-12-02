@@ -363,6 +363,17 @@ class ComposeRenderTest {
         assertEquals("popup closes after a pick", 0, popup())
     }
 
+    @Test fun autoCompleteShowsTheCompletionHintUnderTheSuggestions() {
+        show("""{"type":"AutoCompleteTextView","attributes":{"entries":"Cairo,Casablanca","completionThreshold":"1","completionHint":"Pick a city"}}""")
+        rule.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput("C")
+        rule.waitForIdle()
+        rule.onNodeWithText("Cairo").assertExists()
+        rule.onNodeWithText("Pick a city").assertExists()
+        rule.onNodeWithText("Cairo").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Pick a city").assertDoesNotExist()
+    }
+
     @Test fun autoCompleteReadsAnArrayReference() {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val node = com.morpho.core.parser.MoshiStreamingParser().parse("""{"version":1,"root":{"type":"AutoCompleteTextView","attributes":{"simpleItems":"@array/morpho_test_cities"}}}""".byteInputStream())

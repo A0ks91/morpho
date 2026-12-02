@@ -450,6 +450,15 @@ internal fun RenderTextField(
                     },
                 )
             }
+            // AutoCompleteTextView's completionHint sits at the bottom of the popup and is not clickable.
+            if (spec.completionHint.isNotEmpty()) {
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(spec.completionHint, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant) },
+                    enabled = false,
+                    modifier = Modifier.testTag("autocomplete-completion-hint"),
+                    onClick = {},
+                )
+            }
         }
     }
 }

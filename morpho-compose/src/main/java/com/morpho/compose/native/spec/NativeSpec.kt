@@ -351,6 +351,8 @@ public sealed interface NativeSpec {
         val suggestions: List<String> = emptyList(),
         /** `completionThreshold`: characters typed before the suggestions show (Android's default is 2). */
         val completionThreshold: Int = 2,
+        /** `completionHint`: a hint row at the bottom of the suggestion popup. */
+        val completionHint: String = "",
         /** `dropDownHorizontalOffset` / `dropDownVerticalOffset` in dp; shift the suggestion popup from the field. */
         val dropDownHorizontalOffsetDp: Float = 0f,
         val dropDownVerticalOffsetDp: Float = 0f,
