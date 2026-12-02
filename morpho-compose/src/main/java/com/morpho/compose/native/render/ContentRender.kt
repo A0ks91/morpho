@@ -394,6 +394,26 @@ internal fun RenderAppBar(
                     logoMod,
                 )
             }
+            // Vendor BottomAppBar.getActionMenuViewTranslationX: the menu moves to the start (right after the navigation icon)
+            // when menuAlignmentMode is start, or when the FAB is end-aligned; otherwise it stays at the end.
+            val menuAtStart = spec.bottom && (spec.menuAlignment == "start" || spec.fabAlignment == "end")
+            @Composable
+            fun menuItems() {
+                spec.items.forEach { item ->
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            if (item in spec.actionViewItems) {
+                                expanded = item
+                                spec.action?.let { a -> onAction("$a:$item:expand") }
+                            } else {
+                                spec.action?.let { a -> onAction("$a:$item") }
+                            }
+                        },
+                        modifier = Modifier.testTag("appbar-item-$item"),
+                    ) { Text(item) }
+                }
+            }
+            if (menuAtStart) menuItems()
             Column(
                 Modifier.weight(1f).padding(start = v(tm.start, 0f), end = v(tm.end, 0f), top = v(tm.top, 0f), bottom = v(tm.bottom, 0f)),
                 horizontalAlignment = if (spec.titleCentered) androidx.compose.ui.Alignment.CenterHorizontally else androidx.compose.ui.Alignment.Start,
@@ -412,19 +432,7 @@ internal fun RenderAppBar(
                     )
                 }
             }
-            spec.items.forEach { item ->
-                androidx.compose.material3.TextButton(
-                    onClick = {
-                        if (item in spec.actionViewItems) {
-                            expanded = item
-                            spec.action?.let { a -> onAction("$a:$item:expand") }
-                        } else {
-                            spec.action?.let { a -> onAction("$a:$item") }
-                        }
-                    },
-                    modifier = Modifier.testTag("appbar-item-$item"),
-                ) { Text(item) }
-            }
+            if (!menuAtStart) menuItems()
         }
     }
 }

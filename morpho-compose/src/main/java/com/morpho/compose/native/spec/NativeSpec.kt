@@ -983,6 +983,8 @@ public sealed interface NativeSpec {
         val contentInsetDp: Insets4 = Insets4(),
         /** BottomAppBar `fabAlignmentMode`: "center", "end" or empty (no cradle). */
         val fabAlignment: String = "",
+        /** BottomAppBar `menuAlignmentMode`: "auto" (default) or "start". */
+        val menuAlignment: String = "auto",
         val fabEndMarginDp: Float = -1f,
         val fabCradleMarginDp: Float = -1f,
         val fabCradleVerticalOffsetDp: Float = 0f,

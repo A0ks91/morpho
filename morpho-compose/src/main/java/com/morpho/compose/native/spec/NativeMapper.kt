@@ -1054,6 +1054,7 @@ public object NativeMapper {
                     titleMaxLines = dp(a["titleMaxLines"]).toInt().coerceAtLeast(0),
                     subtitleCentered = flag("subtitleCentered"),
                     fabAlignment = if (node.type == "BottomAppBar") a["fabAlignmentMode"]?.toString()?.trim()?.lowercase()?.let { if (it == "1" || it == "end") "end" else if (it == "0" || it == "center") "center" else "" }.orEmpty() else "",
+                    menuAlignment = if (a["menuAlignmentMode"]?.toString()?.trim()?.lowercase().let { it == "1" || it == "start" }) "start" else "auto",
                     fabEndMarginDp = if (a["fabAlignmentModeEndMargin"] == null) -1f else dp(a["fabAlignmentModeEndMargin"]),
                     fabCradleMarginDp = if (a["fabCradleMargin"] == null) -1f else dp(a["fabCradleMargin"]),
                     fabCradleVerticalOffsetDp = if (a["fabCradleVerticalOffset"] == null) 0f else dp(a["fabCradleVerticalOffset"]),

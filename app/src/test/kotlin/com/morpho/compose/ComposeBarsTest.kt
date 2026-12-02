@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.morpho.compose.nativeui.NativeSpec
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.Modifier
 import com.morpho.compose.nativeui.MorphoNative
 import com.morpho.compose.nativeui.NativeMapper
@@ -34,6 +35,28 @@ class ComposeBarsTest {
         val json = """{"version":1,"root":{"type":"MaterialToolbar","attributes":{$attrs},"interaction":{"onMenuItemClick":{"action":"menu"}}}}"""
         val spec = NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()))
         rule.setContent { MorphoNative(spec, Modifier) { clicks += it } }
+    }
+
+    private fun bottomBarMenuX(attrs: String): Float {
+        val json = """{"version":1,"root":{"type":"BottomAppBar","attributes":{"title":"Title","menuItems":"Go"$attrs}}}"""
+        val spec = NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()))
+        rule.setContent { MorphoNative(spec, Modifier) { } }
+        return rule.onNodeWithTag("appbar-item-Go").fetchSemanticsNode().positionInRoot.x
+    }
+
+    @Test fun bottomAppBarMenuStaysAtTheEndByDefault() {
+        val x = bottomBarMenuX("")
+        assert(x > 100f) { "menu at the end: $x" }
+    }
+
+    @Test fun bottomAppBarMenuAlignmentStartMovesTheMenuToTheStart() {
+        val x = bottomBarMenuX(""","menuAlignmentMode":"start"""")
+        assert(x < 40f) { "menu right after the start padding: $x" }
+    }
+
+    @Test fun bottomAppBarMenuFollowsAnEndAlignedFab() {
+        val x = bottomBarMenuX(""","fabAlignmentMode":"end"""")
+        assert(x < 40f) { "menu moved to the start: $x" }
     }
 
     @Test fun actionViewExpandsAndTheCollapseButtonCarriesItsIconAndDescription() {

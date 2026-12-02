@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- BottomAppBar: `menuAlignmentMode` (auto, start) moves the menu to the start, and an end-aligned FAB does the same like Material
 - Compose: the circular progress ring's show/hide animation now holds the vendor edge (inner edge for show outward and hide inward, outer edge for show inward and hide outward) instead of scaling about its centre
 - Compose: `strokeTint` paints the stroke from a colour or a state map's default entry.
 - CircularProgressIndicator: `indicatorInset` adds the gap between the ring and the view edge
