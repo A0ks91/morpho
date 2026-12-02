@@ -290,6 +290,13 @@ class NativeMapperTest {
         assertTrue(!off.itemAnimator)
     }
 
+    @Test fun cacheLayerIsMapped() {
+        val st = (map("{\"type\":\"FrameLayout\",\"attributes\":{\"cacheLayer\":\"true\"}}") as NativeSpec.Styled).style
+        assertTrue(st.cacheLayer)
+        val plain = map("{\"type\":\"FrameLayout\"}")
+        assertFalse(plain is NativeSpec.Styled && plain.style.cacheLayer)
+    }
+
     @Test fun sliderCenteredIsMappedAndDefaultsToTheMidpoint() {
         val s = map("{\"type\":\"Slider\",\"attributes\":{\"valueFrom\":0,\"valueTo\":100,\"centered\":\"true\"}}") as NativeSpec.Slider
         assertTrue(s.look.centered)

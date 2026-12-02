@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
@@ -69,6 +70,8 @@ internal fun RenderStyled(
         "noHideDescendants" -> sm = sm.clearAndSetSemantics { hideFromAccessibility() }
     }
     if (st.keepScreenOn) sm = sm.keepScreenOn()
+    // cacheLayer: the XML side draws the view into a RenderNode hardware layer; Compose's offscreen compositing strategy does the same caching.
+    if (st.cacheLayer) sm = sm.graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
     if (st.tag.isNotEmpty()) sm = sm.testTag(st.tag)
     if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
     if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
