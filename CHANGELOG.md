@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Slider: a floating value label near the top of the window moves down to stay fully visible instead of being clipped
 - NavigationView: submenus draw a separator and a subheader row like Material, with `subheaderInsetStart`/`subheaderInsetEnd` and `dividerInsetStart`/`dividerInsetEnd` (28dp default); plain item groups get separators
 - Slider value label scales and fades in over 83ms and out over 117ms like Material
 - Slider: the value label (`labelBehavior` floating, withinBounds, gone, visible) is drawn like Material's tooltip: a 32dp pill above the thumb showing the value, while pressed or always

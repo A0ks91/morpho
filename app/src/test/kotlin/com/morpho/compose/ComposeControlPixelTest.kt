@@ -13,6 +13,7 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.down
 import androidx.compose.ui.unit.dp
@@ -156,6 +157,16 @@ class ComposeControlPixelTest {
         val after = bitmap().getPixel(100, 14)
         assertNotEquals("mid fade is neither empty nor final", mid, after)
         assertNotEquals("the label pill draws over the reserved strip once pressed", before, after)
+    }
+
+    @Test fun sliderFloatingLabelStaysInsideTheWindowAtTheTopEdge() {
+        // A floating slider at the very top: the label's natural spot is above the window; it is moved down to the window's top edge.
+        rule.mainClock.autoAdvance = false
+        show(sliderJson(""), 300)
+        rule.onRoot().performTouchInput { down(center) }
+        rule.mainClock.advanceTimeBy(200)
+        val top = rule.onNodeWithTag("slider-label", useUnmergedTree = true).getBoundsInRoot().top.value
+        assertTrue("label top at or below the window top: $top", top >= -0.5f)
     }
 
     @Test fun sliderLabelBehaviorGoneDrawsNoLabel() {

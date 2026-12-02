@@ -1,5 +1,7 @@
 package com.morpho.compose.nativeui
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import android.annotation.SuppressLint
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -1148,6 +1150,9 @@ internal fun RenderSlider(
     }
     var shown by remember(spec) { mutableFloatStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
     var pressed by remember { mutableStateOf(false) }
+    // Where the slider's top edge sits in the window: a floating label that would leave the window is moved down to its top edge
+    // (Material's overlay clips there; here the pill stays fully visible).
+    var topInWindow by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     val always = spec.labelBehavior == "visible"
     val reserve = always || spec.labelBehavior == "withinBounds"
     val d = androidx.compose.ui.platform.LocalDensity.current
@@ -1177,7 +1182,7 @@ internal fun RenderSlider(
             }
         },
         modifier =
-            modifier.pointerInput(Unit) {
+            modifier.onGloballyPositioned { topInWindow = it.positionInWindow().y }.pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) pressed = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.any { it.pressed }
                 }
@@ -1196,7 +1201,7 @@ internal fun RenderSlider(
         val labelBottom = trackCenter - (4 * d.density + thumbH / 2f)
         layout(slider.width, slider.height + labelSpace) {
             slider.place(0, labelSpace)
-            if (labelShow > 0f) label.place((thumbCenterX - label.width / 2f).roundToInt(), (labelBottom - label.height).roundToInt())
+            if (labelShow > 0f) label.place((thumbCenterX - label.width / 2f).roundToInt(), maxOf(labelBottom - label.height, if (topInWindow == Float.MAX_VALUE) -Float.MAX_VALUE else -topInWindow).roundToInt())
         }
     }
 }
