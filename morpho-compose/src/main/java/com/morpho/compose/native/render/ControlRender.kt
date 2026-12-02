@@ -1154,12 +1154,23 @@ internal fun RenderSlider(
     // Vendor TooltipDrawable (Widget.Material3.Slider.Label): at least 28dp wide and 32dp high, 4dp text padding on each side,
     // a full-corner pill in colorSurfaceInverse with colorOnSurfaceInverse text; BaseSlider.formatValue prints whole values
     // without decimals and the rest with two.
+    // BaseSlider label animation: it scales and fades in over 83ms and out over 117ms, scaling about (0.5, 1.2) of the pill.
+    val labelShow by androidx.compose.animation.core.animateFloatAsState(
+        if (always || pressed) 1f else 0f,
+        androidx.compose.animation.core.tween(if (always || pressed) 83 else 117, easing = androidx.compose.animation.core.LinearOutSlowInEasing),
+        label = "sliderLabel",
+    )
     val labelText = if (shown.toInt().toFloat() == shown) "%.0f".format(shown) else "%.2f".format(shown)
     androidx.compose.ui.layout.Layout(
         content = {
             RenderSliderCore(spec, Modifier, onAction, onValue = { shown = it })
             Box(
-                Modifier.testTag("slider-label").defaultMinSize(28.dp, 32.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface, androidx.compose.foundation.shape.CircleShape).padding(horizontal = 4.dp),
+                Modifier.testTag("slider-label").graphicsLayer {
+                    scaleX = labelShow
+                    scaleY = labelShow
+                    alpha = labelShow
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1.2f)
+                }.defaultMinSize(28.dp, 32.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface, androidx.compose.foundation.shape.CircleShape).padding(horizontal = 4.dp),
                 contentAlignment = androidx.compose.ui.Alignment.Center,
             ) {
                 androidx.compose.material3.Text(labelText, color = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface, fontSize = 12.sp)
@@ -1185,7 +1196,7 @@ internal fun RenderSlider(
         val labelBottom = trackCenter - (4 * d.density + thumbH / 2f)
         layout(slider.width, slider.height + labelSpace) {
             slider.place(0, labelSpace)
-            if (always || pressed) label.place((thumbCenterX - label.width / 2f).roundToInt(), (labelBottom - label.height).roundToInt())
+            if (labelShow > 0f) label.place((thumbCenterX - label.width / 2f).roundToInt(), (labelBottom - label.height).roundToInt())
         }
     }
 }

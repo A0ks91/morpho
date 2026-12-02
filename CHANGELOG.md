@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Slider value label scales and fades in over 83ms and out over 117ms like Material
 - Slider: the value label (`labelBehavior` floating, withinBounds, gone, visible) is drawn like Material's tooltip: a 32dp pill above the thumb showing the value, while pressed or always
 - BottomAppBar: `menuAlignmentMode` (auto, start) moves the menu to the start, and an end-aligned FAB does the same like Material
 - Compose: the circular progress ring's show/hide animation now holds the vendor edge (inner edge for show outward and hide inward, outer edge for show inward and hide outward) instead of scaling about its centre

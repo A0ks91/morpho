@@ -150,8 +150,11 @@ class ComposeControlPixelTest {
         val before = bitmap().getPixel(100, 14)
         rule.onNodeWithTag("slider-label", useUnmergedTree = true).assertExists()
         rule.onNodeWithTag("slider-label", useUnmergedTree = true).performTouchInput { down(center) }
+        rule.mainClock.advanceTimeBy(40)
+        val mid = bitmap().getPixel(100, 14)
         rule.mainClock.advanceTimeBy(100)
         val after = bitmap().getPixel(100, 14)
+        assertNotEquals("mid fade is neither empty nor final", mid, after)
         assertNotEquals("the label pill draws over the reserved strip once pressed", before, after)
     }
 
