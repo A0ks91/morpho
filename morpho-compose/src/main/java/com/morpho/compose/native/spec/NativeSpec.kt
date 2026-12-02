@@ -267,6 +267,8 @@ public sealed interface NativeSpec {
         val fillViewport: Boolean = false,
         /** `android:clipToPadding` (default true): false lets the padding scroll away with the content instead of holding it fixed at the edges. */
         val clipToPadding: Boolean = true,
+        /** `onScrollChanged`: runs with `:0,<scrollY>` (px) each time the scroll position changes. */
+        val scrollAction: String? = null,
     ) : NativeSpec
 
     public data class Text(
@@ -978,6 +980,8 @@ public sealed interface NativeSpec {
         val fillViewport: Boolean = false,
         /** `android:clipToPadding` (default true): false lets the padding scroll away with the content instead of holding it fixed at the edges. */
         val clipToPadding: Boolean = true,
+        /** `onScrollChanged`: runs with `:<scrollX>,0` (px) each time the scroll position changes. */
+        val scrollAction: String? = null,
     ) : NativeSpec
 
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */

@@ -3,6 +3,7 @@ package com.morpho.compose
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithTag
@@ -1163,6 +1164,37 @@ class NativeTintsPixelTest {
     private val collapseJson = """{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"60dp"}},{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]},
         {"type":"AppBarLayout","layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[{"type":"CollapsingToolbarLayout","attributes":{"title":"Big","contentScrim":"#FF0000","collapsedTitleTextSize":"20sp","expandedTitleTextSize":"34sp"},"layoutParams":{"width":"match_parent","height":"200dp"}}]}]}"""
+
+    @Test fun scrollChangedReportsTheScrollY() {
+        val actions = mutableListOf<String>()
+        val json = """{"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"interaction":{"onScrollChanged":{"action":"scr"}},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"60dp"}},{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]}"""
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        assertTrue("no event before any scroll: $actions", actions.isEmpty())
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("$actions", actions.any { it.startsWith("scr:0,") && it.removePrefix("scr:0,").toInt() > 0 })
+    }
+
+    @Test fun scrollChangedReportsTheScrollX() {
+        val actions = mutableListOf<String>()
+        val json = """{"type":"HorizontalScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"interaction":{"onScrollChanged":{"action":"scr"}},"children":[{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"children":[{"type":"Space","attributes":{"width":"60dp","height":"10dp"}},{"type":"Space","attributes":{"width":"1500dp","height":"10dp"}}]}]}"""
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onRoot().performTouchInput { swipeLeft(startX = right - 10f, endX = left + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("$actions", actions.any { it.startsWith("scr:") && it.endsWith(",0") && it.removePrefix("scr:").removeSuffix(",0").toInt() > 0 })
+    }
+
+    @Test fun aScrollViewThatCannotScrollStaysQuiet() {
+        val actions = mutableListOf<String>()
+        val json = """{"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"interaction":{"onScrollChanged":{"action":"scr"}},"children":[{"type":"Space","attributes":{"width":"10dp","height":"60dp"}}]}"""
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())), Modifier) { actions += it } } }
+        rule.waitForIdle()
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        assertTrue("$actions", actions.isEmpty())
+    }
 
     @Test fun scrollingCollapsesTheToolbarAndShowsTheScrim() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":$collapseJson}""".byteInputStream())

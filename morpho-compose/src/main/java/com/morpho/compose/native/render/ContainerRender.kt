@@ -542,6 +542,20 @@ private fun RenderHScrollBody(
     sb: NativeSpec.Scrollbars,
 ) {
     var viewportW by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // onScrollChanged: fire with the new scrollX once it actually moves (the initial emission is not a change).
+    if (spec.scrollAction != null) {
+        val a = spec.scrollAction
+        androidx.compose.runtime.LaunchedEffect(st) {
+            var last = -1
+            androidx.compose.runtime.snapshotFlow { st.value }.collect { v ->
+                if (v != last) {
+                    val moved = last >= 0
+                    last = v
+                    if (moved) onAction("$a:$v,0")
+                }
+            }
+        }
+    }
     Box(
         modifier.then(if (sb.inset && sb.horizontalEnabled) Modifier.padding(bottom = 4.dp) else Modifier)
             .onSizeChanged { viewportW = it.width }
@@ -872,6 +886,20 @@ private fun RenderScrollBody(
     sb: NativeSpec.Scrollbars,
 ) {
     var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // onScrollChanged: fire with the new scrollY once it actually moves (the initial emission is not a change).
+    if (spec.scrollAction != null) {
+        val a = spec.scrollAction
+        androidx.compose.runtime.LaunchedEffect(st) {
+            var last = -1
+            androidx.compose.runtime.snapshotFlow { st.value }.collect { v ->
+                if (v != last) {
+                    val moved = last >= 0
+                    last = v
+                    if (moved) onAction("$a:0,$v")
+                }
+            }
+        }
+    }
     Box(
         modifier.then(if (sb.inset && sb.verticalEnabled) Modifier.padding(end = 4.dp) else Modifier)
             .onSizeChanged { viewportH = it.height }
