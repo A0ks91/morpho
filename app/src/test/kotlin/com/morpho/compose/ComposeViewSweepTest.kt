@@ -24,11 +24,14 @@ class ComposeViewSweepTest {
     private val child = """{"type":"TextView","attributes":{"text":"inside"}}"""
 
     @Test fun containersThatStackContentKeepIt() {
-        for (type in listOf("DrawerLayout", "SwipeRefreshLayout")) {
+        for (type in listOf("DrawerLayout")) {
             val spec = map("""{"type":"$type","children":[$child]}""")
             assertTrue("$type -> $spec", spec is NativeSpec.Box)
             assertEquals("$type keeps its child", 1, (spec as NativeSpec.Box).children.size)
         }
+        val refresh = map("""{"type":"SwipeRefreshLayout","children":[$child]}""")
+        assertTrue("SwipeRefreshLayout -> $refresh", refresh is NativeSpec.Refresh)
+        assertEquals("SwipeRefreshLayout keeps its child", 1, (refresh as NativeSpec.Refresh).children.size)
     }
 
     @Test fun moreLibraryViewsMapToTheirBaseRenderer() {
