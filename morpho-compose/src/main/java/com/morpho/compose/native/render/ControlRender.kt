@@ -2170,7 +2170,7 @@ internal fun RenderRail(
                         indicatorColor = indicatorColor,
                     )
                 if (spec.expandedRail) {
-                    ExpandedRail(entries.size, selected, modifier.widthIn(min = if (spec.expandedMinWidthDp >= 0f) spec.expandedMinWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified, max = if (spec.expandedMaxWidthDp >= 0f) spec.expandedMaxWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified).testTag("nav-rail"), minH, t["icon"] ?: un, t["text"] ?: un, { iconOf(it) }, { labelOf(it) }, pick, breaks, spec.submenuDividers)
+                    ExpandedRail(entries.size, selected, modifier.widthIn(min = if (spec.expandedMinWidthDp >= 0f) spec.expandedMinWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified, max = if (spec.expandedMaxWidthDp >= 0f) spec.expandedMaxWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified).testTag("nav-rail"), minH, t["icon"] ?: un, t["text"] ?: un, indicatorColor, { iconOf(it) }, { labelOf(it) }, pick, breaks, spec.submenuDividers)
                 } else
                 androidx.compose.material3.NavigationRail(modifier) {
                     if (spec.menuGravity == "center" || spec.menuGravity == "bottom") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
@@ -2550,6 +2550,7 @@ private fun ExpandedRail(
     itemModifier: Modifier,
     iconTint: androidx.compose.ui.graphics.Color,
     textTint: androidx.compose.ui.graphics.Color,
+    indicatorColor: androidx.compose.ui.graphics.Color,
     icon: @Composable (Int) -> Unit,
     label: @Composable (Int) -> Unit,
     pick: (Int) -> Unit,
@@ -2561,6 +2562,7 @@ private fun ExpandedRail(
         androidx.compose.material3.WideNavigationRailItemDefaults.colors(
             selectedIconColor = iconTint, unselectedIconColor = iconTint,
             selectedTextColorTopIconPosition = textTint, selectedTextColorStartIconPosition = textTint, unselectedTextColor = textTint,
+            selectedIndicatorColor = indicatorColor,
         )
     androidx.compose.material3.WideNavigationRail(modifier = modifier, state = state) {
         (0 until count).forEach { i ->

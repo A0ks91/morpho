@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- NavigationRailView expanded rail: `itemActiveIndicatorStyle` now paints the selected item indicator there too (it already did in the collapsed rail); icon, text and ripple tints already applied
 - EditText family: `onEditorAction` runs when the keyboard action key is pressed, with Android's action id (`:2` go, `:3` search, `:4` send, `:5` next, `:6` done, `:7` previous)
 - View events: `onContextClick` runs on a secondary-button press (mouse right click, stylus button) and `onGenericMotion` reports a hover move (`:move`) and a wheel or touchpad scroll (`:scroll`)
 - TextView drawableTint and drawableTintMode colour the compound drawables.

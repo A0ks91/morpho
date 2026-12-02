@@ -732,6 +732,11 @@ class NativeTintsPixelTest {
         assertTrue(r.toString(), r.values.all { it })
     }
 
+    @Test fun expandedRailIndicatorStyleColourIsDrawn() {
+        val r = painted("""{"type":"NavigationRailView","attributes":{"menuItems":"A,B","selectedItem":0,"expanded":"true","itemActiveIndicatorStyle":"@style/Widget.MorphoTest.Indicator"}}""", 0xFF0000FF.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
     @Test fun compoundDrawableTintColoursTheDrawable() {
         val r = painted("""{"type":"TextView","attributes":{"text":"x","drawableStart":"@drawable/morpho_test_square","drawableTint":"#FF0000"}}""", 0xFFFF0000.toInt())
         assertTrue(r.toString(), r.values.all { it })
