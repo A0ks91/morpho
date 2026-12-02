@@ -9,6 +9,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
@@ -360,25 +361,50 @@ internal fun RenderItemList(
         }
     }
     // choiceMode (ListView/GridView): single keeps at most one checked row, multiple toggles rows; a checked row
-    // shows the platform-style check mark at its end. multipleModal acts like none: its action-mode selection is
-    // driven by a platform MultiChoiceModeListener, which Morpho has no counterpart for.
+    // shows the platform-style check mark at its end. multipleModal is Morpho's own selection mode: a long press
+    // starts it (checking that row, like the platform's action mode), taps toggle rows, and a top bar with the
+    // count and a Done button leaves it - the platform bar is the window's action mode, so Morpho draws its own.
+    // The checked set is reported through LocalMorphoChoiceChecks after every change (the host-side equivalent of
+    // the platform's getCheckedItemPositions, which is a pull API on the view), and each row tap fires the list's
+    // onItemClick action with the row index, like the platform listener.
     val checkedRows = remember(spec.listId, spec.choiceMode) { androidx.compose.runtime.mutableStateOf(setOf<Int>()) }
+    var modalSelecting by remember(spec.listId, spec.choiceMode) { androidx.compose.runtime.mutableStateOf(false) }
+    val choiceBridge = LocalMorphoChoiceChecks.current
     val rowContent: @Composable (Int, Map<String, Any?>) -> Unit = { i, item ->
-        if (spec.choiceMode != "single" && spec.choiceMode != "multiple") {
+        if (spec.choiceMode != "single" && spec.choiceMode != "multiple" && spec.choiceMode != "multiplemodal") {
             itemContent(item)
         } else {
             val on = i in checkedRows.value
+            val selecting = spec.choiceMode != "multiplemodal" || modalSelecting
             Box(
-                Modifier.clickable {
-                    checkedRows.value =
-                        if (spec.choiceMode == "single") {
-                            if (on) emptySet() else setOf(i)
-                        } else {
-                            if (on) checkedRows.value - i else checkedRows.value + i
+                Modifier.combinedClickable(
+                    onClick = {
+                        spec.action?.let { onAction("$it:$i") }
+                        if (selecting) {
+                            checkedRows.value =
+                                if (spec.choiceMode == "single") {
+                                    if (on) emptySet() else setOf(i)
+                                } else {
+                                    if (on) checkedRows.value - i else checkedRows.value + i
+                                }
+                            choiceBridge?.invoke(spec.listId, checkedRows.value)
                         }
-                }.testTag("choice-row-$i"),
+                    },
+                    onLongClick =
+                        if (spec.choiceMode == "multiplemodal" && !modalSelecting) {
+                            {
+                                modalSelecting = true
+                                checkedRows.value = checkedRows.value + i
+                                choiceBridge?.invoke(spec.listId, checkedRows.value)
+                            }
+                        } else {
+                            null
+                        },
+                ).testTag("choice-row-$i"),
             ) {
                 itemContent(item)
+                // Checked rows stay marked after Done leaves the selection mode, like the platform keeping its
+                // checked items when the action mode finishes; they just cannot change outside it.
                 if (on) androidx.compose.material3.Text("\u2713", Modifier.align(androidx.compose.ui.Alignment.CenterEnd).padding(end = 8.dp).testTag("choice-check-$i"), color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
             }
         }
@@ -387,6 +413,7 @@ internal fun RenderItemList(
     val keyOf = remember(data) { stableItemKeys(data) }
     // clipToPadding=false: the padding is content padding, so it scrolls away with the items.
     val cp = if (!spec.clipToPadding && spec.paddingDp > 0f) androidx.compose.foundation.layout.PaddingValues(spec.paddingDp.dp) else androidx.compose.foundation.layout.PaddingValues()
+    Box {
     when {
         spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
             run {
@@ -452,6 +479,16 @@ internal fun RenderItemList(
                 androidx.compose.foundation.lazy
                 .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars), st, contentPadding = cp) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
             }
+    }
+    if (spec.choiceMode == "multiplemodal" && modalSelecting) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.align(androidx.compose.ui.Alignment.TopCenter).fillMaxWidth().background(androidx.compose.ui.graphics.Color(0xFF323232)).padding(horizontal = 12.dp, vertical = 6.dp).testTag("choice-modal-bar"),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.Text("${'$'}{checkedRows.value.size} selected", Modifier.weight(1f), color = androidx.compose.ui.graphics.Color.White)
+            androidx.compose.material3.Text("Done", Modifier.clickable { modalSelecting = false }.testTag("choice-modal-done"), color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
+        }
+    }
     }
 }
 

@@ -801,8 +801,10 @@ public sealed interface NativeSpec {
         val clipToPadding: Boolean = true,
         /** `android:transcriptMode` (disabled default, normal, alwaysScroll): when items are added, alwaysScroll always pins the list tail; normal pins it only when the tail is already visible. Vertical linear lists only. */
         val transcriptMode: String = "disabled",
-        /** `android:choiceMode`: none (default), single or multiple - taps check rows, a checked row shows the platform-style check mark. multipleModal behaves like none: its action-mode selection needs a platform listener Morpho has no counterpart for. */
+        /** `android:choiceMode`: none (default), single or multiple - taps check rows, a checked row shows the platform-style check mark. multipleModal is Morpho's own selection mode: a long press starts it and a top bar's Done button leaves it. The checked set goes to LocalMorphoChoiceChecks after every change. */
         val choiceMode: String = "none",
+        /** `onItemClick`: each row tap in a choice mode reports the action with the row index (`"a:2"`). */
+        val action: String? = null,
     ) : NativeSpec
 
     public data class WebView(

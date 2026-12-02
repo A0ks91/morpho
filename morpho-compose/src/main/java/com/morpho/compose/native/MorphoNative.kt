@@ -20,6 +20,14 @@ public val LocalMorphoLists: androidx.compose.runtime.ProvidableCompositionLocal
     androidx.compose.runtime.compositionLocalOf { emptyMap() }
 
 /**
+ * Host bridge for a list's `choiceMode` checked state: after every change it gets the list id and the checked row
+ * indices (the host-side equivalent of the platform AbsListView's getCheckedItemPositions, a pull API on the view).
+ * Provide it with CompositionLocalProvider around MorphoNative.
+ */
+public val LocalMorphoChoiceChecks: androidx.compose.runtime.ProvidableCompositionLocal<((String, Set<Int>) -> Unit)?> =
+    androidx.compose.runtime.staticCompositionLocalOf { null }
+
+/**
  * Suggestion providers for AutoCompleteTextView and MultiAutoCompleteTextView nodes, keyed by the node's id. Each provider gets the
  * text being completed and returns the suggestions to show, so it can be a fixed list, a filter over state, or a lookup that reads a
  * live source (it runs in composition, so state it reads re-filters the popup). A node with no provider uses its `simpleItems` or

@@ -1,6 +1,7 @@
 package com.morpho.compose
 
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.swipeDown
@@ -61,6 +62,43 @@ class ComposeRenderTest {
 
     private fun choiceList(mode: String) = """{"type":"ListView","id":"feed","attributes":{"choiceMode":"$mode"},"layoutParams":{"width":"match_parent","height":"300dp"},
         "children":[{"type":"TextView","attributes":{"text":"@{item.title}","textSize":"20sp"}}]}"""
+
+    @Test fun multipleModalSelectsThroughMorphosOwnSelectionMode() {
+        // The platform's MULTIPLE_MODAL starts an action mode on a long press; Morpho draws its own: a long press
+        // starts selection (checking that row), taps toggle, the top bar's Done leaves it, checks persist.
+        show(choiceList("multiplemodal"), lists = mapOf("feed" to choiceRows))
+        rule.onNodeWithTag("choice-row-0").performClick()
+        rule.onNodeWithTag("choice-check-0", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("choice-row-0").performTouchInput { longClick() }
+        rule.onNodeWithTag("choice-modal-bar").assertExists()
+        rule.onNodeWithTag("choice-check-0", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("choice-row-1").performClick()
+        rule.onNodeWithTag("choice-check-1", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("choice-modal-done").performClick()
+        rule.onNodeWithTag("choice-modal-bar").assertDoesNotExist()
+        rule.onNodeWithTag("choice-check-0", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("choice-check-1", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun choiceRowsFireOnItemClickWithTheIndexAndReportChecksToTheHost() {
+        // onItemClick fires like the platform listener ("pick:2"); LocalMorphoChoiceChecks is the host bridge for
+        // the checked positions (the platform's getCheckedItemPositions is a pull API on the view).
+        val actions = mutableListOf<String>()
+        val reports = mutableListOf<Pair<String, Set<Int>>>()
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ListView","id":"feed","attributes":{"choiceMode":"single"},"layoutParams":{"width":"match_parent","height":"300dp"},
+            "interaction":{"onItemClick":{"action":"pick"}},"children":[{"type":"TextView","attributes":{"text":"@{item.title}","textSize":"20sp"}}]}}""".byteInputStream())
+        rule.setContent {
+            CompositionLocalProvider(LocalMorphoLists provides mapOf("feed" to choiceRows), com.morpho.compose.nativeui.LocalMorphoChoiceChecks provides { id: String, checks: Set<Int> -> reports += id to checks }) {
+                androidx.compose.foundation.layout.Box(Modifier.width(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier, onAction = { actions += it }) }
+            }
+        }
+        rule.onNodeWithTag("choice-row-2").performClick()
+        assertEquals(listOf("pick:2"), actions)
+        assertEquals(listOf("feed" to setOf(2)), reports)
+        rule.onNodeWithTag("choice-row-2").performClick()
+        assertEquals(listOf("pick:2", "pick:2"), actions)
+        assertEquals(listOf("feed" to setOf(2), "feed" to emptySet()), reports)
+    }
 
     @Test fun singleChoiceKeepsAtMostOneCheckedRow() {
         show(choiceList("single"), lists = mapOf("feed" to choiceRows))
