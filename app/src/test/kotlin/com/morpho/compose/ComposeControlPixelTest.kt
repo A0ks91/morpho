@@ -102,6 +102,38 @@ class ComposeControlPixelTest {
         assertTrue("start-gravity secondary icon left of an end-gravity primary: blue ${minX(b, AColor.BLUE)}, red ${minX(b, AColor.RED)}", minX(b, AColor.BLUE) in 0 until minX(b, AColor.RED))
     }
 
+    private fun ringRadii(behavior: String, mode: String): Pair<Float, Float> {
+        rule.mainClock.autoAdvance = false
+        show("""{"type":"CircularProgressIndicator","attributes":{"indeterminate":"true","$behavior":"$mode","indicatorColor":"#FF0000","trackColor":"#FF0000"},"layoutParams":{"width":"40dp","height":"40dp"}}""")
+        rule.mainClock.advanceTimeBy(150)
+        val b = bitmap()
+        var x0 = Int.MAX_VALUE; var x1 = -1; var y0 = Int.MAX_VALUE; var y1 = -1
+        for (x in 0 until b.width) for (y in 0 until b.height) if (b.getPixel(x, y) == AColor.RED) {
+            x0 = minOf(x0, x); x1 = maxOf(x1, x); y0 = minOf(y0, y); y1 = maxOf(y1, y)
+        }
+        val cx = (x0 + x1 + 1) / 2f; val cy = (y0 + y1 + 1) / 2f
+        var lo = Float.MAX_VALUE; var hi = 0f
+        for (x in x0..x1) for (y in y0..y1) if (b.getPixel(x, y) == AColor.RED) {
+            val d = kotlin.math.hypot(x + 0.5f - cx, y + 0.5f - cy)
+            if (d < lo) lo = d
+            if (d > hi) hi = d
+        }
+        return lo to hi
+    }
+
+    @Test fun ringShowOutwardHoldsItsInnerEdgeWhileGrowing() {
+        // Vendor CircularDrawingDelegate: full ring is 40dp across with a 4dp track (inner radius 16, outer 20).
+        val (lo, hi) = ringRadii("showAnimationBehavior", "outward")
+        assertTrue("inner edge stays at radius 16: $lo", lo in 15f..17f)
+        assertTrue("mid-grow the ring is thinner than 4dp: outer $hi", hi in 16.5f..19.6f)
+    }
+
+    @Test fun ringShowInwardHoldsItsOuterEdgeWhileGrowing() {
+        val (lo, hi) = ringRadii("showAnimationBehavior", "inward")
+        assertTrue("outer edge stays at radius 20: $hi", hi in 19f..20.5f)
+        assertTrue("mid-grow the ring is thinner than 4dp: inner $lo", lo in 16.4f..19f)
+    }
+
     @Test fun showOutwardGrowsUpFromTheBottomEdge() {
         val (top, bottom, n) = growRows("showAnimationBehavior")
         assertTrue("mid-grow the bar is thinner than 4px: $n rows", n in 1..3)

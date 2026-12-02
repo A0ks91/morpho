@@ -127,12 +127,12 @@ internal fun RenderProgress(
     }
     val growValue = grow.value
     when {
-        shown -> RenderProgressBody(spec, modifier.progressGrow(spec, growValue))
+        shown -> RenderProgressBody(spec, modifier.progressGrow(spec, growValue), growValue)
         !spec.gone -> {
             // Waiting for showDelay: keep the indicator's space so nothing jumps when it appears.
             androidx.compose.foundation.layout.Box(modifier.alpha(0f)) { RenderProgressBody(spec, Modifier) }
         }
-        hideAnim && growValue > 0f -> RenderProgressBody(spec, modifier.progressGrow(spec, growValue))
+        hideAnim && growValue > 0f -> RenderProgressBody(spec, modifier.progressGrow(spec, growValue), growValue)
     }
 }
 
@@ -149,8 +149,7 @@ private fun Modifier.progressGrow(
         scaleX = 1f
         scaleY = 1f
         if (spec.indeterminate) {
-            scaleX = grow
-            scaleY = grow
+            // The ring is drawn by RenderProgressBody with a grown stroke so the vendor edge stays fixed.
         } else if (spec.gone && spec.hideAnimationBehavior == "escape") {
             scaleX = grow
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
@@ -166,6 +165,7 @@ private fun Modifier.progressGrow(
 private fun RenderProgressBody(
     spec: NativeSpec.Progress,
     modifierIn: Modifier = Modifier,
+    ringGrow: Float = 1f,
 ) {
     val modifier = (if (spec.reverse) modifierIn.graphicsLayer { scaleX = -1f } else modifierIn).testTag("progress-indicator")
     val t = rememberTints(spec.tints)
@@ -174,7 +174,28 @@ private fun RenderProgressBody(
         // indicatorInset (vendor CircularDrawingDelegate): the view is indicatorSize + 2 x inset wide, the ring sits inside it.
         val ring = if (spec.indicatorSizeDp > 0f) Modifier.size(spec.indicatorSizeDp.dp) else Modifier
         val withInset = if (spec.indicatorInsetDp >= 0f) modifier.padding(spec.indicatorInsetDp.dp) else modifier
-        androidx.compose.material3.CircularProgressIndicator(modifier = withInset.then(ring), color = main, trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent)
+        val trackColor = t["track"] ?: androidx.compose.ui.graphics.Color.Transparent
+        if (ringGrow >= 1f) {
+            androidx.compose.material3.CircularProgressIndicator(modifier = withInset.then(ring), color = main, trackColor = trackColor)
+        } else {
+            // Vendor CircularDrawingDelegate: the thickness scales with the grow fraction and the ring radius is shifted by
+            // (1 - grow) x thickness / 2, so show outward / hide inward hold the INNER edge fixed and show inward / hide
+            // outward hold the OUTER edge fixed. Compose's ring is 4dp thick (the vendor default trackThickness) and
+            // outer-sized to its box, so the same effect is a ring of stroke 4dp x grow inside the original box.
+            val thick = 4f
+            val full = if (spec.indicatorSizeDp > 0f) spec.indicatorSizeDp else 40f
+            val holdOuter = (!spec.gone && spec.showAnimationBehavior == "inward") || (spec.gone && spec.hideAnimationBehavior == "outward")
+            val g = ringGrow.coerceAtLeast(0.001f)
+            val outerRadius = if (holdOuter) full / 2f else (full / 2f - thick) + thick * g
+            androidx.compose.foundation.layout.Box(withInset.then(ring), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    modifier = Modifier.size((outerRadius * 2f).dp),
+                    color = main,
+                    strokeWidth = (thick * g).dp,
+                    trackColor = trackColor,
+                )
+            }
+        }
     } else if (spec.trackInnerCornerRadiusDp >= 0f && spec.secondaryFraction < 0f) {
         // trackInnerCornerRadius: Compose's indicator exposes no junction corner, so the bar is drawn by hand -
         // outer ends fully rounded, the corners where the active bar meets the track take this radius, and the
