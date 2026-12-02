@@ -369,6 +369,7 @@ public sealed interface NativeSpec {
         val text: String,
         val hint: String? = null,
         val action: String? = null,
+        val editorAction: String? = null,
         override val paddingDp: Float = 0f,
         val enabled: Boolean = true,
         val password: Boolean = false,

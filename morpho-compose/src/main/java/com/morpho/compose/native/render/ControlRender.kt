@@ -665,6 +665,19 @@ private fun RenderTextFieldBody(
         spec.action?.let { a -> onAction("$a:$next") }
     }
     val keyboard = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardTypeFor(spec.keyboard), imeAction = imeActionFor(spec.imeAction))
+    // onEditorAction: the IME action key runs the action with Android's EditorInfo action id (go 2, search 3, send 4, next 5,
+    // done 6, previous 7). Compose reports ImeAction.Default through onDone, which is what Android keyboards send there too.
+    val editorKeys =
+        spec.editorAction?.let { a ->
+            androidx.compose.foundation.text.KeyboardActions(
+                onDone = { onAction("$a:6") },
+                onGo = { onAction("$a:2") },
+                onSearch = { onAction("$a:3") },
+                onSend = { onAction("$a:4") },
+                onNext = { onAction("$a:5") },
+                onPrevious = { onAction("$a:7") },
+            )
+        } ?: androidx.compose.foundation.text.KeyboardActions.Default
     val hintLines = if (spec.hintMaxLines > 0) spec.hintMaxLines else Int.MAX_VALUE
     val label: (@Composable () -> Unit)? = spec.hint?.let { h -> { AppearText(h, spec.appearances["hint"], maxLines = hintLines) } }
     val placeholder: (@Composable () -> Unit)? = spec.placeholder?.let { h -> { AppearText(h, spec.appearances["placeholder"]) } }
@@ -692,6 +705,7 @@ private fun RenderTextFieldBody(
             enabled = spec.enabled,
             textStyle = fieldStyle.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
             keyboardOptions = keyboard,
+            keyboardActions = editorKeys,
             readOnly = spec.readOnly,
             singleLine = spec.singleLine,
             maxLines = maxLines,
@@ -724,6 +738,7 @@ private fun RenderTextFieldBody(
             value = value,
             onValueChange = onChange,
             keyboardOptions = keyboard,
+            keyboardActions = editorKeys,
             readOnly = spec.readOnly,
             label = label,
             placeholder = placeholder,
@@ -794,6 +809,7 @@ private fun RenderTextFieldBody(
                 enabled = spec.enabled,
                 textStyle = fieldStyle.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
                 keyboardOptions = keyboard,
+            keyboardActions = editorKeys,
                 readOnly = spec.readOnly,
                 singleLine = spec.singleLine,
                 maxLines = maxLines,
@@ -866,6 +882,7 @@ private fun RenderTextFieldBody(
             value = value,
             onValueChange = onChange,
             keyboardOptions = keyboard,
+            keyboardActions = editorKeys,
             readOnly = spec.readOnly,
             label = label,
             placeholder = placeholder,
