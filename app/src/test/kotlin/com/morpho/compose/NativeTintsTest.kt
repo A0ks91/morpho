@@ -188,6 +188,14 @@ class NativeTintsTest {
         assertEquals("icon only in the checked box", 1, rule.onAllNodesWithTag("checkbox-button-icon", useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
+    @Test fun cardForegroundColorIsTheCardRippleColour() {
+        // cardForegroundColor is the ripple colour of the card's foreground drawable: the same slot as cardRippleColor.
+        val st = (spec("MaterialCardView", mapOf("cardForegroundColor" to "#336699")) as NativeSpec.Styled).style
+        assertEquals(0xFF336699.toInt(), st.rippleArgb)
+        val both = (spec("MaterialCardView", mapOf("cardRippleColor" to "#111111", "cardForegroundColor" to "#336699")) as NativeSpec.Styled).style
+        assertEquals(0xFF111111.toInt(), both.rippleArgb)
+    }
+
     @Test fun tintListAliasesResolveLikeThePlainTint() {
         // backgroundTintList / iconTintList are the color-state-list spellings; the Compose slots take one
         // colour, so the reference resolves its default state (ColorRefs reads the list's default colour).

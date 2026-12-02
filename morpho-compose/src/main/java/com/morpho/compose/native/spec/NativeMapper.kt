@@ -134,7 +134,8 @@ public object NativeMapper {
                 checkable = flag(a["cardCheckable"]),
                 checked = flag(a["cardCheckable"]) && flag(a["checked"]),
                 checkedStrokeArgb = color(a["cardCheckedStrokeColor"]),
-                rippleArgb = color(a["cardRippleColor"]),
+                // MaterialCardView cardForegroundColor is the ripple colour of its foreground drawable: the same slot as cardRippleColor here.
+                rippleArgb = color(a["cardRippleColor"] ?: a["cardForegroundColor"]),
                 maxElevationDp = dp(a["cardMaxElevation"]),
                 foregroundArgb = color(a["foreground"]),
                 foregroundRef = ref(a["foreground"]),
@@ -261,7 +262,7 @@ public object NativeMapper {
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
                     "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "backgroundTintList", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
-                    "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
+                    "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardForegroundColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                 ),
             )
             for (st in StateSelector.STATES) add("background" + st.replaceFirstChar { it.uppercase() })
