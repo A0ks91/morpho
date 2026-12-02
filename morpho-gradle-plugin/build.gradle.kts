@@ -2,6 +2,8 @@ plugins {
     `kotlin-dsl`
     `java-gradle-plugin`
     `maven-publish`
+    // Publishes the plugin to the Gradle Plugin Portal so consumers apply it with plugins { id("com.morpho") }.
+    id("com.gradle.plugin-publish") version "2.2.1"
 }
 
 group = (findProperty("GROUP") as String?) ?: "com.morpho.gradle"
@@ -40,12 +42,15 @@ tasks.test {
 }
 
 gradlePlugin {
+    website.set("https://github.com/A0ks91/morpho")
+    vcsUrl.set("https://github.com/A0ks91/morpho")
     plugins {
         register("morpho") {
             id = "com.morpho"
             implementationClass = "com.morpho.gradle.MorphoGradlePlugin"
             displayName = "Morpho UI Plugin"
-            description = "Generates the Morpho resource table from res/values"
+            description = "Generates the Morpho resource table from res/values at build time"
+            tags.set(listOf("morpho", "ui", "layout", "resources", "android", "codegen"))
         }
     }
 }

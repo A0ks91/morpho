@@ -79,6 +79,7 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     }
 }
 
+@org.gradle.api.tasks.CacheableTask
 abstract class PrecompileLayoutsTask : DefaultTask() {
     @get:org.gradle.api.tasks.InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)

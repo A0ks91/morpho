@@ -77,7 +77,7 @@ KSP processor and Gradle plugin (only if you use them):
 // app/build.gradle.kts
 plugins {
     id("com.google.devtools.ksp")
-    id("com.morpho") version "v0.1.0"
+    id("com.morpho") version "0.1.0"
 }
 dependencies { ksp("com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0") }
 ```
@@ -86,6 +86,8 @@ dependencies { ksp("com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0") }
 // build.gradle (Groovy DSL)
 dependencies { ksp 'com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0' }
 ```
+
+The `com.morpho` plugin is build-time only: it generates the Morpho resource table from `res/values` while the build runs and adds nothing at runtime. The `plugins { id("com.morpho") version "..." }` form above resolves from the Gradle Plugin Portal once the first Portal release is published. Until then, apply the same plugin from JitPack by mapping the plugin id in settings:
 
 ```kotlin
 // settings.gradle.kts: JitPack does not serve plugin markers, so map the plugin id to its module
