@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- NavigationRailView submenuDividersEnabled draws a divider before each submenu in the expanded rail.
 - horizontalItemTextAppearanceActive and horizontalItemTextAppearanceInactive for icon-beside-label navigation items.
 - NavigationRailView expanded state (wide rail, labels beside icons), expandedItemMinHeight, expandedMinWidth and expandedMaxWidth.
 - NavigationRailView collapsedItemMinHeight.

@@ -1038,6 +1038,7 @@ public object NativeMapper {
                             dp(a["itemMinHeight"])
                         },
                     expandedRail = node.type == "NavigationRailView" && a["expanded"]?.toString() == "true",
+                    submenuDividers = a["submenuDividersEnabled"]?.toString() == "true",
                     expandedMinWidthDp = if (a["expandedMinWidth"] == null) -1f else dp(a["expandedMinWidth"]),
                     expandedMaxWidthDp = if (a["expandedMaxWidth"] == null) -1f else dp(a["expandedMaxWidth"]),
                     headerLayout = a["headerLayout"]?.toString().orEmpty(),

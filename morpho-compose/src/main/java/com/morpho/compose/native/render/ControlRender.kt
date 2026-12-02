@@ -2153,7 +2153,7 @@ internal fun RenderRail(
                         indicatorColor = indicatorColor,
                     )
                 if (spec.expandedRail) {
-                    ExpandedRail(entries.size, selected, modifier.widthIn(min = if (spec.expandedMinWidthDp >= 0f) spec.expandedMinWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified, max = if (spec.expandedMaxWidthDp >= 0f) spec.expandedMaxWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified).testTag("nav-rail"), minH, t["icon"] ?: un, t["text"] ?: un, { iconOf(it) }, { labelOf(it) }, pick)
+                    ExpandedRail(entries.size, selected, modifier.widthIn(min = if (spec.expandedMinWidthDp >= 0f) spec.expandedMinWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified, max = if (spec.expandedMaxWidthDp >= 0f) spec.expandedMaxWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified).testTag("nav-rail"), minH, t["icon"] ?: un, t["text"] ?: un, { iconOf(it) }, { labelOf(it) }, pick, breaks, spec.submenuDividers)
                 } else
                 androidx.compose.material3.NavigationRail(modifier) {
                     if (spec.menuGravity == "center" || spec.menuGravity == "bottom") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
@@ -2536,6 +2536,8 @@ private fun ExpandedRail(
     icon: @Composable (Int) -> Unit,
     label: @Composable (Int) -> Unit,
     pick: (Int) -> Unit,
+    breaks: Map<Int, DrawerBreak>,
+    dividers: Boolean,
 ) {
     val state = androidx.compose.material3.rememberWideNavigationRailState(androidx.compose.material3.WideNavigationRailValue.Expanded)
     val colors =
@@ -2545,6 +2547,15 @@ private fun ExpandedRail(
         )
     androidx.compose.material3.WideNavigationRail(modifier = modifier, state = state) {
         (0 until count).forEach { i ->
+            // Vendor NavigationBarDividerView (shown only in the expanded rail): 28dp insets, 8dp above and 3dp below, a 1dp outline-variant line.
+            val br = breaks[i]
+            if (dividers && br?.title != null && br.separator) {
+                androidx.compose.material3.HorizontalDivider(
+                    Modifier.padding(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 3.dp).testTag("rail-divider"),
+                    thickness = 1.dp,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
             androidx.compose.material3.WideNavigationRailItem(
                 railExpanded = true,
                 modifier = itemModifier.testTag("nav-item-$i"),

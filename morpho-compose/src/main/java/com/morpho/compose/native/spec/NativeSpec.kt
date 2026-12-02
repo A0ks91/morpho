@@ -679,6 +679,8 @@ public sealed interface NativeSpec {
         val itemMinHeightDp: Float = 0f,
         /** NavigationRailView `expanded`: the wide rail with the labels beside the icons. */
         val expandedRail: Boolean = false,
+        /** NavigationRailView `submenuDividersEnabled`: a divider before each submenu group, shown in the expanded rail only. */
+        val submenuDividers: Boolean = false,
         /** NavigationRailView `expandedMinWidth` / `expandedMaxWidth` in dp (-1 = the Material3 default 220 and 360dp). */
         val expandedMinWidthDp: Float = -1f,
         val expandedMaxWidthDp: Float = -1f,

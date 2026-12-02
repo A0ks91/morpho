@@ -2,6 +2,7 @@ package com.morpho.compose
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.morpho.compose.nativeui.NativeSpec
@@ -67,6 +68,17 @@ class ComposeBarsTest {
         rule.onNodeWithTag("drawer-separator").assertExists()
         return rule.onNodeWithText("Labels", useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
     }
+
+    private fun railDividerCount(extra: String): Int {
+        val json = """{"version":1,"root":{"type":"NavigationRailView","attributes":{"menu":"@menu/morpho_test_drawer_menu","expanded":"true"$extra}}}"""
+        val spec = NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()))
+        rule.setContent { MorphoNative(spec, Modifier) { } }
+        return rule.onAllNodesWithTag("rail-divider", useUnmergedTree = true).fetchSemanticsNodes().size
+    }
+
+    @Test fun expandedRailDrawsASubmenuDividerOnlyWhenEnabled() { assertEquals(1, railDividerCount(""","submenuDividersEnabled":"true"""")) }
+
+    @Test fun expandedRailHasNoSubmenuDividerByDefault() { assertEquals(0, railDividerCount("")) }
 
     @Test fun drawerSubmenuBecomesASeparatorAndASubheaderWithTheMaterialInset() {
         val x = drawerSubheaderX("")
