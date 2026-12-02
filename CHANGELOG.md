@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- TextInputLayout counter now honours counterOverflowTextColor and counterOverflowTextAppearance, and MaterialCardView treats cardForegroundColor as its ripple colour.
 Compose MaterialCheckBox buttonIcon (+buttonIconTint): drawable in the box instead of the tick while checked
 Compose backgroundTintList/iconTintList: CSL spellings resolve to their default-state colour
 Compose animateLayoutChanges: containers animate their own size when children change (render-tested mid-animation)
