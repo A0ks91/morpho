@@ -24,6 +24,8 @@ public sealed interface NativeSpec {
         val dividers: LinearDividers? = null,
         /** `android:animateLayoutChanges`: the container animates its own size when children change. */
         val animateLayoutChanges: Boolean = false,
+        /** `android:measureWithLargestChild`: in a wrap_content column every weighted child is as tall as the tallest child. */
+        val measureWithLargestChild: Boolean = false,
     ) : NativeSpec
 
     public data class Row(

@@ -570,7 +570,7 @@ public object NativeMapper {
                 if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
                     NativeSpec.Row(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a), baselineAligned = a["baselineAligned"]?.toString() != "false", measureWithLargestChild = a["measureWithLargestChild"]?.toString() == "true", animateLayoutChanges = animLayoutChanges(a))
                 } else {
-                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a), animateLayoutChanges = animLayoutChanges(a))
+                    NativeSpec.Column(kids(), pad, gravity, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), weightSum = dp(a["weightSum"]).coerceAtLeast(0f), dividers = linearDividers(a), animateLayoutChanges = animLayoutChanges(a), measureWithLargestChild = a["measureWithLargestChild"]?.toString() == "true")
                 }
             "ConstraintLayout", "MotionLayout", "RelativeLayout", "CircularRevealRelativeLayout", "TwoLineListItem", "DialerFilter" ->
                 NativeSpec.ConstraintBox(

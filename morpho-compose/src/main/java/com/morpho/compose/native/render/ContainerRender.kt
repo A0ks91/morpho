@@ -122,6 +122,10 @@ internal fun RenderColumn(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
+    if (spec.measureWithLargestChild && spec.dividers == null && spec.layoutAnimationRef.isEmpty() && spec.children.any { weightOf(it) != null }) {
+        LargestChildColumn(spec, modifier, onAction)
+        return
+    }
     val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
     var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     Column(
@@ -1498,6 +1502,50 @@ private fun LargestChildRow(spec: NativeSpec.Row, modifier: Modifier, onAction: 
             with(hArrangement(spec.gravity)) { arrange(w, IntArray(placeables.size) { placeables[it].width }, layoutDirection, xs) }
             val v = vAlign(spec.gravity)
             placeables.forEachIndexed { i, p -> p.placeRelative(xs[i], v.align(p.height, h)) }
+        }
+    }
+}
+
+
+/** LinearLayout measureWithLargestChild (vertical): mirror of [LargestChildRow] on the height axis (vendor measureVertical). */
+@Composable
+private fun LargestChildColumn(spec: NativeSpec.Column, modifier: Modifier, onAction: (String) -> Unit) {
+    androidx.compose.ui.layout.Layout(
+        content = { spec.children.forEach { c -> androidx.compose.foundation.layout.Box { RenderSpec(c, Modifier, onAction) } } },
+        modifier = modifier,
+    ) { ms, cons ->
+        val weights = spec.children.map { weightOf(it) ?: 0f }
+        val loose = androidx.compose.ui.unit.Constraints(0, if (cons.hasBoundedWidth) cons.maxWidth else androidx.compose.ui.unit.Constraints.Infinity, 0, if (cons.hasBoundedHeight) cons.maxHeight else androidx.compose.ui.unit.Constraints.Infinity)
+        val placeables: List<androidx.compose.ui.layout.Placeable>
+        val total: Int
+        if (cons.hasFixedHeight) {
+            val natural = ms.mapIndexed { i, m -> if (weights[i] > 0f) null else m.measure(loose) }
+            val left = (cons.maxHeight - natural.sumOf { it?.height ?: 0 }).coerceAtLeast(0)
+            val sum = weights.sum()
+            var given = 0
+            var seen = 0f
+            val lastWeighted = weights.indexOfLast { it > 0f }
+            placeables = ms.mapIndexed { i, m ->
+                natural[i] ?: run {
+                    seen += weights[i]
+                    val h = if (i == lastWeighted) left - given else (left * seen / sum).toInt() - given
+                    given += h
+                    m.measure(androidx.compose.ui.unit.Constraints(0, loose.maxWidth, h, h))
+                }
+            }
+            total = cons.maxHeight
+        } else {
+            val largest = (ms.maxOfOrNull { it.maxIntrinsicHeight(loose.maxWidth) } ?: 0).coerceAtMost(loose.maxHeight)
+            placeables = ms.mapIndexed { i, m -> if (weights[i] > 0f) m.measure(androidx.compose.ui.unit.Constraints(0, loose.maxWidth, largest, largest)) else m.measure(loose) }
+            total = largest * ms.size
+        }
+        val h = total.coerceIn(cons.minHeight, cons.maxHeight)
+        val w = (placeables.maxOfOrNull { it.width } ?: 0).coerceIn(cons.minWidth, cons.maxWidth)
+        val ys = IntArray(placeables.size)
+        layout(w, h) {
+            with(vArrangement(spec.gravity)) { arrange(h, IntArray(placeables.size) { placeables[it].height }, ys) }
+            val a = hAlign(spec.gravity)
+            placeables.forEachIndexed { i, p -> p.placeRelative(a.align(p.width, w, layoutDirection), ys[i]) }
         }
     }
 }

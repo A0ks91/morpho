@@ -625,6 +625,16 @@ class ComposeRenderTest {
         assertTrue("b starts after a's widened cell: " + b.left.value + " vs " + a.right.value, b.left.value > a.right.value + 10f)
     }
 
+    @Test fun measureWithLargestChildMakesWeightedColumnChildrenAsTallAsTheTallest() {
+        val col = """{"type":"LinearLayout","attributes":{"orientation":"vertical","measureWithLargestChild":"true"},"layoutParams":{"width":"wrap_content","height":"wrap_content"},
+            "children":[{"type":"TextView","attributes":{"text":"one"},"layoutParams":{"height":"0dp","weight":"1"}},
+            {"type":"TextView","attributes":{"text":"two","minHeight":"80dp"},"layoutParams":{"height":"0dp","weight":"1"}}]}"""
+        show(col)
+        val a = rule.onNodeWithText("one").getBoundsInRoot()
+        val b = rule.onNodeWithText("two").getBoundsInRoot()
+        assertTrue("two starts after one's tall cell: " + b.top.value + " vs " + a.bottom.value, b.top.value > a.bottom.value + 20f)
+    }
+
     @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
         // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
         val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"100dp"},"layoutParams":{"width":"match_parent","height":"300dp"},
