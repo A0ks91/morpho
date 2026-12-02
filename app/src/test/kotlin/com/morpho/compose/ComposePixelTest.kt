@@ -3,14 +3,18 @@ package com.morpho.compose
 import android.graphics.Bitmap
 import android.graphics.Color as AColor
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.down
+import androidx.compose.ui.test.moveTo
+import androidx.compose.ui.test.up
 import androidx.compose.ui.unit.dp
 import com.morpho.compose.nativeui.MorphoNative
 import com.morpho.compose.nativeui.NativeMapper
@@ -108,5 +112,37 @@ class ComposePixelTest {
     @Test fun enabledViewKeepsBaseBackground() {
         styled("\"background\":\"#FF0000\",\"backgroundDisabled\":\"#0000FF\"")
         assertEquals(AColor.RED, bitmap().getPixel(80, 80))
+    }
+
+    // A 100px blue box holds a ScrollView padded 20px whose content is a 400px red column. A drag scrolls 60px
+    // with the finger held down, then real pixels decide whether the content drew into the padding zone.
+    private fun scrolledClipPixels(clip: Boolean): Bitmap {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ScrollView","attributes":{"padding":"20dp"${if (clip) "" else ",\"clipToPadding\":\"false\""}},"layoutParams":{"width":"match_parent","height":"match_parent"},
+            "children":[{"type":"FrameLayout","attributes":{"background":"#FF0000"},"layoutParams":{"width":"match_parent","height":"400dp"}}]}}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(100.dp).background(androidx.compose.ui.graphics.Color.Blue)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onRoot().performTouchInput {
+            down(androidx.compose.ui.geometry.Offset(50f, 80f))
+            moveTo(androidx.compose.ui.geometry.Offset(50f, 20f), delayMillis = 500)
+        }
+        rule.waitForIdle()
+        val b = bitmap()
+        rule.onRoot().performTouchInput { up() }
+        rule.waitForIdle()
+        return b
+    }
+
+    @Test fun clipToPaddingKeepsContentOutOfThePaddingZoneWhileScrolled() {
+        val b = scrolledClipPixels(clip = true)
+        assertEquals(AColor.BLUE, b.getPixel(50, 5))
+        assertEquals(AColor.RED, b.getPixel(50, 50))
+        assertEquals(AColor.BLUE, b.getPixel(50, 95))
+    }
+
+    @Test fun clipToPaddingFalseDrawsContentIntoThePaddingZoneWhileScrolled() {
+        val b = scrolledClipPixels(clip = false)
+        assertEquals(AColor.RED, b.getPixel(50, 5))
+        assertEquals(AColor.RED, b.getPixel(50, 50))
+        assertEquals(AColor.RED, b.getPixel(50, 95))
     }
 }
