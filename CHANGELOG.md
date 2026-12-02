@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Compose Snackbar: `animated` slides the bar in on show
 Compose NavigationView: `endInsetScrimEnabled` draws the end-edge scrim band
 Compose NavigationView: `startInsetScrimEnabled` draws the start-edge scrim band
 Compose NavigationView: `bottomInsetScrimEnabled` draws the nav-bar scrim band
