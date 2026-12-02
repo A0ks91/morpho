@@ -607,13 +607,22 @@ private fun RenderTextFieldBody(
             }
             (spec.search || spec.clearText) && value.isNotEmpty() -> {
                 {
-                    FieldIcon(
-                        FieldIconKind.Clear,
-                        Modifier.testTag("search-clear").clickable {
-                            value = ""
-                            spec.action?.let { a -> onAction("$a:") }
-                        },
-                    )
+                    androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        FieldIcon(
+                            FieldIconKind.Clear,
+                            Modifier.testTag("search-clear").clickable {
+                                value = ""
+                                spec.action?.let { a -> onAction("$a:") }
+                            },
+                        )
+                        // SearchView submitButtonEnabled: the go button, shown while the query is not empty.
+                        if (spec.search && spec.submitButton) {
+                            androidx.compose.material3.TextButton(
+                                onClick = { spec.submitAction?.let { a -> onAction("$a:$value") } },
+                                modifier = Modifier.testTag("search-submit"),
+                            ) { androidx.compose.material3.Text("\u2192") }
+                        }
+                    }
                 }
             }
             spec.passwordToggle -> {

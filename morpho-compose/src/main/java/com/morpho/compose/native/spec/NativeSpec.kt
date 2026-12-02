@@ -368,6 +368,10 @@ public sealed interface NativeSpec {
         val prefix: String? = null,
         val suffix: String? = null,
         val search: Boolean = false,
+        /** SearchView `submitButtonEnabled`: a go button shows beside the clear button while there is a query. */
+        val submitButton: Boolean = false,
+        /** SearchView `onQueryTextSubmit` action; the go button fires "action:query". */
+        val submitAction: String? = null,
         /** `textCentered` (SearchBar): the query text is centred in the field. */
         val textCentered: Boolean = false,
         /** `autoShowKeyboard` (SearchView): the field takes focus when it first shows, so the keyboard opens. */

@@ -233,6 +233,17 @@ class ComposeControlPixelTest {
         assertTrue("the chip must paint fill, outline and check", painted(b, 0, 0, 120, 40) > 300)
     }
 
+    @Test fun searchSubmitButtonShowsWithAQueryWhenEnabled() {
+        show("""{"type":"SearchView","attributes":{"query":"cats","submitButtonEnabled":"true"}}""", 300)
+        rule.onNodeWithTag("search-submit", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun searchHasNoSubmitButtonUnlessEnabled() {
+        show("""{"type":"SearchView","attributes":{"query":"cats"}}""", 300)
+        rule.onNodeWithTag("search-submit", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("search-clear", useUnmergedTree = true).assertExists()
+    }
+
     @Test fun searchIconPaintsTheMagnifierShape() {
         show("""{"type":"SearchView","attributes":{"queryHint":"x"}}""", 300)
         val b = bitmap()

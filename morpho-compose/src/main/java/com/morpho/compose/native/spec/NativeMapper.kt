@@ -1293,6 +1293,8 @@ public object NativeMapper {
                     prefix = a["searchPrefixText"]?.toString()?.takeIf { it.isNotEmpty() },
                     textCentered = flag("textCentered"),
                     autoShowKeyboard = flag(a["autoShowKeyboard"]),
+                    submitButton = flag(a["submitButtonEnabled"]),
+                    submitAction = node.interaction?.get("onQueryTextSubmit")?.action,
                 )
             "TabLayout" -> {
                 val fromAttr = a["tabs"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
