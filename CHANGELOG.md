@@ -7,29 +7,29 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
-ListView/RecyclerView: transcriptMode alwaysScroll and normal keep the list tail in view when new items arrive, like Android's chat-style transcripts.
-ScrollView, HorizontalScrollView, ListView, RecyclerView, GridView: clipToPadding=false lets content draw into the padding and the padding scroll away with it, matching Android.
-LinearLayout: horizontal rows baseline-align their text children like Android does by default; baselineAligned=false or a vertical gravity keeps the old top alignment.
-Text: firstBaselineToTopHeight/lastBaselineToBottomHeight set the padding from the text's first/last baseline to the element edge, matching Android's baseline-relative text placement.
+- ListView/RecyclerView: transcriptMode alwaysScroll and normal keep the list tail in view when new items arrive, like Android's chat-style transcripts.
+- ScrollView, HorizontalScrollView, ListView, RecyclerView, GridView: clipToPadding=false lets content draw into the padding and the padding scroll away with it, matching Android.
+- LinearLayout: horizontal rows baseline-align their text children like Android does by default; baselineAligned=false or a vertical gravity keeps the old top alignment.
+- Text: firstBaselineToTopHeight/lastBaselineToBottomHeight set the padding from the text's first/last baseline to the element edge, matching Android's baseline-relative text placement.
 - Compose: dropdown popup placement is pinned as plain layout math (`PopupMath`): below the anchor plus `dropDownHorizontalOffset`/`dropDownVerticalOffset`, flipping above when it runs off the parent bottom.
 - Compose: `overScrollMode` is now real behaviour: `always` engages overscroll even when content fits, the default engages only when the container can scroll, and every overscroll delta is recorded through `LocalMorphoOverscrollRecorder`.
 - Compose: DrawerLayout swipes now follow DrawerLayout's settle rule (fling velocity threshold, half-open tiebreak) with the drawer tracking the finger, and `drawerElevation` draws its own edge shadow strip.
 - Compose: `soundEffectsEnabled`/`hapticFeedbackEnabled` false now suppress the host view's sound and haptic flags for the length of the node's own press.
 - Compose: FlexboxLayout `wrap_reverse` stacking and `flexShrink` proportional shrinking now run on Morpho's own flex line math (intrinsics-based single measure).
-Progress indicatorSize and indicatorDirection
-MaterialButtonToggleGroup singleSelection, selectionRequired, checkedButton, spacing
-ChipGroup selectionRequired; single selection tap on the checked chip clears it (action :-1)
-Chip icon, close icon and checked icon paddings, checkedIconSize, checkedIconMargin
-MaterialCheckBox checkedState (indeterminate) and toggleCheckedStateOnClick
-TextInputLayout startIcon/endIcon ContentDescription, MinSize, ScaleType
-SearchBar searchPrefixText
-Toolbar titleMaxLines
-ImageView adjustViewBounds
-MaterialDivider dividerInsetStart and dividerInsetEnd
-LinearLayout showDividers, divider colour and dividerPadding
+- Progress indicatorSize and indicatorDirection
+- MaterialButtonToggleGroup singleSelection, selectionRequired, checkedButton, spacing
+- ChipGroup selectionRequired; single selection tap on the checked chip clears it (action :-1)
+- Chip icon, close icon and checked icon paddings, checkedIconSize, checkedIconMargin
+- MaterialCheckBox checkedState (indeterminate) and toggleCheckedStateOnClick
+- TextInputLayout startIcon/endIcon ContentDescription, MinSize, ScaleType
+- SearchBar searchPrefixText
+- Toolbar titleMaxLines
+- ImageView adjustViewBounds
+- MaterialDivider dividerInsetStart and dividerInsetEnd
+- LinearLayout showDividers, divider colour and dividerPadding
 android:tag exposed as the node's test tag
-DrawerLayout drawers (layout_gravity start/end children slide in over a scrim; scrimColor, drawerElevation, drawerLockMode)
-Per-side system window inset padding (paddingTop/Bottom/Start/EndSystemWindowInsets, forceApplySystemWindowInsetTop)
+- DrawerLayout drawers (layout_gravity start/end children slide in over a scrim; scrimColor, drawerElevation, drawerLockMode)
+- Per-side system window inset padding (paddingTop/Bottom/Start/EndSystemWindowInsets, forceApplySystemWindowInsetTop)
 - Compose: fitsSystemWindows
 - Compose: focusableInTouchMode moves focus on tap
 - Compose: longClickable consumes long presses (parent long click no longer fires through)
@@ -40,26 +40,26 @@ Per-side system window inset padding (paddingTop/Bottom/Start/EndSystemWindowIns
 - Docs: the JitPack pluginManagement mapping for the com.morpho Gradle plugin is now verified against the live v0.1.0 artifact
 - Docs: Compose attr audit recounts the card contentPadding* names as done
 - Compose: collapsing toolbar and hideOnScroll bottom bar work together in one CoordinatorLayout
-Compose: Button insets; SeekBar tickMark positions follow the real track
-Compose: nextFocus attributes route keyboard and D-pad focus to the named view
-Compose: SeekBar tickMark and CheckedTextView checkMark with tints and tint modes
-Compose: toolbar navigationIcon and expandable action view with collapseIcon
-Compose: backgroundTintMode and CheckBox buttonTintMode
-Compose: Switch thumbTintMode and trackTintMode
-Compose: Switch thumbStrokeWidth, trackDecoration and trackDecorationTint
-Compose: AutoComplete suggestions from @array references and a runtime provider by node id
-Compose: AutoCompleteTextView suggestion popup and completionThreshold
-Compose: progress indicator showDelay and minHideDelay
-Compose: BottomAppBar hideOnScroll
-Compose: Spinner dropDownWidth sets the dropdown popup width
-Compose: importantForAccessibility (no, noHideDescendants) hides views from accessibility services
-Compose: GridView numColumns=auto_fit with columnWidth fits as many columns as the width allows.
-Compose: ListView divider colour and dividerHeight draw a line between items (vertical lists).
-Compose: stackFromBottom on ListView/RecyclerView lists stacks items from the bottom edge.
-Compose: cursorVisible=false hides the caret in EditText/TextInputLayout fields.
-Compose: editable=false on EditText/TextInputLayout makes the field read-only.
-Compose: imeOptions on EditText/TextInputLayout sets the keyboard action key.
-Compose attr audit: four per-state backgrounds were counted as gaps only because their names are built at run time; the gap list is now 205.
+- Compose: Button insets; SeekBar tickMark positions follow the real track
+- Compose: nextFocus attributes route keyboard and D-pad focus to the named view
+- Compose: SeekBar tickMark and CheckedTextView checkMark with tints and tint modes
+- Compose: toolbar navigationIcon and expandable action view with collapseIcon
+- Compose: backgroundTintMode and CheckBox buttonTintMode
+- Compose: Switch thumbTintMode and trackTintMode
+- Compose: Switch thumbStrokeWidth, trackDecoration and trackDecorationTint
+- Compose: AutoComplete suggestions from @array references and a runtime provider by node id
+- Compose: AutoCompleteTextView suggestion popup and completionThreshold
+- Compose: progress indicator showDelay and minHideDelay
+- Compose: BottomAppBar hideOnScroll
+- Compose: Spinner dropDownWidth sets the dropdown popup width
+- Compose: importantForAccessibility (no, noHideDescendants) hides views from accessibility services
+- Compose: GridView numColumns=auto_fit with columnWidth fits as many columns as the width allows.
+- Compose: ListView divider colour and dividerHeight draw a line between items (vertical lists).
+- Compose: stackFromBottom on ListView/RecyclerView lists stacks items from the bottom edge.
+- Compose: cursorVisible=false hides the caret in EditText/TextInputLayout fields.
+- Compose: editable=false on EditText/TextInputLayout makes the field read-only.
+- Compose: imeOptions on EditText/TextInputLayout sets the keyboard action key.
+- Compose attr audit: four per-state backgrounds were counted as gaps only because their names are built at run time; the gap list is now 205.
 - `CustomViews.register(type, create) { intAttr/floatAttr/boolAttr/stringAttr }`: one call to add a custom view type and its attributes, with defaults that survive pooling.
 - TabLayout `tabsAutoRefresh`: a tab row linked to a ViewPager/ViewPager2 now rebuilds its tabs from the pager's live page count when the host refreshes the spec (`Tab N` fallback labels past the static TabItem list)
 - Tabs: TabItem icons with tabInlineLabel/tabIconPadding, tabIndicatorAnimationDuration/Mode (own two-edge animation), tabUnboundedRipple, and viewPager coupling with tabsSmoothScroll.
@@ -67,28 +67,28 @@ Compose attr audit: four per-state backgrounds were counted as gaps only because
 weightSum, fillViewport, grid spacing; per-element set timing; grid scrollbars
 scrollbars on scroll containers (flash-and-fade thumb, inset styles)
 layoutAnimation on view groups (staggered child enter animation)
-CollapsingToolbar: scrim trigger + duration, title fade mode, parallax/pin collapse modes (#444)
+- CollapsingToolbar: scrim trigger + duration, title fade mode, parallax/pin collapse modes (#444)
 - Compose: MaterialCheckBox errorShown and errorAccessibilityLabel; hintAnimationEnabled=false on TextInputLayout draws the hint as an instant caption on the outline box.
-Compose: Material card cardCheckable, checked stroke, cardRippleColor, cardMaxElevation, cardUseCompatPadding, cardPreventCornerOverlap.
-Compose: android:itemAnimator on lists - items animate on add/remove/move (animateItem); @null disables.
-Compose: BottomAppBar fabCradleRoundedCornerRadius (rounded cradle shoulders) and fabAnimationMode (slide/scale cradle animation).
-Compose: Slider haloRadius/haloColor draw the halo while the thumb is pressed or dragged.
-Compose: icon tint modes (iconTintMode, chip/start/end/error/checked/close/thumb tint modes) blend the tinted icon; passwordToggleTint colours the eye icon.
-Compose: TabLayout reads tabGravity, tabIndicatorGravity, tabRippleColor and tabMultiSelect.
-Compose: ProgressBar reads progressMax, secondaryProgress (stacked second bar) and progressBackgroundColor.
-Compose: Switch switchTextAppearance styles the in-track text.
-Compose: Switch showText draws switchTextOn/switchTextOff inside the track, with switchMinWidth, thumbTextPadding and splitTrack.
-Compose: TextInputLayout hintMaxLines caps the floating hint's lines.
-Compose: Slider and RangeSlider read thumbRadius, thumbElevation, trackHeight, trackCornerSize, trackStopIndicatorPadding and the tick radii; the track is hand-drawn when one is set.
-CollapsingToolbarLayout collapses with a scrolling sibling in a CoordinatorLayout (collapsed title, scrims, subtitle).
+- Compose: Material card cardCheckable, checked stroke, cardRippleColor, cardMaxElevation, cardUseCompatPadding, cardPreventCornerOverlap.
+- Compose: android:itemAnimator on lists - items animate on add/remove/move (animateItem); @null disables.
+- Compose: BottomAppBar fabCradleRoundedCornerRadius (rounded cradle shoulders) and fabAnimationMode (slide/scale cradle animation).
+- Compose: Slider haloRadius/haloColor draw the halo while the thumb is pressed or dragged.
+- Compose: icon tint modes (iconTintMode, chip/start/end/error/checked/close/thumb tint modes) blend the tinted icon; passwordToggleTint colours the eye icon.
+- Compose: TabLayout reads tabGravity, tabIndicatorGravity, tabRippleColor and tabMultiSelect.
+- Compose: ProgressBar reads progressMax, secondaryProgress (stacked second bar) and progressBackgroundColor.
+- Compose: Switch switchTextAppearance styles the in-track text.
+- Compose: Switch showText draws switchTextOn/switchTextOff inside the track, with switchMinWidth, thumbTextPadding and splitTrack.
+- Compose: TextInputLayout hintMaxLines caps the floating hint's lines.
+- Compose: Slider and RangeSlider read thumbRadius, thumbElevation, trackHeight, trackCornerSize, trackStopIndicatorPadding and the tick radii; the track is hand-drawn when one is set.
+- CollapsingToolbarLayout collapses with a scrolling sibling in a CoordinatorLayout (collapsed title, scrims, subtitle).
 textDirection, textLocale, textOn/textOff, chip textStart/EndPadding, SearchBar textCentered.
 layoutGravity, layoutMargin* (and layoutWidth/Height/Weight) read as layout params.
-BottomAppBar draws the FAB cradle (fabAlignmentMode, fabCradleMargin, fabCradleVerticalOffset, fabAlignmentModeEndMargin, fabAnchorMode).
-FloatingActionButton fabSize (mini, normal, large) and fabCustomSize.
-Card contentPadding* and toolbar contentInsetStartWithNavigation / contentInsetEndWithActions.
-TextInputLayout error icon, its tint and description, error accessibility label, cursorErrorColor.
-CollapsingToolbarLayout draws its expanded title with gravity, margins, size, colour and text appearance.
-ChipGroup renders per-chip attrs for its child Chips.
+- BottomAppBar draws the FAB cradle (fabAlignmentMode, fabCradleMargin, fabCradleVerticalOffset, fabAlignmentModeEndMargin, fabAnchorMode).
+- FloatingActionButton fabSize (mini, normal, large) and fabCustomSize.
+- Card contentPadding* and toolbar contentInsetStartWithNavigation / contentInsetEndWithActions.
+- TextInputLayout error icon, its tint and description, error accessibility label, cursorErrorColor.
+- CollapsingToolbarLayout draws its expanded title with gravity, margins, size, colour and text appearance.
+- ChipGroup renders per-chip attrs for its child Chips.
 - Compose chips: `chipCornerRadius`, `chipMinHeight`, `chipStartPadding`, `chipEndPadding`, `chipMinTouchTargetSize` and `chipText`; ChipGroup `chipSpacing` / `chipSpacingHorizontal` / `chipSpacingVertical` and `singleLine` (one scrollable row instead of wrapping). Chips inside a ChipGroup are still drawn from their labels only, so per-chip attrs do not apply there. Mapper test and pixel/position tests (square versus pill corners, min height, start padding, spacing, single row). No device check.
 - Compose navigation items: `itemBackground` (a colour; a drawable is ignored), `itemIconGravity=start` (icon beside the label, using Material's short navigation bar), `itemIconPadding`, `itemGravity` / `menuGravity` for the rail (top, center, bottom), and `itemTextAppearanceActiveBoldEnabled` (the selected label is bold unless false, like Material). Visual checks: the cut item shape shows cut corners against a pill, the icon sits beside the label, icon padding widens the gap, and the rail items move to the bottom. The ripple colour is not visually verified: Robolectric does not capture a pressed ripple. `itemAnimator` is a RecyclerView attribute and does not apply to navigation views. No device check.
 - Compose navigation items: NavigationView `headerLayout` (the real layout resource is inflated above the items), `itemActiveIndicatorStyle` (its `android:color` paints the selected item), `itemPaddingTop/Bottom`, `itemHorizontalPadding`, `itemVerticalPadding`, `itemRippleColor`, `itemShapeAppearance` (drawer items), `itemMaxLines` and `itemSpacing` (rail and drawer). Padding is applied inside the item's highlight. Tests: mapper, indicator colour pixel, header view present, taller items with padding. Ripple colour and shape are render-checked for no crash only. Not done: itemBackground, itemGravity, itemIconGravity, itemIconPadding, itemAnimator, bold-active text, menuGravity. No device check.

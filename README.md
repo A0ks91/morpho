@@ -335,7 +335,7 @@ Publishing for every module and the bom is configured once in `gradle/publishing
 
 ## Status
 
-Not published yet. Nothing has run on a real device or in CI (see `docs/DEVICE_TESTS.md`). Treat the dexloader as not production ready.
+`v0.1.0` is served through JitPack (see Install); Maven Central and the Gradle Plugin Portal are not used yet. CI runs the unit tests on every push. Nothing has run on a real device (see `docs/DEVICE_TESTS.md`), so treat the dex loader as not production ready.
 
 ## Docs index
 
