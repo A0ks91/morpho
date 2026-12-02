@@ -1083,6 +1083,29 @@ internal fun RenderGrid(
  * shadow is our own gradient strip at the drawer's leading edge, scaling with the slide. `locked_closed` ignores the
  * open swipe, `locked_open` starts open and cannot be closed by the user.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun RenderRefresh(
+    spec: NativeSpec.Refresh,
+    modifier: Modifier = Modifier,
+    onAction: (String) -> Unit,
+) {
+    // SwipeRefreshLayout: Material's pull-to-refresh box. The pull gesture rides the child's nested-scroll stream, so
+    // a non-scrollable child cannot be pulled, like the platform view; onRefresh fires once the pull crosses the
+    // threshold and is released, and the host keeps the indicator up by re-rendering with refreshing=true.
+    val state = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = spec.refreshing,
+        onRefresh = { spec.action?.let(onAction) },
+        modifier = modifier,
+        state = state,
+        threshold = if (spec.triggerDp >= 0f) spec.triggerDp.dp else androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.PositionalThreshold,
+    ) {
+        Box { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun RenderDrawer(
     spec: NativeSpec.Drawer,

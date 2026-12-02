@@ -587,9 +587,17 @@ public object NativeMapper {
                         paddingDp = pad,
                     )
                 }
-            // DrawerLayout without a drawer child and SwipeRefreshLayout stack their content like a FrameLayout; the drawer and the refresh
-            // indicator are not drawn, but the screen inside them still renders instead of disappearing.
-            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout", "SwipeRefreshLayout",
+            // DrawerLayout without a drawer child stacks its content like a FrameLayout; the drawer is not drawn, but
+            // the screen inside it still renders instead of disappearing.
+            "SwipeRefreshLayout" ->
+                NativeSpec.Refresh(
+                    kids(),
+                    refreshing = a["refreshing"]?.toString()?.trim()?.lowercase() == "true",
+                    triggerDp = a["distanceToTrigger"]?.let { dp(it) } ?: -1f,
+                    action = node.interaction?.get("onRefresh")?.action,
+                    paddingDp = pad,
+                )
+            "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout",
             "ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "ActionBarOverlayLayout", "ActionBarContainer",
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
             "ListItemCardView", "TabHost", "FragmentContainerView", "GestureOverlayView",

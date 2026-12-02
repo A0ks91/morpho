@@ -79,6 +79,19 @@ public sealed interface NativeSpec {
         val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
+    /**
+     * A SwipeRefreshLayout: the stacked [children] can be pulled down to refresh; [action] fires when the pull crosses
+     * the trigger distance. [refreshing] keeps the indicator up. [triggerDp] is `distanceToTrigger` in dp; -1 keeps
+     * Compose's pull-to-refresh default threshold (80dp; the platform view's own default drag is longer).
+     */
+    public data class Refresh(
+        val children: List<NativeSpec>,
+        val refreshing: Boolean = false,
+        val triggerDp: Float = -1f,
+        val action: String? = null,
+        override val paddingDp: Float = 0f,
+    ) : NativeSpec
+
     /** A MaterialButtonToggleGroup: buttons in a row or column where a tap checks one (or toggles each). */
     public data class ToggleGroup(
         val buttons: List<NativeSpec>,

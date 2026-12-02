@@ -422,6 +422,25 @@ class NativeTintsTest {
         assertEquals(60f, r.itemMinHeightDp, 0.01f)
     }
 
+    @Test fun swipeRefreshLayoutIsMapped() {
+        val r = inner(
+            NativeMapper.map(
+                LayoutNode(
+                    type = "SwipeRefreshLayout",
+                    attributes = mapOf("refreshing" to "true", "distanceToTrigger" to "150dp"),
+                    interaction = mapOf("onRefresh" to com.morpho.core.parser.ActionBinding("reload")),
+                )
+            )
+        ) as NativeSpec.Refresh
+        assertTrue(r.refreshing)
+        assertEquals(150f, r.triggerDp, 0.01f)
+        assertEquals("reload", r.action)
+        val plain = inner(spec("SwipeRefreshLayout", mapOf("tag" to "x"))) as NativeSpec.Refresh
+        assertTrue(!plain.refreshing)
+        assertEquals(-1f, plain.triggerDp, 0.01f)
+        assertEquals(null, plain.action)
+    }
+
     @Test fun navItemLooseEndsAreMapped() {
         val nv = inner(spec("NavigationView", mapOf("menuItems" to "A,B", "headerLayout" to "@layout/h", "itemActiveIndicatorStyle" to "@style/S", "itemPaddingTop" to "3dp", "itemPaddingBottom" to "4dp", "itemHorizontalPadding" to "5dp", "itemVerticalPadding" to "9dp", "itemRippleColor" to "#112233", "itemShapeAppearance" to "@style/Sh", "itemMaxLines" to 2, "itemSpacing" to "7dp"))) as NativeSpec.Rail
         assertEquals("@layout/h", nv.headerLayout)

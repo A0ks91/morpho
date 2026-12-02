@@ -189,6 +189,47 @@ class ComposeRenderTest {
     private fun overscrollNode(mode: String?, tall: Boolean) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ScrollView",${if (mode != null) "\"attributes\":{\"overScrollMode\":\"$mode\"}," else ""}"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         ${if (tall) "{\"type\":\"Space\",\"attributes\":{\"width\":\"10dp\",\"height\":\"1500dp\"}}" else "{\"type\":\"TextView\",\"attributes\":{\"text\":\"short\"}}"}]}}""".byteInputStream())
 
+    private fun refreshNode(triggerDp: Int?) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"SwipeRefreshLayout",${if (triggerDp != null) "\"attributes\":{\"distanceToTrigger\":\"${triggerDp}dp\"}," else ""}"interaction":{"onRefresh":{"action":"reload"}},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+        {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]}}""".byteInputStream())
+
+    private fun pullAndCollect(triggerDp: Int?, swipe: androidx.compose.ui.test.TouchInjectionScope.() -> Unit): List<String> {
+        val acts = mutableListOf<String>()
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(Modifier.size(400.dp)) { MorphoNative(NativeMapper.map(refreshNode(triggerDp)), Modifier) { acts += it } }
+        }
+        rule.waitForIdle()
+        rule.onRoot().performTouchInput(swipe)
+        rule.waitForIdle()
+        return acts
+    }
+
+    @Test fun swipeRefreshLayoutPullFiresOnRefresh() {
+        // Material's pull-to-refresh box: a pull past the default 80dp threshold (raw 160px, the pull distance is
+        // halved) fires onRefresh on release.
+        val acts = pullAndCollect(null) { swipeDown(startY = centerY - 100f, endY = centerY + 160f, durationMillis = 300) }
+        assertTrue("a pull past the threshold fires onRefresh: $acts", acts.contains("reload"))
+    }
+
+    @Test fun swipeRefreshLayoutDistanceToTriggerSetsThePullThreshold() {
+        // distanceToTrigger=120dp needs a raw pull over 240px (the pull distance is halved): 200px does not fire, 260px does.
+        val acts = mutableListOf<String>()
+        fun taggedNode(tag: String) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"SwipeRefreshLayout","attributes":{"tag":"$tag","distanceToTrigger":"120dp"},"interaction":{"onRefresh":{"action":"reload-$tag"}},"layoutParams":{"width":"150dp","height":"300dp"},"children":[
+            {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]}}""".byteInputStream())
+        rule.setContent {
+            androidx.compose.foundation.layout.Row {
+                MorphoNative(NativeMapper.map(taggedNode("short")), Modifier) { acts += it }
+                MorphoNative(NativeMapper.map(taggedNode("long")), Modifier) { acts += it }
+            }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithTag("short").performTouchInput { swipeDown(startY = centerY - 90f, endY = centerY + 110f, durationMillis = 300) }
+        rule.waitForIdle()
+        assertTrue("a 200px pull stays under a 120dp trigger: $acts", acts.isEmpty())
+        rule.onNodeWithTag("long").performTouchInput { swipeDown(startY = centerY - 130f, endY = centerY + 130f, durationMillis = 300) }
+        rule.waitForIdle()
+        assertTrue("a 260px pull crosses a 120dp trigger: $acts", acts == listOf("reload-long"))
+    }
+
     private fun overscrollRecord(mode: String?, tall: Boolean, swipe: androidx.compose.ui.test.TouchInjectionScope.() -> Unit): List<androidx.compose.ui.geometry.Offset> {
         val over = mutableListOf<androidx.compose.ui.geometry.Offset>()
         rule.setContent {
