@@ -90,6 +90,10 @@ public sealed interface NativeSpec {
         val triggerDp: Float = -1f,
         val action: String? = null,
         override val paddingDp: Float = 0f,
+        /** `colorScheme`: the spinner colours, cycled one per revolution (1332ms, CircularProgressDrawable) while refreshing. */
+        val colorScheme: List<String> = emptyList(),
+        /** `progressBackgroundColor`: the spinner's disc colour. */
+        val progressBackground: String = "",
     ) : NativeSpec
 
     /** A MaterialButtonToggleGroup: buttons in a row or column where a tap checks one (or toggles each). */

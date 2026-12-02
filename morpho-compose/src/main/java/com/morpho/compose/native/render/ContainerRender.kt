@@ -1119,12 +1119,32 @@ internal fun RenderRefresh(
     // a non-scrollable child cannot be pulled, like the platform view; onRefresh fires once the pull crosses the
     // threshold and is released, and the host keeps the indicator up by re-rendering with refreshing=true.
     val state = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
+    val schemeTints = rememberTints(buildMap { spec.colorScheme.forEachIndexed { i, c -> put("c$i", c) }; if (spec.progressBackground.isNotEmpty()) put("bg", spec.progressBackground) })
+    val schemeColors = spec.colorScheme.indices.mapNotNull { schemeTints["c$it"] }
+    // The platform spinner steps to its next colour once per revolution while it spins.
+    var colorIndex by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(spec.refreshing, schemeColors.size) {
+        if (!spec.refreshing) colorIndex = 0
+        while (spec.refreshing && schemeColors.size > 1) {
+            kotlinx.coroutines.delay(1332L)
+            colorIndex = (colorIndex + 1) % schemeColors.size
+        }
+    }
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = spec.refreshing,
         onRefresh = { spec.action?.let(onAction) },
         modifier = modifier,
         state = state,
         threshold = if (spec.triggerDp >= 0f) spec.triggerDp.dp else androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.PositionalThreshold,
+        indicator = {
+            androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.Indicator(
+                state = state,
+                isRefreshing = spec.refreshing,
+                modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter).testTag("refresh-indicator"),
+                containerColor = schemeTints["bg"] ?: androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.containerColor,
+                color = schemeColors.getOrNull(colorIndex) ?: androidx.compose.material3.pulltorefresh.PullToRefreshDefaults.indicatorColor,
+            )
+        },
     ) {
         Box { spec.children.forEach { RenderSpec(it, Modifier, onAction) } }
     }

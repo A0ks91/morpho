@@ -622,6 +622,13 @@ public object NativeMapper {
                     triggerDp = a["distanceToTrigger"]?.let { dp(it) } ?: -1f,
                     action = node.interaction?.get("onRefresh")?.action,
                     paddingDp = pad,
+                    colorScheme =
+                        when (val cs = a["colorScheme"]) {
+                            is Collection<*> -> cs.mapNotNull { it?.toString()?.trim()?.takeIf { c -> c.isNotEmpty() } }
+                            null -> emptyList()
+                            else -> cs.toString().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                        },
+                    progressBackground = a["progressBackgroundColor"]?.toString()?.trim().orEmpty(),
                 )
             "FrameLayout", "CardView", "MaterialCardView", "CoordinatorLayout",
             "ViewGroup", "FitWindowsFrameLayout", "ContentFrameLayout", "ActionBarOverlayLayout", "ActionBarContainer",

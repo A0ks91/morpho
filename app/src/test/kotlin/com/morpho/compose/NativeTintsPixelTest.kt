@@ -70,6 +70,11 @@ class NativeTintsPixelTest {
         return colours.associateWith { c -> px.any { it == c } }
     }
 
+    @Test fun swipeRefreshSpinnerUsesColourSchemeAndBackground() {
+        val r = painted("""{"type":"SwipeRefreshLayout","attributes":{"refreshing":"true","colorScheme":"#FF0000,#0000FF","progressBackgroundColor":"#00FF00"},"layoutParams":{"width":"200dp","height":"200dp"},"children":[{"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]}""", 0xFFFF0000.toInt(), 0xFF00FF00.toInt())
+        assertTrue(r.toString(), r.values.all { it })
+    }
+
     @Test fun progressUsesIndicatorAndTrackColours() {
         val r = painted("""{"type":"LinearProgressIndicator","attributes":{"progress":50,"indicatorColor":"#FF0000","trackColor":"#0000FF"},"layoutParams":{"width":"200dp"}}""", 0xFFFF0000.toInt(), 0xFF0000FF.toInt())
         assertTrue(r.toString(), r.values.all { it })
