@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Compose NavigationBarView: activeIndicatorLabelPadding sets the gap between the selected item's indicator pill and its label
 Compose ListView/GridView: `choiceMode` single/multiple checks rows
 Compose Snackbar: `animated` slides the bar in on show
 Compose NavigationView: `endInsetScrimEnabled` draws the end-edge scrim band
