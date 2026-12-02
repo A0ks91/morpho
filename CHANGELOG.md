@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Compose SearchView: `autoShowKeyboard` focuses the field when it shows
 - cacheLayer=true now composites the view's subtree into an offscreen layer reused until the content changes, matching the XML renderer's RenderNode fast path.
 - Slider now honours app:centered (Material 1.13+): the value starts at the midpoint and the active track runs between the track's center and the thumb.
 - AutoCompleteTextView and MultiAutoCompleteTextView now show completionHint as a hint row at the bottom of the suggestion popup.
