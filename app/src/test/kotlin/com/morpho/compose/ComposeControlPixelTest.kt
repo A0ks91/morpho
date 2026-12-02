@@ -1,5 +1,9 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.performClick
 import android.graphics.Bitmap
 import android.graphics.Color as AColor
@@ -239,6 +243,18 @@ class ComposeControlPixelTest {
         rule.onNodeWithText("Find me", useUnmergedTree = true).assertDoesNotExist()
         rule.onNodeWithTag("search-icon", useUnmergedTree = true).performClick()
         rule.onNodeWithText("Find me", useUnmergedTree = true).assertExists()
+    }
+
+    @Test fun autoCompleteMarksTheItemMatchingTheTextAsSelected() {
+        show("""{"type":"AutoCompleteTextView","attributes":{"text":"Cairo","entries":"Cairo,Cairo City","completionThreshold":"2","simpleItemSelectedColor":"#FFFF00FF"}}""", 300)
+        rule.waitForIdle()
+        rule.onNodeWithTag("autocomplete-item-0", useUnmergedTree = true).assertIsSelected()
+        rule.onNodeWithTag("autocomplete-item-1", useUnmergedTree = true).assertIsNotSelected()
+    }
+
+    @Test fun autoCompleteSelectedColourIsMapped() {
+        val s = com.morpho.compose.nativeui.NativeMapper.map(com.morpho.core.parser.LayoutNode(type = "AutoCompleteTextView", attributes = mapOf("entries" to "a,b", "simpleItemSelectedColor" to "#FFFF00FF")))
+        org.junit.Assert.assertEquals("#FFFF00FF", (s as com.morpho.compose.nativeui.NativeSpec.TextField).tints["simpleItemSelected"])
     }
 
     @Test fun searchSubmitButtonShowsWithAQueryWhenEnabled() {

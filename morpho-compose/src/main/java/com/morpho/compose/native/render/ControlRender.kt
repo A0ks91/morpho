@@ -488,6 +488,7 @@ internal fun RenderTextField(
     // completionThreshold characters are typed. Android's default filter matches the start of the text or of any word.
     val state = remember(spec) { mutableStateOf(spec.text) }
     var picked by remember(spec) { mutableStateOf<String?>(null) }
+    val popupTints = rememberTints(spec.tints)
     val typed = state.value
     val token = if (spec.multiToken) typed.substringAfterLast(',').trimStart() else typed
     val matches =
@@ -507,9 +508,11 @@ internal fun RenderTextField(
             modifier = Modifier.testTag("autocomplete-popup"),
         ) {
             matches.forEachIndexed { i, item ->
+                // MaterialAutoCompleteTextView simpleItemSelectedColor: the item matching the current text is the selected one.
+                val selectedColor = if (item == token.trim()) popupTints["simpleItemSelected"] else null
                 androidx.compose.material3.DropdownMenuItem(
                     text = { Text(item) },
-                    modifier = Modifier.testTag("autocomplete-item-$i"),
+                    modifier = Modifier.testTag("autocomplete-item-$i").semantics { selected = item == token.trim() }.let { m -> if (selectedColor != null) m.background(selectedColor) else m },
                     onClick = {
                         val next = if (spec.multiToken) typed.substringBeforeLast(',', "").let { head -> (if (head.isEmpty() && !typed.contains(',')) "" else "$head, ") + item + ", " } else item
                         state.value = next

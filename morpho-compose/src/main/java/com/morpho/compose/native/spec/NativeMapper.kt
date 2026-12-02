@@ -861,7 +861,7 @@ public object NativeMapper {
                     multiToken = node.type.contains("MultiAutoComplete"),
                     textArgb = color(a["textColor"]),
                     hintArgb = color(a["textColorHint"]),
-                    tints = cursorTints(a),
+                    tints = cursorTints(a) + tints(a, "simpleItemSelectedColor" to "simpleItemSelected"),
                 )
             "CheckBox", "AppCompatCheckBox", "MaterialCheckBox", "CheckedTextView", "AppCompatCheckedTextView" ->
                 NativeSpec.CheckBox(
