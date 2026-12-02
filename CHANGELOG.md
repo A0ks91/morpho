@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- AutoCompleteTextView and MultiAutoCompleteTextView now show completionHint as a hint row at the bottom of the suggestion popup.
 - Checkable MaterialCardViews now draw their checkedIcon at the checkedIconGravity corner (top_end by default), with checkedIconSize, checkedIconMargin and checkedIconTint.
 - TextInputLayout counter now honours counterOverflowTextColor and counterOverflowTextAppearance, and MaterialCardView treats cardForegroundColor as its ripple colour.
 Compose MaterialCheckBox buttonIcon (+buttonIconTint): drawable in the box instead of the tick while checked
