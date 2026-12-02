@@ -257,6 +257,13 @@ class ComposeControlPixelTest {
         org.junit.Assert.assertEquals("#FFFF00FF", (s as com.morpho.compose.nativeui.NativeSpec.TextField).tints["simpleItemSelected"])
     }
 
+    @Test fun iconLabelHorizontalSpacingSetsTheGapBesideTheIcon() {
+        show("""{"type":"BottomNavigationView","attributes":{"menuItems":"Home,Search","itemIconGravity":"start","iconLabelHorizontalSpacing":"20dp"}}""", 400)
+        val icon = rule.onNodeWithText("H", useUnmergedTree = true).getBoundsInRoot()
+        val label = rule.onNodeWithText("Home", useUnmergedTree = true).getBoundsInRoot()
+        org.junit.Assert.assertEquals("gap ${label.left.value - icon.right.value}", 20f, label.left.value - icon.right.value, 1.5f)
+    }
+
     @Test fun searchSubmitButtonShowsWithAQueryWhenEnabled() {
         show("""{"type":"SearchView","attributes":{"query":"cats","submitButtonEnabled":"true"}}""", 300)
         rule.onNodeWithTag("search-submit", useUnmergedTree = true).assertExists()

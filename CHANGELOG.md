@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- NavigationBarView: `iconLabelHorizontalSpacing` sets the icon-to-label gap of items with the icon at the start (layout-tested: the gap measures the set value)
 - AutoCompleteTextView: `simpleItemSelectedColor` fills the suggestion that matches the current text, and that item is marked selected for screen readers
 - SearchView: `iconified` / `iconifiedByDefault` collapses the view to its search icon until it is tapped (when unset the field stays open)
 - SearchView: `submitButtonEnabled` shows a go button beside the clear button while there is a query; it fires `onQueryTextSubmit` with the query

@@ -1020,6 +1020,7 @@ public object NativeMapper {
                     itemSpacingDp = dp(a["itemSpacing"]),
                     itemIconGravity = a["itemIconGravity"]?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "top" },
                     itemIconPaddingDp = dp(a["itemIconPadding"]),
+                    iconLabelSpacingDp = a["iconLabelHorizontalSpacing"]?.let { dp(it) } ?: -1f,
                     menuGravity = (a["menuGravity"] ?: a["itemGravity"])?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "top" },
                     boldActive = a["itemTextAppearanceActiveBoldEnabled"]?.toString()?.lowercase() != "false",
                     topInsetScrimEnabled = a["topInsetScrimEnabled"]?.toString()?.lowercase() != "false",

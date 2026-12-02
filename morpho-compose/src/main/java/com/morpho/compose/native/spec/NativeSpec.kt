@@ -692,6 +692,8 @@ public sealed interface NativeSpec {
         /** `itemIconGravity` (top or start: start puts the icon beside the label in a bottom bar), `itemIconPadding` (dp between icon and label), `itemGravity`/`menuGravity` (top, center, bottom: where a rail's items sit). */
         val itemIconGravity: String = "top",
         val itemIconPaddingDp: Float = 0f,
+        /** NavigationBarView `iconLabelHorizontalSpacing` (dp, -1 = unset): the icon-to-label gap of an item with the icon at the start. */
+        val iconLabelSpacingDp: Float = -1f,
         val menuGravity: String = "top",
         /** `itemTextAppearanceActiveBoldEnabled` (Material's default is true): the selected item's label is bold. */
         val boldActive: Boolean = true,

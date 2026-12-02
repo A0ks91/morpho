@@ -1,4 +1,5 @@
 package com.morpho.compose.nativeui
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -2022,7 +2023,21 @@ internal fun RenderRail(
                                 selected = i == selected,
                                 onClick = { pick(i) },
                                 icon = { iconOf(i) },
-                                label = { labelOf(i) },
+                                label = {
+                                    if (spec.iconLabelSpacingDp < 0f) {
+                                        labelOf(i)
+                                    } else {
+                                        // iconLabelHorizontalSpacing: Compose's start-icon item has a fixed gap (4dp, measured); the label slot grows or
+                                        // shrinks by the difference and the label shifts with it.
+                                        val dx = with(androidx.compose.ui.platform.LocalDensity.current) { (spec.iconLabelSpacingDp - 4f).dp.roundToPx() }
+                                        Box(
+                                            Modifier.layout { m, c ->
+                                                val pl = m.measure(c.copy(minWidth = 0))
+                                                layout((pl.width + dx).coerceAtLeast(0), pl.height) { pl.place(dx, 0) }
+                                            },
+                                        ) { labelOf(i) }
+                                    }
+                                },
                                 iconPosition = androidx.compose.material3.NavigationItemIconPosition.Start,
                                 colors =
                                     androidx.compose.material3.ShortNavigationBarItemDefaults.colors(
