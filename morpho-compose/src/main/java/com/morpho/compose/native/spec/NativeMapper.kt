@@ -919,6 +919,7 @@ public object NativeMapper {
                     thumbIconSizeDp = dp(a["thumbIconSize"]),
                     thumbStrokeWidthDp = dp(a["thumbStrokeWidth"]),
                     trackDecoration = ref(a["trackDecoration"]).orEmpty(),
+                    trackDecorationTintMode = a["trackDecorationTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
                     switchPaddingDp = dp(a["switchPadding"]),
                     textOn = a["textOn"]?.toString().orEmpty(),
                     textOff = a["textOff"]?.toString().orEmpty(),

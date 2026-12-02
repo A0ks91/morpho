@@ -287,6 +287,9 @@ class NativeTintsTest {
         assertEquals("#112233", f.tints["passwordToggle"])
         val sw = inner(spec("MaterialSwitch", mapOf("thumbIconTintMode" to "multiply"))) as NativeSpec.Switch
         assertEquals("multiply", sw.thumbIconTintMode)
+        val deco = inner(spec("MaterialSwitch", mapOf("trackDecoration" to "@drawable/deco", "trackDecorationTintMode" to "Screen"))) as NativeSpec.Switch
+        assertEquals("screen", deco.trackDecorationTintMode)
+        assertEquals("deco", deco.trackDecoration.substringAfterLast('/'))
     }
 
     @Test fun tabGravityIndicatorRippleAndMultiSelectAreMapped() {

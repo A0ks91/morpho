@@ -1182,7 +1182,7 @@ private fun SwitchWithTrackText(
         if (spec.trackDecoration.isNotEmpty()) {
             val tint = spec.tints["trackDecoration"]
             Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                RenderImage(NativeSpec.Image(drawableName = spec.trackDecoration, widthDp = 0f, heightDp = 0f, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint)), Modifier.fillMaxSize())
+                RenderImage(NativeSpec.Image(drawableName = spec.trackDecoration, widthDp = 0f, heightDp = 0f, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint), tintMode = spec.trackDecorationTintMode.ifEmpty { null }), Modifier.fillMaxSize())
             }
         }
         if (label.isNotEmpty()) {

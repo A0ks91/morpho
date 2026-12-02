@@ -591,6 +591,8 @@ public sealed interface NativeSpec {
         val thumbStrokeWidthDp: Float = 0f,
         /** `trackDecoration` drawable name, drawn over the track (tinted by the `trackDecoration` role from `trackDecorationTint`). */
         val trackDecoration: String = "",
+        /** `trackDecorationTintMode`; empty = src_in. */
+        val trackDecorationTintMode: String = "",
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */
