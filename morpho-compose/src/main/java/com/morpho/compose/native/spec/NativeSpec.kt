@@ -1023,6 +1023,8 @@ public sealed interface NativeSpec {
         val actionViewItems: List<String> = emptyList(),
         /** `logo` drawable, drawn between the navigation icon and the title (empty = none); `logoDescription` is its content description. */
         val logo: String = "",
+        /** `overflowButtonIcon`: when set, items past the action-button limit move into a popup opened by this icon. */
+        val overflowIcon: String = "",
         val logoDescription: String = "",
         /** `logoScaleType` on the logo image (empty = the image view's default). */
         val logoScaleType: String = "",

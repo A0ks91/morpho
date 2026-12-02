@@ -405,7 +405,17 @@ internal fun RenderAppBar(
             val menuAtStart = spec.bottom && (spec.menuAlignment == "start" || spec.fabAlignment == "end")
             @Composable
             fun menuItems() {
-                spec.items.forEach { item ->
+                // overflowButtonIcon: appcompat's ActionBarPolicy.getMaxActionButtons (2, 3 at 360dp, 4 at 500dp, 5 above 600dp);
+                // with more items than that the overflow button takes one slot and the rest go into its popup.
+                val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+                val w = cfg.screenWidthDp
+                val h = cfg.screenHeightDp
+                val maxAction =
+                    if (cfg.smallestScreenWidthDp > 600 || w > 600 || (w > 960 && h > 720) || (w > 720 && h > 960)) 5
+                    else if (w >= 500 || (w > 640 && h > 480) || (w > 480 && h > 640)) 4
+                    else if (w >= 360) 3 else 2
+                val overflow = if (spec.overflowIcon.isNotEmpty() && spec.items.size > maxAction) spec.items.drop(maxAction - 1) else emptyList()
+                spec.items.take(spec.items.size - overflow.size).forEach { item ->
                     androidx.compose.material3.TextButton(
                         onClick = {
                             if (item in spec.actionViewItems) {
@@ -417,6 +427,23 @@ internal fun RenderAppBar(
                         },
                         modifier = Modifier.testTag("appbar-item-$item"),
                     ) { Text(item) }
+                }
+                if (overflow.isNotEmpty()) {
+                    var open by remember { mutableStateOf(false) }
+                    androidx.compose.foundation.layout.Box {
+                        androidx.compose.material3.IconButton(onClick = { open = true }, modifier = Modifier.testTag("appbar-overflow")) {
+                            RenderImage(NativeSpec.Image(drawableName = spec.overflowIcon, contentDescription = "More options"), Modifier)
+                        }
+                        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                            overflow.forEach { item ->
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text(item) },
+                                    onClick = { open = false; spec.action?.let { a -> onAction("$a:$item") } },
+                                    modifier = Modifier.testTag("appbar-overflow-item-$item"),
+                                )
+                            }
+                        }
+                    }
                 }
             }
             if (menuAtStart) menuItems()

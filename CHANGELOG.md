@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Toolbar: `overflowButtonIcon` puts items past appcompat's action-button limit (2, 3 at 360dp, 4 at 500dp, 5 above 600dp) into a popup opened by that icon; unset keeps every item inline
 - CollapsingToolbarLayout: `extraMultilineHeightEnabled` grows the bar by the extra lines of a wrapped expanded title (with `titleMaxLines` above 1); the title now wraps inside its margins and honours `titleMaxLines`/`maxLines` when set
 - TextInputLayout: `expandedHintEnabled=false` keeps the hint floating above the text while the field is empty and unfocused (outlined and filled boxes)
 - App bars: `liftOnScroll` and `liftOnScrollColor` colour the bar (default surfaceContainer, 150ms fade) once the scrolling child is off its top

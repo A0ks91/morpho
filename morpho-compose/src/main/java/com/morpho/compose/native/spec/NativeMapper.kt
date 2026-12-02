@@ -1085,6 +1085,7 @@ public object NativeMapper {
                     collapseContentDescription = a["collapseContentDescription"]?.toString().orEmpty(),
                     actionViewItems = a["actionViewItems"]?.toString()?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty(),
                     logo = ref(a["logo"]).orEmpty(),
+                    overflowIcon = ref(a["overflowButtonIcon"]).orEmpty(),
                     logoDescription = a["logoDescription"]?.toString().orEmpty(),
                     logoScaleType = a["logoScaleType"]?.toString()?.trim()?.lowercase().orEmpty(),
                     maxImageSizeDp = if (a["maxImageSize"] == null) -1f else dp(a["maxImageSize"]),

@@ -919,6 +919,27 @@ class NativeTintsPixelTest {
         org.junit.Assert.assertEquals(100f, collapsingHeight(true, 1), 1f)
     }
 
+    private fun overflowBar(icon: Boolean): com.morpho.compose.nativeui.NativeSpec =
+        NativeMapper.map(LayoutNode(type = "MaterialToolbar", attributes = mapOf("menuItems" to "a,b,c,d", "title" to "T") + (if (icon) mapOf("overflowButtonIcon" to "@drawable/morpho_test_square") else emptyMap<String, Any>())))
+
+    @Test fun toolbarOverflowButtonHoldsItemsPastTheActionLimit() {
+        val s = overflowBar(true)
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(s, Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("appbar-item-a").assertExists()
+        rule.onNodeWithTag("appbar-item-b").assertDoesNotExist()
+        rule.onNodeWithTag("appbar-overflow").performClick()
+        rule.onNodeWithTag("appbar-overflow-item-d").assertExists()
+    }
+
+    @Test fun toolbarWithoutOverflowButtonIconShowsEveryItem() {
+        val s = overflowBar(false)
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(s, Modifier) {} } }
+        rule.waitForIdle()
+        rule.onNodeWithTag("appbar-item-d").assertExists()
+        rule.onNodeWithTag("appbar-overflow").assertDoesNotExist()
+    }
+
     @Test fun collapsingToolbarTitleFollowsGravityAndMargins() {
         val s = NativeMapper.map(LayoutNode(type = "CollapsingToolbarLayout", attributes = mapOf("title" to "Big", "expandedTitleGravity" to "top|start", "expandedTitleMarginStart" to "40dp", "expandedTitleMarginTop" to "20dp", "expandedTitleTextSize" to "30sp")))
         rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(300.dp)) { MorphoNative(s, androidx.compose.ui.Modifier.size(300.dp)) } }
