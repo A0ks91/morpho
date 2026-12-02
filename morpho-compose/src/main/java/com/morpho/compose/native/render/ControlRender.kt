@@ -195,6 +195,10 @@ internal fun RenderFab(
             contentDescription = null,
         )
     }
+    // ensureMinTouchTargetSize=false: Material skips the 48dp touch target (a mini FAB then keeps its own 40dp size).
+    androidx.compose.runtime.CompositionLocalProvider(
+        *(if (spec.ensureMinTouchTarget) emptyArray() else arrayOf(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp)),
+    ) {
     if (spec.text.isEmpty()) {
         val body: @Composable () -> Unit = { if (iconRes != 0) icon() else Text("+") }
         val click = { spec.action?.let(onAction); Unit }
@@ -214,6 +218,7 @@ internal fun RenderFab(
             icon = if (iconRes != 0) icon else ({}),
             text = { Text(spec.text) },
         )
+    }
     }
 }
 

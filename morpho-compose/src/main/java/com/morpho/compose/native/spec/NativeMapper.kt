@@ -1328,7 +1328,7 @@ public object NativeMapper {
                     textStartPaddingDp = dp(a["textStartPadding"]),
                     textEndPaddingDp = dp(a["textEndPadding"]),
                     endPaddingDp = a["chipEndPadding"]?.let { dp(it) } ?: -1f,
-                    touchTargetDp = a["chipMinTouchTargetSize"]?.let { dp(it) } ?: -1f,
+                    touchTargetDp = if (a["ensureMinTouchTargetSize"]?.toString()?.trim()?.lowercase() == "false") 0f else a["chipMinTouchTargetSize"]?.let { dp(it) } ?: -1f,
                     tints = tints(a, "chipIconTint" to "icon", "closeIconTint" to "closeIcon", "checkedIconTint" to "checkedIcon", "chipBackgroundColor" to "container", "chipStrokeColor" to "stroke", "textColor" to "text") +
                         (a["chipStrokeWidth"]?.let { mapOf("strokeWidth" to dp(it).toString()) } ?: emptyMap()),
                     tintModes = tintModes(a, "chipIconTintMode" to "icon", "checkedIconTintMode" to "checkedIcon", "closeIconTintMode" to "closeIcon"),
@@ -1341,6 +1341,7 @@ public object NativeMapper {
                     iconName = (a["src"] ?: a["srcCompat"] ?: a["icon"])?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty(),
                     sizeKind = (a["fabSize"] ?: a["size"])?.toString()?.trim()?.lowercase().orEmpty(),
                     customSizeDp = if (a["fabCustomSize"] == null) -1f else dp(a["fabCustomSize"]),
+                    ensureMinTouchTarget = a["ensureMinTouchTargetSize"]?.toString()?.trim()?.lowercase() != "false",
                 )
             "ViewPager2", "ViewPager" ->
                 NativeSpec.Pager(

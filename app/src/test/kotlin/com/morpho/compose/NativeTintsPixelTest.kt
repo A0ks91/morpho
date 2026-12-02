@@ -930,6 +930,7 @@ class NativeTintsPixelTest {
 
     @Test fun fabLargeIsBigger() { org.junit.Assert.assertEquals(96f, fabWidth(mapOf("fabSize" to "large")), 1f) }
 
+    @Test fun fabMiniWithoutMinTouchTargetKeepsItsOwn40dp() { org.junit.Assert.assertEquals(40f, fabWidth(mapOf("fabSize" to "mini", "ensureMinTouchTargetSize" to "false")), 1f) }
     @Test fun fabCustomSizeWins() { org.junit.Assert.assertEquals(72f, fabWidth(mapOf("fabSize" to "mini", "fabCustomSize" to "72dp")), 1f) }
 
     /** Pixels at the top edge of a 300dp-wide BottomAppBar drawn over red: where the cradle is cut, red shows through. */

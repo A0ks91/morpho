@@ -902,6 +902,8 @@ public sealed interface NativeSpec {
         val sizeKind: String = "",
         /** `fabCustomSize` in dp; -1 = not set. Wins over [sizeKind]. */
         val customSizeDp: Float = -1f,
+        /** `ensureMinTouchTargetSize` (default true): false drops the 48dp minimum touch target around a mini FAB. */
+        val ensureMinTouchTarget: Boolean = true,
     ) : NativeSpec
 
     /** ViewPager2: swipeable pages, only the visible page is composed. */
