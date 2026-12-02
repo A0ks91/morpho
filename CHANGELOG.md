@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Slider now honours app:centered (Material 1.13+): the value starts at the midpoint and the active track runs between the track's center and the thumb.
 - AutoCompleteTextView and MultiAutoCompleteTextView now show completionHint as a hint row at the bottom of the suggestion popup.
 - Checkable MaterialCardViews now draw their checkedIcon at the checkedIconGravity corner (top_end by default), with checkedIconSize, checkedIconMargin and checkedIconTint.
 - TextInputLayout counter now honours counterOverflowTextColor and counterOverflowTextAppearance, and MaterialCardView treats cardForegroundColor as its ripple colour.
