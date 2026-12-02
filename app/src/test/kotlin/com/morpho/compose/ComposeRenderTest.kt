@@ -680,6 +680,13 @@ class ComposeRenderTest {
         assertTrue("collapsed label bounds $b", b.left < 50f)
     }
 
+    @Test fun expandedRailHonoursExpandedMinWidth() {
+        val json = """{"type":"NavigationRailView","attributes":{"menuItems":"Home,Search","expanded":"true","expandedMinWidth":"300dp"},"layoutParams":{"width":"wrap_content","height":"match_parent"}}"""
+        show(json)
+        val b = rule.onNodeWithTag("nav-rail", useUnmergedTree = true).getBoundsInRoot()
+        assertTrue("rail width " + (b.right.value - b.left.value), b.right.value - b.left.value >= 299f)
+    }
+
     @Test fun autoFitGridFitsAsManyColumnsAsTheColumnWidthAllows() {
         // 300dp wide, columns at least 100dp: three per row, so "a" and "c" share a row and "d" starts the next one.
         val grid = """{"type":"GridView","id":"feed","attributes":{"numColumns":"auto_fit","columnWidth":"100dp"},"layoutParams":{"width":"match_parent","height":"300dp"},

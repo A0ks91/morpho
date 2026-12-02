@@ -1032,6 +1032,8 @@ public object NativeMapper {
                             dp(a["itemMinHeight"])
                         },
                     expandedRail = node.type == "NavigationRailView" && a["expanded"]?.toString() == "true",
+                    expandedMinWidthDp = if (a["expandedMinWidth"] == null) -1f else dp(a["expandedMinWidth"]),
+                    expandedMaxWidthDp = if (a["expandedMaxWidth"] == null) -1f else dp(a["expandedMaxWidth"]),
                     headerLayout = a["headerLayout"]?.toString().orEmpty(),
                     indicatorStyle = a["itemActiveIndicatorStyle"]?.toString().orEmpty(),
                     itemPaddingDp = insets4(a, "itemHorizontalPadding", "itemPaddingTop", "itemHorizontalPadding", "itemPaddingBottom", null, null).let {

@@ -2153,7 +2153,7 @@ internal fun RenderRail(
                         indicatorColor = indicatorColor,
                     )
                 if (spec.expandedRail) {
-                    ExpandedRail(entries.size, selected, modifier, minH, t["icon"] ?: un, t["text"] ?: un, { iconOf(it) }, { labelOf(it) }, pick)
+                    ExpandedRail(entries.size, selected, modifier.widthIn(min = if (spec.expandedMinWidthDp >= 0f) spec.expandedMinWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified, max = if (spec.expandedMaxWidthDp >= 0f) spec.expandedMaxWidthDp.dp else androidx.compose.ui.unit.Dp.Unspecified).testTag("nav-rail"), minH, t["icon"] ?: un, t["text"] ?: un, { iconOf(it) }, { labelOf(it) }, pick)
                 } else
                 androidx.compose.material3.NavigationRail(modifier) {
                     if (spec.menuGravity == "center" || spec.menuGravity == "bottom") androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
