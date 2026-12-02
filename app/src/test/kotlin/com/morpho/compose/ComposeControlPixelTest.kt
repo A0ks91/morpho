@@ -373,6 +373,61 @@ class ComposeControlPixelTest {
         rule.onNodeWithContentDescription("invalid date", useUnmergedTree = true).assertExists()
     }
 
+    private var lastSurface: Int = 0
+    private var lastOnSurface: Int = 0
+    private var lastPrimary: Int = 0
+
+    private fun showWithThemeScheme(json: String) {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent {
+            val cs = androidx.compose.material3.MaterialTheme.colorScheme
+            lastSurface = cs.surface.toArgb()
+            lastOnSurface = cs.onSurface.toArgb()
+            lastPrimary = cs.primary.toArgb()
+            Box(Modifier.size(100.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} }
+        }
+        rule.waitForIdle()
+    }
+
+    /** MaterialColors.layer(surface, colour, alpha): the colour drawn over the surface at that alpha. */
+    private fun over(
+        dst: Int,
+        src: Int,
+        alpha: Double,
+    ): Int {
+        fun ch(s: Int, d: Int) = (s * alpha + d * (1 - alpha)).toInt()
+        return AColor.argb(255, ch(AColor.red(src), AColor.red(dst)), ch(AColor.green(src), AColor.green(dst)), ch(AColor.blue(src), AColor.blue(dst)))
+    }
+
+    @Test fun themeColouredCheckBoxOverridesAPlainButtonTint() {
+        // MaterialCheckBox useMaterialThemeColors sets the theme tint list over the buttonTint, so the box is primary, not green.
+        showWithThemeScheme("""{"type":"MaterialCheckBox","attributes":{"text":"x","checked":"true","buttonTint":"#00FF00","useMaterialThemeColors":"true"}}""")
+        val b = bitmap()
+        var primary = 0
+        for (y in 18..30) for (x in 18..30) if (b.getPixel(x, y) == lastPrimary) primary++
+        assertTrue("the theme tint list wins over the buttonTint (got $primary of 169)", primary > 100)
+    }
+
+    @Test fun themeColouredRadioButtonRingsItsUncheckedCircleInTheSurfaceGrey() {
+        // MaterialRadioButton useMaterialThemeColors: unchecked = colorOnSurface at ALPHA_MEDIUM drawn over colorSurface.
+        showWithThemeScheme("""{"type":"MaterialRadioButton","attributes":{"text":"x","useMaterialThemeColors":"true"}}""")
+        val b = bitmap()
+        val expected = over(lastSurface, lastOnSurface, 0.54)
+        var ring = 0
+        for (y in 0..23) {
+            for (x in 0..23) {
+                val p = b.getPixel(x, y)
+                if (kotlin.math.abs(AColor.red(p) - AColor.red(expected)) <= 10 &&
+                    kotlin.math.abs(AColor.green(p) - AColor.green(expected)) <= 10 &&
+                    kotlin.math.abs(AColor.blue(p) - AColor.blue(expected)) <= 10
+                ) {
+                    ring++
+                }
+            }
+        }
+        assertTrue("the unchecked ring is the surface grey ${Integer.toHexString(expected)} (got $ring pixels of 576)", ring > 20)
+    }
+
     @Test fun collapsedHintWhenExpandedHintIsDisabledEvenWhileEmpty() {
         show("""{"type":"TextInputLayout","attributes":{"hint":"Email","expandedHintEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""", 300)
         rule.onNodeWithTag("hint-caption", useUnmergedTree = true).assertExists()

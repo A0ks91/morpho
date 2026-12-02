@@ -371,6 +371,17 @@ class NativeMapperTest {
         assertEquals("", plain.errorLabel)
     }
 
+    @Test fun useMaterialThemeColorsMapsOnCheckBoxAndRadioButton() {
+        val cb = map("""{"type":"MaterialCheckBox","attributes":{"text":"x","useMaterialThemeColors":"true"}}""") as NativeSpec.CheckBox
+        assertTrue(cb.useMaterialThemeColors)
+        val plain = map("""{"type":"MaterialCheckBox","attributes":{"text":"x"}}""") as NativeSpec.CheckBox
+        assertEquals(false, plain.useMaterialThemeColors)
+        val rb = map("""{"type":"MaterialRadioButton","attributes":{"text":"x","useMaterialThemeColors":"true"}}""") as NativeSpec.RadioButton
+        assertTrue(rb.useMaterialThemeColors)
+        val rbPlain = map("""{"type":"RadioButton","attributes":{"text":"x"}}""") as NativeSpec.RadioButton
+        assertEquals(false, rbPlain.useMaterialThemeColors)
+    }
+
     @Test fun hintAnimationEnabledMapsAndDefaultsToTrue() {
         val off = map("""{"type":"TextInputLayout","attributes":{"hint":"Email","hintAnimationEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""") as NativeSpec.TextField
         assertEquals(false, off.hintAnimation)

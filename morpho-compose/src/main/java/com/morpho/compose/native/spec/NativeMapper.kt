@@ -906,6 +906,7 @@ public object NativeMapper {
                     errorShown = flag(a["errorShown"]),
                     errorLabel = a["errorAccessibilityLabel"]?.toString().orEmpty(),
                     buttonTintMode = a["buttonTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    useMaterialThemeColors = flag(a["useMaterialThemeColors"]),
                 )
             "Switch", "SwitchCompat", "MaterialSwitch", "SwitchMaterial", "ToggleButton", "AppCompatToggleButton" ->
                 NativeSpec.Switch(
@@ -1100,6 +1101,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
+                    useMaterialThemeColors = flag(a["useMaterialThemeColors"]),
                 )
             // A bottom navigation is the same bar at the bottom; its items come from the same menuItems list.
             "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->

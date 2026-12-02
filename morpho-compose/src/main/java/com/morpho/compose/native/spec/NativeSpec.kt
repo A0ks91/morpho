@@ -554,6 +554,8 @@ public sealed interface NativeSpec {
         val indeterminate: Boolean = false,
         /** MaterialCheckBox `toggleCheckedStateOnClick`; false = a tap leaves the state alone. */
         val toggleOnClick: Boolean = true,
+        /** MaterialCheckBox `useMaterialThemeColors`: the Material theme tint list replaces any buttonTint, and it carries an error entry. */
+        val useMaterialThemeColors: Boolean = false,
     ) : NativeSpec
 
     public data class Switch(
@@ -1089,6 +1091,8 @@ public sealed interface NativeSpec {
         val action: String? = null,
         override val paddingDp: Float = 0f,
         val enabled: Boolean = true,
+        /** MaterialRadioButton `useMaterialThemeColors`: the Material theme tint list replaces any buttonTint. */
+        val useMaterialThemeColors: Boolean = false,
     ) : NativeSpec
 
     /**

@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- CheckBox and RadioButton: `useMaterialThemeColors` tints the control from the Material theme (checked `colorControlActivated`, unchecked `colorOnSurface` at 54% drawn over `colorSurface`, disabled at 38%, `colorError` in the error state) and overrides `buttonTint`, as `setUseMaterialThemeColors` does; pixel tests check the box and the radio ring
 - Lists: `fastScrollEnabled` draws Android's fast-scroll thumb (8dp wide, at least 48dp long) at the list's edge while it scrolls, even with `scrollbars="none"`; a pixel test checks it appears at attach and fades
 - Switch: `trackDecorationTintMode` sets how the track decoration drawable's tint blends (src_in default, plus src_atop, multiply, screen, add, src_over), passed to the drawable's own tint mode
 - View events: `onDrag` reports a system drag-and-drop session over the view with Android's DragEvent action and position (`:<action>:<x>,<y>`); starting a drag is device-side, so the test checks the target installs and renders
