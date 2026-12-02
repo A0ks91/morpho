@@ -81,7 +81,7 @@ public object NativeMapper {
                 cornerFamily = a["cornerFamily"]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
                 cornerSizesDp = cornerSizes(a),
                 shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
-                strokeArgb = color(a["strokeColor"]) ?: color(a["cardStrokeColor"]),
+                strokeArgb = color(a["strokeColor"]) ?: color(a["cardStrokeColor"]) ?: strokeTintArgb(a["strokeTint"]),
                 strokeDp = dp(a["strokeWidth"]).takeIf { it > 0f } ?: dp(a["cardStrokeWidth"]),
                 elevationDp =
                     (dp(a["elevation"]).takeIf { it > 0f } ?: dp(a["cardElevation"])).let { e ->
@@ -269,7 +269,7 @@ public object NativeMapper {
                     "paddingStart", "paddingEnd", "paddingLeft", "paddingTop", "paddingRight", "paddingBottom",
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
-                    "shapeAppearanceOverlay", "strokeColor", "strokeWidth", "elevation", "gradient",
+                    "shapeAppearanceOverlay", "strokeColor", "strokeTint", "strokeWidth", "elevation", "gradient",
                     "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "clickable", "longClickable", "foreground", "backgroundTint", "backgroundTintList", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "cacheLayer", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
                     "useCompatPadding", "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardForegroundColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                     "checkedIcon", "checkedIconTint", "checkedIconSize", "checkedIconMargin", "checkedIconGravity",
@@ -418,6 +418,9 @@ public object NativeMapper {
     }
 
     /** Per-state backgrounds only when the node sets one; otherwise every node built an empty map. */
+    /** `strokeTint` is a colour or a state map; the stroke is drawn in its resting colour (the `default` entry). */
+    private fun strokeTintArgb(v: Any?): Int? = (v as? Map<*, *>)?.get("default")?.let { color(it) } ?: color(v)
+
     private fun stateBackgrounds(a: Map<String, Any>): Map<String, Int> {
         var any = false
         for (st in StateSelector.STATES) {

@@ -66,6 +66,16 @@ class ComposePixelTest {
         assertNotEquals("corner pixel is outside the rounded shape", AColor.RED, b.getPixel(1, 1))
     }
 
+    @Test fun strokeTintPaintsTheBorderFromAColor() {
+        show(box("\"background\":\"#FFFFFF\",\"strokeTint\":\"#00FF00\",\"strokeWidth\":\"6dp\""))
+        assertEquals(AColor.GREEN, bitmap().getPixel(2, 50))
+    }
+
+    @Test fun strokeTintStateMapUsesItsDefaultColor() {
+        show(box("\"background\":\"#FFFFFF\",\"strokeTint\":{\"pressed\":\"#FF0000\",\"default\":\"#0000FF\"},\"strokeWidth\":\"6dp\""))
+        assertEquals(AColor.BLUE, bitmap().getPixel(2, 50))
+    }
+
     @Test fun strokePaintsTheBorderColor() {
         show(box("\"background\":\"#FFFFFF\",\"strokeColor\":\"#0000FF\",\"strokeWidth\":\"6dp\""))
         val b = bitmap()
