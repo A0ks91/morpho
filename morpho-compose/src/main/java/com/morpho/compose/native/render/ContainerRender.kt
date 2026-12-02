@@ -359,6 +359,30 @@ internal fun RenderItemList(
             RenderSpec(itemSpec, Modifier, onAction)
         }
     }
+    // choiceMode (ListView/GridView): single keeps at most one checked row, multiple toggles rows; a checked row
+    // shows the platform-style check mark at its end. multipleModal acts like none: its action-mode selection is
+    // driven by a platform MultiChoiceModeListener, which Morpho has no counterpart for.
+    val checkedRows = remember(spec.listId, spec.choiceMode) { androidx.compose.runtime.mutableStateOf(setOf<Int>()) }
+    val rowContent: @Composable (Int, Map<String, Any?>) -> Unit = { i, item ->
+        if (spec.choiceMode != "single" && spec.choiceMode != "multiple") {
+            itemContent(item)
+        } else {
+            val on = i in checkedRows.value
+            Box(
+                Modifier.clickable {
+                    checkedRows.value =
+                        if (spec.choiceMode == "single") {
+                            if (on) emptySet() else setOf(i)
+                        } else {
+                            if (on) checkedRows.value - i else checkedRows.value + i
+                        }
+                }.testTag("choice-row-$i"),
+            ) {
+                itemContent(item)
+                if (on) androidx.compose.material3.Text("\u2713", Modifier.align(androidx.compose.ui.Alignment.CenterEnd).padding(end = 8.dp).testTag("choice-check-$i"), color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
     val data = if (spec.reverse) items.asReversed() else items
     val keyOf = remember(data) { stableItemKeys(data) }
     // clipToPadding=false: the padding is content padding, so it scrolls away with the items.
@@ -381,7 +405,7 @@ internal fun RenderItemList(
                 modifier = modifier.scrollbarVGrid(st, spec.spans, spec.scrollbars),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
-            ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
             }
         spec.kind == NativeSpec.ListKind.GRID ->
             run {
@@ -395,7 +419,7 @@ internal fun RenderItemList(
                 modifier = modifier.scrollbarHGrid(st, spec.spans, spec.scrollbars),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
-            ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+            ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
             }
         spec.vertical ->
             run {
@@ -416,7 +440,7 @@ internal fun RenderItemList(
                     }
                 }
                 androidx.compose.foundation.lazy
-                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom, contentPadding = cp) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(colData[i]) }
+                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom, contentPadding = cp) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, colData[i]) }
                     if (spec.dividerArgb != null && i < colData.size - 1) {
                         androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(spec.dividerHeightDp.dp).background(androidx.compose.ui.graphics.Color(spec.dividerArgb)).testTag("list-divider"))
                     }
@@ -426,7 +450,7 @@ internal fun RenderItemList(
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
                 androidx.compose.foundation.lazy
-                .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars), st, contentPadding = cp) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(data[i]) } } }
+                .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars), st, contentPadding = cp) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
             }
     }
 }

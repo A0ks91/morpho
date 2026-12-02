@@ -57,6 +57,31 @@ class ComposeRenderTest {
 
     private fun left(text: String) = rule.onNodeWithText(text).getBoundsInRoot().left.value
 
+    private val choiceRows = listOf(mapOf("title" to "one"), mapOf("title" to "two"), mapOf("title" to "three"))
+
+    private fun choiceList(mode: String) = """{"type":"ListView","id":"feed","attributes":{"choiceMode":"$mode"},"layoutParams":{"width":"match_parent","height":"300dp"},
+        "children":[{"type":"TextView","attributes":{"text":"@{item.title}","textSize":"20sp"}}]}"""
+
+    @Test fun singleChoiceKeepsAtMostOneCheckedRow() {
+        show(choiceList("single"), lists = mapOf("feed" to choiceRows))
+        rule.onNodeWithTag("choice-row-1").performClick()
+        rule.onNodeWithTag("choice-check-1", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("choice-row-0").performClick()
+        rule.onNodeWithTag("choice-check-0", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("choice-check-1", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test fun multipleChoiceTogglesEachRow() {
+        show(choiceList("multiple"), lists = mapOf("feed" to choiceRows))
+        rule.onNodeWithTag("choice-row-0").performClick()
+        rule.onNodeWithTag("choice-row-1").performClick()
+        rule.onNodeWithTag("choice-check-0", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("choice-check-1", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("choice-row-0").performClick()
+        rule.onNodeWithTag("choice-check-0", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("choice-check-1", useUnmergedTree = true).assertExists()
+    }
+
     @Test fun anAnimatedSnackbarSlidesInWhileAPlainOneSnaps() {
         // Morpho's XML snackbar slides up 48px and fades in over 200ms on show; without `animated` it snaps.
         rule.mainClock.autoAdvance = false

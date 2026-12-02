@@ -1104,6 +1104,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     clipToPadding = a["clipToPadding"]?.toString() != "false",
                     transcriptMode = a["transcriptMode"]?.toString()?.trim()?.lowercase() ?: "disabled",
+                    choiceMode = a["choiceMode"]?.toString()?.trim()?.lowercase().orEmpty().ifEmpty { "none" },
                 )
             }
             "TextInputLayout" -> {

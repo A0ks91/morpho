@@ -420,6 +420,8 @@ class NativeMapperTest {
     }
 
     @Test fun listViewAndHorizontalRecyclerMap() {
+        assertEquals("none", (map("""{"type":"ListView","id":"l"}""") as NativeSpec.ItemList).choiceMode)
+        assertEquals("multiple", (map("""{"type":"ListView","id":"l","attributes":{"choiceMode":"multiple"}}""") as NativeSpec.ItemList).choiceMode)
         val lv = map("""{"type":"ListView","id":"l"}""") as NativeSpec.ItemList
         assertEquals(NativeSpec.ListKind.LINEAR, lv.kind); assertEquals(null, lv.template)
         val h = map("""{"type":"RecyclerView","id":"h","attributes":{"orientation":"horizontal"}}""") as NativeSpec.ItemList
