@@ -667,6 +667,11 @@ public sealed interface NativeSpec {
         val itemShape: String = "",
         /** `itemMaxLines` of the labels (Material's default is 1: NavigationBarView reads labelMaxLines with a default of 1 and NavigationView itemMaxLines defaults to 1) and `itemSpacing` (dp) between rail and drawer items. */
         val itemMaxLines: Int = 1,
+        /** NavigationView `subheaderInsetStart/End` and `dividerInsetStart/End` (dp; -1 keeps the Material3 style's 28dp). */
+        val subheaderInsetStartDp: Float = -1f,
+        val subheaderInsetEndDp: Float = -1f,
+        val dividerInsetStartDp: Float = -1f,
+        val dividerInsetEndDp: Float = -1f,
         val itemSpacingDp: Float = 0f,
         /** `itemIconGravity` (top or start: start puts the icon beside the label in a bottom bar), `itemIconPadding` (dp between icon and label), `itemGravity`/`menuGravity` (top, center, bottom: where a rail's items sit). */
         val itemIconGravity: String = "top",

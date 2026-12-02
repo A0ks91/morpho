@@ -59,6 +59,26 @@ class ComposeBarsTest {
         assert(x < 40f) { "menu moved to the start: $x" }
     }
 
+    private fun drawerSubheaderX(extra: String): Float {
+        val json = """{"version":1,"root":{"type":"NavigationView","attributes":{"menu":"@menu/morpho_test_drawer_menu"$extra}}}"""
+        val spec = NativeMapper.map(MoshiStreamingParser().parse(json.byteInputStream()))
+        rule.setContent { MorphoNative(spec, Modifier) { } }
+        rule.onNodeWithText("Work").assertExists()
+        rule.onNodeWithTag("drawer-separator").assertExists()
+        return rule.onNodeWithText("Labels", useUnmergedTree = true).fetchSemanticsNode().positionInRoot.x
+    }
+
+    @Test fun drawerSubmenuBecomesASeparatorAndASubheaderWithTheMaterialInset() {
+        val x = drawerSubheaderX("")
+        // 12dp column padding + the 28dp Material3 subheader inset (density 1).
+        assertEquals(40f, x, 1f)
+    }
+
+    @Test fun drawerSubheaderInsetStartMovesTheSubheaderTitle() {
+        val x = drawerSubheaderX(""","subheaderInsetStart":"60dp"""")
+        assertEquals(72f, x, 1f)
+    }
+
     @Test fun actionViewExpandsAndTheCollapseButtonCarriesItsIconAndDescription() {
         val clicks = mutableListOf<String>()
         bar(""""title":"Inbox","menuItems":"Search,Share","actionViewItems":"Search","collapseIcon":"@drawable/morpho_test_square","collapseContentDescription":"Close search"""", clicks)

@@ -1806,6 +1806,9 @@ internal fun RenderNumberWheel(
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** What the drawer draws before an entry: an optional separator and an optional subheader title. */
+private data class DrawerBreak(val title: String?, val separator: Boolean, val below: Float)
+
 @Composable
 internal fun RenderRail(
     spec: NativeSpec.Rail,
@@ -1815,16 +1818,17 @@ internal fun RenderRail(
     var selected by remember(spec) { mutableIntStateOf(spec.selected) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // Titles and icons from the menu resource when there is one; otherwise the plain label list.
-    val entries =
+    // Vendor NavigationMenuPresenter.prepareMenuItems: a submenu becomes a separator (8dp above, none below; not before the first
+    // item), its title as a subheader, then its items; a plain item in a new group gets a separator with 8dp above and below.
+    val built =
         remember(spec) {
             val id = spec.menu?.let { com.morpho.core.render.MorphoResources.idOf(ctx, it, "menu") } ?: 0
             if (id == 0) {
-                spec.items.map { it to null }
+                spec.items.map { it to null } to emptyMap<Int, DrawerBreak>()
             } else {
                 val menu = android.widget.PopupMenu(ctx, android.view.View(ctx)).menu
                 android.view.MenuInflater(ctx).inflate(id, menu)
-                (0 until menu.size()).map { i ->
-                    val item = menu[i]
+                fun entry(item: android.view.MenuItem) =
                     item.title.toString() to item.icon?.let { d ->
                         val w = d.intrinsicWidth.takeIf { it > 0 } ?: 48
                         val h = d.intrinsicHeight.takeIf { it > 0 } ?: 48
@@ -1833,9 +1837,28 @@ internal fun RenderRail(
                         d.draw(android.graphics.Canvas(bmp))
                         bmp.asImageBitmap()
                     }
+                val list = mutableListOf<Pair<String, androidx.compose.ui.graphics.ImageBitmap?>>()
+                val breaks = mutableMapOf<Int, DrawerBreak>()
+                var group = -1
+                for (i in 0 until menu.size()) {
+                    val item = menu[i]
+                    if (item.hasSubMenu()) {
+                        val sub = item.subMenu!!
+                        if (sub.size() > 0) {
+                            breaks[list.size] = DrawerBreak(item.title.toString(), separator = i != 0, below = 0f)
+                            for (j in 0 until sub.size()) list += entry(sub[j])
+                        }
+                    } else {
+                        if (item.groupId != group && i != 0) breaks[list.size] = DrawerBreak(null, separator = true, below = 8f)
+                        group = item.groupId
+                        list += entry(item)
+                    }
                 }
+                list to breaks
             }
         }
+    val entries = built.first
+    val breaks = built.second
     val t = rememberTints(spec.tints)
     val un = androidx.compose.ui.graphics.Color.Unspecified
     val iconSize = (if (spec.itemIconSizeDp > 0f) spec.itemIconSizeDp else 24f).dp
@@ -1997,6 +2020,21 @@ internal fun RenderRail(
                             }
                         }
                         entries.indices.forEach { i ->
+                            breaks[i]?.let { br ->
+                                if (br.separator) {
+                                    val ds = (if (spec.dividerInsetStartDp >= 0f) spec.dividerInsetStartDp else 28f).dp
+                                    val de = (if (spec.dividerInsetEndDp >= 0f) spec.dividerInsetEndDp else 28f).dp
+                                    Box(Modifier.fillMaxWidth().padding(start = ds, end = de, top = 8.dp, bottom = br.below.dp).height(1.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant).testTag("drawer-separator"))
+                                }
+                                br.title?.let { title ->
+                                    val hs = (if (spec.subheaderInsetStartDp >= 0f) spec.subheaderInsetStartDp else 28f).dp
+                                    val he = (if (spec.subheaderInsetEndDp >= 0f) spec.subheaderInsetEndDp else 28f).dp
+                                    // design_navigation_item_subheader: 48dp (listPreferredItemHeightSmall) row, text centred vertically at the start, one line.
+                                    Box(Modifier.fillMaxWidth().height(48.dp).padding(start = hs, end = he).testTag("drawer-subheader"), contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                                        androidx.compose.material3.Text(title, maxLines = 1, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+                                    }
+                                }
+                            }
                             if (i > 0 && spec.itemSpacingDp > 0f) androidx.compose.foundation.layout.Spacer(Modifier.height(spec.itemSpacingDp.dp))
                             androidx.compose.material3.NavigationDrawerItem(
                                 modifier = minH,
