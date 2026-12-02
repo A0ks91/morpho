@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Compose backgroundTintList/iconTintList: CSL spellings resolve to their default-state colour
 Compose animateLayoutChanges: containers animate their own size when children change (render-tested mid-animation)
 - ListView/RecyclerView: transcriptMode alwaysScroll and normal keep the list tail in view when new items arrive, like Android's chat-style transcripts.
 - ScrollView, HorizontalScrollView, ListView, RecyclerView, GridView: clipToPadding=false lets content draw into the padding and the padding scroll away with it, matching Android.
