@@ -46,8 +46,8 @@ public object NativeMapper {
         fun p(key: String): Any? = lp[key] ?: a[key]
         val any: (String) -> Any? = ::p
         val visibility = (a["visibility"] as? String)?.lowercase()
-        // A progress indicator with a minHideDelay stays in the tree while gone, so the delay can run before it leaves.
-        val keepForDelay = node.type in PROGRESS_TYPES && dp(a["minHideDelay"]) > 0f
+        // A progress indicator with a minHideDelay or a hide animation stays in the tree while gone, so the delay or animation can run before it leaves.
+        val keepForDelay = node.type in PROGRESS_TYPES && (dp(a["minHideDelay"]) > 0f || (a["hideAnimationBehavior"]?.toString()?.trim()?.lowercase() in setOf("outward", "inward", "escape")))
         if (visibility == "gone" && !keepForDelay) return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
         if (base is NativeSpec.Unsupported || !(hasStyleAttributes(a, lp) || VIEW_EVENTS.any { node.interaction?.get(it)?.action != null })) return base
@@ -988,6 +988,8 @@ public object NativeMapper {
                     indicatorSizeDp = dp(a["indicatorSize"]).coerceAtLeast(0f),
                     reverse = a["indicatorDirection"]?.toString()?.trim()?.lowercase() in setOf("right_to_left", "counterclockwise", "2", "3"),
                     trackInnerCornerRadiusDp = if (a["trackInnerCornerRadius"] == null) -1f else dp(a["trackInnerCornerRadius"]),
+                    showAnimationBehavior = a["showAnimationBehavior"]?.toString()?.trim()?.lowercase() ?: "",
+                    hideAnimationBehavior = a["hideAnimationBehavior"]?.toString()?.trim()?.lowercase() ?: "",
                     secondaryFraction = if (a["secondaryProgress"] == null) -1f else (dp(a["secondaryProgress"]) / max).coerceIn(0f, 1f),
                     tints = tints(a, "indicatorColor" to "indicator", "progressTint" to "indicator", "indeterminateTint" to "indicator", "trackColor" to "track", "progressBackgroundColor" to "track", "secondaryProgressTint" to "secondary"),
                 )

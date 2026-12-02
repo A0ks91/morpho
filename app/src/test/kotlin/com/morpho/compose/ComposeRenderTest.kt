@@ -679,6 +679,28 @@ class ComposeRenderTest {
         assertTrue(bars().isNotEmpty())
     }
 
+    @Test fun progressHideEscapeAnimatesOutThenLeaves() {
+        rule.mainClock.autoAdvance = false
+        show("""{"type":"ProgressBar","attributes":{"progress":"50","visibility":"gone","hideAnimationBehavior":"escape"}}""")
+        val node = rule.onNodeWithTag("progress-indicator", useUnmergedTree = true)
+        node.assertIsDisplayed()
+        val full = node.getBoundsInRoot().let { it.right - it.left }
+        rule.mainClock.advanceTimeBy(250)
+        val mid = node.getBoundsInRoot().let { it.right - it.left }
+        assertTrue("escape shrinks the length mid-animation: " + full + " -> " + mid, mid < full * 0.9f)
+        rule.mainClock.advanceTimeBy(600)
+        node.assertDoesNotExist()
+    }
+
+    @Test fun progressAnimationBehaviorsMapAndKeepAGoneBarInTheTree() {
+        val p = NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ProgressBar","attributes":{"progress":"5","showAnimationBehavior":"outward","hideAnimationBehavior":"escape","visibility":"gone"}}}""".byteInputStream())) as com.morpho.compose.nativeui.NativeSpec.Progress
+        assertEquals("outward", p.showAnimationBehavior)
+        assertEquals("escape", p.hideAnimationBehavior)
+        assertTrue("a gone bar with a hide animation stays in the tree", p.gone)
+        val dropped = NativeMapper.map(MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ProgressBar","attributes":{"progress":"5","visibility":"gone"}}}""".byteInputStream()))
+        assertTrue("a plain gone bar is still dropped", dropped is com.morpho.compose.nativeui.NativeSpec.Unsupported)
+    }
+
     @Test fun importantForAccessibilityNoHidesTheViewFromScreenReaders() {
         show("""{"type":"TextView","attributes":{"text":"secret","importantForAccessibility":"no"}}""")
         val hidden = rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility), useUnmergedTree = true).fetchSemanticsNodes()

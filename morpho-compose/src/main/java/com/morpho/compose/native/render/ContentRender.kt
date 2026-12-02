@@ -85,13 +85,18 @@ internal fun RenderProgress(
     spec: NativeSpec.Progress,
     modifier: Modifier = Modifier,
 ) {
-    if (spec.showDelayMs <= 0 && spec.minHideDelayMs <= 0) {
+    val showAnim = spec.showAnimationBehavior in setOf("outward", "inward")
+    val hideAnim = spec.hideAnimationBehavior in setOf("outward", "inward", "escape")
+    if (spec.showDelayMs <= 0 && spec.minHideDelayMs <= 0 && !showAnim && !hideAnim) {
         RenderProgressBody(spec, modifier)
         return
     }
     // Material keeps showDelay and minHideDelay private, so the timing is done here: the bar appears showDelay ms after it
     // is first shown (a gone update before that means it never appears) and a gone update waits until it has been up minHideDelay ms.
     var visible by remember { mutableStateOf(spec.showDelayMs <= 0 && !spec.gone) }
+    // Vendor show/hide: the grow fraction runs 0->1 on show and 1->0 on hide over 500ms, fast-out-slow-in
+    // (DrawableWithAnimatedVisibilityChange.GROW_DURATION), and the drawing scales by it.
+    val grow = remember { androidx.compose.animation.core.Animatable(if (showAnim && !spec.gone) 0f else 1f) }
     var held by remember { mutableStateOf(false) }
     var started by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(spec.gone) {
@@ -110,11 +115,49 @@ internal fun RenderProgress(
             }
         }
     }
-    if (visible && (!spec.gone || held)) {
-        RenderProgressBody(spec, modifier)
-    } else if (!spec.gone) {
-        // Waiting for showDelay: keep the indicator's space so nothing jumps when it appears.
-        androidx.compose.foundation.layout.Box(modifier.alpha(0f)) { RenderProgressBody(spec, Modifier) }
+    val shown = visible && (!spec.gone || held)
+    val target = if (shown) 1f else 0f
+    androidx.compose.runtime.LaunchedEffect(target) {
+        if ((target == 1f && showAnim) || (target == 0f && hideAnim)) {
+            grow.animateTo(target, androidx.compose.animation.core.tween(500, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        } else {
+            grow.snapTo(target)
+        }
+    }
+    val growValue = grow.value
+    when {
+        shown -> RenderProgressBody(spec, modifier.progressGrow(spec, growValue))
+        !spec.gone -> {
+            // Waiting for showDelay: keep the indicator's space so nothing jumps when it appears.
+            androidx.compose.foundation.layout.Box(modifier.alpha(0f)) { RenderProgressBody(spec, Modifier) }
+        }
+        hideAnim && growValue > 0f -> RenderProgressBody(spec, modifier.progressGrow(spec, growValue))
+    }
+}
+
+/** Scales the indicator by the vendor grow fraction: linear bars grow in thickness (anchored to the edge the vendor
+ * formula anchors to: bottom for show outward and hide inward, top for show inward and hide outward, and hide escape
+ * shrinks the length from the end edge); the circular indicator grows about its center (Compose exposes no track
+ * thickness, so the outer edge is not held fixed the way the vendor ring holds it). */
+private fun Modifier.progressGrow(
+    spec: NativeSpec.Progress,
+    grow: Float,
+): Modifier {
+    if (grow >= 1f) return this
+    return this.graphicsLayer {
+        scaleX = 1f
+        scaleY = 1f
+        if (spec.indeterminate) {
+            scaleX = grow
+            scaleY = grow
+        } else if (spec.gone && spec.hideAnimationBehavior == "escape") {
+            scaleX = grow
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+        } else {
+            scaleY = grow
+            val anchorTop = (!spec.gone && spec.showAnimationBehavior == "inward") || (spec.gone && spec.hideAnimationBehavior == "outward")
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, if (anchorTop) 0f else 1f)
+        }
     }
 }
 

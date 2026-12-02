@@ -943,6 +943,10 @@ public sealed interface NativeSpec {
         val reverse: Boolean = false,
         /** `trackInnerCornerRadius`: the corner radius where the active bar meets the track; -1 = unset (Compose's own drawing). */
         val trackInnerCornerRadiusDp: Float = -1f,
+        /** `showAnimationBehavior`: "", "none", "outward" or "inward" (vendor default is none). */
+        val showAnimationBehavior: String = "",
+        /** `hideAnimationBehavior`: "", "none", "outward", "inward" or "escape" (vendor default is none). */
+        val hideAnimationBehavior: String = "",
     ) : NativeSpec {
         override val paddingDp: Float = 0f
     }

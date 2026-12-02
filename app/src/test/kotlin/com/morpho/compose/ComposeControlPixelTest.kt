@@ -73,6 +73,22 @@ class ComposeControlPixelTest {
         assertEquals("top_end corner stays card colour", AColor.GREEN, b.getPixel(84, 16))
     }
 
+    private fun growRows(behavior: String): Triple<Int, Int, Int> {
+        rule.mainClock.autoAdvance = false
+        show("""{"type":"LinearProgressIndicator","attributes":{"progress":"100","$behavior":"outward","indicatorColor":"#FF0000","trackColor":"#FF0000"},"layoutParams":{"width":"100dp","height":"4dp"}}""")
+        rule.mainClock.advanceTimeBy(150)
+        val b = bitmap()
+        val rows = (0..3).filter { y -> b.getPixel(50, y) == AColor.RED }
+        return Triple(rows.minOrNull() ?: -1, rows.maxOrNull() ?: -1, rows.size)
+    }
+
+    @Test fun showOutwardGrowsUpFromTheBottomEdge() {
+        val (top, bottom, n) = growRows("showAnimationBehavior")
+        assertTrue("mid-grow the bar is thinner than 4px: $n rows", n in 1..3)
+        assertEquals("anchored to the bottom edge", 3, bottom)
+        assertTrue(top >= 1)
+    }
+
     @Test fun trackInnerCornerRadiusZeroSquaresTheProgressJunction() {
         // 50% progress, 100dp wide: the active bar runs to x=48 (4dp gap), the track from x=52. With the junction
         // corner squared (0dp) the top row just before the gap is filled; a rounded junction would cut that pixel.
