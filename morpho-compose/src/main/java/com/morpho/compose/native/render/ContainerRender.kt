@@ -322,6 +322,18 @@ internal fun RenderItemList(
                 // stackFromBottom: the lazy list is laid out from the bottom, so its items are handed over last-first to read first-to-last.
                 val colData = if (spec.stackFromBottom) data.asReversed() else data
                 val colKeys = if (spec.stackFromBottom) remember(colData) { stableItemKeys(colData) } else keyOf
+                if (spec.transcriptMode != "disabled") {
+                    // transcriptMode: on added items, pin the tail (the last lazy index, or index 0 under reverseLayout).
+                    val tailIdx = if (spec.stackFromBottom) 0 else colData.size - 1
+                    val prevSize = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(colData.size) }
+                    androidx.compose.runtime.LaunchedEffect(colData.size) {
+                        if (colData.size > prevSize.intValue && colData.isNotEmpty()) {
+                            val atEnd = st.layoutInfo.visibleItemsInfo.any { it.index == tailIdx }
+                            if (spec.transcriptMode == "alwaysscroll" || atEnd) st.scrollToItem(tailIdx)
+                        }
+                        prevSize.intValue = colData.size
+                    }
+                }
                 androidx.compose.foundation.lazy
                 .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom, contentPadding = cp) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { itemContent(colData[i]) }
                     if (spec.dividerArgb != null && i < colData.size - 1) {

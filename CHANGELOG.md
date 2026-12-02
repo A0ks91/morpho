@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+ListView/RecyclerView: transcriptMode alwaysScroll and normal keep the list tail in view when new items arrive, like Android's chat-style transcripts.
 ScrollView, HorizontalScrollView, ListView, RecyclerView, GridView: clipToPadding=false lets content draw into the padding and the padding scroll away with it, matching Android.
 LinearLayout: horizontal rows baseline-align their text children like Android does by default; baselineAligned=false or a vertical gravity keeps the old top alignment.
 Text: firstBaselineToTopHeight/lastBaselineToBottomHeight set the padding from the text's first/last baseline to the element edge, matching Android's baseline-relative text placement.

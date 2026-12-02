@@ -766,6 +766,8 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
         /** `android:clipToPadding` (default true): false lets the padding scroll away with the items instead of holding it fixed at the edges. */
         val clipToPadding: Boolean = true,
+        /** `android:transcriptMode` (disabled default, normal, alwaysScroll): when items are added, alwaysScroll always pins the list tail; normal pins it only when the tail is already visible. Vertical linear lists only. */
+        val transcriptMode: String = "disabled",
     ) : NativeSpec
 
     public data class WebView(

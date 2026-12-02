@@ -1078,6 +1078,7 @@ public object NativeMapper {
                     vSpacingDp = dp(a["verticalSpacing"]).coerceAtLeast(0f),
                     paddingDp = pad,
                     clipToPadding = a["clipToPadding"]?.toString() != "false",
+                    transcriptMode = a["transcriptMode"]?.toString()?.trim()?.lowercase() ?: "disabled",
                 )
             }
             "TextInputLayout" -> {

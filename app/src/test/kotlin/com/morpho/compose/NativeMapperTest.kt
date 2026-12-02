@@ -51,6 +51,13 @@ class NativeMapperTest {
         assertFalse(hOff.clipToPadding)
     }
 
+    @Test fun transcriptModeMapsOnLists() {
+        val on = map("""{"type":"ListView","id":"l","attributes":{"transcriptMode":"alwaysScroll"}}""") as NativeSpec.ItemList
+        assertEquals("alwaysscroll", on.transcriptMode)
+        val off = map("""{"type":"ListView","id":"l"}""") as NativeSpec.ItemList
+        assertEquals("disabled", off.transcriptMode)
+    }
+
     @Test fun horizontalBecomesRowAndButtonKeepsAction() {
         val spec = map("""{"type":"LinearLayout","attributes":{"orientation":"horizontal"},
             "children":[{"type":"Button","attributes":{"text":"Go"},"interaction":{"onClick":{"action":"navigate"}}}]}""")

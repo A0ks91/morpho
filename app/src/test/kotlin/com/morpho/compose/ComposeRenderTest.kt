@@ -272,6 +272,35 @@ class ComposeRenderTest {
         rule.onNodeWithText("hidden").assertDoesNotExist()
     }
 
+    private fun transcriptList(mode: String): () -> Unit {
+        val items = androidx.compose.runtime.mutableStateOf<List<Map<String, Any?>>>((1..30).map { mapOf("title" to "row $it") })
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"ListView","id":"feed","attributes":{"transcriptMode":"$mode"},"layoutParams":{"width":"match_parent","height":"match_parent"},
+            "children":[{"type":"TextView","attributes":{"text":"@{item.title}","textSize":"20sp"}}]}}""".byteInputStream())
+        rule.setContent {
+            androidx.compose.foundation.layout.Box(Modifier.size(300.dp)) {
+                CompositionLocalProvider(LocalMorphoLists provides mapOf("feed" to items.value)) { MorphoNative(NativeMapper.map(node), Modifier) {} }
+            }
+        }
+        rule.waitForIdle()
+        return { rule.runOnIdle { items.value = items.value + mapOf("title" to "row 31") }; rule.waitForIdle() }
+    }
+
+    @Test fun transcriptModeAlwaysScrollPinsTheTailOnNewItems() {
+        val addRow = transcriptList("alwaysScroll")
+        addRow()
+        // A new row pulled the list to its tail: row 31 is composed and ends at the container bottom.
+        val tailBottom = rule.onNodeWithText("row 31").getBoundsInRoot().bottom.value
+        assertTrue("tail pinned to the bottom: $tailBottom", tailBottom in 270f..302f)
+    }
+
+    @Test fun transcriptModeNormalStaysPutWhenTheTailIsAway() {
+        val addRow = transcriptList("normal")
+        addRow()
+        // The tail was not visible, so a new row does not move the list: row 1 keeps its place at the top.
+        val headTop = rule.onNodeWithText("row 1").getBoundsInRoot().top.value
+        assertTrue("head stays at the top: $headTop", headTop in -1f..1f)
+    }
+
     @Test fun listRendersEveryItemFromTheBoundData() {
         show("""{"type":"RecyclerView","id":"feed","children":[{"type":"TextView","attributes":{"text":"@{item.title}"}}]}""",
             lists = mapOf("feed" to listOf(mapOf("title" to "one"), mapOf("title" to "two"), mapOf("title" to "three"))))
