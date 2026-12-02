@@ -889,6 +889,8 @@ public sealed interface NativeSpec {
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
         val scrollbars: Scrollbars = Scrollbars(),
+        /** `android:fastScrollEnabled`: a thick fast-scroll thumb at the edge while the list scrolls, drawn even when `scrollbars` is none. */
+        val fastScroll: Boolean = false,
         /** GridView's `horizontalSpacing`/`verticalSpacing` between cells; 0 outside grids. */
         val hSpacingDp: Float = 0f,
         val vSpacingDp: Float = 0f,

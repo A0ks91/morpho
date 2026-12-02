@@ -55,6 +55,30 @@ class ScrollbarPixelTest {
         assertTrue("thumb faded after the delay", thumbPixels() == 0)
     }
 
+    private fun listJson(attrs: String) = """{"type":"RecyclerView","id":"feed","attributes":{$attrs},"layoutParams":{"width":"match_parent","height":"100dp"},"children":[
+        {"type":"TextView","attributes":{"text":"@{item.t}"},"layoutParams":{"width":"match_parent","height":"40dp"}}]}"""
+
+    private fun listThumbPixels(attrs: String): Int {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":${listJson(attrs)}}""".byteInputStream())
+        val rows = (1..12).map { mapOf<String, Any?>("t" to "row $it") }
+        rule.setContent { Box(Modifier.size(200.dp, 100.dp)) { MorphoNative(NativeMapper.map(node), Modifier, lists = mapOf("feed" to rows)) {} } }
+        rule.waitForIdle()
+        return thumbPixels()
+    }
+
+    @Test fun fastScrollDrawsItsThumbEvenWithNoScrollbars() {
+        rule.mainClock.autoAdvance = false
+        assertTrue("fast scroll thumb shows", listThumbPixels(""""fastScrollEnabled":"true","scrollbars":"none"""") > 0)
+        rule.mainClock.advanceTimeBy(700)
+        rule.waitForIdle()
+        assertTrue("fast scroll thumb faded", thumbPixels() == 0)
+    }
+
+    @Test fun withoutFastScrollTheListDrawsNoThumb() {
+        rule.mainClock.autoAdvance = false
+        assertTrue("no fast scroll thumb", listThumbPixels(""""scrollbars":"none"""") == 0)
+    }
+
     @Test fun scrollbarsNoneDrawsNoThumb() {
         rule.mainClock.autoAdvance = false
         val node = MoshiStreamingParser().parse("""{"version":1,"root":${scrollJson(""""scrollbars":"none"""")}}""".byteInputStream())

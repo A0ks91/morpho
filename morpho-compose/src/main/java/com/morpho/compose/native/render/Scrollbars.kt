@@ -34,12 +34,16 @@ private val ThumbMargin = 1.dp
 private val MinThumb = 24.dp
 private val ThumbColor = Color(0x66000000)
 
-private fun DrawScope.drawThumb(vertical: Boolean, progress: Float, viewportFraction: Float, alpha: Float) {
+/** `fastScrollEnabled`: Android's fast-scroll thumb, thicker and longer than a scrollbar thumb, at the same edge. */
+private val FastThumbThickness = 8.dp
+private val FastThumbMinLen = 48.dp
+
+private fun DrawScope.drawThumb(vertical: Boolean, progress: Float, viewportFraction: Float, alpha: Float, fast: Boolean = false) {
     if (alpha <= 0f || viewportFraction >= 1f) return
     val track = if (vertical) size.height else size.width
-    val extent = ThumbThickness.toPx()
+    val extent = (if (fast) FastThumbThickness else ThumbThickness).toPx()
     val margin = ThumbMargin.toPx()
-    val len = (track * viewportFraction).coerceIn(MinThumb.toPx(), track)
+    val len = (track * viewportFraction).coerceIn((if (fast) FastThumbMinLen else MinThumb).toPx(), track)
     val along = (track - len) * progress.coerceIn(0f, 1f)
     val rtl = layoutDirection == LayoutDirection.Rtl
     val topLeft =
@@ -92,8 +96,8 @@ internal fun Modifier.scrollbarH(state: ScrollState, sb: NativeSpec.Scrollbars):
     }
 
 /** Lazy lists report an approximate thumb (item-granular), the same shape ListView's scrollbar has. */
-internal fun Modifier.scrollbarVLazy(state: LazyListState, sb: NativeSpec.Scrollbars): Modifier =
-    if (!sb.verticalEnabled) this
+internal fun Modifier.scrollbarVLazy(state: LazyListState, sb: NativeSpec.Scrollbars, fast: Boolean = false): Modifier =
+    if (!sb.verticalEnabled && !fast) this
     else this.composed {
         val alpha = rememberScrollbarAlpha(sb) { state.firstVisibleItemIndex * 1_000_000 + state.firstVisibleItemScrollOffset }
         drawWithContent {
@@ -105,13 +109,13 @@ internal fun Modifier.scrollbarVLazy(state: LazyListState, sb: NativeSpec.Scroll
                 val avgItem = visible.sumOf { it.size }.toFloat() / visible.size
                 val inItem = if (avgItem > 0f) state.firstVisibleItemScrollOffset / avgItem else 0f
                 val max = (total - visible.size).toFloat()
-                drawThumb(true, (state.firstVisibleItemIndex + inItem) / max, visible.size.toFloat() / total, alpha.value)
+                drawThumb(true, (state.firstVisibleItemIndex + inItem) / max, visible.size.toFloat() / total, alpha.value, fast)
             }
         }
     }
 
-internal fun Modifier.scrollbarHLazy(state: LazyListState, sb: NativeSpec.Scrollbars): Modifier =
-    if (!sb.horizontalEnabled) this
+internal fun Modifier.scrollbarHLazy(state: LazyListState, sb: NativeSpec.Scrollbars, fast: Boolean = false): Modifier =
+    if (!sb.horizontalEnabled && !fast) this
     else this.composed {
         val alpha = rememberScrollbarAlpha(sb) { state.firstVisibleItemIndex * 1_000_000 + state.firstVisibleItemScrollOffset }
         drawWithContent {
@@ -123,14 +127,14 @@ internal fun Modifier.scrollbarHLazy(state: LazyListState, sb: NativeSpec.Scroll
                 val avgItem = visible.sumOf { it.size }.toFloat() / visible.size
                 val inItem = if (avgItem > 0f) state.firstVisibleItemScrollOffset / avgItem else 0f
                 val max = (total - visible.size).toFloat()
-                drawThumb(false, (state.firstVisibleItemIndex + inItem) / max, visible.size.toFloat() / total, alpha.value)
+                drawThumb(false, (state.firstVisibleItemIndex + inItem) / max, visible.size.toFloat() / total, alpha.value, fast)
             }
         }
     }
 
 /** Grids scroll by lines of [spans] cells; the thumb is line-granular, matching GridView's approximate bar. */
-internal fun Modifier.scrollbarVGrid(state: LazyGridState, spans: Int, sb: NativeSpec.Scrollbars): Modifier =
-    if (!sb.verticalEnabled) this
+internal fun Modifier.scrollbarVGrid(state: LazyGridState, spans: Int, sb: NativeSpec.Scrollbars, fast: Boolean = false): Modifier =
+    if (!sb.verticalEnabled && !fast) this
     else this.composed {
         val alpha = rememberScrollbarAlpha(sb) { state.firstVisibleItemIndex * 1_000_000 + state.firstVisibleItemScrollOffset }
         drawWithContent {
@@ -143,13 +147,13 @@ internal fun Modifier.scrollbarVGrid(state: LazyGridState, spans: Int, sb: Nativ
                 val avgLine = visible.sumOf { it.size.height }.toFloat() / visible.size
                 val inLine = if (avgLine > 0f) state.firstVisibleItemScrollOffset / avgLine else 0f
                 val max = (lines - visibleLines).toFloat()
-                drawThumb(true, (state.firstVisibleItemIndex / spans + inLine) / max, visibleLines.toFloat() / lines, alpha.value)
+                drawThumb(true, (state.firstVisibleItemIndex / spans + inLine) / max, visibleLines.toFloat() / lines, alpha.value, fast)
             }
         }
     }
 
-internal fun Modifier.scrollbarHGrid(state: LazyGridState, spans: Int, sb: NativeSpec.Scrollbars): Modifier =
-    if (!sb.horizontalEnabled) this
+internal fun Modifier.scrollbarHGrid(state: LazyGridState, spans: Int, sb: NativeSpec.Scrollbars, fast: Boolean = false): Modifier =
+    if (!sb.horizontalEnabled && !fast) this
     else this.composed {
         val alpha = rememberScrollbarAlpha(sb) { state.firstVisibleItemIndex * 1_000_000 + state.firstVisibleItemScrollOffset }
         drawWithContent {
@@ -162,7 +166,7 @@ internal fun Modifier.scrollbarHGrid(state: LazyGridState, spans: Int, sb: Nativ
                 val avgLine = visible.sumOf { it.size.width }.toFloat() / visible.size
                 val inLine = if (avgLine > 0f) state.firstVisibleItemScrollOffset / avgLine else 0f
                 val max = (lines - visibleLines).toFloat()
-                drawThumb(false, (state.firstVisibleItemIndex / spans + inLine) / max, visibleLines.toFloat() / lines, alpha.value)
+                drawThumb(false, (state.firstVisibleItemIndex / spans + inLine) / max, visibleLines.toFloat() / lines, alpha.value, fast)
             }
         }
     }

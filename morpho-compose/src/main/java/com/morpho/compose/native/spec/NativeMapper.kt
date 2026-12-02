@@ -1198,6 +1198,7 @@ public object NativeMapper {
                 val grid = node.type == "GridView" || manager.contains("grid")
                 NativeSpec.ItemList(
                     listId = node.id.orEmpty(),
+                    fastScroll = a["fastScrollEnabled"]?.toString() == "true",
                     template = node.children?.firstOrNull(),
                     kind = if (grid) NativeSpec.ListKind.GRID else NativeSpec.ListKind.LINEAR,
                     spans =

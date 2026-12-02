@@ -439,7 +439,7 @@ internal fun RenderItemList(
                     },
                 state = st,
                 contentPadding = cp,
-                modifier = modifier.scrollbarVGrid(st, spec.spans, spec.scrollbars),
+                modifier = modifier.scrollbarVGrid(st, spec.spans, spec.scrollbars, spec.fastScroll),
                 horizontalArrangement = if (spec.columnWidthDp > 0f && spec.stretchMode != "columnWidth") GridViewStretchArrangement(spec.hSpacingDp.dp, spec.stretchMode) else androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
@@ -453,7 +453,7 @@ internal fun RenderItemList(
                         .Fixed(spec.spans),
                 state = st,
                 contentPadding = cp,
-                modifier = modifier.scrollbarHGrid(st, spec.spans, spec.scrollbars),
+                modifier = modifier.scrollbarHGrid(st, spec.spans, spec.scrollbars, spec.fastScroll),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.hSpacingDp.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spec.vSpacingDp.dp),
             ) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
@@ -477,7 +477,7 @@ internal fun RenderItemList(
                     }
                 }
                 androidx.compose.foundation.lazy
-                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars), st, reverseLayout = spec.stackFromBottom, contentPadding = cp) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, colData[i]) }
+                .LazyColumn(modifier.scrollbarVLazy(st, spec.scrollbars, spec.fastScroll), st, reverseLayout = spec.stackFromBottom, contentPadding = cp) { items(colData.size, key = colKeys) { i -> androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, colData[i]) }
                     if (spec.dividerArgb != null && i < colData.size - 1) {
                         androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(spec.dividerHeightDp.dp).background(androidx.compose.ui.graphics.Color(spec.dividerArgb)).testTag("list-divider"))
                     }
@@ -487,7 +487,7 @@ internal fun RenderItemList(
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
                 androidx.compose.foundation.lazy
-                .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars), st, contentPadding = cp) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
+                .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars, spec.fastScroll), st, contentPadding = cp) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
             }
     }
     if (spec.choiceMode == "multiplemodal" && modalSelecting) {

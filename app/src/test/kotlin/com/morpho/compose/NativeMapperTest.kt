@@ -51,6 +51,13 @@ class NativeMapperTest {
         assertFalse(hOff.clipToPadding)
     }
 
+    @Test fun fastScrollEnabledMapsOnLists() {
+        val on = map("""{"type":"ListView","id":"l","attributes":{"fastScrollEnabled":"true"}}""") as NativeSpec.ItemList
+        assertTrue(on.fastScroll)
+        val off = map("""{"type":"ListView","id":"l"}""") as NativeSpec.ItemList
+        assertFalse(off.fastScroll)
+    }
+
     @Test fun transcriptModeMapsOnLists() {
         val on = map("""{"type":"ListView","id":"l","attributes":{"transcriptMode":"alwaysScroll"}}""") as NativeSpec.ItemList
         assertEquals("alwaysscroll", on.transcriptMode)

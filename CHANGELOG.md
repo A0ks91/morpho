@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Lists: `fastScrollEnabled` draws Android's fast-scroll thumb (8dp wide, at least 48dp long) at the list's edge while it scrolls, even with `scrollbars="none"`; a pixel test checks it appears at attach and fades
 - Switch: `trackDecorationTintMode` sets how the track decoration drawable's tint blends (src_in default, plus src_atop, multiply, screen, add, src_over), passed to the drawable's own tint mode
 - View events: `onDrag` reports a system drag-and-drop session over the view with Android's DragEvent action and position (`:<action>:<x>,<y>`); starting a drag is device-side, so the test checks the target installs and renders
 - ScrollView and HorizontalScrollView: `onScrollChanged` runs each time the scroll position changes, with `:0,<scrollY>` or `:<scrollX>,0` in px (tests swipe and read the reported position; a view that cannot scroll fires nothing)
