@@ -1,5 +1,6 @@
 package com.morpho.compose
 
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
@@ -677,6 +678,21 @@ class NativeTintsPixelTest {
         val actions = withEvents(""""onTouch":{"action":"tch"}""")
         rule.onNodeWithText("t").performTouchInput { down(center); up() }
         assertTrue("$actions", actions == listOf("tch:down", "tch:up"))
+    }
+
+    @Test fun contextClickRunsOnASecondaryButtonPress() {
+        val actions = withEvents(""""onContextClick":{"action":"cc"}""")
+        rule.onNodeWithText("t").performMouseInput { click(center, androidx.compose.ui.test.MouseButton.Secondary) }
+        assertTrue("$actions", actions == listOf("cc"))
+        actions.clear()
+        rule.onNodeWithText("t").performMouseInput { click(center) }
+        assertTrue("$actions", actions.isEmpty())
+    }
+
+    @Test fun genericMotionReportsAScroll() {
+        val actions = withEvents(""""onGenericMotion":{"action":"gm"}""")
+        rule.onNodeWithText("t").performMouseInput { scroll(5f) }
+        assertTrue("$actions", actions.contains("gm:scroll"))
     }
 
     @Test fun keyEventReportsTheKeyCode() {

@@ -32,6 +32,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -358,7 +359,7 @@ private fun NativeSpec.Gradient.toBrush(): androidx.compose.ui.graphics.Brush {
 /**
  * The plain view events: `onFocusChange` runs its action with `:true` or `:false`, `onFocusGained` and `onBlur` when focus arrives or leaves,
  * `onAttach` / `onDetach` when the view enters or leaves the composition, `onLayoutChange` with `:left,top,right,bottom` (px) when it moves or
- * resizes, `onTouch` with `:down` or `:up` (the touch still reaches the content), `onHover` with `:enter` or `:exit`, and `onKey` with
+ * resizes, `onTouch` with `:down` or `:up` (the touch still reaches the content), `onHover` with `:enter` or `:exit`, `onContextClick` on a secondary-button press, `onGenericMotion` with `:move` or `:scroll`, and `onKey` with
  * `:<android keycode>:down` or `:up` (the key is not consumed).
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
@@ -410,6 +411,30 @@ private fun Modifier.viewEvents(
                         val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                         if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Enter) act.value("$a:enter")
                         if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Exit) act.value("$a:exit")
+                    }
+                }
+            }
+    }
+    // onContextClick: a secondary-button press (mouse right click, stylus button), which Android reports as a context click.
+    ev["onContextClick"]?.let { a ->
+        m =
+            m.pointerInput(a) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    if (currentEvent.buttons.isSecondaryPressed) act.value(a)
+                    waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                }
+            }
+    }
+    // onGenericMotion: the non-touch motion events Android sends here, a hover move (`:move`) and a wheel or touchpad scroll (`:scroll`).
+    ev["onGenericMotion"]?.let { a ->
+        m =
+            m.pointerInput(a) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Scroll) act.value("$a:scroll")
+                        if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Move && e.changes.none { it.pressed }) act.value("$a:move")
                     }
                 }
             }

@@ -188,7 +188,7 @@ public object NativeMapper {
     private val VIEW_EVENTS =
         listOf(
             "onLongClick", "onDoubleClick", "onFocusChange", "onFocusGained", "onBlur", "onAttach", "onDetach",
-            "onLayoutChange", "onTouch", "onHover", "onKey",
+            "onLayoutChange", "onTouch", "onHover", "onKey", "onContextClick", "onGenericMotion",
         )
 
     private val RELATIVE_TARGET =
