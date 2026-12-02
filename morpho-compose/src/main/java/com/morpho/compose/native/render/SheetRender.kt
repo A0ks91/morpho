@@ -50,7 +50,7 @@ internal fun RenderSheet(
         spec.children.forEach { c -> RenderSpec(c, Modifier, onAction) }
     }
     when {
-        spec.modal && spec.edge == NativeSpec.SheetEdge.BOTTOM -> ModalBottom(state, ::set, content)
+        spec.modal && spec.edge == NativeSpec.SheetEdge.BOTTOM -> ModalBottom(state, spec.hideable ?: true, ::set, content)
         spec.modal -> ModalSide(state, ::set, content)
         spec.edge == NativeSpec.SheetEdge.BOTTOM -> StandardBottom(spec, state, ::set, modifier, content)
         else -> StandardSide(spec, state, ::set, modifier, content)
@@ -65,10 +65,13 @@ private fun Handle(
     state: String,
     set: (String) -> Unit,
     modifier: Modifier = Modifier,
+    canHide: Boolean = false,
+    hideFriction: Float = 1f,
 ) {
     var total by remember { mutableFloatStateOf(0f) }
+    // A hide-directed drag (positive delta) moves the sheet only by the friction fraction.
     val drag =
-        rememberDraggableState { total += it }
+        rememberDraggableState { delta -> total += if (delta > 0f) delta * hideFriction else delta }
     Box(
         modifier
             .testTag("sheet-handle")
@@ -81,7 +84,7 @@ private fun Handle(
                     // Bottom sheet: up expands, down collapses. Side sheet (on the end edge): left expands, right collapses.
                     when {
                         total <= -DRAG_THRESHOLD -> set("expanded")
-                        total >= DRAG_THRESHOLD -> set("collapsed")
+                        total >= DRAG_THRESHOLD -> set(if (state == "collapsed" && canHide) "hidden" else "collapsed")
                     }
                 },
             ).clickable { set(if (state == "expanded") "collapsed" else "expanded") }
@@ -104,7 +107,7 @@ private fun StandardBottom(
     if (state == "hidden") return
     androidx.compose.material3.Surface(modifier.testTag("sheet"), shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 1.dp) {
         Column {
-            Handle(Orientation.Vertical, spec.draggable, state, set, Modifier.align(Alignment.CenterHorizontally))
+            Handle(Orientation.Vertical, spec.draggable, state, set, Modifier.align(Alignment.CenterHorizontally), canHide = spec.hideable ?: false)
             if (state == "expanded") {
                 Column(Modifier.fillMaxWidth()) { content() }
             } else {
@@ -125,7 +128,7 @@ private fun StandardSide(
     if (state == "hidden") return
     androidx.compose.material3.Surface(modifier.testTag("sheet"), shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp), tonalElevation = 1.dp) {
         Row {
-            Handle(Orientation.Horizontal, spec.draggable, state, set, Modifier.align(Alignment.CenterVertically))
+            Handle(Orientation.Horizontal, spec.draggable, state, set, Modifier.align(Alignment.CenterVertically), canHide = true, hideFriction = spec.hideFriction)
             if (state == "expanded") {
                 Column(Modifier.weight(1f, fill = false)) { content() }
             }
@@ -137,14 +140,19 @@ private fun StandardSide(
 @Composable
 private fun ModalBottom(
     state: String,
+    hideable: Boolean,
     set: (String) -> Unit,
     content: @Composable () -> Unit,
 ) {
     if (state == "hidden") return
     // The Material modal sheet draws the scrim, handles drag-down and tap-outside, and reports a dismiss.
+    // hideable=false refuses the Hidden state, matching BottomSheetDialog.setHideable(false).
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = { set("hidden") },
-        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { target -> hideable || target != androidx.compose.material3.SheetValue.Hidden },
+        ),
     ) {
         Column(Modifier.fillMaxWidth().testTag("sheet")) { content() }
     }

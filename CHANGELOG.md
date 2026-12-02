@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- Sheets: `hideable` on bottom sheets (standard: a drag-down from collapsed hides only when set, vendor default stays no-hide; modal: refuses the hidden state when false) and `hideFriction` on side sheets (hide-directed drags move by this fraction, vendor default 0.1)
 LinearProgressIndicator: trackInnerCornerRadius rounds the junction corners between the bar and the track
 MaterialButton: opticalCenterEnabled shifts content by 0.11 x the corner asymmetry inside horizontal toggle groups
 Slider: track icons at the track's start, around the thumb and at its end (trackIconActiveStart/End, trackIconInactiveStart/End, tints, size) and continuousModeTickCount snap-free ticks

@@ -207,6 +207,10 @@ class NativeMapperTest {
             {"type":"SurfaceView"},{"type":"TextureView"}]}""") as NativeSpec.Column
         assertEquals(1, (spec.children[0] as NativeSpec.Row).children.size)
         assertEquals(1, (spec.children[1] as NativeSpec.Sheet).children.size)
+        val sh = map("""{"type":"BottomSheet","attributes":{"hideable":true,"hideFriction":0.25}}""") as NativeSpec.Sheet
+        assertEquals(true, sh.hideable); assertEquals(0.25f, sh.hideFriction)
+        val sh2 = map("""{"type":"BottomSheet"}""") as NativeSpec.Sheet
+        assertEquals(null, sh2.hideable); assertEquals(0.1f, sh2.hideFriction)
         assertEquals("Find", (spec.children[2] as NativeSpec.TextField).hint)
         val sn = spec.children[3] as NativeSpec.Snack
         assertEquals("Saved", sn.text); assertEquals("Undo", sn.actionText); assertEquals("undo", sn.action)

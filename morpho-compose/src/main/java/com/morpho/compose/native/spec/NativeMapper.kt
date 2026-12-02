@@ -674,6 +674,8 @@ public object NativeMapper {
                     state = a["sheetState"]?.toString()?.trim()?.lowercase()?.takeIf { it in listOf("expanded", "collapsed", "hidden") } ?: "expanded",
                     peekDp = dp(a["peekHeight"]).takeIf { it > 0f } ?: 56f,
                     draggable = a["draggable"]?.toString() != "false",
+                    hideable = a["hideable"]?.toString()?.trim()?.let { it == "true" },
+                    hideFriction = a["hideFriction"]?.toString()?.toFloatOrNull() ?: 0.1f,
                     modal = a["modal"]?.toString() == "true" || node.type in listOf("ModalBottomSheet", "BottomSheetDialog", "SideSheetDialog"),
                     action = node.interaction?.get("onStateChanged")?.action,
                     paddingDp = pad,

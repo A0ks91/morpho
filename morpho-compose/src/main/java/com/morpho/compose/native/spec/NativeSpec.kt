@@ -711,6 +711,10 @@ public sealed interface NativeSpec {
         val state: String = "expanded",
         val peekDp: Float = 56f,
         val draggable: Boolean = true,
+        /** Null = the widget default: a standard sheet never hides on a drag, a modal sheet can. */
+        val hideable: Boolean? = null,
+        /** Fraction of a hide-directed drag that moves the sheet (vendor SideSheet default 0.1f). */
+        val hideFriction: Float = 0.1f,
         val modal: Boolean = false,
         val action: String? = null,
         override val paddingDp: Float = 0f,

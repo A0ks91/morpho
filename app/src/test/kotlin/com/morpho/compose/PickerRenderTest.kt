@@ -101,4 +101,58 @@ class SheetRenderTest {
         sheet("expanded", modal = true, edge = NativeSpec.SheetEdge.SIDE)
         rule.onNodeWithText("inside sheet").assertIsDisplayed()
     }
+
+    private fun dragHandle(dx: Float, dy: Float) {
+        rule.onNodeWithTag("sheet-handle").performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(dx / 2, dy / 2)); moveBy(androidx.compose.ui.geometry.Offset(dx / 2, dy / 2)); up() }
+        rule.waitForIdle()
+    }
+
+    @Test fun hideableSheetHidesOnADownDragFromCollapsed() {
+        val seen = mutableListOf<String>()
+        rule.setContent {
+            MorphoNative(
+                NativeSpec.Sheet(NativeSpec.SheetEdge.BOTTOM, listOf(NativeSpec.Text("inside sheet")), state = "collapsed", hideable = true, action = "s"),
+                androidx.compose.ui.Modifier,
+                onAction = { seen += it },
+            )
+        }
+        dragHandle(0f, 120f)
+        assertEquals(listOf("s:hidden"), seen)
+        rule.onNodeWithTag("sheet").assertDoesNotExist()
+    }
+
+    @Test fun aStandardSheetNeverHidesByDefault() {
+        val seen = mutableListOf<String>()
+        sheet("collapsed", seen = seen)
+        dragHandle(0f, 120f)
+        assertEquals(emptyList<String>(), seen)
+        rule.onNodeWithTag("sheet").assertIsDisplayed()
+    }
+
+    @Test fun sideSheetHideFrictionSlowsTheHideDrag() {
+        val seen = mutableListOf<String>()
+        rule.setContent {
+            MorphoNative(
+                NativeSpec.Sheet(NativeSpec.SheetEdge.SIDE, listOf(NativeSpec.Text("inside sheet")), state = "expanded", hideFriction = 0.1f, action = "s"),
+                androidx.compose.ui.Modifier,
+                onAction = { seen += it },
+            )
+        }
+        dragHandle(100f, 0f)
+        assertEquals(emptyList<String>(), seen)
+        rule.onNodeWithText("inside sheet").assertIsDisplayed()
+    }
+
+    @Test fun sideSheetWithoutFrictionCollapsesOnTheSameDrag() {
+        val seen = mutableListOf<String>()
+        rule.setContent {
+            MorphoNative(
+                NativeSpec.Sheet(NativeSpec.SheetEdge.SIDE, listOf(NativeSpec.Text("inside sheet")), state = "expanded", hideFriction = 1f, action = "s"),
+                androidx.compose.ui.Modifier,
+                onAction = { seen += it },
+            )
+        }
+        dragHandle(100f, 0f)
+        assertEquals(listOf("s:collapsed"), seen)
+    }
 }
