@@ -684,12 +684,13 @@ private fun RenderTextFieldBody(
                 ),
             modifier = fieldModifier,
         )
-    } else if (spec.strokeWidthDp > 0f || spec.strokeWidthFocusedDp > 0f || (spec.hint != null && !spec.hintAnimation)) {
+    } else if (spec.strokeWidthDp > 0f || spec.strokeWidthFocusedDp > 0f || (spec.hint != null && (!spec.hintAnimation || !spec.expandedHint))) {
         // Material's OutlinedTextField has no stroke width setting, so the same field is put together from its parts
         // with the border thicknesses passed to the container.
         // hintAnimationEnabled=false joins this path too: the Compose label animation has no switch, so the hint is
         // drawn by hand - an inside hint that jumps to a floating caption the moment the field gains focus or text.
-        val noHintAnim = spec.hint != null && !spec.hintAnimation
+        // expandedHintEnabled=false (TextInputLayout: collapsed when hasText || !expandedHintEnabled || focused) keeps the hint floating always.
+        val noHintAnim = spec.hint != null && (!spec.hintAnimation || !spec.expandedHint)
         val colors =
             if (plain) {
                 androidx.compose.material3.OutlinedTextFieldDefaults.colors()
@@ -706,7 +707,7 @@ private fun RenderTextFieldBody(
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         val focused by source.collectIsFocusedAsState()
         // With the animation off the hint has two still positions: inside while empty and unfocused, floating otherwise.
-        val floated = focused || value.isNotEmpty()
+        val floated = focused || value.isNotEmpty() || !spec.expandedHint
         val labelSlot = if (noHintAnim) null else label
         val placeholderSlot =
             if (noHintAnim) {

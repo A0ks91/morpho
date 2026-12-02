@@ -1220,6 +1220,7 @@ public object NativeMapper {
                     clearText = a["endIconMode"]?.toString() == "clear_text",
                     hintMaxLines = dp(a["hintMaxLines"]).toInt().coerceAtLeast(0),
                     hintAnimation = !a.containsKey("hintAnimationEnabled") || flag(a["hintAnimationEnabled"]),
+                    expandedHint = !a.containsKey("expandedHintEnabled") || flag(a["expandedHintEnabled"]),
                     tintModes = tintModes(a, "startIconTintMode" to "icon", "endIconTintMode" to "icon", "errorIconTintMode" to "errorIcon", "passwordToggleTintMode" to "passwordToggle"),
                     tints =
                         tints(

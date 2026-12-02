@@ -300,6 +300,11 @@ class ComposeControlPixelTest {
         rule.onNodeWithContentDescription("invalid date", useUnmergedTree = true).assertExists()
     }
 
+    @Test fun collapsedHintWhenExpandedHintIsDisabledEvenWhileEmpty() {
+        show("""{"type":"TextInputLayout","attributes":{"hint":"Email","expandedHintEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""", 300)
+        rule.onNodeWithTag("hint-caption", useUnmergedTree = true).assertExists()
+    }
+
     @Test fun hintWithoutAnimationStaysInsideWhileEmpty() {
         show("""{"type":"TextInputLayout","attributes":{"hint":"Email","hintAnimationEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""", 300)
         rule.onNodeWithTag("hint-caption", useUnmergedTree = true).assertDoesNotExist()

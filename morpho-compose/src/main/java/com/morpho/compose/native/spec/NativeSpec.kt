@@ -422,6 +422,8 @@ public sealed interface NativeSpec {
         val hintMaxLines: Int = 0,
         /** `hintAnimationEnabled`; false switches the hint between its inside and floating positions instantly (a hand-drawn caption on the outline box; the filled box keeps the Compose label). */
         val hintAnimation: Boolean = true,
+        /** `expandedHintEnabled`; false keeps the hint floating above the text even while the field is empty and unfocused (outlined boxes). */
+        val expandedHint: Boolean = true,
         /** `startIconTintMode`, `endIconTintMode`, `errorIconTintMode`, `passwordToggleTintMode` by icon role; empty = src_in. */
         val tintModes: Map<String, String> = emptyMap(),
     ) : NativeSpec
