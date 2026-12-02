@@ -305,6 +305,12 @@ class ComposeControlPixelTest {
         rule.onNodeWithTag("hint-caption", useUnmergedTree = true).assertExists()
     }
 
+    @Test fun filledBoxKeepsCollapsedHintWhenExpandedHintIsDisabled() {
+        show("""{"type":"TextInputLayout","attributes":{"hint":"Email","boxBackgroundMode":"filled","expandedHintEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""", 300)
+        val collapsed = rule.onNodeWithText("Email", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+        org.junit.Assert.assertTrue("label top $collapsed", collapsed < 14f)
+    }
+
     @Test fun hintWithoutAnimationStaysInsideWhileEmpty() {
         show("""{"type":"TextInputLayout","attributes":{"hint":"Email","hintAnimationEnabled":"false"},"children":[{"type":"TextInputEditText"}]}""", 300)
         rule.onNodeWithTag("hint-caption", useUnmergedTree = true).assertDoesNotExist()

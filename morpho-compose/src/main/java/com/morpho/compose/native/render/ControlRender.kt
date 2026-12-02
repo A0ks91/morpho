@@ -652,7 +652,55 @@ private fun RenderTextFieldBody(
     val maxLines = if (spec.maxLines > 0) spec.maxLines else if (spec.singleLine) 1 else Int.MAX_VALUE
     val fieldStyle = androidx.compose.material3.LocalTextStyle.current.let { if (spec.textCentered) it.merge(androidx.compose.ui.text.TextStyle(textAlign = androidx.compose.ui.text.style.TextAlign.Center)) else it }
     val visual = if (hidden) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None
-    if (spec.boxMode == "filled") {
+    if (spec.boxMode == "filled" && !spec.expandedHint && spec.hint != null) {
+        // expandedHintEnabled=false: the label stays collapsed (floating) even while empty and unfocused. Compose floats the
+        // label from the value it is handed, so the decoration box gets a zero-width space while the field is empty.
+        val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val fcolors =
+            androidx.compose.material3.TextFieldDefaults.colors(
+                focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
+                unfocusedLabelColor = hint, disabledLabelColor = hint,
+                focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
+                focusedIndicatorColor = t["stroke"] ?: u, unfocusedIndicatorColor = t["stroke"] ?: u, errorIndicatorColor = t["errorStroke"] ?: u,
+                cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
+                focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
+                focusedLeadingIconColor = u, focusedTrailingIconColor = u,
+            )
+        androidx.compose.foundation.text.BasicTextField(
+            value = value,
+            onValueChange = onChange,
+            modifier = fieldModifier.defaultMinSize(minWidth = androidx.compose.material3.TextFieldDefaults.MinWidth, minHeight = androidx.compose.material3.TextFieldDefaults.MinHeight),
+            enabled = spec.enabled,
+            textStyle = fieldStyle.merge(androidx.compose.ui.text.TextStyle(color = if (text.isSpecified) text else androidx.compose.material3.LocalContentColor.current)),
+            keyboardOptions = keyboard,
+            readOnly = spec.readOnly,
+            singleLine = spec.singleLine,
+            maxLines = maxLines,
+            visualTransformation = visual,
+            interactionSource = source,
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(if (spec.error != null && t["errorCursor"] != null) t["errorCursor"]!! else if (t["cursor"] != null) t["cursor"]!! else androidx.compose.material3.MaterialTheme.colorScheme.primary),
+            decorationBox = { inner ->
+                androidx.compose.material3.TextFieldDefaults.DecorationBox(
+                    value = if (value.isEmpty()) "\u200B" else value,
+                    innerTextField = inner,
+                    enabled = spec.enabled,
+                    singleLine = spec.singleLine,
+                    visualTransformation = visual,
+                    interactionSource = source,
+                    isError = spec.error != null,
+                    label = label,
+                    placeholder = placeholder,
+                    leadingIcon = leading,
+                    trailingIcon = trailing,
+                    prefix = spec.prefix?.let { p -> { AppearText(p, spec.appearances["prefix"], color = t["prefix"] ?: u) } },
+                    suffix = spec.suffix?.let { x -> { AppearText(x, spec.appearances["suffix"], color = t["suffix"] ?: u) } },
+                    supportingText = supporting,
+                    shape = shape ?: androidx.compose.material3.TextFieldDefaults.shape,
+                    colors = fcolors,
+                )
+            },
+        )
+    } else if (spec.boxMode == "filled") {
         androidx.compose.material3.TextField(
             value = value,
             onValueChange = onChange,
