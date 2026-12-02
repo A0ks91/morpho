@@ -919,6 +919,17 @@ public object NativeMapper {
                     trackIconActiveEnd = ref(a["trackIconActiveEnd"]).orEmpty(),
                     trackIconInactiveStart = ref(a["trackIconInactiveStart"]).orEmpty(),
                     trackIconInactiveEnd = ref(a["trackIconInactiveEnd"]).orEmpty(),
+                    labelBehavior =
+                        if (node.type != "Slider") {
+                            "gone"
+                        } else {
+                            when (a["labelBehavior"]?.toString()?.trim()?.lowercase()) {
+                                "1", "withinbounds" -> "withinBounds"
+                                "2", "gone" -> "gone"
+                                "3", "visible" -> "visible"
+                                else -> "floating"
+                            }
+                        },
                 )
             }
             "RangeSlider" -> {

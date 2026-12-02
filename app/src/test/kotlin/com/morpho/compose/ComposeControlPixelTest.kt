@@ -134,6 +134,32 @@ class ComposeControlPixelTest {
         assertTrue("mid-grow the ring is thinner than 4dp: inner $lo", lo in 16.4f..19f)
     }
 
+    private fun sliderJson(extra: String) = """{"type":"Slider","attributes":{"value":"50","valueFrom":"0","valueTo":"100"$extra},"layoutParams":{"width":"200dp"}}"""
+
+    @Test fun sliderVisibleLabelShowsTheValueAboveTheThumb() {
+        show(sliderJson(""","labelBehavior":"visible""""), 300)
+        val label = rule.onNodeWithTag("slider-label").getBoundsInRoot()
+        assertEquals("32dp tall like the vendor tooltip", 32f, (label.bottom - label.top).value, 0.6f)
+        rule.onNodeWithText("50").assertExists()
+        assertTrue("sits above the track: bottom ${label.bottom.value}, slider area starts under it", label.bottom.value <= 32f + 0.1f)
+    }
+
+    @Test fun sliderWithinBoundsLabelAppearsOnlyWhilePressed() {
+        rule.mainClock.autoAdvance = false
+        show(sliderJson(""","labelBehavior":"withinBounds""""), 300)
+        val before = bitmap().getPixel(100, 14)
+        rule.onNodeWithTag("slider-label", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("slider-label", useUnmergedTree = true).performTouchInput { down(center) }
+        rule.mainClock.advanceTimeBy(100)
+        val after = bitmap().getPixel(100, 14)
+        assertNotEquals("the label pill draws over the reserved strip once pressed", before, after)
+    }
+
+    @Test fun sliderLabelBehaviorGoneDrawsNoLabel() {
+        show(sliderJson(""","labelBehavior":"gone""""), 300)
+        rule.onNodeWithTag("slider-label").assertDoesNotExist()
+    }
+
     @Test fun showOutwardGrowsUpFromTheBottomEdge() {
         val (top, bottom, n) = growRows("showAnimationBehavior")
         assertTrue("mid-grow the bar is thinner than 4px: $n rows", n in 1..3)

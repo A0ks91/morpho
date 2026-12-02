@@ -59,6 +59,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
@@ -1141,7 +1142,52 @@ internal fun RenderSlider(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    RenderSliderCore(spec, modifier, onAction)
+    if (spec.labelBehavior == "gone") {
+        RenderSliderCore(spec, modifier, onAction)
+        return
+    }
+    var shown by remember(spec) { mutableFloatStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
+    var pressed by remember { mutableStateOf(false) }
+    val always = spec.labelBehavior == "visible"
+    val reserve = always || spec.labelBehavior == "withinBounds"
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    // Vendor TooltipDrawable (Widget.Material3.Slider.Label): at least 28dp wide and 32dp high, 4dp text padding on each side,
+    // a full-corner pill in colorSurfaceInverse with colorOnSurfaceInverse text; BaseSlider.formatValue prints whole values
+    // without decimals and the rest with two.
+    val labelText = if (shown.toInt().toFloat() == shown) "%.0f".format(shown) else "%.2f".format(shown)
+    androidx.compose.ui.layout.Layout(
+        content = {
+            RenderSliderCore(spec, Modifier, onAction, onValue = { shown = it })
+            Box(
+                Modifier.testTag("slider-label").defaultMinSize(28.dp, 32.dp).background(androidx.compose.material3.MaterialTheme.colorScheme.inverseSurface, androidx.compose.foundation.shape.CircleShape).padding(horizontal = 4.dp),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                androidx.compose.material3.Text(labelText, color = androidx.compose.material3.MaterialTheme.colorScheme.inverseOnSurface, fontSize = 12.sp)
+            }
+        },
+        modifier =
+            modifier.pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) pressed = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.any { it.pressed }
+                }
+            },
+    ) { measurables, constraints ->
+        val slider = measurables[0].measure(constraints)
+        val label = measurables[1].measure(androidx.compose.ui.unit.Constraints())
+        val labelSpace = if (reserve) label.height else 0
+        val thumbW = (if (spec.look.thumbWidthDp >= 0f) spec.look.thumbWidthDp else 4f) * d.density
+        val thumbH = (if (spec.look.thumbHeightDp >= 0f) spec.look.thumbHeightDp else 44f) * d.density
+        val span = spec.valueTo - spec.valueFrom
+        val f = if (span > 0f) ((shown - spec.valueFrom) / span).coerceIn(0f, 1f) else 0f
+        val thumbCenterX = thumbW / 2f + f * (slider.width - thumbW)
+        // BaseSlider.calculateLabelBounds: label bottom = track centre - (4dp label padding + half the thumb height).
+        val trackCenter = labelSpace + slider.height / 2
+        val labelBottom = trackCenter - (4 * d.density + thumbH / 2f)
+        layout(slider.width, slider.height + labelSpace) {
+            slider.place(0, labelSpace)
+            if (always || pressed) label.place((thumbCenterX - label.width / 2f).roundToInt(), (labelBottom - label.height).roundToInt())
+        }
+    }
 }
 
 /**
@@ -1250,6 +1296,7 @@ private fun RenderSliderCore(
     spec: NativeSpec.Slider,
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
+    onValue: (Float) -> Unit = {},
 ) {
     run {
         var value by remember(spec) { mutableFloatStateOf(spec.value.coerceIn(spec.valueFrom, spec.valueTo)) }
@@ -1260,6 +1307,7 @@ private fun RenderSliderCore(
             value = value,
             onValueChange = {
                 value = it
+                onValue(it)
                 spec.action?.let { a -> onAction("$a:$it") }
             },
             valueRange = spec.valueFrom..spec.valueTo,
@@ -1276,6 +1324,7 @@ private fun RenderSliderCore(
                 }.also { it.value = value },
             onValueChange = {
                 value = it
+                onValue(it)
                 spec.action?.let { a -> onAction("$a:$it") }
             },
             modifier = modifier,

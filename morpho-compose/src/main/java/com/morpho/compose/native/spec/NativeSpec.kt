@@ -616,6 +616,8 @@ public sealed interface NativeSpec {
         /** `trackIconInactiveStart` / `trackIconInactiveEnd`: drawables on the inactive track, just after the thumb and at the track's end. */
         val trackIconInactiveStart: String = "",
         val trackIconInactiveEnd: String = "",
+        /** `labelBehavior`: "floating" (default: the value label floats above the thumb while pressed), "withinBounds", "gone" or "visible" (always shown). */
+        val labelBehavior: String = "floating",
     ) : NativeSpec {
         /** Track icons or continuous ticks set: the plain Slider has no track slot, so the state overload must draw them. */
         val hasTrackExtras: Boolean get() =
