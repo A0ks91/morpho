@@ -1107,6 +1107,76 @@ internal fun TickMarks(spec: NativeSpec.Slider, steps: Int) {
 /** The x of tick [index] of [count] along a track [width] px wide, ends included (the first and last sit on the track ends). */
 internal fun tickCenterX(width: Int, count: Int, index: Int): Int = if (count <= 1) width / 2 else Math.round(width.toFloat() * index / (count - 1))
 
+/**
+ * `continuousModeTickCount`: tick dots across the track in continuous mode (stepSize 0). They are drawn by hand because
+ * Compose's own steps would also snap the value, and Material keeps continuous mode snap-free. Dots on the value's side
+ * take the active tick colour, the rest the inactive one.
+ */
+@Composable
+internal fun ContinuousTicks(spec: NativeSpec.Slider, fraction: Float, tintMap: Map<String, androidx.compose.ui.graphics.Color>, colors: androidx.compose.material3.SliderColors) {
+    val n = spec.look.continuousModeTickCount
+    if (n <= 0 || spec.stepSize > 0f) return
+    val active = tintMap["tickActive"] ?: colors.activeTickColor
+    val inactive = tintMap["tickInactive"] ?: colors.inactiveTickColor
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(4.dp)) {
+        val rA = (if (spec.look.tickRadiusActiveDp >= 0f) spec.look.tickRadiusActiveDp else 1f).dp.toPx()
+        val rI = (if (spec.look.tickRadiusInactiveDp >= 0f) spec.look.tickRadiusInactiveDp else 1f).dp.toPx()
+        val thumbX = size.width * fraction
+        for (i in 0 until n) {
+            val x = if (n == 1) size.width / 2f else size.width * i / (n - 1)
+            val onActiveSide = x <= thumbX
+            drawCircle(if (onActiveSide) active else inactive, if (onActiveSide) rA else rI, androidx.compose.ui.geometry.Offset(x, size.height / 2f))
+        }
+    }
+}
+
+/**
+ * Slider `trackIconActiveStart`/`trackIconActiveEnd`/`trackIconInactiveStart`/`trackIconInactiveEnd`: drawables drawn
+ * inside the track at its four positions - the track's start edge, just before the thumb, just after it, and the end
+ * edge - inset by Material's 10dp track-icon padding, tinted by trackIconActiveColor/trackIconInactiveColor and sized
+ * by trackIconSize (each drawable's intrinsic size when that is unset).
+ */
+@Composable
+internal fun TrackIcons(spec: NativeSpec.Slider, fraction: Float) {
+    val icons = buildList {
+        if (spec.trackIconActiveStart.isNotEmpty()) add(0 to spec.trackIconActiveStart)
+        if (spec.trackIconActiveEnd.isNotEmpty()) add(1 to spec.trackIconActiveEnd)
+        if (spec.trackIconInactiveStart.isNotEmpty()) add(2 to spec.trackIconInactiveStart)
+        if (spec.trackIconInactiveEnd.isNotEmpty()) add(3 to spec.trackIconInactiveEnd)
+    }
+    if (icons.isEmpty()) return
+    val s = spec.look.trackIconSizeDp
+    androidx.compose.ui.layout.Layout(
+        content = {
+            icons.forEach { (slot, name) ->
+                val tintKey = if (slot <= 1) "trackIconActive" else "trackIconInactive"
+                val tint = spec.tints[tintKey]
+                Box(Modifier.testTag("slider-track-icon-$slot")) {
+                    RenderImage(NativeSpec.Image(drawableName = name, widthDp = if (s >= 0f) s else 0f, heightDp = if (s >= 0f) s else 0f, tintArgb = NativeMapper.color(tint), tintRef = NativeMapper.ref(tint)), Modifier)
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(androidx.compose.ui.unit.Constraints()) }
+        val w = constraints.maxWidth
+        val h = placeables.maxOfOrNull { it.height } ?: 0
+        val pad = 10.dp.roundToPx()
+        val thumbX = w * fraction
+        layout(w, h) {
+            placeables.forEachIndexed { i, p ->
+                val cx = when (icons[i].first) {
+                    0 -> p.width / 2f + pad
+                    1 -> thumbX - p.width / 2f - pad
+                    2 -> thumbX + p.width / 2f + pad
+                    else -> w - p.width / 2f - pad
+                }
+                p.placeRelative((cx - p.width / 2f).toInt(), ((h - p.height) / 2).coerceAtLeast(0))
+            }
+        }
+    }
+}
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun RenderSliderCore(
@@ -1119,7 +1189,7 @@ private fun RenderSliderCore(
         val tintMap = rememberTints(spec.tints)
         val colors = sliderColors(tintMap)
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-        if (spec.look.isDefault) androidx.compose.material3.Slider(
+        if (spec.look.isDefault && !spec.hasTrackExtras) androidx.compose.material3.Slider(
             value = value,
             onValueChange = {
                 value = it
@@ -1147,10 +1217,10 @@ private fun RenderSliderCore(
             thumb = { LookThumb(spec.look, colors, source, tintMap["halo"]) },
             track = { state ->
                 Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    val from = state.trackRange.start
+                    val span = state.trackRange.endInclusive - from
+                    val f = if (span > 0f) ((state.value - from) / span).coerceIn(0f, 1f) else 0f
                     if (spec.look.needsCustomTrack()) {
-                        val from = state.trackRange.start
-                        val span = state.trackRange.endInclusive - from
-                        val f = if (span > 0f) ((state.value - from) / span).coerceIn(0f, 1f) else 0f
                         // Centered: the active track runs between the track's center and the thumb, flush at the center, gapped at the thumb.
                         if (spec.look.centered) {
                             if (f >= 0.5f) LookTrackCanvas(spec.look, colors, state.steps, 0.5f, f, gapAtStart = false, gapAtEnd = true)
@@ -1162,6 +1232,8 @@ private fun RenderSliderCore(
                         LookTrack(state, spec.look, colors)
                     }
                     if (spec.tickMark.isNotEmpty()) TickMarks(spec, state.steps)
+                    ContinuousTicks(spec, f, tintMap, colors)
+                    TrackIcons(spec, f)
                 }
             },
         )

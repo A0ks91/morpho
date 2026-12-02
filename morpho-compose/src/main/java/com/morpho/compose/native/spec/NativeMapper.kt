@@ -882,6 +882,10 @@ public object NativeMapper {
                     look = sliderLook(a).let { if (a["tickMark"] != null) it.copy(tickVisible = false) else it },
                     tickMark = ref(a["tickMark"]).orEmpty(),
                     tickMarkTintMode = a["tickMarkTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
+                    trackIconActiveStart = ref(a["trackIconActiveStart"]).orEmpty(),
+                    trackIconActiveEnd = ref(a["trackIconActiveEnd"]).orEmpty(),
+                    trackIconInactiveStart = ref(a["trackIconInactiveStart"]).orEmpty(),
+                    trackIconInactiveEnd = ref(a["trackIconInactiveEnd"]).orEmpty(),
                 )
             }
             "RangeSlider" -> {
@@ -1424,6 +1428,8 @@ public object NativeMapper {
             tickRadiusActiveDp = d("tickRadiusActive"), tickRadiusInactiveDp = d("tickRadiusInactive"),
             haloRadiusDp = d("haloRadius"),
             centered = flag(a["centered"]),
+            trackIconSizeDp = d("trackIconSize"),
+            continuousModeTickCount = num(a["continuousModeTickCount"], 0f).toInt().coerceAtLeast(0),
         )
     }
 
@@ -1435,6 +1441,7 @@ public object NativeMapper {
             "trackColorInactive" to "inactive",
             "tickColorActive" to "tickActive", "tickColor" to "tickActive",
             "tickColorInactive" to "tickInactive", "haloColor" to "halo",
+            "trackIconActiveColor" to "trackIconActive", "trackIconInactiveColor" to "trackIconInactive",
         )
 
     private fun num(

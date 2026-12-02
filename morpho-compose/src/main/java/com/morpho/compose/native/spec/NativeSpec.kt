@@ -577,6 +577,10 @@ public sealed interface NativeSpec {
         val haloRadiusDp: Float = -1f,
         /** `centered`: the active track runs from the track's center to the thumb instead of from the start edge (Material 1.13+). */
         val centered: Boolean = false,
+        /** `trackIconSize`: the size the track icons draw at; -1 keeps each drawable's intrinsic size. */
+        val trackIconSizeDp: Float = -1f,
+        /** `continuousModeTickCount`: tick dots drawn in continuous mode (stepSize 0); 0 draws none and nothing snaps. */
+        val continuousModeTickCount: Int = 0,
     ) {
         val isDefault: Boolean get() = this == SliderLook()
     }
@@ -595,7 +599,17 @@ public sealed interface NativeSpec {
         /** SeekBar `tickMark` drawable drawn at every step instead of the tick dots, with `tickMarkTint` ("tickMark") and [tickMarkTintMode]. */
         val tickMark: String = "",
         val tickMarkTintMode: String = "",
-    ) : NativeSpec
+        /** `trackIconActiveStart` / `trackIconActiveEnd`: drawables drawn at the active track's start and end (the end one sits just before the thumb). */
+        val trackIconActiveStart: String = "",
+        val trackIconActiveEnd: String = "",
+        /** `trackIconInactiveStart` / `trackIconInactiveEnd`: drawables on the inactive track, just after the thumb and at the track's end. */
+        val trackIconInactiveStart: String = "",
+        val trackIconInactiveEnd: String = "",
+    ) : NativeSpec {
+        /** Track icons or continuous ticks set: the plain Slider has no track slot, so the state overload must draw them. */
+        val hasTrackExtras: Boolean get() =
+            trackIconActiveStart.isNotEmpty() || trackIconActiveEnd.isNotEmpty() || trackIconInactiveStart.isNotEmpty() || trackIconInactiveEnd.isNotEmpty() || look.continuousModeTickCount > 0
+    }
 
     /** RangeSlider: two thumbs, [start] and [end], inside [valueFrom]..[valueTo]. */
     public data class RangeSlider(

@@ -181,6 +181,20 @@ class ComposeRenderTest {
         assertEquals(45f, centres[1] - centres[0], 1.5f)
     }
 
+    @Test fun sliderTrackIconsDrawAtTheTrackEnds() {
+        show("""{"type":"Slider","attributes":{"value":"50","trackIconActiveStart":"@drawable/morpho_test_square","trackIconInactiveEnd":"@drawable/morpho_test_square","trackIconSize":"12dp","continuousModeTickCount":"5"}}""", width = 200)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("slider-track-icon-1", useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodesWithTag("slider-track-icon-2", useUnmergedTree = true).assertCountEquals(0)
+        val start = rule.onAllNodesWithTag("slider-track-icon-0", useUnmergedTree = true)
+        val end = rule.onAllNodesWithTag("slider-track-icon-3", useUnmergedTree = true)
+        start.assertCountEquals(1)
+        end.assertCountEquals(1)
+        // The start icon sits on the left half of the track, the end icon on the right edge's half.
+        assertTrue(start[0].getBoundsInRoot().let { (it.left.value + it.right.value) / 2f } < 60f)
+        assertTrue(end[0].getBoundsInRoot().let { (it.left.value + it.right.value) / 2f } > 140f)
+    }
+
     @Test fun buttonInsetLeftShrinksTheDrawnButtonFromTheLeft() {
         show("""{"type":"MaterialButton","attributes":{"text":"Go","insetLeft":"40dp"}}""")
         assertTrue("left=${left("Go")}", left("Go") >= 39f)
