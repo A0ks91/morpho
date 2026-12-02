@@ -486,6 +486,8 @@ public sealed interface NativeSpec {
         val errorLabel: String = "",
         /** `buttonTintMode`; empty = src_in. Composited over the default box colour. */
         val buttonTintMode: String = "",
+        /** MaterialCheckBox `buttonIcon`: a `@drawable` shown in the box in place of the tick while checked; `buttonIconTint` (the "buttonIcon" tint) recolours it. */
+        val buttonIcon: String = "",
         /** CheckedTextView: a text row with a check mark at the end while checked, not a box. [checkMark] is the `checkMark` drawable (empty = a plain tick); `checkMarkTint` is the "checkMark" tint and [checkMarkTintMode] its mode. */
         val checkedText: Boolean = false,
         val checkMark: String = "",

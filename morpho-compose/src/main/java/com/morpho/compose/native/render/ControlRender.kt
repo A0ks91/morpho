@@ -854,6 +854,35 @@ internal fun RenderCheckBox(
         // MaterialCheckBox errorShown puts the error state on the box drawable; a uniform buttonTint has no error entry and wins over it.
         val err = spec.errorShown && t["checked"] == null
         val errColor = if (err) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
+        if (spec.buttonIcon.isNotEmpty()) {
+            // MaterialCheckBox buttonIcon: the drawable sits in the box in place of the tick while checked, buttonIconTint recolours it.
+            // TriStateCheckbox has no icon slot, so the box is drawn by hand.
+            val boxColor = if (err) errColor else t["checked"] ?: androidx.compose.material3.MaterialTheme.colorScheme.primary
+            val borderColor = if (err) errColor else androidx.compose.ui.graphics.Color(0xFF757575)
+            Box(
+                Modifier
+                    .size(20.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                    .then(if (checked) Modifier.background(boxColor) else Modifier.border(2.dp, borderColor, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
+                    .clickable(enabled = spec.enabled) {
+                        if (spec.toggleOnClick) {
+                            val next = if (indet) true else !checked
+                            indet = false
+                            checked = next
+                            spec.action?.let { a -> onAction("$a:$next") }
+                        }
+                    }
+                    .testTag("checkbox-button-icon-box"),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                if (checked) {
+                    val iconTint = spec.tints["buttonIcon"]
+                    RenderImage(NativeSpec.Image(drawableName = spec.buttonIcon, widthDp = 14f, heightDp = 14f, tintArgb = NativeMapper.color(iconTint), tintRef = NativeMapper.ref(iconTint)), Modifier.testTag("checkbox-button-icon"))
+                }
+            }
+            if (spec.text.isNotEmpty()) Text(spec.text)
+            return@Row
+        }
         androidx.compose.material3.TriStateCheckbox(
             state = if (indet) androidx.compose.ui.state.ToggleableState.Indeterminate else if (checked) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off,
             colors =

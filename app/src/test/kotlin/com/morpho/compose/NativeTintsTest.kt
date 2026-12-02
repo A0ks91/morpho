@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -170,6 +171,21 @@ class NativeTintsTest {
         rule.waitForIdle()
         val h = rule.onNodeWithText(text).fetchSemanticsNode().size.height
         assertTrue("text height $h fits the 50dp box (density 1)", h <= 50 * 2)
+    }
+
+    @Test fun checkBoxButtonIconMapsAndDrawsInTheBox() {
+        val cb = inner(spec("MaterialCheckBox", mapOf("text" to "c", "checked" to true, "buttonIcon" to "@drawable/morpho_test_square", "buttonIconTint" to "#FF0000"))) as NativeSpec.CheckBox
+        assertEquals("@drawable/morpho_test_square", cb.buttonIcon)
+        assertEquals("#FF0000", cb.tints["buttonIcon"])
+        rule.setContent {
+            androidx.compose.foundation.layout.Column {
+                MorphoNative(spec("MaterialCheckBox", mapOf("text" to "c", "checked" to true, "buttonIcon" to "@drawable/morpho_test_square")), androidx.compose.ui.Modifier, onAction = {})
+                MorphoNative(spec("MaterialCheckBox", mapOf("text" to "c", "checked" to false, "buttonIcon" to "@drawable/morpho_test_square")), androidx.compose.ui.Modifier, onAction = {})
+            }
+        }
+        rule.waitForIdle()
+        assertEquals("both hand-drawn boxes", 2, rule.onAllNodesWithTag("checkbox-button-icon-box", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals("icon only in the checked box", 1, rule.onAllNodesWithTag("checkbox-button-icon", useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
     @Test fun tintListAliasesResolveLikeThePlainTint() {
