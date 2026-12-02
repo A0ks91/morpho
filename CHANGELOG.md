@@ -7,6 +7,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+Compose NavigationView: `bottomInsetScrimEnabled` draws the nav-bar scrim band
+Compose NavigationView: `topInsetScrimEnabled` draws the status-bar scrim band
 Compose SearchView: `autoShowKeyboard` focuses the field when it shows
 - cacheLayer=true now composites the view's subtree into an offscreen layer reused until the content changes, matching the XML renderer's RenderNode fast path.
 - Slider now honours app:centered (Material 1.13+): the value starts at the midpoint and the active track runs between the track's center and the thumb.
