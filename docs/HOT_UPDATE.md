@@ -1,0 +1,117 @@
+# Hot updates
+
+`MorphoUpdate` is Morpho's self-contained update client. It checks your server for a manifest, downloads what changed, verifies it, applies it atomically, and can roll back, all without an app update. It covers the four ways a module can change:
+
+1. **Change code inside a class or file.** Ship a small binary patch (`patchUrl`, [ByteDelta](../morpho-core/src/main/java/com/morpho/core/patch/ByteDelta.kt) format) against the version the device is running. Only the patch crosses the network.
+2. **Replace a class.** Ship a new module file (`url`) whose entry class registers the replacement in its `install`. The old module is swapped atomically and its registrations are disposed.
+3. **Add a class.** Add a module (or a new class inside one) that registers new adapters, actions or services. Nothing else on the device changes.
+4. **Rewrite a class entirely.** Same mechanism as replacing: a new module file with the rewritten class. Version numbers make the ordering explicit.
+
+On top of that: signature verification, rollback to the previous version, version targeting, staged rollout by channel and percentage, automatic checks against your endpoint, fallback to bundled code, and patch size reporting.
+
+## Google Play boundary
+
+Read this before shipping. Google Play policy bars apps distributed through Play (and SDKs inside them) from downloading executable code (dex, jars, native libraries) from non-Play sources: [Interpretive Code Loader policy](https://support.google.com/googleplay/android-developer/answer/16559646) and [Android's dynamic code loading guidance](https://developer.android.com/privacy-and-security/risks/dynamic-code-loading). Signing a module proves integrity; it is **not** an exception to that policy.
+
+So:
+
+- **Executable hot updates (`MorphoUpdate`) are for apps distributed outside Google Play**: enterprise distribution, direct downloads, alternative stores that allow it.
+- **Data-only updates are fine on Play.** Layout, text, color and config changes travel as data through `LayoutSources` and the layout patch formats, and the running code never changes. Play-distributed apps should use that path for over-the-air UI updates, and Play's own delivery for executable changes.
+- Nothing here runs on its own. Updates only happen where the host app explicitly calls `MorphoUpdate.configure(...)` and `checkNow`/`checkAsync`, so turning executable updates on is a visible decision in your code, not a silent default.
+
+## Quickstart
+
+Serve a manifest JSON at your endpoint (format below), then:
+
+```kotlin
+MorphoUpdate.configure(
+    MorphoUpdate.Config(
+        endpoint = "https://updates.example.com/manifest.json",
+        channel = "stable",
+        publicKey = myPublicKey, // null skips signature checks; see "Signing"
+    ),
+)
+
+// Somewhere on a background path; checkAsync does the threading for you:
+MorphoUpdate.checkAsync(context) { report ->
+    when (report.status) {
+        MorphoUpdate.Status.APPLIED -> Log.i("update", "applied ${report.totalBytes} bytes")
+        MorphoUpdate.Status.UP_TO_DATE, MorphoUpdate.Status.NOTHING_NEW -> Unit
+        else -> Log.w("update", "${report.status}: ${report.message}")
+    }
+}
+```
+
+`checkNow(context)` is the blocking version for your own background scheduler (WorkManager, a coroutine, `UpdateBackoff` from `morpho-core.patch` for retry spacing).
+
+## Manifest format
+
+```json
+{
+  "version": 7,
+  "channel": "stable",
+  "minAppVersion": 120,
+  "maxAppVersion": 140,
+  "rollout": 25,
+  "modules": [
+    {
+      "name": "pricing",
+      "version": 3,
+      "entryClass": "com.example.pricing.PricingModule",
+      "sha256": "<64 hex of the file bytes>",
+      "url": "https://updates.example.com/pricing-3.jar",
+      "signature": "<base64>"
+    },
+    {
+      "name": "greeter",
+      "version": 2,
+      "entryClass": "com.example.greeter.GreeterModule",
+      "sha256": "<64 hex of the patched result>",
+      "patchUrl": "https://updates.example.com/greeter-1to2.mpd",
+      "signature": "<base64 over the RESULT hash>"
+    }
+  ]
+}
+```
+
+- `version` is a strictly increasing manifest number. A manifest at or below the last applied one is ignored (`UP_TO_DATE`), so replays are harmless.
+- `channel` must match the configured channel or the whole manifest is skipped (`WRONG_CHANNEL`). Use `"beta"` for your staged channel.
+- `minAppVersion`/`maxAppVersion` (optional, app `versionCode`) gate which app builds a manifest targets (`APP_VERSION_NOT_TARGETED`).
+- `rollout` (optional, 0-100) is a stable percentage: each device hashes its persisted install id with the manifest version into a bucket, so the same device stays in (or out) as you raise the percentage, and no device sees partial dice rolls (`NOT_IN_ROLLOUT`).
+- Each module names exactly one of `url` (full file) or `patchUrl` (ByteDelta patch against the stored copy of the running version). `sha256` is always the hash of the bytes that get loaded: the file for `url`, the patched result for `patchUrl`.
+
+## Signing
+
+Set `Config.publicKey` and every module entry must carry a valid signature or nothing downloads or applies (`SIGNATURE_INVALID`). The signed text is `morpho-module:<name>:<sha256>` where the hash is the load hash described above. Default algorithm is `SHA256withRSA`. Build-side:
+
+```kotlin
+val sha = sha256Hex(moduleBytes) // for patchUrl: sha256 of the patched result
+val sig = Signature.getInstance("SHA256withRSA").apply {
+    initSign(privateKey)
+    update(SignatureModuleVerifier.signedText("pricing", sha))
+}.sign()
+// base64(sig) goes into the manifest
+```
+
+## Rollback
+
+```kotlin
+MorphoUpdate.rollback(context, "pricing")
+```
+
+Each applied version records the previous one, and the previous file copy is kept. Rollback reloads the previous copy (downgrades allowed, hash still verified) and updates the record, so a second rollback walks further back when history exists. The bundled fallback is unchanged throughout: unload a module and everything it registered through its `ModuleScope` (adapters, actions, services) is removed, which puts the app back on whatever the app bundle provides.
+
+## Failure behavior
+
+- Downloads and applies are per module; a failed module is reported in `UpdateReport.modules` with its error, and the run ends `MODULE_FAILED`.
+- Nothing half-applies: module install is atomic with install-failure rollback in the loader.
+- State (last applied manifest, per-module versions and rollback history) is only persisted when every module succeeded, so a partially failed check retries cleanly next time.
+- A module whose stored copy no longer matches its pinned hash is replaced, not loaded.
+
+## Patch size reporting
+
+`UpdateReport.totalBytes` sums the bytes downloaded in the run, and each `ModuleReport.bytes` is per module, so for patch updates you see the patch size (not the full file size) and can log or chart what updates actually cost on the wire.
+
+## Scheduling checks
+
+`MorphoUpdate` does not schedule anything by itself. Call `checkAsync` from your own scheduler (WorkManager periodic work is the usual choice). `UpdateBackoff` in `morpho-core.patch` gives you persisted exponential spacing for retries after `CHECK_FAILED`.

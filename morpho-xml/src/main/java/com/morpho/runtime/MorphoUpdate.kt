@@ -1,0 +1,495 @@
+package com.morpho.runtime
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.security.PublicKey
+
+/**
+ * The developer-facing hot-update API: one call checks a server endpoint and applies what it finds,
+ * without shipping an app update. What an update can do (all without a store release):
+ *
+ * 1. Change specific code inside a class or file: the manifest entry names a `patchUrl` (a
+ *    [com.morpho.core.patch.ByteDelta] patch, MPD1/MPD2); Morpho applies it to the stored copy of the
+ *    running module and loads the result. Only the changed bytes travel.
+ * 2. Replace or rewrite a whole class: the manifest entry names a `url` with a new dex build of the
+ *    module; the entry class registers the new implementation (see [ModuleScope.registerService]).
+ * 3. Add a brand-new class: it ships inside the module dex; the host reaches it with
+ *    [MorphoModules.loadClass]/[MorphoModules.newInstance], or the module registers it as an adapter,
+ *    action or service.
+ * 4. Rewrite the entire coding of a class: same as 2 with a full replacement module.
+ *
+ * Safety, always on: every module file is pinned by its SHA-256 from the manifest (a mismatch is never
+ * opened), a failed install keeps the previous version running, and unloading restores the host's
+ * bundled defaults, so bundled code is the permanent fallback. With [Config.publicKey] set, every module
+ * additionally needs a valid signature (see [SignatureModuleVerifier]) or nothing loads.
+ *
+ * Manifest JSON served at [Config.endpoint]:
+ * {
+ *   "version": 12,                     // monotonic; a lower number than the last applied one is ignored
+ *   "channel": "beta",                 // must equal Config.channel
+ *   "minAppVersion": 40,               // optional versionCode bounds this update targets
+ *   "maxAppVersion": 49,
+ *   "rollout": 25,                     // optional percent of installs that get it (stable per device)
+ *   "modules": [{
+ *     "name": "pricing", "version": 3, "entryClass": "com.acme.PricingModule",
+ *     "sha256": "<64 hex of the file, or of the patched result>",
+ *     "url": "https://.../pricing-3.dex",        // full module; xor
+ *     "patchUrl": "https://.../pricing-2to3.mpd", // ByteDelta patch against the running version
+ *     "signature": "<base64>"          // required when Config.publicKey is set
+ *   }]
+ * }
+ */
+public object MorphoUpdate {
+    /**
+     * Where this may run. Loading executable code (dex) at runtime is for apps distributed OUTSIDE
+     * Google Play (enterprise, direct distribution, stores that allow it). Google Play policy bars
+     * Play-distributed apps and their SDKs from downloading executable code from non-Play sources, and
+     * a signature is an integrity control, not an exception:
+     * https://support.google.com/googleplay/android-developer/answer/16559646 and
+     * https://developer.android.com/privacy-and-security/risks/dynamic-code-loading .
+     * Play-distributed apps still get every data-only update path (layouts, configs, resources through
+     * LayoutSources and the layout patch formats); those change no executable code. Nothing here runs on
+     * its own: updates only happen when the host app calls [configure] and [checkNow]/[checkAsync], so
+     * turning executable updates on is an explicit, visible decision in the host's code.
+     */
+
+    /** How a check ended. Per-module detail is in [UpdateReport.modules]. */
+    public enum class Status {
+        /** At least one module was loaded or patched; nothing failed. */
+        APPLIED,
+
+        /** The endpoint's manifest version is not newer than the last applied one. */
+        UP_TO_DATE,
+
+        /** The manifest names another channel than [Config.channel]. */
+        WRONG_CHANNEL,
+
+        /** This app's versionCode is outside the manifest's min/max bounds. */
+        APP_VERSION_NOT_TARGETED,
+
+        /** The device is outside the manifest's rollout percentage. */
+        NOT_IN_ROLLOUT,
+
+        /** The endpoint could not be read or the manifest was not valid. */
+        CHECK_FAILED,
+
+        /** A module was missing its signature or the signature did not verify. Nothing was applied. */
+        SIGNATURE_INVALID,
+
+        /** Every module in a new manifest was already loaded at its pinned hash. */
+        NOTHING_NEW,
+
+        /** At least one module failed; the rest applied. The failed ones keep their previous version. */
+        MODULE_FAILED,
+    }
+
+    public class Config
+        @JvmOverloads
+        public constructor(
+            /** https URL that serves the manifest JSON. */
+            public val endpoint: String,
+            /** The channel this install follows; manifests for other channels are ignored. */
+            public val channel: String = "stable",
+            /** When set, every module must carry a valid signature. Pin this key inside the app. */
+            public val publicKey: PublicKey? = null,
+            public val signatureAlgorithm: String = "SHA256withRSA",
+            public val connectTimeoutMs: Int = 8000,
+            public val readTimeoutMs: Int = 15000,
+            /** The manager modules are applied through; tests inject one with a same-classloader factory. */
+            public val manager: ModuleManager = ModuleManager(),
+            /** How bytes are fetched; injectable for tests. Must throw on failure. */
+            public val fetch: (url: String, connectTimeoutMs: Int, readTimeoutMs: Int) -> ByteArray = ::httpGet,
+        )
+
+    /** One module entry of a manifest. Exactly one of [url]/[patchUrl] is set. */
+    public class ModuleEntry(
+        public val name: String,
+        public val version: Int,
+        public val entryClass: String,
+        public val sha256: String,
+        public val url: String?,
+        public val patchUrl: String?,
+        public val signature: ByteArray?,
+    )
+
+    public class Manifest(
+        public val version: Long,
+        public val channel: String,
+        public val minAppVersion: Long?,
+        public val maxAppVersion: Long?,
+        public val rolloutPercent: Int,
+        public val modules: List<ModuleEntry>,
+    )
+
+    /** What happened to one module, with how many bytes its update took off the network. */
+    public class ModuleReport(
+        public val name: String,
+        public val outcome: ModuleOutcome,
+        public val bytes: Long,
+        public val millis: Long,
+        public val error: String?,
+    )
+
+    public class UpdateReport(
+        public val status: Status,
+        public val manifestVersion: Long?,
+        public val modules: List<ModuleReport>,
+        /** Sum of bytes this check downloaded (manifest excluded). The patch-size answer. */
+        public val totalBytes: Long,
+        public val message: String,
+    )
+
+    /** A loaded module and the version [rollback] would put back, when one is recorded. */
+    public class InstalledModule(
+        public val name: String,
+        public val version: Int,
+        public val sha256: String,
+        public val previousVersion: Int?,
+    )
+
+    @Volatile private var config: Config? = null
+
+    @Volatile private var lastReport: UpdateReport? = null
+
+    private val stateLock = Any()
+
+    /** Sets the endpoint and trust options. Call once, typically in Application.onCreate. */
+    public fun configure(config: Config) {
+        this.config = config
+        cachedState = null
+    }
+
+    /** The report of the most recent [checkNow], or null. */
+    public fun lastReport(): UpdateReport? = lastReport
+
+    /**
+     * Checks the endpoint and applies what it finds. Blocking: call it off the main thread
+     * (or use [checkAsync]). Safe to call often: a manifest whose version is not newer costs one GET.
+     */
+    public fun checkNow(context: Context): UpdateReport {
+        val cfg = config ?: error("MorphoUpdate.configure() was not called")
+        val app = context.applicationContext
+        val report = runCheck(app, cfg)
+        lastReport = report
+        return report
+    }
+
+    /** [checkNow] on a background thread; the callback runs on the main thread. */
+    public fun checkAsync(
+        context: Context,
+        callback: (UpdateReport) -> Unit,
+    ) {
+        val app = context.applicationContext
+        Thread({
+            val r = checkNow(app)
+            Handler(Looper.getMainLooper()).post { callback(r) }
+        }, "morpho-update").apply { isDaemon = true }.start()
+    }
+
+    /**
+     * Puts a module back to the version it had before the last update, when that version is still on
+     * disk and recorded. Returns false when there is nothing to roll back to. This is the explicit
+     * downgrade path; checks never downgrade on their own.
+     */
+    public fun rollback(
+        context: Context,
+        name: String,
+    ): Boolean {
+        val cfg = config ?: error("MorphoUpdate.configure() was not called")
+        val app = context.applicationContext
+        synchronized(stateLock) {
+            val st = state(app)
+            val rec = st.modules[name] ?: return false
+            val prevSha = rec.previousSha256 ?: return false
+            val prevEntry = rec.previousEntryClass ?: return false
+            val prevVersion = rec.previousVersion ?: return false
+            val dir = File(app.codeCacheDir, "morpho-modules")
+            val file =
+                dir.listFiles()?.firstOrNull {
+                    it.isFile && it.name.startsWith("$name-$prevSha.") && !it.name.endsWith(".tmp")
+                } ?: return false
+            val result =
+                cfg.manager.apply(
+                    app,
+                    listOf(ModuleSpec(name, prevVersion, file, prevEntry, prevSha)),
+                    allowDowngrade = true,
+                ).single()
+            if (result.outcome != ModuleOutcome.LOADED && result.outcome != ModuleOutcome.UNCHANGED) return false
+            st.modules[name] =
+                ModuleRecord(
+                    prevVersion, prevSha, prevEntry,
+                    rec.version.takeIf { rec.sha256.isNotEmpty() }?.let { rec.version },
+                    rec.sha256, rec.entryClass,
+                )
+            save(app, st)
+            return true
+        }
+    }
+
+    /** The modules recorded as installed, newest state first. */
+    public fun installed(context: Context): List<InstalledModule> =
+        synchronized(stateLock) {
+            state(context.applicationContext).modules.map { (n, r) -> InstalledModule(n, r.version, r.sha256, r.previousVersion) }
+        }
+
+    // =========================================================================
+
+    private fun runCheck(
+        app: Context,
+        cfg: Config,
+    ): UpdateReport {
+        val manifestBytes =
+            try {
+                cfg.fetch(cfg.endpoint, cfg.connectTimeoutMs, cfg.readTimeoutMs)
+            } catch (e: Exception) {
+                return UpdateReport(Status.CHECK_FAILED, null, emptyList(), 0, "endpoint failed: ${e.message ?: e.javaClass.simpleName}")
+            }
+        val manifest =
+            try {
+                parseManifest(manifestBytes)
+            } catch (e: Exception) {
+                return UpdateReport(Status.CHECK_FAILED, null, emptyList(), 0, "bad manifest: ${e.message ?: e.javaClass.simpleName}")
+            }
+        if (manifest.channel != cfg.channel) {
+            return UpdateReport(Status.WRONG_CHANNEL, manifest.version, emptyList(), 0, "manifest is for channel ${manifest.channel}")
+        }
+        val appVersion = appVersionCode(app)
+        if (manifest.minAppVersion != null && appVersion < manifest.minAppVersion ||
+            manifest.maxAppVersion != null && appVersion > manifest.maxAppVersion
+        ) {
+            return UpdateReport(Status.APP_VERSION_NOT_TARGETED, manifest.version, emptyList(), 0, "targets app versions ${manifest.minAppVersion}..${manifest.maxAppVersion}, this is $appVersion")
+        }
+        val st: State
+        synchronized(stateLock) { st = state(app) }
+        if (manifest.rolloutPercent < 100 && !inRollout(st.installId, manifest.version, manifest.rolloutPercent)) {
+            return UpdateReport(Status.NOT_IN_ROLLOUT, manifest.version, emptyList(), 0, "rollout is ${manifest.rolloutPercent}%")
+        }
+        if (manifest.version <= st.lastManifestVersion) {
+            return UpdateReport(Status.UP_TO_DATE, manifest.version, emptyList(), 0, "last applied manifest is ${st.lastManifestVersion}")
+        }
+        if (cfg.publicKey != null) {
+            val verifier = SignatureModuleVerifier(cfg.publicKey, cfg.signatureAlgorithm)
+            val bad = manifest.modules.firstOrNull { m -> m.signature == null || !verifier.verify(m.name, m.sha256, m.signature) }
+            if (bad != null) {
+                return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "module ${bad.name} has no valid signature")
+            }
+        }
+
+        val reports = ArrayList<ModuleReport>(manifest.modules.size)
+        var totalBytes = 0L
+        var failed = false
+        var loadedAny = false
+        for (m in manifest.modules) {
+            val bytes =
+                try {
+                    cfg.fetch(m.url ?: m.patchUrl!!, cfg.connectTimeoutMs, cfg.readTimeoutMs)
+                } catch (e: Exception) {
+                    failed = true
+                    reports += ModuleReport(m.name, ModuleOutcome.FAILED, 0, 0, "download failed: ${e.message ?: e.javaClass.simpleName}")
+                    continue
+                }
+            totalBytes += bytes.size
+            val result =
+                if (m.patchUrl != null) {
+                    cfg.manager.applyPatch(app, m.name, bytes, m.version, m.entryClass, m.sha256)
+                } else {
+                    val tmp = File(app.cacheDir, "morpho-update-${m.name}.jar")
+                    try {
+                        tmp.writeBytes(bytes)
+                        cfg.manager.apply(app, listOf(ModuleSpec(m.name, m.version, tmp, m.entryClass, m.sha256))).single()
+                    } catch (e: Exception) {
+                        ModuleResult(m.name, ModuleOutcome.FAILED, 0, e)
+                    } finally {
+                        tmp.delete()
+                    }
+                }
+            if (result.outcome == ModuleOutcome.FAILED) failed = true
+            if (result.outcome == ModuleOutcome.LOADED) loadedAny = true
+            reports += ModuleReport(m.name, result.outcome, bytes.size.toLong(), result.millis, result.error?.message ?: result.error?.javaClass?.simpleName)
+        }
+
+        if (!failed) {
+            synchronized(stateLock) {
+                val cur = state(app)
+                for ((i, m) in manifest.modules.withIndex()) {
+                    val r = reports[i]
+                    if (r.outcome == ModuleOutcome.LOADED) {
+                        val prev = cur.modules[m.name]
+                        cur.modules[m.name] =
+                            ModuleRecord(
+                                m.version, m.sha256.trim().lowercase(), m.entryClass,
+                                prev?.version, prev?.sha256, prev?.entryClass,
+                            )
+                    }
+                }
+                cur.lastManifestVersion = manifest.version
+                save(app, cur)
+            }
+        }
+        val status =
+            when {
+                failed -> Status.MODULE_FAILED
+                loadedAny -> Status.APPLIED
+                else -> Status.NOTHING_NEW
+            }
+        return UpdateReport(status, manifest.version, reports, totalBytes, "checked ${cfg.endpoint}")
+    }
+
+    /** Stable bucket 0..99 for this install and manifest version, so a rollout picks the same devices every check. */
+    internal fun inRollout(
+        installId: String,
+        manifestVersion: Long,
+        percent: Int,
+    ): Boolean {
+        val digest = MessageDigest.getInstance("SHA-256").digest("$installId:$manifestVersion".toByteArray(Charsets.UTF_8))
+        val bucket = ((digest[0].toInt() and 0xFF) * 256 + (digest[1].toInt() and 0xFF)) % 100
+        return bucket < percent
+    }
+
+    private fun parseManifest(bytes: ByteArray): Manifest {
+        val o = JSONObject(String(bytes, Charsets.UTF_8))
+        val modules = ArrayList<ModuleEntry>()
+        val arr: JSONArray = o.optJSONArray("modules") ?: JSONArray()
+        for (i in 0 until arr.length()) {
+            val m = arr.getJSONObject(i)
+            val url = m.optString("url").ifEmpty { null }
+            val patchUrl = m.optString("patchUrl").ifEmpty { null }
+            require((url == null) != (patchUrl == null)) { "module ${m.optString("name")} needs exactly one of url/patchUrl" }
+            modules +=
+                ModuleEntry(
+                    name = m.getString("name"),
+                    version = m.getInt("version"),
+                    entryClass = m.getString("entryClass"),
+                    sha256 = m.getString("sha256"),
+                    url = url,
+                    patchUrl = patchUrl,
+                    signature = m.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) },
+                )
+        }
+        return Manifest(
+            version = o.getLong("version"),
+            channel = o.optString("channel", "stable"),
+            minAppVersion = if (o.has("minAppVersion")) o.getLong("minAppVersion") else null,
+            maxAppVersion = if (o.has("maxAppVersion")) o.getLong("maxAppVersion") else null,
+            rolloutPercent = o.optInt("rollout", 100).coerceIn(0, 100),
+            modules = modules,
+        )
+    }
+
+    private fun appVersionCode(app: Context): Long {
+        val info = app.packageManager.getPackageInfo(app.packageName, 0)
+        return if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+    }
+
+    // =========================================================================
+    // State: last applied manifest, per-module current/previous versions (for rollback)
+    // =========================================================================
+
+    internal class ModuleRecord(
+        val version: Int,
+        val sha256: String,
+        val entryClass: String,
+        val previousVersion: Int?,
+        val previousSha256: String?,
+        val previousEntryClass: String?,
+    )
+
+    internal class State(
+        var lastManifestVersion: Long,
+        val installId: String,
+        val modules: MutableMap<String, ModuleRecord>,
+    )
+
+    private var cachedState: State? = null
+
+    private fun state(app: Context): State {
+        cachedState?.let { return it }
+        val f = stateFile(app)
+        val st =
+            if (f.isFile) {
+                try {
+                    val o = JSONObject(f.readText())
+                    val mods = HashMap<String, ModuleRecord>()
+                    val m = o.optJSONObject("modules") ?: JSONObject()
+                    for (k in m.keys()) {
+                        val r = m.getJSONObject(k)
+                        mods[k] =
+                            ModuleRecord(
+                                r.getInt("version"), r.getString("sha256"), r.getString("entryClass"),
+                                if (r.has("previousVersion")) r.getInt("previousVersion") else null,
+                                r.optString("previousSha256").ifEmpty { null },
+                                r.optString("previousEntryClass").ifEmpty { null },
+                            )
+                    }
+                    State(o.optLong("lastManifestVersion", 0), o.optString("installId").ifEmpty { newInstallId() }, mods)
+                } catch (e: Exception) {
+                    android.util.Log.w("MorphoUpdate", "update state was unreadable; starting fresh", e)
+                    State(0, newInstallId(), HashMap())
+                }
+            } else {
+                State(0, newInstallId(), HashMap())
+            }
+        cachedState = st
+        return st
+    }
+
+    private fun save(
+        app: Context,
+        st: State,
+    ) {
+        val mods = JSONObject()
+        for ((k, r) in st.modules) {
+            mods.put(
+                k,
+                JSONObject()
+                    .put("version", r.version)
+                    .put("sha256", r.sha256)
+                    .put("entryClass", r.entryClass)
+                    .apply {
+                        r.previousVersion?.let { put("previousVersion", it) }
+                        r.previousSha256?.let { put("previousSha256", it) }
+                        r.previousEntryClass?.let { put("previousEntryClass", it) }
+                    },
+            )
+        }
+        val o =
+            JSONObject()
+                .put("lastManifestVersion", st.lastManifestVersion)
+                .put("installId", st.installId)
+                .put("modules", mods)
+        val f = stateFile(app)
+        f.parentFile?.mkdirs()
+        val tmp = File(f.parentFile, "${f.name}.tmp")
+        tmp.writeText(o.toString())
+        check(tmp.renameTo(f)) { "Could not store update state" }
+    }
+
+    private fun stateFile(app: Context): File = File(app.filesDir, "morpho-update/state.json")
+
+    private fun newInstallId(): String = java.util.UUID.randomUUID().toString()
+
+    private fun httpGet(
+        url: String,
+        connectTimeoutMs: Int,
+        readTimeoutMs: Int,
+    ): ByteArray {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = connectTimeoutMs
+        c.readTimeout = readTimeoutMs
+        c.instanceFollowRedirects = true
+        try {
+            val code = c.responseCode
+            if (code !in 200..299) throw java.io.IOException("HTTP $code for $url")
+            return c.inputStream.use { it.readBytes() }
+        } finally {
+            c.disconnect()
+        }
+    }
+}

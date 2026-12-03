@@ -1,0 +1,189 @@
+package com.morpho.runtime
+
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.File
+import java.security.KeyPairGenerator
+import java.security.MessageDigest
+import java.security.Signature
+
+@RunWith(RobolectricTestRunner::class)
+class MorphoUpdateTest {
+    private val ctx get() = RuntimeEnvironment.getApplication()
+    private val same = ModuleClassLoaderFactory { _, _, parent -> parent }
+    private val en = GreeterModuleEn::class.java.name
+    private val ar = GreeterModuleAr::class.java.name
+
+    @After fun cleanup() {
+        for (n in MorphoModules.loadedNames()) MorphoModules.unload(n)
+        MorphoModules.unregisterService("greeter")
+        ctx.filesDir.resolve("morpho-update").deleteRecursively()
+    }
+
+    private fun sha(text: String): String =
+        MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    private fun manifest(
+        version: Long,
+        module: String,
+        moduleVersion: Int,
+        body: String,
+        entry: String,
+        channel: String = "stable",
+        extra: String = "",
+        signature: String? = null,
+    ): Pair<String, Map<String, ByteArray>> {
+        val fileBytes = body.toByteArray()
+        val file = File.createTempFile("upd", ".jar").apply { writeBytes(fileBytes); deleteOnExit() }
+        val sigLine = signature?.let { """, "signature": "$it"""" } ?: ""
+        val json = """{"version": $version, "channel": "$channel"$extra, "modules": [{"name": "$module", "version": $moduleVersion, "entryClass": "$entry", "sha256": "${sha(body)}", "url": "test://$module-$moduleVersion"$sigLine}]}"""
+        return json to mapOf("test://$module-$moduleVersion" to fileBytes, "endpoint" to json.toByteArray())
+    }
+
+    private fun updater(
+        bytes: Map<String, ByteArray>,
+        channel: String = "stable",
+        key: java.security.PublicKey? = null,
+    ) {
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                channel = channel,
+                publicKey = key,
+                manager = ModuleManager(same),
+                fetch = { url, _, _ -> bytes[url] ?: throw java.io.IOException("no $url") },
+            ),
+        )
+    }
+
+    @Test fun appliesANewModule() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en)
+        updater(bytes + ("endpoint" to json.toByteArray()))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(fileBytes(bytes), r.totalBytes)
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+    }
+
+    private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
+
+    @Test fun sameManifestVersionIsUpToDate() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en)
+        updater(bytes + ("endpoint" to json.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.UP_TO_DATE, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    @Test fun newerManifestReplacesAndRollbackRestores() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+
+        val (j2, b2) = manifest(2, "a", 2, "a2", ar)
+        updater(b2 + ("endpoint" to j2.toByteArray()))
+        val r2 = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r2.status)
+        assertEquals("اهلا", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(2, MorphoUpdate.installed(ctx).single().version)
+        assertEquals(1, MorphoUpdate.installed(ctx).single().previousVersion)
+
+        assertTrue(MorphoUpdate.rollback(ctx, "a"))
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+    }
+
+    @Test fun channelMustMatch() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en, channel = "beta")
+        updater(bytes + ("endpoint" to json.toByteArray()), channel = "stable")
+        assertEquals(MorphoUpdate.Status.WRONG_CHANNEL, MorphoUpdate.checkNow(ctx).status)
+        assertNull(MorphoModules.serviceAs<Greeter>("greeter"))
+    }
+
+    @Test fun versionTargetingSkipsOtherApps() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en, extra = """, "minAppVersion": 999999""")
+        updater(bytes + ("endpoint" to json.toByteArray()))
+        assertEquals(MorphoUpdate.Status.APP_VERSION_NOT_TARGETED, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    @Test fun zeroRolloutReachesNobody() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en, extra = """, "rollout": 0""")
+        updater(bytes + ("endpoint" to json.toByteArray()))
+        assertEquals(MorphoUpdate.Status.NOT_IN_ROLLOUT, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    @Test fun signatureIsRequiredAndChecked() {
+        val kpg = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }
+        val pair = kpg.generateKeyPair()
+        val body = "a1"
+        val sig = Signature.getInstance("SHA256withRSA").run {
+            initSign(pair.private)
+            update(SignatureModuleVerifier.signedText("a", sha(body)))
+            android.util.Base64.encodeToString(sign(), android.util.Base64.DEFAULT)
+        }
+        val (json, bytes) = manifest(1, "a", 1, body, en, signature = sig)
+        updater(bytes + ("endpoint" to json.toByteArray()), key = pair.public)
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    @Test fun badSignatureAppliesNothing() {
+        val kpg = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }
+        val pair = kpg.generateKeyPair()
+        val (json, bytes) = manifest(1, "a", 1, "a1", en, signature = android.util.Base64.encodeToString("junk".toByteArray(), android.util.Base64.DEFAULT))
+        updater(bytes + ("endpoint" to json.toByteArray()), key = pair.public)
+        assertEquals(MorphoUpdate.Status.SIGNATURE_INVALID, MorphoUpdate.checkNow(ctx).status)
+        assertNull(MorphoModules.serviceAs<Greeter>("greeter"))
+        assertTrue(MorphoUpdate.installed(ctx).isEmpty())
+    }
+
+    @Test fun endpointFailureKeepsEverything() {
+        updater(emptyMap())
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.CHECK_FAILED, r.status)
+        assertEquals(r, MorphoUpdate.lastReport())
+    }
+
+    @Test fun failedModuleKeepsPreviousVersion() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        // Manifest 2 names a hash nothing matches: the load must fail and v1 must stay.
+        val badJson = """{"version": 2, "channel": "stable", "modules": [{"name": "a", "version": 2, "entryClass": "$ar", "sha256": "${"0".repeat(64)}", "url": "test://a-2"}]}"""
+        updater(mapOf("endpoint" to badJson.toByteArray(), "test://a-2" to "a2".toByteArray()))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.MODULE_FAILED, r.status)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+    }
+
+    @Test fun patchPathAppliesToTheStoredCopy() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        val patch = com.morpho.core.patch.ByteDelta.diff("a1".toByteArray(), "a2".toByteArray())
+        val patchJson = """{"version": 2, "channel": "stable", "modules": [{"name": "a", "version": 2, "entryClass": "$ar", "sha256": "${sha("a2")}", "patchUrl": "test://patch"}]}"""
+        updater(mapOf("endpoint" to patchJson.toByteArray(), "test://patch" to patch))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(r.modules.map { listOf(it.name, it.outcome, it.error) }.toString(), MorphoUpdate.Status.APPLIED, r.status)
+        assertEquals("اهلا", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(patch.size.toLong(), r.totalBytes)
+    }
+
+    @Test fun stateSurvivesARestart() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en)
+        updater(bytes + ("endpoint" to json.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        assertTrue(ctx.filesDir.resolve("morpho-update/state.json").isFile)
+        assertNotNull(ctx.filesDir.resolve("morpho-update/state.json").readText().let { org.json.JSONObject(it).optString("installId") }.ifEmpty { null })
+    }
+}
