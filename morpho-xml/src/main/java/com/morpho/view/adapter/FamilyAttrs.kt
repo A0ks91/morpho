@@ -25,6 +25,11 @@ import java.util.concurrent.ConcurrentHashMap
     private val snapshot: ((V) -> Any?)? = null,
     /** Puts back what [snapshot] read. Needed with [snapshot]; null means the original was nothing. */
     private val revert: ((V, Any?) -> Unit)? = null,
+    /**
+     * True when [revert] can put back a null original (a drawable slot that was empty). False when revert needs a
+     * real value (a style id), so a null original means the reset cannot undo the set and the view must not be reused.
+     */
+    private val restoresNull: Boolean = false,
 ) {
     /** Rows apply in ascending priority. A row that must run after a subclass row (a tint after useMaterialThemeColors) gets a higher one. */
     public var priority: Int = 0
@@ -49,8 +54,9 @@ import java.util.concurrent.ConcurrentHashMap
             if (!originals.containsKey(attrId)) {
                 val original = if (snapshot != null) snapshot.invoke(v) else get(v)
                 originals[attrId] = original
-                // No original value, no clear and no revert: a reset cannot undo this, so the view must not be reused.
-                if (original == null && clear == null && revert == null) PostChildrenAttrs.markUnpoolable(view)
+                // An original the row can neither restore (no revert, or revert needs a real value) nor clear
+                // cannot be undone by a reset, so the view must not be reused.
+                if (original == null && clear == null && (revert == null || !restoresNull)) PostChildrenAttrs.markUnpoolable(view)
             }
             set(v, value)
         } catch (e: LinkageError) {
@@ -225,7 +231,8 @@ import java.util.concurrent.ConcurrentHashMap
     )? = null,
     noinline snapshot: ((V) -> Any?)? = null,
     noinline revert: ((V, Any?) -> Unit)? = null,
-): FamilyAttr<V, T> = FamilyAttr(id, V::class.java, parse, get, set, clear, snapshot, revert)
+    restoresNull: Boolean = false,
+): FamilyAttr<V, T> = FamilyAttr(id, V::class.java, parse, get, set, clear, snapshot, revert, restoresNull)
 
 /** Engine behind the attr rows. Each view set registers its own rows; rows resolve once per view class. */
 @com.morpho.annot.MorphoInternalApi public object FamilyAttrs {

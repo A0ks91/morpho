@@ -144,16 +144,16 @@ import com.morpho.core.render.Attr
         row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_ERROR_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setErrorTextAppearance(id) } } }, snapshot = { ThemeDefaults.til(it.context, com.google.android.material.R.styleable.TextInputLayout_errorTextAppearance) }, revert = { v, o -> if (o is Int) v.setErrorTextAppearance(o) }),
         row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_HELPER_TEXT_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setHelperTextTextAppearance(id) } } }, snapshot = { ThemeDefaults.til(it.context, com.google.android.material.R.styleable.TextInputLayout_helperTextTextAppearance) }, revert = { v, o -> if (o is Int) v.setHelperTextTextAppearance(o) }),
         row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_HINT_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setHintTextAppearance(id) } } }, snapshot = { ThemeDefaults.til(it.context, com.google.android.material.R.styleable.TextInputLayout_hintTextAppearance) }, revert = { v, o -> if (o is Int) v.setHintTextAppearance(o) }),
-        row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_COUNTER_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setCounterTextAppearance(id) } } }, snapshot = { PrivateField.int(it, "counterTextAppearance") }, revert = { v, o -> if (o is Int) v.setCounterTextAppearance(o) }),
-        row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_COUNTER_OVERFLOW_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setCounterOverflowTextAppearance(id) } } }, snapshot = { PrivateField.int(it, "counterOverflowTextAppearance") }, revert = { v, o -> if (o is Int) v.setCounterOverflowTextAppearance(o) }),
+        row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_COUNTER_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setCounterTextAppearance(id) } } }, snapshot = { ThemeDefaults.til(it.context, com.google.android.material.R.styleable.TextInputLayout_counterTextAppearance) }, revert = { v, o -> if (o is Int) v.setCounterTextAppearance(o) }),
+        row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_COUNTER_OVERFLOW_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setCounterOverflowTextAppearance(id) } } }, snapshot = { ThemeDefaults.til(it.context, com.google.android.material.R.styleable.TextInputLayout_counterOverflowTextAppearance) }, revert = { v, o -> if (o is Int) v.setCounterOverflowTextAppearance(o) }),
         row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_PREFIX_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setPrefixTextAppearance(id) } } }, snapshot = { ThemeDefaults.til(it.context, com.google.android.material.R.styleable.TextInputLayout_prefixTextAppearance) }, revert = { v, o -> if (o is Int) v.setPrefixTextAppearance(o) }),
         row<com.google.android.material.textfield.TextInputLayout, String>(Attr.S7_SUFFIX_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setSuffixTextAppearance(id) } } }, snapshot = { ThemeDefaults.til(it.context, com.google.android.material.R.styleable.TextInputLayout_suffixTextAppearance) }, revert = { v, o -> if (o is Int) v.setSuffixTextAppearance(o) }),
         row<com.google.android.material.appbar.CollapsingToolbarLayout, String>(Attr.S7_COLLAPSED_TITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setCollapsedTitleTextAppearance(id) } } }, snapshot = { ThemeDefaults.ctl(it.context, com.google.android.material.R.styleable.CollapsingToolbarLayout_collapsedTitleTextAppearance) }, revert = { v, o -> if (o is Int) v.setCollapsedTitleTextAppearance(o) }),
         row<com.google.android.material.appbar.CollapsingToolbarLayout, String>(Attr.S7_EXPANDED_TITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setExpandedTitleTextAppearance(id) } } }, snapshot = { ThemeDefaults.ctl(it.context, com.google.android.material.R.styleable.CollapsingToolbarLayout_expandedTitleTextAppearance) }, revert = { v, o -> if (o is Int) v.setExpandedTitleTextAppearance(o) }),
         row<com.google.android.material.appbar.CollapsingToolbarLayout, String>(Attr.S7_COLLAPSED_SUBTITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setCollapsedSubtitleTextAppearance(id) } } }, snapshot = { ThemeDefaults.ctl(it.context, com.google.android.material.R.styleable.CollapsingToolbarLayout_collapsedSubtitleTextAppearance) }, revert = { v, o -> if (o is Int) v.setCollapsedSubtitleTextAppearance(o) }),
         row<com.google.android.material.appbar.CollapsingToolbarLayout, String>(Attr.S7_EXPANDED_SUBTITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setExpandedSubtitleTextAppearance(id) } } }, snapshot = { ThemeDefaults.ctl(it.context, com.google.android.material.R.styleable.CollapsingToolbarLayout_expandedSubtitleTextAppearance) }, revert = { v, o -> if (o is Int) v.setExpandedSubtitleTextAppearance(o) }),
-        row<androidx.appcompat.widget.Toolbar, String>(Attr.S7_TITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setTitleTextAppearance(v.context, id) } } }, snapshot = { PrivateField.int(it, "mTitleTextAppearance") }, revert = { v, o -> if (o is Int) v.setTitleTextAppearance(v.context, o) }),
-        row<androidx.appcompat.widget.Toolbar, String>(Attr.S7_SUBTITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setSubtitleTextAppearance(v.context, id) } } }, snapshot = { PrivateField.int(it, "mSubtitleTextAppearance") }, revert = { v, o -> if (o is Int) v.setSubtitleTextAppearance(v.context, o) }),
+        row<androidx.appcompat.widget.Toolbar, String>(Attr.S7_TITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setTitleTextAppearance(v.context, id) } } }, snapshot = { ThemeDefaults.toolbar(it.context, androidx.appcompat.R.styleable.Toolbar_titleTextAppearance) }, revert = { v, o -> if (o is Int) v.setTitleTextAppearance(v.context, o) }),
+        row<androidx.appcompat.widget.Toolbar, String>(Attr.S7_SUBTITLE_TEXT_APPEARANCE, ref, { null }, { v, x -> styleId(v.context, x).let { id -> if (id != 0) { v.setSubtitleTextAppearance(v.context, id) } } }, snapshot = { ThemeDefaults.toolbar(it.context, androidx.appcompat.R.styleable.Toolbar_subtitleTextAppearance) }, revert = { v, o -> if (o is Int) v.setSubtitleTextAppearance(v.context, o) }),
         row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_ITEM_HORIZONTAL_PADDING, int, { it.itemHorizontalPadding }, { v, x -> v.itemHorizontalPadding = x }),
         row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_ITEM_VERTICAL_PADDING, int, { it.itemVerticalPadding }, { v, x -> v.itemVerticalPadding = x }),
         row<com.google.android.material.navigation.NavigationView, Int>(Attr.S6_ITEM_ICON_PADDING, int, { it.itemIconPadding }, { v, x -> v.itemIconPadding = x }),
@@ -216,7 +216,7 @@ import com.morpho.core.render.Attr
             row<NavigationRailView, Int>(Attr.S9_CONTENT_MARGIN_TOP, int, { RailContent.defaultMarginTop(it) }, { v, x -> RailContent.container(v)?.setPaddingTop(x) }),
             row<NavigationRailView, Boolean>(Attr.S9_SCROLLING_ENABLED, flag, { RailContent.defaultScrolling(it) }, { v, x -> RailContent.container(v)?.setScrollingEnabled(x) }),
             row<MaterialToolbar, Boolean>(Attr.TITLE_CENTERED, flag, { it.isTitleCentered }, { v, x -> v.isTitleCentered = x }),
-            row<FloatingActionButton, Int>(Attr.FAB_MAX_IMAGE_SIZE, int, { null }, { v, x -> v.setMaxImageSize(x) }, snapshot = { PrivateField.int(it, "maxImageSize") }, revert = { v, o -> if (o is Int) v.setMaxImageSize(o) }),
+            row<FloatingActionButton, Int>(Attr.FAB_MAX_IMAGE_SIZE, int, { null }, { v, x -> v.setMaxImageSize(x) }, snapshot = { ThemeDefaults.fabMaxImageSize(it.context) }, revert = { v, o -> if (o is Int) v.setMaxImageSize(o) }),
             row<AppBarLayout, Boolean>(Attr.APPBAR_LIFT_ON_SCROLL, flag, { it.isLiftOnScroll }, { v, x -> v.isLiftOnScroll = x }),
             row<NavigationView, (NavigationView) -> Unit>(Attr.ITEM_SHAPE_APPEARANCE, itemShape, itemShapeSnapshot, { v, f -> f(v) }),
             *com.google.android.material.slider.baseSliderRows(com.google.android.material.slider.Slider::class.java).toTypedArray(),
@@ -439,8 +439,8 @@ import com.morpho.core.render.Attr
             row<NavigationBarView, Boolean>(
                 Attr.ITEM_ACTIVE_BOLD,
                 flag,
-                // The default depends on the theme (Material 3 bars are bold when active), so read the real flag.
-                { (it.menuView as? com.google.android.material.navigation.NavigationBarMenuView)?.let { m -> PrivateField.boolean(m, "itemTextAppearanceActiveBoldEnabled") } },
+                // The default depends on the theme (Material 3 bars are bold when active), so read it the way the constructor does.
+                { ThemeDefaults.navbarActiveBold(it) },
                 { v, x -> v.setItemTextAppearanceActiveBoldEnabled(x) },
             ),
             row<NavigationBarView, Int>(Attr.ITEM_ICON_GRAVITY, named(mapOf("top" to 0, "start" to 1)), { it.itemIconGravity }, { v, x ->
@@ -738,16 +738,30 @@ private fun searchBarStroke(
     try {
         v.setStrokeColor(color)
     } catch (e: NullPointerException) {
-        // Private field fallback: a Material or R8 build without it skips the stroke instead of crashing the screen.
-        try {
-            val f = com.google.android.material.search.SearchBar::class.java.getDeclaredField("backgroundShape").apply { isAccessible = true }
-            (f.get(v) as? com.google.android.material.shape.MaterialShapeDrawable)?.strokeColor =
+        // The constructor sets the shape as the view background (wrapped in a RippleDrawable on a touch-capable bar).
+        val shape = backgroundShapeOf(v.background)
+        if (shape != null) {
+            shape.strokeColor =
                 android.content.res.ColorStateList
                     .valueOf(color)
-        } catch (e2: ReflectiveOperationException) {
-            android.util.Log.w("Morpho", "SearchBar stroke colour skipped: no background shape field in this Material build", e2)
+        } else {
+            android.util.Log.w("Morpho", "SearchBar stroke colour skipped: no MaterialShapeDrawable in the background")
         }
     }
+}
+
+/** The MaterialShapeDrawable inside a view background, looking through a ripple's layers. Null when there is none. */
+private fun backgroundShapeOf(
+    d: android.graphics.drawable.Drawable?,
+): com.google.android.material.shape.MaterialShapeDrawable? {
+    if (d is com.google.android.material.shape.MaterialShapeDrawable) return d
+    if (d is android.graphics.drawable.LayerDrawable) {
+        for (i in 0 until d.numberOfLayers) {
+            val inner = backgroundShapeOf(d.getDrawable(i))
+            if (inner != null) return inner
+        }
+    }
+    return null
 }
 
 // Slider tick visibility modes (BaseSlider.TICK_VISIBILITY_AUTO_LIMIT = 0, TICK_VISIBILITY_HIDDEN = 2). The old boolean accessors are deprecated in favour of the mode.

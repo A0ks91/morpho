@@ -55,4 +55,50 @@ import com.google.android.material.R
 
     @com.morpho.annot.MorphoInternalApi public fun navigationItem(context: Context): Int? =
         style(context, R.attr.navigationViewStyle, R.style.Widget_Design_NavigationView, R.styleable.NavigationView, R.styleable.NavigationView_itemTextAppearance)
+
+    /** An appcompat toolbar appearance: the toolbar style's value for [index], or null when the theme sets none. */
+    @com.morpho.annot.MorphoInternalApi public fun toolbar(
+        context: Context,
+        index: Int,
+    ): Int? = style(context, androidx.appcompat.R.attr.toolbarStyle, 0, androidx.appcompat.R.styleable.Toolbar, index)
+
+    /**
+     * The FAB's original max image size: the default style's value, else 0, which is the constructor's own default
+     * (0 means the size derives from the FAB size, so 0 restores it).
+     */
+    @com.morpho.annot.MorphoInternalApi public fun fabMaxImageSize(context: Context): Int {
+        val ta =
+            context.obtainStyledAttributes(
+                null,
+                R.styleable.FloatingActionButton,
+                R.attr.floatingActionButtonStyle,
+                R.style.Widget_MaterialComponents_FloatingActionButton,
+            )
+        return try {
+            ta.getDimensionPixelSize(R.styleable.FloatingActionButton_maxImageSize, 0)
+        } finally {
+            ta.recycle()
+        }
+    }
+
+    /**
+     * Whether the bar's active label is bold, read the way the constructor reads it (default style, then true).
+     * Null for a bar kind with no known default style, which the row treats as "cannot be restored".
+     */
+    @com.morpho.annot.MorphoInternalApi public fun navbarActiveBold(v: com.google.android.material.navigation.NavigationBarView): Boolean? {
+        val style: Pair<Int, Int> =
+            when (v) {
+                is com.google.android.material.bottomnavigation.BottomNavigationView ->
+                    R.attr.bottomNavigationStyle to R.style.Widget_Design_BottomNavigationView
+                is com.google.android.material.navigationrail.NavigationRailView ->
+                    R.attr.navigationRailStyle to R.style.Widget_MaterialComponents_NavigationRailView
+                else -> return null
+            }
+        val ta = v.context.obtainStyledAttributes(null, R.styleable.NavigationBarView, style.first, style.second)
+        return try {
+            ta.getBoolean(R.styleable.NavigationBarView_itemTextAppearanceActiveBoldEnabled, true)
+        } finally {
+            ta.recycle()
+        }
+    }
 }

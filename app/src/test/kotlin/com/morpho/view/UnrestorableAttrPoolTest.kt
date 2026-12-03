@@ -126,7 +126,16 @@ class UnrestorableAttrPoolTest {
     @Test fun anActiveBoldDefaultComesBackOnReset() {
         fun bold(v: View): Boolean {
             val menu = (v as com.google.android.material.navigation.NavigationBarView).menuView
-            return com.morpho.view.adapter.PrivateField.boolean(menu, "itemTextAppearanceActiveBoldEnabled")!!
+            var c: Class<*>? = menu.javaClass
+            while (c != null) {
+                val f = runCatching { c.getDeclaredField("itemTextAppearanceActiveBoldEnabled") }.getOrNull()
+                if (f != null) {
+                    f.isAccessible = true
+                    return f.getBoolean(menu)
+                }
+                c = c.superclass
+            }
+            error("itemTextAppearanceActiveBoldEnabled not found on ${menu.javaClass.name}")
         }
         val first = inflate(LayoutNode(type = "BottomNavigationView"))
         val original = bold(first)
