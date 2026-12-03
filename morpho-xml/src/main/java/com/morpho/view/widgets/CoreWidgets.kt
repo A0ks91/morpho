@@ -36,7 +36,7 @@ import com.morpho.view.adapter.WebViewAdapter
 @com.morpho.annot.MorphoInternalApi public object CoreWidgets : WidgetSet {
     override fun register() {
         com.morpho.view.adapter.FamilyAttrs
-            .register(com.morpho.view.adapter.CoreAttrRows.rows)
+            .registerLazy(com.morpho.view.adapter.CoreAttrRowIds.ids) { com.morpho.view.adapter.CoreAttrRows.rows }
 
         fun reg(
             name: String,

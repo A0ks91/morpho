@@ -89,10 +89,10 @@ import com.morpho.view.adapter.ViewAdapter
                     .linkAll(it)
             }
         com.morpho.view.adapter.FamilyAttrs
-            .register(com.morpho.view.adapter.MaterialAttrRows.rows)
+            .registerLazy(com.morpho.view.adapter.MaterialAttrRowIds.ids) { com.morpho.view.adapter.MaterialAttrRows.rows }
         try {
             com.morpho.view.adapter.FamilyAttrs
-                .register(com.morpho.view.adapter.MaterialAttrRows.buttonGroupRows())
+                .registerLazy(com.morpho.view.adapter.MaterialAttrRowIds.buttonGroupIds) { com.morpho.view.adapter.MaterialAttrRows.buttonGroupRows() }
         } catch (e: LinkageError) {
             android.util.Log.w("Morpho", "MaterialButtonGroup is not in this Material version; its attrs are skipped", e)
         }

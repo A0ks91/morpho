@@ -31,7 +31,7 @@ import com.morpho.view.adapter.ViewAdapter
 @com.morpho.annot.MorphoInternalApi public object AppCompatWidgets : WidgetSet {
     override fun register() {
         com.morpho.view.adapter.FamilyAttrs
-            .register(com.morpho.view.adapter.AppCompatAttrRows.rows)
+            .registerLazy(com.morpho.view.adapter.AppCompatAttrRowIds.ids) { com.morpho.view.adapter.AppCompatAttrRows.rows }
         com.morpho.view.adapter.PostChildrenAttrs.registerBaselineIndex(androidx.appcompat.widget.LinearLayoutCompat::class.java) { v, i ->
             (v as androidx.appcompat.widget.LinearLayoutCompat).baselineAlignedChildIndex = i
         }

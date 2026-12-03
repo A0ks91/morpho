@@ -260,6 +260,54 @@ import java.util.concurrent.ConcurrentHashMap
         version++
     }
 
+    /** A family of rows that is built only when a node carries one of its attr [ids]. */
+    private class Pending(
+        val ids: IntArray,
+        val provider: () -> List<FamilyAttr<*, *>>,
+    )
+
+    private val pending = java.util.concurrent.CopyOnWriteArrayList<Pending>()
+
+    /**
+     * Registers a family of rows without building them. [ids] (sorted or not) are the attr ids its rows handle; they go
+     * into the rare-attr index now, so blueprints still pick those keys out, and [provider] runs the first time a node
+     * holds one of them (or when the table is read as a whole). A test pins each id table to the rows it describes.
+     */
+    @Synchronized
+    public fun registerLazy(
+        ids: IntArray,
+        provider: () -> List<FamilyAttr<*, *>>,
+    ) {
+        pending.add(Pending(ids.sortedArray(), provider))
+        com.morpho.core.parser.RareAttrIndex.add(ids)
+    }
+
+    /** Builds every family a node with [keys] needs. Cheap when nothing is pending. */
+    private fun loadFor(keys: IntArray) {
+        if (pending.isEmpty()) return
+        for (p in pending) {
+            if (keys.any { java.util.Arrays.binarySearch(p.ids, it) >= 0 }) load(p)
+        }
+    }
+
+    @Synchronized
+    private fun load(p: Pending) {
+        if (!pending.remove(p)) return
+        val rows =
+            try {
+                p.provider()
+            } catch (e: LinkageError) {
+                android.util.Log.w("Morpho", "a family of attrs is not available in this library version and is skipped", e)
+                return
+            }
+        register(rows)
+    }
+
+    /** Builds every pending family. For callers that read the whole table. */
+    public fun loadAll() {
+        for (p in pending.toList()) load(p)
+    }
+
     private fun classRows(cls: Class<*>): ClassRows =
         byClass.getOrPut(cls) {
             val rows = table.filter { it.type.isAssignableFrom(cls) }.sortedBy { it.priority }.toTypedArray()
@@ -269,8 +317,10 @@ import java.util.concurrent.ConcurrentHashMap
         }
 
     /** Attr ids the table can apply to [cls], sorted. Used by the generated coverage table. */
-    public fun attrIdsFor(cls: Class<*>): IntArray = classRows(cls).ids.copyOf()
-
+    public fun attrIdsFor(cls: Class<*>): IntArray {
+        loadAll()
+        return classRows(cls).ids.copyOf()
+    }
     private fun rowsFor(cls: Class<*>): Array<FamilyAttr<*, *>> = classRows(cls).rows
 
     /** Only the attrs the node holds are looked up (one binary search each over the class's row ids), never every row. */
@@ -303,8 +353,10 @@ import java.util.concurrent.ConcurrentHashMap
         bp: ViewBlueprint,
     ) {
         val cls = view.javaClass
+        val keys = bp.rareAttrKeys()
+        if (keys.isEmpty()) return
+        loadFor(keys)
         if (classRows(cls).rows.isEmpty()) return
-        if (bp.rareAttrKeys().isEmpty()) return
         var plan = bp.handlerPlan as? Plan
         if (plan == null || plan.cls !== cls || plan.version != version) {
             plan = plan(cls, bp)
