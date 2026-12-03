@@ -143,7 +143,17 @@ internal fun RenderColumn(
                 if (layoutAnim != null) {
                     LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize, w) { RenderSpec(c, Modifier, onAction) }
                 } else {
-                    RenderSpec(c, w, onAction)
+                    // A scroll-out search bar (SearchBar defaultScrollFlagsEnabled on an AppBarLayout child) slides out
+                    // of the coordinator's top with the content scroll; the coordinator owns the offset. Applied at the
+                    // child slot so a Styled wrap (background, border) slides with the field, like Android's view offset.
+                    val slide = if (isScrollOutBar(c)) LocalScrollOut.current else null
+                    val cm =
+                        if (slide != null) {
+                            w.then(Modifier.onSizeChanged { slide.maxPx = it.height.toFloat() }.graphicsLayer { translationY = slide.offsetPx })
+                        } else {
+                            w
+                        }
+                    RenderSpec(c, cm, onAction)
                 }
                 if (dv != null && ((i < spec.children.lastIndex && "middle" in dv.sides) || (i == spec.children.lastIndex && "end" in dv.sides))) LinearDividerLine(dv, true)
             }
@@ -633,26 +643,56 @@ internal fun RenderBox(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing) || spec.children.any(::hasLiftBar)) && spec.children.any(::drivesNestedScroll)) {
+    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing) || spec.children.any(::hasLiftBar) || spec.children.any(::hasScrollOutBar)) && spec.children.any(::drivesNestedScroll)) {
         // A CoordinatorLayout can hold a collapsing toolbar and a hideOnScroll bottom bar at once: a forward scroll
         // collapses the bar first and slides the bottom bar away, a reverse scroll brings the bottom bar back at once
         // and re-expands the bar once the scrolling child is back at its top.
         val hs = remember { HideScrollState() }
         val st = remember { CollapseState() }
+        val so = remember { ScrollOutState() }
         val connection =
-            remember(hs, st) {
+            remember(hs, st, so) {
                 object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
                     override fun onPreScroll(available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
                         if (available.y < 0f) {
                             hs.hidden = true
-                            if (st.offsetPx <= -st.maxPx) return androidx.compose.ui.geometry.Offset.Zero
-                            val next = (st.offsetPx + available.y).coerceAtLeast(-st.maxPx)
-                            val used = next - st.offsetPx
-                            st.offsetPx = next
+                            var rest = available.y
+                            var used = 0f
+                            // The collapsing bar consumes first, then the scroll-out search bar slides away.
+                            if (st.offsetPx > -st.maxPx) {
+                                val next = (st.offsetPx + rest).coerceAtLeast(-st.maxPx)
+                                used = next - st.offsetPx
+                                st.offsetPx = next
+                                rest -= used
+                            }
+                            if (so.maxPx > 0f && so.offsetPx > -so.maxPx && rest < 0f) {
+                                val next = (so.offsetPx + rest).coerceAtLeast(-so.maxPx)
+                                val took = next - so.offsetPx
+                                so.offsetPx = next
+                                used += took
+                            }
                             return androidx.compose.ui.geometry.Offset(0f, used)
                         }
-                        if (available.y > 0f) hs.hidden = false
+                        if (available.y > 0f) {
+                            hs.hidden = false
+                            // enterAlways: the scroll-out bar re-enters at once on a reverse scroll, wherever the list is.
+                            if (so.maxPx > 0f && so.offsetPx < 0f) {
+                                val next = (so.offsetPx + available.y).coerceAtMost(0f)
+                                val used = next - so.offsetPx
+                                so.offsetPx = next
+                                return androidx.compose.ui.geometry.Offset(0f, used)
+                            }
+                        }
                         return androidx.compose.ui.geometry.Offset.Zero
+                    }
+
+                    override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                        // snap: a bar left mid-slide settles to fully shown or fully hidden (AppBarLayout SCROLL_FLAG_SNAP).
+                        if (so.maxPx > 0f && so.offsetPx < 0f && so.offsetPx > -so.maxPx) {
+                            val target = if (so.offsetPx > -so.maxPx / 2f) 0f else -so.maxPx
+                            androidx.compose.animation.core.Animatable(so.offsetPx).animateTo(target) { so.offsetPx = value }
+                        }
+                        return androidx.compose.ui.unit.Velocity.Zero
                     }
 
                     override fun onPostScroll(consumed: androidx.compose.ui.geometry.Offset, available: androidx.compose.ui.geometry.Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): androidx.compose.ui.geometry.Offset {
@@ -668,8 +708,10 @@ internal fun RenderBox(
             }
         val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
         var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-        androidx.compose.runtime.CompositionLocalProvider(LocalHideOnScroll provides hs, LocalCollapse provides st) {
-            Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it }.nestedScroll(connection) else modifier.nestedScroll(connection), contentAlignment = boxAlign(spec.gravity)) {
+        // A scroll-out bar slides past the coordinator's top edge; clip there, as Android's clipChildren does.
+        val clip = if (spec.children.any(::hasScrollOutBar)) Modifier.clipToBounds() else Modifier
+        androidx.compose.runtime.CompositionLocalProvider(LocalHideOnScroll provides hs, LocalCollapse provides st, LocalScrollOut provides so) {
+            Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it }.nestedScroll(connection).then(clip) else modifier.nestedScroll(connection).then(clip), contentAlignment = boxAlign(spec.gravity)) {
                 spec.children.forEachIndexed { i, child ->
                     if (layoutAnim != null) {
                         LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
@@ -714,6 +756,14 @@ internal class HideScrollState {
 
 internal val LocalHideOnScroll = androidx.compose.runtime.compositionLocalOf<HideScrollState?> { null }
 
+/** A SearchBar with AppBarLayout scroll flags (defaultScrollFlagsEnabled): how far it has slid out, 0 (shown) down to -[maxPx] (its height). */
+internal class ScrollOutState {
+    var offsetPx by androidx.compose.runtime.mutableFloatStateOf(0f)
+    var maxPx by androidx.compose.runtime.mutableFloatStateOf(0f)
+}
+
+internal val LocalScrollOut = androidx.compose.runtime.compositionLocalOf<ScrollOutState?> { null }
+
 /** A scroll container whose scrolls reach a CoordinatorLayout's behaviours; false when it set nestedScrollingEnabled=false. */
 private fun drivesNestedScroll(spec: NativeSpec): Boolean =
     when (spec) {
@@ -748,6 +798,20 @@ private fun hasHideBar(spec: NativeSpec): Boolean =
         is NativeSpec.Styled -> hasHideBar(spec.child)
         else -> false
     }
+
+private fun hasScrollOutBar(spec: NativeSpec): Boolean =
+    when (spec) {
+        is NativeSpec.TextField -> spec.scrollOut
+        is NativeSpec.Box -> spec.children.any(::hasScrollOutBar)
+        is NativeSpec.Column -> spec.children.any(::hasScrollOutBar)
+        is NativeSpec.Row -> spec.children.any(::hasScrollOutBar)
+        is NativeSpec.Styled -> hasScrollOutBar(spec.child)
+        else -> false
+    }
+
+private fun isScrollOutBar(spec: NativeSpec): Boolean =
+    (spec is NativeSpec.TextField && spec.scrollOut) ||
+        (spec is NativeSpec.Styled && spec.child is NativeSpec.TextField && (spec.child as NativeSpec.TextField).scrollOut)
 
 private fun hasCollapsing(spec: NativeSpec): Boolean =
     when (spec) {

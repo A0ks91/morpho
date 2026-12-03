@@ -682,12 +682,42 @@ public object NativeMapper {
             ->
                 NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
             // Vertical stacks unless the node says horizontal.
-            "FitWindowsLinearLayout", "ButtonBarLayout", "OverflowLinearLayout", "CircularRevealLinearLayout", "AlertDialogLayout", "AppBarLayout" ->
-                if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                    NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+            "FitWindowsLinearLayout", "ButtonBarLayout", "OverflowLinearLayout", "CircularRevealLinearLayout", "AlertDialogLayout", "AppBarLayout" -> {
+                val stack: NativeSpec =
+                    if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
+                        NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                    } else {
+                        NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                    }
+                // SearchBar.setOrClearDefaultScrollFlags: a SearchBar that is a direct AppBarLayout child gets
+                // scroll|enterAlways|snap|snapMargins when no scroll flags were set (Morpho has no per-child scroll
+                // flags, so none ever are), unless defaultScrollFlagsEnabled is false. kids() maps children 1:1.
+                if (node.type != "AppBarLayout") {
+                    stack
                 } else {
-                    NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                    val children =
+                        when (stack) {
+                            is NativeSpec.Row -> stack.children
+                            is NativeSpec.Column -> stack.children
+                            else -> emptyList()
+                        }
+                    val scrolled =
+                        children.zip(node.children.orEmpty()).map { (spec, c) ->
+                            val searchBar = c.type == "SearchBar" && (c.attributes?.get("defaultScrollFlagsEnabled")?.let { flag(it) } ?: true)
+                            when {
+                                !searchBar -> spec
+                                spec is NativeSpec.TextField -> spec.copy(scrollOut = true)
+                                spec is NativeSpec.Styled && spec.child is NativeSpec.TextField -> spec.copy(child = spec.child.copy(scrollOut = true))
+                                else -> spec
+                            }
+                        }
+                    when (stack) {
+                        is NativeSpec.Row -> stack.copy(children = scrolled)
+                        is NativeSpec.Column -> stack.copy(children = scrolled)
+                        else -> stack
+                    }
                 }
+            }
             // A table lays out its columns together; a grid is a column of its children (Compose's Column cannot
             // equalize columns for a grid, which has no `layout_span` handling here).
             "TableLayout" -> NativeSpec.Table(tableRows(node, onUnsupported), pad, a["stretchColumns"]?.toString().orEmpty(), a["shrinkColumns"]?.toString().orEmpty(), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))

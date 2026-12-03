@@ -1274,6 +1274,47 @@ class NativeTintsPixelTest {
         assertTrue("height=$h", h <= 60f)
     }
 
+    private val searchBarCoordinatorJson = """{"type":"CoordinatorLayout","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
+        {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"LinearLayout","attributes":{"orientation":"vertical"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"60dp"}},{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]},
+        {"type":"AppBarLayout","layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[{"type":"SearchBar","attributes":{"queryHint":"Find me"EXTRA},"layoutParams":{"width":"match_parent","height":"48dp"}}]}]}"""
+
+    private fun searchBarHintBounds(attrs: String, swipe: androidx.compose.ui.test.SemanticsNodeInteraction.() -> Unit): Pair<androidx.compose.ui.geometry.Rect, androidx.compose.ui.geometry.Rect> {
+        val json = searchBarCoordinatorJson.replace("EXTRA", attrs)
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        val before = rule.onNodeWithText("Find me", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        rule.onRoot().swipe()
+        rule.waitForIdle()
+        val after = rule.onNodeWithText("Find me", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        return before to after
+    }
+
+    @Test fun searchBarInAnAppBarLayoutScrollsOutByDefault() {
+        // SearchBar sets AppBarLayout scroll flags scroll|enterAlways|snap|snapMargins when none were set (defaultScrollFlagsEnabled=true).
+        val (before, after) = searchBarHintBounds("") { performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) } }
+        assertTrue("the 48dp bar slides out of the top ($before -> $after)", after.height == 0f || after.top <= before.top - 20f)
+    }
+
+    @Test fun searchBarReEntersAtOnceOnAReverseScroll() {
+        val (before, after) = searchBarHintBounds("") {
+            performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+            performTouchInput { swipeDown(startY = top + 100f, endY = bottom - 10f, durationMillis = 200) }
+        }
+        org.junit.Assert.assertEquals("enterAlways: the bar is back on a reverse scroll", before.top, after.top, 2f)
+    }
+
+    @Test fun defaultScrollFlagsEnabledFalseKeepsTheSearchBarPinned() {
+        val (before, after) = searchBarHintBounds(",\"defaultScrollFlagsEnabled\":\"false\"") { performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) } }
+        org.junit.Assert.assertEquals("no scroll flags, the bar stays put", before.top, after.top, 2f)
+    }
+
+    @Test fun searchBarSnapSettlesAMidSlideBar() {
+        // A slow 18dp drag leaves the bar mid-slide (-18 of -48); the snap flag settles it back to fully shown.
+        val (before, after) = searchBarHintBounds("") { performTouchInput { swipeUp(startY = centerY + 50f, endY = centerY + 32f, durationMillis = 2000) } }
+        org.junit.Assert.assertEquals("snap settles the mid-slide bar to fully shown", before.top, after.top, 2f)
+    }
+
     @Test fun scrollingCollapsesTheToolbarAndShowsTheScrim() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":$collapseJson}""".byteInputStream())
         rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }

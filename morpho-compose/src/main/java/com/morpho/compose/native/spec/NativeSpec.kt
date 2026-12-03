@@ -414,6 +414,14 @@ public sealed interface NativeSpec {
          * for the flag to animate.
          */
         val loadFadeInEnabled: Boolean = true,
+        /**
+         * SearchBar `defaultScrollFlagsEnabled` (default true) on a direct AppBarLayout child: the vendor sets the
+         * bar's AppBarLayout.LayoutParams scroll flags to scroll|enterAlways|snap|snapMargins when none were set
+         * (SearchBar.setOrClearDefaultScrollFlags), so the bar slides out of the top of a CoordinatorLayout as its
+         * content scrolls forward, re-enters at once on a reverse scroll, and settles to fully shown or hidden when
+         * the scroll ends. False keeps the bar pinned.
+         */
+        val scrollOut: Boolean = false,
         val passwordToggle: Boolean = false,
         /** Keyboard kind from `inputType`: "number", "decimal", "phone", "email", "uri", "password", "numberPassword" or empty for text. */
         val keyboard: String = "",

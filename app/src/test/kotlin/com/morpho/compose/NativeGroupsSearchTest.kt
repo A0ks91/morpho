@@ -63,6 +63,17 @@ class NativeGroupsSearchTest {
         assertTrue((map("""{"type":"SearchView","attributes":{"autoShowKeyboard":true},"children":[]}""") as NativeSpec.TextField).autoShowKeyboard)
     }
 
+    @Test fun searchBarInAnAppBarLayoutGetsScrollFlagsByDefault() {
+        // SearchBar.setOrClearDefaultScrollFlags: a direct AppBarLayout child gets scroll|enterAlways|snap|snapMargins
+        // unless defaultScrollFlagsEnabled=false; the Morpho equivalent is scrollOut on the mapped search field.
+        fun scrollOutOf(json: String): Boolean {
+            val bar = ((map(json) as NativeSpec.Column).children[0] as NativeSpec.Styled).child as NativeSpec.TextField
+            return bar.scrollOut
+        }
+        assertTrue(scrollOutOf("""{"type":"AppBarLayout","children":[{"type":"SearchBar","attributes":{"queryHint":"x"},"layoutParams":{"width":"match_parent","height":"48dp"}}]}"""))
+        assertFalse(scrollOutOf("""{"type":"AppBarLayout","children":[{"type":"SearchBar","attributes":{"queryHint":"x","defaultScrollFlagsEnabled":"false"},"layoutParams":{"width":"match_parent","height":"48dp"}}]}"""))
+    }
+
     @Test fun searchBarParsesOnLoadAnimationFadeInEnabledForFidelity() {
         // The vendor flag only animates the optional centre view of a manually started on-load animation, which a
         // Morpho search bar has no counterpart for; the value is parsed and kept, and defaults to enabled.
