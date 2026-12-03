@@ -110,8 +110,10 @@ Reading it: a patch costs two SHA-256 passes over the text (the base it was made
 | walk 121 nodes, control | 4.2 |
 | map 601 nodes to native specs, earlier run on a slower machine state | 9238.0 |
 | map 601 nodes, before the allocation work | 12044.4 |
+| map 601 nodes, same session, before the key-string and set allocations were removed | 15595.5 |
+| map 601 nodes, same session, after | 10927.9 |
 
-Reading it: about 15 us per node, and what it does per node is build a `NativeSpec.Style` with two insets, a corner-size list and a state-background map. Those were allocated whether or not the node used them; now only when it does. The control row (walking the same tree) moved 0.3% between the two runs, so the change is the mapping, not the machine.
+Reading it: the last two rows are one session on a slower machine state than the rows above them (the 121-node case went 3037.9 to 2173.6 us). A sampling profile showed the per-state background key strings (`background` + capitalised state, built per node), the style-key scan and a `setOf` built per text node at the top; they are now built once. About 15 us per node earlier, and what it does per node is build a `NativeSpec.Style` with two insets, a corner-size list and a state-background map. Those were allocated whether or not the node used them; now only when it does. The control row (walking the same tree) moved 0.3% between the two runs, so the change is the mapping, not the machine.
 
 ### Module delta (one-off run, synthetic 2 MB file, no real dex)
 Full 2,000,500 B, delta 61,437 B (about 33x smaller). Diff 10.6 ms, apply 0.76 ms.

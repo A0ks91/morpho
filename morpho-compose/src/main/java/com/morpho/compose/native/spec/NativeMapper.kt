@@ -4,6 +4,8 @@ import androidx.core.graphics.toColorInt
 import com.morpho.core.parser.LayoutNode
 
 public object NativeMapper {
+    private val ELLIPSIZE_VALUES = setOf("end", "start", "middle", "marquee")
+    private val DIVIDER_VALUES = setOf("beginning", "middle", "end")
     private val PROGRESS_TYPES = setOf("ProgressBar", "LinearProgressIndicator", "CircularProgressIndicator")
     private val EDIT_TYPES = setOf("EditText", "TextInputEditText", "AppCompatEditText", "MaterialAutoCompleteTextView")
     private val IMAGE_TYPES = setOf("ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView")
@@ -22,7 +24,7 @@ public object NativeMapper {
             return map(node.copy(attributes = movedA, layoutParams = movedLp), onUnsupported)
         }
         // `layoutMarginStart`, `layoutGravity` and the other layout-prefixed spellings mean the same as the plain layout-param key.
-        if ((a.keys + lp.keys).any { it in LAYOUT_ALIASES }) {
+        if (a.keys.any { it in LAYOUT_ALIASES } || lp.keys.any { it in LAYOUT_ALIASES }) {
             val movedLp = HashMap<String, Any>(lp)
             val movedA = HashMap<String, Any>(a)
             for (k in LAYOUT_ALIASES) {
@@ -92,7 +94,7 @@ public object NativeMapper {
                 pressedBackgroundArgb = color(a["backgroundPressed"]),
                 stateBackgrounds = stateBackgrounds(a),
                 staticStates =
-                    if (StateSelector.STATES.none { a["background" + it.replaceFirstChar { c -> c.uppercase() }] != null }) {
+                    if (!hasStateBackgroundValue(a)) {
                         emptySet()
                     } else {
                         buildSet {
@@ -316,7 +318,9 @@ public object NativeMapper {
         a: Map<String, Any?>,
         lp: Map<String, Any?>,
     ): Boolean {
-        for (k in STYLE_KEYS) if (a.containsKey(k) || lp.containsKey(k)) return true
+        // Walk the node's own keys (a handful) instead of every style key (dozens) with two lookups each.
+        for (k in a.keys) if (k in STYLE_KEYS) return true
+        for (k in lp.keys) if (k in STYLE_KEYS) return true
         return false
     }
 
@@ -439,18 +443,24 @@ public object NativeMapper {
     /** `strokeTint` is a colour or a state map; the stroke is drawn in its resting colour (the `default` entry). */
     private fun strokeTintArgb(v: Any?): Int? = (v as? Map<*, *>)?.get("default")?.let { color(it) } ?: color(v)
 
+    /** `backgroundDisabled`, `backgroundPressed`... built once: one string per state per node was the top cost in a profile. */
+    private val STATE_BACKGROUND_KEYS: Array<String> = Array(StateSelector.STATES.size) { "background" + StateSelector.STATES[it].replaceFirstChar { c -> c.uppercase() } }
+
+    private fun hasStateBackground(a: Map<String, Any>): Boolean {
+        for (k in STATE_BACKGROUND_KEYS) if (a.containsKey(k)) return true
+        return false
+    }
+
+    private fun hasStateBackgroundValue(a: Map<String, Any>): Boolean {
+        for (k in STATE_BACKGROUND_KEYS) if (a[k] != null) return true
+        return false
+    }
+
     private fun stateBackgrounds(a: Map<String, Any>): Map<String, Int> {
-        var any = false
-        for (st in StateSelector.STATES) {
-            if (a.containsKey("background" + st.replaceFirstChar { it.uppercase() })) {
-                any = true
-                break
-            }
-        }
-        if (!any) return emptyMap()
+        if (!hasStateBackground(a)) return emptyMap()
         return StateSelector.STATES
-            .mapNotNull { st ->
-                color(a["background" + st.replaceFirstChar { it.uppercase() }])?.let { st to it }
+            .mapIndexedNotNull { i, st ->
+                color(a[STATE_BACKGROUND_KEYS[i]])?.let { st to it }
             }.toMap()
     }
 
@@ -527,7 +537,7 @@ public object NativeMapper {
     }
 
     private fun linearDividers(a: Map<String, Any?>): NativeSpec.LinearDividers? {
-        val sides = a["showDividers"]?.toString()?.lowercase()?.split('|')?.map { it.trim() }?.filter { it in setOf("beginning", "middle", "end") }?.toSet().orEmpty()
+        val sides = a["showDividers"]?.toString()?.lowercase()?.split('|')?.map { it.trim() }?.filter { it in DIVIDER_VALUES }?.toSet().orEmpty()
         if (sides.isEmpty()) return null
         val argb = color(a["divider"])
         val drawable = (a["divider"] as? String)?.trim()?.takeIf { argb == null && (it.startsWith("@drawable/") || it.startsWith("@mipmap/")) }.orEmpty()
@@ -862,7 +872,7 @@ public object NativeMapper {
                     gravity = gravity,
                     allCaps = flag("textAllCaps"),
                     letterSpacing = dp(a["letterSpacing"]),
-                    ellipsize = a["ellipsize"]?.toString()?.trim()?.lowercase() in setOf("end", "start", "middle", "marquee"),
+                    ellipsize = a["ellipsize"]?.toString()?.trim()?.lowercase() in ELLIPSIZE_VALUES,
                     fontFamily = a["fontFamily"]?.toString()?.trim().orEmpty(),
                     lineSpacingExtraSp = dp(a["lineSpacingExtra"]),
                     lineSpacingMultiplier = (a["lineSpacingMultiplier"] as? Number)?.toFloat() ?: a["lineSpacingMultiplier"]?.toString()?.toFloatOrNull() ?: 0f,
