@@ -95,6 +95,18 @@ val sig = Signature.getInstance("SHA256withRSA").apply {
 // base64(sig) goes into the manifest
 ```
 
+## Kill switch (retraction)
+
+A bad release can be pulled back from the server: publish a manifest with a new `version` and a `retract` field, and no module downloads.
+
+```json
+{ "version": 8, "channel": "stable", "retract": true, "modules": [] }
+```
+
+- `"retract": true` rolls every installed module back to its previous version; `"retract": ["pricing"]` rolls back only the named modules.
+- The rollback is the same state-bound path as `MorphoUpdate.rollback`: the stored previous version is re-verified against its recorded signature before anything loads, so a forged or tampered state file cannot aim a retraction at different code.
+- Modules with no previous version on disk are reported per module (`"nothing to roll back to"`) and keep running; the run ends `Status.RETRACTED` and the manifest is recorded so it is not processed again.
+
 ## Rollback
 
 ```kotlin

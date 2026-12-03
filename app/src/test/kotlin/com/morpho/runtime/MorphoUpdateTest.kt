@@ -126,6 +126,42 @@ class MorphoUpdateTest {
         assertEquals(2, manifestCalls)
     }
 
+    @Test fun serverCanRetractABadRelease() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        val (j2, b2) = manifest(2, "a", 2, "a2", ar)
+        updater(b2 + ("endpoint" to j2.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        assertEquals("اهلا", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+
+        // The kill switch: a new manifest that only orders a retraction.
+        val retractJson = """{"version": 3, "channel": "stable", "retract": true, "modules": []}"""
+        updater(mapOf("endpoint" to retractJson.toByteArray()))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.RETRACTED, r.status)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+        assertEquals(MorphoUpdate.Status.UP_TO_DATE, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    @Test fun retractNamesModulesAndReportsOnesWithoutHistory() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+
+        val retractJson = """{"version": 2, "channel": "stable", "retract": ["a", "ghost"], "modules": []}"""
+        updater(mapOf("endpoint" to retractJson.toByteArray()))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.RETRACTED, r.status)
+        val byName = r.modules.associateBy { it.name }
+        // a@1 was never updated, so it has no previous version; ghost was never installed.
+        assertEquals("nothing to roll back to", byName["a"]?.error)
+        assertEquals("nothing to roll back to", byName["ghost"]?.error)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+    }
+
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
     @Test fun moduleDownloadsRunInParallel() {

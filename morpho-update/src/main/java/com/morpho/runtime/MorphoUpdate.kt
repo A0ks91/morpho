@@ -91,6 +91,12 @@ public object MorphoUpdate {
 
         /** At least one module failed; the rest applied. The failed ones keep their previous version. */
         MODULE_FAILED,
+
+        /**
+         * The server ordered a retraction: the named modules (or every installed one) went back to
+         * their previous versions. This is the kill switch for a bad release.
+         */
+        RETRACTED,
     }
 
     public class Config
@@ -169,6 +175,11 @@ public object MorphoUpdate {
         public val maxAppVersion: Long?,
         public val rolloutPercent: Int,
         public val modules: List<ModuleEntry>,
+        /**
+         * Server-ordered rollback: null = none, empty set = every installed module, otherwise those
+         * module names. Set from a `"retract": true` or `"retract": ["name", ...]` manifest field.
+         */
+        public val retract: Set<String>? = null,
     )
 
     /** What happened to one module, with how many bytes its update took off the network. */
@@ -256,49 +267,90 @@ public object MorphoUpdate {
         val cfg = config ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.CONFIG, "MorphoUpdate.configure() was not called")
         val app = context.applicationContext
         synchronized(stateLock) {
-            val st = state(app)
-            val rec = st.modules[name] ?: return false
-            val prevSha = rec.previousSha256 ?: return false
-            val prevEntry = rec.previousEntryClass ?: return false
-            val prevVersion = rec.previousVersion ?: return false
-            // The saved state is only a pointer. Before it can make the app load a class again, the old
-            // version must still carry a valid signature for exactly these fields, so editing the state
-            // file cannot aim a rollback at a different class or file.
-            if (cfg.publicKey != null) {
-                val sig = rec.previousSignature?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
-                val ok = sig != null && SignatureModuleVerifier(cfg.publicKey, cfg.signatureAlgorithm).verifyEntry(name, prevVersion, prevEntry, prevSha, sig)
-                if (!ok || !entryClassAllowed(app, cfg, prevEntry)) {
-                    throw com.morpho.core.error.MorphoUpdateException(
-                        com.morpho.core.error.MorphoException.Code.UPDATE_STATE,
-                        "Stored update state does not match its signature",
-                        null,
-                        com.morpho.core.error.ErrorContext(module = name, source = "update state", expected = "a valid signature for version $prevVersion", actual = if (sig == null) "none" else "mismatch"),
-                    )
-                }
-            }
-            val dir = File(app.codeCacheDir, "morpho-modules")
-            val file =
-                dir.listFiles()?.firstOrNull {
-                    it.isFile && it.name.startsWith("$name-$prevSha.") && !it.name.endsWith(".tmp")
-                } ?: return false
-            val result =
-                cfg.manager.apply(
-                    app,
-                    listOf(ModuleSpec(name, prevVersion, file, prevEntry, prevSha)),
-                    allowDowngrade = true,
-                ).single()
-            if (result.outcome != ModuleOutcome.LOADED && result.outcome != ModuleOutcome.UNCHANGED) return false
-            st.modules[name] =
-                ModuleRecord(
-                    prevVersion, prevSha, prevEntry,
-                    rec.version.takeIf { rec.sha256.isNotEmpty() }?.let { rec.version },
-                    rec.sha256, rec.entryClass,
-                    rec.previousSignature,
-                    rec.signature,
-                )
-            save(app, st)
-            return true
+            return rollbackModuleLocked(app, cfg, state(app), name)
         }
+    }
+
+    /** Applies a server-ordered retraction: rolls the named modules (or every installed one) back, then records the manifest so it is not processed again. */
+    private fun retract(
+        app: Context,
+        cfg: Config,
+        manifest: Manifest,
+    ): UpdateReport {
+        val reports: List<ModuleReport>
+        synchronized(stateLock) {
+            val st = state(app)
+            val wanted = manifest.retract!!
+            val names = if (wanted.isEmpty()) st.modules.keys.toList() else wanted.toList()
+            val rs = ArrayList<ModuleReport>(names.size)
+            for (n in names) {
+                val ok =
+                    try {
+                        rollbackModuleLocked(app, cfg, st, n)
+                    } catch (e: Exception) {
+                        rs += ModuleReport(n, ModuleOutcome.FAILED, 0, 0, e.message ?: e.javaClass.simpleName)
+                        continue
+                    }
+                rs += ModuleReport(n, if (ok) ModuleOutcome.LOADED else ModuleOutcome.FAILED, 0, 0, if (ok) null else "nothing to roll back to")
+            }
+            st.lastManifestVersion = manifest.version
+            save(app, st)
+            reports = rs
+        }
+        val okCount = reports.count { it.error == null }
+        return UpdateReport(Status.RETRACTED, manifest.version, reports, 0, "retracted $okCount of ${reports.size} modules")
+    }
+
+    /**
+     * The state-bound rollback core; the caller must hold [stateLock]. The saved state is only a
+     * pointer: before it can make the app load a class again, the old version must still carry a valid
+     * signature for exactly these fields, so editing the state file cannot aim a rollback at a
+     * different class or file. Throws UPDATE_STATE on a signature mismatch.
+     */
+    private fun rollbackModuleLocked(
+        app: Context,
+        cfg: Config,
+        st: State,
+        name: String,
+    ): Boolean {
+        val rec = st.modules[name] ?: return false
+        val prevSha = rec.previousSha256 ?: return false
+        val prevEntry = rec.previousEntryClass ?: return false
+        val prevVersion = rec.previousVersion ?: return false
+        if (cfg.publicKey != null) {
+            val sig = rec.previousSignature?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
+            val ok = sig != null && SignatureModuleVerifier(cfg.publicKey, cfg.signatureAlgorithm).verifyEntry(name, prevVersion, prevEntry, prevSha, sig)
+            if (!ok || !entryClassAllowed(app, cfg, prevEntry)) {
+                throw com.morpho.core.error.MorphoUpdateException(
+                    com.morpho.core.error.MorphoException.Code.UPDATE_STATE,
+                    "Stored update state does not match its signature",
+                    null,
+                    com.morpho.core.error.ErrorContext(module = name, source = "update state", expected = "a valid signature for version $prevVersion", actual = if (sig == null) "none" else "mismatch"),
+                )
+            }
+        }
+        val dir = File(app.codeCacheDir, "morpho-modules")
+        val file =
+            dir.listFiles()?.firstOrNull {
+                it.isFile && it.name.startsWith("$name-$prevSha.") && !it.name.endsWith(".tmp")
+            } ?: return false
+        val result =
+            cfg.manager.apply(
+                app,
+                listOf(ModuleSpec(name, prevVersion, file, prevEntry, prevSha)),
+                allowDowngrade = true,
+            ).single()
+        if (result.outcome != ModuleOutcome.LOADED && result.outcome != ModuleOutcome.UNCHANGED) return false
+        st.modules[name] =
+            ModuleRecord(
+                prevVersion, prevSha, prevEntry,
+                rec.version.takeIf { rec.sha256.isNotEmpty() }?.let { rec.version },
+                rec.sha256, rec.entryClass,
+                rec.previousSignature,
+                rec.signature,
+            )
+        save(app, st)
+        return true
     }
 
     /** The modules recorded as installed, newest state first. */
@@ -341,6 +393,9 @@ public object MorphoUpdate {
         }
         if (manifest.version <= st.lastManifestVersion) {
             return UpdateReport(Status.UP_TO_DATE, manifest.version, emptyList(), 0, "last applied manifest is ${st.lastManifestVersion}")
+        }
+        if (manifest.retract != null) {
+            return retract(app, cfg, manifest)
         }
         val offLimits = manifest.modules.firstOrNull { !entryClassAllowed(app, cfg, it.entryClass) }
         if (offLimits != null) {
@@ -505,7 +560,25 @@ public object MorphoUpdate {
             maxAppVersion = if (o.has("maxAppVersion")) o.getLong("maxAppVersion") else null,
             rolloutPercent = o.optInt("rollout", 100).coerceIn(0, 100),
             modules = modules,
+            retract = parseRetract(o),
         )
+    }
+
+    /** `"retract": true` = every installed module, `"retract": ["name", ...]` = those modules, absent/false = none. */
+    private fun parseRetract(o: JSONObject): Set<String>? {
+        val field = o.opt("retract") ?: return null
+        return when (field) {
+            JSONObject.NULL -> null
+            is Boolean -> if (field) emptySet() else null
+            is JSONArray -> (0 until field.length()).mapTo(HashSet()) { field.getString(it) }
+            else ->
+                throw com.morpho.core.error.MorphoUpdateException(
+                    com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST,
+                    "retract must be true or a list of module names",
+                    null,
+                    com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "retract", expected = "true or a JSON array of module names", actual = field.javaClass.simpleName),
+                )
+        }
     }
 
     private fun appVersionCode(app: Context): Long {
