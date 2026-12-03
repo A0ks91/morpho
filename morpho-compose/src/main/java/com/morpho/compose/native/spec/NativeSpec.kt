@@ -935,8 +935,10 @@ public sealed interface NativeSpec {
         /** `html`: markup loaded in place of the url through `loadDataWithBaseURL`, UTF-8. */
         val html: String = "",
         /**
-         * `baseUrl`: what relative links and images inside `html` resolve against. Empty falls back to the `url` when the
-         * layout carries one, and to no base at all when it carries neither (the old `loadDataWithBaseURL(null, ...)`).
+         * `baseUrl`: the url the markup is loaded as (`loadDataWithBaseURL`), so relative links and images inside `html`
+         * resolve against it and the document takes that url's origin - with `javaScriptEnabled` on, its scripts run as
+         * that origin. Empty falls back to the `url` when the layout carries one, and to no base at all when it carries
+         * neither (the old `loadDataWithBaseURL(null, ...)`, an opaque origin). Set it only from a layout the app trusts.
          */
         val baseUrl: String = "",
     ) : NativeSpec

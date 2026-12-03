@@ -84,6 +84,10 @@ public fun webContentToLoad(
  * The base url the markup loads against: the `baseUrl` attribute, else the `url` when the layout carries both, so
  * relative links and images inside the markup resolve. Empty means no base, like `loadDataWithBaseURL(null, ...)`, and a
  * base that is not an allowed url is ignored rather than handed to the web view.
+ *
+ * The base is also the url the document is loaded as, so the markup takes that origin: with `javaScriptEnabled` on, its
+ * scripts run as the base's origin and can read what that origin serves. That is why only app-authored layouts should set
+ * it, and why JavaScript stays off unless the layout asks for it (the view's settings default it to false).
  */
 private fun webBaseUrl(spec: NativeSpec.WebView): String {
     val wanted = spec.baseUrl.trim().ifEmpty { spec.url.trim() }
