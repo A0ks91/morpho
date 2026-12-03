@@ -150,6 +150,8 @@ public object NativeMapper {
                 cardCheckedIconMarginDp = if (node.type in CARD_TYPES) dp(a["checkedIconMargin"]) else 0f,
                 cardCheckedIconEnd = node.type !in CARD_TYPES || a["checkedIconGravity"]?.toString()?.trim()?.lowercase()?.contains("start") != true,
                 cardCheckedIconBottom = node.type in CARD_TYPES && a["checkedIconGravity"]?.toString()?.trim()?.lowercase()?.contains("bottom") == true,
+                // The theme attr `elevationOverlayEnabled` (Material dark themes) only overlays card-type backgrounds that match ?attr/colorSurface.
+                elevationOverlay = node.type in CARD_TYPES,
                 foregroundArgb = color(a["foreground"]),
                 foregroundRef = ref(a["foreground"]),
                 backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"] ?: a["backgroundTintList"]),

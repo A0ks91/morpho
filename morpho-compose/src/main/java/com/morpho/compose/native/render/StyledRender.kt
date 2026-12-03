@@ -297,16 +297,23 @@ internal fun RenderStyled(
     val baseFill = remember(st.backgroundArgb, st.backgroundRef, config) { st.backgroundArgb ?: st.backgroundRef?.let { ColorRefs.resolve(ctx, it) } }
     val tint = remember(st.backgroundTintArgb, st.backgroundTintRef, config) { st.backgroundTintArgb ?: st.backgroundTintRef?.let { ColorRefs.resolve(ctx, it) } }
     val picked = StateSelector.pick(baseFill, st.stateBackgrounds, active)
+    // The Material elevation overlay: a card whose background matches the theme's colorSurface is blended with the
+    // theme's elevationOverlayColor by ElevationOverlayProvider's elevation formula, including ancestor elevation.
+    val absoluteElevation = ElevationOverlay.LocalAbsoluteElevation.current + st.elevationDp
+    val overlaid =
+        remember(st.elevationOverlay, picked, absoluteElevation, config) {
+            if (st.elevationOverlay && picked != null) ElevationOverlay.apply(ctx, picked, absoluteElevation) else picked
+        }
     // A tint keeps the alpha of the background it paints over, like a SRC_IN colour filter.
     val fill =
-        if (tint != null && picked != null) {
+        if (tint != null && overlaid != null) {
             if (st.backgroundTintMode.isEmpty() || st.backgroundTintMode == "src_in") {
-                (tint and 0x00FFFFFF) or (picked and -0x1000000)
+                (tint and 0x00FFFFFF) or (overlaid and -0x1000000)
             } else {
-                ColorRefs.composite(Color(picked), Color(tint), st.backgroundTintMode).toArgb()
+                ColorRefs.composite(Color(overlaid), Color(tint), st.backgroundTintMode).toArgb()
             }
         } else {
-            picked
+            overlaid
         }
     if (st.gradient != null && st.backgroundArgb == fill) {
         sm = sm.background(remember(st.gradient) { st.gradient.toBrush() }, shape)
@@ -332,17 +339,20 @@ internal fun RenderStyled(
     }
     if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
     val styledContent: @androidx.compose.runtime.Composable () -> Unit = {
-        if (st.direction == NativeSpec.Direction.INHERIT) {
-            RenderSpec(spec.child, sm, onAction)
-        } else {
-            androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.ui.platform.LocalLayoutDirection provides
-                    if (st.direction == NativeSpec.Direction.RTL) {
-                        androidx.compose.ui.unit.LayoutDirection.Rtl
-                    } else {
-                        androidx.compose.ui.unit.LayoutDirection.Ltr
-                    },
-            ) { RenderSpec(spec.child, sm, onAction) }
+        // Children read the parent elevation sum for the elevation overlay, like ViewUtils.getParentAbsoluteElevation.
+        androidx.compose.runtime.CompositionLocalProvider(ElevationOverlay.LocalAbsoluteElevation provides absoluteElevation) {
+            if (st.direction == NativeSpec.Direction.INHERIT) {
+                RenderSpec(spec.child, sm, onAction)
+            } else {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides
+                        if (st.direction == NativeSpec.Direction.RTL) {
+                            androidx.compose.ui.unit.LayoutDirection.Rtl
+                        } else {
+                            androidx.compose.ui.unit.LayoutDirection.Ltr
+                        },
+                ) { RenderSpec(spec.child, sm, onAction) }
+            }
         }
     }
     // MaterialCardView's checked icon overlays a corner of the card while checked; MaterialCardViewHelper swaps start and end in RTL.

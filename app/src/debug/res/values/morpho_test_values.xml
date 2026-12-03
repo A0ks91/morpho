@@ -27,4 +27,10 @@
     <style name="Widget.MorphoTest.Indicator" parent="">
         <item name="android:color">#FF0000FF</item>
     </style>
+    <!-- A Material theme with the elevation overlay turned on, like a Material dark theme, for the elevationOverlayEnabled tests. -->
+    <style name="MorphoTestElevationOverlay" parent="Theme.MaterialComponents.Light">
+        <item name="elevationOverlayEnabled">true</item>
+        <item name="colorSurface">#FFFFFFFF</item>
+        <item name="elevationOverlayColor">#FF000000</item>
+    </style>
 </resources>

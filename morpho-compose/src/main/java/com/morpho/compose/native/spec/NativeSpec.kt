@@ -1295,6 +1295,12 @@ public sealed interface NativeSpec {
         /** `checkedIconGravity` (top_end by default): the corner the icon sits in. */
         val cardCheckedIconEnd: Boolean = true,
         val cardCheckedIconBottom: Boolean = false,
+        /**
+         * A card-type view (CardView/MaterialCardView): its background picks up the Material elevation overlay -
+         * when the theme sets `elevationOverlayEnabled` true and the background matches `?attr/colorSurface`,
+         * `?attr/elevationOverlayColor` is blended over it by ElevationOverlayProvider's elevation formula.
+         */
+        val elevationOverlay: Boolean = false,
     ) {
         val hasTransform: Boolean
             get() = rotation != 0f || rotationX != 0f || rotationY != 0f || scaleX != 1f || scaleY != 1f || translationXDp != 0f || translationYDp != 0f

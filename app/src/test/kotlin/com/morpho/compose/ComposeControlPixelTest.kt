@@ -544,6 +544,48 @@ class ComposeControlPixelTest {
         assertEquals(AColor.RED, bitmap().getPixel(50, 50))
     }
 
+    private fun showWithElevationOverlayTheme(json: String) {
+        val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val ctx = android.view.ContextThemeWrapper(base, com.morpho.R.style.MorphoTestElevationOverlay)
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides ctx) {
+                Box(Modifier.size(100.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} }
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test fun cardBackgroundPicksUpTheThemesElevationOverlay() {
+        // The test theme turns elevationOverlayEnabled on with a white surface and a black overlay colour. Material's
+        // formula (ElevationOverlayProvider): fraction = (4.5 * ln1p(4) + 2) / 100 = 0.0925, alpha round(0.0925 * 255) = 24;
+        // white layered with black at 24/255 gives 231 per channel (0xE7) via ColorUtils.compositeColors integer maths.
+        showWithElevationOverlayTheme("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#FFFFFF","cardElevation":"4dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        assertEquals(0xFFE7E7E7.toInt(), bitmap().getPixel(50, 50))
+    }
+
+    @Test fun cardBackgroundKeepsItsColourWhenTheThemeDisablesTheOverlay() {
+        // The default test theme sets no elevationOverlayEnabled, so the same card stays plain white.
+        show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#FFFFFF","cardElevation":"4dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        assertEquals(AColor.WHITE, bitmap().getPixel(50, 50))
+    }
+
+    @Test fun cardBackgroundOffTheSurfaceColourGetsNoOverlay() {
+        // ElevationOverlayProvider only overlays a background that equals the theme's colorSurface.
+        showWithElevationOverlayTheme("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#FF0000","cardElevation":"4dp"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
+        assertEquals(AColor.RED, bitmap().getPixel(50, 50))
+    }
+
+    @Test fun cardOverlayAddsItsAncestorsElevation() {
+        // A card inside an elevated card reads the sum, like ViewUtils.getParentAbsoluteElevation: 4dp + 4dp = 8dp,
+        // fraction = (4.5 * ln1p(8) + 2) / 100 = 0.1189, alpha 30, so white goes to 225 per channel (0xE1).
+        showWithElevationOverlayTheme("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#FFFFFF","cardElevation":"4dp","contentPadding":"30dp"},"layoutParams":{"width":"100dp","height":"100dp"},
+            "children":[{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"#FFFFFF","cardElevation":"4dp"},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"Space","layoutParams":{"width":"match_parent","height":"match_parent"}}]}]}""")
+        val b = bitmap()
+        assertEquals(0xFFE7E7E7.toInt(), b.getPixel(10, 10))
+        assertEquals(0xFFE1E1E1.toInt(), b.getPixel(50, 50))
+    }
+
     private fun overlapScene(layerType: String): Bitmap {
         // Two 60x60 boxes, the blue one pushed 40dp right and down: they cross in the 20x20 square around (50, 50).
         val lt = if (layerType.isEmpty()) "" else ",\"layerType\":\"$layerType\""
