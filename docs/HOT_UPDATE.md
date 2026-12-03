@@ -134,6 +134,10 @@ MorphoUpdate.rollback(context, "pricing")
 
 Each applied version records the previous one, and the previous file copy is kept. Rollback reloads the previous copy (downgrades allowed, hash still verified) and updates the record, so a second rollback walks further back when history exists. The bundled fallback is unchanged throughout: unload a module and everything it registered through its `ModuleScope` (adapters, actions, services) is removed, which puts the app back on whatever the app bundle provides.
 
+## Install metrics
+
+`MorphoUpdate.metrics(context)` reports what updates have cost this install, accumulated locally over time: per module, how many updates loaded it (`applyCount`), how long the last load took (`lastApplyMillis`), how many bytes the last update downloaded (`lastApplyBytes`, the patch size for a patch update) and the all-time `totalApplyBytes`, plus grand totals. It reads only local state, so charting it in your own analytics is your choice; nothing is sent anywhere by Morpho.
+
 ## Wi-Fi-only updates
 
 `Config.requireUnmetered = true` makes a check defer itself before any bytes move when the current network is metered: the run ends `Status.METERED_DEFERRED`, nothing downloads, nothing applies, and the next check on Wi-Fi picks up normally. "Metered" is ConnectivityManager's answer; `Config.meteredCheck` replaces it with your own policy (for example treating roaming as metered).

@@ -237,6 +237,24 @@ public object MorphoUpdate {
         public val previousVersion: Int?,
     )
 
+    /** One module's accumulated install cost across every update that loaded it. */
+    public class ModuleMetrics(
+        public val name: String,
+        public val applyCount: Int,
+        /** Milliseconds the last load of this module took. */
+        public val lastApplyMillis: Long,
+        /** Bytes the last update of this module downloaded (the patch size for a patch update). */
+        public val lastApplyBytes: Long,
+        public val totalApplyBytes: Long,
+    )
+
+    /** What updates have cost this install, accumulated over time. */
+    public class UpdateMetrics(
+        public val totalApplies: Int,
+        public val totalBytes: Long,
+        public val modules: List<ModuleMetrics>,
+    )
+
     @Volatile private var config: Config? = null
 
     @Volatile private var lastReport: UpdateReport? = null
@@ -386,6 +404,13 @@ public object MorphoUpdate {
     public fun installed(context: Context): List<InstalledModule> =
         synchronized(stateLock) {
             state(context.applicationContext).modules.map { (n, r) -> InstalledModule(n, r.version, r.sha256, r.previousVersion) }
+        }
+
+    /** Accumulated install cost per module: how many updates loaded, what the last one took and downloaded, and the all-time bytes. */
+    public fun metrics(context: Context): UpdateMetrics =
+        synchronized(stateLock) {
+            val mods = state(context.applicationContext).metrics.values.toList()
+            UpdateMetrics(mods.sumOf { it.applyCount }, mods.sumOf { it.totalApplyBytes }, mods.sortedBy { it.name })
         }
 
     /**
@@ -546,6 +571,15 @@ public object MorphoUpdate {
                                 prev?.signature,
                             )
                         cur.unconfirmedModules += m.name
+                        val mm = cur.metrics[m.name]
+                        cur.metrics[m.name] =
+                            ModuleMetrics(
+                                m.name,
+                                (mm?.applyCount ?: 0) + 1,
+                                r.millis,
+                                r.bytes,
+                                (mm?.totalApplyBytes ?: 0) + r.bytes,
+                            )
                     }
                 }
                 if (loadedAny) cur.unconfirmedLaunches = 0
@@ -706,6 +740,8 @@ public object MorphoUpdate {
         /** Freshly installed modules not yet confirmed healthy; see [enforceHealth]/[confirmHealthy]. */
         val unconfirmedModules: MutableSet<String> = mutableSetOf(),
         var unconfirmedLaunches: Int = 0,
+        /** Accumulated per-module install cost; see [metrics]. */
+        val metrics: MutableMap<String, ModuleMetrics> = mutableMapOf(),
     )
 
     private var cachedState: State? = null
@@ -739,6 +775,14 @@ public object MorphoUpdate {
                         o.optString("manifestBody").ifEmpty { null },
                         (o.optJSONArray("unconfirmed") ?: JSONArray()).let { arr -> (0 until arr.length()).mapTo(mutableSetOf()) { arr.getString(it) } },
                         o.optInt("unconfirmedLaunches", 0),
+                        (o.optJSONObject("metrics") ?: JSONObject()).let { mj ->
+                            val out = HashMap<String, ModuleMetrics>()
+                            for (k in mj.keys()) {
+                                val q = mj.getJSONObject(k)
+                                out[k] = ModuleMetrics(k, q.getInt("applyCount"), q.getLong("lastApplyMillis"), q.getLong("lastApplyBytes"), q.getLong("totalApplyBytes"))
+                            }
+                            out
+                        },
                     )
                 } catch (e: Exception) {
                     android.util.Log.w("MorphoUpdate", "update state was unreadable; starting fresh", e)
@@ -782,6 +826,20 @@ public object MorphoUpdate {
                     st.manifestBody?.let { put("manifestBody", it) }
                     if (st.unconfirmedModules.isNotEmpty()) put("unconfirmed", JSONArray(st.unconfirmedModules.toList()))
                     if (st.unconfirmedLaunches > 0) put("unconfirmedLaunches", st.unconfirmedLaunches)
+                    if (st.metrics.isNotEmpty()) {
+                        val mj = JSONObject()
+                        for ((k, v) in st.metrics) {
+                            mj.put(
+                                k,
+                                JSONObject()
+                                    .put("applyCount", v.applyCount)
+                                    .put("lastApplyMillis", v.lastApplyMillis)
+                                    .put("lastApplyBytes", v.lastApplyBytes)
+                                    .put("totalApplyBytes", v.totalApplyBytes),
+                            )
+                        }
+                        put("metrics", mj)
+                    }
                 }
         val f = stateFile(app)
         f.parentFile?.mkdirs()

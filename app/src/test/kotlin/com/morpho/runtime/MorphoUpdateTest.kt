@@ -272,6 +272,24 @@ class MorphoUpdateTest {
         assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
     }
 
+    @Test fun metricsAccumulateAcrossUpdates() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        val (j2, b2) = manifest(2, "a", 2, "a2-longer-body", ar)
+        updater(b2 + ("endpoint" to j2.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+
+        val m = MorphoUpdate.metrics(ctx)
+        assertEquals(2, m.totalApplies)
+        assertEquals(2L + "a2-longer-body".toByteArray().size, m.totalBytes)
+        val a = m.modules.single()
+        assertEquals("a", a.name)
+        assertEquals(2, a.applyCount)
+        assertEquals("a2-longer-body".toByteArray().size.toLong(), a.lastApplyBytes)
+        assertEquals(2L + "a2-longer-body".toByteArray().size, a.totalApplyBytes)
+    }
+
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
     @Test fun moduleDownloadsRunInParallel() {
