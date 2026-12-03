@@ -103,6 +103,10 @@ MorphoUpdate.rollback(context, "pricing")
 
 Each applied version records the previous one, and the previous file copy is kept. Rollback reloads the previous copy (downgrades allowed, hash still verified) and updates the record, so a second rollback walks further back when history exists. The bundled fallback is unchanged throughout: unload a module and everything it registered through its `ModuleScope` (adapters, actions, services) is removed, which puts the app back on whatever the app bundle provides.
 
+## Parallel downloads
+
+Module files download concurrently, `Config.maxConcurrentDownloads` at a time (default 4). Applying them still runs one module at a time in manifest order, so class loading stays deterministic and only the network wait overlaps. Set it to 1 for the old fully sequential behavior.
+
 ## Failure behavior
 
 - Downloads and applies are per module; a failed module is reported in `UpdateReport.modules` with its error, and the run ends `MODULE_FAILED`.

@@ -127,6 +127,12 @@ public object MorphoUpdate {
             public val allowedEntryPackages: List<String> = emptyList(),
             /** Largest single download accepted by the built-in downloader. */
             public val maxDownloadBytes: Long = 64L * 1024 * 1024,
+            /**
+             * How many module files download at once. Applying them still runs one at a time, in
+             * manifest order, so class loading stays deterministic; only the network phase overlaps.
+             * 1 restores the old fully sequential behavior.
+             */
+            public val maxConcurrentDownloads: Int = 4,
         )
 
     /** One module entry of a manifest. Exactly one of [url]/[patchUrl] is set. */
@@ -332,19 +338,22 @@ public object MorphoUpdate {
             }
         }
 
+        // Phase 1: download every module file, at most maxConcurrentDownloads at a time. Phase 2 then
+        // applies them one by one in manifest order, so network waits overlap while class loading
+        // stays exactly as deterministic as the old sequential loop.
+        val downloaded = downloadAll(app, cfg, manifest.modules)
         val reports = ArrayList<ModuleReport>(manifest.modules.size)
         var totalBytes = 0L
         var failed = false
         var loadedAny = false
-        for (m in manifest.modules) {
-            val bytes =
-                try {
-                    download(app, cfg, m.url ?: m.patchUrl!!)
-                } catch (e: Exception) {
-                    failed = true
-                    reports += ModuleReport(m.name, ModuleOutcome.FAILED, 0, 0, "download failed: ${e.message ?: e.javaClass.simpleName}")
-                    continue
-                }
+        for ((i, m) in manifest.modules.withIndex()) {
+            val d = downloaded[i]
+            val bytes = d.bytes
+            if (bytes == null) {
+                failed = true
+                reports += ModuleReport(m.name, ModuleOutcome.FAILED, 0, 0, d.error)
+                continue
+            }
             totalBytes += bytes.size
             val result =
                 if (m.patchUrl != null) {
@@ -393,6 +402,49 @@ public object MorphoUpdate {
             }
         return UpdateReport(status, manifest.version, reports, totalBytes, "checked ${cfg.endpoint}")
     }
+
+    private class ModuleDownload(
+        val bytes: ByteArray?,
+        val error: String?,
+    )
+
+    /** Fetches every module body, bounded-parallel, and returns one result per manifest entry, in order. */
+    private fun downloadAll(
+        app: Context,
+        cfg: Config,
+        modules: List<ModuleEntry>,
+    ): List<ModuleDownload> {
+        if (modules.size <= 1 || cfg.maxConcurrentDownloads <= 1) {
+            return modules.map { fetchOne(app, cfg, it) }
+        }
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(minOf(cfg.maxConcurrentDownloads, modules.size))
+        try {
+            val futures = modules.map { m -> pool.submit(java.util.concurrent.Callable { fetchOne(app, cfg, m) }) }
+            return futures.map { f ->
+                try {
+                    f.get()
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    ModuleDownload(null, "download failed: interrupted")
+                } catch (e: Exception) {
+                    ModuleDownload(null, "download failed: ${e.message ?: e.javaClass.simpleName}")
+                }
+            }
+        } finally {
+            pool.shutdownNow()
+        }
+    }
+
+    private fun fetchOne(
+        app: Context,
+        cfg: Config,
+        m: ModuleEntry,
+    ): ModuleDownload =
+        try {
+            ModuleDownload(download(app, cfg, m.url ?: m.patchUrl!!), null)
+        } catch (e: Exception) {
+            ModuleDownload(null, "download failed: ${e.message ?: e.javaClass.simpleName}")
+        }
 
     /** Stable bucket 0..99 for this install and manifest version, so a rollout picks the same devices every check. */
     internal fun inRollout(

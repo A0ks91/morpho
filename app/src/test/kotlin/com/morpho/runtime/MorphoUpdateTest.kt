@@ -78,6 +78,43 @@ class MorphoUpdateTest {
 
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
+    @Test fun moduleDownloadsRunInParallel() {
+        val names = listOf("a", "b", "c")
+        val mods = names.joinToString(",") { n ->
+            """{"name": "$n", "version": 1, "entryClass": "$en", "sha256": "${sha(n)}", "url": "test://$n-1"}"""
+        }
+        val json = """{"version": 1, "channel": "stable", "modules": [$mods]}"""
+        val bodies = names.associate { "test://$it-1" to it.toByteArray() } + ("endpoint" to json.toByteArray())
+        val latch = java.util.concurrent.CountDownLatch(3)
+        val inFlight = java.util.concurrent.atomic.AtomicInteger()
+        val maxInFlight = java.util.concurrent.atomic.AtomicInteger()
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                fetch = { url, _, _ ->
+                    if (url.startsWith("test://")) {
+                        val now = inFlight.incrementAndGet()
+                        maxInFlight.accumulateAndGet(now) { a, b -> maxOf(a, b) }
+                        latch.countDown()
+                        // Wait until every download has started. Sequential downloads hit the timeout and
+                        // this test then fails on maxInFlight staying at 1.
+                        latch.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                        inFlight.decrementAndGet()
+                    }
+                    bodies[url] ?: throw java.io.IOException("no $url")
+                },
+            ),
+        )
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        assertEquals(3, r.modules.size)
+        assertEquals(3, maxInFlight.get())
+        assertEquals(names.sorted(), MorphoUpdate.installed(ctx).map { it.name }.sorted())
+    }
+
     @Test fun sameManifestVersionIsUpToDate() {
         val (json, bytes) = manifest(1, "a", 1, "a1", en)
         updater(bytes + ("endpoint" to json.toByteArray()))
