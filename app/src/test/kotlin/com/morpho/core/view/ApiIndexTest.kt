@@ -20,6 +20,7 @@ class ApiIndexTest {
             "morpho-appcompat",
             "morpho-material",
             "morpho-extras",
+            "morpho-update",
             "app",
         )
 

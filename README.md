@@ -38,6 +38,7 @@ dependencies {
     implementation("com.github.A0ks91.morpho:morpho-appcompat")
     implementation("com.github.A0ks91.morpho:morpho-material")
     implementation("com.github.A0ks91.morpho:morpho-extras")
+    implementation("com.github.A0ks91.morpho:morpho-update") // optional: hot updates
 }
 ```
 
@@ -51,6 +52,7 @@ dependencies {
     implementation 'com.github.A0ks91.morpho:morpho-appcompat'
     implementation 'com.github.A0ks91.morpho:morpho-material'
     implementation 'com.github.A0ks91.morpho:morpho-extras'
+    implementation 'com.github.A0ks91.morpho:morpho-update' // optional: hot updates
 }
 ```
 
@@ -68,6 +70,7 @@ Every module is built and published by the JitPack route (`jitpack.yml` runs `pu
 | `morpho-appcompat` | AppCompat views and attributes (SwitchCompat, LinearLayoutCompat and internals) |
 | `morpho-material` | Material3 views and attributes (Carousel, date/time/bottom sheet actions and more) |
 | `morpho-extras` | Flexbox, SwipeRefreshLayout, ConstraintLayout, CoordinatorLayout, DrawerLayout, ViewPager2 and their layout params |
+| `morpho-update` | Optional. Hot updates: `MorphoUpdate`, `MorphoModules`, `ModuleManager`, module signing. Add it only if your app wants runtime code or patch updates |
 | `morpho-ksp-processor` | KSP processor: generates view adapters and precompiled blueprints from `@MorphoAttr` and your layouts (use with `ksp(...)`) |
 | `morpho-gradle-plugin` | Gradle plugin `com.morpho`: builds the resource table from `res/values` |
 

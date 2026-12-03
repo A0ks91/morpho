@@ -113,6 +113,7 @@ dependencies {
     api(project(":morpho-compose"))
     api(project(":morpho-appcompat"))
     api(project(":morpho-extras"))
+    api(project(":morpho-update"))
     api(project(":morpho-material"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui.tooling.preview)

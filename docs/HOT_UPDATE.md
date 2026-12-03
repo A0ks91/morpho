@@ -1,5 +1,7 @@
 # Hot updates
 
+Hot updates live in their own optional module. Add `implementation("com.github.A0ks91.morpho:morpho-update")` only if your app wants them; apps without it carry none of this code, and so cannot receive executable updates at all. The package is still `com.morpho.runtime`, so imports do not change. Patching itself (`ByteDelta`) stays in `morpho-core`, because layout patches and the CLI use it too.
+
 `MorphoUpdate` is Morpho's self-contained update client. It checks your server for a manifest, downloads what changed, verifies it, applies it atomically, and can roll back, all without an app update. It covers the four ways a module can change:
 
 1. **Change code inside a class or file.** Ship a small binary patch (`patchUrl`, [ByteDelta](../morpho-core/src/main/java/com/morpho/core/patch/ByteDelta.kt) format) against the version the device is running. Only the patch crosses the network.

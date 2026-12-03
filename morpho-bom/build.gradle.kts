@@ -15,6 +15,7 @@ dependencies {
         api(project(":morpho-appcompat"))
         api(project(":morpho-material"))
         api(project(":morpho-extras"))
+        api(project(":morpho-update"))
         api(project(":app"))
     }
 }

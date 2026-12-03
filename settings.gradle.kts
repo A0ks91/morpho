@@ -27,6 +27,7 @@ include(":morpho-xml")
 include(":morpho-compose")
 include(":morpho-appcompat")
 include(":morpho-extras")
+include(":morpho-update")
 include(":morpho-material")
 include(":morpho-bom")
 include(":app") // umbrella artifact "morpho": depends on every module, holds the XML+Compose interop and the tests
