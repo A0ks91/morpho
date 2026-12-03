@@ -62,19 +62,19 @@ class MethodReferenceSyntaxTest {
 
     @Test fun methodReferenceFailsClearly() {
         val ex = runCatching { com.morpho.core.bind.ExpressionParser.parse("vm::onTap") }.exceptionOrNull()
-        assert(ex is IllegalArgumentException) { "expected IllegalArgumentException, got $ex" }
+        assert(ex is com.morpho.core.error.MorphoException) { "expected MorphoException, got $ex" }
         assert(ex!!.message!!.contains("::")) { "message should name the syntax: ${ex.message}" }
     }
 
     @Test fun methodReferenceDeepPathFailsClearly() {
         val ex = runCatching { com.morpho.core.bind.ExpressionParser.parse("a.b.c::run") }.exceptionOrNull()
-        assert(ex is IllegalArgumentException) { "expected IllegalArgumentException, got $ex" }
+        assert(ex is com.morpho.core.error.MorphoException) { "expected MorphoException, got $ex" }
     }
 
     @Test fun deepNestingIsRejectedNotCrashed() {
         val deep = "(".repeat(5000) + "1" + ")".repeat(5000)
         val ex = runCatching { ExpressionParser.parse(deep) }.exceptionOrNull()
-        assertTrue("expected IllegalArgumentException, got $ex", ex is IllegalArgumentException)
+        assertTrue("expected MorphoException, got $ex", ex is com.morpho.core.error.MorphoException)
     }
 
     @Test fun moderateNestingStillWorks() {

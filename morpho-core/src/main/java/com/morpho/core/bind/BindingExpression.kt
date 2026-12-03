@@ -174,7 +174,8 @@ private const val MAX_NESTING = 32
             // opaque hash - never an invocation, never an error. There is no documented use of
             // method references in value bindings, so reject them clearly instead. The VAL_METHOD
             // opcode and its evaluator stay so older compiled layouts keep loading.
-            throw IllegalArgumentException(
+            throw com.morpho.core.error.MorphoException(
+                com.morpho.core.error.MorphoException.Code.BIND,
                 "Method references ('::') are not supported in binding expressions: $trimmed",
             )
         }
@@ -561,7 +562,7 @@ private const val MAX_NESTING = 32
             c == '(' -> {
                 // Layouts come from a server: unbounded nesting would overflow the compiler stack
                 // (and the 64-slot evaluation stack), so it is rejected.
-                require(++out.depth <= MAX_NESTING) { "Binding expression is nested deeper than $MAX_NESTING levels" }
+                if (++out.depth > MAX_NESTING) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.BIND, "Binding expression is nested deeper than $MAX_NESTING levels")
                 cur.advance()
                 compile(cur, out)
                 cur.skipWs()
@@ -760,8 +761,11 @@ private const val MAX_NESTING = 32
     @Synchronized
     public fun intern(value: String): Int =
         index.getOrPut(value) {
-            check(list.size < MAX_ENTRIES) {
-                "Expression string table is full ($MAX_ENTRIES unique strings); too many distinct expression literals"
+            if (list.size >= MAX_ENTRIES) {
+                throw com.morpho.core.error.MorphoException(
+                    com.morpho.core.error.MorphoException.Code.BIND,
+                    "Expression string table is full ($MAX_ENTRIES unique strings); too many distinct expression literals",
+                )
             }
             list.add(value)
             list.size - 1

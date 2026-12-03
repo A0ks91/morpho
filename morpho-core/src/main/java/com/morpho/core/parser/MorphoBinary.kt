@@ -94,7 +94,8 @@ public class MorphoBinaryParser : LayoutParser {
 
 public class MorphoBinaryException(
     message: String,
-) : IllegalArgumentException(message)
+    cause: Throwable? = null,
+) : com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.BINARY_FORMAT, message, cause)
 
 /** Encodes a [LayoutNode] tree as MRPH bytes. */
 public class MorphoBufferWriter {

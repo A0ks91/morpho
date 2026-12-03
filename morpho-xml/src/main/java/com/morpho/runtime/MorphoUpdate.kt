@@ -174,7 +174,7 @@ public object MorphoUpdate {
      * (or use [checkAsync]). Safe to call often: a manifest whose version is not newer costs one GET.
      */
     public fun checkNow(context: Context): UpdateReport {
-        val cfg = config ?: error("MorphoUpdate.configure() was not called")
+        val cfg = config ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.CONFIG, "MorphoUpdate.configure() was not called")
         val app = context.applicationContext
         val report = runCheck(app, cfg)
         lastReport = report
@@ -202,7 +202,7 @@ public object MorphoUpdate {
         context: Context,
         name: String,
     ): Boolean {
-        val cfg = config ?: error("MorphoUpdate.configure() was not called")
+        val cfg = config ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.CONFIG, "MorphoUpdate.configure() was not called")
         val app = context.applicationContext
         synchronized(stateLock) {
             val st = state(app)
@@ -354,14 +354,19 @@ public object MorphoUpdate {
     }
 
     private fun parseManifest(bytes: ByteArray): Manifest {
-        val o = JSONObject(String(bytes, Charsets.UTF_8))
+        val o =
+            try {
+                JSONObject(String(bytes, Charsets.UTF_8))
+            } catch (e: org.json.JSONException) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "Manifest is not valid JSON: ${e.message}", e)
+            }
         val modules = ArrayList<ModuleEntry>()
         val arr: JSONArray = o.optJSONArray("modules") ?: JSONArray()
         for (i in 0 until arr.length()) {
             val m = arr.getJSONObject(i)
             val url = m.optString("url").ifEmpty { null }
             val patchUrl = m.optString("patchUrl").ifEmpty { null }
-            require((url == null) != (patchUrl == null)) { "module ${m.optString("name")} needs exactly one of url/patchUrl" }
+            if ((url == null) == (patchUrl == null)) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} needs exactly one of url/patchUrl")
             modules +=
                 ModuleEntry(
                     name = m.getString("name"),
@@ -468,7 +473,7 @@ public object MorphoUpdate {
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, "${f.name}.tmp")
         tmp.writeText(o.toString())
-        check(tmp.renameTo(f)) { "Could not store update state" }
+        if (!tmp.renameTo(f)) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_STATE, "Could not store update state")
     }
 
     private fun stateFile(app: Context): File = File(app.filesDir, "morpho-update/state.json")
@@ -486,7 +491,7 @@ public object MorphoUpdate {
         c.instanceFollowRedirects = true
         try {
             val code = c.responseCode
-            if (code !in 200..299) throw java.io.IOException("HTTP $code for $url")
+            if (code !in 200..299) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_DOWNLOAD, "HTTP $code for $url")
             return c.inputStream.use { it.readBytes() }
         } finally {
             c.disconnect()

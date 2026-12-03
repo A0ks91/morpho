@@ -35,7 +35,7 @@ class ViewIdCollisionTest {
         try {
             ViewInflator(ctx).inflate(BlueprintCompiler().compile(tree("Aa", "BB")))
             fail("expected a collision error")
-        } catch (e: IllegalStateException) {
+        } catch (e: com.morpho.core.error.MorphoInflateException) {
             assertTrue(e.message!!.contains("\"Aa\"") && e.message!!.contains("\"BB\""))
         }
     }

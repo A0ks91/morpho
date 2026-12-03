@@ -5,7 +5,8 @@ import java.io.ByteArrayOutputStream
 /** The patch does not fit the bytes it was applied to, or it is damaged. */
 public class PatchException(
     message: String,
-) : Exception(message)
+    cause: Throwable? = null,
+) : com.morpho.core.error.MorphoPatchException(message, cause)
 
 /**
  * A small binary patch: it turns one byte array (a module file, a layout) into the next one by copying runs from the old

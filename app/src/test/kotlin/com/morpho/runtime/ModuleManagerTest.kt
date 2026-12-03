@@ -51,8 +51,8 @@ class ModuleManagerTest {
         try {
             mgr.apply(ctx, listOf(spec("a", 1, "a3", empty, listOf("b")), spec("b", 1, "b3", empty, listOf("a"))))
             fail()
-        } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("circle"))
+        } catch (e: com.morpho.core.error.MorphoModuleException) {
+            assertEquals(com.morpho.core.error.MorphoException.Code.MODULE_DEPENDENCY, e.code)
         }
     }
 

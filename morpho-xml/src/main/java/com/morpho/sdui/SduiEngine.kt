@@ -458,7 +458,7 @@ public class SduiEngine(
 public class SduiException(
     message: String,
     public val responseCode: Int,
-) : Exception(message)
+) : com.morpho.core.error.MorphoNetworkException(message)
 
 public enum class LayoutVariant(
     public val displayName: String,

@@ -16,7 +16,7 @@ class ParserRobustnessTest {
     @Test fun jsonScannerRejectsTrailingContent() {
         val doc = """{"version":1,"root":{"type":"TextView"}} trailing"""
         val ex = runCatching { JsonLayoutScanner(doc).parseDocument() }.exceptionOrNull()
-        assert(ex is IllegalArgumentException) { "expected IllegalArgumentException, got $ex" }
+        assert(ex is com.morpho.core.error.MorphoParseException) { "expected MorphoParseException, got $ex" }
     }
 
     @Test fun diskCacheCorruptLengthIsAMissNotACrash() {

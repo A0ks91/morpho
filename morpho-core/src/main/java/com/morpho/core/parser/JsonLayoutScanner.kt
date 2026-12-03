@@ -48,7 +48,7 @@ import com.morpho.core.lifecycle.PersistenceMode
         expect('}')
         ws()
         if (p < n) fail("Unexpected trailing content after the layout document")
-        return root ?: throw IllegalArgumentException("Layout missing 'root' element")
+        return root ?: throw com.morpho.core.error.MorphoParseException(message = "Layout missing 'root' element")
     }
 
     private fun readDataBlock(): MoshiStreamingParser.DataBlock {
@@ -124,7 +124,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             }
             expect('}')
             return LayoutNode(
-                type = type ?: throw IllegalArgumentException("ViewNode missing 'type'"),
+                type = type ?: throw com.morpho.core.error.MorphoParseException(message = "ViewNode missing 'type'"),
                 id = id,
                 persistence = persistence,
                 attributes = attributes,
@@ -290,7 +290,7 @@ import com.morpho.core.lifecycle.PersistenceMode
         }
         expect('}')
         return ActionBinding(
-            action = action ?: throw IllegalArgumentException("ActionBinding missing 'action'"),
+            action = action ?: throw com.morpho.core.error.MorphoParseException(message = "ActionBinding missing 'action'"),
             target = target,
             debounceMs = debounce,
             preventDoubleTap = prevent,
@@ -507,5 +507,5 @@ import com.morpho.core.lifecycle.PersistenceMode
         p++
     }
 
-    private fun fail(msg: String): Nothing = throw IllegalArgumentException("$msg at offset $p")
+    private fun fail(msg: String): Nothing = throw com.morpho.core.error.MorphoParseException(message = "$msg at offset $p")
 }

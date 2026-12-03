@@ -265,9 +265,12 @@ public class MorphoEngine(
 
             container.addView(view)
             Result.success(view)
-        } catch (e: Exception) {
+        } catch (e: com.morpho.core.error.MorphoException) {
             Log.e(TAG, "Binding inflation failed", e)
             Result.failure(e)
+        } catch (e: Exception) {
+            Log.e(TAG, "Binding inflation failed", e)
+            Result.failure(InflateException("Inflation failed: ${e.message ?: e.javaClass.simpleName}", e))
         }
 
     private fun defaultFor(type: String): Any? =
@@ -491,4 +494,4 @@ public class InflateException
     constructor(
         message: String,
         cause: Throwable? = null,
-    ) : Exception(message, cause)
+    ) : com.morpho.core.error.MorphoInflateException(message, cause)

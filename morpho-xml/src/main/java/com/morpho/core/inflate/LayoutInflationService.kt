@@ -286,8 +286,11 @@ public class LayoutInflationService(
     public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> =
         try {
             Result.success(parseFresh(inputStream).blueprint)
-        } catch (e: Exception) {
+        } catch (e: com.morpho.core.error.MorphoException) {
             Result.failure(e)
+        } catch (e: Exception) {
+            // Nothing raw crosses the API: an unexpected failure becomes a typed parse error with the cause kept.
+            Result.failure(com.morpho.core.error.MorphoParseException(message = "Layout could not be parsed: ${e.message ?: e.javaClass.simpleName}", cause = e))
         }
 
     public fun parseBlueprint(json: String): Result<ViewBlueprint> = parseBlueprint(json.byteInputStream())

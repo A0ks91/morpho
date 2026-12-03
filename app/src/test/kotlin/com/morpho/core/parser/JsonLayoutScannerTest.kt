@@ -47,7 +47,7 @@ class JsonLayoutScannerTest {
 
     @Test fun malformedInputFailsClearly() {
         for (bad in listOf("""{"root":{"type":"V"""", """{"root":{"attributes":{}}}""", """{"version":1}""", """{"root":{"type":"V","attributes":{"a":tru}}}""")) {
-            try { parse(bad); fail("accepted: $bad") } catch (e: IllegalArgumentException) { assertTrue(e.message!!.isNotEmpty()) }
+            try { parse(bad); fail("accepted: $bad") } catch (e: com.morpho.core.error.MorphoParseException) { assertTrue(e.message!!.isNotEmpty()) }
         }
     }
 }

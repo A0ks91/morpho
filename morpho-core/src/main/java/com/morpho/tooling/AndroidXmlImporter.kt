@@ -125,7 +125,7 @@ public object AndroidXmlImporter {
         try {
             import(xml, typed)
             emptyList()
-        } catch (e: IllegalArgumentException) {
+        } catch (e: com.morpho.core.error.MorphoParseException) {
             val message = e.message ?: "invalid layout XML"
             when {
                 message.startsWith("Invalid layout XML:\n") ->
@@ -148,7 +148,7 @@ public object AndroidXmlImporter {
         msg: String,
         s: String,
         pos: Int,
-    ): Nothing = throw IllegalArgumentException("Invalid layout XML: $msg (line ${lineOf(s, pos)})")
+    ): Nothing = throw com.morpho.core.error.MorphoParseException(message = "Invalid layout XML: $msg (line ${lineOf(s, pos)})")
 
     private fun lineOf(
         s: String,
@@ -353,10 +353,10 @@ public object AndroidXmlImporter {
         }
         if (stack.isNotEmpty()) fail("unclosed element <${stack[stack.size - 1].tag}>", s, n)
         if (problems.isNotEmpty()) {
-            throw IllegalArgumentException("Invalid layout XML:\n" + problems.take(MAX_PROBLEMS).joinToString("\n"))
+            throw com.morpho.core.error.MorphoParseException(message = "Invalid layout XML:\n" + problems.take(MAX_PROBLEMS).joinToString("\n"))
         }
         return Result(
-            root ?: throw IllegalArgumentException("Layout XML has no root element"),
+            root ?: throw com.morpho.core.error.MorphoParseException(message = "Layout XML has no root element"),
             warnings,
             if (typed) emptyList() else inferred.toList(),
         )

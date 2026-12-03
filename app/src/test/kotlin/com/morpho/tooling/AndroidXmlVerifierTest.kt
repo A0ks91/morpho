@@ -24,7 +24,7 @@ class AndroidXmlVerifierTest {
         try {
             AndroidXmlImporter.import(xml, typed)
             fail("import should have refused the document")
-        } catch (e: IllegalArgumentException) {
+        } catch (e: com.morpho.core.error.MorphoParseException) {
             assertTrue(e.message!!.contains(fragment))
         }
     }
@@ -172,7 +172,7 @@ class AndroidXmlVerifierTest {
         try {
             AndroidXmlImporter.import("""<LinearLayout $ns><TextView android:layout_width="wide" /></LinearLayout>""")
             fail("import should have refused the document")
-        } catch (e: IllegalArgumentException) {
+        } catch (e: com.morpho.core.error.MorphoParseException) {
             assertTrue(e.message!!.contains("Invalid layout XML"))
         }
     }

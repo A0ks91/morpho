@@ -1,5 +1,6 @@
 package com.morpho.core.parser
 
+import com.morpho.core.error.MorphoParseException
 import java.io.InputStream
 
 /** Syntax error in a MorphoML document, with a 1-based position. */
@@ -7,7 +8,7 @@ public class MorphoMlException(
     message: String,
     public val line: Int,
     public val column: Int,
-) : IllegalArgumentException("$message (line $line, column $column)")
+) : MorphoParseException(message = "$message (line $line, column $column)")
 
 /**
  * Parser for MorphoML, Morpho's own layout language (see docs/LANGUAGE.md).

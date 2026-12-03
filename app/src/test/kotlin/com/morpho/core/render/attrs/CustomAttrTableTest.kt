@@ -16,7 +16,7 @@ class CustomAttrTableTest {
         val t = CustomAttrTable(0, 3)
         repeat(3) { t.register("n$it") }
         val failed = runCatching { t.register("overflow") }
-        assertTrue(failed.exceptionOrNull() is IllegalStateException)
+        assertTrue(failed.exceptionOrNull() is com.morpho.core.error.MorphoException)
         assertNull(t.idOf("overflow")); assertEquals(1, t.register("n1")); assertEquals(3, t.size)
     }
 

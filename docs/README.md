@@ -6,6 +6,7 @@ Start with the top-level README for install and a first layout. This page groups
 - [XML_IMPORT.md](XML_IMPORT.md): turn Android layout XML into Morpho layouts.
 - [LANGUAGE.md](LANGUAGE.md): MorphoML, the text format.
 - [RUNTIME_MODULES.md](RUNTIME_MODULES.md): load new or changed code into a running app, and ship small update patches for it.
+- [ERRORS.md](ERRORS.md): the error hierarchy, codes, and how to catch them.
 - [SUPPORTED.md](SUPPORTED.md): supported views and attributes, known limits, and what cannot be done.
 - [API_REFERENCE.md](API_REFERENCE.md) and [API_INDEX.md](API_INDEX.md): the public API (the index is generated).
 

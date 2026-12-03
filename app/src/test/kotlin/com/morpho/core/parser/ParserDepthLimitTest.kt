@@ -45,7 +45,7 @@ class ParserDepthLimitTest {
         try {
             MoshiStreamingParser().parse(ByteArrayInputStream(jsonLayout(1000).toByteArray()))
             fail("expected a parse error")
-        } catch (e: IllegalArgumentException) {
+        } catch (e: com.morpho.core.error.MorphoParseException) {
             assertTrue(e.message, e.message!!.contains("deep"))
         }
     }
@@ -59,7 +59,7 @@ class ParserDepthLimitTest {
         try {
             MoshiStreamingParser().parse(ByteArrayInputStream(sb.toString().toByteArray()))
             fail("expected a parse error")
-        } catch (e: IllegalArgumentException) {
+        } catch (e: com.morpho.core.error.MorphoParseException) {
             assertTrue(e.message, e.message!!.contains("deep"))
         }
     }

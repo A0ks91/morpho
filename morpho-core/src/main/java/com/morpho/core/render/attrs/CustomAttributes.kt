@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicInteger
         byName[name]?.let { return it }
         return synchronized(this) {
             byName[name] ?: run {
-                check(byName.size < max) { "Too many distinct custom attribute names (max $max)" }
+                if (byName.size >= max) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.RESOURCE, "Too many distinct custom attribute names (max $max)")
                 val id = next.getAndIncrement()
                 byId[id] = name
                 byName[name] = id

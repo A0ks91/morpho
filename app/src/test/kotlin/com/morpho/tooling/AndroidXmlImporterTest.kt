@@ -100,7 +100,7 @@ class AndroidXmlImporterTest {
 
     @Test fun brokenXmlFailsWithClearError() {
         try { AndroidXmlImporter.import("<LinearLayout><TextView></LinearLayout>"); fail() }
-        catch (e: IllegalArgumentException) { assertNotNull(e.message); assertTrue(e.message!!.startsWith("Invalid layout XML")) }
+        catch (e: com.morpho.core.error.MorphoParseException) { assertNotNull(e.message); assertTrue(e.message!!.startsWith("Invalid layout XML")) }
     }
 
 
@@ -142,11 +142,11 @@ class AndroidXmlImporterTest {
         try {
             AndroidXmlImporter.import(nested(com.morpho.core.parser.MAX_LAYOUT_DEPTH + 1))
             fail("expected a depth error")
-        } catch (e: IllegalArgumentException) {
+        } catch (e: com.morpho.core.error.MorphoParseException) {
             assertTrue(e.message!!.contains("nesting too deep"))
         }
         // far deeper than any stack could handle later: must fail cleanly, not overflow
-        try { AndroidXmlImporter.import(nested(50_000)); fail("expected a depth error") } catch (e: IllegalArgumentException) { assertNotNull(e.message) }
+        try { AndroidXmlImporter.import(nested(50_000)); fail("expected a depth error") } catch (e: com.morpho.core.error.MorphoParseException) { assertNotNull(e.message) }
     }
 
     @Test fun badNumericEntityStaysLiteralInsteadOfCrashing() {

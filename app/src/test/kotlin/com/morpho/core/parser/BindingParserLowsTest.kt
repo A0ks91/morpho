@@ -35,7 +35,7 @@ class BindingParserLowsTest {
         try {
             JsonLayoutScanner("""{"version":1,"root":{"type":"TextView","attributes":{"x":1-2}}}""").parseDocument()
             fail("expected parse error")
-        } catch (e: IllegalArgumentException) { /* expected */ }
+        } catch (e: com.morpho.core.error.MorphoException) { /* expected */ }
     }
 
     @Test

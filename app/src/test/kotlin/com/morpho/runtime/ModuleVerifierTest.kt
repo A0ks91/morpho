@@ -55,7 +55,7 @@ class ModuleVerifierTest {
         try {
             MorphoModules.loadSigned(ctx, "sig", f, GreeterModuleEn::class.java.name, sig, SignatureModuleVerifier(keys.public), sameLoader)
             fail("should be rejected")
-        } catch (e: SecurityException) {
+        } catch (e: com.morpho.core.error.MorphoSignatureException) {
             assertNull(MorphoModules.get("sig"))
         }
     }

@@ -103,15 +103,15 @@ class MorphoModulesTest {
 
     @Test fun wrongHashIsRejected() {
         val (f, _) = file("v1")
-        try { MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, "00".repeat(32), sameLoader); fail() } catch (e: IllegalArgumentException) {}
+        try { MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, "00".repeat(32), sameLoader); fail() } catch (e: com.morpho.core.error.MorphoModuleException) {}
         assertNull(MorphoModules.get("m"))
         assertNull(ViewFactoryRegistry.getAdapter("RtWidget"))
     }
 
     @Test fun entryMustBeAModuleAndNamesAreChecked() {
         val (f, sha) = file("v1")
-        try { MorphoModules.load(ctx, "m", f, NotAModule::class.java.name, sha, sameLoader); fail() } catch (e: IllegalStateException) {}
-        try { MorphoModules.load(ctx, "../x", f, ModuleV1::class.java.name, sha, sameLoader); fail() } catch (e: IllegalArgumentException) {}
+        try { MorphoModules.load(ctx, "m", f, NotAModule::class.java.name, sha, sameLoader); fail() } catch (e: com.morpho.core.error.MorphoModuleException) {}
+        try { MorphoModules.load(ctx, "../x", f, ModuleV1::class.java.name, sha, sameLoader); fail() } catch (e: com.morpho.core.error.MorphoModuleException) {}
     }
 
     @Test fun newInstanceCreatesModuleClasses() {
@@ -124,6 +124,6 @@ class MorphoModulesTest {
     @Test fun nonHexPinnedHashIsRejectedBeforeAnyFileIsTouched() {
         val (f, _) = file("v1-badpin")
         val ex = runCatching { MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, "../../evil", sameLoader) }.exceptionOrNull()
-        assertTrue("expected IllegalArgumentException, got $ex", ex is IllegalArgumentException)
+        assertTrue("expected MorphoModuleException, got $ex", ex is com.morpho.core.error.MorphoModuleException)
     }
 }
