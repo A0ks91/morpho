@@ -633,7 +633,7 @@ internal fun RenderBox(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing) || spec.children.any(::hasLiftBar))) {
+    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing) || spec.children.any(::hasLiftBar)) && spec.children.any(::drivesNestedScroll)) {
         // A CoordinatorLayout can hold a collapsing toolbar and a hideOnScroll bottom bar at once: a forward scroll
         // collapses the bar first and slides the bottom bar away, a reverse scroll brings the bottom bar back at once
         // and re-expands the bar once the scrolling child is back at its top.
@@ -713,6 +713,21 @@ internal class HideScrollState {
 }
 
 internal val LocalHideOnScroll = androidx.compose.runtime.compositionLocalOf<HideScrollState?> { null }
+
+/** A scroll container whose scrolls reach a CoordinatorLayout's behaviours; false when it set nestedScrollingEnabled=false. */
+private fun drivesNestedScroll(spec: NativeSpec): Boolean =
+    when (spec) {
+        is NativeSpec.Scroll -> spec.nestedScrollingEnabled
+        is NativeSpec.HScroll -> spec.nestedScrollingEnabled
+        is NativeSpec.ItemList -> spec.nestedScrollingEnabled
+        is NativeSpec.Pager -> true
+        is NativeSpec.Styled -> drivesNestedScroll(spec.child)
+        is NativeSpec.Column -> spec.children.any(::drivesNestedScroll)
+        is NativeSpec.Row -> spec.children.any(::drivesNestedScroll)
+        is NativeSpec.Box -> spec.children.any(::drivesNestedScroll)
+        is NativeSpec.Flex -> spec.children.any(::drivesNestedScroll)
+        else -> false
+    }
 
 private fun hasLiftBar(spec: NativeSpec): Boolean =
     when (spec) {

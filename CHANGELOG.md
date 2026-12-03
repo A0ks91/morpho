@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- nestedScrollingEnabled=false on a scroll container stops its scrolls driving a CoordinatorLayout's collapse, hide and lift behaviours.
 - transitionName: a view with the same name across a layout update or a new Morpho document animates from its old bounds to its new ones (Compose shared-transition scope wrapping MorphoNative).
 - ImageView cropToPadding with a scrolled view: the crop window rides the scroll offset while the picture stays in its content box (scrollX and scrollY read on the image).
 - hasFixedSize on a list is parsed: a lazy list's own size never depends on its items, so RecyclerView's fixed-size case is the only behaviour and the flag needs no code path.

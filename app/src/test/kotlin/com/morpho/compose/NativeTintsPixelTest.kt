@@ -1255,6 +1255,25 @@ class NativeTintsPixelTest {
         assertTrue("$actions", offsets.any { it > 0 })
     }
 
+    private fun collapseWithNestedScrolling(enabled: String): Float {
+        val json = collapseJson.replace("""{"type":"ScrollView",""", """{"type":"ScrollView","attributes":{"nestedScrollingEnabled":"$enabled"},""")
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }
+        rule.waitForIdle()
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        return rule.onNode(androidx.compose.ui.test.hasTestTag("collapsing-toolbar")).getBoundsInRoot().let { (it.bottom - it.top).value }
+    }
+
+    @Test fun nestedScrollingEnabledFalseKeepsTheToolbarExpanded() {
+        org.junit.Assert.assertEquals("no nested scroll dispatch, no collapse", 200f, collapseWithNestedScrolling("false"), 2f)
+    }
+
+    @Test fun nestedScrollingEnabledTrueStillCollapsesTheToolbar() {
+        val h = collapseWithNestedScrolling("true")
+        assertTrue("height=$h", h <= 60f)
+    }
+
     @Test fun scrollingCollapsesTheToolbarAndShowsTheScrim() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":$collapseJson}""".byteInputStream())
         rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }

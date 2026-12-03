@@ -281,6 +281,8 @@ public sealed interface NativeSpec {
         val clipToPadding: Boolean = true,
         /** `onScrollChanged`: runs with `:0,<scrollY>` (px) each time the scroll position changes. */
         val scrollAction: String? = null,
+        /** `nestedScrollingEnabled` false: this container's scrolls do not drive a surrounding CoordinatorLayout's collapse, hide or lift behaviours (the platform view stops dispatching nested scrolls). */
+        val nestedScrollingEnabled: Boolean = true,
     ) : NativeSpec
 
     public data class Text(
@@ -918,6 +920,8 @@ public sealed interface NativeSpec {
          * parsed so layouts can carry it honestly.
          */
         val hasFixedSize: Boolean = false,
+        /** `nestedScrollingEnabled` false: this list's scrolls do not drive a surrounding CoordinatorLayout's collapse, hide or lift behaviours (the platform view stops dispatching nested scrolls). */
+        val nestedScrollingEnabled: Boolean = true,
         val scrollbars: Scrollbars = Scrollbars(),
         /** `android:fastScrollEnabled`: a thick fast-scroll thumb at the edge while the list scrolls, drawn even when `scrollbars` is none. */
         val fastScroll: Boolean = false,
@@ -1027,6 +1031,8 @@ public sealed interface NativeSpec {
         val clipToPadding: Boolean = true,
         /** `onScrollChanged`: runs with `:<scrollX>,0` (px) each time the scroll position changes. */
         val scrollAction: String? = null,
+        /** `nestedScrollingEnabled` false: this container's scrolls do not drive a surrounding CoordinatorLayout's collapse, hide or lift behaviours (the platform view stops dispatching nested scrolls). */
+        val nestedScrollingEnabled: Boolean = true,
     ) : NativeSpec
 
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */

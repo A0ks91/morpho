@@ -813,7 +813,7 @@ public object NativeMapper {
                     groupSpec
                 }
             }
-            "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true", clipToPadding = a["clipToPadding"]?.toString() != "false", scrollAction = node.interaction?.get("onScrollChanged")?.action)
+            "ScrollView", "NestedScrollView" -> NativeSpec.Scroll(NativeSpec.Column(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true", clipToPadding = a["clipToPadding"]?.toString() != "false", scrollAction = node.interaction?.get("onScrollChanged")?.action, nestedScrollingEnabled = a["nestedScrollingEnabled"]?.let { flag(it) } ?: true)
             "TextView", "AppCompatTextView", "MaterialTextView" ->
                 NativeSpec.Text(
                     text = a["text"]?.toString().orEmpty(),
@@ -1278,6 +1278,7 @@ public object NativeMapper {
                         }
                             ?: true,
                     hasFixedSize = a["hasFixedSize"] == true || a["hasFixedSize"] == "true",
+                    nestedScrollingEnabled = a["nestedScrollingEnabled"]?.let { flag(it) } ?: true,
                     scrollbars = scrollbars(a),
                     hSpacingDp = dp(a["horizontalSpacing"]).coerceAtLeast(0f),
                     vSpacingDp = dp(a["verticalSpacing"]).coerceAtLeast(0f),
@@ -1519,7 +1520,7 @@ public object NativeMapper {
                         a["offscreenPageLimit"]?.let { dp(it).toInt().coerceAtLeast(if (node.type == "ViewPager") 1 else 0) }
                             ?: if (node.type == "ViewPager") 1 else 0,
                 )
-            "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true", clipToPadding = a["clipToPadding"]?.toString() != "false", scrollAction = node.interaction?.get("onScrollChanged")?.action)
+            "HorizontalScrollView" -> NativeSpec.HScroll(NativeSpec.Row(kids()), pad, scrollbars(a), fillViewport = a["fillViewport"]?.toString() == "true", clipToPadding = a["clipToPadding"]?.toString() != "false", scrollAction = node.interaction?.get("onScrollChanged")?.action, nestedScrollingEnabled = a["nestedScrollingEnabled"]?.let { flag(it) } ?: true)
             "Guideline", "Barrier", "Group", "Layer", "Placeholder", "Flow" -> NativeSpec.Spacer(widthDp = 0f, heightDp = 0f)
             "Space" -> NativeSpec.Spacer(widthDp = dp(a["width"]), heightDp = dp(a["height"]))
             "ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView" ->
