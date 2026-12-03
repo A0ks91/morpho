@@ -344,7 +344,7 @@ public object MorphoUpdate {
             for (n in names) {
                 val ok =
                     try {
-                        rollbackModuleLocked(app, cfg, st, n)
+                        rollbackModuleLocked(app, cfg, st, n, persist = false)
                     } catch (e: Exception) {
                         rs += ModuleReport(n, ModuleOutcome.FAILED, 0, 0, e.message ?: e.javaClass.simpleName)
                         continue
@@ -370,6 +370,7 @@ public object MorphoUpdate {
         cfg: Config,
         st: State,
         name: String,
+        persist: Boolean = true,
     ): Boolean {
         val rec = st.modules[name] ?: return false
         val prevSha = rec.previousSha256 ?: return false
@@ -407,7 +408,7 @@ public object MorphoUpdate {
                 rec.previousSignature,
                 rec.signature,
             )
-        save(app, st)
+        if (persist) save(app, st)
         return true
     }
 
@@ -448,7 +449,7 @@ public object MorphoUpdate {
             for (n in names) {
                 val ok =
                     try {
-                        rollbackModuleLocked(app, cfg, st, n)
+                        rollbackModuleLocked(app, cfg, st, n, persist = false)
                     } catch (e: Exception) {
                         android.util.Log.w("MorphoUpdate", "health rollback of $n failed", e)
                         false
@@ -509,7 +510,14 @@ public object MorphoUpdate {
             return UpdateReport(Status.APP_VERSION_NOT_TARGETED, manifest.version, emptyList(), 0, "targets app versions ${manifest.minAppVersion}..${manifest.maxAppVersion}, this is $appVersion")
         }
         val st: State
-        synchronized(stateLock) { st = state(app) }
+        val installedVersions: Map<String, Int>
+        synchronized(stateLock) {
+            st = state(app)
+            // Snapshot under the lock: rollback/enforceHealth can mutate the map concurrently.
+            val v = HashMap<String, Int>(st.modules.size)
+            for ((k, r) in st.modules) v[k] = r.version
+            installedVersions = v
+        }
         if (manifest.rolloutPercent < 100 && !inRollout(st.installId, manifest.version, manifest.rolloutPercent)) {
             return UpdateReport(Status.NOT_IN_ROLLOUT, manifest.version, emptyList(), 0, "rollout is ${manifest.rolloutPercent}%")
         }
@@ -534,8 +542,6 @@ public object MorphoUpdate {
         // Phase 1: download every module file, at most maxConcurrentDownloads at a time. Phase 2 then
         // applies them one by one in manifest order, so network waits overlap while class loading
         // stays exactly as deterministic as the old sequential loop.
-        val installedVersions = HashMap<String, Int>()
-        for ((k, r) in st.modules) installedVersions[k] = r.version
         val downloaded = downloadAll(app, cfg, manifest.modules, installedVersions)
         val reports = ArrayList<ModuleReport>(manifest.modules.size)
         var totalBytes = 0L
@@ -1017,26 +1023,8 @@ public object MorphoUpdate {
                 return ManifestResponse(null, c.getHeaderField("ETag") ?: etag)
             }
             if (code !in 200..299) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_HTTP, "Server answered with an error status", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "HTTP 200..299", actual = "HTTP $code"))
-            if (c.contentLengthLong > cfg.maxDownloadBytes) {
-                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "at most ${cfg.maxDownloadBytes} bytes", actual = "${c.contentLengthLong} bytes"))
-            }
             val cb = cfg.onProgress
-            val total = c.contentLengthLong
-            val body =
-                c.inputStream.use { ins ->
-                    val out = java.io.ByteArrayOutputStream()
-                    val buf = ByteArray(16 * 1024)
-                    while (true) {
-                        val n = ins.read(buf)
-                        if (n < 0) break
-                        if (out.size() + n > cfg.maxDownloadBytes) {
-                            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "at most ${cfg.maxDownloadBytes} bytes", actual = "more than ${cfg.maxDownloadBytes} bytes"))
-                        }
-                        out.write(buf, 0, n)
-                        cb?.invoke(null, out.size().toLong(), total)
-                    }
-                    out.toByteArray()
-                }
+            val body = streamBody(c, cfg.endpoint, cfg.maxDownloadBytes, if (cb == null) null else { read, total -> cb(null, read, total) })
             return ManifestResponse(body, c.getHeaderField("ETag"))
         } finally {
             c.disconnect()
@@ -1092,26 +1080,36 @@ public object MorphoUpdate {
                 throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Server certificate does not match the pinned key", null, com.morpho.core.error.ErrorContext(url = url, expected = "a pinned key", actual = "unpinned certificate"))
             }
             if (code !in 200..299) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_HTTP, "Server answered with an error status", null, com.morpho.core.error.ErrorContext(url = url, expected = "HTTP 200..299", actual = "HTTP $code"))
-            if (c.contentLengthLong > maxBytes) {
-                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "${c.contentLengthLong} bytes"))
-            }
-            return c.inputStream.use { ins ->
-                val total = c.contentLengthLong
-                val out = java.io.ByteArrayOutputStream()
-                val buf = ByteArray(16 * 1024)
-                while (true) {
-                    val n = ins.read(buf)
-                    if (n < 0) break
-                    if (out.size() + n > maxBytes) {
-                        throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "more than $maxBytes bytes"))
-                    }
-                    out.write(buf, 0, n)
-                    progress?.invoke(out.size().toLong(), total)
-                }
-                out.toByteArray()
-            }
+            return streamBody(c, url, maxBytes, progress)
         } finally {
             c.disconnect()
+        }
+    }
+
+    /** Reads a response body, enforcing the size cap from the header and again while streaming. */
+    private fun streamBody(
+        c: HttpURLConnection,
+        url: String,
+        maxBytes: Long,
+        progress: ((read: Long, total: Long) -> Unit)?,
+    ): ByteArray {
+        if (c.contentLengthLong > maxBytes) {
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "${c.contentLengthLong} bytes"))
+        }
+        return c.inputStream.use { ins ->
+            val total = c.contentLengthLong
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            while (true) {
+                val n = ins.read(buf)
+                if (n < 0) break
+                if (out.size() + n > maxBytes) {
+                    throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "more than $maxBytes bytes"))
+                }
+                out.write(buf, 0, n)
+                progress?.invoke(out.size().toLong(), total)
+            }
+            out.toByteArray()
         }
     }
 }
