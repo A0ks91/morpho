@@ -426,6 +426,17 @@ class ComposeControlPixelTest {
         assertTrue("the box takes colorControlActivated from the app theme (got $green of 169)", green > 100)
     }
 
+    @Test fun themeColouredIndeterminateCheckBoxTakesTheUncheckedTint() {
+        // Material's theme tint list keys only state_checked, and setCheckedState(INDETERMINATE) clears it, so an
+        // indeterminate box gets the unchecked entry: colorOnSurface at 54% over colorSurface, not colorControlActivated.
+        showWithThemeScheme("""{"type":"MaterialCheckBox","attributes":{"text":"x","checkedState":"2","useMaterialThemeColors":"true"}}""")
+        val b = bitmap()
+        val expected = over(lastSurface, lastOnSurface, 0.54)
+        var grey = 0
+        for (y in 18..30) for (x in 18..30) if (b.getPixel(x, y) == expected) grey++
+        assertTrue("an indeterminate box takes the unchecked tint ${Integer.toHexString(expected)} (got $grey of 169)", grey > 100)
+    }
+
     @Test fun themeColouredRadioButtonRingsItsUncheckedCircleInTheSurfaceGrey() {
         // MaterialRadioButton useMaterialThemeColors: unchecked = colorOnSurface at ALPHA_MEDIUM drawn over colorSurface.
         showWithThemeScheme("""{"type":"MaterialRadioButton","attributes":{"text":"x","useMaterialThemeColors":"true"}}""")

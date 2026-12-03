@@ -1108,11 +1108,15 @@ internal fun RenderCheckBox(
                         if (err) {
                             errColor
                         } else if (themeColors) {
-                            themeChecked
+                            // Material's theme tint list keys only state_checked, and setCheckedState(INDETERMINATE) clears
+                            // the checked state, so an indeterminate box resolves to the unchecked entry.
+                            if (indet) themeUnchecked else themeChecked
                         } else {
                             t["checked"]?.let { c -> if (spec.buttonTintMode.isEmpty()) c else ColorRefs.composite(androidx.compose.material3.MaterialTheme.colorScheme.primary, c, spec.buttonTintMode) } ?: androidx.compose.ui.graphics.Color.Unspecified
                         },
                     uncheckedColor = if (err) errColor else if (themeColors) themeUnchecked else androidx.compose.ui.graphics.Color.Unspecified,
+                    // The framework box drawable is tinted as one shape, so its tick and dash are cut out and show what is behind.
+                    checkmarkColor = if (themeColors && indet) themeSurface else androidx.compose.ui.graphics.Color.Unspecified,
                     disabledCheckedColor = if (themeColors) themeDisabled else androidx.compose.ui.graphics.Color.Unspecified,
                     disabledUncheckedColor = if (themeColors) themeDisabled else androidx.compose.ui.graphics.Color.Unspecified,
                 ),
