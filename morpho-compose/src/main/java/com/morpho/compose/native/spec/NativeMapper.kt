@@ -1432,6 +1432,12 @@ public object NativeMapper {
                     // SearchBarAnimationHelper: the flag only animates the optional centre view on a manually started
                     // on-load animation; a bar without one is unaffected, so the value is kept for fidelity only.
                     loadFadeInEnabled = !a.containsKey("onLoadAnimationFadeInEnabled") || flag(a["onLoadAnimationFadeInEnabled"]),
+                    // SearchView overlay-only vendor flags (animations, status-bar spacer, hidden insets-controller
+                    // switch): no overlay in Morpho, so parsed and kept for fidelity, defaulting to enabled.
+                    animatedNavigationIcon = !a.containsKey("animatedNavigationIcon") || flag(a["animatedNavigationIcon"]),
+                    menuItemsAnimated = !a.containsKey("menuItemsAnimated") || flag(a["menuItemsAnimated"]),
+                    statusBarSpacerEnabled = !a.containsKey("statusBarSpacerEnabled") || flag(a["statusBarSpacerEnabled"]),
+                    useWindowInsetsController = !a.containsKey("useWindowInsetsController") || flag(a["useWindowInsetsController"]),
                     submitButton = flag(a["submitButtonEnabled"]),
                     iconified = (a["iconified"] ?: a["iconifiedByDefault"])?.let { flag(it) },
                     submitAction = node.interaction?.get("onQueryTextSubmit")?.action,

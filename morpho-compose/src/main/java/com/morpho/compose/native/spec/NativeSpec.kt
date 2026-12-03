@@ -434,6 +434,30 @@ public sealed interface NativeSpec {
          */
         val loadFadeInEnabled: Boolean = true,
         /**
+         * SearchView `animatedNavigationIcon` (styleable `animateNavigationIcon`; setAnimatedNavigationIcon), parsed
+         * and kept for fidelity. Material only animates the navigation icon of its full-screen search overlay while
+         * it opens and closes. Morpho maps SearchView to an inline field with no overlay and no navigation icon.
+         */
+        val animatedNavigationIcon: Boolean = true,
+        /**
+         * SearchView `menuItemsAnimated` (styleable `animateMenuItems`; setMenuItemsAnimated), parsed and kept for
+         * fidelity. Material only animates the overlay toolbar's menu items on open and close; Morpho has no overlay
+         * and no menu to animate.
+         */
+        val menuItemsAnimated: Boolean = true,
+        /**
+         * SearchView `statusBarSpacerEnabled` (setStatusBarSpacerEnabled), parsed and kept for fidelity. Material
+         * adds a spacer of status-bar inset height at the top of the overlay (enabled when the inset is above 0, with
+         * this setter as an override). Morpho has no overlay, and the inset itself is known only on a device.
+         */
+        val statusBarSpacerEnabled: Boolean = true,
+        /**
+         * SearchView `useWindowInsetsController` (hidden, RestrictTo LIBRARY_GROUP), parsed and kept for fidelity.
+         * Material uses it to choose WindowInsetsController over the legacy InputMethodManager path when showing
+         * or hiding the keyboard. Keyboard handling is device-side and not observable here.
+         */
+        val useWindowInsetsController: Boolean = true,
+        /**
          * SearchBar `defaultScrollFlagsEnabled` (default true) on a direct AppBarLayout child: the vendor sets the
          * bar's AppBarLayout.LayoutParams scroll flags to scroll|enterAlways|snap|snapMargins when none were set
          * (SearchBar.setOrClearDefaultScrollFlags), so the bar slides out of the top of a CoordinatorLayout as its

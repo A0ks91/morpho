@@ -81,6 +81,13 @@ class NativeGroupsSearchTest {
         assertFalse((map("""{"type":"SearchBar","attributes":{"queryHint":"x","onLoadAnimationFadeInEnabled":"false"}}""") as NativeSpec.TextField).loadFadeInEnabled)
     }
 
+    @Test fun searchViewParsesOverlayOnlyFlagsForFidelity() {
+        val d = map("""{"type":"SearchView","attributes":{"queryHint":"x"}}""") as NativeSpec.TextField
+        assertTrue(d.animatedNavigationIcon && d.menuItemsAnimated && d.statusBarSpacerEnabled && d.useWindowInsetsController)
+        val o = map("""{"type":"SearchView","attributes":{"queryHint":"x","animatedNavigationIcon":"false","menuItemsAnimated":"false","statusBarSpacerEnabled":"false","useWindowInsetsController":"false"}}""") as NativeSpec.TextField
+        assertFalse(o.animatedNavigationIcon || o.menuItemsAnimated || o.statusBarSpacerEnabled || o.useWindowInsetsController)
+    }
+
     private val search = """{"type":"SearchView","attributes":{"query":"abc","queryHint":"Find"},"interaction":{"onTextChanged":{"action":"q"}}}"""
     private val pw = """{"type":"TextInputLayout","attributes":{"hint":"Password","endIconMode":"password_toggle"},"children":[{"type":"TextInputEditText","attributes":{"text":"secret","inputType":"textPassword"},"interaction":{"onTextChanged":{"action":"pw"}}}]}"""
 
