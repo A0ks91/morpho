@@ -136,6 +136,26 @@ Layout patches and module deltas are separate. A delta is only bytes: check the 
 
 `MorphoModules.load` (pinned SHA-256) and `loadSigned` (signature checked by a `ModuleVerifier`) load code at runtime through `MorphoModule` / `ModuleScope`, hash-checked, with replace and rollback and a `ModuleListener` for lifecycle callbacks. See `docs/RUNTIME_MODULES.md`.
 
+### Hot updates (morpho-update)
+
+`MorphoUpdate` is the managed flow on top of the loader: it checks a manifest endpoint and applies what it finds. Executable code updates are for apps distributed outside Google Play; the full guide and the Play boundary are `docs/HOT_UPDATE.md`, the threat model `docs/SECURITY.md`.
+
+```kotlin
+MorphoUpdate.configure(MorphoUpdate.Config(endpoint = "https://updates.example.com/manifest.json", publicKey = key))
+MorphoUpdate.checkAsync(context) { report -> /* report.status, report.modules, report.totalBytes */ }
+```
+
+| API | Description |
+|-----|-------------|
+| `Config(endpoint, channel, publicKey, …)` | Endpoint and trust options. Signatures required by default (`allowUnsigned` opts out), https only (`allowInsecureHttp` opts out), plus `allowedHosts`, `pinnedKeySha256`, `allowedEntryPackages`, `maxDownloadBytes` |
+| `checkNow(context)` / `checkAsync(context, callback)` | Blocking / background check. The `UpdateReport` carries a `Status` (`APPLIED`, `UP_TO_DATE`, `NOTHING_NEW`, `WRONG_CHANNEL`, `APP_VERSION_NOT_TARGETED`, `NOT_IN_ROLLOUT`, `CHECK_FAILED`, `SIGNATURE_INVALID`, `POLICY_VIOLATION`, `MODULE_FAILED`, `RETRACTED`, `METERED_DEFERRED`) and per-module `ModuleReport`s with bytes and millis |
+| `rollback(context, name)` | Puts a module back to its previous version; the stored signature is re-verified before anything loads |
+| `enforceHealth(context)` / `confirmHealthy(context)` | Crash-loop protection: an update the app never confirmed healthy rolls back after `maxUnconfirmedLaunches` starts |
+| `installed(context)` / `metrics(context)` | Installed modules and versions; accumulated per-module apply count, timing and downloaded bytes |
+| `lastReport()` | The most recent `UpdateReport` |
+
+`Config` knobs: `maxConcurrentDownloads` (parallel module downloads), `manifestFetch` (ETag conditional checks over your own transport), `requireUnmetered` and `meteredCheck` (Wi-Fi-only policy), `onProgress` (download progress). Manifest features: channels, app-version targeting, rollout percent, full-file or single-patch modules, patch chains (`patches` hops with a full-file `url` fallback), and server-driven retraction (`"retract": true`).
+
 ## Integration
 
 | Class | Description |

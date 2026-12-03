@@ -2,6 +2,8 @@
 
 Load new or changed code into a running app with `MorphoModules`.
 
+This is the low-level loader. For the managed end-to-end flow on top of it — a manifest endpoint, channels, staged rollout, patch chains, a server kill switch, crash-loop protection and metrics — use `MorphoUpdate` and read `docs/HOT_UPDATE.md`.
+
 1. Write a class that implements `MorphoModule` (public no-arg constructor). In `install(scope)` register view adapters (`scope.registerAdapter`) and layout actions (`scope.registerAction`).
 2. Build it into a dex jar (d8) and ship the file (download, push, sdcard-free private dir).
 3. Load it: `MorphoModules.load(context, "name", file, "com.x.MyModule", expectedSha256)`.
