@@ -97,7 +97,7 @@ import com.morpho.view.adapter.ViewAdapter
         @Suppress("UNCHECKED_CAST")
         val adapter =
             ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
-                ?: throw com.morpho.core.error.MorphoInflateException("No adapter registered for type: ${blueprint.type}")
+                ?: throw com.morpho.core.error.MorphoInflateException("No adapter registered for this view type", null, com.morpho.core.error.ErrorContext(viewType = blueprint.type, viewId = blueprint.id), com.morpho.core.error.MorphoException.Code.INFLATE_NO_ADAPTER)
 
         // Simplified - both branches did the same thing
         adapter.applyAttributes(view, blueprint)
@@ -140,7 +140,10 @@ import com.morpho.view.adapter.ViewAdapter
         val other = seen.putIfAbsent(stableViewId(id), id)
         if (other != null && other != id) {
             throw com.morpho.core.error.MorphoInflateException(
-                "Blueprint ids \"$other\" and \"$id\" map to the same View id (${stableViewId(id)}). Rename one of them.",
+                "Two blueprint ids map to the same View id (${stableViewId(id)})",
+                null,
+                com.morpho.core.error.ErrorContext(viewId = id, expected = "unique ids", actual = "\"$other\" and \"$id\" collide", hint = "Rename \"$id\" or \"$other\"."),
+                com.morpho.core.error.MorphoException.Code.INFLATE_DUPLICATE_ID,
             )
         }
     }

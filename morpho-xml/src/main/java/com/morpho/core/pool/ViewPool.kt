@@ -217,7 +217,7 @@ public object ViewPool {
                 ?.createView(if (overlay != 0) android.view.ContextThemeWrapper(context, overlay) else context)
                 ?.also { if (overlay != 0) it.setTag(OVERLAY_TAG, overlay) }
                 ?.let { fresh(it) }
-                ?: throw com.morpho.core.error.MorphoInflateException("No adapter registered for type: $type")
+                ?: throw com.morpho.core.error.MorphoInflateException("No adapter registered for this view type", null, com.morpho.core.error.ErrorContext(viewType = type), com.morpho.core.error.MorphoException.Code.INFLATE_NO_ADAPTER)
 
         // If persistent, store in persistent pool
         if (isPersistent && id != null) {

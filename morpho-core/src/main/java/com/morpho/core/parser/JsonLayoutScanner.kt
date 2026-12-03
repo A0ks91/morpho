@@ -48,7 +48,7 @@ import com.morpho.core.lifecycle.PersistenceMode
         expect('}')
         ws()
         if (p < n) fail("Unexpected trailing content after the layout document")
-        return root ?: throw com.morpho.core.error.MorphoParseException(message = "Layout missing 'root' element")
+        return root ?: throw missing("root", "layout")
     }
 
     private fun readDataBlock(): MoshiStreamingParser.DataBlock {
@@ -124,7 +124,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             }
             expect('}')
             return LayoutNode(
-                type = type ?: throw com.morpho.core.error.MorphoParseException(message = "ViewNode missing 'type'"),
+                type = type ?: throw missing("type", "ViewNode"),
                 id = id,
                 persistence = persistence,
                 attributes = attributes,
@@ -290,7 +290,7 @@ import com.morpho.core.lifecycle.PersistenceMode
         }
         expect('}')
         return ActionBinding(
-            action = action ?: throw com.morpho.core.error.MorphoParseException(message = "ActionBinding missing 'action'"),
+            action = action ?: throw missing("action", "ActionBinding"),
             target = target,
             debounceMs = debounce,
             preventDoubleTap = prevent,
@@ -507,5 +507,22 @@ import com.morpho.core.lifecycle.PersistenceMode
         p++
     }
 
-    private fun fail(msg: String): Nothing = throw com.morpho.core.error.MorphoParseException(message = "$msg at offset $p")
+    private fun fail(msg: String): Nothing =
+        throw com.morpho.core.error.MorphoParseException(
+            com.morpho.core.error.MorphoException.Code.PARSE_SYNTAX,
+            msg,
+            null,
+            com.morpho.core.error.ErrorContext(source = "JSON layout", offset = p.toLong()),
+        )
+
+    private fun missing(
+        field: String,
+        owner: String,
+    ): com.morpho.core.error.MorphoParseException =
+        com.morpho.core.error.MorphoParseException(
+            com.morpho.core.error.MorphoException.Code.PARSE_MISSING_FIELD,
+            "$owner is missing '$field'",
+            null,
+            com.morpho.core.error.ErrorContext(source = "JSON layout", offset = p.toLong(), expected = "'$field'", actual = "absent"),
+        )
 }

@@ -358,7 +358,7 @@ public object MorphoUpdate {
             try {
                 JSONObject(String(bytes, Charsets.UTF_8))
             } catch (e: org.json.JSONException) {
-                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "Manifest is not valid JSON: ${e.message}", e)
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "Manifest is not valid JSON: ${e.message}", e, com.morpho.core.error.ErrorContext(source = "update manifest", expected = "a JSON object with a modules array"))
             }
         val modules = ArrayList<ModuleEntry>()
         val arr: JSONArray = o.optJSONArray("modules") ?: JSONArray()
@@ -366,7 +366,7 @@ public object MorphoUpdate {
             val m = arr.getJSONObject(i)
             val url = m.optString("url").ifEmpty { null }
             val patchUrl = m.optString("patchUrl").ifEmpty { null }
-            if ((url == null) == (patchUrl == null)) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} needs exactly one of url/patchUrl")
+            if ((url == null) == (patchUrl == null)) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} needs exactly one of url/patchUrl", null, com.morpho.core.error.ErrorContext(source = "update manifest", module = m.optString("name"), attribute = "url / patchUrl", expected = "exactly one of the two", actual = if (url == null) "neither" else "both"))
             modules +=
                 ModuleEntry(
                     name = m.getString("name"),
@@ -491,7 +491,7 @@ public object MorphoUpdate {
         c.instanceFollowRedirects = true
         try {
             val code = c.responseCode
-            if (code !in 200..299) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_DOWNLOAD, "HTTP $code for $url")
+            if (code !in 200..299) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_HTTP, "Server answered with an error status", null, com.morpho.core.error.ErrorContext(url = url, expected = "HTTP 200..299", actual = "HTTP $code"))
             return c.inputStream.use { it.readBytes() }
         } finally {
             c.disconnect()

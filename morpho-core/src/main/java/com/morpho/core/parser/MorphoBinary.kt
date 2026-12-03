@@ -95,7 +95,9 @@ public class MorphoBinaryParser : LayoutParser {
 public class MorphoBinaryException(
     message: String,
     cause: Throwable? = null,
-) : com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.BINARY_FORMAT, message, cause)
+    context: com.morpho.core.error.ErrorContext = com.morpho.core.error.ErrorContext.EMPTY,
+    code: com.morpho.core.error.MorphoException.Code = com.morpho.core.error.MorphoException.Code.BINARY_FORMAT,
+) : com.morpho.core.error.MorphoParseException(code, message, cause, context)
 
 /** Encodes a [LayoutNode] tree as MRPH bytes. */
 public class MorphoBufferWriter {
@@ -248,7 +250,7 @@ public class MorphoBufferWriter {
                     value(x)
                 }
             }
-            else -> throw MorphoBinaryException("MRPH cannot encode a value of type ${v?.javaClass?.name ?: "null"}; use Int, Long, Float, Double, Boolean, String, List or Map")
+            else -> throw MorphoBinaryException(message = "MRPH cannot encode a value of type ${v?.javaClass?.name ?: "null"}; use Int, Long, Float, Double, Boolean, String, List or Map")
         }
     }
 

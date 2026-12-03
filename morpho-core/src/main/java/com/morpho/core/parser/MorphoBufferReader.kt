@@ -1,5 +1,6 @@
 package com.morpho.core.parser
 
+import com.morpho.core.error.MorphoException.Code
 import com.morpho.core.lifecycle.PersistenceMode
 
 /** Decodes MRPH bytes (see [MorphoBinary]) into a [LayoutNode] tree in one forward pass. */
@@ -13,16 +14,24 @@ import com.morpho.core.lifecycle.PersistenceMode
     public var dataBlock: MoshiStreamingParser.DataBlock? = null
         private set
 
+    private fun bin(
+        msg: String,
+        code: com.morpho.core.error.MorphoException.Code,
+        expected: String? = null,
+        actual: String? = null,
+    ): MorphoBinaryException =
+        MorphoBinaryException(msg, null, com.morpho.core.error.ErrorContext(source = "MRPH binary", offset = p.toLong(), expected = expected, actual = actual), code)
+
     public fun readRoot(): LayoutNode {
         try {
-            if (!MorphoBinary.isBinary(b, b.size)) throw MorphoBinaryException("Not a Morpho binary (bad magic or version)")
+            if (!MorphoBinary.isBinary(b, b.size)) throw bin("Not a Morpho binary (bad magic or version)", Code.BINARY_BAD_MAGIC, "MRPH header", "${b.take(5).joinToString(" ") { "%02x".format(it) }}")
             p = 5
             val count = varint()
-            if (count < 0 || count > b.size) throw MorphoBinaryException("Corrupt string table")
+            if (count < 0 || count > b.size) throw bin("Corrupt string table", Code.BINARY_CORRUPT)
             strings =
                 Array(count) {
                     val n = varint()
-                    if (n < 0 || p + n > b.size) throw MorphoBinaryException("Corrupt string table")
+                    if (n < 0 || p + n > b.size) throw bin("Corrupt string table", Code.BINARY_CORRUPT)
                     String(b, p, n, Charsets.UTF_8).also { p += n }
                 }
             if (b[4].toInt() >= MorphoBinary.VERSION_WITH_DATA) {
@@ -39,17 +48,17 @@ import com.morpho.core.lifecycle.PersistenceMode
                 dataBlock = MoshiStreamingParser.DataBlock(imports, vars)
             }
             val root = node()
-            if (p != b.size) throw MorphoBinaryException("Trailing bytes after the root node")
+            if (p != b.size) throw bin("Trailing bytes after the root node", Code.BINARY_CORRUPT)
             return root
         } catch (e: IndexOutOfBoundsException) {
-            throw MorphoBinaryException("Truncated Morpho binary")
+            throw bin("Truncated Morpho binary", Code.BINARY_TRUNCATED)
         }
     }
 
     private var depth = 0
 
     private fun enter() {
-        if (depth >= MAX_LAYOUT_DEPTH) throw MorphoBinaryException("Layout nesting too deep (max $MAX_LAYOUT_DEPTH)")
+        if (depth >= MAX_LAYOUT_DEPTH) throw bin("Layout nesting too deep (max $MAX_LAYOUT_DEPTH)", Code.PARSE_LIMIT, "at most $MAX_LAYOUT_DEPTH levels", "$depth levels")
         depth++
     }
 
@@ -106,7 +115,7 @@ import com.morpho.core.lifecycle.PersistenceMode
     private inline fun <reified T : Enum<T>> enumByte(): T {
         val v = b[p++].toInt() and 0xFF
         val values = enumValues<T>()
-        if (v >= values.size) throw MorphoBinaryException("Invalid enum ordinal $v")
+        if (v >= values.size) throw bin("Invalid enum ordinal $v", Code.BINARY_CORRUPT)
         return values[v]
     }
 
@@ -168,19 +177,19 @@ import com.morpho.core.lifecycle.PersistenceMode
                 }
             }
             MorphoBinary.T_MAP -> map()
-            else -> throw MorphoBinaryException("Unknown value tag $tag")
+            else -> throw bin("Unknown value tag $tag", Code.BINARY_CORRUPT)
         }
 
     private fun str(): String {
         val i = varint()
-        if (i < 0 || i >= strings.size) throw MorphoBinaryException("String index $i out of range")
+        if (i < 0 || i >= strings.size) throw bin("String index $i out of range", Code.BINARY_CORRUPT)
         return strings[i]
     }
 
     /** A collection size, bounded by the bytes left so corrupt input cannot allocate huge lists. */
     private fun count(): Int {
         val n = varint()
-        if (n < 0 || n > b.size - p) throw MorphoBinaryException("Corrupt count $n")
+        if (n < 0 || n > b.size - p) throw bin("Corrupt count $n", Code.BINARY_CORRUPT)
         return n
     }
 
@@ -192,7 +201,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             r = r or ((x and 0x7F) shl shift)
             if (x and 0x80 == 0) return r
             shift += 7
-            if (shift > 28) throw MorphoBinaryException("Bad varint")
+            if (shift > 28) throw bin("Bad varint", Code.BINARY_CORRUPT)
         }
     }
 
@@ -204,7 +213,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             r = r or ((x and 0x7F).toLong() shl shift)
             if (x and 0x80 == 0) return (r ushr 1) xor -(r and 1)
             shift += 7
-            if (shift > 63) throw MorphoBinaryException("Bad varint")
+            if (shift > 63) throw bin("Bad varint", Code.BINARY_CORRUPT)
         }
     }
 

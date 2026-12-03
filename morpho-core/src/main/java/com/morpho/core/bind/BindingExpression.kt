@@ -176,7 +176,9 @@ private const val MAX_NESTING = 32
             // opcode and its evaluator stay so older compiled layouts keep loading.
             throw com.morpho.core.error.MorphoException(
                 com.morpho.core.error.MorphoException.Code.BIND,
-                "Method references ('::') are not supported in binding expressions: $trimmed",
+                "Method references ('::') are not supported in binding expressions",
+                null,
+                com.morpho.core.error.ErrorContext(source = trimmed, expected = "a value expression", actual = "a '::' method reference", hint = "Use an action binding to call code, and a value expression only for values."),
             )
         }
         val out = ExprOutput()
@@ -562,7 +564,7 @@ private const val MAX_NESTING = 32
             c == '(' -> {
                 // Layouts come from a server: unbounded nesting would overflow the compiler stack
                 // (and the 64-slot evaluation stack), so it is rejected.
-                if (++out.depth > MAX_NESTING) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.BIND, "Binding expression is nested deeper than $MAX_NESTING levels")
+                if (++out.depth > MAX_NESTING) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.BIND_LIMIT, "Binding expression is nested too deeply", null, com.morpho.core.error.ErrorContext(source = "binding expression", expected = "at most $MAX_NESTING levels", actual = "${out.depth} levels"))
                 cur.advance()
                 compile(cur, out)
                 cur.skipWs()
@@ -763,7 +765,7 @@ private const val MAX_NESTING = 32
         index.getOrPut(value) {
             if (list.size >= MAX_ENTRIES) {
                 throw com.morpho.core.error.MorphoException(
-                    com.morpho.core.error.MorphoException.Code.BIND,
+                    com.morpho.core.error.MorphoException.Code.BIND_LIMIT,
                     "Expression string table is full ($MAX_ENTRIES unique strings); too many distinct expression literals",
                 )
             }

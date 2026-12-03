@@ -2,11 +2,20 @@ package com.morpho.core.patch
 
 import java.io.ByteArrayOutputStream
 
+private fun patchError(
+    msg: String,
+    code: com.morpho.core.error.MorphoException.Code,
+    expected: String? = null,
+    actual: String? = null,
+): PatchException = PatchException(msg, null, com.morpho.core.error.ErrorContext(source = "ByteDelta patch", expected = expected, actual = actual), code)
+
 /** The patch does not fit the bytes it was applied to, or it is damaged. */
 public class PatchException(
     message: String,
     cause: Throwable? = null,
-) : com.morpho.core.error.MorphoPatchException(message, cause)
+    context: com.morpho.core.error.ErrorContext = com.morpho.core.error.ErrorContext.EMPTY,
+    code: com.morpho.core.error.MorphoException.Code = com.morpho.core.error.MorphoException.Code.PATCH,
+) : com.morpho.core.error.MorphoPatchException(message, cause, context, code)
 
 /**
  * A small binary patch: it turns one byte array (a module file, a layout) into the next one by copying runs from the old
@@ -63,14 +72,14 @@ public object ByteDelta {
             // A bomb guard: an MPD1 patch is at most the new file plus its copy operations.
             while (!inflater.finished()) {
                 val n = inflater.inflate(buf)
-                if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) throw PatchException("Patch is cut short")
+                if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) throw patchError("Patch is cut short", com.morpho.core.error.MorphoException.Code.PATCH_TRUNCATED)
                 out.write(buf, 0, n)
-                if (out.size() > MAX_SIZE * 2) throw PatchException("Patch announces an unreasonable size")
+                if (out.size() > MAX_SIZE * 2) throw patchError("Patch announces an unreasonable size", com.morpho.core.error.MorphoException.Code.PATCH_CORRUPT)
             }
-            if (inflater.remaining > 0) throw PatchException("Patch has data after the last operation")
+            if (inflater.remaining > 0) throw patchError("Patch has data after the last operation", com.morpho.core.error.MorphoException.Code.PATCH_CORRUPT)
             return out.toByteArray()
         } catch (e: java.util.zip.DataFormatException) {
-            throw PatchException("Patch is damaged")
+            throw patchError("Patch is damaged", com.morpho.core.error.MorphoException.Code.PATCH_CORRUPT)
         } finally {
             inflater.end()
         }
@@ -140,32 +149,32 @@ public object ByteDelta {
             return apply(old, unpack(patch))
         }
         val r = Reader(patch)
-        if (patch.size < 4 || r.int() != MAGIC) throw PatchException("Not a Morpho patch")
+        if (patch.size < 4 || r.int() != MAGIC) throw patchError("Not a Morpho patch", com.morpho.core.error.MorphoException.Code.PATCH_NOT_A_PATCH)
         val baseLen = r.varint()
-        if (baseLen != old.size.toLong()) throw PatchException("Patch is for a file of $baseLen bytes, this one has ${old.size}")
+        if (baseLen != old.size.toLong()) throw patchError("Patch is for a file of a different size", com.morpho.core.error.MorphoException.Code.PATCH_WRONG_BASE, "${old.size} bytes", "$baseLen bytes")
         val baseCrc = r.bytes(4)
         val crc = crc(old)
         if (baseCrc[0] != (crc ushr 24).toByte() || baseCrc[1] != (crc ushr 16).toByte() || baseCrc[2] != (crc ushr 8).toByte() || baseCrc[3] != crc.toByte()) {
-            throw PatchException("Patch is for a different file (checksum differs)")
+            throw patchError("Patch is for a different file (checksum differs)", com.morpho.core.error.MorphoException.Code.PATCH_WRONG_BASE)
         }
         val newLen = r.varint()
-        if (newLen < 0 || newLen > MAX_SIZE) throw PatchException("Patch announces an unreasonable size: $newLen")
+        if (newLen < 0 || newLen > MAX_SIZE) throw patchError("Patch announces an unreasonable size", com.morpho.core.error.MorphoException.Code.PATCH_CORRUPT, "0..$MAX_SIZE bytes", "$newLen bytes")
         val out = ByteArray(newLen.toInt())
         var at = 0
         while (at < out.size) {
             val head = r.varint()
             val len = head ushr 1
-            if (len <= 0 || len > out.size - at) throw PatchException("Patch operation does not fit the announced size")
+            if (len <= 0 || len > out.size - at) throw patchError("Patch operation does not fit the announced size", com.morpho.core.error.MorphoException.Code.PATCH_CORRUPT)
             if (head and 1L == 1L) {
                 val off = r.varint()
-                if (off < 0 || off + len > old.size) throw PatchException("Patch copies outside the old file")
+                if (off < 0 || off + len > old.size) throw patchError("Patch copies outside the old file", com.morpho.core.error.MorphoException.Code.PATCH_CORRUPT)
                 System.arraycopy(old, off.toInt(), out, at, len.toInt())
             } else {
                 r.copyTo(out, at, len.toInt())
             }
             at += len.toInt()
         }
-        if (!r.atEnd()) throw PatchException("Patch has data after the last operation")
+        if (!r.atEnd()) throw patchError("Patch has data after the last operation", com.morpho.core.error.MorphoException.Code.PATCH_CORRUPT)
         return out
     }
 
@@ -245,7 +254,7 @@ public object ByteDelta {
         fun atEnd(): Boolean = p == b.size
 
         fun int(): Int {
-            if (p + 4 > b.size) throw PatchException("Patch is cut short")
+            if (p + 4 > b.size) throw patchError("Patch is cut short", com.morpho.core.error.MorphoException.Code.PATCH_TRUNCATED)
             var v = 0
             repeat(4) { v = (v shl 8) or (b[p++].toInt() and 0xFF) }
             return v
@@ -255,7 +264,7 @@ public object ByteDelta {
             var shift = 0
             var v = 0L
             while (true) {
-                if (p >= b.size || shift > 56) throw PatchException("Patch is cut short or damaged")
+                if (p >= b.size || shift > 56) throw patchError("Patch is cut short or damaged", com.morpho.core.error.MorphoException.Code.PATCH_TRUNCATED)
                 val x = b[p++].toInt()
                 v = v or ((x and 0x7F).toLong() shl shift)
                 if (x and 0x80 == 0) return v
@@ -264,7 +273,7 @@ public object ByteDelta {
         }
 
         fun bytes(n: Int): ByteArray {
-            if (p + n > b.size) throw PatchException("Patch is cut short")
+            if (p + n > b.size) throw patchError("Patch is cut short", com.morpho.core.error.MorphoException.Code.PATCH_TRUNCATED)
             return b.copyOfRange(p, p + n).also { p += n }
         }
 
@@ -273,7 +282,7 @@ public object ByteDelta {
             at: Int,
             n: Int,
         ) {
-            if (p + n > b.size) throw PatchException("Patch is cut short")
+            if (p + n > b.size) throw patchError("Patch is cut short", com.morpho.core.error.MorphoException.Code.PATCH_TRUNCATED)
             System.arraycopy(b, p, dst, at, n)
             p += n
         }

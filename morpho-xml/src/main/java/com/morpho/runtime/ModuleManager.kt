@@ -84,7 +84,7 @@ public class ModuleManager(
         allowDowngrade: Boolean = false,
     ): List<ModuleResult> {
         val byName = LinkedHashMap<String, ModuleSpec>()
-        for (s in specs) if (byName.put(s.name, s) != null) throw com.morpho.core.error.MorphoModuleException(message = "Module listed twice: ${s.name}")
+        for (s in specs) if (byName.put(s.name, s) != null) throw com.morpho.core.error.MorphoModuleException(message = "Module listed twice", context = com.morpho.core.error.ErrorContext(module = s.name))
         val order = order(byName)
         val results = LinkedHashMap<String, ModuleResult>()
         for (s in order) {
@@ -137,7 +137,7 @@ public class ModuleManager(
         dependsOn: List<String> = emptyList(),
     ): ModuleResult {
         val base = MorphoModules.storedFile(context, name)
-        if (base == null) return ModuleResult(name, ModuleOutcome.FAILED, 0, com.morpho.core.error.MorphoModuleException(message = "Module $name is not loaded, so there is nothing to patch"))
+        if (base == null) return ModuleResult(name, ModuleOutcome.FAILED, 0, com.morpho.core.error.MorphoModuleException(message = "Module is not loaded, so there is nothing to patch", context = com.morpho.core.error.ErrorContext(module = name, hint = "Load the module before patching it.")))
         val dir = base.parentFile
         val tmp = java.io.File(dir, "$name-patch.${base.extension.ifEmpty { "jar" }}")
         return try {
@@ -165,7 +165,7 @@ public class ModuleManager(
         fun visit(s: ModuleSpec) {
             when (state[s.name]) {
                 2 -> return
-                1 -> throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_DEPENDENCY, "Modules depend on each other in a circle: ${s.name}")
+                1 -> throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_DEPENDENCY, "Modules depend on each other in a circle", null, com.morpho.core.error.ErrorContext(module = s.name, actual = (state.filterValues { it == 1 }.keys + s.name).joinToString(" -> ")))
             }
             state[s.name] = 1
             for (d in s.dependsOn) byName[d]?.let { visit(it) }

@@ -8,7 +8,12 @@ public class MorphoMlException(
     message: String,
     public val line: Int,
     public val column: Int,
-) : MorphoParseException(message = "$message (line $line, column $column)")
+) : MorphoParseException(
+    com.morpho.core.error.MorphoException.Code.PARSE_SYNTAX,
+    message,
+    null,
+    com.morpho.core.error.ErrorContext(source = "MorphoML", line = line, column = column),
+)
 
 /**
  * Parser for MorphoML, Morpho's own layout language (see docs/LANGUAGE.md).

@@ -126,7 +126,7 @@ public object AndroidXmlImporter {
             import(xml, typed)
             emptyList()
         } catch (e: com.morpho.core.error.MorphoParseException) {
-            val message = e.message ?: "invalid layout XML"
+            val message = e.reason
             when {
                 message.startsWith("Invalid layout XML:\n") ->
                     message.substringAfter('\n').lineSequence().filter { it.isNotBlank() }.toList()
@@ -148,7 +148,13 @@ public object AndroidXmlImporter {
         msg: String,
         s: String,
         pos: Int,
-    ): Nothing = throw com.morpho.core.error.MorphoParseException(message = "Invalid layout XML: $msg (line ${lineOf(s, pos)})")
+    ): Nothing =
+        throw com.morpho.core.error.MorphoParseException(
+            com.morpho.core.error.MorphoException.Code.XML_INVALID,
+            "Invalid layout XML: $msg",
+            null,
+            com.morpho.core.error.ErrorContext(source = "Android XML", line = lineOf(s, pos)),
+        )
 
     private fun lineOf(
         s: String,
@@ -353,10 +359,10 @@ public object AndroidXmlImporter {
         }
         if (stack.isNotEmpty()) fail("unclosed element <${stack[stack.size - 1].tag}>", s, n)
         if (problems.isNotEmpty()) {
-            throw com.morpho.core.error.MorphoParseException(message = "Invalid layout XML:\n" + problems.take(MAX_PROBLEMS).joinToString("\n"))
+            throw com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.XML_INVALID, "Invalid layout XML:\n" + problems.take(MAX_PROBLEMS).joinToString("\n"))
         }
         return Result(
-            root ?: throw com.morpho.core.error.MorphoParseException(message = "Layout XML has no root element"),
+            root ?: throw com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.PARSE_MISSING_FIELD, "Layout XML has no root element", null, com.morpho.core.error.ErrorContext(source = "Android XML", expected = "one root element", actual = "none")),
             warnings,
             if (typed) emptyList() else inferred.toList(),
         )

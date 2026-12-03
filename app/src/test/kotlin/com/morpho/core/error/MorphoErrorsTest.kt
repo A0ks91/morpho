@@ -11,7 +11,7 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class MorphoErrorsTest {
     @Test fun everyLibraryExceptionIsAMorphoExceptionWithItsCode() {
-        assertEquals(MorphoException.Code.PARSE, com.morpho.core.parser.MorphoMlException("bad", 1, 2).code)
+        assertEquals(MorphoException.Code.PARSE_SYNTAX, com.morpho.core.parser.MorphoMlException("bad", 1, 2).code)
         assertEquals(MorphoException.Code.BINARY_FORMAT, com.morpho.core.parser.MorphoBinaryException("bad").code)
         assertEquals(MorphoException.Code.PATCH, com.morpho.core.patch.PatchException("bad").code)
         assertEquals(MorphoException.Code.INFLATE, com.morpho.api.InflateException("bad").code)
@@ -58,7 +58,7 @@ class MorphoErrorsTest {
             )
             fail("bad module name must throw")
         } catch (e: MorphoModuleException) {
-            assertEquals(MorphoException.Code.MODULE_LOAD, e.code)
+            assertEquals(MorphoException.Code.MODULE_NAME, e.code)
         }
     }
 

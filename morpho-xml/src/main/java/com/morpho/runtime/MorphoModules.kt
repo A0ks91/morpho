@@ -154,18 +154,18 @@ public object MorphoModules {
         expectedSha256: String,
         factory: ModuleClassLoaderFactory = dexClassLoaderFactory,
     ): LoadedModule {
-        if (!name.matches(NAME)) throw com.morpho.core.error.MorphoModuleException(message = "Module name must match [A-Za-z0-9_.-]+: $name")
+        if (!name.matches(NAME)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_NAME, "Module name is not allowed", null, com.morpho.core.error.ErrorContext(module = name, expected = "[A-Za-z0-9_.-]+", actual = name))
         val app = context.applicationContext
         val expected = expectedSha256.trim().lowercase()
         // The hash becomes part of a file name, so anything but 64 hex digits is refused up front.
-        if (!(expected.length == 64 && expected.all { it in '0'..'9' || it in 'a'..'f' })) throw com.morpho.core.error.MorphoModuleException(message = "Pinned SHA-256 must be 64 hex digits")
+        if (!(expected.length == 64 && expected.all { it in '0'..'9' || it in 'a'..'f' })) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "Pinned SHA-256 is not valid", null, com.morpho.core.error.ErrorContext(module = name, expected = "64 hex digits", actual = "${expected.length} characters"))
 
         val dir = File(app.codeCacheDir, "morpho-modules").apply { mkdirs() }
         val copy = File(dir, "$name-$expected.${file.extension.ifEmpty { "jar" }}")
         // A copy from an earlier load is trusted only if it still hashes to the expected value.
         if (copy.exists() && !hashMatches(sha256(copy), expected)) {
             copy.setWritable(true)
-            if (!copy.delete()) throw com.morpho.core.error.MorphoModuleException(message = "Could not replace a stored module file that no longer matches its hash")
+            if (!copy.delete()) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_LOAD, "Could not replace a stored module file that no longer matches its hash", null, com.morpho.core.error.ErrorContext(module = name, source = copy.path, hint = "Check the app can delete files in its code cache."))
         }
         if (!copy.exists()) {
             // One pass: the bytes that are hashed are the bytes that are stored and later loaded.
@@ -173,16 +173,16 @@ public object MorphoModules {
             val copied = copyAndHash(file, tmp)
             if (!hashMatches(copied, expected)) {
                 tmp.delete()
-                throw com.morpho.core.error.MorphoModuleException(message = "Module file hash does not match the expected SHA-256")
+                throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "Module file hash does not match the expected SHA-256", null, com.morpho.core.error.ErrorContext(module = name, source = file.path, expected = expected, actual = copied.toString()))
             }
             tmp.setReadOnly()
-            if (!tmp.renameTo(copy)) throw com.morpho.core.error.MorphoModuleException(message = "Could not store module file")
+            if (!tmp.renameTo(copy)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_LOAD, "Could not store module file", null, com.morpho.core.error.ErrorContext(module = name, source = copy.path, hint = "Check the app can write to its code cache and has free space."))
         }
         val actual = expected
         val optimized = File(dir, "odex").apply { mkdirs() }
         val loader = factory.create(copy, optimized, MorphoModules::class.java.classLoader ?: ClassLoader.getSystemClassLoader())
         val instance = Class.forName(entryClass, true, loader).getDeclaredConstructor().newInstance()
-        val module = instance as? MorphoModule ?: throw com.morpho.core.error.MorphoModuleException(message = "$entryClass does not implement MorphoModule")
+        val module = instance as? MorphoModule ?: throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_BAD_ENTRY, "Entry class does not implement MorphoModule", null, com.morpho.core.error.ErrorContext(module = name, className = entryClass, expected = "a MorphoModule", actual = instance.javaClass.name))
 
         val old = modules[name]
         old?.scope?.dispose()
@@ -216,9 +216,9 @@ public object MorphoModules {
         verifier: ModuleVerifier,
         factory: ModuleClassLoaderFactory = dexClassLoaderFactory,
     ): LoadedModule {
-        if (!name.matches(NAME)) throw com.morpho.core.error.MorphoModuleException(message = "Module name must match [A-Za-z0-9_.-]+: $name")
+        if (!name.matches(NAME)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_NAME, "Module name is not allowed", null, com.morpho.core.error.ErrorContext(module = name, expected = "[A-Za-z0-9_.-]+", actual = name))
         val sha = sha256(file)
-        if (!verifier.verify(name, sha, signature)) throw com.morpho.core.error.MorphoSignatureException("Module signature is not valid: $name")
+        if (!verifier.verify(name, sha, signature)) throw com.morpho.core.error.MorphoSignatureException("Module signature is not valid", null, com.morpho.core.error.ErrorContext(module = name, source = file.path, expected = "signature matching SHA-256 $sha"))
         return load(context, name, file, entryClass, sha, factory)
     }
 
