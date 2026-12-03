@@ -2,9 +2,12 @@ package com.morpho.bench
 
 import com.morpho.core.parser.MorphoMlParser
 import com.morpho.core.patch.ViewOp
+import com.morpho.core.patch.ViewPatchBinary
 import com.morpho.core.patch.ViewPatcher
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.io.File
 
 /**
@@ -12,6 +15,7 @@ import java.io.File
  * 60-card layout tree, next to parsing the layout. Backs the docs claim that patching a tree costs
  * microseconds next to parsing it. Opt-in: MORPHO_BENCH=1. Writes app/build/viewpatch-benchmark.md.
  */
+@RunWith(RobolectricTestRunner::class) // org.json needs the android shadows
 class ViewPatchBenchmark {
     private val warmup = 50
     private val rounds = 31
@@ -57,5 +61,62 @@ class ViewPatchBenchmark {
         out.append("| view patch | parse + apply (a patched layout's render load) | %.1f |\n".format(measure { ViewPatcher.apply(MorphoMlParser().parse(src), ops) }))
         println(out)
         File("build/viewpatch-benchmark.md").writeText(out.toString())
+    }
+
+    /**
+     * The transport comparison: writing and reading a patch as MVP bytes against the JSON path.
+     * The JSON read number is a LOWER bound for that side: it stops at having the canonical ops
+     * text hashed, before the per-op JSONObject walk the real JSON path still needs to build ops,
+     * while the MVP number ends with the finished ops in hand.
+     */
+    @Test fun transportComparison() {
+        assumeTrue(System.getenv("MORPHO_BENCH") == "1")
+        // A patch the size of a real screen edit: set text/color/size on 40 views, remove 5, replace 1.
+        val ops = ArrayList<ViewOp>()
+        for (c in 0 until 40) {
+            ops.add(ViewOp.Set("id:t${c}_2", attrs = mapOf("text" to "Changed $c", "textColor" to "#FF5722", "textSize" to 16), layoutParams = mapOf("layout_height" to "wrap_content")))
+        }
+        for (c in 0 until 5) ops.add(ViewOp.Remove("id:b$c"))
+        ops.add(ViewOp.Replace("id:t5_1", com.morpho.core.parser.LayoutNode(type = "Button", id = "t5_1", attributes = mapOf("text" to "Swapped"))))
+
+        // The JSON form, exactly as a manifest carries it.
+        val arr = org.json.JSONArray()
+        for (op in ops) {
+            val o = org.json.JSONObject()
+            when (op) {
+                is ViewOp.Set -> {
+                    o.put("op", "set"); o.put("target", op.target)
+                    o.put("attrs", org.json.JSONObject(op.attrs)); o.put("layoutParams", org.json.JSONObject(op.layoutParams))
+                }
+                is ViewOp.Remove -> { o.put("op", "remove"); o.put("target", op.target) }
+                is ViewOp.Replace -> {
+                    o.put("op", "replace"); o.put("target", op.target)
+                    o.put("view", org.json.JSONObject().put("type", op.view.type).put("id", op.view.id).put("attributes", org.json.JSONObject(op.view.attributes)))
+                }
+            }
+            arr.put(o)
+        }
+        val jsonText = com.morpho.runtime.MorphoUpdate.canonicalJson(arr)
+        val mvpBytes = ViewPatchBinary.encode("home", ops)
+        check(ViewPatchBinary.decode(mvpBytes).second.size == ops.size)
+
+        val out = StringBuilder("| area | case | median us/op |\n|---|---|---|\n")
+        out.append("| view patch transport | patch: ${ops.size} ops (40 set, 5 remove, 1 replace) |\n")
+        out.append("| view patch transport | bytes on the wire: JSON ${jsonText.toByteArray().size} vs MVP ${mvpBytes.size} |\n")
+        out.append("| view patch transport | write JSON: build the canonical ops text | %.1f |\n".format(measure { com.morpho.runtime.MorphoUpdate.canonicalJson(org.json.JSONArray(jsonText)) }))
+        out.append("| view patch transport | write MVP: ViewPatchBinary.encode | %.1f |\n".format(measure { ViewPatchBinary.encode("home", ops) }))
+        out.append("| view patch transport | read JSON: parse + re-canonicalize + sha256 (lower bound, ops still unbuilt) | %.1f |\n".format(measure {
+            val text = com.morpho.runtime.MorphoUpdate.canonicalJson(org.json.JSONArray(jsonText))
+            java.security.MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
+        }))
+        out.append("| view patch transport | read MVP: ViewPatchBinary.decode + sha256 (finished ops) | %.1f |\n".format(measure {
+            val decoded = ViewPatchBinary.decode(mvpBytes)
+            java.security.MessageDigest.getInstance("SHA-256").digest(mvpBytes)
+            check(decoded.second.size == ops.size)
+        }))
+        val tree = MorphoMlParser().parse(layout(60))
+        out.append("| view patch transport | ViewPatcher.apply (identical for both) | %.1f |\n".format(measure { ViewPatcher.apply(tree, ops.take(3)) }))
+        println(out)
+        File("build/viewpatch-transport-benchmark.md").writeText(out.toString())
     }
 }

@@ -132,6 +132,19 @@ Bytes sent and end-to-end time are different numbers. Bytes were measured, not n
 
 Patching the parsed tree costs about 4% of parsing it, which is what HOT_UPDATE.md claims. Writes `app/build/viewpatch-benchmark.md`.
 
+### View patch transport: MVP binary against JSON (`ViewPatchBenchmark.transportComparison`)
+
+46 ops (40 set, 5 remove, 1 replace), median us/op. The JSON read row is a lower bound for its side: it stops once the canonical ops text is hashed, before the per-op walk that still has to build the ops; the MVP row ends with the finished ops.
+
+| case | JSON | MVP |
+|---|---|---|
+| bytes on the wire | 6,131 | 3,553 |
+| write (canonical text / encode) | 158.9 | 37.6 |
+| read (parse+hash / decode+hash) | 174.0 | 22.5 |
+| ViewPatcher.apply (identical) | 9.2 | 9.2 |
+
+Writes `app/build/viewpatch-transport-benchmark.md`.
+
 ## Not measurable here (device only)
 - Real inflate and first-frame time on hardware (Robolectric does not draw or measure).
 - Frame timing and jank, Compose recomposition cost on a device. No Compose timing is claimed: the JVM cannot capture it reliably (pixel capture times out under Robolectric).
