@@ -1,0 +1,8 @@
+# Baseline profile rules for Morpho material: the Material adapter rows a layout touches when it names Material views.
+# These are hand-written rules (wildcards), not measured on a device. See docs/BASELINE_PROFILE.md.
+# The com/google/android/material entries name Morpho's own classes only, not the whole Material packages.
+HSPLcom/morpho/view/adapter/**;->**(**)**
+HSPLcom/morpho/view/widgets/**;->**(**)**
+Lcom/morpho/view/adapter/**;
+HSPLcom/google/android/material/tabs/MorphoTabLayout;->**(**)**
+HSPLcom/google/android/material/slider/BaseSliderRowsKt;->**(**)**

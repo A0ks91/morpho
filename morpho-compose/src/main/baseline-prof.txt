@@ -1,0 +1,4 @@
+# Baseline profile rules for Morpho compose: the spec map + render path every Compose screen takes.
+# These are hand-written rules (wildcards), not measured on a device. See docs/BASELINE_PROFILE.md.
+HSPLcom/morpho/compose/**;->**(**)**
+Lcom/morpho/compose/**;
