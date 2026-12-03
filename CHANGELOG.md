@@ -4,6 +4,8 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+- Renamed the Gradle plugin id from `com.morpho` to `io.github.A0ks91.morpho` and its published group from `com.morpho.gradle` to `io.github.A0ks91`, so it sits under the GitHub-tied namespace the Gradle Plugin Portal approves without domain proof. Apply it with `plugins { id("io.github.A0ks91.morpho") version "0.1.0" }`; JitPack module coordinates are unchanged.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

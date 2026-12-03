@@ -72,7 +72,7 @@ Every module is built and published by the JitPack route (`jitpack.yml` runs `pu
 | `morpho-extras` | Flexbox, SwipeRefreshLayout, ConstraintLayout, CoordinatorLayout, DrawerLayout, ViewPager2 and their layout params |
 | `morpho-update` | Optional. Hot updates: `MorphoUpdate`, `MorphoModules`, `ModuleManager`, module signing. Add it only if your app wants runtime code or patch updates |
 | `morpho-ksp-processor` | KSP processor: generates view adapters and precompiled blueprints from `@MorphoAttr` and your layouts (use with `ksp(...)`) |
-| `morpho-gradle-plugin` | Gradle plugin `com.morpho`: builds the resource table from `res/values` |
+| `morpho-gradle-plugin` | Gradle plugin `io.github.A0ks91.morpho`: builds the resource table from `res/values` |
 
 KSP processor and Gradle plugin (only if you use them):
 
@@ -80,7 +80,7 @@ KSP processor and Gradle plugin (only if you use them):
 // app/build.gradle.kts
 plugins {
     id("com.google.devtools.ksp")
-    id("com.morpho") version "0.1.0"
+    id("io.github.A0ks91.morpho") version "0.1.0"
 }
 dependencies { ksp("com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0") }
 ```
@@ -90,7 +90,7 @@ dependencies { ksp("com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0") }
 dependencies { ksp 'com.github.A0ks91.morpho:morpho-ksp-processor:v0.1.0' }
 ```
 
-The `com.morpho` plugin is build-time only: it generates the Morpho resource table from `res/values` while the build runs and adds nothing at runtime. The `plugins { id("com.morpho") version "..." }` form above resolves from the Gradle Plugin Portal once the first Portal release is published. Until then, apply the same plugin from JitPack by mapping the plugin id in settings:
+The plugin is build-time only: it generates the Morpho resource table from `res/values` while the build runs and adds nothing at runtime. The `plugins { id("io.github.A0ks91.morpho") version "..." }` form above resolves from the Gradle Plugin Portal once the first Portal release is published. Until then, apply the same plugin from JitPack by mapping the plugin id in settings:
 
 ```kotlin
 // settings.gradle.kts: JitPack does not serve plugin markers, so map the plugin id to its module
@@ -101,7 +101,7 @@ pluginManagement {
     }
     resolutionStrategy {
         eachPlugin {
-            if (requested.id.id == "com.morpho") useModule("com.github.A0ks91.morpho:morpho-gradle-plugin:v0.1.0")
+            if (requested.id.id == "io.github.A0ks91.morpho") useModule("com.github.A0ks91.morpho:morpho-gradle-plugin:v0.1.0")
         }
     }
 }

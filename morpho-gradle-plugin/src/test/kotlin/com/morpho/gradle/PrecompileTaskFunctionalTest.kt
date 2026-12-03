@@ -22,7 +22,7 @@ class PrecompileTaskFunctionalTest {
     private fun project(files: String, bad: Boolean = false): File {
         val dir = tmp.newFolder()
         File(dir, "settings.gradle").writeText("rootProject.name = 'fx'")
-        File(dir, "build.gradle").writeText("plugins { id 'com.morpho' }\nmorpho { precompileFiles = [$files] }\n")
+        File(dir, "build.gradle").writeText("plugins { id 'io.github.A0ks91.morpho' }\nmorpho { precompileFiles = [$files] }\n")
         File(dir, "layouts").mkdirs()
         File(dir, "layouts/a.json").writeText(json)
         File(dir, "layouts/b.mml").writeText(ml)
@@ -43,7 +43,7 @@ class PrecompileTaskFunctionalTest {
     @Test fun anEmptyListConvertsEveryLayoutInTheConventionalFolders() {
         val dir = tmp.newFolder()
         File(dir, "settings.gradle").writeText("rootProject.name = 'fx'")
-        File(dir, "build.gradle").writeText("plugins { id 'com.morpho' }\nmorpho { }\n")
+        File(dir, "build.gradle").writeText("plugins { id 'io.github.A0ks91.morpho' }\nmorpho { }\n")
         File(dir, "src/main/assets/nested").mkdirs()
         File(dir, "src/main/assets/screen.json").writeText(json)
         File(dir, "src/main/assets/nested/part.mml").writeText(ml)
@@ -57,7 +57,7 @@ class PrecompileTaskFunctionalTest {
     @Test fun aDiscoveredLayoutThatDoesNotConvertIsAWarningNotAFailure() {
         val dir = tmp.newFolder()
         File(dir, "settings.gradle").writeText("rootProject.name = 'fx'")
-        File(dir, "build.gradle").writeText("plugins { id 'com.morpho' }\nmorpho { }\n")
+        File(dir, "build.gradle").writeText("plugins { id 'io.github.A0ks91.morpho' }\nmorpho { }\n")
         File(dir, "src/main/assets").mkdirs()
         File(dir, "src/main/assets/good.json").writeText(json)
         File(dir, "src/main/assets/bad.json").writeText("""{"root":""")
