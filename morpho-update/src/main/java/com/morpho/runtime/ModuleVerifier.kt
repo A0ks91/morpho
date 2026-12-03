@@ -75,6 +75,21 @@ public class SignatureModuleVerifier
                 false
             }
 
+        /** Verifies a layout-patch clear signature: [signedLayoutPatchClearText] bound to the layout name. */
+        public fun verifyLayoutPatchClear(
+            layout: String,
+            signature: ByteArray,
+        ): Boolean =
+            try {
+                Signature.getInstance(algorithm).run {
+                    initVerify(publicKey)
+                    update(signedLayoutPatchClearText(layout))
+                    verify(signature)
+                }
+            } catch (e: java.security.GeneralSecurityException) {
+                false
+            }
+
         public companion object {
             /**
              * The exact bytes signed for a manifest `layoutPatches` entry:
@@ -85,6 +100,14 @@ public class SignatureModuleVerifier
                 layout: String,
                 sha256: String,
             ): ByteArray = "morpho-update-layoutpatch:v1:$layout:${sha256.trim().lowercase()}".toByteArray(Charsets.UTF_8)
+
+            /**
+             * The exact bytes signed for a `layoutPatches` clear entry:
+             * `morpho-update-layoutpatch-clear:v1:<layout>`. A different prefix from
+             * [signedLayoutPatchText], so a patch signature can never be replayed as a retraction.
+             */
+            public fun signedLayoutPatchClearText(layout: String): ByteArray =
+                "morpho-update-layoutpatch-clear:v1:$layout".toByteArray(Charsets.UTF_8)
 
             /**
              * The exact bytes signed for an update manifest entry:

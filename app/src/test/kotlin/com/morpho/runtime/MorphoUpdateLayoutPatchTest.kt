@@ -173,4 +173,87 @@ class MorphoUpdateLayoutPatchTest {
         assertEquals("Keep", (root.getChildAt(1) as android.widget.TextView).text)
         com.morpho.api.MorphoEngine().clearCache()
     }
+
+    /** Builds a manifest carrying one layoutPatches clear entry. */
+    private fun clearManifest(
+        version: Long,
+        layout: String,
+        signed: Boolean,
+    ): String {
+        val sigLine =
+            if (signed) {
+                """, "signature": "${sign(SignatureModuleVerifier.signedLayoutPatchClearText(layout))}""""
+            } else {
+                ""
+            }
+        return """{"version": $version, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "$layout", "clear": true$sigLine}]}"""
+    }
+
+    @Test fun clearEntryRetractsAStoredPatch() {
+        updater(patchManifest(1, "home", setOps, signed = false))
+        MorphoUpdate.checkNow(ctx)
+        assertNotNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        updater(clearManifest(2, "home", signed = false))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        val lp = r.layoutPatches.single()
+        assertTrue(lp.cleared)
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.json").exists())
+    }
+
+    @Test fun clearEntryWithoutAStoredPatchIsHarmless() {
+        updater(clearManifest(1, "ghost", signed = false))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        assertTrue(r.layoutPatches.single().cleared)
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("ghost"))
+    }
+
+    @Test fun signedClearVerifies() {
+        updater(patchManifest(1, "home", setOps, signed = true), key = pair.public)
+        MorphoUpdate.checkNow(ctx)
+        updater(clearManifest(2, "home", signed = true), key = pair.public)
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+    }
+
+    @Test fun unsignedClearIsRefusedWhenAKeyIsSet() {
+        updater(patchManifest(1, "home", setOps, signed = true), key = pair.public)
+        MorphoUpdate.checkNow(ctx)
+        updater(clearManifest(2, "home", signed = false), key = pair.public)
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.SIGNATURE_INVALID, r.status)
+        assertNotNull(com.morpho.core.inflate.ViewPatches.patch("home")) // the patch survives the refused clear
+    }
+
+    @Test fun aPatchSignatureCannotBeReplayedAsAClear() {
+        // A signature valid for a patch entry signs different bytes than a clear, so it must not pass as one.
+        val canonical = canonicalOf(setOps)
+        val replayed = sign(SignatureModuleVerifier.signedLayoutPatchText("home", sha(canonical)))
+        val manifest = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "home", "clear": true, "signature": "$replayed"}]}"""
+        updater(manifest, key = pair.public)
+        assertEquals(MorphoUpdate.Status.SIGNATURE_INVALID, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    @Test fun clearThenPatchInOneManifestEndsPatched() {
+        updater(patchManifest(1, "home", """[{"op":"remove","target":"id:legacy"}]""", signed = false))
+        MorphoUpdate.checkNow(ctx)
+        val hash = sha(canonicalOf(setOps))
+        val manifest = """{"version": 2, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "home", "clear": true}, {"layout": "home", "ops": $setOps, "sha256": "$hash"}]}"""
+        updater(manifest)
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        val ops = com.morpho.core.inflate.ViewPatches.patch("home")!!
+        assertTrue(ops.single() is com.morpho.core.patch.ViewOp.Set)
+        // And the stored file is the new patch, so a cold start restores it, not the old one.
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(1, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertTrue(com.morpho.core.inflate.ViewPatches.patch("home")!!.single() is com.morpho.core.patch.ViewOp.Set)
+    }
+
+    @Test fun anEntryThatIsBothClearAndPatchIsRejected() {
+        val manifest = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "home", "clear": true, "ops": []}]}"""
+        updater(manifest)
+        assertEquals(MorphoUpdate.Status.CHECK_FAILED, MorphoUpdate.checkNow(ctx).status)
+    }
 }

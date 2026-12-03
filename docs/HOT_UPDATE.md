@@ -86,7 +86,7 @@ MorphoUpdate.checkAsync(context) { report ->
 
 ## View patches (change or remove existing views)
 
-A manifest can also carry `layoutPatches`: view-level edits to layouts the app already ships, no new layout file and no code involved (Play-safe). Each entry names a layout by its update identity (the cache key you inflate with, or its LayoutSources/include name) and a list of ops:
+A manifest can also carry `layoutPatches`: view-level edits to layouts the app already ships, no new layout file and no code involved (Play-safe). Each entry names a layout by its update identity and a list of ops. A layout's update identity is the first of these that has a registered patch: the cache key you inflate with, its LayoutSources/include name, or the layout document's own top-level `"name"` (`{"name": "home", "root": {...}}`) — a self-named layout is patched however it is inflated, cache key or not, in XML views and in Compose:
 
 ```json
 "layoutPatches": [{
@@ -98,6 +98,10 @@ A manifest can also carry `layoutPatches`: view-level edits to layouts the app a
   ],
   "sha256": "<sha256 of the canonical ops JSON>",
   "signature": "<base64>"
+}, {
+  "layout": "onboarding",
+  "clear": true,
+  "signature": "<base64>"
 }]
 ```
 
@@ -107,6 +111,8 @@ A manifest can also carry `layoutPatches`: view-level edits to layouts the app a
 - One patch covers both renderers: ops apply to the parsed tree, so the XML view path and the Compose paths (`MorphoNative(json, ..., layoutName = "home")`) render the same change.
 - `sha256` covers the canonical ops JSON: object keys sorted, array order kept, no whitespace (`MorphoUpdate.canonicalJson` is the exact rule, public for your build tooling). It is always checked, signed or not. `signature` is required when `Config.publicKey` is set and covers `morpho-update-layoutpatch:v1:<layout>:<sha256>` (`SignatureModuleVerifier.signedLayoutPatchText`).
 - Applied patches persist: `MorphoUpdate.restoreLayoutPatches(context)` re-registers them at app start (call it in `Application.onCreate` next to `configure`), and a newer manifest's patch for the same layout replaces the old one. `MorphoUpdate.clearLayoutPatch(context, layout)` removes one. Results come back per layout in `UpdateReport.layoutPatches`.
+- Server-side rollback: an entry with `"clear": true` (and no `ops`) retracts the layout's stored patch, so the layout renders as shipped again — the view-patch counterpart of `"retract"` for modules. A clear carries no `sha256`; its signature covers `morpho-update-layoutpatch-clear:v1:<layout>` (`SignatureModuleVerifier.signedLayoutPatchClearText`), a different signed text from a patch, so a patch signature can never be replayed as a retraction. Entries apply in manifest order, so one manifest can clear a layout and re-patch it. The report's `LayoutPatchReport.cleared` marks them.
+- MRPH note: a self-named layout encodes as binary version 4 (older runtimes reject it cleanly); layouts without a `name` keep versions 2 and 3, so nothing already shipped changes.
 - Speed: a patched layout is re-parsed and patched once per render load; blueprint caches are generation-stamped so a new patch takes effect on the next inflate, and precompiled blueprints are skipped while a patch targets them. Patching a tree costs microseconds next to parsing it.
 
 ## Signing
