@@ -24,6 +24,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +42,8 @@ import com.morpho.ui.theme.MorphoTheme
 import java.io.File
 
 /** The formats the picker accepts; the library detects the format from the content, not the name. */
+private const val REVEAL_LIMIT_MS = 1500L
+
 private val ACCEPTED_EXTENSIONS = setOf("mml", "json", "mrph", "xml")
 
 class MainActivity : ComponentActivity() {
@@ -97,6 +100,15 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
 
     val container = remember { LinearLayout(context) }
 
+    // The page is laid out at once but kept invisible until the Morpho content is in, so the Compose controls and the
+    // Morpho views appear in the same frame instead of one after the other. With nothing to restore there is nothing
+    // to wait for. A time limit means a failed or slow inflate can never leave the page hidden.
+    var revealed by remember { mutableStateOf(!(saveLayouts && pickedName != null && savedFile.exists())) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(REVEAL_LIMIT_MS)
+        revealed = true
+    }
+
     LaunchedEffect(layoutBytes) {
         container.removeAllViews()
         val bytes = layoutBytes ?: return@LaunchedEffect
@@ -105,7 +117,12 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
             bytes = bytes,
             // Keyed by the content: one fixed key made a second, different file show the first one again.
             cacheKey = "demo-" + bytes.contentHashCode(),
-            onError = { status = "Could not render $pickedName: ${it.message}" },
+            onError = {
+                status = "Could not render $pickedName: ${it.message}"
+                revealed = true
+            },
+            // One frame later, so the new views are measured before the page is shown.
+            onComplete = { container.post { revealed = true } },
         )
     }
 
@@ -130,7 +147,7 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
         }
     }
 
-    Column(modifier = modifier.padding(16.dp)) {
+    Column(modifier = modifier.padding(16.dp).graphicsLayer { alpha = if (revealed) 1f else 0f }) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Pick layout file") }
             Spacer(Modifier.width(16.dp))
