@@ -66,7 +66,9 @@ internal fun RenderStyled(
     var sm = modifier
     // Alpha must come first: a modifier only affects what is drawn after it in the chain.
     if (st.alpha != 1f || st.visibility == NativeSpec.Visibility.INVISIBLE) {
-        sm = sm.alpha(if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha)
+        val av = if (st.visibility == NativeSpec.Visibility.INVISIBLE) 0f else st.alpha
+        // layerType none keeps Android's per-draw-call alpha (no offscreen buffer, so overlapping children darken); the default composites the group.
+        sm = if (st.layerType == "none") sm.graphicsLayer(alpha = av, compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha) else sm.alpha(av)
     }
     when (st.accessibility) {
         "no" -> sm = sm.semantics { hideFromAccessibility() }
@@ -75,6 +77,8 @@ internal fun RenderStyled(
     if (st.keepScreenOn) sm = sm.keepScreenOn()
     // cacheLayer: the XML side draws the view into a RenderNode hardware layer; Compose's offscreen compositing strategy does the same caching.
     if (st.cacheLayer) sm = sm.graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+    // layerType hardware/software draws the view and its children into one offscreen buffer (Compose has no CPU rasterizer, so software renders like hardware).
+    if (!st.cacheLayer && (st.layerType == "hardware" || st.layerType == "software")) sm = sm.graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
     if (st.tag.isNotEmpty()) sm = sm.testTag(st.tag)
     if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
     if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)

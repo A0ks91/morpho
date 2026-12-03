@@ -1203,6 +1203,13 @@ public sealed interface NativeSpec {
         val keepScreenOn: Boolean = false,
         /** `cacheLayer` true: the view draws into an offscreen layer reused until its content changes (the XML side's RenderNode fast path). */
         val cacheLayer: Boolean = false,
+        /**
+         * `layerType` (none, software, hardware): hardware and software composite the view and its children into one
+         * offscreen buffer, so alpha and transforms apply to the group (overlap regions keep the top child's colour);
+         * none modulates each draw call on its own, so overlapping children darken where they cross under an alpha.
+         * Compose has no CPU rasterizer, so software renders like hardware; empty keeps the Compose default.
+         */
+        val layerType: String = "",
         /** `soundEffectsEnabled` false: the view plays no click sound; handled per-node by flipping the host view flag during the press. */
         val soundEffects: Boolean = true,
         /** `hapticFeedbackEnabled` false: no haptic feedback on click or long press; same per-node handling as [soundEffects]. */

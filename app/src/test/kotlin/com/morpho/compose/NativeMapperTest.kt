@@ -312,6 +312,16 @@ class NativeMapperTest {
         assertFalse(plain is NativeSpec.Styled && plain.style.cacheLayer)
     }
 
+    @Test fun layerTypeIsMapped() {
+        // The per-call alpha of none is a hardware-render-path behaviour: the software test canvas replays a RenderNode's
+        // alpha as a group, so only the mapping is asserted here (hardware/software compositing is pixel-tested).
+        assertEquals("none", (map("{\"type\":\"FrameLayout\",\"attributes\":{\"layerType\":\"none\",\"alpha\":\"0.5\"}}") as NativeSpec.Styled).style.layerType)
+        assertEquals("hardware", (map("{\"type\":\"FrameLayout\",\"attributes\":{\"layerType\":\"hardware\"}}") as NativeSpec.Styled).style.layerType)
+        assertEquals("software", (map("{\"type\":\"FrameLayout\",\"attributes\":{\"layerType\":\"software\"}}") as NativeSpec.Styled).style.layerType)
+        val bogus = map("{\"type\":\"FrameLayout\",\"attributes\":{\"layerType\":\"quantum\"}}")
+        assertFalse(bogus is NativeSpec.Styled && bogus.style.layerType.isNotEmpty())
+    }
+
     @Test fun sliderCenteredIsMappedAndDefaultsToTheMidpoint() {
         val s = map("{\"type\":\"Slider\",\"attributes\":{\"valueFrom\":0,\"valueTo\":100,\"centered\":\"true\"}}") as NativeSpec.Slider
         assertTrue(s.look.centered)

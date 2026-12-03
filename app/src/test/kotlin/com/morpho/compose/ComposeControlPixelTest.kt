@@ -543,4 +543,27 @@ class ComposeControlPixelTest {
         show("""{"type":"MaterialCardView","attributes":{"cardBackgroundColor":"@color/morpho_test_red"},"layoutParams":{"width":"100dp","height":"100dp"},"children":[{"type":"Space","layoutParams":{"width":"100dp","height":"100dp"}}]}""")
         assertEquals(AColor.RED, bitmap().getPixel(50, 50))
     }
+
+    private fun overlapScene(layerType: String): Bitmap {
+        // Two 60x60 boxes, the blue one pushed 40dp right and down: they cross in the 20x20 square around (50, 50).
+        val lt = if (layerType.isEmpty()) "" else ",\"layerType\":\"$layerType\""
+        show("""{"type":"FrameLayout","attributes":{"background":"#FFFFFF"},"layoutParams":{"width":"100dp","height":"100dp"},
+            "children":[{"type":"FrameLayout","attributes":{"alpha":"0.5"$lt},"layoutParams":{"width":"100dp","height":"100dp"},
+            "children":[
+                {"type":"FrameLayout","attributes":{"background":"#FF0000"},"layoutParams":{"width":"60dp","height":"60dp"}},
+                {"type":"FrameLayout","attributes":{"background":"#0000FF"},"layoutParams":{"width":"60dp","height":"60dp","marginStart":"40dp","marginTop":"40dp"}}]}]}""")
+        return bitmap()
+    }
+
+    @Test fun layerTypeHardwareCompositesTheChildrenBeforeTheAlpha() {
+        // One offscreen buffer: the overlap composites to opaque blue first, so the 0.5 alpha leaves it light blue.
+        val p = overlapScene("hardware").getPixel(50, 50)
+        assertTrue("overlap stays the top colour under group alpha: " + Integer.toHexString(p), AColor.green(p) in 110..150 && AColor.blue(p) > 240)
+    }
+
+    @Test fun layerTypeSoftwareRendersLikeHardware() {
+        // Compose has no CPU rasterizer: software composites into a buffer exactly like hardware.
+        val p = overlapScene("software").getPixel(50, 50)
+        assertTrue("software matches hardware: " + Integer.toHexString(p), AColor.green(p) in 110..150 && AColor.blue(p) > 240)
+    }
 }

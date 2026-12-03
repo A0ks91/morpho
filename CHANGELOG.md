@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- layerType none, software and hardware choose how a view composites under an alpha: per draw call or as one group; software renders like hardware (Compose has no CPU rasterizer).
 - MaterialButtonGroup: `overflowMode` 1 (menu) moves the buttons that do not fit behind a trailing three-dot overflow button and opens a menu of their labels, running the hidden button's action when a label is tapped; the fit rule is the vendor's maybeUpdateOverflowMenu, and the hidden buttons are left out of the tree instead of drawn under the edge
 - MaterialButtonGroup: `overflowMode` 2 (wrap) flows the buttons that do not fit onto the next row instead of running them off the edge, like the vendor's maybeWrapButtons; the vendor throws on a vertical group, so a vertical group keeps its column, and mode 1 (menu) still draws a plain row
 - WebView: inline `html` loads against a base url, so relative links and images inside the markup resolve: the new `baseUrl` attribute wins, else the `url` when the layout carries both, else no base (the old `loadDataWithBaseURL(null, ...)`); a changed base reloads the page and a base that is not an allowed url is ignored. The base is also the url the markup is loaded as, so it takes that origin - with `javaScriptEnabled` on its scripts run as that origin, which is why JavaScript stays off unless the layout asks for it
