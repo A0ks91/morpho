@@ -181,6 +181,21 @@ internal fun RenderStyled(
             }.focusRequester(req).focusable()
     }
     if (st.blockDescendantFocus) sm = sm.focusProperties { canFocus = false }
+    if (!st.splitMotionEvents) {
+        // splitMotionEvents=false: touches are not split between children. The initial pass reaches the container
+        // before any child, so consuming every down that follows an already-live finger keeps later fingers inert.
+        sm =
+            sm.pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val ev = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        if (ev.changes.any { it.pressed && it.previousPressed }) {
+                            ev.changes.forEach { c -> if (c.pressed && !c.previousPressed) c.consume() }
+                        }
+                    }
+                }
+            }
+    }
     if (st.focusableInTouchMode && st.focusable) {
         // Compose does not move focus on a tap; Android's focusableInTouchMode does.
         val fr = remember { androidx.compose.ui.focus.FocusRequester() }

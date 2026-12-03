@@ -1226,6 +1226,8 @@ public sealed interface NativeSpec {
         val focusableInTouchMode: Boolean = false,
         /** `descendantFocusability=blocksDescendants`: nothing inside this view can take focus. */
         val blockDescendantFocus: Boolean = false,
+        /** `splitMotionEvents` false (a container): touches are not split between children, so only the first finger down is live; later fingers do nothing until every finger lifts, like Android's unsplit motion events. Default true. */
+        val splitMotionEvents: Boolean = true,
         /** `clickable` true: the view takes taps, and runs [clickAction] (the `onClick` action) when there is one. */
         val clickable: Boolean = false,
         /** `longClickable` true with no `onLongClick`: the view consumes long presses (and the touches behind them) so a parent's long click does not fire, like Android. With an `onLongClick` the listener wins, like Android. */

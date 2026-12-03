@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- splitMotionEvents=false keeps later fingers inert: touches are not split between children, so only the first finger down presses anything until every finger lifts.
 - layerType none, software and hardware choose how a view composites under an alpha: per draw call or as one group; software renders like hardware (Compose has no CPU rasterizer).
 - MaterialButtonGroup: `overflowMode` 1 (menu) moves the buttons that do not fit behind a trailing three-dot overflow button and opens a menu of their labels, running the hidden button's action when a label is tapped; the fit rule is the vendor's maybeUpdateOverflowMenu, and the hidden buttons are left out of the tree instead of drawn under the edge
 - MaterialButtonGroup: `overflowMode` 2 (wrap) flows the buttons that do not fit onto the next row instead of running them off the edge, like the vendor's maybeWrapButtons; the vendor throws on a vertical group, so a vertical group keeps its column, and mode 1 (menu) still draws a plain row

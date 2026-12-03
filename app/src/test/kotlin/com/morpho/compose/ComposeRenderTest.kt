@@ -749,6 +749,32 @@ class ComposeRenderTest {
 
     @Test fun blocksDescendantsKeepsFocusOutOfTheChildren() { assertFalse(tapFocusable(true)) }
 
+    private fun twoFingerClicks(split: Boolean): List<String> {
+        // Two 150dp-wide buttons side by side; finger 0 lands on the left one, then finger 1 on the right one.
+        val clicks = mutableListOf<String>()
+        val attr = if (split) "" else ",\"splitMotionEvents\":\"false\""
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"LinearLayout","attributes":{"orientation":"horizontal"$attr},"layoutParams":{"width":"300dp","height":"100dp"},
+            "children":[
+                {"type":"MaterialButton","attributes":{"text":"left"},"layoutParams":{"width":"150dp","height":"100dp"},"interaction":{"onClick":{"action":"left"}}},
+                {"type":"MaterialButton","attributes":{"text":"right"},"layoutParams":{"width":"150dp","height":"100dp"},"interaction":{"onClick":{"action":"right"}}}]}}""".byteInputStream())
+        rule.setContent { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(300.dp).testTag("root")) { MorphoNative(NativeMapper.map(node), Modifier) { clicks += it } } }
+        rule.onNodeWithTag("root").performTouchInput {
+            down(0, androidx.compose.ui.geometry.Offset(75f, 50f))
+            down(1, androidx.compose.ui.geometry.Offset(225f, 50f))
+            up(1)
+            up(0)
+        }
+        return clicks
+    }
+
+    @Test fun splitMotionEventsLetsEachFingerPressItsOwnChild() {
+        assertEquals(setOf("left", "right"), twoFingerClicks(true).toSet())
+    }
+
+    @Test fun splitMotionEventsFalseKeepsLaterFingersInert() {
+        assertEquals(listOf("left"), twoFingerClicks(false))
+    }
+
     private fun afterFrameLeft(measureAll: Boolean): Float {
         val json = """{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"layoutParams":{"width":"match_parent","height":"wrap_content"},
             "children":[{"type":"FrameLayout","attributes":{"measureAllChildren":"$measureAll"},"layoutParams":{"width":"wrap_content","height":"wrap_content"},
