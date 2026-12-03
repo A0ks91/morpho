@@ -134,6 +134,10 @@ MorphoUpdate.rollback(context, "pricing")
 
 Each applied version records the previous one, and the previous file copy is kept. Rollback reloads the previous copy (downgrades allowed, hash still verified) and updates the record, so a second rollback walks further back when history exists. The bundled fallback is unchanged throughout: unload a module and everything it registered through its `ModuleScope` (adapters, actions, services) is removed, which puts the app back on whatever the app bundle provides.
 
+## Download progress
+
+`Config.onProgress` reports `(module, bytesRead, totalBytes)` once per buffer read while the built-in downloader streams a module file (module name set) or the manifest (null). `totalBytes` is -1 when the server does not send a length. The callback runs on the download thread, so hop to your UI thread there if you need to. A custom `fetch`/`manifestFetch` never fires it — that transport reports progress its own way.
+
 ## Conditional checks (ETag)
 
 Frequent checks cost almost nothing on the wire. The first manifest response's ETag is remembered; later checks send it as `If-None-Match`, and a server that answers `304 Not Modified` sends no body — Morpho reuses the cached manifest copy instead. A check that failed at the module stage also retries from that cached copy, so flaky networks don't re-download the manifest either. This works out of the box with the built-in downloader; with your own transport, use `Config.manifestFetch`, which receives the stored ETag and answers with `ManifestResponse(body, etag)` (null body = not modified). The older plain `Config.fetch` hook keeps its exact previous behavior and never sees ETags. Manifests over 256 KB are never cached, just re-downloaded.

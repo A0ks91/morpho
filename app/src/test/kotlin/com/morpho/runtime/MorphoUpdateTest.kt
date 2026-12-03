@@ -198,6 +198,44 @@ class MorphoUpdateTest {
         assertEquals(2, MorphoUpdate.installed(ctx).single().version)
     }
 
+    @Test fun progressReportsDownloadBytes() {
+        val body = ByteArray(40 * 1024) { 'x'.code.toByte() }
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/m.jar") { ex ->
+            ex.sendResponseHeaders(200, body.size.toLong())
+            ex.responseBody.use { it.write(body) }
+        }
+        server.start()
+        try {
+            val url = "http://127.0.0.1:${server.address.port}/m.jar"
+            val hex = MessageDigest.getInstance("SHA-256").digest(body).joinToString("") { "%02x".format(it) }
+            val json = """{"version": 1, "channel": "stable", "modules": [{"name": "a", "version": 1, "entryClass": "$en", "sha256": "$hex", "url": "$url"}]}"""
+            val events = java.util.Collections.synchronizedList(mutableListOf<Triple<String?, Long, Long>>())
+            MorphoUpdate.configure(
+                MorphoUpdate.Config(
+                    endpoint = "endpoint",
+                    allowUnsigned = true,
+                    allowInsecureHttp = true,
+                    allowedHosts = setOf("127.0.0.1"),
+                    allowedEntryPackages = listOf("com.morpho"),
+                    manager = ModuleManager(same),
+                    manifestFetch = { _, _, _, _ -> MorphoUpdate.ManifestResponse(json.toByteArray(), null) },
+                    onProgress = { m, read, total -> events += Triple(m, read, total) },
+                ),
+            )
+            val r = MorphoUpdate.checkNow(ctx)
+            assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+            assertTrue(events.isNotEmpty())
+            // Reads grow monotonically up to the body size, all tagged with the module name.
+            assertEquals(events.map { it.second }, events.map { it.second }.sorted())
+            assertEquals(body.size.toLong(), events.last().second)
+            assertEquals(body.size.toLong(), events.last().third)
+            assertTrue(events.all { it.first == "a" })
+        } finally {
+            server.stop(0)
+        }
+    }
+
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
     @Test fun moduleDownloadsRunInParallel() {

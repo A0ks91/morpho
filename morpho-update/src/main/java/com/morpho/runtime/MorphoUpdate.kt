@@ -153,6 +153,13 @@ public object MorphoUpdate {
              * them back. 1 rolls back on the first restart after an unconfirmed update.
              */
             public val maxUnconfirmedLaunches: Int = 2,
+            /**
+             * Download progress from the built-in downloader: (module, bytes read so far, total bytes
+             * or -1 when the server does not say). The module name is set for module files and null
+             * for the manifest. Called on the download thread, once per buffer read. A custom
+             * [fetch]/[manifestFetch] never fires it; that transport reports progress its own way.
+             */
+            public val onProgress: ((module: String?, bytesRead: Long, totalBytes: Long) -> Unit)? = null,
         )
 
     /** What a [Config.manifestFetch] answers: the body, or null for "not modified", plus the ETag seen. */
@@ -574,7 +581,7 @@ public object MorphoUpdate {
         m: ModuleEntry,
     ): ModuleDownload =
         try {
-            ModuleDownload(download(app, cfg, m.url ?: m.patchUrl!!), null)
+            ModuleDownload(download(app, cfg, m.url ?: m.patchUrl!!, m.name), null)
         } catch (e: Exception) {
             ModuleDownload(null, "download failed: ${e.message ?: e.javaClass.simpleName}")
         }
@@ -776,10 +783,19 @@ public object MorphoUpdate {
         app: Context,
         cfg: Config,
         url: String,
+        module: String?,
     ): ByteArray {
         cfg.fetch?.let { return it(url, cfg.connectTimeoutMs, cfg.readTimeoutMs) }
         checkTransport(cfg, url)
-        return httpGet(url, cfg.connectTimeoutMs, cfg.readTimeoutMs, cfg.maxDownloadBytes, cfg.pinnedKeySha256)
+        val cb = cfg.onProgress
+        return httpGet(
+            url,
+            cfg.connectTimeoutMs,
+            cfg.readTimeoutMs,
+            cfg.maxDownloadBytes,
+            cfg.pinnedKeySha256,
+            if (cb == null) null else { read, total -> cb(module, read, total) },
+        )
     }
 
     /**
@@ -846,6 +862,8 @@ public object MorphoUpdate {
             if (c.contentLengthLong > cfg.maxDownloadBytes) {
                 throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "at most ${cfg.maxDownloadBytes} bytes", actual = "${c.contentLengthLong} bytes"))
             }
+            val cb = cfg.onProgress
+            val total = c.contentLengthLong
             val body =
                 c.inputStream.use { ins ->
                     val out = java.io.ByteArrayOutputStream()
@@ -857,6 +875,7 @@ public object MorphoUpdate {
                             throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "at most ${cfg.maxDownloadBytes} bytes", actual = "more than ${cfg.maxDownloadBytes} bytes"))
                         }
                         out.write(buf, 0, n)
+                        cb?.invoke(null, out.size().toLong(), total)
                     }
                     out.toByteArray()
                 }
@@ -902,6 +921,7 @@ public object MorphoUpdate {
         readTimeoutMs: Int,
         maxBytes: Long,
         pins: Set<String>,
+        progress: ((read: Long, total: Long) -> Unit)? = null,
     ): ByteArray {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = connectTimeoutMs
@@ -918,6 +938,7 @@ public object MorphoUpdate {
                 throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "${c.contentLengthLong} bytes"))
             }
             return c.inputStream.use { ins ->
+                val total = c.contentLengthLong
                 val out = java.io.ByteArrayOutputStream()
                 val buf = ByteArray(16 * 1024)
                 while (true) {
@@ -927,6 +948,7 @@ public object MorphoUpdate {
                         throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "more than $maxBytes bytes"))
                     }
                     out.write(buf, 0, n)
+                    progress?.invoke(out.size().toLong(), total)
                 }
                 out.toByteArray()
             }
