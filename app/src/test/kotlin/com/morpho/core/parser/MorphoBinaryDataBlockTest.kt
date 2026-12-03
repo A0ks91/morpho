@@ -32,4 +32,30 @@ class MorphoBinaryDataBlockTest {
         p.parse(MorphoBinary.encode(node, data).inputStream())
         assertEquals(data, p.getDataBlock())
     }
+
+    @Test fun documentNameRoundTrips() {
+        val named = LayoutNode(type = "LinearLayout", name = "home", children = listOf(LayoutNode(type = "TextView")))
+        val bytes = MorphoBinary.encode(named, null)
+        assertEquals(MorphoBinary.VERSION_WITH_NAME, bytes[4].toInt())
+        val (n, d) = MorphoBinary.decodeWithData(bytes)
+        assertEquals(named, n)
+        assertEquals("home", n.name)
+        assertNull(d) // a named layout without a data block reads as no data block
+    }
+
+    @Test fun documentNameAndDataBlockRoundTripTogether() {
+        val data = MoshiStreamingParser.DataBlock(listOf("com.example.Vm"), mapOf("count" to "int"))
+        val named = LayoutNode(type = "TextView", name = "home", attributes = mapOf("text" to "hi"))
+        val bytes = MorphoBinary.encode(named, data)
+        assertEquals(MorphoBinary.VERSION_WITH_NAME, bytes[4].toInt())
+        val (n, d) = MorphoBinary.decodeWithData(bytes)
+        assertEquals(named, n)
+        assertEquals(data, d)
+    }
+
+    @Test fun namedLayoutParsesThroughTheStreamingParser() {
+        val named = LayoutNode(type = "TextView", name = "home")
+        val n = MoshiStreamingParser().parse(MorphoBinary.encode(named, null).inputStream())
+        assertEquals("home", n.name)
+    }
 }

@@ -34,6 +34,23 @@ import java.lang.reflect.Method
     }
 
     private val getBindingTable: Method? by lazy { staticMethod("$PKG.PrecompiledBlueprints", "getBindingTable") }
+    private val getDocumentName: Method? by lazy { staticMethod("$PKG.PrecompiledBlueprints", "getDocumentName") }
+
+    /**
+     * The document `"name"` the precompiled layout [name] declared at build time, or null when it
+     * declared none (or the consumer's generated code predates document names). This is how a view
+     * patch registered under a layout's own `"name"` still finds a layout that is inflated by its
+     * precompiled cache key.
+     */
+    public fun precompiledDocumentName(name: String): String? {
+        val method = getDocumentName ?: return null
+        return try {
+            method.invoke(null, name) as? String
+        } catch (e: Exception) {
+            Log.w(TAG, "Precompiled document-name lookup failed for $name", e)
+            null
+        }
+    }
     private val getDataVariables: Method? by lazy { staticMethod("$PKG.PrecompiledBlueprints", "getDataVariables") }
     private val layouts = java.util.concurrent.ConcurrentHashMap<String, com.morpho.core.parser.CompiledLayout>()
 

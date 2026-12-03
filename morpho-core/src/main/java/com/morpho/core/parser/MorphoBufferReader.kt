@@ -45,7 +45,8 @@ import com.morpho.core.lifecycle.PersistenceMode
                             it[k] = str()
                         }
                     }
-                dataBlock = MoshiStreamingParser.DataBlock(imports, vars)
+                // Version 4 documents may carry an empty section (a name but no data block).
+                dataBlock = if (imports.isEmpty() && vars.isEmpty()) null else MoshiStreamingParser.DataBlock(imports, vars)
             }
             val root = node()
             if (p != b.size) throw bin("Trailing bytes after the root node", Code.BINARY_CORRUPT)
@@ -105,7 +106,8 @@ import com.morpho.core.lifecycle.PersistenceMode
             val persistence = if (f and MorphoBinary.F_PERSIST != 0) enumByte<PersistenceMode>() else PersistenceMode.TRANSIENT
             val focusable = if (f and MorphoBinary.F_FOCUSABLE != 0) b[p++].toInt() != 0 else null
             val touch = if (f and MorphoBinary.F_TOUCH != 0) enumByte<TouchMode>() else null
-            return LayoutNode(type, id, persistence, attrs, params, kids, interaction, access, focusable, touch, bindings)
+            val name = if (f and MorphoBinary.F_DOCNAME != 0) str() else null
+            return LayoutNode(type, id, persistence, attrs, params, kids, interaction, access, focusable, touch, bindings, name)
         } finally {
             depth--
         }

@@ -117,7 +117,7 @@ An unmarked argument goes to one of these places by its name:
 
 ## 4. JSON
 
-A document is an object with `root` (required), optional `version` (int) and `data` (object). Every node is an object. The schema is `docs/morpho-layout.schema.json`.
+A document is an object with `root` (required), optional `version` (int), optional `name` (string) and optional `data` (object). `name` is the layout's own update identity: a view patch registered under it (from a hot-update manifest) applies however the layout is inflated, cache key or not. Every node is an object. The schema is `docs/morpho-layout.schema.json`.
 
 | key | value |
 | --- | --- |
@@ -163,7 +163,7 @@ Accessibility: `contentDescription`, `nextFocusDown`, `nextFocusUp`, `nextFocusL
 "MRPH" | version (1 byte) | string table | root node
 ```
 
-Versions: 2 is a plain layout, 3 carries a data block (imports and variables) in front of the root. The reader accepts versions 1 to 8 in the header check.
+Versions: 2 is a plain layout, 3 carries a data block (imports and variables) in front of the root, 4 also carries document names (the flag `F_DOCNAME` below) and always includes the data section, empty when the layout has no data block. The reader accepts versions 1 to 8 in the header check.
 
 Integers are LEB128 varints (7 bits per byte, high bit set means more follow). Signed integers use zigzag first, so small negatives stay short. Float is 4 bytes and Double is 8 bytes, little endian.
 
@@ -186,6 +186,7 @@ Node flag bits:
 | `F_PERSIST` | 128 | one byte: 0 `PERSISTENT`, 1 `TRANSIENT` |
 | `F_FOCUSABLE` | 256 | one byte: 0 or 1 |
 | `F_TOUCH` | 512 | one byte: 0 `CONSUME`, 1 `PROPAGATE`, 2 `INTERCEPT` |
+| `F_DOCNAME` | 1024 | document name (string index), version 4 and up |
 
 Value tags (one byte before every value):
 

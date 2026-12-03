@@ -19,6 +19,13 @@ public data class LayoutNode(
     val focusable: Boolean? = null,
     val touchMode: TouchMode? = null,
     val bindings: Map<String, String>? = null,
+    /**
+     * The layout document's own update identity, from its top-level `"name"` (JSON layouts only).
+     * Only ever set on the root: it is how a layout names itself for view patches, so a layout
+     * inflated without a cache key or include name can still be patched (see
+     * `com.morpho.core.inflate.ViewPatches`). Null on nodes built by hand.
+     */
+    val name: String? = null,
 )
 
 public data class ActionBinding(

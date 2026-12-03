@@ -212,10 +212,12 @@ class MorphoProcessor(
         reader.isLenient = true
         var root: MorphoCodegen.LayoutNode? = null
         var variables: Map<String, String>? = null
+        var name: String? = null
         reader.beginObject()
         while (reader.hasNext()) {
             when (reader.nextName()) {
                 "root" -> root = readNode(reader)
+                "name" -> name = reader.nextString()
                 "data" -> {
                     val data = readMap(reader)
                     @Suppress("UNCHECKED_CAST")
@@ -226,7 +228,9 @@ class MorphoProcessor(
             }
         }
         reader.endObject()
-        return if (variables.isNullOrEmpty()) root else root?.copy(dataVariables = variables)
+        var out = if (variables.isNullOrEmpty()) root else root?.copy(dataVariables = variables)
+        if (name != null) out = out?.copy(name = name)
+        return out
     }
 
     private fun readNode(reader: JsonReader): MorphoCodegen.LayoutNode {

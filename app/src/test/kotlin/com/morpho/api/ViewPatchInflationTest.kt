@@ -1,6 +1,8 @@
 package com.morpho.api
 
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -36,6 +38,7 @@ class ViewPatchInflationTest {
     @After fun tearDown() {
         ViewPatches.clear()
         MorphoEngine().clearCache()
+        com.morpho.core.inflate.LayoutBinaryCache.clear()
     }
 
     private fun inflate(
@@ -107,6 +110,81 @@ class ViewPatchInflationTest {
         val root = inflate(MorphoEngine(), "vp7")
         assertEquals("Still works", (root.getChildAt(0) as TextView).text)
         assertEquals(3, root.childCount)
+    }
+
+    /** The same tree with a top-level "name": the layout names itself for patches. */
+    private val namedJson =
+        """{"name":"doc-home","version":1,"root":{"type":"LinearLayout","children":[""" +
+            """{"type":"TextView","id":"title","attributes":{"text":"Hello"}},""" +
+            """{"type":"TextView","id":"middle","attributes":{"text":"Mid"}},""" +
+            """{"type":"TextView","id":"footer","attributes":{"text":"Old"}}]}}"""
+
+    @Test fun documentNameGivesAKeylessInflationItsPatchIdentity() {
+        // No cache key anywhere: the document's own "name" is the patch identity.
+        ViewPatches.register("doc-home", listOf(ViewOp.Set("id:title", attrs = mapOf("text" to "Named"))))
+        val container = FrameLayout(context)
+        val root = MorphoEngine().inflateSync(container, namedJson.byteInputStream(), null).getOrThrow() as LinearLayout
+        assertEquals("Named", (root.getChildAt(0) as TextView).text)
+    }
+
+    @Test fun cacheKeyWithoutAPatchFallsBackToTheDocumentName() {
+        ViewPatches.register("doc-home", listOf(ViewOp.Remove("id:footer")))
+        val container = FrameLayout(context)
+        val root = MorphoEngine().inflateSync(container, namedJson.byteInputStream(), "unpatched-key").getOrThrow() as LinearLayout
+        assertEquals(2, root.childCount)
+    }
+
+    @Test fun cacheKeyPatchIsPreferredOverTheDocumentNamePatch() {
+        ViewPatches.register("doc-home", listOf(ViewOp.Remove("id:footer")))
+        ViewPatches.register("chosen", listOf(ViewOp.Set("id:title", attrs = mapOf("text" to "ByKey"))))
+        val container = FrameLayout(context)
+        val root = MorphoEngine().inflateSync(container, namedJson.byteInputStream(), "chosen").getOrThrow() as LinearLayout
+        assertEquals("ByKey", (root.getChildAt(0) as TextView).text)
+        assertEquals(3, root.childCount) // the doc-name patch did not run
+    }
+
+    @Test fun documentNameSurvivesTheBinaryLayoutCache() {
+        // The second inflate of the same bytes decodes the MRPH cache entry instead of parsing;
+        // the name must ride along or the patch would silently miss.
+        ViewPatches.register("doc-home", listOf(ViewOp.Set("id:title", attrs = mapOf("text" to "Cached"))))
+        val first = MorphoEngine().inflateSync(FrameLayout(context), namedJson.byteInputStream(), null).getOrThrow() as LinearLayout
+        assertEquals("Cached", (first.getChildAt(0) as TextView).text)
+        val second = MorphoEngine().inflateSync(FrameLayout(context), namedJson.byteInputStream(), null).getOrThrow() as LinearLayout
+        assertEquals("Cached", (second.getChildAt(0) as TextView).text)
+    }
+
+    @Test fun setOpChangesVisibilityAndLayoutParamsOnRealViews() {
+        ViewPatches.register(
+            "vp-attrs",
+            listOf(ViewOp.Set("id:middle", attrs = mapOf("visibility" to "gone"), layoutParams = mapOf("height" to "match_parent"))),
+        )
+        val root = inflate(MorphoEngine(), "vp-attrs")
+        val middle = root.getChildAt(1)
+        assertEquals(View.GONE, middle.visibility)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, middle.layoutParams.height)
+        assertEquals("Hello", (root.getChildAt(0) as TextView).text) // siblings untouched
+    }
+
+    @Test fun replaceInheritsTheReplacedViewsLayoutParamsOnRealViews() {
+        val lpJson =
+            """{"version":1,"root":{"type":"LinearLayout","children":[""" +
+                """{"type":"TextView","id":"title","attributes":{"text":"Hello"}},""" +
+                """{"type":"TextView","id":"middle","attributes":{"text":"Mid"},"layoutParams":{"height":"match_parent"}},""" +
+                """{"type":"TextView","id":"footer","attributes":{"text":"Old"}}]}}"""
+        ViewPatches.register(
+            "vp-lp",
+            listOf(
+                ViewOp.Replace(
+                    "id:middle",
+                    com.morpho.core.parser.LayoutNode(type = "Button", id = "middle", attributes = mapOf("text" to "Swapped")),
+                ),
+            ),
+        )
+        val container = FrameLayout(context)
+        val root = MorphoEngine().inflateSync(container, lpJson.byteInputStream(), "vp-lp").getOrThrow() as LinearLayout
+        val swapped = root.getChildAt(1) as android.widget.Button
+        assertEquals("Swapped", swapped.text)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, swapped.layoutParams.height)
     }
 
     @Test fun nullCacheKeyInflationIsUnaffected() {

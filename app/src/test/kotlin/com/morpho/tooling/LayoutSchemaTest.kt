@@ -39,6 +39,7 @@ class LayoutSchemaTest {
   "required": ["root"],
   "properties": {
     "version": { "type": "integer" },
+    "name": { "type": "string" },
     "data": { "type": "object" },
     "root": { "${'$'}ref": "#/definitions/node" }
   },

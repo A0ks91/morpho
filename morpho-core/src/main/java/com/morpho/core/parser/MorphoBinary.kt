@@ -4,21 +4,30 @@ import com.morpho.core.lifecycle.PersistenceMode
 import java.io.InputStream
 
 /**
- * MRPH, Morpho's compact binary layout format (version 2).
+ * MRPH, Morpho's compact binary layout format.
  *
  * ```
  * "MRPH" version(1 byte)
  * strings: count, then (byte length, UTF-8 bytes) each     -- every string once
+ * data section (version 3 and up; empty on version 4 without a data block)
  * node:    type, flags, then the parts the flags announce
  * ```
- * Integers are LEB128 varints (zigzag for signed values), so small numbers and
- * string indexes cost one byte. Decoding is one forward pass over a byte array.
+ * Version 2 is a plain layout, 3 adds the data block, 4 adds document names. Integers are
+ * LEB128 varints (zigzag for signed values), so small numbers and string indexes cost one
+ * byte. Decoding is one forward pass over a byte array.
  */
 public object MorphoBinary {
     public const val VERSION: Int = 2
 
     /** Version written when the document carries a data block (imports and variables). */
     public const val VERSION_WITH_DATA: Int = 3
+
+    /**
+     * Version written when any node carries a document name (a self-named layout). A version 4
+     * document always carries the data section (empty when the layout has no data block), so the
+     * reader finds everything by version alone.
+     */
+    public const val VERSION_WITH_NAME: Int = 4
     private val MAGIC = byteArrayOf('M'.code.toByte(), 'R'.code.toByte(), 'P'.code.toByte(), 'H'.code.toByte())
 
     /** True when [head] (at least 5 bytes) starts a MRPH document. */
@@ -64,6 +73,8 @@ public object MorphoBinary {
     @com.morpho.annot.MorphoInternalApi public const val F_FOCUSABLE: Int = 256
 
     @com.morpho.annot.MorphoInternalApi public const val F_TOUCH: Int = 512
+
+    @com.morpho.annot.MorphoInternalApi public const val F_DOCNAME: Int = 1024
 
     // Value tags
     @com.morpho.annot.MorphoInternalApi public const val T_INT: Int = 0
@@ -114,11 +125,14 @@ public class MorphoBufferWriter {
         strings.clear()
         stringBytes.clear()
         val withData = data != null && (data.imports.isNotEmpty() || data.variables.isNotEmpty())
-        if (withData) {
-            varint(data.imports.size)
-            for (i in data.imports) varint(str(i))
-            varint(data.variables.size)
-            for ((k, v) in data.variables) {
+        // A named document is version 4, which always carries the data section (empty when the
+        // layout has no data block): the reader finds it by version alone, before the nodes.
+        val hasName = named(root)
+        if (withData || hasName) {
+            varint(data?.imports?.size ?: 0)
+            for (i in data?.imports ?: emptyList()) varint(str(i))
+            varint(data?.variables?.size ?: 0)
+            for ((k, v) in data?.variables ?: emptyMap()) {
                 varint(str(k))
                 varint(str(v))
             }
@@ -128,7 +142,7 @@ public class MorphoBufferWriter {
         // Header and string table are written after the body so each string is stored once.
         len = 0
         for (b in MorphoBinary.MAGIC_BYTES) byte(b.toInt())
-        byte(if (withData) MorphoBinary.VERSION_WITH_DATA else MorphoBinary.VERSION)
+        byte(if (hasName) MorphoBinary.VERSION_WITH_NAME else if (withData) MorphoBinary.VERSION_WITH_DATA else MorphoBinary.VERSION)
         varint(stringBytes.size)
         for (b in stringBytes) {
             varint(b.size)
@@ -151,6 +165,7 @@ public class MorphoBufferWriter {
         if (n.persistence != PersistenceMode.TRANSIENT) f = f or MorphoBinary.F_PERSIST
         if (n.focusable != null) f = f or MorphoBinary.F_FOCUSABLE
         if (n.touchMode != null) f = f or MorphoBinary.F_TOUCH
+        if (n.name != null) f = f or MorphoBinary.F_DOCNAME
         varint(f)
         n.id?.let { varint(str(it)) }
         if (f and MorphoBinary.F_ATTRS != 0) map(n.attributes!!)
@@ -180,6 +195,15 @@ public class MorphoBufferWriter {
         if (f and MorphoBinary.F_PERSIST != 0) byte(n.persistence.ordinal)
         n.focusable?.let { byte(if (it) 1 else 0) }
         n.touchMode?.let { byte(it.ordinal) }
+        n.name?.let { varint(str(it)) }
+    }
+
+    /** True when [n] or any node under it carries a document name. */
+    private fun named(n: LayoutNode): Boolean {
+        if (n.name != null) return true
+        val kids = n.children ?: return false
+        for (k in kids) if (named(k)) return true
+        return false
     }
 
     private fun action(b: ActionBinding) {

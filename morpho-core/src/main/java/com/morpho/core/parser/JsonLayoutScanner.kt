@@ -32,6 +32,10 @@ import com.morpho.core.lifecycle.PersistenceMode
     public var dataBlock: MoshiStreamingParser.DataBlock? = null
         private set
 
+    /** The document's top-level `"name"`, when it declares one: the layout's self-chosen update identity. */
+    public var layoutName: String? = null
+        private set
+
     public fun parseDocument(): LayoutNode {
         var root: LayoutNode? = null
         expect('{')
@@ -39,6 +43,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             do {
                 when (readKey()) {
                     "version" -> skipValue()
+                    "name" -> layoutName = readValue() as? String ?: fail("'name' must be a string")
                     "data" -> dataBlock = readDataBlock()
                     "root" -> root = readNode()
                     else -> skipValue()
@@ -48,7 +53,8 @@ import com.morpho.core.lifecycle.PersistenceMode
         expect('}')
         ws()
         if (p < n) fail("Unexpected trailing content after the layout document")
-        return root ?: throw missing("root", "layout")
+        val r = root ?: throw missing("root", "layout")
+        return layoutName?.let { r.copy(name = it) } ?: r
     }
 
     private fun readDataBlock(): MoshiStreamingParser.DataBlock {

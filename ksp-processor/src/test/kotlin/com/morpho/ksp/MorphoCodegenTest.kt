@@ -165,6 +165,18 @@ class MorphoCodegenTest {
         assertTrue(src.contains("put(Attr.CLICKABLE, true)"))
     }
 
+    @Test
+    fun `document names are emitted for precompiled layouts`() {
+        val named = MorphoCodegen.LayoutNode(
+            type = "TextView", id = "t",
+            attributes = mapOf("text" to "hi"), layoutParams = null, children = null, name = "home"
+        )
+        val src = MorphoCodegen.precompiledBlueprintsSource(mapOf("home" to named, "plain" to loginNode()), emptySet())
+        assertTrue(src.contains("fun getDocumentName(name: String): String? = documentNames[name]"))
+        assertTrue(src.contains("\"home\" to \"home\""))
+        assertFalse(src.contains("\"plain\" to"))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `layout file names that are not identifiers are rejected`() {
         MorphoCodegen.precompiledBlueprintsSource(mapOf("../evil" to loginNode()), emptySet())

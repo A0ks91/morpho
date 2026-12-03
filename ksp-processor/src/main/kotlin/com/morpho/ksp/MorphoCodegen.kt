@@ -38,7 +38,9 @@ object MorphoCodegen {
         val bindings: Map<String, String>? = null,
         val touchMode: String? = null,
         /** `data.variables` of a root node: name to type, the defaults source for bindings. */
-        val dataVariables: Map<String, String>? = null
+        val dataVariables: Map<String, String>? = null,
+        /** The layout document's top-level `"name"` (root only): its update identity for view patches. */
+        val name: String? = null
     )
 
     private val IDENTIFIER = Regex("[A-Za-z_][A-Za-z0-9_]*")
@@ -234,6 +236,14 @@ object MorphoCodegen {
             appendLine()
             appendLine("    @JvmStatic")
             appendLine("    fun getDataVariables(name: String): Map<String, String>? = dataVariables[name]")
+            appendLine()
+            val docNames = layouts.mapNotNull { (k, v) -> v.name?.let { k to it } }
+            appendLine("    private val documentNames: Map<String, String> = mapOf(")
+            appendLine(docNames.joinToString(",\n") { (k, v) -> "        ${stringLiteral(k)} to ${stringLiteral(v)}" })
+            appendLine("    )")
+            appendLine()
+            appendLine("    @JvmStatic")
+            appendLine("    fun getDocumentName(name: String): String? = documentNames[name]")
             appendLine()
             appendLine("    @JvmStatic")
             appendLine("    fun getBlueprint(name: String): ViewBlueprint? = blueprints[name]")

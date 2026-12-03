@@ -6,8 +6,9 @@ import com.morpho.core.patch.ViewPatcher
 import com.morpho.core.parser.LayoutNode
 
 /**
- * The runtime registry of view-level layout patches, keyed by layout name (the same name used as the
- * cacheKey when inflating, or the include/LayoutSources name). The update client (morpho-update) fills
+ * The runtime registry of view-level layout patches, keyed by layout name: the cacheKey used when
+ * inflating, the include/LayoutSources name, or the layout document's own top-level `"name"`. The
+ * update client (morpho-update) fills
  * this from manifest `layoutPatches` entries; every render path (XML views and Compose) applies the
  * registered ops right after parsing, so a patched layout renders changed everywhere it appears.
  *
@@ -50,17 +51,28 @@ public object ViewPatches {
     /** The ops registered for [layout], or null. */
     public fun patch(layout: String): List<ViewOp>? = patches[layout]
 
-    /** Applies the patch registered for [layout] to [node]; returns [node] itself when there is none. */
+    /**
+     * Applies the patch registered for [layout] to [node]; returns [node] itself when there is none.
+     * When no patch is registered under [layout] (or [layout] is null), the layout document's own
+     * `"name"` ([LayoutNode.name]) is tried, so a self-named layout is patched on every render path,
+     * cache key or not.
+     */
     public fun apply(
         layout: String?,
         node: LayoutNode,
     ): LayoutNode {
-        val ops = layout?.let { patches[it] } ?: return node
+        val key =
+            when {
+                layout != null && patches.containsKey(layout) -> layout
+                node.name != null && patches.containsKey(node.name!!) -> node.name!!
+                else -> return node
+            }
+        val ops = patches.getValue(key)
         if (ops.isEmpty()) return node
         val result = ViewPatcher.apply(node, ops)
         for (report in result.reports) {
             if (report.status != ViewOpStatus.APPLIED) {
-                android.util.Log.w("Morpho", "View patch on \"$layout\" skipped an op on \"${report.op.target}\": ${report.status} ${report.detail}")
+                android.util.Log.w("Morpho", "View patch on \"$key\" skipped an op on \"${report.op.target}\": ${report.status} ${report.detail}")
             }
         }
         return result.root

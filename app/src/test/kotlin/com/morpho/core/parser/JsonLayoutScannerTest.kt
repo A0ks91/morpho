@@ -50,4 +50,27 @@ class JsonLayoutScannerTest {
             try { parse(bad); fail("accepted: $bad") } catch (e: com.morpho.core.error.MorphoParseException) { assertTrue(e.message!!.isNotEmpty()) }
         }
     }
+
+    @Test fun documentNameIsReadOntoTheRoot() {
+        val n = parse("""{"version":1,"name":"home","root":{"type":"TextView"}}""")
+        assertEquals("home", n.name)
+    }
+
+    @Test fun documentNameAfterTheRootStillApplies() {
+        val n = parse("""{"root":{"type":"TextView"},"name":"late"}""")
+        assertEquals("late", n.name)
+    }
+
+    @Test fun aNonStringDocumentNameFails() {
+        try {
+            parse("""{"name":5,"root":{"type":"TextView"}}""")
+            fail("a numeric document name must not parse")
+        } catch (e: com.morpho.core.error.MorphoParseException) {
+            assertTrue(e.message!!.contains("'name' must be a string"))
+        }
+    }
+
+    @Test fun layoutsWithoutANameHaveNone() {
+        assertNull(parse("""{"root":{"type":"TextView"}}""").name)
+    }
 }

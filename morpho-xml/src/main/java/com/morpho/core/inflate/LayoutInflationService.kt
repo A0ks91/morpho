@@ -47,6 +47,15 @@ public class LayoutInflationService(
     @Volatile public var beforeShow: ((Context) -> Unit)? = null
 
     /**
+     * True when a view patch targets this key, either directly or through the document `"name"` the
+     * precompiled layout under this key declared at build time (GeneratedCodeHooks.precompiledDocumentName).
+     * A patched key must re-parse, never serve a cached or precompiled blueprint.
+     */
+    private fun hasPatch(cacheKey: String): Boolean =
+        com.morpho.core.inflate.ViewPatches.patch(cacheKey) != null ||
+            GeneratedCodeHooks.precompiledDocumentName(cacheKey)?.let { com.morpho.core.inflate.ViewPatches.patch(it) != null } == true
+
+    /**
      * Asynchronously inflates a layout from an input stream.
      * Parsing runs off the main thread; [onComplete] / [onError] are invoked
      * on the main thread. The stream is always closed.
@@ -81,7 +90,7 @@ public class LayoutInflationService(
                         // A view patch registered for this key makes every cached or precompiled
                         // blueprint stale: the patch exists only as tree ops, so the layout is
                         // re-parsed and the ops applied (patches win over speed).
-                        val patched = com.morpho.core.inflate.ViewPatches.patch(cacheKey) != null
+                        val patched = hasPatch(cacheKey)
                         val cached =
                             synchronized(compiledCacheLock) {
                                 compiledCache[cacheKey]
@@ -152,7 +161,9 @@ public class LayoutInflationService(
         val bytes = inputStream.use { it.readBytes() }
         // The same text seen before is decoded from MRPH binary instead of parsed again. The cached
         // entry is the tree before includes are expanded, so an include is still resolved per load.
-        // View patches apply after expansion, keyed by the layout's cache key.
+        // View patches apply after expansion, keyed by the layout's cache key or its own document
+        // name when it declares one (ViewPatches.apply falls back to it), so even keyless inflates
+        // of a self-named layout are patched.
         val cached = LayoutBinaryCache.readEntry(bytes)
         val node: com.morpho.core.parser.LayoutNode
         val data: com.morpho.core.parser.MoshiStreamingParser.DataBlock?
@@ -244,7 +255,7 @@ public class LayoutInflationService(
             val blueprint: ViewBlueprint =
                 if (cacheKey != null) {
                     // A view patch on this key wins over every cache and the precompiled blueprint.
-                    (cachedBlueprint(cacheKey) ?: if (com.morpho.core.inflate.ViewPatches.patch(cacheKey) == null) GeneratedCodeHooks.precompiledBlueprint(cacheKey) else null)
+                    (cachedBlueprint(cacheKey) ?: if (!hasPatch(cacheKey)) GeneratedCodeHooks.precompiledBlueprint(cacheKey) else null)
                         ?.also { closeQuietly(inputStream) }
                         ?: parseAndCache(inputStream, cacheKey)
                 } else {
@@ -269,7 +280,7 @@ public class LayoutInflationService(
             try {
                 // Already cached or precompiled: no parse needed, but the stream is still ours to close.
                 // A view patch on this key prefetches the patched layout instead.
-                val patched = com.morpho.core.inflate.ViewPatches.patch(cacheKey) != null
+                val patched = hasPatch(cacheKey)
                 if (!patched && (cachedBlueprint(cacheKey) != null || GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null)) {
                     closeQuietly(inputStream)
                     return@launch
