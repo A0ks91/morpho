@@ -1,17 +1,21 @@
 package com.morpho.compose.nativeui
 
+import androidx.compose.runtime.Immutable
 import com.morpho.core.parser.LayoutNode
 
 /**
  * Platform-free description of what the native Compose renderer draws.
  * Kept separate from Compose so the mapping can be unit tested on the JVM.
  */
+@Immutable
 public sealed interface NativeSpec {
     public val paddingDp: Float
 
     /** Divider lines of a LinearLayout: [sides] holds beginning, middle and/or end. */
+    @Immutable
     public data class LinearDividers(val argb: Int, val sides: Set<String>, val paddingDp: Float = 0f, val thicknessDp: Float = 1f, val drawable: String = "")
 
+    @Immutable
     public data class Column(
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,
@@ -34,6 +38,7 @@ public sealed interface NativeSpec {
         val statusBarForegroundArgb: Int? = null,
     ) : NativeSpec
 
+    @Immutable
     public data class Row(
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,
@@ -62,6 +67,7 @@ public sealed interface NativeSpec {
          */
         val overflowMode: String = "",
     ) : NativeSpec
+    @Immutable
     public data class Flex(
         val children: List<NativeSpec>,
         /** `flexDirection`: row (default), row_reverse, column, column_reverse. */
@@ -88,6 +94,7 @@ public sealed interface NativeSpec {
         val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
+    @Immutable
     public data class Box(
         val children: List<NativeSpec>,
         override val paddingDp: Float = 0f,
@@ -112,6 +119,7 @@ public sealed interface NativeSpec {
      * the trigger distance. [refreshing] keeps the indicator up. [triggerDp] is `distanceToTrigger` in dp; -1 keeps
      * Compose's pull-to-refresh default threshold (80dp; the platform view's own default drag is longer).
      */
+    @Immutable
     public data class Refresh(
         val children: List<NativeSpec>,
         val refreshing: Boolean = false,
@@ -125,6 +133,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** A MaterialButtonToggleGroup: buttons in a row or column where a tap checks one (or toggles each). */
+    @Immutable
     public data class ToggleGroup(
         val buttons: List<NativeSpec>,
         val vertical: Boolean = false,
@@ -138,6 +147,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** A DrawerLayout: [content] fills it, each [DrawerPane] slides in from its edge over a scrim. */
+    @Immutable
     public data class Drawer(
         val content: List<NativeSpec>,
         val panes: List<DrawerPane>,
@@ -149,9 +159,11 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** One drawer of a [NativeSpec.Drawer]: from the end edge when [end], [widthDp] 0 meaning the 280dp default. */
+    @Immutable
     public data class DrawerPane(val spec: NativeSpec, val end: Boolean, val widthDp: Float = 0f)
 
     /** A CollapsingToolbarLayout drawn in its expanded state: its children plus the large title. */
+    @Immutable
     public data class CollapsingToolbar(
         val children: List<NativeSpec>,
         /** `titleMaxLines` / `maxLines` of the expanded title (0 = unset, no cap). */
@@ -194,6 +206,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** One cell of a [Table]: the first column it occupies and how many columns it spans. */
+    @Immutable
     public data class TableCell(
         val spec: NativeSpec,
         val column: Int,
@@ -201,6 +214,7 @@ public sealed interface NativeSpec {
     )
 
     /** TableLayout: each column is as wide as its widest cell, and a cell can span columns (`layout_span`, `layout_column`). */
+    @Immutable
     public data class Table(
         val rows: List<List<TableCell>>,
         override val paddingDp: Float = 0f,
@@ -212,6 +226,7 @@ public sealed interface NativeSpec {
         val animateLayoutChanges: Boolean = false,
     ) : NativeSpec
 
+    @Immutable
     public data class GridCell(
         val spec: NativeSpec,
         val row: Int,
@@ -226,6 +241,7 @@ public sealed interface NativeSpec {
     )
 
     /** GridLayout: children sit in rows and columns (auto placement, `layout_row`/`layout_column`, `layout_rowSpan`/`layout_columnSpan`). */
+    @Immutable
     public data class Grid(
         val cells: List<GridCell>,
         override val paddingDp: Float = 0f,
@@ -241,6 +257,7 @@ public sealed interface NativeSpec {
         val alignmentMode: String = "alignMargins",
     ) : NativeSpec
 
+    @Immutable
     public data class AbsoluteChild(
         val spec: NativeSpec,
         val xDp: Float,
@@ -248,9 +265,11 @@ public sealed interface NativeSpec {
     )
 
     /** A ViewStub that has been made visible: it is replaced by the layout resource named by `stubLayout` (or `layout`). */
+    @Immutable
     public data class Inflated(val layout: String, override val paddingDp: Float = 0f) : NativeSpec
 
     /** AbsoluteLayout: each child sits at its own `layout_x` and `layout_y`. */
+    @Immutable
     public data class Absolute(
         val children: List<AbsoluteChild>,
         override val paddingDp: Float = 0f,
@@ -263,6 +282,7 @@ public sealed interface NativeSpec {
      * ViewFlipper and its relatives: one child is drawn at a time. [animation] is "" (cut), "fade" or "slide",
      * read from `inAnimation`/`outAnimation`. [autoFlipMs] above zero advances on that interval (`autoStart`).
      */
+    @Immutable
     public data class Flipper(
         val children: List<NativeSpec>,
         val displayed: Int,
@@ -273,6 +293,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** Resolved `android:scrollbars` state of a scroll container; drawn by render/Scrollbars.kt. */
+    @Immutable
     public data class Scrollbars(
         /** `verticalScrollbarEnabled`, else the `vertical` bit of `android:scrollbars`; views default to enabled. */
         val verticalEnabled: Boolean = true,
@@ -290,6 +311,7 @@ public sealed interface NativeSpec {
         val overScrollAlways: Boolean = false,
     )
 
+    @Immutable
     public data class Scroll(
         val child: NativeSpec,
         override val paddingDp: Float = 0f,
@@ -304,6 +326,7 @@ public sealed interface NativeSpec {
         val nestedScrollingEnabled: Boolean = true,
     ) : NativeSpec
 
+    @Immutable
     public data class Text(
         val text: String,
         /** `textAppearance` style or theme attr (`@style/X`, `?attr/textAppearanceBodyLarge`); fills size, colour, style, family, caps and letter spacing the view itself did not set. */
@@ -366,6 +389,7 @@ public sealed interface NativeSpec {
         val lastBaselineToBottomHeightDp: Float = 0f,
     ) : NativeSpec
 
+    @Immutable
     public data class Button(
         val text: String,
         val action: String? = null,
@@ -400,6 +424,7 @@ public sealed interface NativeSpec {
         val opticalCenterShiftDp: Float = 0f,
     ) : NativeSpec
 
+    @Immutable
     public data class TextField(
         val text: String,
         val hint: String? = null,
@@ -529,6 +554,7 @@ public sealed interface NativeSpec {
         val tintModes: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
+    @Immutable
     public data class RadioGroup(
         val options: List<RadioButton>,
         val checked: Int = -1,
@@ -537,6 +563,7 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    @Immutable
     public data class ChipGroup(
         val labels: List<String>,
         /** The child chips with their own attrs (colours, icons, corner radius, ...); each is drawn as a real chip. */
@@ -554,6 +581,7 @@ public sealed interface NativeSpec {
         val singleLine: Boolean = false,
     ) : NativeSpec
 
+    @Immutable
     public data class Tabs(
         val tabs: List<String>,
         val selected: Int = 0,
@@ -593,6 +621,7 @@ public sealed interface NativeSpec {
         val autoRefresh: Boolean = false,
     ) : NativeSpec
 
+    @Immutable
     public data class Divider(
         val thicknessDp: Float = 1f,
         val colorArgb: Int? = null,
@@ -603,6 +632,7 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     }
 
+    @Immutable
     public data class CheckBox(
         val text: String,
         val checked: Boolean = false,
@@ -631,6 +661,7 @@ public sealed interface NativeSpec {
         val useMaterialThemeColors: Boolean = false,
     ) : NativeSpec
 
+    @Immutable
     public data class Switch(
         val text: String,
         val checked: Boolean = false,
@@ -671,6 +702,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** Slider shape attrs shared by Slider and RangeSlider; -1 means "not set, keep Material's value". */
+    @Immutable
     public data class SliderLook(
         val thumbWidthDp: Float = -1f,
         val thumbHeightDp: Float = -1f,
@@ -703,6 +735,7 @@ public sealed interface NativeSpec {
         val isDefault: Boolean get() = this == SliderLook()
     }
 
+    @Immutable
     public data class Slider(
         val value: Float,
         val valueFrom: Float = 0f,
@@ -732,6 +765,7 @@ public sealed interface NativeSpec {
     }
 
     /** RangeSlider: two thumbs, [start] and [end], inside [valueFrom]..[valueTo]. */
+    @Immutable
     public data class RangeSlider(
         val start: Float,
         val end: Float,
@@ -746,6 +780,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** NavigationRailView: a vertical bar of text destinations (`menuItems`); the first is selected. */
+    @Immutable
     public data class Rail(
         val items: List<String>,
         /** rail (NavigationRailView), bottom (BottomNavigationView, a NavigationBar) or drawer (NavigationView, a column of drawer items). */
@@ -814,6 +849,7 @@ public sealed interface NativeSpec {
      * DatePicker / CalendarView (DATE), TimePicker (TIME) and NumberPicker (NUMBER).
      * Dates are epoch millis (UTC), time is [hour]:[minute], a number is [value] in [min]..[max].
      */
+    @Immutable
     public data class Picker(
         val kind: PickerKind,
         val dateMillis: Long? = null,
@@ -837,6 +873,7 @@ public sealed interface NativeSpec {
      * BottomSheet / SideSheet. [state] is `expanded`, `collapsed` (only the handle and [peekDp] show) or `hidden`.
      * A [modal] sheet dims what is behind it (a Material modal bottom sheet, or a dialog for the side sheet).
      */
+    @Immutable
     public data class Sheet(
         val edge: SheetEdge,
         val children: List<NativeSpec>,
@@ -855,6 +892,7 @@ public sealed interface NativeSpec {
     public enum class MediaKind { VIDEO, SURFACE, TEXTURE }
 
     /** VideoView (with [uri], [loop], [autoplay], [controller]) and SurfaceView / TextureView hosts. */
+    @Immutable
     public data class Media(
         val kind: MediaKind,
         val uri: String? = null,
@@ -865,6 +903,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** Snackbar: a dark bar with a [text] message and an optional [actionText] button. */
+    @Immutable
     public data class Snack(
         val text: String,
         val actionText: String? = null,
@@ -874,6 +913,7 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    @Immutable
     public data class Dropdown(
         val entries: List<String>,
         val selected: Int = 0,
@@ -888,6 +928,7 @@ public sealed interface NativeSpec {
         val dropDownVerticalOffsetDp: Float = 0f,
     ) : NativeSpec
 
+    @Immutable
     public data class Rating(
         val stars: Int = 5,
         val rating: Float = 0f,
@@ -897,6 +938,7 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f,
     ) : NativeSpec
 
+    @Immutable
     public data class Spacer(
         val widthDp: Float = 0f,
         val heightDp: Float = 0f,
@@ -904,6 +946,7 @@ public sealed interface NativeSpec {
         override val paddingDp: Float = 0f
     }
 
+    @Immutable
     public data class Image(
         val drawableName: String,
         val contentDescription: String? = null,
@@ -930,6 +973,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */
+    @Immutable
     public data class ConstraintChild(
         val id: String,
         val spec: NativeSpec,
@@ -941,6 +985,7 @@ public sealed interface NativeSpec {
     )
 
     /** ConstraintLayout: children are placed by [ConstraintSolver] (chains, ratio, percent, guidelines, barriers; baseline is not handled). */
+    @Immutable
     public data class ConstraintBox(
         val children: List<ConstraintChild>,
         override val paddingDp: Float = 0f,
@@ -954,6 +999,7 @@ public sealed interface NativeSpec {
      * RecyclerView, ListView or GridView. Items come from the caller (by [listId]); each item is drawn from
      * [template] (the node's first child) with `@{item.field}` bindings filled from that item.
      */
+    @Immutable
     public data class ItemList(
         val listId: String,
         val template: LayoutNode?,
@@ -1000,6 +1046,7 @@ public sealed interface NativeSpec {
         val scrollAction: String? = null,
     ) : NativeSpec
 
+    @Immutable
     public data class WebView(
         val url: String,
         override val paddingDp: Float = 0f,
@@ -1022,6 +1069,7 @@ public sealed interface NativeSpec {
         val baseUrl: String = "",
     ) : NativeSpec
 
+    @Immutable
     public data class Chip(
         val text: String,
         val action: String? = null,
@@ -1055,6 +1103,7 @@ public sealed interface NativeSpec {
         val touchTargetDp: Float = -1f,
     ) : NativeSpec
 
+    @Immutable
     public data class Fab(
         val text: String,
         val action: String? = null,
@@ -1072,6 +1121,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** ViewPager2: swipeable pages, only the visible page is composed. */
+    @Immutable
     public data class Pager(
         val pages: List<NativeSpec>,
         val swipeEnabled: Boolean = true,
@@ -1082,6 +1132,7 @@ public sealed interface NativeSpec {
         val offscreenPages: Int = 0,
     ) : NativeSpec
 
+    @Immutable
     public data class HScroll(
         val child: NativeSpec,
         override val paddingDp: Float = 0f,
@@ -1097,6 +1148,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** A determinate (fraction 0..1) or indeterminate progress indicator. */
+    @Immutable
     public data class Progress(
         val fraction: Float = 0f,
         val indeterminate: Boolean = false,
@@ -1127,6 +1179,7 @@ public sealed interface NativeSpec {
     }
 
     /** TopAppBar / Toolbar / BottomAppBar: a title, optional subtitle and a row of text actions (`menuItems`). */
+    @Immutable
     public data class AppBar(
         val title: String,
         val subtitle: String? = null,
@@ -1184,6 +1237,7 @@ public sealed interface NativeSpec {
     ) : NativeSpec
 
     /** Four optional dp values (start, top, end, bottom); -1 means not set. */
+    @Immutable
     public data class Insets4(
         val start: Float = -1f,
         val top: Float = -1f,
@@ -1191,6 +1245,7 @@ public sealed interface NativeSpec {
         val bottom: Float = -1f,
     )
 
+    @Immutable
     public data class RadioButton(
         val text: String,
         val checked: Boolean = false,
@@ -1207,6 +1262,7 @@ public sealed interface NativeSpec {
      * Per-side insets. [left]/[right] are absolute; [start]/[end] are logical and follow the layout direction
      * (start is the left edge in LTR and the right edge in RTL). They add to the absolute sides.
      */
+    @Immutable
     public data class Insets(
         val left: Float = 0f,
         val top: Float = 0f,
@@ -1220,6 +1276,7 @@ public sealed interface NativeSpec {
     public enum class Direction { INHERIT, LTR, RTL }
 
     /** A linear gradient: [colors] from first to last at [angle] degrees (0 = left to right, 90 = top to bottom). */
+    @Immutable
     public data class Gradient(
         val colors: List<Int>,
         val angle: Float = 0f,
@@ -1228,6 +1285,7 @@ public sealed interface NativeSpec {
     public enum class Visibility { VISIBLE, INVISIBLE }
 
     /** Size, weight, margin, background, alpha and visibility shared by every view type. */
+    @Immutable
     public data class Style(
         val backgroundArgb: Int? = null,
         val alpha: Float = 1f,
@@ -1375,6 +1433,7 @@ public sealed interface NativeSpec {
     }
 
     /** [child] drawn with [style]; only created when some style value differs from the default. */
+    @Immutable
     public data class Styled(
         val child: NativeSpec,
         val style: Style,
@@ -1383,6 +1442,7 @@ public sealed interface NativeSpec {
     }
 
     /** A node whose type was registered at run time in [ComposeTypes]. */
+    @Immutable
     public data class Custom(
         val type: String,
         val attrs: Map<String, Any?>,
@@ -1392,6 +1452,7 @@ public sealed interface NativeSpec {
     }
 
     /** A view type the native renderer does not know. Drawn as nothing; reported via [NativeMapper]. */
+    @Immutable
     public data class Unsupported(
         val type: String,
     ) : NativeSpec {
