@@ -353,6 +353,44 @@ internal fun RenderConstraintBox(
     }
 }
 
+/**
+ * `onScrollChanged` for a list: the scroll offset in px, estimated the way RecyclerView.computeVerticalScrollOffset
+ * does (the first visible item's index times the average visible item size, plus how far that item is scrolled past).
+ * A list never scrolls its own View, so the platform's own onScrollChanged reports zero for it; this is what a scroll
+ * listener computes from the visible children instead.
+ */
+@com.morpho.annot.MorphoInternalApi
+public fun listScrollPx(
+    firstIndex: Int,
+    firstOffset: Int,
+    avgItemSize: Int,
+): Int {
+    val off = firstOffset.coerceAtLeast(0)
+    return if (firstIndex <= 0) off else off + firstIndex * avgItemSize.coerceAtLeast(0)
+}
+
+/** Fires [action] with `:0,<px>` (or `:<px>,0` in a horizontal list) each time the list's scroll offset changes. */
+@Composable
+private fun ReportListScroll(
+    action: String?,
+    horizontal: Boolean,
+    onAction: (String) -> Unit,
+    snapshot: () -> Triple<Int, Int, Int>,
+) {
+    if (action == null) return
+    androidx.compose.runtime.LaunchedEffect(action) {
+        var last = -1
+        androidx.compose.runtime.snapshotFlow { snapshot() }.collect { (index, offset, avg) ->
+            val px = listScrollPx(index, offset, avg)
+            if (px != last) {
+                val moved = last >= 0
+                last = px
+                if (moved) onAction(if (horizontal) "$action:$px,0" else "$action:0,$px")
+            }
+        }
+    }
+}
+
 @Composable
 internal fun RenderItemList(
     spec: NativeSpec.ItemList,
@@ -426,6 +464,10 @@ internal fun RenderItemList(
         spec.kind == NativeSpec.ListKind.GRID && spec.vertical ->
             run {
                 val st = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+                ReportListScroll(spec.scrollAction, false, onAction) {
+                    val v = st.layoutInfo.visibleItemsInfo
+                    Triple(v.firstOrNull()?.index ?: 0, st.firstVisibleItemScrollOffset, if (v.isEmpty()) 0 else v.sumOf { it.size.height } / v.size)
+                }
                 androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns =
                     if (spec.columnWidthDp > 0f && spec.stretchMode != "columnWidth") {
@@ -447,6 +489,10 @@ internal fun RenderItemList(
         spec.kind == NativeSpec.ListKind.GRID ->
             run {
                 val st = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+                ReportListScroll(spec.scrollAction, true, onAction) {
+                    val v = st.layoutInfo.visibleItemsInfo
+                    Triple(v.firstOrNull()?.index ?: 0, st.firstVisibleItemScrollOffset, if (v.isEmpty()) 0 else v.sumOf { it.size.width } / v.size)
+                }
                 androidx.compose.foundation.lazy.grid.LazyHorizontalGrid(
                 rows =
                     androidx.compose.foundation.lazy.grid.GridCells
@@ -461,6 +507,10 @@ internal fun RenderItemList(
         spec.vertical ->
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
+                ReportListScroll(spec.scrollAction, false, onAction) {
+                    val v = st.layoutInfo.visibleItemsInfo
+                    Triple(st.firstVisibleItemIndex, st.firstVisibleItemScrollOffset, if (v.isEmpty()) 0 else v.sumOf { it.size } / v.size)
+                }
                 // stackFromBottom: the lazy list is laid out from the bottom, so its items are handed over last-first to read first-to-last.
                 val colData = if (spec.stackFromBottom) data.asReversed() else data
                 val colKeys = if (spec.stackFromBottom) remember(colData) { stableItemKeys(colData) } else keyOf
@@ -486,6 +536,10 @@ internal fun RenderItemList(
         else ->
             run {
                 val st = androidx.compose.foundation.lazy.rememberLazyListState()
+                ReportListScroll(spec.scrollAction, true, onAction) {
+                    val v = st.layoutInfo.visibleItemsInfo
+                    Triple(st.firstVisibleItemIndex, st.firstVisibleItemScrollOffset, if (v.isEmpty()) 0 else v.sumOf { it.size } / v.size)
+                }
                 androidx.compose.foundation.lazy
                 .LazyRow(modifier.scrollbarHLazy(st, spec.scrollbars, spec.fastScroll), st, contentPadding = cp) { items(data.size, key = keyOf) { i -> androidx.compose.foundation.layout.Box(if (spec.itemAnimator) Modifier.animateItem() else Modifier) { rowContent(i, data[i]) } } }
             }

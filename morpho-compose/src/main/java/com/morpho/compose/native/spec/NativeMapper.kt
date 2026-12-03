@@ -1205,6 +1205,7 @@ public object NativeMapper {
                 NativeSpec.ItemList(
                     listId = node.id.orEmpty(),
                     fastScroll = a["fastScrollEnabled"]?.toString() == "true",
+                    scrollAction = node.interaction?.get("onScrollChanged")?.action,
                     template = node.children?.firstOrNull(),
                     kind = if (grid) NativeSpec.ListKind.GRID else NativeSpec.ListKind.LINEAR,
                     spans =

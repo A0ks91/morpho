@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- RecyclerView, ListView and GridView: `onScrollChanged` reports the list's scroll offset in px (`:0,<px>`, or `:<px>,0` in a horizontal list) as it scrolls; a list never scrolls its own view, so the platform reports zero there and this estimates the offset from the first visible row the way a scroll listener does
 - WebView: `html` loads markup in place of the url through `loadDataWithBaseURL` (UTF-8, no base url) and wins when both are set, like the view side; the hosted WebView is not reloaded while the markup is unchanged
 - GridLayout: `gridColumnCount` and `gridRowCount` set the grid's columns and rows, the names `docs/morpho-layout.schema.json` uses (the older plain `columnCount`/`rowCount` spelling still reads); before this a captured grid wrapped at unlimited columns
 - CheckBox and RadioButton: `useMaterialThemeColors` tints the control from the Material theme (checked `colorControlActivated`, unchecked `colorOnSurface` at 54% drawn over `colorSurface`, disabled at 38%, `colorError` in the error state) and overrides `buttonTint`, as `setUseMaterialThemeColors` does; pixel tests check the box and the radio ring

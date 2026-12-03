@@ -1203,6 +1203,22 @@ class NativeTintsPixelTest {
         assertTrue("$actions", actions.isEmpty())
     }
 
+    @Test fun listScrollChangedReportsTheScrollOffset() {
+        // A list never scrolls its own View, so the platform reports nothing; the list reports the offset a scroll
+        // listener would compute from the visible rows.
+        val actions = mutableListOf<String>()
+        val json = """{"type":"RecyclerView","id":"feed","attributes":{},"layoutParams":{"width":"match_parent","height":"100dp"},"interaction":{"onScrollChanged":{"action":"scr"}},"children":[{"type":"TextView","attributes":{"text":"@{item.t}"},"layoutParams":{"width":"match_parent","height":"40dp"}}]}"""
+        val rows = (1..12).map { mapOf<String, Any?>("t" to "row $it") }
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":$json}""".byteInputStream())
+        rule.setContent { Box(Modifier.size(200.dp, 100.dp)) { MorphoNative(NativeMapper.map(node), Modifier, lists = mapOf("feed" to rows)) { actions += it } } }
+        rule.waitForIdle()
+        assertTrue("no event before any scroll: $actions", actions.isEmpty())
+        rule.onRoot().performTouchInput { swipeUp(startY = bottom - 10f, endY = top + 10f, durationMillis = 200) }
+        rule.waitForIdle()
+        val offsets = actions.filter { it.startsWith("scr:0,") }.map { it.removePrefix("scr:0,").toInt() }
+        assertTrue("$actions", offsets.any { it > 0 })
+    }
+
     @Test fun scrollingCollapsesTheToolbarAndShowsTheScrim() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":$collapseJson}""".byteInputStream())
         rule.setContent { Box(Modifier.size(300.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} } }

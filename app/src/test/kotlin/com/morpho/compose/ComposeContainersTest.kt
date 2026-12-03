@@ -69,6 +69,17 @@ class ComposeContainersTest {
         assertEquals(listOf(0 to 0, 0 to 1, 1 to 0), legacy.cells.map { it.row to it.column })
     }
 
+    @Test fun listScrollOffsetEstimatesLikeRecyclerViewsScrollListener() {
+        // index times the average visible item size, plus how far the first item is scrolled past
+        assertEquals(0, com.morpho.compose.nativeui.listScrollPx(0, 0, 40))
+        assertEquals(12, com.morpho.compose.nativeui.listScrollPx(0, 12, 40))
+        assertEquals(52, com.morpho.compose.nativeui.listScrollPx(1, 12, 40))
+        assertEquals(120, com.morpho.compose.nativeui.listScrollPx(3, 0, 40))
+        // no size known yet, or a negative offset, never drags the position below zero
+        assertEquals(5, com.morpho.compose.nativeui.listScrollPx(2, 5, 0))
+        assertEquals(0, com.morpho.compose.nativeui.listScrollPx(0, -3, 40))
+    }
+
     @Test fun gridPlacementHonorsSpansAndExplicitPositions() {
         val cells = GridSolver.place(
             listOf(GridSolver.Item(null, null, columnSpan = 2), GridSolver.Item(null, null), GridSolver.Item(null, null), GridSolver.Item(row = 2, column = 1)),

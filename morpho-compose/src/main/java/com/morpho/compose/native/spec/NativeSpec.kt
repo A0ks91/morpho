@@ -905,6 +905,8 @@ public sealed interface NativeSpec {
         val choiceMode: String = "none",
         /** `onItemClick`: each row tap in a choice mode reports the action with the row index (`"a:2"`). */
         val action: String? = null,
+        /** `onScrollChanged`: runs with `:0,<px>` (or `:<px>,0` in a horizontal list) each time the list's scroll offset changes. */
+        val scrollAction: String? = null,
     ) : NativeSpec
 
     public data class WebView(
