@@ -48,6 +48,8 @@ MorphoUpdate.checkAsync(context) { report ->
 
 ## Manifest format
 
+`docs/morpho-update-manifest.schema.json` is a JSON Schema for this format; `UpdateManifestSchemaTest` keeps its field names in step with the parser.
+
 ```json
 {
   "version": 7,

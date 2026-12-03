@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MorphoUpdate manifest",
+  "description": "The manifest MorphoUpdate.checkNow downloads from Config.endpoint. See docs/HOT_UPDATE.md.",
+  "type": "object",
+  "required": ["version"],
+  "properties": {
+    "version": { "type": "integer", "description": "Strictly increasing manifest number; one at or below the last applied one is ignored." },
+    "channel": { "type": "string", "default": "stable", "description": "Must equal Config.channel or the manifest is skipped." },
+    "minAppVersion": { "type": "integer", "description": "Optional versionCode bounds this update targets." },
+    "maxAppVersion": { "type": "integer" },
+    "rollout": { "type": "integer", "minimum": 0, "maximum": 100, "default": 100, "description": "Percent of installs that get this manifest, stable per device." },
+    "retract": {
+      "description": "Server-ordered rollback: true rolls every installed module back to its previous version, a list of names rolls back only those. Modules should be empty.",
+      "oneOf": [
+        { "const": true },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "modules": { "type": "array", "items": { "$ref": "#/definitions/module" } }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "module": {
+      "type": "object",
+      "required": ["name", "version", "entryClass", "sha256"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "integer" },
+        "entryClass": { "type": "string", "description": "Must be inside the app's package or Config.allowedEntryPackages." },
+        "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$", "description": "Hash of the bytes that get loaded: the file for url, the patched result for patchUrl/patches." },
+        "url": { "type": "string", "description": "Full module file. Fallback when no patch hop matches or a patch cannot apply." },
+        "patchUrl": { "type": "string", "description": "One ByteDelta patch against the stored copy of the running version. Not combined with patches." },
+        "patches": { "type": "array", "items": { "$ref": "#/definitions/hop" }, "description": "Base-versioned patch hops; the device downloads the hop whose from equals its installed version." },
+        "signature": { "type": "string", "contentEncoding": "base64", "description": "Required when Config.publicKey is set; covers morpho-update-entry:v2:<name>:<version>:<entryClass>:<sha256>." }
+      },
+      "additionalProperties": false
+    },
+    "hop": {
+      "type": "object",
+      "required": ["from", "patchUrl"],
+      "properties": {
+        "from": { "type": "integer", "description": "Installed module version this patch applies against." },
+        "patchUrl": { "type": "string", "description": "ByteDelta patch from that version to this entry's version." }
+      },
+      "additionalProperties": false
+    }
+  }
+}
