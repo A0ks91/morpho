@@ -94,4 +94,31 @@ class ByteDeltaTest {
         println("DELTA 2MB file, 100 bytes changed: patch ${patch.size} bytes (full file ${new.size}), apply ${"%.2f".format(ms)} ms")
         assertTrue(patch.size < new.size / 1000)
     }
+
+    // A rebuilt dex shifts its id tables: many changed bytes, but repetitive ones.
+    private fun shifted(): Pair<ByteArray, ByteArray> {
+        val old = ByteArray(100_000) { i -> ((i / 4) * 7 % 251).toByte() }
+        val new = old.copyOf()
+        for (i in 4 until new.size step 8) new[i] = (new[i] + 1).toByte()
+        return old to new
+    }
+
+    @Test fun aRepetitiveBigChangeIsShippedDeflated() {
+        val (old, new) = shifted()
+        val patch = roundTrip(old, new)
+        assertTrue("MPD2 marker", patch[3] == '2'.code.toByte())
+        assertTrue("patch is ${patch.size} bytes", patch.size < new.size / 20)
+    }
+
+    @Test fun aDamagedDeflatedPatchIsRefused() {
+        val (old, new) = shifted()
+        val patch = ByteDelta.diff(old, new)
+        for (bad in listOf(patch.copyOf(patch.size / 2), patch.copyOf().also { it[patch.size / 2] = (it[patch.size / 2] + 1).toByte() }, patch + byteArrayOf(1, 2, 3))) {
+            try {
+                assertTrue(!ByteDelta.apply(old, bad).contentEquals(new))
+            } catch (e: PatchException) {
+                // refused: fine
+            }
+        }
+    }
 }

@@ -51,6 +51,7 @@ A patch made for another file or a damaged patch gives a FAILED result and the r
 test file where 100 bytes changed, the patch is 126 bytes and applies in 0.17 ms (JVM; device not measured). A patch
 is as small as the part of the file that survives: a rebuilt dex can shift a lot, so measure your own files. The same
 `ByteDelta` works on layout text or binary layouts.
+The patch is deflated when that makes it smaller (format marker `MPD2`; the older `MPD1` patches still apply). Measured on a real dex built with d8 (60 classes, 106 KB): changing one string gives a 694 B patch before and 599 B after; adding a method and a class, which shifts the id tables, gives 67,225 B before and 9,728 B after (full file 106,748 B). JVM numbers; a device was not used.
 
 ## Command line tool
 

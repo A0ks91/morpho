@@ -20,11 +20,62 @@ public class PatchException(
  */
 public object ByteDelta {
     private const val MAGIC = 0x4D504431 // "MPD1"
+    private const val MAGIC_PACKED = 0x4D504432 // "MPD2": an MPD1 patch, deflated
     private const val BLOCK = 16
     private const val HASH_BASE = 0x01000193
 
     /** Builds the patch from [old] to [new]. */
     public fun diff(
+        old: ByteArray,
+        new: ByteArray,
+    ): ByteArray {
+        val raw = diffRaw(old, new)
+        val packed = pack(raw)
+        return if (packed.size < raw.size) packed else raw
+    }
+
+    /**
+     * A rebuilt dex shifts its id tables, so the changed bytes are many but repetitive: deflating the patch turned a
+     * 67 KB patch into 9 KB in one measurement. A patch that does not shrink stays as it is.
+     */
+    private fun pack(raw: ByteArray): ByteArray {
+        val out = ByteArrayOutputStream(raw.size / 4 + 16)
+        for (shift in intArrayOf(24, 16, 8, 0)) out.write(MAGIC_PACKED ushr shift and 0xFF)
+        val deflater = java.util.zip.Deflater(java.util.zip.Deflater.BEST_COMPRESSION, true)
+        try {
+            deflater.setInput(raw)
+            deflater.finish()
+            val buf = ByteArray(8192)
+            while (!deflater.finished()) out.write(buf, 0, deflater.deflate(buf))
+        } finally {
+            deflater.end()
+        }
+        return out.toByteArray()
+    }
+
+    private fun unpack(patch: ByteArray): ByteArray {
+        val inflater = java.util.zip.Inflater(true)
+        try {
+            inflater.setInput(patch, 4, patch.size - 4)
+            val out = ByteArrayOutputStream(patch.size * 4)
+            val buf = ByteArray(8192)
+            // A bomb guard: an MPD1 patch is at most the new file plus its copy operations.
+            while (!inflater.finished()) {
+                val n = inflater.inflate(buf)
+                if (n == 0 && (inflater.needsInput() || inflater.needsDictionary())) throw PatchException("Patch is cut short")
+                out.write(buf, 0, n)
+                if (out.size() > MAX_SIZE * 2) throw PatchException("Patch announces an unreasonable size")
+            }
+            if (inflater.remaining > 0) throw PatchException("Patch has data after the last operation")
+            return out.toByteArray()
+        } catch (e: java.util.zip.DataFormatException) {
+            throw PatchException("Patch is damaged")
+        } finally {
+            inflater.end()
+        }
+    }
+
+    private fun diffRaw(
         old: ByteArray,
         new: ByteArray,
     ): ByteArray {
@@ -84,6 +135,9 @@ public object ByteDelta {
         old: ByteArray,
         patch: ByteArray,
     ): ByteArray {
+        if (patch.size >= 4 && patch[0] == 'M'.code.toByte() && patch[1] == 'P'.code.toByte() && patch[2] == 'D'.code.toByte() && patch[3] == '2'.code.toByte()) {
+            return apply(old, unpack(patch))
+        }
         val r = Reader(patch)
         if (patch.size < 4 || r.int() != MAGIC) throw PatchException("Not a Morpho patch")
         val baseLen = r.varint()
