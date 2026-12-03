@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,6 +61,13 @@ class NativeGroupsSearchTest {
         assertEquals("q", s.action)
         assertEquals(false, s.autoShowKeyboard)
         assertTrue((map("""{"type":"SearchView","attributes":{"autoShowKeyboard":true},"children":[]}""") as NativeSpec.TextField).autoShowKeyboard)
+    }
+
+    @Test fun searchBarParsesOnLoadAnimationFadeInEnabledForFidelity() {
+        // The vendor flag only animates the optional centre view of a manually started on-load animation, which a
+        // Morpho search bar has no counterpart for; the value is parsed and kept, and defaults to enabled.
+        assertTrue((map("""{"type":"SearchBar","attributes":{"queryHint":"x"}}""") as NativeSpec.TextField).loadFadeInEnabled)
+        assertFalse((map("""{"type":"SearchBar","attributes":{"queryHint":"x","onLoadAnimationFadeInEnabled":"false"}}""") as NativeSpec.TextField).loadFadeInEnabled)
     }
 
     private val search = """{"type":"SearchView","attributes":{"query":"abc","queryHint":"Find"},"interaction":{"onTextChanged":{"action":"q"}}}"""

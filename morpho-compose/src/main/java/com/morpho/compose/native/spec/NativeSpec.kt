@@ -406,6 +406,14 @@ public sealed interface NativeSpec {
         val textCentered: Boolean = false,
         /** `autoShowKeyboard` (SearchView): the field takes focus when it first shows, so the keyboard opens. */
         val autoShowKeyboard: Boolean = false,
+        /**
+         * SearchBar `onLoadAnimationFadeInEnabled` (default true), parsed and kept for fidelity. In Material it only
+         * toggles the optional centre view's fade-in inside the on-load animation, and that animation runs only when
+         * the app calls startOnLoadAnimation() itself (SearchBarAnimationHelper); a SearchBar without a centre view
+         * is unaffected. Morpho search bars have no centre view and no on-load animation trigger, so there is nothing
+         * for the flag to animate.
+         */
+        val loadFadeInEnabled: Boolean = true,
         val passwordToggle: Boolean = false,
         /** Keyboard kind from `inputType`: "number", "decimal", "phone", "email", "uri", "password", "numberPassword" or empty for text. */
         val keyboard: String = "",

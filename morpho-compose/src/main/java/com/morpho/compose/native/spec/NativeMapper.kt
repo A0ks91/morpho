@@ -1397,6 +1397,9 @@ public object NativeMapper {
                     prefix = a["searchPrefixText"]?.toString()?.takeIf { it.isNotEmpty() },
                     textCentered = flag("textCentered"),
                     autoShowKeyboard = flag(a["autoShowKeyboard"]),
+                    // SearchBarAnimationHelper: the flag only animates the optional centre view on a manually started
+                    // on-load animation; a bar without one is unaffected, so the value is kept for fidelity only.
+                    loadFadeInEnabled = !a.containsKey("onLoadAnimationFadeInEnabled") || flag(a["onLoadAnimationFadeInEnabled"]),
                     submitButton = flag(a["submitButtonEnabled"]),
                     iconified = (a["iconified"] ?: a["iconifiedByDefault"])?.let { flag(it) },
                     submitAction = node.interaction?.get("onQueryTextSubmit")?.action,

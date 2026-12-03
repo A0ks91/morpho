@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- onLoadAnimationFadeInEnabled is parsed on search bars; it only animates the optional centre view of a manually started on-load animation (SearchBarAnimationHelper), so it has no visual effect on a Morpho search bar.
 - elevationOverlayEnabled: a card whose background matches the theme's colorSurface is blended with the theme's elevationOverlayColor by Material's elevation formula (ancestor elevation included), when the theme enables the overlay as Material dark themes do.
 - nestedScrollingEnabled=false on a scroll container stops its scrolls driving a CoordinatorLayout's collapse, hide and lift behaviours.
 - transitionName: a view with the same name across a layout update or a new Morpho document animates from its old bounds to its new ones (Compose shared-transition scope wrapping MorphoNative).
