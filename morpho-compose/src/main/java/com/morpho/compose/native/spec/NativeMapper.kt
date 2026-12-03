@@ -496,7 +496,11 @@ public object NativeMapper {
                     .orEmpty()
             }
         val vertical = a["orientation"]?.toString()?.trim()?.lowercase() == "vertical"
-        val placed = GridSolver.place(items, dp(a["columnCount"]).toInt(), dp(a["rowCount"]).toInt(), vertical)
+        // GridLayout's own attributes arrive as gridColumnCount and gridRowCount (docs/morpho-layout.schema.json); the plain
+        // names are the older spelling and still read.
+        val columnCount = dp(a["gridColumnCount"] ?: a["columnCount"]).toInt()
+        val rowCount = dp(a["gridRowCount"] ?: a["rowCount"]).toInt()
+        val placed = GridSolver.place(items, columnCount, rowCount, vertical)
         return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
     }
 

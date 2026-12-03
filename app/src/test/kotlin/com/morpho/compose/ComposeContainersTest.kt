@@ -58,6 +58,17 @@ class ComposeContainersTest {
         assertEquals(listOf(0 to 0, 0 to 1, 1 to 0), grid.cells.map { it.row to it.column })
     }
 
+    @Test fun aGridReadsTheSchemaColumnAndRowCountNames() {
+        // docs/morpho-layout.schema.json names these gridColumnCount and gridRowCount; the plain names are the older spelling.
+        val grid = map("""{"type":"GridLayout","attributes":{"gridColumnCount":2},"children":[${text()},${text()},${text()}]}""") as NativeSpec.Grid
+        assertEquals(listOf(0 to 0, 0 to 1, 1 to 0), grid.cells.map { it.row to it.column })
+        val vertical = map("""{"type":"GridLayout","attributes":{"orientation":"vertical","gridRowCount":2},"children":[${text()},${text()},${text()}]}""") as NativeSpec.Grid
+        assertEquals(listOf(0 to 0, 1 to 0, 0 to 1), vertical.cells.map { it.row to it.column })
+        // the older plain names still work
+        val legacy = map("""{"type":"GridLayout","attributes":{"columnCount":2},"children":[${text()},${text()},${text()}]}""") as NativeSpec.Grid
+        assertEquals(listOf(0 to 0, 0 to 1, 1 to 0), legacy.cells.map { it.row to it.column })
+    }
+
     @Test fun gridPlacementHonorsSpansAndExplicitPositions() {
         val cells = GridSolver.place(
             listOf(GridSolver.Item(null, null, columnSpan = 2), GridSolver.Item(null, null), GridSolver.Item(null, null), GridSolver.Item(row = 2, column = 1)),
