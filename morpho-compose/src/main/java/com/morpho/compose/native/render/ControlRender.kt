@@ -233,7 +233,7 @@ internal fun RenderRadioButton(
     onAction: (String) -> Unit,
 ) {
     var selected by remember(spec) { mutableStateOf(spec.checked) }
-    RadioRow(spec.text, selected, spec.enabled, modifier, spec.useMaterialThemeColors) {
+    RadioRow(spec.text, selected, spec.enabled, modifier, spec.useMaterialThemeColors, spec.tints) {
         selected = true
         spec.action?.let { a -> onAction("$a:true") }
     }
@@ -246,6 +246,7 @@ private fun RadioRow(
     enabled: Boolean,
     modifier: Modifier = Modifier,
     themeColors: Boolean = false,
+    tints: Map<String, String> = emptyMap(),
     onSelect: () -> Unit,
 ) {
     Row(modifier.selectable(selected = selected, enabled = enabled, role = androidx.compose.ui.semantics.Role.RadioButton, onClick = onSelect), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -256,12 +257,16 @@ private fun RadioRow(
             colors =
                 if (themeColors) {
                     // MaterialRadioButton useMaterialThemeColors: the Material theme tint list (checked = colorControlActivated,
-                    // unchecked = colorOnSurface at ALPHA_MEDIUM over the surface, disabled = ALPHA_DISABLED).
+                    // unchecked = colorOnSurface at ALPHA_MEDIUM over the surface, disabled = ALPHA_DISABLED), resolved from the
+                    // app's own theme; the compose scheme is the fallback.
                     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
-                    val disabled = ColorRefs.composite(scheme.surface, scheme.onSurface.copy(alpha = 0.38f), "src_over")
+                    val theme = rememberTints(tints)
+                    val surface = theme["themeSurface"] ?: scheme.surface
+                    val onSurface = theme["themeOnSurface"] ?: scheme.onSurface
+                    val disabled = ColorRefs.composite(surface, onSurface.copy(alpha = 0.38f), "src_over")
                     androidx.compose.material3.RadioButtonDefaults.colors(
-                        selectedColor = scheme.primary,
-                        unselectedColor = ColorRefs.composite(scheme.surface, scheme.onSurface.copy(alpha = 0.54f), "src_over"),
+                        selectedColor = theme["themeChecked"] ?: scheme.primary,
+                        unselectedColor = ColorRefs.composite(surface, onSurface.copy(alpha = 0.54f), "src_over"),
                         disabledSelectedColor = disabled,
                         disabledUnselectedColor = disabled,
                     )
@@ -283,7 +288,7 @@ internal fun RenderRadioGroup(
     var selected by remember(spec) { mutableIntStateOf(spec.checked) }
     val options: @Composable () -> Unit = {
         spec.options.forEachIndexed { i, option ->
-            RadioRow(option.text, i == selected, option.enabled, Modifier, option.useMaterialThemeColors) {
+            RadioRow(option.text, i == selected, option.enabled, Modifier, option.useMaterialThemeColors, option.tints) {
                 selected = i
                 spec.action?.let { a -> onAction("$a:$i") }
             }
@@ -1055,15 +1060,21 @@ internal fun RenderCheckBox(
         // useMaterialThemeColors replaces the buttonTint with the Material theme tint list, which does carry an error entry.
         val themeColors = spec.useMaterialThemeColors
         val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+        // useMaterialThemeColors tints from the app's own theme (colorControlActivated and friends), the way Material's
+        // tint list does; the compose scheme is only the fallback when the theme does not define the attribute.
+        val themeChecked = t["themeChecked"] ?: scheme.primary
+        val themeErr = t["themeError"] ?: scheme.error
+        val themeSurface = t["themeSurface"] ?: scheme.surface
+        val themeOnSurface = t["themeOnSurface"] ?: scheme.onSurface
         // MaterialColors.layer(surface, colour, ALPHA_MEDIUM 0.54 / ALPHA_DISABLED 0.38): the colour drawn over the surface at that alpha.
-        val themeUnchecked = ColorRefs.composite(scheme.surface, scheme.onSurface.copy(alpha = 0.54f), "src_over")
-        val themeDisabled = ColorRefs.composite(scheme.surface, scheme.onSurface.copy(alpha = 0.38f), "src_over")
+        val themeUnchecked = ColorRefs.composite(themeSurface, themeOnSurface.copy(alpha = 0.54f), "src_over")
+        val themeDisabled = ColorRefs.composite(themeSurface, themeOnSurface.copy(alpha = 0.38f), "src_over")
         val err = spec.errorShown && (themeColors || t["checked"] == null)
-        val errColor = if (err) scheme.error else androidx.compose.ui.graphics.Color.Unspecified
+        val errColor = if (err) themeErr else androidx.compose.ui.graphics.Color.Unspecified
         if (spec.buttonIcon.isNotEmpty()) {
             // MaterialCheckBox buttonIcon: the drawable sits in the box in place of the tick while checked, buttonIconTint recolours it.
             // TriStateCheckbox has no icon slot, so the box is drawn by hand.
-            val boxColor = if (err) errColor else if (themeColors) scheme.primary else t["checked"] ?: scheme.primary
+            val boxColor = if (err) errColor else if (themeColors) themeChecked else t["checked"] ?: scheme.primary
             val borderColor = if (err) errColor else if (themeColors) themeUnchecked else androidx.compose.ui.graphics.Color(0xFF757575)
             Box(
                 Modifier
@@ -1097,7 +1108,7 @@ internal fun RenderCheckBox(
                         if (err) {
                             errColor
                         } else if (themeColors) {
-                            scheme.primary
+                            themeChecked
                         } else {
                             t["checked"]?.let { c -> if (spec.buttonTintMode.isEmpty()) c else ColorRefs.composite(androidx.compose.material3.MaterialTheme.colorScheme.primary, c, spec.buttonTintMode) } ?: androidx.compose.ui.graphics.Color.Unspecified
                         },

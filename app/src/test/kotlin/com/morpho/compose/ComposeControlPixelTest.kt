@@ -408,6 +408,24 @@ class ComposeControlPixelTest {
         assertTrue("the theme tint list wins over the buttonTint (got $primary of 169)", primary > 100)
     }
 
+    @Test fun themeColouredCheckBoxUsesTheAppsOwnColorControlActivated() {
+        // The theme tint list comes from the app's own theme (AppCompat's colorControlActivated), not the compose
+        // scheme's primary: the test theme sets it to green, the scheme's primary is the Material purple.
+        val base = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val ctx = android.view.ContextThemeWrapper(base, com.morpho.R.style.MorphoTestAccent)
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"MaterialCheckBox","attributes":{"text":"x","checked":"true","useMaterialThemeColors":"true"}}}""".byteInputStream())
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides ctx) {
+                Box(Modifier.size(100.dp)) { MorphoNative(NativeMapper.map(node), Modifier) {} }
+            }
+        }
+        rule.waitForIdle()
+        val b = bitmap()
+        var green = 0
+        for (y in 18..30) for (x in 18..30) if (b.getPixel(x, y) == AColor.GREEN) green++
+        assertTrue("the box takes colorControlActivated from the app theme (got $green of 169)", green > 100)
+    }
+
     @Test fun themeColouredRadioButtonRingsItsUncheckedCircleInTheSurfaceGrey() {
         // MaterialRadioButton useMaterialThemeColors: unchecked = colorOnSurface at ALPHA_MEDIUM drawn over colorSurface.
         showWithThemeScheme("""{"type":"MaterialRadioButton","attributes":{"text":"x","useMaterialThemeColors":"true"}}""")

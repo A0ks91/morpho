@@ -1097,6 +1097,8 @@ public sealed interface NativeSpec {
         val enabled: Boolean = true,
         /** MaterialRadioButton `useMaterialThemeColors`: the Material theme tint list replaces any buttonTint. */
         val useMaterialThemeColors: Boolean = false,
+        /** Colour attrs by role (`#hex`, `@color/x` or `?attr/x`), resolved when drawn; see [NativeMapper.tints]. */
+        val tints: Map<String, String> = emptyMap(),
     ) : NativeSpec
 
     /**

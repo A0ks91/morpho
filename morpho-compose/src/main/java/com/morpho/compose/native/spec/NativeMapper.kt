@@ -257,6 +257,18 @@ public object NativeMapper {
 
     private fun flag(v: Any?): Boolean = v == true || v?.toString()?.trim()?.lowercase() == "true"
 
+    /**
+     * MaterialCheckBox and MaterialRadioButton `useMaterialThemeColors`: the roles of the Material theme tint list,
+     * resolved from the app's own theme (AppCompat's colorControlActivated and friends) like a real view resolves them.
+     */
+    private val CONTROL_THEME_TINTS: Map<String, String> =
+        mapOf(
+            "themeChecked" to "?attr/colorControlActivated",
+            "themeError" to "?attr/colorError",
+            "themeSurface" to "?attr/colorSurface",
+            "themeOnSurface" to "?attr/colorOnSurface",
+        )
+
     /** Types that already handle their own tap and tint: the button family, chips, FABs and Material cards. */
     private val CLICK_OWN_TYPES = setOf("Button", "MaterialButton", "AppCompatButton", "Chip", "FloatingActionButton", "ExtendedFloatingActionButton", "ImageButton")
 
@@ -902,7 +914,7 @@ public object NativeMapper {
                     action = node.interaction?.get("onCheckedChanged")?.action,
                     paddingDp = pad,
                     enabled = enabled,
-                    tints = tints(a, "buttonTint" to "checked", "checkMarkTint" to "checkMark", "buttonIconTint" to "buttonIcon"),
+                    tints = tints(a, "buttonTint" to "checked", "checkMarkTint" to "checkMark", "buttonIconTint" to "buttonIcon") + if (flag(a["useMaterialThemeColors"])) CONTROL_THEME_TINTS else emptyMap(),
                     checkedText = node.type == "CheckedTextView" || node.type == "AppCompatCheckedTextView",
                     checkMark = ref(a["checkMark"]).orEmpty(),
                     checkMarkTintMode = a["checkMarkTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
@@ -1106,6 +1118,7 @@ public object NativeMapper {
                     paddingDp = pad,
                     enabled = enabled,
                     useMaterialThemeColors = flag(a["useMaterialThemeColors"]),
+                    tints = tints(a, "buttonTint" to "checked") + if (flag(a["useMaterialThemeColors"])) CONTROL_THEME_TINTS else emptyMap(),
                 )
             // A bottom navigation is the same bar at the bottom; its items come from the same menuItems list.
             "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->

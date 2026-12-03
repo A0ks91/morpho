@@ -3,6 +3,10 @@
     <color name="morpho_test_red">#FFFF0000</color>
     <!-- A Material theme for tests that build real Material views (they refuse a plain theme). -->
     <style name="MorphoTestMaterial" parent="Theme.MaterialComponents.Light" />
+    <!-- A theme whose colorControlActivated differs from the compose scheme's primary, for the useMaterialThemeColors tests. -->
+    <style name="MorphoTestAccent" parent="Theme.MaterialComponents.Light">
+        <item name="colorControlActivated">#FF00FF00</item>
+    </style>
     <style name="ShapeAppearance.MorphoTest.Cut30" parent="">
         <item name="cornerFamily">cut</item>
         <item name="cornerSize">30dp</item>
