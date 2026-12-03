@@ -134,6 +134,10 @@ MorphoUpdate.rollback(context, "pricing")
 
 Each applied version records the previous one, and the previous file copy is kept. Rollback reloads the previous copy (downgrades allowed, hash still verified) and updates the record, so a second rollback walks further back when history exists. The bundled fallback is unchanged throughout: unload a module and everything it registered through its `ModuleScope` (adapters, actions, services) is removed, which puts the app back on whatever the app bundle provides.
 
+## Wi-Fi-only updates
+
+`Config.requireUnmetered = true` makes a check defer itself before any bytes move when the current network is metered: the run ends `Status.METERED_DEFERRED`, nothing downloads, nothing applies, and the next check on Wi-Fi picks up normally. "Metered" is ConnectivityManager's answer; `Config.meteredCheck` replaces it with your own policy (for example treating roaming as metered).
+
 ## Download progress
 
 `Config.onProgress` reports `(module, bytesRead, totalBytes)` once per buffer read while the built-in downloader streams a module file (module name set) or the manifest (null). `totalBytes` is -1 when the server does not send a length. The callback runs on the download thread, so hop to your UI thread there if you need to. A custom `fetch`/`manifestFetch` never fires it — that transport reports progress its own way.

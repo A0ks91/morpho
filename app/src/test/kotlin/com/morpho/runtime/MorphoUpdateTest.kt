@@ -236,6 +236,42 @@ class MorphoUpdateTest {
         }
     }
 
+    @Test fun aMeteredNetworkDefersTheCheckBeforeAnyBytesMove() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en)
+        var fetchCalls = 0
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                fetch = { url, _, _ -> fetchCalls++; bytes[url] ?: throw java.io.IOException("no $url") },
+                requireUnmetered = true,
+                meteredCheck = { true },
+            ),
+        )
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.METERED_DEFERRED, r.status)
+        assertEquals(0, fetchCalls)
+        assertTrue(MorphoUpdate.installed(ctx).isEmpty())
+    }
+
+    @Test fun anUnmeteredNetworkChecksNormally() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en)
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                fetch = { url, _, _ -> bytes[url] ?: throw java.io.IOException("no $url") },
+                requireUnmetered = true,
+                meteredCheck = { false },
+            ),
+        )
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+    }
+
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
     @Test fun moduleDownloadsRunInParallel() {

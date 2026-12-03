@@ -86,6 +86,12 @@ public object MorphoUpdate {
         /** Every module in a new manifest was already loaded at its pinned hash. */
         NOTHING_NEW,
 
+        /**
+         * [Config.requireUnmetered] is on and the current network is metered, so the check deferred
+         * itself before touching the network. Nothing was downloaded or applied.
+         */
+        METERED_DEFERRED,
+
         /** A security rule refused the update (class outside the allowed packages). Nothing was applied. */
         POLICY_VIOLATION,
 
@@ -160,6 +166,16 @@ public object MorphoUpdate {
              * [fetch]/[manifestFetch] never fires it; that transport reports progress its own way.
              */
             public val onProgress: ((module: String?, bytesRead: Long, totalBytes: Long) -> Unit)? = null,
+            /**
+             * Wi-Fi-only policy: when true and the current network is metered, a check defers itself
+             * ([Status.METERED_DEFERRED]) before any bytes move. Off by default.
+             */
+            public val requireUnmetered: Boolean = false,
+            /**
+             * How "is the network metered" is decided. Null (the default) asks ConnectivityManager.
+             * Set it for a custom policy, for example treating roaming as metered.
+             */
+            public val meteredCheck: ((context: Context) -> Boolean)? = null,
         )
 
     /** What a [Config.manifestFetch] answers: the body, or null for "not modified", plus the ETag seen. */
@@ -432,6 +448,9 @@ public object MorphoUpdate {
         app: Context,
         cfg: Config,
     ): UpdateReport {
+        if (cfg.requireUnmetered && (cfg.meteredCheck?.invoke(app) ?: isMetered(app))) {
+            return UpdateReport(Status.METERED_DEFERRED, null, emptyList(), 0, "network is metered and requireUnmetered is on")
+        }
         val manifestBytes =
             try {
                 fetchManifest(app, cfg)
@@ -653,6 +672,12 @@ public object MorphoUpdate {
     private fun appVersionCode(app: Context): Long {
         val info = app.packageManager.getPackageInfo(app.packageName, 0)
         return if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+    }
+
+    /** ConnectivityManager's word on whether the active network is metered; no network counts as not metered (the check then fails the usual way). */
+    private fun isMetered(app: Context): Boolean {
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return false
+        return cm.isActiveNetworkMetered
     }
 
     // =========================================================================
