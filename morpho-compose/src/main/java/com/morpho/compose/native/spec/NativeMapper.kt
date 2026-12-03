@@ -754,7 +754,8 @@ public object NativeMapper {
                     overflow == "wrap" && !vertical ->
                         NativeSpec.Flex(kids(), direction = "row", wrap = "wrap", justify = justify, alignItems = "flex_start", paddingDp = pad, animateLayoutChanges = animLayoutChanges(a))
                     vertical -> NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
-                    else -> NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                    // MENU keeps one row and hides the buttons that do not fit behind an overflow button.
+                    else -> NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a), overflowMode = if (overflow == "menu") "menu" else "")
                 }
             }
             // Sheets keep their content in the flow instead of dropping it; the sheet behaviour (drag, dim) is not drawn.

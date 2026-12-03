@@ -44,6 +44,11 @@ public sealed interface NativeSpec {
         val measureWithLargestChild: Boolean = false,
         /** `android:animateLayoutChanges`: the container animates its own size when children change. */
         val animateLayoutChanges: Boolean = false,
+        /**
+         * `overflowMode` on a MaterialButtonGroup: `menu` moves the buttons that do not fit behind a trailing overflow
+         * button and opens a menu of their labels; empty keeps a plain row.
+         */
+        val overflowMode: String = "",
     ) : NativeSpec
     public data class Flex(
         val children: List<NativeSpec>,

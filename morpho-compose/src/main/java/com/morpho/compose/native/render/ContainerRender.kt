@@ -157,6 +157,10 @@ internal fun RenderRow(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
+    if (spec.overflowMode == "menu") {
+        RowOverflow(spec, modifier, onAction)
+        return
+    }
     if (spec.measureWithLargestChild && spec.dividers == null && spec.layoutAnimationRef.isEmpty() && spec.children.any { weightOf(it) != null }) {
         LargestChildRow(spec, modifier, onAction)
         return
@@ -1209,6 +1213,103 @@ internal fun RenderGrid(
             }
         }
     }
+}
+
+/**
+ * A button group in `overflowMode` menu: the buttons that do not fit move behind a trailing overflow button, which opens
+ * a menu of their labels and runs their actions. The fit rule follows the vendor's (MaterialButtonGroup
+ * .maybeUpdateOverflowMenu): walk the children in order and stop at the first one that would not fit beside the overflow
+ * button; that child and every child after it go into the menu. When they all fit, no overflow button is drawn. Children
+ * are subcomposed only as far as they are shown, so a hidden button is not in the tree at all.
+ */
+@Composable
+private fun RowOverflow(
+    spec: NativeSpec.Row,
+    modifier: Modifier = Modifier,
+    onAction: (String) -> Unit,
+) {
+    var visibleCount by androidx.compose.runtime.remember(spec) { androidx.compose.runtime.mutableIntStateOf(spec.children.size) }
+    var menuOpen by androidx.compose.runtime.remember(spec) { androidx.compose.runtime.mutableStateOf(false) }
+    val dotColor = androidx.compose.material3.LocalContentColor.current
+    Box(modifier) {
+        androidx.compose.ui.layout.SubcomposeLayout { constraints ->
+            val available = constraints.maxWidth
+            val overflow = subcompose("overflow") { OverflowDots(dotColor) { menuOpen = true } }
+                .first().measure(androidx.compose.ui.unit.Constraints())
+            var used = 0
+            var shown = 0
+            val placed = ArrayList<androidx.compose.ui.layout.Placeable>(spec.children.size)
+            var overflowed = false
+            for (i in spec.children.indices) {
+                if (used + overflow.width > available) {
+                    overflowed = true
+                    break
+                }
+                val child = subcompose(i) { RenderSpec(spec.children[i], Modifier, onAction) }
+                    .first().measure(androidx.compose.ui.unit.Constraints())
+                if (used + child.width + overflow.width > available) {
+                    overflowed = true
+                    break
+                }
+                used += child.width
+                placed += child
+                shown++
+            }
+            if (shown != visibleCount) visibleCount = shown
+            val totalWidth = if (overflowed) used + overflow.width else used
+            val lineHeight = maxOf(placed.maxOfOrNull { it.height } ?: 0, if (overflowed) overflow.height else 0)
+            layout(if (constraints.hasBoundedWidth) constraints.maxWidth else totalWidth, lineHeight) {
+                var x = 0
+                placed.forEach {
+                    it.place(x, (lineHeight - it.height) / 2)
+                    x += it.width
+                }
+                if (overflowed) overflow.place(x, (lineHeight - overflow.height) / 2)
+            }
+        }
+        val hidden = spec.children.drop(visibleCount)
+        if (hidden.isNotEmpty()) {
+            androidx.compose.material3.DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                hidden.forEach { child ->
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { androidx.compose.material3.Text(buttonLabel(child).ifEmpty { "..." }) },
+                        onClick = {
+                            menuOpen = false
+                            buttonAction(child)?.let(onAction)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The three-dot overflow button of a button group, drawn with the content colour so it follows the theme. */
+@Composable
+private fun OverflowDots(color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    Box(Modifier.testTag("button-group-overflow").clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
+            val radius = size.minDimension / 8f
+            val cy = size.height / 2f
+            for (f in listOf(0.2f, 0.5f, 0.8f)) {
+                drawCircle(color = color, radius = radius, center = androidx.compose.ui.geometry.Offset(size.width * f, cy))
+            }
+        }
+    }
+}
+
+/** The label a hidden button shows in the overflow menu, read from its spec. */
+private fun buttonLabel(spec: NativeSpec): String {
+    var node: NativeSpec = spec
+    while (node is NativeSpec.Styled) node = node.child
+    return (node as? NativeSpec.Button)?.text.orEmpty()
+}
+
+/** The action a hidden button runs from the overflow menu. */
+private fun buttonAction(spec: NativeSpec): String? {
+    var node: NativeSpec = spec
+    while (node is NativeSpec.Styled) node = node.child
+    return (node as? NativeSpec.Button)?.action
 }
 
 /**

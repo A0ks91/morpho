@@ -359,6 +359,16 @@ class ComposeRenderTest {
         assertTrue("the third button wrapped below the first: $one vs $three", three - one > 20f)
     }
 
+    @Test fun buttonGroupMenuModeHidesWhatDoesNotFitBehindAnOverflowButton() {
+        // overflowMode 1 (menu): the buttons that do not fit move into a menu behind the trailing overflow button
+        show(buttonGroup("menu"), width = 120)
+        rule.onNodeWithText("one").assertExists()
+        rule.onNodeWithText("three").assertDoesNotExist()
+        rule.onNodeWithTag("button-group-overflow").performClick()
+        rule.onNodeWithText("three").assertExists()
+        rule.onNodeWithText("one").assertExists()
+    }
+
     @Test fun buttonGroupWithoutOverflowModeKeepsOneRow() {
         show(buttonGroup("none"), width = 120)
         val one = rule.onNodeWithText("one").getBoundsInRoot().top.value
