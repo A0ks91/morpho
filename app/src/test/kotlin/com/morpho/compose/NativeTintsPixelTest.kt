@@ -432,11 +432,47 @@ class NativeTintsPixelTest {
         assertTrue("$actions", actions == listOf("lc"))
     }
 
-    @Test fun aViewWithOnDragRendersItsTarget() {
-        // A drag session itself is device-side: the check is that the target installs and the view still renders and fires nothing yet.
-        val actions = withEvents(""""onDrag":{"action":"dg"}""")
-        rule.onNodeWithText("t").assertIsDisplayed()
-        assertTrue("$actions", actions.isEmpty())
+    @Test fun aDragSessionReportsEachDragEvent() {
+        // A drag session can be driven in the simulator: the hosted AndroidComposeView's drag manager is a
+        // View.OnDragListener, so synthetic DragEvents go through the same path the platform's own session uses.
+        val actions = mutableListOf<String>()
+        var host: android.view.View? = null
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"t"},"interaction":{"onDrag":{"action":"dg"}}}}""".byteInputStream())
+        rule.setContent {
+            host = androidx.compose.ui.platform.LocalView.current
+            Box(Modifier.size(200.dp)) { MorphoNative(NativeMapper.map(node), Modifier) { actions += it } }
+        }
+        rule.waitForIdle()
+        val cv = host as android.view.View
+        // The compose view class is internal, so its drag manager is reached through its getter.
+        val listener =
+            cv.javaClass.methods
+                .filter { it.name == "getDragAndDropManager" }
+                .firstNotNullOfOrNull { runCatching { it.invoke(cv) as? android.view.View.OnDragListener }.getOrNull() }
+                ?: error("no drag manager on ${cv.javaClass}")
+        fun send(
+            action: Int,
+            x: Float,
+            y: Float,
+        ) {
+            val e =
+                org.robolectric.shadows.DragEventBuilder
+                    .newBuilder()
+                    .setAction(action)
+                    .setX(x)
+                    .setY(y)
+                    .setClipDescription(android.content.ClipDescription("text/plain", arrayOf("text/plain")))
+                    .setClipData(android.content.ClipData.newPlainText("text", "x"))
+                    .build()
+            listener.onDrag(cv, e)
+            rule.waitForIdle()
+        }
+        // The platform's own session order: started, then a move (which is what makes compose record the target the
+        // drag is over, and the enter that goes with it). The position has to be inside the text, which is a few dp wide.
+        send(android.view.DragEvent.ACTION_DRAG_STARTED, 2f, 4f)
+        send(android.view.DragEvent.ACTION_DRAG_LOCATION, 3f, 5f)
+        assertTrue("drag started is reported: $actions", actions.any { it.startsWith("dg:1:") })
+        assertTrue("a moved drag reports its position: $actions", actions.any { it.startsWith("dg:2:3,5") })
     }
 
     @Test fun fitsSystemWindowsPadsByTheSystemBars() {
