@@ -256,4 +256,86 @@ class MorphoUpdateLayoutPatchTest {
         updater(manifest)
         assertEquals(MorphoUpdate.Status.CHECK_FAILED, MorphoUpdate.checkNow(ctx).status)
     }
+
+
+    @Test fun unsafeLayoutNamesAreRefusedAtParse() {
+        for (bad in listOf("../evil", "a/b", "a\\\\b", "..", "")) {
+            val manifest = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "$bad", "clear": true}]}"""
+            updater(manifest)
+            val r = MorphoUpdate.checkNow(ctx)
+            assertEquals("name '$bad' must refuse the whole manifest", MorphoUpdate.Status.CHECK_FAILED, r.status)
+        }
+        // And nothing was written anywhere.
+        assertTrue(!java.io.File(ctx.filesDir, "evil.json").exists())
+    }
+
+    @Test fun clearLayoutPatchRefusesAnUnsafeName() {
+        val sentinel = ctx.filesDir.resolve("sentinel.json")
+        sentinel.writeText("keep me")
+        try {
+            MorphoUpdate.clearLayoutPatch(ctx, "../sentinel")
+            org.junit.Assert.fail("an unsafe layout name must be refused")
+        } catch (e: IllegalArgumentException) {
+            // expected: nothing outside the patch directory may be deleted
+        }
+        assertEquals("keep me", sentinel.readText())
+    }
+
+    @Test fun persistedPatchCarriesIntegrityData() {
+        updater(patchManifest(1, "home", setOps, signed = false))
+        MorphoUpdate.checkNow(ctx)
+        val stored = org.json.JSONObject(ctx.filesDir.resolve("morpho-update/layout-patches/home.json").readText())
+        assertEquals("home", stored.getString("layout"))
+        assertEquals(64, stored.getString("sha256").length)
+        assertTrue(stored.getJSONArray("ops").length() == 1)
+    }
+
+    @Test fun tamperedPersistedPatchIsDroppedAtRestore() {
+        updater(patchManifest(1, "home", setOps, signed = false))
+        MorphoUpdate.checkNow(ctx)
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.json")
+        f.writeText(f.readText().replace("Patched", "Hacked!"))
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!f.exists())
+    }
+
+    @Test fun preIntegrityPatchFilesAreDroppedAtRestore() {
+        // The old format was a bare ops array with no hash and no signature: nothing verifies it.
+        val dir = ctx.filesDir.resolve("morpho-update/layout-patches")
+        dir.mkdirs()
+        dir.resolve("legacy.json").writeText(setOps)
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("legacy"))
+        assertTrue(!dir.resolve("legacy.json").exists())
+    }
+
+    @Test fun signedPatchRestoresUnderItsKeyAndDropsWhenTampered() {
+        updater(patchManifest(1, "home", setOps, signed = true), key = pair.public)
+        MorphoUpdate.checkNow(ctx)
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(1, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNotNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        // Tamper: a forged ops list under the real layout name fails the hash, and a forged
+        // signature fails verification; either way the patch is dropped.
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.json")
+        val o = org.json.JSONObject(f.readText())
+        o.put("ops", org.json.JSONArray("""[{"op":"remove","target":"id:title"}]"""))
+        f.writeText(o.toString())
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!f.exists())
+    }
+
+    @Test fun aStoredFileWhoseNameDoesNotMatchItsLayoutIsDropped() {
+        val dir = ctx.filesDir.resolve("morpho-update/layout-patches")
+        dir.mkdirs()
+        val canonical = canonicalOf(setOps)
+        dir.resolve("other.json").writeText("""{"layout":"home","sha256":"${sha(canonical)}","ops":$canonical}""")
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!dir.resolve("other.json").exists())
+    }
 }

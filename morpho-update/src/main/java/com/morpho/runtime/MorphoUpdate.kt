@@ -695,28 +695,95 @@ public object MorphoUpdate {
 
     private fun layoutPatchDir(app: Context): File = File(app.filesDir, "morpho-update/layout-patches")
 
+    /**
+     * A layout name becomes a file name: anything that could escape the patch directory is refused.
+     * Checked at manifest parse time and again at the file operations, so a bad name can never turn
+     * into a write or delete outside `morpho-update/layout-patches`.
+     */
+    private fun unsafeLayoutName(layout: String): Boolean =
+        layout.isEmpty() || layout.length > 200 ||
+            layout.contains('/') || layout.contains('\\') || layout.contains("..") ||
+            layout.any { it.code < 32 || it.code == 127 }
+
+    /** The patch file for [layout], proven to stay inside [dir]. */
+    private fun layoutPatchFile(
+        dir: File,
+        layout: String,
+    ): File {
+        if (unsafeLayoutName(layout)) throw IllegalArgumentException("unsafe layout name: $layout")
+        val f = File(dir, "$layout.json")
+        check(f.canonicalFile.parentFile == dir.canonicalFile) { "layout patch file escapes its directory: $layout" }
+        return f
+    }
+
     private fun saveLayoutPatch(
         app: Context,
         entry: LayoutPatchEntry,
     ) {
         val dir = layoutPatchDir(app)
         dir.mkdirs()
-        // Named after the layout; a newer manifest's patch for the same layout replaces the file.
-        File(dir, "${entry.layout}.json").writeText(entry.opsJson)
+        // The persisted envelope carries the integrity data with the ops, so a restore can verify
+        // what it registers instead of trusting the file. Written atomically: a crash mid-write
+        // must never leave half a patch behind.
+        val sb = StringBuilder(entry.opsJson.length + 160)
+        sb.append("{\"layout\":").append(JSONObject.quote(entry.layout))
+        sb.append(",\"sha256\":").append(JSONObject.quote(entry.sha256))
+        entry.signature?.let { sb.append(",\"signature\":").append(JSONObject.quote(android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP))) }
+        sb.append(",\"ops\":").append(entry.opsJson).append('}')
+        val target = layoutPatchFile(dir, entry.layout)
+        val tmp = File(dir, "${entry.layout}.tmp")
+        tmp.writeText(sb.toString())
+        if (!tmp.renameTo(target)) {
+            tmp.delete()
+            target.writeText(sb.toString())
+        }
     }
 
     /**
      * Re-registers every layout patch stored by earlier checks, so patched layouts render changed from
-     * app start, before any new check runs. Call once from `Application.onCreate` next to [configure].
-     * Returns how many layouts got their patch back.
+     * app start, before any new check runs. Call once from `Application.onCreate`, after [configure].
+     *
+     * A stored patch is verified before it is registered, never trusted: its ops must hash to the
+     * stored sha256, and when [Config.publicKey] is set its stored signature must verify against the
+     * key, exactly like a manifest entry. A patch that fails any check, or one written by an older
+     * Morpho without integrity data, is dropped; the next update check re-applies it in the verified
+     * form. Returns how many layouts got their patch back.
      */
     public fun restoreLayoutPatches(app: Context): Int {
         val files = layoutPatchDir(app).listFiles { f -> f.extension == "json" } ?: return 0
         var restored = 0
         for (f in files.sortedBy { it.name }) {
             try {
-                val ops = parseViewOps(f.nameWithoutExtension, JSONArray(f.readText()))
-                com.morpho.core.inflate.ViewPatches.register(f.nameWithoutExtension, ops)
+                val text = f.readText()
+                if (!text.trimStart().startsWith("{")) {
+                    android.util.Log.w("Morpho", "Stored layout patch ${f.name} predates integrity data, dropping it; the next check re-applies it")
+                    f.delete()
+                    continue
+                }
+                val o = JSONObject(text)
+                val layout = o.getString("layout")
+                if (unsafeLayoutName(layout) || f.name != "$layout.json") {
+                    android.util.Log.w("Morpho", "Stored layout patch ${f.name} has an unsafe or mismatched layout name, dropping it")
+                    f.delete()
+                    continue
+                }
+                val opsText = canonicalJson(o.getJSONArray("ops"))
+                val sha = o.getString("sha256").trim().lowercase()
+                if (sha256Hex(opsText.toByteArray(Charsets.UTF_8)) != sha) {
+                    android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its sha256 check, dropping it")
+                    f.delete()
+                    continue
+                }
+                val key = config?.publicKey
+                if (key != null) {
+                    val sig = o.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
+                    if (sig == null || !SignatureModuleVerifier(key, config?.signatureAlgorithm ?: "SHA256withRSA").verifyLayoutPatch(layout, sha, sig)) {
+                        android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails signature verification, dropping it")
+                        f.delete()
+                        continue
+                    }
+                }
+                com.morpho.core.inflate.ViewPatches.register(layout, parseViewOps(layout, JSONArray(opsText)))
                 restored++
             } catch (e: Exception) {
                 android.util.Log.w("Morpho", "Stored layout patch ${f.name} does not parse, dropping it", e)
@@ -732,7 +799,7 @@ public object MorphoUpdate {
         layout: String,
     ) {
         com.morpho.core.inflate.ViewPatches.unregister(layout)
-        File(layoutPatchDir(app), "$layout.json").delete()
+        layoutPatchFile(layoutPatchDir(app), layout).delete()
     }
 
     private class ModuleDownload(
@@ -894,6 +961,9 @@ public object MorphoUpdate {
         for (i in 0 until arr.length()) {
             val e = arr.getJSONObject(i)
             val layout = e.getString("layout")
+            if (unsafeLayoutName(layout)) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch has an unsafe layout name", null, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.layout", expected = "a plain layout name: no path separators, no '..', no control characters", actual = layout))
+            }
             val signature = e.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
             if (e.optBoolean("clear", false)) {
                 if (e.has("ops")) {
