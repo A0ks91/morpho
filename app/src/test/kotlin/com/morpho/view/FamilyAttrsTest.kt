@@ -41,6 +41,18 @@ class FamilyAttrsTest {
         return ViewInflator(ctx).inflate(BlueprintCompiler().compile(MoshiStreamingParser().parse(json.byteInputStream())))
     }
 
+    @Test fun fabBorderIsDrawnByMorpho() {
+        val fab = inflate("FloatingActionButton", "\"borderWidth\":4") as com.google.android.material.floatingactionbutton.FloatingActionButton
+        val fg = fab.foreground as com.google.android.material.shape.MaterialShapeDrawable
+        assertEquals(4f, fg.strokeWidth)
+        assertEquals(android.graphics.Color.TRANSPARENT, fg.fillColor!!.defaultColor)
+        assertEquals(fab.rippleColorStateList!!.defaultColor, fg.strokeColor!!.defaultColor)
+        assertEquals(fab.shapeAppearanceModel, fg.shapeAppearanceModel)
+        // A pooled reset removes the border again.
+        com.morpho.core.pool.ViewPool.reset(fab)
+        assertEquals(null, fab.foreground)
+    }
+
     @Test fun materialButton() {
         val b = inflate("MaterialButton", """"checkable":true,"insetTop":3,"insetBottom":4,"insetLeft":5,"insetRight":6,"iconTintMode":"multiply","backgroundTintMode":"screen","secondaryIconGravity":"end","secondaryIconTintMode":"src_atop"""") as MaterialButton
         assertEquals(true, b.isCheckable); assertEquals(3, b.insetTop); assertEquals(4, b.insetBottom); assertEquals(5, b.insetLeft); assertEquals(6, b.insetRight)

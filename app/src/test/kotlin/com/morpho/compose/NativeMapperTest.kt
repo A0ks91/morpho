@@ -609,6 +609,12 @@ class NativeMapperTest {
         assertEquals("", (spec.children[1] as NativeSpec.Fab).iconName)
     }
 
+    @Test fun fabBorderWidthMaps() {
+        val spec = map("""{"type":"FloatingActionButton","attributes":{"borderWidth":"4dp"}}""") as NativeSpec.Fab
+        assertEquals(4f, spec.borderWidthDp, 0.01f)
+        assertEquals(0f, (map("""{"type":"FloatingActionButton"}""") as NativeSpec.Fab).borderWidthDp, 0.01f)
+    }
+
     @Test fun constraintLayoutKeepsEachChildsConstraints() {
         val spec = map("""{"type":"ConstraintLayout","children":[
             {"type":"TextView","id":"title","attributes":{"text":"t"},"layoutParams":{"width":"wrap_content","layout_constraintStart_toStartOf":"parent","layout_constraintTop_toTopOf":"parent"}},

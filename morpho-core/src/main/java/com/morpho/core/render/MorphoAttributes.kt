@@ -441,6 +441,7 @@ public object Attr {
     public const val SW_ICON_END_PADDING: Int = 1803
     public const val SW_USE_COMPAT_PADDING: Int = 1804
     public const val SW_FAB_CUSTOM_SIZE: Int = 1805
+    public const val FAB_BORDER_WIDTH: Int = 1997
     public const val SW_ICON_PADDING: Int = 1806
     public const val SW_OPTICAL_CENTER_ENABLED: Int = 1807
     public const val SW_TOGGLE_CHECKED_STATE_ON_CLICK: Int = 1808
@@ -1424,6 +1425,7 @@ public object Attr {
             SW_ICON_END_PADDING to "iconEndPadding",
             SW_USE_COMPAT_PADDING to "useCompatPadding",
             SW_FAB_CUSTOM_SIZE to "fabCustomSize",
+            FAB_BORDER_WIDTH to "borderWidth",
             SW_ICON_PADDING to "iconPadding",
             SW_OPTICAL_CENTER_ENABLED to "opticalCenterEnabled",
             SW_TOGGLE_CHECKED_STATE_ON_CLICK to "toggleCheckedStateOnClick",

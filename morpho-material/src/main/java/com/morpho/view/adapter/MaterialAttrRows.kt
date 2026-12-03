@@ -269,6 +269,15 @@ import com.morpho.core.render.Attr
                 v.customSize =
                     x
             }),
+            row<com.google.android.material.floatingactionbutton.FloatingActionButton, Int>(
+                Attr.FAB_BORDER_WIDTH,
+                int,
+                { null },
+                { v, x -> fabBorder(v, x) },
+                snapshot = { it.foreground },
+                revert = { v, o -> v.foreground = o as android.graphics.drawable.Drawable? },
+                restoresNull = true,
+            ),
             row<com.google.android.material.button.MaterialButton, Int>(Attr.SW_ICON_PADDING, int, { it.iconPadding }, { v, x ->
                 v.iconPadding =
                     x
@@ -730,7 +739,32 @@ import com.morpho.core.render.Attr
         )
 }
 
-/** SearchBar.setStrokeColor reads the current stroke colour first and throws when the theme gave none, so fall back to its background shape. */
+/**
+ * The old design-library `borderWidth`: a ring at the FAB's edge. Modern Material exposes no setter, so Morpho draws
+ * it: a transparent MaterialShapeDrawable in the FAB's own shape, stroked in the ripple colour (the legacy border
+ * colour), set as the foreground. A width of 0 removes it. The ring is a foreground, so unlike the legacy drawable it
+ * does not join the elevation shadow; the visual is device-only, unverified here.
+ */
+private fun fabBorder(
+    v: com.google.android.material.floatingactionbutton.FloatingActionButton,
+    widthPx: Int,
+) {
+    if (widthPx <= 0) {
+        v.foreground = null
+        return
+    }
+    val shape = com.google.android.material.shape.MaterialShapeDrawable(v.shapeAppearanceModel)
+    shape.fillColor =
+        android.content.res.ColorStateList
+            .valueOf(android.graphics.Color.TRANSPARENT)
+    shape.strokeWidth = widthPx.toFloat()
+    val stroke: android.content.res.ColorStateList =
+        v.rippleColorStateList ?: android.content.res.ColorStateList.valueOf(android.graphics.Color.BLACK)
+    shape.setStrokeColor(stroke)
+    v.foreground = shape
+}
+
+/** SearchBar.setStrokeColor reads the current stroke colour first and throws when the theme gave none, so stroke its background shape directly. */
 private fun searchBarStroke(
     v: com.google.android.material.search.SearchBar,
     color: Int,

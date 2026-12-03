@@ -206,19 +206,38 @@ internal fun RenderFab(
     if (spec.text.isEmpty()) {
         val body: @Composable () -> Unit = { if (iconRes != 0) icon() else Text("+") }
         val click = { spec.action?.let(onAction); Unit }
+        val bordered =
+            if (spec.borderWidthDp > 0f) {
+                modifier.border(
+                    spec.borderWidthDp.dp,
+                    androidx.compose.material3.MaterialTheme.colorScheme.outline,
+                    androidx.compose.material3.FloatingActionButtonDefaults.shape,
+                )
+            } else {
+                modifier
+            }
         if (spec.customSizeDp > 0f) {
-            androidx.compose.material3.FloatingActionButton(onClick = click, modifier = modifier.size(spec.customSizeDp.dp), content = body)
+            androidx.compose.material3.FloatingActionButton(onClick = click, modifier = bordered.size(spec.customSizeDp.dp), content = body)
         } else if (spec.sizeKind == "mini") {
-            androidx.compose.material3.SmallFloatingActionButton(onClick = click, modifier = modifier, content = body)
+            androidx.compose.material3.SmallFloatingActionButton(onClick = click, modifier = bordered, content = body)
         } else if (spec.sizeKind == "large") {
-            androidx.compose.material3.LargeFloatingActionButton(onClick = click, modifier = modifier, content = body)
+            androidx.compose.material3.LargeFloatingActionButton(onClick = click, modifier = bordered, content = body)
         } else {
-            androidx.compose.material3.FloatingActionButton(onClick = click, modifier = modifier, content = body)
+            androidx.compose.material3.FloatingActionButton(onClick = click, modifier = bordered, content = body)
         }
     } else {
         androidx.compose.material3.ExtendedFloatingActionButton(
             onClick = { spec.action?.let(onAction) },
-            modifier = modifier,
+            modifier =
+                if (spec.borderWidthDp > 0f) {
+                    modifier.border(
+                        spec.borderWidthDp.dp,
+                        androidx.compose.material3.MaterialTheme.colorScheme.outline,
+                        androidx.compose.material3.FloatingActionButtonDefaults.shape,
+                    )
+                } else {
+                    modifier
+                },
             icon = if (iconRes != 0) icon else ({}),
             text = { Text(spec.text) },
         )

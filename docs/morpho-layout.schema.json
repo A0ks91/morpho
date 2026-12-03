@@ -104,6 +104,7 @@
         "baseUrl",
         "baselineAligned",
         "baselineAlignedChildIndex",
+        "borderWidth",
         "bottomInsetScrimEnabled",
         "boxBackgroundColor",
         "boxBackgroundMode",

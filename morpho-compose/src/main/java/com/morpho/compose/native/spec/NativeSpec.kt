@@ -1065,6 +1065,8 @@ public sealed interface NativeSpec {
         val sizeKind: String = "",
         /** `fabCustomSize` in dp; -1 = not set. Wins over [sizeKind]. */
         val customSizeDp: Float = -1f,
+        /** `borderWidth` in dp: a ring Morpho draws at the FAB edge (0 = none), in the theme outline colour. */
+        val borderWidthDp: Float = 0f,
         /** `ensureMinTouchTargetSize` (default true): false drops the 48dp minimum touch target around a mini FAB. */
         val ensureMinTouchTarget: Boolean = true,
     ) : NativeSpec
