@@ -34,6 +34,7 @@ import com.morpho.compose.nativeui.NativeMapper
 import com.morpho.core.parser.MoshiStreamingParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import androidx.compose.ui.test.onAllNodesWithTag
 import org.junit.Rule
@@ -294,6 +295,32 @@ class ComposeRenderTest {
         assertTrue(!plainSettings.domStorageEnabled)
         assertTrue(plainSettings.supportZoom())
         assertTrue("the default view keeps its own user agent: ${plainSettings.userAgentString}", plainSettings.userAgentString != "Custom/1.0")
+    }
+
+    @Test fun webViewHtmlAttrLoadsMarkupInPlaceOfTheUrl() {
+        // The view side loads `html` through loadDataWithBaseURL and ignores the url when both are set.
+        var host: android.view.View? = null
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"WebView","attributes":{"url":"https://example.com/","html":"<b>hi</b>"},"layoutParams":{"width":"match_parent","height":"100dp"}}}""".byteInputStream())
+        rule.setContent {
+            host = androidx.compose.ui.platform.LocalView.current
+            MorphoNative(NativeMapper.map(node), Modifier) {}
+        }
+        rule.waitForIdle()
+        val views = mutableListOf<android.webkit.WebView>()
+        val queue = ArrayDeque<android.view.View>()
+        queue.add(host!!)
+        while (queue.isNotEmpty()) {
+            val v = queue.removeFirst()
+            if (v is android.webkit.WebView) views += v
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) queue.add(v.getChildAt(i))
+        }
+        assertEquals("one hosted WebView: $views", 1, views.size)
+        val shadow = org.robolectric.Shadows.shadowOf(views[0])
+        val load = shadow.lastLoadDataWithBaseURL
+        assertEquals("<b>hi</b>", load?.data)
+        assertEquals("text/html", load?.mimeType)
+        assertEquals("UTF-8", load?.encoding)
+        assertNull("the url is not loaded when markup is set", shadow.lastLoadedUrl)
     }
 
     private fun refreshNode(triggerDp: Int?) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"SwipeRefreshLayout",${if (triggerDp != null) "\"attributes\":{\"distanceToTrigger\":\"${triggerDp}dp\"}," else ""}"interaction":{"onRefresh":{"action":"reload"}},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[

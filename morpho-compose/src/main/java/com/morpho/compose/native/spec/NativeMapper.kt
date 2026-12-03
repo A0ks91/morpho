@@ -1429,6 +1429,7 @@ public object NativeMapper {
                     domStorageEnabled = a["domStorageEnabled"]?.toString()?.trim()?.lowercase() == "true",
                     supportZoom = a["supportZoom"]?.toString()?.trim()?.lowercase() != "false",
                     userAgent = a["userAgent"]?.toString().orEmpty(),
+                    html = a["html"]?.toString().orEmpty(),
                 )
             "Chip" ->
                 NativeSpec.Chip(

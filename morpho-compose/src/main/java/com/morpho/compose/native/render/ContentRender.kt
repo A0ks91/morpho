@@ -40,9 +40,9 @@ internal fun RenderWebView(
         factory = { ctx ->
             android.webkit.WebView(ctx).apply {
                 applyMorphoWebSettings(spec)
-                webUrlToLoad(null, spec.url)?.let {
+                webContentToLoad(null, spec)?.let {
                     setTag(WEB_LOADED_TAG, it)
-                    loadUrl(it)
+                    loadMorphoWebContent(it)
                 }
             }
         },
@@ -50,9 +50,9 @@ internal fun RenderWebView(
         // every update would load the page again.
         update = { w ->
             w.applyMorphoWebSettings(spec)
-            webUrlToLoad(w.getTag(WEB_LOADED_TAG) as? String, spec.url)?.let {
+            webContentToLoad(w.getTag(WEB_LOADED_TAG) as? String, spec)?.let {
                 w.setTag(WEB_LOADED_TAG, it)
-                w.loadUrl(it)
+                w.loadMorphoWebContent(it)
             }
         },
         onRelease = { it.destroy() },
@@ -61,6 +61,33 @@ internal fun RenderWebView(
 }
 
 private const val WEB_LOADED_TAG = 0x7A0B1C66
+
+/** Prefix for a markup payload, so a loaded page can never match a url that was requested before it. */
+private const val WEB_HTML_PREFIX = "html:"
+
+/**
+ * What to load next, or null when the view already has it: the `html` markup when the layout carries one (it wins over
+ * the url, like the view side's `loadDataWithBaseURL`), otherwise the allowed url.
+ */
+@com.morpho.annot.MorphoInternalApi
+public fun webContentToLoad(
+    lastRequested: String?,
+    spec: NativeSpec.WebView,
+): String? =
+    if (spec.html.isNotEmpty()) {
+        (WEB_HTML_PREFIX + spec.html).takeIf { it != lastRequested }
+    } else {
+        webUrlToLoad(lastRequested, spec.url)
+    }
+
+/** `html` goes through `loadDataWithBaseURL` (UTF-8, no base url), a url through `loadUrl`. */
+private fun android.webkit.WebView.loadMorphoWebContent(key: String) {
+    if (key.startsWith(WEB_HTML_PREFIX)) {
+        loadDataWithBaseURL(null, key.removePrefix(WEB_HTML_PREFIX), "text/html", "UTF-8", null)
+    } else {
+        loadUrl(key)
+    }
+}
 
 /** The layout's WebView settings attrs, applied on create and on every spec update so a refresh restates them. */
 private fun android.webkit.WebView.applyMorphoWebSettings(spec: NativeSpec.WebView) {

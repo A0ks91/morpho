@@ -918,6 +918,8 @@ public sealed interface NativeSpec {
         val supportZoom: Boolean = true,
         /** `userAgent` on the hosted WebView's settings; empty keeps the view's own default. */
         val userAgent: String = "",
+        /** `html`: markup loaded in place of the url, as `loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)` does. */
+        val html: String = "",
     ) : NativeSpec
 
     public data class Chip(

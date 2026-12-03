@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- WebView: `html` loads markup in place of the url through `loadDataWithBaseURL` (UTF-8, no base url) and wins when both are set, like the view side; the hosted WebView is not reloaded while the markup is unchanged
 - GridLayout: `gridColumnCount` and `gridRowCount` set the grid's columns and rows, the names `docs/morpho-layout.schema.json` uses (the older plain `columnCount`/`rowCount` spelling still reads); before this a captured grid wrapped at unlimited columns
 - CheckBox and RadioButton: `useMaterialThemeColors` tints the control from the Material theme (checked `colorControlActivated`, unchecked `colorOnSurface` at 54% drawn over `colorSurface`, disabled at 38%, `colorError` in the error state) and overrides `buttonTint`, as `setUseMaterialThemeColors` does; pixel tests check the box and the radio ring
 - Lists: `fastScrollEnabled` draws Android's fast-scroll thumb (8dp wide, at least 48dp long) at the list's edge while it scrolls, even with `scrollbars="none"`; a pixel test checks it appears at attach and fades
