@@ -1533,6 +1533,9 @@ public object NativeMapper {
                     tintMode = a["tintMode"]?.toString(),
                     scaleType = a["scaleType"]?.toString()?.trim().orEmpty(),
                     adjustViewBounds = flag(a["adjustViewBounds"]),
+                    cropToPadding = flag(a["cropToPadding"]),
+                    scrollXDp = dp(a["scrollX"]),
+                    scrollYDp = dp(a["scrollY"]),
                 )
             else ->
                 if (ComposeTypes.get(node.type) != null) {

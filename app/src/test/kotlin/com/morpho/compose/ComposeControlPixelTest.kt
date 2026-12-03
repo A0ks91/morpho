@@ -566,4 +566,24 @@ class ComposeControlPixelTest {
         val p = overlapScene("software").getPixel(50, 50)
         assertTrue("software matches hardware: " + Integer.toHexString(p), AColor.green(p) in 110..150 && AColor.blue(p) > 240)
     }
+
+    private fun cropScene(crop: Boolean): Bitmap {
+        // 100dp frame; the 80dp picture with 10dp padding fills (10,10)-(90,90). scrollX 20 moves the crop window.
+        val c = if (crop) ",\"cropToPadding\":\"true\"" else ""
+        show("""{"type":"FrameLayout","attributes":{"background":"#FFFFFF"},"layoutParams":{"width":"100dp","height":"100dp"},
+            "children":[{"type":"ImageView","attributes":{"src":"@drawable/morpho_test_square","width":"80dp","height":"80dp","scaleType":"fitXY","padding":"10dp","scrollX":"20dp"$c}}]}""")
+        return bitmap()
+    }
+
+    @Test fun cropToPaddingClipsThePictureAtTheScrolledWindow() {
+        val b = cropScene(true)
+        assertEquals("the scrolled-out strip is cropped away", AColor.WHITE, b.getPixel(20, 50))
+        assertEquals("the rest of the picture stays put", AColor.BLACK, b.getPixel(60, 50))
+    }
+
+    @Test fun withoutCropToPaddingTheScrolledPictureDrawsUncropped() {
+        val b = cropScene(false)
+        assertEquals("no crop: the picture fills its content box", AColor.BLACK, b.getPixel(20, 50))
+        assertEquals(AColor.BLACK, b.getPixel(60, 50))
+    }
 }

@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- ImageView cropToPadding with a scrolled view: the crop window rides the scroll offset while the picture stays in its content box (scrollX and scrollY read on the image).
 - hasFixedSize on a list is parsed: a lazy list's own size never depends on its items, so RecyclerView's fixed-size case is the only behaviour and the flag needs no code path.
 - splitMotionEvents=false keeps later fingers inert: touches are not split between children, so only the first finger down presses anything until every finger lifts.
 - layerType none, software and hardware choose how a view composites under an alpha: per draw call or as one group; software renders like hardware (Compose has no CPU rasterizer).

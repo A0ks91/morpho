@@ -857,6 +857,15 @@ public sealed interface NativeSpec {
         val scaleType: String = "",
         /** `adjustViewBounds`: with one side fixed, the other follows the picture's own proportions. */
         val adjustViewBounds: Boolean = false,
+        /**
+         * `cropToPadding` with a scrolled view (`scrollX`/`scrollY`, dp): the picture still draws in the content box
+         * (ImageView.onDraw translates by the padding only, never by the scroll), but the crop window rides the
+         * scroll offset, so the part of the picture behind the scrolled-out edge is clipped away. Without a scroll
+         * the crop window equals the content box and nothing changes.
+         */
+        val cropToPadding: Boolean = false,
+        val scrollXDp: Float = 0f,
+        val scrollYDp: Float = 0f,
     ) : NativeSpec
 
     /** A child of a [ConstraintBox] with its normalized constraint keys ("starttoend" -> target id). */

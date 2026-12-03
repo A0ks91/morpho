@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -859,6 +861,19 @@ internal fun RenderImage(
         val painter = androidx.compose.ui.res.painterResource(resId)
         val ratio = painter.intrinsicSize.let { if (it != androidx.compose.ui.geometry.Size.Unspecified && it.height > 0f) it.width / it.height else 0f }
         val sized = if (spec.widthDp > 0f || spec.heightDp > 0f) modifier.size(spec.widthDp.dp, spec.heightDp.dp) else modifier
+        // cropToPadding: the crop window rides the scroll offset while the picture stays in the content box
+        // (ImageView.onDraw translates by the padding only). In this composable's own space the clip is the
+        // content box shifted by the scroll; with no scroll it equals the content box, so it is skipped.
+        val crop =
+            if (spec.cropToPadding && (spec.scrollXDp != 0f || spec.scrollYDp != 0f)) {
+                Modifier.drawWithContent {
+                    val sx = spec.scrollXDp.dp.toPx()
+                    val sy = spec.scrollYDp.dp.toPx()
+                    clipRect(sx, sy, sx + size.width, sy + size.height) { this@drawWithContent.drawContent() }
+                }
+            } else {
+                Modifier
+            }
         androidx.compose.foundation.Image(
             painter = painter,
             contentDescription = spec.contentDescription,
@@ -872,9 +887,9 @@ internal fun RenderImage(
                 },
             modifier =
                 if (spec.adjustViewBounds && ratio > 0f && (spec.widthDp > 0f) != (spec.heightDp > 0f)) {
-                    (if (spec.widthDp > 0f) modifier.width(spec.widthDp.dp) else modifier.height(spec.heightDp.dp)).aspectRatio(ratio)
+                    (if (spec.widthDp > 0f) modifier.width(spec.widthDp.dp) else modifier.height(spec.heightDp.dp)).aspectRatio(ratio).then(crop)
                 } else {
-                    sized
+                    sized.then(crop)
                 },
         )
     }
