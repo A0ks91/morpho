@@ -208,6 +208,20 @@ public object MorphoUpdate {
         public val patches: List<PatchHop> = emptyList(),
     )
 
+    /**
+     * One `layoutPatches` entry of a manifest: view-level changes (set attributes, replace, remove)
+     * to the layout called [layout] (its cache key / LayoutSources name). [opsJson] is the canonical
+     * form of the ops array that [sha256] and [signature] cover; [ops] is its parsed form.
+     * Data-only: no code loads, so this path is also safe for Play-distributed apps.
+     */
+    public class LayoutPatchEntry(
+        public val layout: String,
+        public val ops: List<com.morpho.core.patch.ViewOp>,
+        public val opsJson: String,
+        public val sha256: String,
+        public val signature: ByteArray?,
+    )
+
     public class Manifest(
         public val version: Long,
         public val channel: String,
@@ -220,6 +234,8 @@ public object MorphoUpdate {
          * module names. Set from a `"retract": true` or `"retract": ["name", ...]` manifest field.
          */
         public val retract: Set<String>? = null,
+        /** View patches this manifest installs; they apply to future renders of the named layouts. */
+        public val layoutPatches: List<LayoutPatchEntry> = emptyList(),
     )
 
     /** What happened to one module, with how many bytes its update took off the network. */
@@ -231,6 +247,14 @@ public object MorphoUpdate {
         public val error: String?,
     )
 
+    /** What happened to one layout patch: how many of its ops landed. */
+    public class LayoutPatchReport(
+        public val layout: String,
+        public val applied: Int,
+        public val total: Int,
+        public val error: String?,
+    )
+
     public class UpdateReport(
         public val status: Status,
         public val manifestVersion: Long?,
@@ -238,6 +262,8 @@ public object MorphoUpdate {
         /** Sum of bytes this check downloaded (manifest excluded). The patch-size answer. */
         public val totalBytes: Long,
         public val message: String,
+        /** Per-layout patch results; empty when the manifest carried no `layoutPatches`. */
+        public val layoutPatches: List<LayoutPatchReport> = emptyList(),
     )
 
     /** A loaded module and the version [rollback] would put back, when one is recorded. */
@@ -537,6 +563,14 @@ public object MorphoUpdate {
             if (bad != null) {
                 return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "module ${bad.name} has no valid signature")
             }
+            val badPatch = manifest.layoutPatches.firstOrNull { p -> p.signature == null || !verifier.verifyLayoutPatch(p.layout, p.sha256, p.signature) }
+            if (badPatch != null) {
+                return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "layout patch ${badPatch.layout} has no valid signature")
+            }
+        }
+        val tamperedPatch = manifest.layoutPatches.firstOrNull { p -> sha256Hex(p.opsJson.toByteArray(Charsets.UTF_8)) != p.sha256.trim().lowercase() }
+        if (tamperedPatch != null) {
+            return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "layout patch ${tamperedPatch.layout}: ops do not match their sha256")
         }
 
         // Phase 1: download every module file, at most maxConcurrentDownloads at a time. Phase 2 then
@@ -612,13 +646,77 @@ public object MorphoUpdate {
                 save(app, cur)
             }
         }
+        // Layout patches apply only when the module phase is clean, same gate as the state save: a
+        // half-applied manifest must not leave new views on screen either. They take no network: the
+        // ops ride inside the manifest itself.
+        val lpReports = ArrayList<LayoutPatchReport>(manifest.layoutPatches.size)
+        var patchesApplied = false
+        if (!failed) {
+            for (p in manifest.layoutPatches) {
+                val ok =
+                    try {
+                        com.morpho.core.inflate.ViewPatches.register(p.layout, p.ops)
+                        saveLayoutPatch(app, p)
+                        lpReports += LayoutPatchReport(p.layout, p.ops.size, p.ops.size, null)
+                        true
+                    } catch (e: Exception) {
+                        lpReports += LayoutPatchReport(p.layout, 0, p.ops.size, e.message ?: e.javaClass.simpleName)
+                        false
+                    }
+                if (ok) patchesApplied = true
+            }
+            // A failed patch write stays local to its LayoutPatchReport.error: the manifest version is
+            // already recorded by the state save above, and file writes to filesDir practically do not fail.
+        }
         val status =
             when {
                 failed -> Status.MODULE_FAILED
-                loadedAny -> Status.APPLIED
+                loadedAny || patchesApplied -> Status.APPLIED
                 else -> Status.NOTHING_NEW
             }
-        return UpdateReport(status, manifest.version, reports, totalBytes, "checked ${cfg.endpoint}")
+        return UpdateReport(status, manifest.version, reports, totalBytes, "checked ${cfg.endpoint}", lpReports)
+    }
+
+    private fun layoutPatchDir(app: Context): File = File(app.filesDir, "morpho-update/layout-patches")
+
+    private fun saveLayoutPatch(
+        app: Context,
+        entry: LayoutPatchEntry,
+    ) {
+        val dir = layoutPatchDir(app)
+        dir.mkdirs()
+        // Named after the layout; a newer manifest's patch for the same layout replaces the file.
+        File(dir, "${entry.layout}.json").writeText(entry.opsJson)
+    }
+
+    /**
+     * Re-registers every layout patch stored by earlier checks, so patched layouts render changed from
+     * app start, before any new check runs. Call once from `Application.onCreate` next to [configure].
+     * Returns how many layouts got their patch back.
+     */
+    public fun restoreLayoutPatches(app: Context): Int {
+        val files = layoutPatchDir(app).listFiles { f -> f.extension == "json" } ?: return 0
+        var restored = 0
+        for (f in files.sortedBy { it.name }) {
+            try {
+                val ops = parseViewOps(f.nameWithoutExtension, JSONArray(f.readText()))
+                com.morpho.core.inflate.ViewPatches.register(f.nameWithoutExtension, ops)
+                restored++
+            } catch (e: Exception) {
+                android.util.Log.w("Morpho", "Stored layout patch ${f.name} does not parse, dropping it", e)
+                f.delete()
+            }
+        }
+        return restored
+    }
+
+    /** Drops the stored and registered patch for [layout]; the layout renders as shipped again. */
+    public fun clearLayoutPatch(
+        app: Context,
+        layout: String,
+    ) {
+        com.morpho.core.inflate.ViewPatches.unregister(layout)
+        File(layoutPatchDir(app), "$layout.json").delete()
     }
 
     private class ModuleDownload(
@@ -764,7 +862,141 @@ public object MorphoUpdate {
             rolloutPercent = o.optInt("rollout", 100).coerceIn(0, 100),
             modules = modules,
             retract = parseRetract(o),
+            layoutPatches = parseLayoutPatches(o),
         )
+    }
+
+    /**
+     * Parses the optional top-level `"layoutPatches"` array. Each entry needs `layout`, `ops` and
+     * `sha256` (the hash of the canonical ops JSON; recomputed and checked before anything applies);
+     * `signature` is required only when [Config.publicKey] is set, exactly like module entries.
+     */
+    private fun parseLayoutPatches(o: JSONObject): List<LayoutPatchEntry> {
+        val arr = o.optJSONArray("layoutPatches") ?: return emptyList()
+        val out = ArrayList<LayoutPatchEntry>(arr.length())
+        for (i in 0 until arr.length()) {
+            val e = arr.getJSONObject(i)
+            val layout = e.getString("layout")
+            val opsArr = e.optJSONArray("ops")
+                ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch $layout has no ops", null, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.ops", expected = "a JSON array of view operations"))
+            val canonical = canonicalJson(opsArr)
+            val entry =
+                LayoutPatchEntry(
+                    layout = layout,
+                    ops = parseViewOps(layout, opsArr),
+                    opsJson = canonical,
+                    sha256 = e.getString("sha256"),
+                    signature = e.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) },
+                )
+            out += entry
+        }
+        return out
+    }
+
+    /** One ops array element -> one [com.morpho.core.patch.ViewOp]. Unknown op names are rejected. */
+    private fun parseViewOps(
+        layout: String,
+        arr: JSONArray,
+    ): List<com.morpho.core.patch.ViewOp> {
+        val out = ArrayList<com.morpho.core.patch.ViewOp>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val target = o.getString("target")
+            out +=
+                when (o.getString("op")) {
+                    "set" ->
+                        com.morpho.core.patch.ViewOp.Set(
+                            target,
+                            attrs = o.optJSONObject("attrs")?.let { jsonToKotlinMap(it) } ?: emptyMap(),
+                            layoutParams = o.optJSONObject("layoutParams")?.let { jsonToKotlinMap(it) } ?: emptyMap(),
+                        )
+                    "remove" -> com.morpho.core.patch.ViewOp.Remove(target)
+                    "replace" ->
+                        com.morpho.core.patch.ViewOp.Replace(
+                            target,
+                            parseViewNode(layout, o.getJSONObject("view")),
+                        )
+                    else ->
+                        throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch $layout op $i has an unknown op", null, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.ops[$i].op", expected = "set, remove or replace", actual = o.optString("op")))
+                }
+        }
+        return out
+    }
+
+    /** A `replace` op's view is one layout node object; the streaming parser reads it as a one-node document. */
+    private fun parseViewNode(
+        layout: String,
+        view: JSONObject,
+    ): com.morpho.core.parser.LayoutNode =
+        try {
+            com.morpho.core.parser.MoshiStreamingParser().parse(("{\"root\":" + canonicalJson(view) + "}").byteInputStream())
+        } catch (e: Exception) {
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch $layout has a view that does not parse: ${e.message}", e, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.ops.view", expected = "one layout node object"))
+        }
+
+    private fun jsonToKotlinMap(o: JSONObject): Map<String, Any?> {
+        val out = LinkedHashMap<String, Any?>(o.length())
+        for (k in o.keys()) out[k] = jsonToKotlin(o.get(k))
+        return out
+    }
+
+    private fun jsonToKotlin(v: Any?): Any? =
+        when (v) {
+            null, JSONObject.NULL -> null
+            is JSONObject -> jsonToKotlinMap(v)
+            is JSONArray -> (0 until v.length()).map { jsonToKotlin(v.get(it)) }
+            else -> v
+        }
+
+    /**
+     * The canonical JSON text hashes and signatures cover: object keys sorted, array order kept, no
+     * insignificant whitespace, strings/numbers in org.json's own escaping. A build side canonicalizes
+     * Public so a build/signing tool canonicalizes the ops array with exactly the client's rule.
+     */
+    public fun canonicalJson(v: Any?): String {
+        val sb = StringBuilder()
+        writeCanonical(v, sb)
+        return sb.toString()
+    }
+
+    private fun writeCanonical(
+        v: Any?,
+        sb: StringBuilder,
+    ) {
+        when (v) {
+            null, JSONObject.NULL -> sb.append("null")
+            is JSONObject -> {
+                sb.append('{')
+                val keys = ArrayList<String>(v.length())
+                for (k in v.keys()) keys += k
+                keys.sort()
+                keys.forEachIndexed { i, k ->
+                    if (i > 0) sb.append(',')
+                    sb.append(JSONObject.quote(k)).append(':')
+                    writeCanonical(v.get(k), sb)
+                }
+                sb.append('}')
+            }
+            is JSONArray -> {
+                sb.append('[')
+                for (i in 0 until v.length()) {
+                    if (i > 0) sb.append(',')
+                    writeCanonical(v.get(i), sb)
+                }
+                sb.append(']')
+            }
+            is String -> sb.append(JSONObject.quote(v))
+            is Boolean -> sb.append(if (v) "true" else "false")
+            is Number -> sb.append(JSONObject.numberToString(v))
+            else -> sb.append(JSONObject.quote(v.toString()))
+        }
+    }
+
+    private fun sha256Hex(bytes: ByteArray): String {
+        val d = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+        val sb = StringBuilder(d.size * 2)
+        for (b in d) sb.append("%02x".format(b))
+        return sb.toString()
     }
 
     /** `"retract": true` = every installed module, `"retract": ["name", ...]` = those modules, absent/false = none. */

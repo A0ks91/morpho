@@ -17,7 +17,12 @@
         { "type": "array", "items": { "type": "string" } }
       ]
     },
-    "modules": { "type": "array", "items": { "$ref": "#/definitions/module" } }
+    "modules": { "type": "array", "items": { "$ref": "#/definitions/module" } },
+    "layoutPatches": {
+      "type": "array",
+      "description": "View-level patches to existing layouts, applied to future renders in both the XML and Compose paths. Data-only; no code loads.",
+      "items": { "$ref": "#/definitions/layoutPatch" }
+    }
   },
   "additionalProperties": false,
   "definitions": {
@@ -42,6 +47,33 @@
       "properties": {
         "from": { "type": "integer", "description": "Installed module version this patch applies against." },
         "patchUrl": { "type": "string", "description": "ByteDelta patch from that version to this entry's version." }
+      },
+      "additionalProperties": false
+    },
+    "layoutPatch": {
+      "type": "object",
+      "required": ["layout", "ops", "sha256"],
+      "properties": {
+        "layout": { "type": "string", "description": "The layout's update identity: its inflate cache key / LayoutSources name." },
+        "ops": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/viewOp" },
+          "description": "Applied in order, each op seeing the previous op's result."
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$", "description": "Hash of the canonical ops JSON (MorphoUpdate.canonicalJson: sorted object keys, no whitespace)." },
+        "signature": { "type": "string", "contentEncoding": "base64", "description": "Required when Config.publicKey is set; covers morpho-update-layoutpatch:v1:<layout>:<sha256>." }
+      },
+      "additionalProperties": false
+    },
+    "viewOp": {
+      "type": "object",
+      "required": ["op", "target"],
+      "properties": {
+        "op": { "enum": ["set", "remove", "replace"] },
+        "target": { "type": "string", "description": "\"id:<viewId>\" (or \"#<viewId>\"), a child-index path like \"0/2/1\", or \"root\"." },
+        "attrs": { "type": "object", "description": "set only: merged into the view's attributes; a null value removes the key." },
+        "layoutParams": { "type": "object", "description": "set only: merged into the view's layout params; a null value removes the key." },
+        "view": { "type": "object", "description": "replace only: the layout node that takes the target's place." }
       },
       "additionalProperties": false
     }

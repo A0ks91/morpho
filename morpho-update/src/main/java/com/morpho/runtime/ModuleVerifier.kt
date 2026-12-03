@@ -59,7 +59,33 @@ public class SignatureModuleVerifier
                 false
             }
 
+        /** Verifies a layout-patch signature: [signedLayoutPatchText] bound to layout name and ops hash. */
+        public fun verifyLayoutPatch(
+            layout: String,
+            sha256: String,
+            signature: ByteArray,
+        ): Boolean =
+            try {
+                Signature.getInstance(algorithm).run {
+                    initVerify(publicKey)
+                    update(signedLayoutPatchText(layout, sha256))
+                    verify(signature)
+                }
+            } catch (e: java.security.GeneralSecurityException) {
+                false
+            }
+
         public companion object {
+            /**
+             * The exact bytes signed for a manifest `layoutPatches` entry:
+             * `morpho-update-layoutpatch:v1:<layout>:<sha256>`, where the hash is over the canonical
+             * ops JSON (see MorphoUpdate). Sign these on the build side.
+             */
+            public fun signedLayoutPatchText(
+                layout: String,
+                sha256: String,
+            ): ByteArray = "morpho-update-layoutpatch:v1:$layout:${sha256.trim().lowercase()}".toByteArray(Charsets.UTF_8)
+
             /**
              * The exact bytes signed for an update manifest entry:
              * `morpho-update-entry:v2:<name>:<version>:<entryClass>:<sha256>`. Changing any field

@@ -142,7 +142,7 @@ Layout patches and module deltas are separate. A delta is only bytes: check the 
 
 ```kotlin
 MorphoUpdate.configure(MorphoUpdate.Config(endpoint = "https://updates.example.com/manifest.json", publicKey = key))
-MorphoUpdate.checkAsync(context) { report -> /* report.status, report.modules, report.totalBytes */ }
+MorphoUpdate.checkAsync(context) { report -> /* report.status, report.modules, report.layoutPatches, report.totalBytes */ }
 ```
 
 | API | Description |
@@ -153,8 +153,9 @@ MorphoUpdate.checkAsync(context) { report -> /* report.status, report.modules, r
 | `enforceHealth(context)` / `confirmHealthy(context)` | Crash-loop protection: an update the app never confirmed healthy rolls back after `maxUnconfirmedLaunches` starts |
 | `installed(context)` / `metrics(context)` | Installed modules and versions; accumulated per-module apply count, timing and downloaded bytes |
 | `lastReport()` | The most recent `UpdateReport` |
+| `restoreLayoutPatches(context)` / `clearLayoutPatch(context, layout)` | Re-register persisted view patches at app start / drop one. Manifest `layoutPatches` set, replace or remove views in a shipped layout (target `id:<id>`, `#<id>`, child path or `root`), covering both the XML and Compose render paths; hashed (canonical ops JSON) and signed like modules |
 
-`Config` knobs: `maxConcurrentDownloads` (parallel module downloads), `manifestFetch` (ETag conditional checks over your own transport), `requireUnmetered` and `meteredCheck` (Wi-Fi-only policy), `onProgress` (download progress). Manifest features: channels, app-version targeting, rollout percent, full-file or single-patch modules, patch chains (`patches` hops with a full-file `url` fallback), and server-driven retraction (`"retract": true`).
+`Config` knobs: `maxConcurrentDownloads` (parallel module downloads), `manifestFetch` (ETag conditional checks over your own transport), `requireUnmetered` and `meteredCheck` (Wi-Fi-only policy), `onProgress` (download progress). Manifest features: channels, app-version targeting, rollout percent, full-file or single-patch modules, patch chains (`patches` hops with a full-file `url` fallback), server-driven retraction (`"retract": true`), and `layoutPatches` view edits (ops `set`/`replace`/`remove`; see `docs/HOT_UPDATE.md` and `docs/morpho-update-manifest.schema.json`). Runtime side: `com.morpho.core.inflate.ViewPatches` (registry) and `com.morpho.core.patch.ViewPatcher`/`ViewOp` (pure tree applier).
 
 ## Integration
 

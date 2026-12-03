@@ -24,7 +24,7 @@ class UpdateManifestSchemaTest {
 
     @Test fun topLevelFieldsMatchTheParser() {
         assertEquals(
-            setOf("version", "channel", "minAppVersion", "maxAppVersion", "rollout", "retract", "modules"),
+            setOf("version", "channel", "minAppVersion", "maxAppVersion", "rollout", "retract", "modules", "layoutPatches"),
             keys(schema.getJSONObject("properties")),
         )
         assertEquals(listOf("version"), schema.getJSONArray("required").let { r -> (0 until r.length()).map { r.getString(it) } })
@@ -43,5 +43,16 @@ class UpdateManifestSchemaTest {
         val hop = schema.getJSONObject("definitions").getJSONObject("hop")
         assertEquals(setOf("from", "patchUrl"), keys(hop.getJSONObject("properties")))
         assertEquals(2, hop.getJSONArray("required").length())
+    }
+
+    @Test fun layoutPatchFieldsMatchTheParser() {
+        val defs = schema.getJSONObject("definitions")
+        val patch = defs.getJSONObject("layoutPatch")
+        assertEquals(setOf("layout", "ops", "sha256", "signature"), keys(patch.getJSONObject("properties")))
+        assertEquals(3, patch.getJSONArray("required").length())
+        val op = defs.getJSONObject("viewOp")
+        assertEquals(setOf("op", "target", "attrs", "layoutParams", "view"), keys(op.getJSONObject("properties")))
+        val ops = op.getJSONObject("properties").getJSONObject("op").getJSONArray("enum")
+        assertEquals(setOf("set", "remove", "replace"), (0 until ops.length()).map { ops.getString(it) }.toSet())
     }
 }

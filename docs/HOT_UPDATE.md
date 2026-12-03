@@ -84,6 +84,31 @@ MorphoUpdate.checkAsync(context) { report ->
 - `rollout` (optional, 0-100) is a stable percentage: each device hashes its persisted install id with the manifest version into a bucket, so the same device stays in (or out) as you raise the percentage, and no device sees partial dice rolls (`NOT_IN_ROLLOUT`).
 - Each module names `url` (full file), `patchUrl` (one ByteDelta patch against the stored copy of the running version) or `patches` (base-versioned hops, see "Patch chains"; `url` may sit beside them as the fallback). `sha256` is always the hash of the bytes that get loaded: the file for `url`, the patched result for `patchUrl`/`patches`.
 
+## View patches (change or remove existing views)
+
+A manifest can also carry `layoutPatches`: view-level edits to layouts the app already ships, no new layout file and no code involved (Play-safe). Each entry names a layout by its update identity (the cache key you inflate with, or its LayoutSources/include name) and a list of ops:
+
+```json
+"layoutPatches": [{
+  "layout": "home",
+  "ops": [
+    {"op": "set", "target": "id:title", "attrs": {"text": "New headline", "oldKey": null}, "layoutParams": {"layout_height": "wrap_content"}},
+    {"op": "replace", "target": "0/2", "view": {"type": "Button", "id": "cta", "attributes": {"text": "Try now"}}},
+    {"op": "remove", "target": "#legacy_banner"}
+  ],
+  "sha256": "<sha256 of the canonical ops JSON>",
+  "signature": "<base64>"
+}]
+```
+
+- Targets: `"id:<viewId>"` (or `"#<viewId>"`), a child-index path like `"0/2/1"`, or `"root"`.
+- `set` merges: keys it does not mention keep their values, a null value removes the key. `replace` swaps the whole view (inheriting the old view's layout params when the new one has none, like `<include>`). `remove` drops the view; removing the root is refused.
+- Ops apply in order, each seeing the previous result. An op whose target is missing is skipped and logged (`ViewOpReport` in `ViewPatcher`), it never breaks rendering.
+- One patch covers both renderers: ops apply to the parsed tree, so the XML view path and the Compose paths (`MorphoNative(json, ..., layoutName = "home")`) render the same change.
+- `sha256` covers the canonical ops JSON: object keys sorted, array order kept, no whitespace (`MorphoUpdate.canonicalJson` is the exact rule, public for your build tooling). It is always checked, signed or not. `signature` is required when `Config.publicKey` is set and covers `morpho-update-layoutpatch:v1:<layout>:<sha256>` (`SignatureModuleVerifier.signedLayoutPatchText`).
+- Applied patches persist: `MorphoUpdate.restoreLayoutPatches(context)` re-registers them at app start (call it in `Application.onCreate` next to `configure`), and a newer manifest's patch for the same layout replaces the old one. `MorphoUpdate.clearLayoutPatch(context, layout)` removes one. Results come back per layout in `UpdateReport.layoutPatches`.
+- Speed: a patched layout is re-parsed and patched once per render load; blueprint caches are generation-stamped so a new patch takes effect on the next inflate, and precompiled blueprints are skipped while a patch targets them. Patching a tree costs microseconds next to parsing it.
+
 ## Signing
 
 Set `Config.publicKey` and every module entry must carry a valid signature or nothing downloads or applies (`SIGNATURE_INVALID`). The signed text for a manifest entry is `morpho-update-entry:v2:<name>:<version>:<entryClass>:<sha256>` (`SignatureModuleVerifier.signedEntryText`), where the hash is the load hash described above. Because version and entry class are signed too, a tampered manifest cannot swap them under a valid name and hash. (`MorphoModules.loadSigned`, which loads a file you already hold, still signs `morpho-module:<name>:<sha256>`.) Default algorithm is `SHA256withRSA`. Build-side:
