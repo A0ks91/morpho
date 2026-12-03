@@ -133,6 +133,22 @@ public object MorphoUpdate {
              * 1 restores the old fully sequential behavior.
              */
             public val maxConcurrentDownloads: Int = 4,
+            /**
+             * Optional ETag-aware manifest fetch. It receives the ETag of the last manifest this
+             * install cached (null on the first check) and returns the body, or a null body when the
+             * server answered "not modified" — the cached copy is then reused, so frequent checks cost
+             * headers only. When null, the built-in downloader does the same conditional GET itself;
+             * the plain [fetch] hook predates this and never sends ETags.
+             */
+            public val manifestFetch: ((url: String, etag: String?, connectTimeoutMs: Int, readTimeoutMs: Int) -> ManifestResponse)? = null,
+        )
+
+    /** What a [Config.manifestFetch] answers: the body, or null for "not modified", plus the ETag seen. */
+    public class ManifestResponse
+        @JvmOverloads
+        public constructor(
+            public val body: ByteArray?,
+            public val etag: String? = null,
         )
 
     /** One module entry of a manifest. Exactly one of [url]/[patchUrl] is set. */
@@ -299,7 +315,7 @@ public object MorphoUpdate {
     ): UpdateReport {
         val manifestBytes =
             try {
-                download(app, cfg, cfg.endpoint)
+                fetchManifest(app, cfg)
             } catch (e: Exception) {
                 return UpdateReport(Status.CHECK_FAILED, null, emptyList(), 0, "endpoint failed: ${e.message ?: e.javaClass.simpleName}")
             }
@@ -517,6 +533,9 @@ public object MorphoUpdate {
         var lastManifestVersion: Long,
         val installId: String,
         val modules: MutableMap<String, ModuleRecord>,
+        /** ETag and body of the last manifest served, for conditional checks. */
+        var manifestEtag: String? = null,
+        var manifestBody: String? = null,
     )
 
     private var cachedState: State? = null
@@ -542,7 +561,13 @@ public object MorphoUpdate {
                                 r.optString("previousSignature").ifEmpty { null },
                             )
                     }
-                    State(o.optLong("lastManifestVersion", 0), o.optString("installId").ifEmpty { newInstallId() }, mods)
+                    State(
+                        o.optLong("lastManifestVersion", 0),
+                        o.optString("installId").ifEmpty { newInstallId() },
+                        mods,
+                        o.optString("manifestEtag").ifEmpty { null },
+                        o.optString("manifestBody").ifEmpty { null },
+                    )
                 } catch (e: Exception) {
                     android.util.Log.w("MorphoUpdate", "update state was unreadable; starting fresh", e)
                     State(0, newInstallId(), HashMap())
@@ -580,6 +605,10 @@ public object MorphoUpdate {
                 .put("lastManifestVersion", st.lastManifestVersion)
                 .put("installId", st.installId)
                 .put("modules", mods)
+                .apply {
+                    st.manifestEtag?.let { put("manifestEtag", it) }
+                    st.manifestBody?.let { put("manifestBody", it) }
+                }
         val f = stateFile(app)
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, "${f.name}.tmp")
@@ -588,6 +617,9 @@ public object MorphoUpdate {
     }
 
     private fun stateFile(app: Context): File = File(app.filesDir, "morpho-update/state.json")
+
+    /** Manifests larger than this are never kept for conditional checks; they are just re-downloaded. */
+    private const val MAX_CACHED_MANIFEST_BYTES = 256 * 1024
 
     private fun newInstallId(): String = java.util.UUID.randomUUID().toString()
 
@@ -606,6 +638,90 @@ public object MorphoUpdate {
         cfg.fetch?.let { return it(url, cfg.connectTimeoutMs, cfg.readTimeoutMs) }
         checkTransport(cfg, url)
         return httpGet(url, cfg.connectTimeoutMs, cfg.readTimeoutMs, cfg.maxDownloadBytes, cfg.pinnedKeySha256)
+    }
+
+    /**
+     * Fetches the manifest with conditional-GET support. A server that answers "not modified" costs
+     * headers only; the cached copy is reused, and a failed module run still retries from that copy.
+     */
+    private fun fetchManifest(
+        app: Context,
+        cfg: Config,
+    ): ByteArray {
+        if (cfg.manifestFetch == null && cfg.fetch != null) {
+            // The plain fetch hook predates ETag support; keep its exact old behavior.
+            return cfg.fetch.invoke(cfg.endpoint, cfg.connectTimeoutMs, cfg.readTimeoutMs)
+        }
+        val st: State
+        synchronized(stateLock) { st = state(app) }
+        val resp =
+            if (cfg.manifestFetch != null) {
+                cfg.manifestFetch.invoke(cfg.endpoint, st.manifestEtag, cfg.connectTimeoutMs, cfg.readTimeoutMs)
+            } else {
+                checkTransport(cfg, cfg.endpoint)
+                httpGetManifest(cfg, st.manifestEtag)
+            }
+        val body = resp.body
+        if (body != null) {
+            if (body.size <= MAX_CACHED_MANIFEST_BYTES) {
+                synchronized(stateLock) {
+                    val cur = state(app)
+                    cur.manifestEtag = resp.etag
+                    cur.manifestBody = String(body, Charsets.UTF_8)
+                    save(app, cur)
+                }
+            }
+            return body
+        }
+        return st.manifestBody?.toByteArray(Charsets.UTF_8)
+            ?: throw com.morpho.core.error.MorphoUpdateException(
+                com.morpho.core.error.MorphoException.Code.UPDATE_HTTP,
+                "Server answered not modified but there is no cached manifest",
+                null,
+                com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "a manifest body on the first check", actual = "not modified"),
+            )
+    }
+
+    /** Manifest GET that sends If-None-Match and reports 304 as a null body with the ETag seen. */
+    private fun httpGetManifest(
+        cfg: Config,
+        etag: String?,
+    ): ManifestResponse {
+        val c = URL(cfg.endpoint).openConnection() as HttpURLConnection
+        c.connectTimeout = cfg.connectTimeoutMs
+        c.readTimeout = cfg.readTimeoutMs
+        c.instanceFollowRedirects = false
+        if (etag != null) c.setRequestProperty("If-None-Match", etag)
+        try {
+            if (c is javax.net.ssl.HttpsURLConnection && cfg.pinnedKeySha256.isNotEmpty() && !matchesPin(c.serverCertificates.toList(), cfg.pinnedKeySha256)) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Server certificate does not match the pinned key", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "a pinned key", actual = "unpinned certificate"))
+            }
+            val code = c.responseCode
+            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) {
+                return ManifestResponse(null, c.getHeaderField("ETag") ?: etag)
+            }
+            if (code !in 200..299) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_HTTP, "Server answered with an error status", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "HTTP 200..299", actual = "HTTP $code"))
+            if (c.contentLengthLong > cfg.maxDownloadBytes) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "at most ${cfg.maxDownloadBytes} bytes", actual = "${c.contentLengthLong} bytes"))
+            }
+            val body =
+                c.inputStream.use { ins ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(16 * 1024)
+                    while (true) {
+                        val n = ins.read(buf)
+                        if (n < 0) break
+                        if (out.size() + n > cfg.maxDownloadBytes) {
+                            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = cfg.endpoint, expected = "at most ${cfg.maxDownloadBytes} bytes", actual = "more than ${cfg.maxDownloadBytes} bytes"))
+                        }
+                        out.write(buf, 0, n)
+                    }
+                    out.toByteArray()
+                }
+            return ManifestResponse(body, c.getHeaderField("ETag"))
+        } finally {
+            c.disconnect()
+        }
     }
 
     /** Throws a MorphoUpdateException (UPDATE_POLICY) when [url] breaks the https or host rules. */

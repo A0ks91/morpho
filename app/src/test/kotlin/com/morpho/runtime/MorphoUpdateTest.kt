@@ -76,6 +76,56 @@ class MorphoUpdateTest {
         assertEquals(1, MorphoUpdate.installed(ctx).single().version)
     }
 
+    @Test fun notModifiedReusesTheCachedManifest() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en)
+        val seenEtags = mutableListOf<String?>()
+        var calls = 0
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                fetch = { url, _, _ -> bytes[url] ?: throw java.io.IOException("no $url") },
+                manifestFetch = { _, etag, _, _ ->
+                    seenEtags += etag
+                    calls++
+                    if (calls == 1) MorphoUpdate.ManifestResponse(json.toByteArray(), "e1") else MorphoUpdate.ManifestResponse(null, "e1")
+                },
+            ),
+        )
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        assertEquals(MorphoUpdate.Status.UP_TO_DATE, MorphoUpdate.checkNow(ctx).status)
+        assertEquals(listOf(null, "e1"), seenEtags)
+    }
+
+    @Test fun aFailedCheckRetriesFromTheCachedManifest() {
+        val (json, _) = manifest(1, "a", 1, "a1", en)
+        var manifestCalls = 0
+        var moduleCalls = 0
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                fetch = { _, _, _ ->
+                    moduleCalls++
+                    if (moduleCalls == 1) throw java.io.IOException("flaky network")
+                    "a1".toByteArray()
+                },
+                manifestFetch = { _, _, _, _ ->
+                    manifestCalls++
+                    if (manifestCalls == 1) MorphoUpdate.ManifestResponse(json.toByteArray(), "e1") else MorphoUpdate.ManifestResponse(null, "e1")
+                },
+            ),
+        )
+        assertEquals(MorphoUpdate.Status.MODULE_FAILED, MorphoUpdate.checkNow(ctx).status)
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        assertEquals(2, manifestCalls)
+    }
+
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
     @Test fun moduleDownloadsRunInParallel() {
