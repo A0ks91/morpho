@@ -67,6 +67,8 @@ class MorphoErrorsTest {
         com.morpho.runtime.MorphoUpdate.configure(
             com.morpho.runtime.MorphoUpdate.Config(
                 endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("x."),
                 fetch = { url, _, _ -> if (url == "endpoint") json.toByteArray() else ByteArray(0) },
             ),
         )

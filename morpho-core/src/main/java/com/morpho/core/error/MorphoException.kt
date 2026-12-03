@@ -130,6 +130,9 @@ public open class MorphoException(
         UPDATE_DOWNLOAD(Area.UPDATE, "Check the URL is reachable and serves the file."),
 
         /** Update http */
+        UPDATE_POLICY(Area.UPDATE, "Open the rule in MorphoUpdate.Config (allowedHosts, allowedEntryPackages, allowInsecureHttp) only if you mean to, or fix the manifest or server."),
+
+        /** Update http. */
         UPDATE_HTTP(Area.UPDATE, "The server answered with an error status. Check the URL and your server logs."),
 
         /** Update state */

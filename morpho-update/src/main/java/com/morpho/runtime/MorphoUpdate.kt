@@ -86,6 +86,9 @@ public object MorphoUpdate {
         /** Every module in a new manifest was already loaded at its pinned hash. */
         NOTHING_NEW,
 
+        /** A security rule refused the update (class outside the allowed packages). Nothing was applied. */
+        POLICY_VIOLATION,
+
         /** At least one module failed; the rest applied. The failed ones keep their previous version. */
         MODULE_FAILED,
     }
@@ -97,7 +100,10 @@ public object MorphoUpdate {
             public val endpoint: String,
             /** The channel this install follows; manifests for other channels are ignored. */
             public val channel: String = "stable",
-            /** When set, every module must carry a valid signature. Pin this key inside the app. */
+            /**
+             * Required: every module must carry a valid signature made with the matching private key.
+             * Pin this key inside the app. Leave it null only together with [allowUnsigned] = true.
+             */
             public val publicKey: PublicKey? = null,
             public val signatureAlgorithm: String = "SHA256withRSA",
             public val connectTimeoutMs: Int = 8000,
@@ -105,7 +111,22 @@ public object MorphoUpdate {
             /** The manager modules are applied through; tests inject one with a same-classloader factory. */
             public val manager: ModuleManager = ModuleManager(),
             /** How bytes are fetched; injectable for tests. Must throw on failure. */
-            public val fetch: (url: String, connectTimeoutMs: Int, readTimeoutMs: Int) -> ByteArray = ::httpGet,
+            public val fetch: ((url: String, connectTimeoutMs: Int, readTimeoutMs: Int) -> ByteArray)? = null,
+            /**
+             * Opt out of signature checking. Anyone who can alter the server or the network can then
+             * change your app's code. Off by default; [configure] refuses a config with no key unless this is true.
+             */
+            public val allowUnsigned: Boolean = false,
+            /** Opt in to plain http. Off by default: every URL must be https. Applies to the built-in downloader. */
+            public val allowInsecureHttp: Boolean = false,
+            /** Hosts the endpoint and downloads may come from. Empty means only the endpoint's own host. */
+            public val allowedHosts: Set<String> = emptySet(),
+            /** SHA-256 pins (base64 or hex) of server public keys. When set, the TLS chain must contain a match. */
+            public val pinnedKeySha256: Set<String> = emptySet(),
+            /** Entry classes must start with one of these prefixes. Empty means only the app's own package. */
+            public val allowedEntryPackages: List<String> = emptyList(),
+            /** Largest single download accepted by the built-in downloader. */
+            public val maxDownloadBytes: Long = 64L * 1024 * 1024,
         )
 
     /** One module entry of a manifest. Exactly one of [url]/[patchUrl] is set. */
@@ -162,6 +183,14 @@ public object MorphoUpdate {
 
     /** Sets the endpoint and trust options. Call once, typically in Application.onCreate. */
     public fun configure(config: Config) {
+        if (config.publicKey == null && !config.allowUnsigned) {
+            throw com.morpho.core.error.MorphoUpdateException(
+                com.morpho.core.error.MorphoException.Code.CONFIG,
+                "MorphoUpdate needs a publicKey to verify module signatures",
+                null,
+                com.morpho.core.error.ErrorContext(attribute = "Config.publicKey", expected = "a PublicKey", actual = "null", hint = "Pass the public key that matches your signing key. Only set allowUnsigned = true for a closed test setup."),
+            )
+        }
         this.config = config
         cachedState = null
     }
@@ -247,7 +276,7 @@ public object MorphoUpdate {
     ): UpdateReport {
         val manifestBytes =
             try {
-                cfg.fetch(cfg.endpoint, cfg.connectTimeoutMs, cfg.readTimeoutMs)
+                download(app, cfg, cfg.endpoint)
             } catch (e: Exception) {
                 return UpdateReport(Status.CHECK_FAILED, null, emptyList(), 0, "endpoint failed: ${e.message ?: e.javaClass.simpleName}")
             }
@@ -274,6 +303,10 @@ public object MorphoUpdate {
         if (manifest.version <= st.lastManifestVersion) {
             return UpdateReport(Status.UP_TO_DATE, manifest.version, emptyList(), 0, "last applied manifest is ${st.lastManifestVersion}")
         }
+        val offLimits = manifest.modules.firstOrNull { !entryClassAllowed(app, cfg, it.entryClass) }
+        if (offLimits != null) {
+            return UpdateReport(Status.POLICY_VIOLATION, manifest.version, emptyList(), 0, "module ${offLimits.name}: entry class ${offLimits.entryClass} is outside the allowed packages")
+        }
         if (cfg.publicKey != null) {
             val verifier = SignatureModuleVerifier(cfg.publicKey, cfg.signatureAlgorithm)
             val bad = manifest.modules.firstOrNull { m -> m.signature == null || !verifier.verify(m.name, m.sha256, m.signature) }
@@ -289,7 +322,7 @@ public object MorphoUpdate {
         for (m in manifest.modules) {
             val bytes =
                 try {
-                    cfg.fetch(m.url ?: m.patchUrl!!, cfg.connectTimeoutMs, cfg.readTimeoutMs)
+                    download(app, cfg, m.url ?: m.patchUrl!!)
                 } catch (e: Exception) {
                     failed = true
                     reports += ModuleReport(m.name, ModuleOutcome.FAILED, 0, 0, "download failed: ${e.message ?: e.javaClass.simpleName}")
@@ -480,19 +513,87 @@ public object MorphoUpdate {
 
     private fun newInstallId(): String = java.util.UUID.randomUUID().toString()
 
+    private fun entryClassAllowed(
+        app: Context,
+        cfg: Config,
+        entryClass: String,
+    ): Boolean = (cfg.allowedEntryPackages.ifEmpty { listOf(app.packageName) }).any { entryClass.startsWith(it) }
+
+    /** Fetches [url] through the custom fetch if one is set, otherwise through the guarded https downloader. */
+    private fun download(
+        app: Context,
+        cfg: Config,
+        url: String,
+    ): ByteArray {
+        cfg.fetch?.let { return it(url, cfg.connectTimeoutMs, cfg.readTimeoutMs) }
+        checkTransport(cfg, url)
+        return httpGet(url, cfg.connectTimeoutMs, cfg.readTimeoutMs, cfg.maxDownloadBytes, cfg.pinnedKeySha256)
+    }
+
+    /** Throws a MorphoUpdateException (UPDATE_POLICY) when [url] breaks the https or host rules. */
+    public fun checkTransport(
+        cfg: Config,
+        url: String,
+    ) {
+        val uri = java.net.URI(url)
+        if (uri.scheme != "https" && !(cfg.allowInsecureHttp && uri.scheme == "http")) {
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Only https URLs are allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "https", actual = uri.scheme ?: "none"))
+        }
+        val allowed = cfg.allowedHosts.ifEmpty { setOf(java.net.URI(cfg.endpoint).host ?: "") }
+        if (uri.host == null || allowed.none { it.equals(uri.host, ignoreCase = true) }) {
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Host is not allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = allowed.joinToString(", "), actual = uri.host ?: "none", hint = "Add the host to Config.allowedHosts if you serve updates from it."))
+        }
+    }
+
+    /** True when any certificate's public key hashes to one of [pins] (base64 or lowercase hex SHA-256). */
+    public fun matchesPin(
+        certs: List<java.security.cert.Certificate>,
+        pins: Set<String>,
+    ): Boolean {
+        if (pins.isEmpty()) return true
+        val wanted = pins.map { it.trim().lowercase() }.toSet()
+        return certs.any { c ->
+            val d = MessageDigest.getInstance("SHA-256").digest(c.publicKey.encoded)
+            val hex = d.joinToString("") { "%02x".format(it) }
+            val b64 = java.util.Base64.getEncoder().encodeToString(d).lowercase()
+            hex in wanted || b64 in wanted
+        }
+    }
+
     private fun httpGet(
         url: String,
         connectTimeoutMs: Int,
         readTimeoutMs: Int,
+        maxBytes: Long,
+        pins: Set<String>,
     ): ByteArray {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = connectTimeoutMs
         c.readTimeout = readTimeoutMs
-        c.instanceFollowRedirects = true
+        // A redirect could leave the allowed hosts, so it is never followed.
+        c.instanceFollowRedirects = false
         try {
             val code = c.responseCode
+            if (c is javax.net.ssl.HttpsURLConnection && pins.isNotEmpty() && !matchesPin(c.serverCertificates.toList(), pins)) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Server certificate does not match the pinned key", null, com.morpho.core.error.ErrorContext(url = url, expected = "a pinned key", actual = "unpinned certificate"))
+            }
             if (code !in 200..299) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_HTTP, "Server answered with an error status", null, com.morpho.core.error.ErrorContext(url = url, expected = "HTTP 200..299", actual = "HTTP $code"))
-            return c.inputStream.use { it.readBytes() }
+            if (c.contentLengthLong > maxBytes) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "${c.contentLengthLong} bytes"))
+            }
+            return c.inputStream.use { ins ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = ins.read(buf)
+                    if (n < 0) break
+                    if (out.size() + n > maxBytes) {
+                        throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "Download is larger than allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "at most $maxBytes bytes", actual = "more than $maxBytes bytes"))
+                    }
+                    out.write(buf, 0, n)
+                }
+                out.toByteArray()
+            }
         } finally {
             c.disconnect()
         }

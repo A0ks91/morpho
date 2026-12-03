@@ -58,6 +58,8 @@ class MorphoUpdateTest {
                 endpoint = "endpoint",
                 channel = channel,
                 publicKey = key,
+                allowUnsigned = key == null,
+                allowedEntryPackages = listOf("com.morpho"),
                 manager = ModuleManager(same),
                 fetch = { url, _, _ -> bytes[url] ?: throw java.io.IOException("no $url") },
             ),
