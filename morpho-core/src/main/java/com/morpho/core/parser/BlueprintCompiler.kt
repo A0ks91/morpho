@@ -121,7 +121,7 @@ public class BlueprintCompiler {
         }
         if (count == 0) return null
         val finalPairs = if (count < size) pairs.copyOf(count) else pairs
-        sortPairsByKey(finalPairs)
+        PackedAttributeArray.sortPairsByKey(finalPairs)
         return PackedAttributeArray.fromSortedPairs(finalPairs)
     }
 
@@ -292,43 +292,6 @@ public class BlueprintCompiler {
     private fun attrIdFor(name: String): Int {
         val id = Attr.fromString(name)
         return if (id != 0) id else Attr.registerCustomAttr(name)
-    }
-
-    // In-place quicksort on LongArray by upper 32 bits (key)
-    private fun sortPairsByKey(pairs: LongArray) {
-        if (pairs.size <= 1) return
-        // Pending ranges are disjoint and hold two or more pairs, so size + 2 ints always fit (a fixed 32 could overflow).
-        val stack = IntArray(maxOf(32, pairs.size + 2))
-        var top = 0
-        stack[top++] = 0
-        stack[top++] = pairs.size - 1
-        while (top >= 2) {
-            val high = stack[--top]
-            val low = stack[--top]
-            if (low >= high) continue
-            val pivot = pairs[(low + high) ushr 1]
-            var i = low
-            var j = high
-            while (i <= j) {
-                while ((pairs[i] ushr 32) < (pivot ushr 32)) i++
-                while ((pairs[j] ushr 32) > (pivot ushr 32)) j--
-                if (i <= j) {
-                    val tmp = pairs[i]
-                    pairs[i] = pairs[j]
-                    pairs[j] = tmp
-                    i++
-                    j--
-                }
-            }
-            if (low < j) {
-                stack[top++] = low
-                stack[top++] = j
-            }
-            if (i < high) {
-                stack[top++] = i
-                stack[top++] = high
-            }
-        }
     }
 
     private fun compileInteractions(interact: Map<String, ActionBinding>): Pair<IntArray, Array<ActionBinding>> {

@@ -137,9 +137,9 @@ public class PackedAttributeArray private constructor(
             values: IntArray,
         ): PackedAttributeArray {
             val n = keys.size
-            val sorted = Array(n) { i -> packPair(keys[i], TAG_INT, values[i]) }
-            sortPairs(sorted)
-            return PackedAttributeArray(LongArray(n).also { for (i in 0 until n) it[i] = sorted[i] })
+            val sorted = LongArray(n) { i -> packPair(keys[i], TAG_INT, values[i]) }
+            sortPairsByKey(sorted)
+            return PackedAttributeArray(sorted)
         }
 
         // Factory method for pre-sorted LongArray (already sorted by upper 32 bits)
@@ -178,7 +178,8 @@ public class PackedAttributeArray private constructor(
                 else -> packPair(key, TAG_INT, 0)
             }
 
-        private fun sortPairs(pairs: Array<Long>) {
+        /** In-place quicksort on packed pairs, ordered by the upper 32 bits (the key). Shared by every packed-array builder. */
+        @com.morpho.annot.MorphoInternalApi public fun sortPairsByKey(pairs: LongArray) {
             if (pairs.size <= 1) return
             // Pending ranges are disjoint with two or more pairs, so size + 2 ints always fit.
             val stack = IntArray(maxOf(32, pairs.size + 2))

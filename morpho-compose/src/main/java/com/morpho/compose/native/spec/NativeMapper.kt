@@ -249,11 +249,6 @@ public object NativeMapper {
         }
     }
 
-    /** Per-side values for [prefix] ("margin" or "padding"): Left/Right/Start/End/Top/Bottom plus Horizontal/Vertical. */
-    /**
-     * Every attribute [NativeSpec.Style] reads. A node with none of them would build the default style, so the
-     * style object is not built at all: most nodes in a screen set only a type, text and size.
-     */
     /** `tabPadding` for all sides, overridden per side by `tabPaddingStart/Top/End/Bottom`. */
     private fun tabPadding(a: Map<String, Any?>): NativeSpec.Insets {
         val all = dp(a["tabPadding"])
@@ -1560,6 +1555,7 @@ public object NativeMapper {
                     iconName = (a["src"] ?: a["srcCompat"] ?: a["icon"])?.toString()?.let { if (it.startsWith("@drawable/")) it.removePrefix("@drawable/") else it }.orEmpty(),
                     sizeKind = (a["fabSize"] ?: a["size"])?.toString()?.trim()?.lowercase().orEmpty(),
                     customSizeDp = if (a["fabCustomSize"] == null) -1f else dp(a["fabCustomSize"]),
+                    borderWidthDp = if (a["borderWidth"] == null) 0f else dp(a["borderWidth"]),
                     // With useCompatPadding the inset already carries the touch target (see fabCompatPadding), so the button must not add its own.
                     ensureMinTouchTarget = a["ensureMinTouchTargetSize"]?.toString()?.trim()?.lowercase() != "false" && !flag(a["useCompatPadding"]),
                 )
