@@ -3,6 +3,8 @@ package com.morpho
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.view.ViewTreeObserver
+import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
@@ -24,7 +26,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +43,7 @@ import com.morpho.ui.theme.MorphoTheme
 import java.io.File
 
 /** The formats the picker accepts; the library detects the format from the content, not the name. */
-private const val REVEAL_LIMIT_MS = 1500L
+private const val FIRST_FRAME_LIMIT_MS = 1000L
 
 private val ACCEPTED_EXTENSIONS = setOf("mml", "json", "mrph", "xml")
 
@@ -54,11 +55,39 @@ class MainActivity : ComponentActivity() {
         // background so the first frame draws at once; the first inflate waits for it off the main thread.
         Morpho.initializeAsync(this)
 
+        // Only the window's very first frame is held, never the page: the draw is postponed until the saved layout
+        // has been inflated into the view tree, so native controls and Morpho views are drawn together in frame 1.
+        // With nothing to restore there is nothing to wait for. The limit means a slow or failed inflate cannot
+        // keep the window from drawing.
+        val restoring = getSharedPreferences("layout_demo", MODE_PRIVATE).let {
+            it.getBoolean("saveLayouts", false) && it.getString("savedName", null) != null && File(filesDir, "saved_layout.bin").exists()
+        }
+        var released = !restoring
+        val decor = window.decorView
+        val start = SystemClock.uptimeMillis()
+        decor.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    if (released || SystemClock.uptimeMillis() - start >= FIRST_FRAME_LIMIT_MS) {
+                        decor.viewTreeObserver.removeOnPreDrawListener(this)
+                        return true
+                    }
+                    return false
+                }
+            },
+        )
+        val release = {
+            released = true
+            decor.invalidate()
+        }
+        if (restoring) decor.postDelayed({ release() }, FIRST_FRAME_LIMIT_MS)
+
         setContent {
             MorphoTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     LayoutDemo(
-                        modifier = Modifier.padding(innerPadding)
+                        modifier = Modifier.padding(innerPadding),
+                        onContentReady = release,
                     )
                 }
             }
@@ -67,7 +96,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun LayoutDemo(modifier: Modifier = Modifier) {
+fun LayoutDemo(modifier: Modifier = Modifier, onContentReady: () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("layout_demo", Context.MODE_PRIVATE) }
     val savedFile = remember { File(context.filesDir, "saved_layout.bin") }
@@ -100,15 +129,6 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
 
     val container = remember { LinearLayout(context) }
 
-    // The page is laid out at once but kept invisible until the Morpho content is in, so the Compose controls and the
-    // Morpho views appear in the same frame instead of one after the other. With nothing to restore there is nothing
-    // to wait for. A time limit means a failed or slow inflate can never leave the page hidden.
-    var revealed by remember { mutableStateOf(!(saveLayouts && pickedName != null && savedFile.exists())) }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(REVEAL_LIMIT_MS)
-        revealed = true
-    }
-
     LaunchedEffect(layoutBytes) {
         container.removeAllViews()
         val bytes = layoutBytes ?: return@LaunchedEffect
@@ -119,10 +139,10 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
             cacheKey = "demo-" + bytes.contentHashCode(),
             onError = {
                 status = "Could not render $pickedName: ${it.message}"
-                revealed = true
+                onContentReady()
             },
             // One frame later, so the new views are measured before the page is shown.
-            onComplete = { container.post { revealed = true } },
+            onComplete = { container.post { onContentReady() } },
         )
     }
 
@@ -147,7 +167,7 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
         }
     }
 
-    Column(modifier = modifier.padding(16.dp).graphicsLayer { alpha = if (revealed) 1f else 0f }) {
+    Column(modifier = modifier.padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Pick layout file") }
             Spacer(Modifier.width(16.dp))
