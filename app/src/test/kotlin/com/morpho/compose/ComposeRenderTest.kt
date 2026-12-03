@@ -346,6 +346,26 @@ class ComposeRenderTest {
         assertEquals("https://example.com/", load?.baseUrl)
     }
 
+    private fun buttonGroup(mode: String) = """{"type":"MaterialButtonGroup","attributes":{"overflowMode":"$mode"},"layoutParams":{"width":"120dp","height":"wrap_content"},"children":[
+        {"type":"MaterialButton","attributes":{"text":"one"}},
+        {"type":"MaterialButton","attributes":{"text":"two"}},
+        {"type":"MaterialButton","attributes":{"text":"three"}}]}"""
+
+    @Test fun buttonGroupWrapModeFlowsButtonsOntoAnotherRow() {
+        // overflowMode 2 (wrap): the buttons that do not fit move to the next row instead of running off the edge
+        show(buttonGroup("wrap"), width = 120)
+        val one = rule.onNodeWithText("one").getBoundsInRoot().top.value
+        val three = rule.onNodeWithText("three").getBoundsInRoot().top.value
+        assertTrue("the third button wrapped below the first: $one vs $three", three - one > 20f)
+    }
+
+    @Test fun buttonGroupWithoutOverflowModeKeepsOneRow() {
+        show(buttonGroup("none"), width = 120)
+        val one = rule.onNodeWithText("one").getBoundsInRoot().top.value
+        val three = rule.onNodeWithText("three").getBoundsInRoot().top.value
+        assertTrue("no wrap: every button stays on the row: $one vs $three", kotlin.math.abs(three - one) < 10f)
+    }
+
     private fun marginGrid(mode: String) = """{"type":"GridLayout","attributes":{"gridColumnCount":2,"gridAlignmentMode":"$mode"},"layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[
         {"type":"TextView","attributes":{"text":"a","textSize":"14sp"},"layoutParams":{"layout_gravity":"top"}},
         {"type":"TextView","attributes":{"text":"b","textSize":"14sp"},"layoutParams":{"marginTop":"20dp","layout_gravity":"top"}}]}"""

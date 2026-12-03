@@ -736,12 +736,27 @@ public object NativeMapper {
                 )
             }
             // A button group lays its buttons out like the toggle group; split buttons are two buttons side by side.
-            "MaterialButtonGroup", "SplitButtonLayout", "SplitButton", "MaterialSplitButton" ->
-                if ((a["orientation"] as? String)?.trim()?.lowercase() == "vertical") {
-                    NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
-                } else {
-                    NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+            "MaterialButtonGroup", "SplitButtonLayout", "SplitButton", "MaterialSplitButton" -> {
+                // `overflowMode`: 0 none, 1 menu, 2 wrap. WRAP only exists for a horizontal group - the vendor throws on a
+                // vertical one - and flows the buttons that do not fit onto the next row, so it becomes a wrapping row.
+                val overflow = when (a["overflowMode"]?.toString()?.trim()?.lowercase()) {
+                    "1", "menu" -> "menu"
+                    "2", "wrap" -> "wrap"
+                    else -> "none"
                 }
+                val vertical = (a["orientation"] as? String)?.trim()?.lowercase() == "vertical"
+                val justify = when {
+                    "center" in gravity -> "center"
+                    "end" in gravity || "right" in gravity -> "flex_end"
+                    else -> "flex_start"
+                }
+                when {
+                    overflow == "wrap" && !vertical ->
+                        NativeSpec.Flex(kids(), direction = "row", wrap = "wrap", justify = justify, alignItems = "flex_start", paddingDp = pad, animateLayoutChanges = animLayoutChanges(a))
+                    vertical -> NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                    else -> NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                }
+            }
             // Sheets keep their content in the flow instead of dropping it; the sheet behaviour (drag, dim) is not drawn.
             "BottomSheet", "SideSheet", "StandardBottomSheet", "ModalBottomSheet", "BottomSheetDialog", "SideSheetDialog" ->
                 NativeSpec.Sheet(

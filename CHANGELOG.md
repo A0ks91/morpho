@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- MaterialButtonGroup: `overflowMode` 2 (wrap) flows the buttons that do not fit onto the next row instead of running them off the edge, like the vendor's maybeWrapButtons; the vendor throws on a vertical group, so a vertical group keeps its column, and mode 1 (menu) still draws a plain row
 - WebView: inline `html` loads against a base url, so relative links and images inside the markup resolve: the new `baseUrl` attribute wins, else the `url` when the layout carries both, else no base (the old `loadDataWithBaseURL(null, ...)`); a changed base reloads the page and a base that is not an allowed url is ignored
 - GridLayout: `gridAlignmentMode` picks between `alignMargins` (the framework default: each child's margin box lines up with its cell) and `alignBounds` (the raw view bounds line up, so a child whose margin is smaller than its row or column group's largest margin is pushed in by the difference, as GridLayout's `getMargin` does)
 - CheckBox: an indeterminate box under `useMaterialThemeColors` takes the unchecked tint (Material's theme tint list keys only `state_checked`, and setting the indeterminate state clears it), so the box is the 54% surface grey with a cut-out dash rather than the accent colour
