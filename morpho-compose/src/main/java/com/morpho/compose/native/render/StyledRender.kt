@@ -80,6 +80,17 @@ internal fun RenderStyled(
     // layerType hardware/software draws the view and its children into one offscreen buffer (Compose has no CPU rasterizer, so software renders like hardware).
     if (!st.cacheLayer && (st.layerType == "hardware" || st.layerType == "software")) sm = sm.graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
     if (st.tag.isNotEmpty()) sm = sm.testTag(st.tag)
+    if (st.transitionName.isNotEmpty()) {
+        // transitionName: join the shared-transition scope MorphoNative provides, so a layout change that moves this
+        // name animates it from its old bounds to its new ones (the XML side's View.setTransitionName job).
+        @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+        val scope = LocalMorphoSharedTransition.current
+        if (scope != null) {
+            with(scope) {
+                sm = sm.sharedElementWithCallerManagedVisibility(rememberSharedContentState(key = st.transitionName), visible = true)
+            }
+        }
+    }
     if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
     if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
     if (st.fitsSystemWindows) sm = sm.windowInsetsPadding(WindowInsets.systemBars)

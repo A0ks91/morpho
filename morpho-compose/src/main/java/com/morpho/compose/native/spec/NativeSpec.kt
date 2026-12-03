@@ -1232,6 +1232,12 @@ public sealed interface NativeSpec {
         val hapticFeedback: Boolean = true,
         /** `android:tag`: exposed as the node's test tag so UI tests and tooling can find the view. */
         val tag: String = "",
+        /**
+         * `transitionName`: the shared-element name. When a layout update (or a new Morpho document) moves a view with
+         * the same name, the view animates from its old bounds to its new ones through the Compose shared-transition
+         * scope that wraps MorphoNative (the XML side hands the name to View.setTransitionName for scene transitions).
+         */
+        val transitionName: String = "",
         /** `fitsSystemWindows` true: pad the view by the system bars (status and navigation), inside the margin like Android. */
         val fitsSystemWindows: Boolean = false,
         /** AppCompat `paddingTopSystemWindowInsets`/`Bottom`/`Start`/`End` (and `forceApplySystemWindowInsetTop` as top): pad only those sides by their system-bar inset. */

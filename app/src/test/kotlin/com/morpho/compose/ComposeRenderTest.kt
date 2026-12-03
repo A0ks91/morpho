@@ -802,6 +802,50 @@ class ComposeRenderTest {
         assertFalse(s.contains(unwrapStrategy(androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha)))
     }
 
+    @Test fun transitionNameJoinsTheSharedTransitionScope() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"hero","tag":"hero","transitionName":"hero"}}}""".byteInputStream())
+        rule.setContent { MorphoNative(NativeMapper.map(node), Modifier) {} }
+        val mods = rule.onNodeWithTag("hero").fetchSemanticsNode().layoutInfo.getModifierInfo().map { it.modifier.javaClass.name }
+        assertTrue("shared element modifier present: " + mods, mods.any { it.contains("SharedBounds") || it.contains("SharedElement") })
+    }
+
+    private fun heroDoc(): String {
+        val pad = if (heroDocState.value == "A") "0dp" else "240dp"
+        // Box ignores child margins in this renderer, so each view is positioned by its wrapper's padding. ref sits
+        // at the target spot in both documents without a transitionName: the control for the hero's animation.
+        return """{"type":"FrameLayout","layoutParams":{"width":"300dp","height":"100dp"},"children":[
+            {"type":"FrameLayout","attributes":{"paddingStart":"240dp"},"children":[{"type":"TextView","attributes":{"text":"ref","tag":"ref"},"layoutParams":{"width":"60dp","height":"20dp"}}]},
+            {"type":"FrameLayout","attributes":{"paddingStart":"$pad"},"children":[{"type":"TextView","attributes":{"text":"hero","tag":"hero","transitionName":"hero"},"layoutParams":{"width":"60dp","height":"20dp"}}]}]}"""
+    }
+
+    private val heroDocState = androidx.compose.runtime.mutableStateOf("A")
+
+    private fun showHero() {
+        heroDocState.value = "A"
+        rule.setContent {
+            val node = androidx.compose.runtime.remember(heroDocState.value) { MoshiStreamingParser().parse("""{"version":1,"root":${heroDoc()}}""".byteInputStream()) }
+            MorphoNative(NativeMapper.map(node), Modifier) {}
+        }
+        rule.waitForIdle()
+    }
+
+    @Test fun transitionNameHoldsTheElementAtItsOldBoundsWhileTheTransitionRuns() {
+        rule.mainClock.autoAdvance = false
+        showHero()
+        assertEquals(0f, rule.onNodeWithTag("hero").getBoundsInRoot().left.value, 1f)
+        heroDocState.value = "B"
+        rule.waitForIdle()
+        assertEquals("the control jumps straight to the new spot", 240f, rule.onNodeWithTag("ref").getBoundsInRoot().left.value, 4f)
+        assertTrue("the shared element is still transitioning, not jumped", rule.onNodeWithTag("hero").getBoundsInRoot().left.value < 200f)
+    }
+
+    @Test fun transitionNameLandsTheElementAtItsNewBounds() {
+        showHero()
+        heroDocState.value = "B"
+        rule.waitForIdle()
+        assertEquals("after the transition the element sits at its new bounds", 240f, rule.onNodeWithTag("hero").getBoundsInRoot().left.value, 4f)
+    }
+
     private fun afterFrameLeft(measureAll: Boolean): Float {
         val json = """{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"layoutParams":{"width":"match_parent","height":"wrap_content"},
             "children":[{"type":"FrameLayout","attributes":{"measureAllChildren":"$measureAll"},"layoutParams":{"width":"wrap_content","height":"wrap_content"},

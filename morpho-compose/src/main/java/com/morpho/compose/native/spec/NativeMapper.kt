@@ -119,6 +119,7 @@ public object NativeMapper {
                 soundEffects = a["soundEffectsEnabled"]?.let { flag(it) } ?: true,
                 hapticFeedback = a["hapticFeedbackEnabled"]?.let { flag(it) } ?: true,
                 tag = (a["tag"] as? String).orEmpty(),
+                transitionName = (a["transitionName"] as? String).orEmpty(),
                 fitsSystemWindows = flag(a["fitsSystemWindows"]),
                 systemInsetsSides =
                     buildSet {
@@ -285,7 +286,7 @@ public object NativeMapper {
                     "cornerRadius", "cardCornerRadius", "radius", "cornerFamily", "cornerSizeTopLeft",
                     "cornerSizeTopRight", "cornerSizeBottomRight", "cornerSizeBottomLeft", "shapeAppearance",
                     "shapeAppearanceOverlay", "strokeColor", "strokeTint", "strokeWidth", "elevation", "gradient",
-                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "descendantFocusability", "splitMotionEvents", "clickable", "longClickable", "foreground", "backgroundTint", "backgroundTintList", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "cacheLayer", "layerType", "tag", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
+                    "backgroundPressed", "clipChildren", "clipToOutline", "focusable", "focusableInTouchMode", "descendantFocusability", "splitMotionEvents", "clickable", "longClickable", "foreground", "backgroundTint", "backgroundTintList", "layoutDirection", "enabled", "selected", "checked", "keepScreenOn", "cacheLayer", "layerType", "tag", "transitionName", "soundEffectsEnabled", "hapticFeedbackEnabled", "fitsSystemWindows", "paddingTopSystemWindowInsets", "paddingBottomSystemWindowInsets", "paddingStartSystemWindowInsets", "paddingEndSystemWindowInsets", "forceApplySystemWindowInsetTop",
                     "useCompatPadding", "cardCheckable", "cardCheckedStrokeColor", "cardRippleColor", "cardForegroundColor", "cardMaxElevation", "cardUseCompatPadding", "cardPreventCornerOverlap",
                     "checkedIcon", "checkedIconTint", "checkedIconSize", "checkedIconMargin", "checkedIconGravity",
                 ),

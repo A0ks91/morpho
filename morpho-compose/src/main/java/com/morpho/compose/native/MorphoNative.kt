@@ -40,6 +40,11 @@ public val LocalMorphoSuggestions: androidx.compose.runtime.ProvidableCompositio
 internal val LocalFocusIds: androidx.compose.runtime.ProvidableCompositionLocal<MutableMap<String, androidx.compose.ui.focus.FocusRequester>?> =
     androidx.compose.runtime.compositionLocalOf { null }
 
+/** The shared-transition scope [MorphoNative] provides for `transitionName` shared elements; null outside MorphoNative. */
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+internal val LocalMorphoSharedTransition: androidx.compose.runtime.ProvidableCompositionLocal<androidx.compose.animation.SharedTransitionScope?> =
+    androidx.compose.runtime.compositionLocalOf { null }
+
 internal fun weightOf(spec: NativeSpec): Float? = (spec as? NativeSpec.Styled)?.style?.weight?.takeIf { it > 0f }
 
 /** Whether this container spec carries `android:animateLayoutChanges=true`. */
@@ -91,6 +96,7 @@ public fun MorphoNative(
     MorphoNative(spec, modifier, lists, onAction)
 }
 
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 public fun MorphoNative(
     spec: NativeSpec,
@@ -99,7 +105,17 @@ public fun MorphoNative(
     onAction: (String) -> Unit = {},
 ) {
     val focusIds = remember { mutableMapOf<String, androidx.compose.ui.focus.FocusRequester>() }
-    androidx.compose.runtime.CompositionLocalProvider(LocalMorphoLists provides lists, LocalFocusIds provides focusIds) { RenderSpec(spec, modifier, onAction) }
+    // The shared-transition scope for `transitionName`: it stays across document swaps, so a name that exists in the
+    // old and the new layout animates between its bounds instead of jumping.
+    androidx.compose.animation.SharedTransitionLayout {
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalMorphoLists provides lists,
+            LocalFocusIds provides focusIds,
+            LocalMorphoSharedTransition provides this,
+        ) {
+            RenderSpec(spec, modifier, onAction)
+        }
+    }
 }
 
 @Composable
