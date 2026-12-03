@@ -322,6 +322,13 @@ class NativeMapperTest {
         assertFalse(bogus is NativeSpec.Styled && bogus.style.layerType.isNotEmpty())
     }
 
+    @Test fun hasFixedSizeIsParsedThoughItNeedsNoCodePath() {
+        // A lazy list's own size comes from its modifiers and constraints alone, never from its items, so
+        // RecyclerView's hasFixedSize=true case is the only behaviour; the flag is parsed, not acted on.
+        assertTrue((map("{\"type\":\"RecyclerView\",\"id\":\"a\",\"attributes\":{\"hasFixedSize\":\"true\"}}") as NativeSpec.ItemList).hasFixedSize)
+        assertFalse((map("{\"type\":\"RecyclerView\",\"id\":\"b\"}") as NativeSpec.ItemList).hasFixedSize)
+    }
+
     @Test fun sliderCenteredIsMappedAndDefaultsToTheMidpoint() {
         val s = map("{\"type\":\"Slider\",\"attributes\":{\"valueFrom\":0,\"valueTo\":100,\"centered\":\"true\"}}") as NativeSpec.Slider
         assertTrue(s.look.centered)

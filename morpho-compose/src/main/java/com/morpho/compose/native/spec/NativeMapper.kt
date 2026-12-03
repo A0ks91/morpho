@@ -1276,6 +1276,7 @@ public object NativeMapper {
                             it != "@null" && it.lowercase() != "null"
                         }
                             ?: true,
+                    hasFixedSize = a["hasFixedSize"] == true || a["hasFixedSize"] == "true",
                     scrollbars = scrollbars(a),
                     hSpacingDp = dp(a["horizontalSpacing"]).coerceAtLeast(0f),
                     vSpacingDp = dp(a["verticalSpacing"]).coerceAtLeast(0f),

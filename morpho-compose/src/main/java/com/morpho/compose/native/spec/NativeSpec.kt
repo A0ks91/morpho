@@ -902,6 +902,13 @@ public sealed interface NativeSpec {
         val stretchMode: String = "columnWidth",
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
+        /**
+         * RecyclerView `hasFixedSize`: there the flag only lets the view skip invalidating its own layout when the
+         * adapter changes. A lazy list's own size here comes from its modifiers and constraints alone, never from
+         * its items, so the RecyclerView true case is the only behaviour and the flag needs no code path; it is
+         * parsed so layouts can carry it honestly.
+         */
+        val hasFixedSize: Boolean = false,
         val scrollbars: Scrollbars = Scrollbars(),
         /** `android:fastScrollEnabled`: a thick fast-scroll thumb at the edge while the list scrolls, drawn even when `scrollbars` is none. */
         val fastScroll: Boolean = false,
