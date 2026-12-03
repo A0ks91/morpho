@@ -1449,6 +1449,7 @@ public object NativeMapper {
                     supportZoom = a["supportZoom"]?.toString()?.trim()?.lowercase() != "false",
                     userAgent = a["userAgent"]?.toString().orEmpty(),
                     html = a["html"]?.toString().orEmpty(),
+                    baseUrl = a["baseUrl"]?.toString().orEmpty(),
                 )
             "Chip" ->
                 NativeSpec.Chip(

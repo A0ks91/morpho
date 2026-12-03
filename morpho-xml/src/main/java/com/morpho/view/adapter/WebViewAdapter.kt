@@ -58,7 +58,10 @@ import com.morpho.core.render.Attr
         val html = blueprint.string(Attr.WEB_HTML)
         val url = blueprint.string(Attr.WEB_URL)?.trim()
         if (html != null) {
-            view.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+            // Relative links and images inside the markup resolve against baseUrl, else the url when the layout has both.
+            val base = (blueprint.string(Attr.WEB_BASE_URL)?.trim().orEmpty().ifEmpty { url.orEmpty() })
+                .takeIf { it.isNotEmpty() && com.morpho.core.render.WebUrls.isAllowed(it) }
+            view.loadDataWithBaseURL(base, html, "text/html", "UTF-8", null)
         } else if (!url.isNullOrEmpty() && url != view.url) {
             // Only web, file and asset schemes: no javascript: or intent: URLs from a layout.
             val ok = com.morpho.core.render.WebUrls.isAllowed(url)

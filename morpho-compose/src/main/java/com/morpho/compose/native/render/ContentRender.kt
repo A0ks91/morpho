@@ -75,15 +75,29 @@ public fun webContentToLoad(
     spec: NativeSpec.WebView,
 ): String? =
     if (spec.html.isNotEmpty()) {
-        (WEB_HTML_PREFIX + spec.html).takeIf { it != lastRequested }
+        (WEB_HTML_PREFIX + webBaseUrl(spec) + "\n" + spec.html).takeIf { it != lastRequested }
     } else {
         webUrlToLoad(lastRequested, spec.url)
     }
 
-/** `html` goes through `loadDataWithBaseURL` (UTF-8, no base url), a url through `loadUrl`. */
+/**
+ * The base url the markup loads against: the `baseUrl` attribute, else the `url` when the layout carries both, so
+ * relative links and images inside the markup resolve. Empty means no base, like `loadDataWithBaseURL(null, ...)`, and a
+ * base that is not an allowed url is ignored rather than handed to the web view.
+ */
+private fun webBaseUrl(spec: NativeSpec.WebView): String {
+    val wanted = spec.baseUrl.trim().ifEmpty { spec.url.trim() }
+    return if (wanted.isEmpty() || !WebUrls.isAllowed(wanted)) "" else wanted
+}
+
+/** `html` goes through `loadDataWithBaseURL` (UTF-8, against its base url), a url through `loadUrl`. */
 private fun android.webkit.WebView.loadMorphoWebContent(key: String) {
     if (key.startsWith(WEB_HTML_PREFIX)) {
-        loadDataWithBaseURL(null, key.removePrefix(WEB_HTML_PREFIX), "text/html", "UTF-8", null)
+        // The key is "html:<base url>\n<markup>": the base is part of what was loaded, so a new base reloads the page.
+        val payload = key.removePrefix(WEB_HTML_PREFIX)
+        val split = payload.indexOf('\n')
+        val base = payload.substring(0, split)
+        loadDataWithBaseURL(base.ifEmpty { null }, payload.substring(split + 1), "text/html", "UTF-8", null)
     } else {
         loadUrl(key)
     }

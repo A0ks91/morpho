@@ -672,6 +672,8 @@ public object Attr {
     public const val USER_AGENT: Int = 1635
     public const val WEB_URL: Int = 1636
     public const val WEB_HTML: Int = 1637
+    /** The base url a WebView's inline `html` loads against, so relative links and images inside it resolve. */
+    public const val WEB_BASE_URL: Int = 1996
     public const val SUPPORT_ZOOM: Int = 1638
     public const val VIDEO_LOOP: Int = 1639
     public const val VIDEO_AUTOPLAY: Int = 1640
@@ -984,6 +986,7 @@ public object Attr {
             USER_AGENT to "userAgent",
             WEB_URL to "url",
             WEB_HTML to "html",
+            WEB_BASE_URL to "baseUrl",
             SUPPORT_ZOOM to "supportZoom",
             VIDEO_LOOP to "loop",
             VIDEO_AUTOPLAY to "autoplay",

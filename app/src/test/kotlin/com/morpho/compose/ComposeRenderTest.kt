@@ -323,6 +323,29 @@ class ComposeRenderTest {
         assertNull("the url is not loaded when markup is set", shadow.lastLoadedUrl)
     }
 
+    @Test fun webViewMarkupLoadsAgainstTheUrlAsItsBase() {
+        // inline markup gets a base url, so relative links and images inside it resolve; the url is the base when both are set
+        var host: android.view.View? = null
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"WebView","attributes":{"url":"https://example.com/","html":"<img src='logo.png'>"},"layoutParams":{"width":"match_parent","height":"100dp"}}}""".byteInputStream())
+        rule.setContent {
+            host = androidx.compose.ui.platform.LocalView.current
+            MorphoNative(NativeMapper.map(node), Modifier) {}
+        }
+        rule.waitForIdle()
+        val views = mutableListOf<android.webkit.WebView>()
+        val queue = ArrayDeque<android.view.View>()
+        queue.add(host!!)
+        while (queue.isNotEmpty()) {
+            val v = queue.removeFirst()
+            if (v is android.webkit.WebView) views += v
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) queue.add(v.getChildAt(i))
+        }
+        assertEquals("one hosted WebView: $views", 1, views.size)
+        val load = org.robolectric.Shadows.shadowOf(views[0]).lastLoadDataWithBaseURL
+        assertEquals("<img src='logo.png'>", load?.data)
+        assertEquals("https://example.com/", load?.baseUrl)
+    }
+
     private fun marginGrid(mode: String) = """{"type":"GridLayout","attributes":{"gridColumnCount":2,"gridAlignmentMode":"$mode"},"layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[
         {"type":"TextView","attributes":{"text":"a","textSize":"14sp"},"layoutParams":{"layout_gravity":"top"}},
         {"type":"TextView","attributes":{"text":"b","textSize":"14sp"},"layoutParams":{"marginTop":"20dp","layout_gravity":"top"}}]}"""

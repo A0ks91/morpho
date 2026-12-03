@@ -101,6 +101,7 @@
         "backgroundTintList",
         "backgroundTintMode",
         "barrierDirection",
+        "baseUrl",
         "baselineAligned",
         "baselineAlignedChildIndex",
         "bottomInsetScrimEnabled",
