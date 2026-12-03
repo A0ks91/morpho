@@ -208,6 +208,13 @@ public sealed interface NativeSpec {
         val layoutAnimationRef: String = "",
         /** `android:animateLayoutChanges`: the container animates its own size when children change. */
         val animateLayoutChanges: Boolean = false,
+        /**
+         * `android:gridAlignmentMode`: `alignMargins` (the framework default) lines each child's margin box up with its
+         * cell; `alignBounds` lines the raw view bounds up instead, so a child whose margin is smaller than its row or
+         * column group's largest margin is pushed in by the difference (GridLayout.getMargin returns the group's margin
+         * in ALIGN_BOUNDS and the child's own in ALIGN_MARGINS).
+         */
+        val alignmentMode: String = "alignMargins",
     ) : NativeSpec
 
     public data class AbsoluteChild(

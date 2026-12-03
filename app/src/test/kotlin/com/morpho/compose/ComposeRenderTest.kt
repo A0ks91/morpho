@@ -323,6 +323,26 @@ class ComposeRenderTest {
         assertNull("the url is not loaded when markup is set", shadow.lastLoadedUrl)
     }
 
+    private fun marginGrid(mode: String) = """{"type":"GridLayout","attributes":{"gridColumnCount":2,"gridAlignmentMode":"$mode"},"layoutParams":{"width":"match_parent","height":"wrap_content"},"children":[
+        {"type":"TextView","attributes":{"text":"a","textSize":"14sp"},"layoutParams":{"layout_gravity":"top"}},
+        {"type":"TextView","attributes":{"text":"b","textSize":"14sp"},"layoutParams":{"marginTop":"20dp","layout_gravity":"top"}}]}"""
+
+    @Test fun gridAlignMarginsKeepsEachChildsOwnMargin() {
+        // the framework default: each child's margin box sits at the top of its cell, so the child with the margin sits lower
+        show(marginGrid("alignMargins"))
+        assertEquals(0f, rule.onNodeWithText("a").getBoundsInRoot().top.value, 0.5f)
+        assertEquals(20f, rule.onNodeWithText("b").getBoundsInRoot().top.value, 0.5f)
+    }
+
+    @Test fun gridAlignBoundsLinesTheRawBoundsUp() {
+        // ALIGN_BOUNDS aligns the raw view bounds, so the child with no margin is pushed down to the group's largest margin
+        show(marginGrid("alignBounds"))
+        val a = rule.onNodeWithText("a").getBoundsInRoot().top.value
+        val b = rule.onNodeWithText("b").getBoundsInRoot().top.value
+        assertTrue("a starts below the cell top: $a", a > 0f)
+        assertEquals("both raw tops line up: $a vs $b", b, a, 0.5f)
+    }
+
     private fun refreshNode(triggerDp: Int?) = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"SwipeRefreshLayout",${if (triggerDp != null) "\"attributes\":{\"distanceToTrigger\":\"${triggerDp}dp\"}," else ""}"interaction":{"onRefresh":{"action":"reload"}},"layoutParams":{"width":"match_parent","height":"match_parent"},"children":[
         {"type":"ScrollView","layoutParams":{"width":"match_parent","height":"match_parent"},"children":[{"type":"Space","attributes":{"width":"10dp","height":"1500dp"}}]}]}}""".byteInputStream())
 

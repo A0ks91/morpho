@@ -513,7 +513,12 @@ public object NativeMapper {
         val columnCount = dp(a["gridColumnCount"] ?: a["columnCount"]).toInt()
         val rowCount = dp(a["gridRowCount"] ?: a["rowCount"]).toInt()
         val placed = GridSolver.place(items, columnCount, rowCount, vertical)
-        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
+        // GridLayout's alignmentMode arrives as 0 (ALIGN_BOUNDS) or 1 (ALIGN_MARGINS); the framework default is ALIGN_MARGINS.
+        val alignmentMode = when (a["gridAlignmentMode"]?.toString()?.trim()?.lowercase()) {
+            "0", "alignbounds", "align_bounds" -> "alignBounds"
+            else -> "alignMargins"
+        }
+        return NativeSpec.Grid(kids.mapIndexed { i, (_, spec) -> NativeSpec.GridCell(spec, placed[i].row, placed[i].column, placed[i].rowSpan, placed[i].columnSpan, weights[i].first, weights[i].second, gravities[i]) }, pad, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a), alignmentMode = alignmentMode)
     }
 
     private fun linearDividers(a: Map<String, Any?>): NativeSpec.LinearDividers? {

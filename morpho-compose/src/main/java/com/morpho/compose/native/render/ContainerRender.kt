@@ -1128,6 +1128,9 @@ internal fun RenderGrid(
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val columns = remember(spec) { spec.cells.maxOfOrNull { it.column + it.columnSpan } ?: 0 }
     val rows = remember(spec) { spec.cells.maxOfOrNull { it.row + it.rowSpan } ?: 0 }
+    val gridDensity = androidx.compose.ui.platform.LocalDensity.current.density
+    val alignBounds = spec.alignmentMode == "alignBounds"
+    val leadMargins = androidx.compose.runtime.remember(spec, gridDensity, rtl) { spec.cells.map { gridLeadingMargins(it.spec, gridDensity, rtl) } }
     val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
     var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     androidx.compose.ui.layout.Layout(
@@ -1179,6 +1182,16 @@ internal fun RenderGrid(
         }
         val width = xs[columns].coerceIn(constraints.minWidth, maxOf(if (constraints.hasBoundedWidth) constraints.maxWidth else xs[columns], constraints.minWidth))
         val height = ys[rows].coerceIn(constraints.minHeight, maxOf(if (constraints.hasBoundedHeight) constraints.maxHeight else ys[rows], constraints.minHeight))
+        // ALIGN_BOUNDS aligns the raw view bounds, so it works off each column's and row's largest leading margin
+        // (GridLayout's Axis.computeMargins fills those per cell line, keyed by the span's start).
+        val groupLeft = IntArray(columns + 1)
+        val groupTop = IntArray(rows + 1)
+        if (alignBounds) {
+            spec.cells.forEachIndexed { i, c ->
+                if (c.column in 0..columns) groupLeft[c.column] = maxOf(groupLeft[c.column], leadMargins[i].first)
+                if (c.row in 0..rows) groupTop[c.row] = maxOf(groupTop[c.row], leadMargins[i].second)
+            }
+        }
         layout(width, height) {
             spec.cells.forEachIndexed { i, c ->
                 val p = placeables[i]!!
@@ -1186,11 +1199,34 @@ internal fun RenderGrid(
                 val dx = GridSolver.offset(hAlign[i], cw, p.width)
                 // Alignment is physical (left/right already resolved for RTL); only the column origin mirrors.
                 val origin = if (rtl) xs[columns] - xs[c.column] - cw else xs[c.column]
-                val x = origin + dx
-                p.place(x, ys[c.row] + GridSolver.offset(vAlign[i], cellHeight(c), p.height))
+                // The box already carries its own margins as padding, so ALIGN_MARGINS is the box sitting in the cell.
+                // ALIGN_BOUNDS pushes it in by how much smaller its margin is than its group's, which lines the raw
+                // view bounds up instead.
+                val shiftX = if (alignBounds) groupLeft[c.column.coerceIn(0, columns)] - leadMargins[i].first else 0
+                val shiftY = if (alignBounds) groupTop[c.row.coerceIn(0, rows)] - leadMargins[i].second else 0
+                val x = origin + dx + if (rtl) -shiftX else shiftX
+                p.place(x, ys[c.row] + GridSolver.offset(vAlign[i], cellHeight(c), p.height) + shiftY)
             }
         }
     }
+}
+
+/**
+ * The child's leading margins in pixels: left and top for LTR, right and top for RTL, since GridLayout reads its leading
+ * margin from the physical leading edge. A margin is applied as padding inside the child's box (see StyledRender), so the
+ * box already carries it and ALIGN_BOUNDS only has to move the box by the difference from its group's margin.
+ */
+private fun gridLeadingMargins(spec: NativeSpec, density: Float, rtl: Boolean): Pair<Int, Int> {
+    var node: NativeSpec = spec
+    var style: NativeSpec.Style? = null
+    while (node is NativeSpec.Styled) {
+        style = node.style
+        node = node.child
+    }
+    val st = style ?: return 0 to 0
+    val horizontal = st.marginDp + if (rtl) st.margin.right else st.margin.left
+    val vertical = st.marginDp + st.margin.top
+    return (horizontal * density).toInt() to (vertical * density).toInt()
 }
 
 /**

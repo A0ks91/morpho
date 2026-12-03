@@ -7,6 +7,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [0.1.0] - 2026-12-01
 
 ### Added
+- GridLayout: `gridAlignmentMode` picks between `alignMargins` (the framework default: each child's margin box lines up with its cell) and `alignBounds` (the raw view bounds line up, so a child whose margin is smaller than its row or column group's largest margin is pushed in by the difference, as GridLayout's `getMargin` does)
 - CheckBox: an indeterminate box under `useMaterialThemeColors` takes the unchecked tint (Material's theme tint list keys only `state_checked`, and setting the indeterminate state clears it), so the box is the 54% surface grey with a cut-out dash rather than the accent colour
 - CheckBox and RadioButton: `useMaterialThemeColors` takes its colours from the app's own theme (`colorControlActivated`, `colorError`, `colorSurface`, `colorOnSurface`), the way Material's tint list resolves them, and falls back to the Compose colour scheme only when the theme does not define one
 - RecyclerView, ListView and GridView: `onScrollChanged` reports the list's scroll offset in px (`:0,<px>`, or `:<px>,0` in a horizontal list) as it scrolls; a list never scrolls its own view, so the platform reports zero there and this estimates the offset from the first visible row the way a scroll listener does
