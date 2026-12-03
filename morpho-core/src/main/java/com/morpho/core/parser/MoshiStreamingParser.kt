@@ -79,8 +79,9 @@ public class MoshiStreamingParser : LayoutParser {
         if (first == '<'.code) {
             // Android layout XML: imported on the fly (one streaming pass).
             dataBlock = null
+            val xml = String(input.readBytes(), Charsets.UTF_8)
             return com.morpho.tooling.AndroidXmlImporter
-                .import(input)
+                .import(xml, typed = com.morpho.tooling.AndroidXmlImporter.looksTyped(xml))
                 .root
         }
         if (first != '{'.code) {

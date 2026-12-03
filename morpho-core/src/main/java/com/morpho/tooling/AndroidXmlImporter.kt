@@ -92,6 +92,26 @@ public object AndroidXmlImporter {
         typed: Boolean = false,
     ): Result = run(String(stream.readBytes(), Charsets.UTF_8), typed)
 
+    /**
+     * True when [xml] is written in typed form: it has at least one `android:` or `app:` value (ids and
+     * `@`/`?` references aside) and every such value starts with a type marker (`as:`, `ps:`, `pf:`, `es:`...).
+     * A plain layout always has a value without one (`match_parent` has no marker), so the two forms never
+     * mix up. Used by the engine to pick the mode for a file it is handed, since the file does not say.
+     */
+    public fun looksTyped(xml: String): Boolean {
+        var markers = 0
+        for (m in ATTRIBUTE_VALUE.findAll(xml)) {
+            val name = m.groupValues[1]
+            val value = m.groupValues[2]
+            if (name == "id" || value.startsWith("@") || value.startsWith("?")) continue
+            if (!MARKER.containsMatchIn(value)) return false
+            markers++
+        }
+        return markers > 0
+    }
+
+    private val ATTRIBUTE_VALUE = Regex("""\b(?:android|app):([A-Za-z_][\w]*)\s*=\s*"([^"]*)"""")
+
     public fun toMorphoMl(xml: String): String = MorphoMlWriter.write(import(xml).root)
 
     /**
