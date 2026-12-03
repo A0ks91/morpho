@@ -722,13 +722,22 @@ public object MorphoUpdate {
     ) {
         val dir = layoutPatchDir(app)
         dir.mkdirs()
-        // The persisted envelope carries the integrity data with the ops, so a restore can verify
-        // what it registers instead of trusting the file. Written atomically: a crash mid-write
-        // must never leave half a patch behind.
-        val sb = StringBuilder(entry.opsJson.length + 160)
+        // The persisted envelope carries the integrity data with the ops (sha256, optional
+        // signature, and the device seal), so a restore can verify what it registers instead of
+        // trusting the file. Written atomically: a crash mid-write must never leave half a patch.
+        // The device seal binds the file to this install: without it a hand-edited file could just
+        // carry the sha256 of its own forged ops. When no seal key can be made the patch still
+        // applies for this session (it was already registered); it just is not persisted.
+        val seal = LayoutPatchSeal.seal(app, entry.layout, entry.sha256)
+        if (seal == null) {
+            android.util.Log.w("Morpho", "No layout patch seal key available; patch for \"${entry.layout}\" applies until the next start but is not persisted")
+            return
+        }
+        val sb = StringBuilder(entry.opsJson.length + 240)
         sb.append("{\"layout\":").append(JSONObject.quote(entry.layout))
         sb.append(",\"sha256\":").append(JSONObject.quote(entry.sha256))
         entry.signature?.let { sb.append(",\"signature\":").append(JSONObject.quote(android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP))) }
+        sb.append(",\"seal\":").append(JSONObject.quote(seal))
         sb.append(",\"ops\":").append(entry.opsJson).append('}')
         val target = layoutPatchFile(dir, entry.layout)
         val tmp = File(dir, "${entry.layout}.tmp")
@@ -744,10 +753,11 @@ public object MorphoUpdate {
      * app start, before any new check runs. Call once from `Application.onCreate`, after [configure].
      *
      * A stored patch is verified before it is registered, never trusted: its ops must hash to the
-     * stored sha256, and when [Config.publicKey] is set its stored signature must verify against the
-     * key, exactly like a manifest entry. A patch that fails any check, or one written by an older
-     * Morpho without integrity data, is dropped; the next update check re-applies it in the verified
-     * form. Returns how many layouts got their patch back.
+     * stored sha256, it must carry a valid device seal ([LayoutPatchSeal]), and when
+     * [Config.publicKey] is set its stored signature must verify against the key, exactly like a
+     * manifest entry. A patch that fails any check, or one written by an older Morpho without the
+     * full integrity data, is dropped; the next update check re-applies it in the verified form.
+     * Returns how many layouts got their patch back.
      */
     public fun restoreLayoutPatches(app: Context): Int {
         val files = layoutPatchDir(app).listFiles { f -> f.extension == "json" } ?: return 0
@@ -771,6 +781,12 @@ public object MorphoUpdate {
                 val sha = o.getString("sha256").trim().lowercase()
                 if (sha256Hex(opsText.toByteArray(Charsets.UTF_8)) != sha) {
                     android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its sha256 check, dropping it")
+                    f.delete()
+                    continue
+                }
+                val seal = o.optString("seal").ifEmpty { null }
+                if (seal == null || !LayoutPatchSeal.verify(app, layout, sha, seal)) {
+                    android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its device seal (edited, or sealed by another install), dropping it; the next check re-applies it")
                     f.delete()
                     continue
                 }

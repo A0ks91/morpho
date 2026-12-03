@@ -287,6 +287,7 @@ class MorphoUpdateLayoutPatchTest {
         val stored = org.json.JSONObject(ctx.filesDir.resolve("morpho-update/layout-patches/home.json").readText())
         assertEquals("home", stored.getString("layout"))
         assertEquals(64, stored.getString("sha256").length)
+        assertEquals(64, stored.getString("seal").length)
         assertTrue(stored.getJSONArray("ops").length() == 1)
     }
 
@@ -337,5 +338,60 @@ class MorphoUpdateLayoutPatchTest {
         assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
         assertTrue(!dir.resolve("other.json").exists())
+    }
+
+
+    @Test fun aForgedFileWithARecomputedHashIsDropped() {
+        // The unsigned-mode attack the seal closes: edit the file, recompute its sha256, and the
+        // hash check alone would pass. Without a valid device seal it is still dropped.
+        val dir = ctx.filesDir.resolve("morpho-update/layout-patches")
+        dir.mkdirs()
+        val forged = """[{"op":"set","target":"id:title","attrs":{"text":"Forged"}}]"""
+        dir.resolve("home.json").writeText("""{"layout":"home","sha256":"${sha(canonicalOf(forged))}","ops":$forged}""")
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!dir.resolve("home.json").exists())
+    }
+
+    @Test fun aTamperedSealIsDroppedAtRestore() {
+        updater(patchManifest(1, "home", setOps, signed = false))
+        MorphoUpdate.checkNow(ctx)
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.json")
+        val o = org.json.JSONObject(f.readText())
+        val seal = o.getString("seal")
+        assertEquals(64, seal.length)
+        // Flip the seal's first hex digit; the layout, ops and sha256 stay valid.
+        o.put("seal", (if (seal[0] == '0') '1' else '0') + seal.substring(1))
+        f.writeText(o.toString())
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!f.exists())
+    }
+
+    @Test fun aPatchSealedByAnotherInstallIsDropped() {
+        updater(patchManifest(1, "home", setOps, signed = false))
+        MorphoUpdate.checkNow(ctx)
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(1, MorphoUpdate.restoreLayoutPatches(ctx))
+        // Simulate a fresh install seeing the old install's files (backup transport): the seal key
+        // is gone, so nothing it sealed can verify.
+        ctx.filesDir.resolve("morpho-update/patch-seal.key").delete()
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.json").exists())
+    }
+
+    @Test fun aPreviousIntegrityEnvelopeWithoutASealIsDropped() {
+        // The format before seals: layout + sha256 + ops, all valid. It cannot prove it was not
+        // edited, so it is dropped and the next check re-applies it in the sealed form.
+        val dir = ctx.filesDir.resolve("morpho-update/layout-patches")
+        dir.mkdirs()
+        val canonical = canonicalOf(setOps)
+        dir.resolve("home.json").writeText("""{"layout":"home","sha256":"${sha(canonical)}","ops":$canonical}""")
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!dir.resolve("home.json").exists())
     }
 }
