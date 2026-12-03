@@ -22,6 +22,16 @@ class MorphoBinaryTest {
         assertEquals(full, MorphoBinary.decode(MorphoBinary.encode(full)))
     }
 
+    @Test fun unsupportedValueTypeFailsClearly() {
+        val node = LayoutNode("View", attributes = mapOf("bad" to java.util.Date(0)))
+        try {
+            MorphoBinary.encode(node)
+            fail("encoding an unsupported value type must throw")
+        } catch (e: MorphoBinaryException) {
+            assertTrue(e.message!!.contains("java.util.Date"))
+        }
+    }
+
     @Test fun morphoMlToBinaryToNode() {
         val src = "Column(padding=16) { Text(\"Hello @{user.name}\", size=18sp) Button(\"Go\", onClick=navigate:detail) }"
         val node = MorphoMlParser().parse(src)

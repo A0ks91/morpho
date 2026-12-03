@@ -247,10 +247,7 @@ public class MorphoBufferWriter {
                     value(x)
                 }
             }
-            else -> {
-                byte(MorphoBinary.T_STRING)
-                varint(str(v.toString()))
-            }
+            else -> throw MorphoBinaryException("MRPH cannot encode a value of type ${v?.javaClass?.name ?: "null"}; use Int, Long, Float, Double, Boolean, String, List or Map")
         }
     }
 

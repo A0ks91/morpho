@@ -161,6 +161,7 @@ internal fun loadLayoutAnim(ctx: android.content.Context, ref: String): LayoutAn
         if (tracks.isEmpty()) tracks = mutableListOf(AnimTrack())
         LayoutAnim(tracks = tracks, delayFraction = delayFraction, order = order)
     } catch (e: Exception) {
+        android.util.Log.w("Morpho", "Layout animation resource $id could not be read; the layout shows without it", e)
         null
     }
 }
