@@ -39,8 +39,12 @@ try {
 
 APIs that return `Result` (for example `Morpho.parseBlueprint`) carry a `MorphoException` as the failure. `MorphoUpdate.checkNow` reports problems through its `Status` and `message` instead of throwing.
 
+## Argument and state errors
+
+These use the same type, with their own codes: `ARGUMENT` for a call with a value that is not allowed (a bad backoff range, a negative attribute id, a view type out of range), `STATE` for persisted view state that is corrupt or an adapter used after its header or footer was removed, and `CACHE` for a corrupt layout cache entry. They are `MorphoException`, not `IllegalArgumentException` or `IllegalStateException`, so catch `MorphoException`.
+
 ## What is not wrapped
 
-- Wrong arguments to a call (a negative index, an invalid backoff range) still throw `IllegalArgumentException`. Those are programming mistakes, not runtime conditions.
-- Exceptions thrown by your own callbacks or module code pass through unchanged.
+- Exceptions thrown by your own callbacks or module code pass through unchanged. They are your code's errors, not the library's.
+- One internal signal stays a JVM `NoClassDefFoundError`: the optional-views registry uses it to mean "this optional widget library is not on the classpath", and the view registry catches it before it can reach you.
 - Android framework errors inside a view you supply are not intercepted.

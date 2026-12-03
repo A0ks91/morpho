@@ -59,6 +59,12 @@ public open class MorphoException(
         /** Plain network fetches (server-driven UI). */
         NETWORK,
 
+        /** A call was made with an argument that is not allowed. */
+        ARGUMENT,
+
+        /** The on-disk layout cache or persisted state is corrupt. */
+        CACHE,
+
         /** Library configuration. */
         CONFIG,
 

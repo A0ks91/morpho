@@ -136,7 +136,7 @@ public class MorphoListAdapter<T : Any>(
         when {
             position < headers.size -> HEADER_BASE + headerTypes[position]
             position >= headers.size + items.size -> FOOTER_BASE + footerTypes[position - headers.size - items.size]
-            else -> viewTypeOf(items[position - headers.size]).also { require(it >= 0 && it < HEADER_BASE) { "view type out of range" } }
+            else -> viewTypeOf(items[position - headers.size]).also { if (!(it >= 0 && it < HEADER_BASE)) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.ARGUMENT, "view type out of range") }
         }
 
     override fun onCreateViewHolder(
@@ -146,11 +146,11 @@ public class MorphoListAdapter<T : Any>(
         when {
             viewType >= FOOTER_BASE ->
                 Holder(
-                    footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { check(it >= 0) { "Footer was removed" } }],
+                    footers[footerTypes.indexOf(viewType - FOOTER_BASE).also { if (it < 0) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "Footer was removed") }],
                 )
             viewType >= HEADER_BASE ->
                 Holder(
-                    headers[headerTypes.indexOf(viewType - HEADER_BASE).also { check(it >= 0) { "Header was removed" } }],
+                    headers[headerTypes.indexOf(viewType - HEADER_BASE).also { if (it < 0) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "Header was removed") }],
                 )
             else -> Holder(createItemView(parent, viewType))
         }

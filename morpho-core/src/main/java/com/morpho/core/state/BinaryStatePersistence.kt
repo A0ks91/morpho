@@ -57,7 +57,7 @@ import java.io.DataOutputStream
             TYPE_TEXT_LONG -> {
                 // A corrupt length must not allocate blindly (full review F12).
                 val n = dis.readInt()
-                if (n < 0 || n > dis.available()) throw java.io.IOException("corrupt state entry")
+                if (n < 0 || n > dis.available()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
                 val bytes = ByteArray(n)
                 dis.readFully(bytes)
                 TextState(String(bytes, Charsets.UTF_8))

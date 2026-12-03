@@ -70,7 +70,7 @@ public class UrlConnectionLayoutClient(
                 val n = input.read(buf)
                 if (n < 0) break
                 total += n
-                if (total > MAX_LAYOUT_BYTES) throw java.io.IOException("layout larger than $MAX_LAYOUT_BYTES bytes")
+                if (total > MAX_LAYOUT_BYTES) throw com.morpho.core.error.MorphoNetworkException("layout larger than $MAX_LAYOUT_BYTES bytes")
                 out.write(buf, 0, n)
             }
             return out.toString(Charsets.UTF_8.name())

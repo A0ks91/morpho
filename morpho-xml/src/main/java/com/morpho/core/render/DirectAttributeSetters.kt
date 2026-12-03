@@ -19,7 +19,7 @@ public object DirectAttributeSetters {
         attrId: Int,
         setter: (View, Any) -> Unit,
     ) {
-        require(attrId >= 0) { "attrId must be >= 0" }
+        if (attrId < 0) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.ARGUMENT, "attrId must be >= 0")
         synchronized(lock) {
             val next = setters.copyOf(maxOf(setters.size, attrId + 64))
             next[attrId] = setter

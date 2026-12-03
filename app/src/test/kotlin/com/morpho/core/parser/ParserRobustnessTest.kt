@@ -41,7 +41,7 @@ class ParserRobustnessTest {
         val ex = runCatching {
             com.morpho.core.state.BinaryStatePersistence.read(DataInputStream(ByteArrayInputStream(buf.toByteArray())))
         }.exceptionOrNull()
-        assert(ex is java.io.IOException) { "expected IOException, got $ex" }
+        assert(ex is com.morpho.core.error.MorphoException) { "expected MorphoException, got $ex" }
     }
 
     @Test fun httpBodyOverTheCapFailsCleanly() {
@@ -49,7 +49,7 @@ class ParserRobustnessTest {
         val ex = runCatching {
             com.morpho.sdui.UrlConnectionLayoutClient.readBodyLimited(ByteArrayInputStream(big))
         }.exceptionOrNull()
-        assert(ex is java.io.IOException) { "expected IOException, got $ex" }
+        assert(ex is com.morpho.core.error.MorphoException) { "expected MorphoException, got $ex" }
     }
 
     @Test fun httpBodyUnderTheCapReadsFully() {

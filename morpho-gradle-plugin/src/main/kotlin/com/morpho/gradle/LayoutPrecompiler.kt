@@ -26,7 +26,7 @@ object LayoutPrecompiler {
             val node = try {
                 f.inputStream().use { parser.parse(it) }
             } catch (e: Exception) {
-                if (strict) throw IllegalArgumentException("Cannot precompile ${f.path}: ${e.message}", e)
+                if (strict) throw com.morpho.core.error.MorphoParseException(message = "Cannot precompile ${f.path}: ${e.message}", cause = e)
                 warn("Morpho: skipped ${f.path}: ${e.message}")
                 continue
             }

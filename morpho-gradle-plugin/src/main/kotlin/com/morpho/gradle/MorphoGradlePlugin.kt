@@ -64,7 +64,7 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     @TaskAction
     fun generate() {
         val pkg = packageName.get()
-        require(ResourceTableGenerator.isQualifiedName(pkg)) { "Invalid Morpho packageName: $pkg" }
+        if (!ResourceTableGenerator.isQualifiedName(pkg)) throw com.morpho.core.error.MorphoConfigException("Invalid Morpho packageName: $pkg")
         val files = rTxtFiles.files.filter { it.isFile }.sortedBy { it.path }
         if (files.isEmpty()) logger.warn("Morpho: no R.txt found, the resource table will be empty")
         val table = ResourceTableGenerator.addAndroid(

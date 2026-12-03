@@ -53,7 +53,7 @@ public class MorphoViewStub
 
         public fun inflate(): View {
             if (inflated) {
-                return getChildAt(0) ?: throw IllegalStateException("No child after inflate")
+                return getChildAt(0) ?: throw com.morpho.core.error.MorphoInflateException("No child after inflate")
             }
 
             val view: View =
@@ -64,11 +64,11 @@ public class MorphoViewStub
                         when {
                             resource != null -> context.assets.open(resource)
                             provided != null -> provided
-                            else -> throw IllegalStateException("No layout set")
+                            else -> throw com.morpho.core.error.MorphoInflateException("No layout set")
                         }
                     Morpho.inflateSync(this, stream, cacheKey).getOrThrow()
                 } catch (e: Exception) {
-                    throw IllegalStateException("Failed to inflate: ${e.message}", e)
+                    throw com.morpho.core.error.MorphoInflateException("Failed to inflate: ${e.message}", e)
                 }
 
             inflated = true

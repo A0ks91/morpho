@@ -96,7 +96,7 @@ import java.util.zip.Inflater
                 if (size == -1) {
                     val compressedSize = dis.readInt()
                     // A corrupt size must not allocate blindly.
-                    if (compressedSize < 0 || compressedSize > file.length()) throw java.io.IOException("corrupt state size")
+                    if (compressedSize < 0 || compressedSize > file.length()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state size")
                     val compressed = ByteArray(compressedSize)
                     dis.readFully(compressed)
                     decompressState(compressed)
@@ -155,10 +155,10 @@ import java.util.zip.Inflater
                 val count = inflater.inflate(buffer)
                 if (count > 0) {
                     raw.write(buffer, 0, count)
-                    if (raw.size() > MAX_STATE_BYTES) throw java.util.zip.DataFormatException("State too large")
+                    if (raw.size() > MAX_STATE_BYTES) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "State too large")
                 } else if (inflater.needsInput() || inflater.needsDictionary()) {
                     // Truncated or corrupt stream: no more output can ever arrive.
-                    throw java.util.zip.DataFormatException("Truncated compressed state")
+                    throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "Truncated compressed state")
                 }
             }
             val result = getBufferMap()

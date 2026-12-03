@@ -216,7 +216,7 @@ public object MorphoModules {
         verifier: ModuleVerifier,
         factory: ModuleClassLoaderFactory = dexClassLoaderFactory,
     ): LoadedModule {
-        require(name.matches(NAME)) { "Module name must match [A-Za-z0-9_.-]+: $name" }
+        if (!name.matches(NAME)) throw com.morpho.core.error.MorphoModuleException(message = "Module name must match [A-Za-z0-9_.-]+: $name")
         val sha = sha256(file)
         if (!verifier.verify(name, sha, signature)) throw com.morpho.core.error.MorphoSignatureException("Module signature is not valid: $name")
         return load(context, name, file, entryClass, sha, factory)

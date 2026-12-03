@@ -15,8 +15,8 @@ public class UpdateBackoff
         private val clock: () -> Long = { System.currentTimeMillis() },
     ) {
         init {
-            require(baseMs > 0 && maxMs >= baseMs) { "Need 0 < baseMs <= maxMs" }
-            require(jitter in 0.0..1.0) { "jitter must be between 0 and 1" }
+            if (!(baseMs > 0 && maxMs >= baseMs)) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.ARGUMENT, "Need 0 < baseMs <= maxMs")
+            if (jitter !in 0.0..1.0) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.ARGUMENT, "jitter must be between 0 and 1")
         }
 
         private var failures = 0

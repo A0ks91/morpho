@@ -258,7 +258,7 @@ public class SduiEngine(
             }
         }
 
-        throw lastException ?: Exception("Unknown error after ${config.maxRetries} retries")
+        throw lastException ?: com.morpho.core.error.MorphoNetworkException("Unknown error after ${config.maxRetries} retries")
     }
 
     /**

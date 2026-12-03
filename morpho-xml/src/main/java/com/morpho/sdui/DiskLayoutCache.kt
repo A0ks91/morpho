@@ -88,7 +88,7 @@ public class DiskLayoutCache(
         }
 
         public fun decode(inp: DataInputStream): SduiEngine.CachedLayout {
-            require(inp.readInt() == MAGIC && inp.readUnsignedByte() == FORMAT) { "not an MRPC entry" }
+            if (!(inp.readInt() == MAGIC && inp.readUnsignedByte() == FORMAT)) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.CACHE, "not an MRPC entry")
             val version = inp.readInt()
             val at = inp.readLong()
             val etag = readOpt(inp)
@@ -104,7 +104,7 @@ public class DiskLayoutCache(
             inp: DataInputStream,
             n: Int,
         ): Int {
-            require(n >= 0 && n <= inp.available()) { "corrupt length $n" }
+            if (!(n >= 0 && n <= inp.available())) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.CACHE, "corrupt length $n")
             return n
         }
 
