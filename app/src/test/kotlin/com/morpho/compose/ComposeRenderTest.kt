@@ -775,6 +775,33 @@ class ComposeRenderTest {
         assertEquals(listOf("left"), twoFingerClicks(false))
     }
 
+    private fun layerStrategies(layerType: String): Set<Any?> {
+        // The per-call alpha of layerType=none rides the hardware render path, which the software test canvas replays
+        // as a group; what CAN be proven here is that the composed tree carries the strategy the renderer chose.
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"FrameLayout","attributes":{"alpha":"0.5","layerType":"$layerType","tag":"probe"}}}""".byteInputStream())
+        rule.setContent { MorphoNative(NativeMapper.map(node), Modifier) {} }
+        val info = rule.onNodeWithTag("probe").fetchSemanticsNode().layoutInfo
+        val mods = info.getModifierInfo().map { it.modifier }
+        val gls = mods.filter { it.javaClass.name.contains("GraphicsLayer") }
+        assertTrue("no GraphicsLayer modifier in: " + mods.map { it.javaClass.name }, gls.isNotEmpty())
+        return gls
+            .map { gl -> gl.javaClass.getDeclaredField("compositingStrategy").apply { isAccessible = true }.get(gl) }
+            .toSet()
+    }
+
+    private fun unwrapStrategy(cs: Any): Any? = cs.javaClass.getDeclaredMethod("unbox-impl").invoke(cs)
+
+    @Test fun layerTypeNoneCarriesThePerCallStrategy() {
+        val s = layerStrategies("none")
+        assertTrue("strategies for none: " + s, s.contains(unwrapStrategy(androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha)))
+    }
+
+    @Test fun layerTypeHardwareCarriesTheOffscreenStrategy() {
+        val s = layerStrategies("hardware")
+        assertTrue("strategies for hardware: " + s, s.contains(unwrapStrategy(androidx.compose.ui.graphics.CompositingStrategy.Offscreen)))
+        assertFalse(s.contains(unwrapStrategy(androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha)))
+    }
+
     private fun afterFrameLeft(measureAll: Boolean): Float {
         val json = """{"type":"LinearLayout","attributes":{"orientation":"horizontal"},"layoutParams":{"width":"match_parent","height":"wrap_content"},
             "children":[{"type":"FrameLayout","attributes":{"measureAllChildren":"$measureAll"},"layoutParams":{"width":"wrap_content","height":"wrap_content"},
