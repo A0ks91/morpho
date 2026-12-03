@@ -129,12 +129,66 @@ class MorphoUpdateTest {
         val body = "a1"
         val sig = Signature.getInstance("SHA256withRSA").run {
             initSign(pair.private)
-            update(SignatureModuleVerifier.signedText("a", sha(body)))
+            update(SignatureModuleVerifier.signedEntryText("a", 1, en, sha(body)))
             android.util.Base64.encodeToString(sign(), android.util.Base64.DEFAULT)
         }
         val (json, bytes) = manifest(1, "a", 1, body, en, signature = sig)
         updater(bytes + ("endpoint" to json.toByteArray()), key = pair.public)
         assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    private fun signEntry(
+        pair: java.security.KeyPair,
+        name: String,
+        version: Int,
+        entry: String,
+        body: String,
+    ): String =
+        Signature.getInstance("SHA256withRSA").run {
+            initSign(pair.private)
+            update(SignatureModuleVerifier.signedEntryText(name, version, entry, sha(body)))
+            android.util.Base64.encodeToString(sign(), android.util.Base64.NO_WRAP)
+        }
+
+    @Test fun signatureBindsVersionAndEntryClass() {
+        val pair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        // Signed for version 1 and class `en`; the manifest claims version 2 and class `ar`.
+        val sigForOther = signEntry(pair, "a", 1, en, "a1")
+        val (jv, bv) = manifest(1, "a", 2, "a1", en, signature = sigForOther)
+        updater(bv + ("endpoint" to jv.toByteArray()), key = pair.public)
+        assertEquals(MorphoUpdate.Status.SIGNATURE_INVALID, MorphoUpdate.checkNow(ctx).status)
+        val (jc, bc) = manifest(1, "a", 1, "a1", ar, signature = sigForOther)
+        updater(bc + ("endpoint" to jc.toByteArray()), key = pair.public)
+        assertEquals(MorphoUpdate.Status.SIGNATURE_INVALID, MorphoUpdate.checkNow(ctx).status)
+        // The old name+hash-only signature no longer works for manifests.
+        val oldStyle = Signature.getInstance("SHA256withRSA").run {
+            initSign(pair.private)
+            update(SignatureModuleVerifier.signedText("a", sha("a1")))
+            android.util.Base64.encodeToString(sign(), android.util.Base64.NO_WRAP)
+        }
+        val (jo, bo) = manifest(1, "a", 1, "a1", en, signature = oldStyle)
+        updater(bo + ("endpoint" to jo.toByteArray()), key = pair.public)
+        assertEquals(MorphoUpdate.Status.SIGNATURE_INVALID, MorphoUpdate.checkNow(ctx).status)
+    }
+
+    @Test fun editedStateCannotAimARollbackAtAnotherClass() {
+        val pair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        val (j1, b1) = manifest(1, "a", 1, "a1", en, signature = signEntry(pair, "a", 1, en, "a1"))
+        updater(b1 + ("endpoint" to j1.toByteArray()), key = pair.public)
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        val (j2, b2) = manifest(2, "a", 2, "a2", ar, signature = signEntry(pair, "a", 2, ar, "a2"))
+        updater(b2 + ("endpoint" to j2.toByteArray()), key = pair.public)
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        val f = ctx.filesDir.resolve("morpho-update/state.json")
+        f.writeText(f.readText().replace("\"previousEntryClass\":\"$en\"", "\"previousEntryClass\":\"$ar\""))
+        assertTrue(f.readText().contains("\"previousEntryClass\":\"$ar\""))
+        updater(b2 + ("endpoint" to j2.toByteArray()), key = pair.public) // configure() drops the in-memory state
+        try {
+            MorphoUpdate.rollback(ctx, "a")
+            org.junit.Assert.fail("must refuse")
+        } catch (e: com.morpho.core.error.MorphoUpdateException) {
+            assertEquals(com.morpho.core.error.MorphoException.Code.UPDATE_STATE, e.code)
+        }
     }
 
     @Test fun badSignatureAppliesNothing() {

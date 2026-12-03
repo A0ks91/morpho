@@ -84,13 +84,13 @@ MorphoUpdate.checkAsync(context) { report ->
 
 ## Signing
 
-Set `Config.publicKey` and every module entry must carry a valid signature or nothing downloads or applies (`SIGNATURE_INVALID`). The signed text is `morpho-module:<name>:<sha256>` where the hash is the load hash described above. Default algorithm is `SHA256withRSA`. Build-side:
+Set `Config.publicKey` and every module entry must carry a valid signature or nothing downloads or applies (`SIGNATURE_INVALID`). The signed text for a manifest entry is `morpho-update-entry:v2:<name>:<version>:<entryClass>:<sha256>` (`SignatureModuleVerifier.signedEntryText`), where the hash is the load hash described above. Because version and entry class are signed too, a tampered manifest cannot swap them under a valid name and hash. (`MorphoModules.loadSigned`, which loads a file you already hold, still signs `morpho-module:<name>:<sha256>`.) Default algorithm is `SHA256withRSA`. Build-side:
 
 ```kotlin
 val sha = sha256Hex(moduleBytes) // for patchUrl: sha256 of the patched result
 val sig = Signature.getInstance("SHA256withRSA").apply {
     initSign(privateKey)
-    update(SignatureModuleVerifier.signedText("pricing", sha))
+    update(SignatureModuleVerifier.signedEntryText("pricing", 3, "com.acme.PricingModule", sha))
 }.sign()
 // base64(sig) goes into the manifest
 ```

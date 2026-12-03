@@ -16,7 +16,8 @@ public fun interface ModuleVerifier {
 }
 
 /**
- * Checks a public-key signature over `"morpho-module:<name>:<sha256>"`. Pin the public key inside the app,
+ * Checks a public-key signature over `"morpho-module:<name>:<sha256>"` (module files), or over
+ * [signedEntryText] (update manifests: name, version, entry class and hash all signed). Pin the public key inside the app,
  * not next to the module file. Default algorithm is SHA256withRSA; use "SHA256withECDSA" for EC keys.
  */
 public class SignatureModuleVerifier
@@ -40,7 +41,37 @@ public class SignatureModuleVerifier
                 false
             }
 
+        /** Verifies a manifest entry signature: [signedEntryText] bound to name, version, entry class and hash. */
+        public fun verifyEntry(
+            name: String,
+            version: Int,
+            entryClass: String,
+            sha256: String,
+            signature: ByteArray,
+        ): Boolean =
+            try {
+                Signature.getInstance(algorithm).run {
+                    initVerify(publicKey)
+                    update(signedEntryText(name, version, entryClass, sha256))
+                    verify(signature)
+                }
+            } catch (e: java.security.GeneralSecurityException) {
+                false
+            }
+
         public companion object {
+            /**
+             * The exact bytes signed for an update manifest entry:
+             * `morpho-update-entry:v2:<name>:<version>:<entryClass>:<sha256>`. Changing any field
+             * (a different version or entry class under the same name and hash) breaks the signature.
+             */
+            public fun signedEntryText(
+                name: String,
+                version: Int,
+                entryClass: String,
+                sha256: String,
+            ): ByteArray = "morpho-update-entry:v2:$name:$version:$entryClass:${sha256.trim().lowercase()}".toByteArray(Charsets.UTF_8)
+
             /** The exact bytes that are signed. Sign these on the build side. */
             public fun signedText(
                 name: String,

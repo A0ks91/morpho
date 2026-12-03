@@ -239,6 +239,21 @@ public object MorphoUpdate {
             val prevSha = rec.previousSha256 ?: return false
             val prevEntry = rec.previousEntryClass ?: return false
             val prevVersion = rec.previousVersion ?: return false
+            // The saved state is only a pointer. Before it can make the app load a class again, the old
+            // version must still carry a valid signature for exactly these fields, so editing the state
+            // file cannot aim a rollback at a different class or file.
+            if (cfg.publicKey != null) {
+                val sig = rec.previousSignature?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() }
+                val ok = sig != null && SignatureModuleVerifier(cfg.publicKey, cfg.signatureAlgorithm).verifyEntry(name, prevVersion, prevEntry, prevSha, sig)
+                if (!ok || !entryClassAllowed(app, cfg, prevEntry)) {
+                    throw com.morpho.core.error.MorphoUpdateException(
+                        com.morpho.core.error.MorphoException.Code.UPDATE_STATE,
+                        "Stored update state does not match its signature",
+                        null,
+                        com.morpho.core.error.ErrorContext(module = name, source = "update state", expected = "a valid signature for version $prevVersion", actual = if (sig == null) "none" else "mismatch"),
+                    )
+                }
+            }
             val dir = File(app.codeCacheDir, "morpho-modules")
             val file =
                 dir.listFiles()?.firstOrNull {
@@ -256,6 +271,8 @@ public object MorphoUpdate {
                     prevVersion, prevSha, prevEntry,
                     rec.version.takeIf { rec.sha256.isNotEmpty() }?.let { rec.version },
                     rec.sha256, rec.entryClass,
+                    rec.previousSignature,
+                    rec.signature,
                 )
             save(app, st)
             return true
@@ -309,7 +326,7 @@ public object MorphoUpdate {
         }
         if (cfg.publicKey != null) {
             val verifier = SignatureModuleVerifier(cfg.publicKey, cfg.signatureAlgorithm)
-            val bad = manifest.modules.firstOrNull { m -> m.signature == null || !verifier.verify(m.name, m.sha256, m.signature) }
+            val bad = manifest.modules.firstOrNull { m -> m.signature == null || !verifier.verifyEntry(m.name, m.version, m.entryClass, m.sha256, m.signature) }
             if (bad != null) {
                 return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "module ${bad.name} has no valid signature")
             }
@@ -359,6 +376,8 @@ public object MorphoUpdate {
                             ModuleRecord(
                                 m.version, m.sha256.trim().lowercase(), m.entryClass,
                                 prev?.version, prev?.sha256, prev?.entryClass,
+                                m.signature?.let { java.util.Base64.getEncoder().encodeToString(it) },
+                                prev?.signature,
                             )
                     }
                 }
@@ -437,6 +456,9 @@ public object MorphoUpdate {
         val previousVersion: Int?,
         val previousSha256: String?,
         val previousEntryClass: String?,
+        /** Base64 of the manifest signature this record was installed under (null when unsigned mode). */
+        val signature: String? = null,
+        val previousSignature: String? = null,
     )
 
     internal class State(
@@ -464,6 +486,8 @@ public object MorphoUpdate {
                                 if (r.has("previousVersion")) r.getInt("previousVersion") else null,
                                 r.optString("previousSha256").ifEmpty { null },
                                 r.optString("previousEntryClass").ifEmpty { null },
+                                r.optString("signature").ifEmpty { null },
+                                r.optString("previousSignature").ifEmpty { null },
                             )
                     }
                     State(o.optLong("lastManifestVersion", 0), o.optString("installId").ifEmpty { newInstallId() }, mods)
@@ -494,6 +518,8 @@ public object MorphoUpdate {
                         r.previousVersion?.let { put("previousVersion", it) }
                         r.previousSha256?.let { put("previousSha256", it) }
                         r.previousEntryClass?.let { put("previousEntryClass", it) }
+                        r.signature?.let { put("signature", it) }
+                        r.previousSignature?.let { put("previousSignature", it) }
                     },
             )
         }

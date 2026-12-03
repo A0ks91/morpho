@@ -32,6 +32,9 @@ Built and covered by tests (`UpdateSecurityTest`, `MorphoUpdateTest`, `ModuleVer
 
 Already in place: depth limits on the JSON, MorphoML, binary and XML parsers, size limits on layout downloads, a string-table cap on binding expressions, a nesting cap on expressions, and "clear errors over silent partial loads" (a malformed layout fails with a typed error, it does not half load). Layouts are data: nothing in a layout can load code.
 
+10. **Signature covers name, version, entry class and hash.** A manifest entry's signature is over `morpho-update-entry:v2:<name>:<version>:<entryClass>:<sha256>`, so a tampered manifest cannot change the version or class under a valid name and hash. The class allowlist stays as a second layer.
+11. **State edits cannot redirect a rollback.** Each saved record keeps the signature it was installed under. Before a rollback loads an old version, that signature is re-verified against the pinned key for exactly the saved name, version, class and hash. Editing `state.json` to point a rollback at another class or file is refused (`UPDATE_STATE`). This does not stop replaying a version that was genuinely signed earlier, and it does not authenticate fields that carry no code (such as the last manifest number); that part needs a Keystore seal and a device.
+
 ## Layers for server-delivered layouts (`SduiEngine`)
 
 Built and covered by `LayoutSecurityTest`:
@@ -46,7 +49,6 @@ A custom `LayoutHttpClient` is your own transport: the https and host rules abov
 ## Not built, and why
 
 - **Authenticated update state file.** `state.json` lives in the app's private directory, which the Android sandbox protects from other apps. A seal key stored beside the file would not stop anyone who can already write the file, so it would be decoration. What bounds the damage today: module files are hash-checked on every load, signatures bind each module to your key, and entry classes are limited by the allowlist. A hardware-backed seal (Android Keystore) is possible and needs a device to verify.
-- **Signature over version and entry class.** The signature covers a module's name and hash. The entry class is bounded by the allowlist instead.
 - **Layout signing by default.** Needs server-side signing, so it is opt-in.
 
 ## What a signature does not do
