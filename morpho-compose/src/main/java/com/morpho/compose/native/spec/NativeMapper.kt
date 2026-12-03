@@ -680,14 +680,16 @@ public object NativeMapper {
             "CircularRevealFrameLayout", "CircularRevealCardView", "CircularRevealCoordinatorLayout", "MaskableFrameLayout",
             "ListItemCardView", "TabHost", "FragmentContainerView", "GestureOverlayView",
             ->
-                NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"), layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
+                NativeSpec.Box(kids(), pad, gravity, coordinator = node.type.endsWith("CoordinatorLayout"), statusBarBackgroundArgb = if (node.type.endsWith("CoordinatorLayout")) color(a["statusBarBackground"]) else null, layoutAnimationRef = ref(a["layoutAnimation"]).orEmpty(), animateLayoutChanges = animLayoutChanges(a))
             // Vertical stacks unless the node says horizontal.
             "FitWindowsLinearLayout", "ButtonBarLayout", "OverflowLinearLayout", "CircularRevealLinearLayout", "AlertDialogLayout", "AppBarLayout" -> {
+                // AppBarLayout statusBarForeground (a colour in Material): a band over the bar's status-bar area.
+                val statusForeground = if (node.type == "AppBarLayout") color(a["statusBarForeground"]) else null
                 val stack: NativeSpec =
                     if ((a["orientation"] as? String)?.lowercase() == "horizontal") {
-                        NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                        NativeSpec.Row(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a), statusBarForegroundArgb = statusForeground)
                     } else {
-                        NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a))
+                        NativeSpec.Column(kids(), pad, gravity, animateLayoutChanges = animLayoutChanges(a), statusBarForegroundArgb = statusForeground)
                     }
                 // SearchBar.setOrClearDefaultScrollFlags: a SearchBar that is a direct AppBarLayout child gets
                 // scroll|enterAlways|snap|snapMargins when no scroll flags were set (Morpho has no per-child scroll

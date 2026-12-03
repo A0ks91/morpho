@@ -802,6 +802,19 @@ class ComposeRenderTest {
         assertFalse(s.contains(unwrapStrategy(androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha)))
     }
 
+    @Test fun coordinatorStatusBarBackgroundDrawsTheBand() {
+        // The band's height follows the system bars (0 in Robolectric), so existence is all a unit test can pin.
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"CoordinatorLayout","attributes":{"statusBarBackground":"#112233"},"children":[{"type":"TextView","attributes":{"text":"a"}}]}}""".byteInputStream())
+        rule.setContent { MorphoNative(NativeMapper.map(node), Modifier) {} }
+        rule.onNodeWithTag("coordinator-status-bar-background").assertExists()
+    }
+
+    @Test fun appBarStatusBarForegroundDrawsTheBand() {
+        val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"AppBarLayout","attributes":{"statusBarForeground":"#445566"},"children":[{"type":"TextView","attributes":{"text":"a"}}]}}""".byteInputStream())
+        rule.setContent { MorphoNative(NativeMapper.map(node), Modifier) {} }
+        rule.onNodeWithTag("appbar-status-bar-foreground").assertExists()
+    }
+
     @Test fun transitionNameJoinsTheSharedTransitionScope() {
         val node = MoshiStreamingParser().parse("""{"version":1,"root":{"type":"TextView","attributes":{"text":"hero","tag":"hero","transitionName":"hero"}}}""".byteInputStream())
         rule.setContent { MorphoNative(NativeMapper.map(node), Modifier) {} }

@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -122,6 +125,14 @@ internal fun RenderColumn(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
+    if (spec.statusBarForegroundArgb != null) {
+        // AppBarLayout statusBarForeground: a band over the bar's status-bar area.
+        Box {
+            RenderColumn(spec.copy(statusBarForegroundArgb = null), modifier, onAction)
+            StatusBarBand(spec.statusBarForegroundArgb, "appbar-status-bar-foreground")
+        }
+        return
+    }
     if (spec.measureWithLargestChild && spec.dividers == null && spec.layoutAnimationRef.isEmpty() && spec.children.any { weightOf(it) != null }) {
         LargestChildColumn(spec, modifier, onAction)
         return
@@ -167,6 +178,14 @@ internal fun RenderRow(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
+    if (spec.statusBarForegroundArgb != null) {
+        // AppBarLayout statusBarForeground: a band over the bar's status-bar area.
+        Box {
+            RenderRow(spec.copy(statusBarForegroundArgb = null), modifier, onAction)
+            StatusBarBand(spec.statusBarForegroundArgb, "appbar-status-bar-foreground")
+        }
+        return
+    }
     if (spec.overflowMode == "menu") {
         RowOverflow(spec, modifier, onAction)
         return
@@ -637,6 +656,14 @@ private fun RenderHScrollBody(
     }
 }
 
+/** A colour band the height of the status bar across a container's top (CoordinatorLayout statusBarBackground, AppBarLayout statusBarForeground). The band's height follows the system bars, so its real size is device-side. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.StatusBarBand(argb: Int?, tag: String) {
+    if (argb == null) return
+    val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Box(Modifier.align(androidx.compose.ui.Alignment.TopCenter).fillMaxWidth().height(top).background(androidx.compose.ui.graphics.Color(argb)).testTag(tag))
+}
+
 @Composable
 internal fun RenderBox(
     spec: NativeSpec.Box,
@@ -712,6 +739,7 @@ internal fun RenderBox(
         val clip = if (spec.children.any(::hasScrollOutBar)) Modifier.clipToBounds() else Modifier
         androidx.compose.runtime.CompositionLocalProvider(LocalHideOnScroll provides hs, LocalCollapse provides st, LocalScrollOut provides so) {
             Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it }.nestedScroll(connection).then(clip) else modifier.nestedScroll(connection).then(clip), contentAlignment = boxAlign(spec.gravity)) {
+                StatusBarBand(spec.statusBarBackgroundArgb, "coordinator-status-bar-background")
                 spec.children.forEachIndexed { i, child ->
                     if (layoutAnim != null) {
                         LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
@@ -725,6 +753,7 @@ internal fun RenderBox(
         val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
         var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier, contentAlignment = boxAlign(spec.gravity)) {
+            StatusBarBand(spec.statusBarBackgroundArgb, "coordinator-status-bar-background")
             spec.children.forEachIndexed { i, child ->
                 if (layoutAnim != null) {
                     LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }

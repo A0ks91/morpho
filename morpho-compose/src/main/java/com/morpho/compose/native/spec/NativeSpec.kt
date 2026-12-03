@@ -26,6 +26,12 @@ public sealed interface NativeSpec {
         val animateLayoutChanges: Boolean = false,
         /** `android:measureWithLargestChild`: in a wrap_content column every weighted child is as tall as the tallest child. */
         val measureWithLargestChild: Boolean = false,
+        /**
+         * AppBarLayout `statusBarForeground` (a colour in Material): the colour drawn over the app bar's status-bar
+         * area. Rendered as a colour band the height of the status bar across the bar's top; the band's height
+         * follows the system bars, so its real size is device-side.
+         */
+        val statusBarForegroundArgb: Int? = null,
     ) : NativeSpec
 
     public data class Row(
@@ -44,6 +50,12 @@ public sealed interface NativeSpec {
         val measureWithLargestChild: Boolean = false,
         /** `android:animateLayoutChanges`: the container animates its own size when children change. */
         val animateLayoutChanges: Boolean = false,
+        /**
+         * AppBarLayout `statusBarForeground` (a colour in Material): the colour drawn over the app bar's status-bar
+         * area. Rendered as a colour band the height of the status bar across the bar's top; the band's height
+         * follows the system bars, so its real size is device-side.
+         */
+        val statusBarForegroundArgb: Int? = null,
         /**
          * `overflowMode` on a MaterialButtonGroup: `menu` moves the buttons that do not fit behind a trailing overflow
          * button and opens a menu of their labels; empty keeps a plain row.
@@ -82,6 +94,13 @@ public sealed interface NativeSpec {
         val gravity: String = "",
         /** A CoordinatorLayout: its scrolling children collapse a CollapsingToolbarLayout inside it. */
         val coordinator: Boolean = false,
+        /**
+         * CoordinatorLayout `statusBarBackground`: the colour drawn behind the status bar while the layout sits under
+         * a translucent one (CoordinatorLayout.setStatusBarBackground; Morpho's view path maps it in
+         * CoordinatorLayoutAdapter). Rendered as a colour band the height of the status bar across the layout's top;
+         * the band's height follows the system bars, so its real size is device-side.
+         */
+        val statusBarBackgroundArgb: Int? = null,
         /** `android:layoutAnimation` as an `@anim` ref, resolved by the renderer; children animate in on first layout. */
         val layoutAnimationRef: String = "",
         /** `android:animateLayoutChanges`: the container animates its own size when children change. */

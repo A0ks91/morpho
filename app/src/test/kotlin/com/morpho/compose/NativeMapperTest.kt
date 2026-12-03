@@ -152,6 +152,20 @@ class NativeMapperTest {
         assertEquals(false, flagOf("""{"type":"FrameLayout","children":[$kid]}"""))
     }
 
+    @Test fun statusBarBandsMapOnCoordinatorLayoutAndAppBarLayout() {
+        val kid = """{"type":"TextView","attributes":{"text":"a"}}"""
+        val coord = map("""{"type":"CoordinatorLayout","attributes":{"statusBarBackground":"#112233"},"children":[$kid]}""") as NativeSpec.Box
+        assertEquals(0xFF112233.toInt(), coord.statusBarBackgroundArgb)
+        val plain = map("""{"type":"FrameLayout","attributes":{"statusBarBackground":"#112233"},"children":[$kid]}""") as NativeSpec.Box
+        assertEquals(null, plain.statusBarBackgroundArgb)
+        val bar = map("""{"type":"AppBarLayout","attributes":{"statusBarForeground":"#445566"},"children":[$kid]}""") as NativeSpec.Column
+        assertEquals(0xFF445566.toInt(), bar.statusBarForegroundArgb)
+        val horizontal = map("""{"type":"AppBarLayout","attributes":{"orientation":"horizontal","statusBarForeground":"#445566"},"children":[$kid]}""") as NativeSpec.Row
+        assertEquals(0xFF445566.toInt(), horizontal.statusBarForegroundArgb)
+        val unset = map("""{"type":"AppBarLayout","children":[$kid]}""") as NativeSpec.Column
+        assertEquals(null, unset.statusBarForegroundArgb)
+    }
+
     @Test fun unknownTypesAreReportedNotCrashed() {
         val seen = mutableListOf<String>()
         val spec = map("""{"type":"FrameLayout","children":[{"type":"ProgressBarX"}]}""", seen)
