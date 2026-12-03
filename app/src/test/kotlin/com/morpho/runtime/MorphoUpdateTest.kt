@@ -290,6 +290,50 @@ class MorphoUpdateTest {
         assertEquals(2L + "a2-longer-body".toByteArray().size, a.totalApplyBytes)
     }
 
+    @Test fun aPatchChainPicksTheHopForTheInstalledVersion() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+
+        val patchFrom1 = com.morpho.core.patch.ByteDelta.diff("a1".toByteArray(), "a3".toByteArray())
+        val patchFrom2 = com.morpho.core.patch.ByteDelta.diff("a2".toByteArray(), "a3".toByteArray())
+        val json = """{"version": 2, "channel": "stable", "modules": [{"name": "a", "version": 3, "entryClass": "$ar", "sha256": "${sha("a3")}", "patches": [{"from": 1, "patchUrl": "test://p13"}, {"from": 2, "patchUrl": "test://p23"}]}]}"""
+        updater(mapOf("endpoint" to json.toByteArray(), "test://p13" to patchFrom1, "test://p23" to patchFrom2))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        // The hop for the installed version (1) was the one downloaded, not the other hop.
+        assertEquals(patchFrom1.size.toLong(), r.totalBytes)
+        assertEquals(3, MorphoUpdate.installed(ctx).single().version)
+    }
+
+    @Test fun aPatchChainFallsBackToTheFullFileWhenNoHopMatches() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+
+        val patchFrom2 = com.morpho.core.patch.ByteDelta.diff("a2".toByteArray(), "a3".toByteArray())
+        val json = """{"version": 2, "channel": "stable", "modules": [{"name": "a", "version": 3, "entryClass": "$ar", "sha256": "${sha("a3")}", "url": "test://a-3", "patches": [{"from": 2, "patchUrl": "test://p23"}]}]}"""
+        updater(mapOf("endpoint" to json.toByteArray(), "test://p23" to patchFrom2, "test://a-3" to "a3".toByteArray()))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        assertEquals("a3".toByteArray().size.toLong(), r.totalBytes)
+        assertEquals(3, MorphoUpdate.installed(ctx).single().version)
+    }
+
+    @Test fun aPatchChainWithNoMatchingHopAndNoFullFileFailsClearly() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+
+        val patchFrom2 = com.morpho.core.patch.ByteDelta.diff("a2".toByteArray(), "a3".toByteArray())
+        val json = """{"version": 2, "channel": "stable", "modules": [{"name": "a", "version": 3, "entryClass": "$ar", "sha256": "${sha("a3")}", "patches": [{"from": 2, "patchUrl": "test://p23"}]}]}"""
+        updater(mapOf("endpoint" to json.toByteArray(), "test://p23" to patchFrom2))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.MODULE_FAILED, r.status)
+        assertTrue(r.modules.single().error!!.contains("no patch from the installed version"))
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+    }
+
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
     @Test fun moduleDownloadsRunInParallel() {

@@ -80,7 +80,7 @@ MorphoUpdate.checkAsync(context) { report ->
 - `channel` must match the configured channel or the whole manifest is skipped (`WRONG_CHANNEL`). Use `"beta"` for your staged channel.
 - `minAppVersion`/`maxAppVersion` (optional, app `versionCode`) gate which app builds a manifest targets (`APP_VERSION_NOT_TARGETED`).
 - `rollout` (optional, 0-100) is a stable percentage: each device hashes its persisted install id with the manifest version into a bucket, so the same device stays in (or out) as you raise the percentage, and no device sees partial dice rolls (`NOT_IN_ROLLOUT`).
-- Each module names exactly one of `url` (full file) or `patchUrl` (ByteDelta patch against the stored copy of the running version). `sha256` is always the hash of the bytes that get loaded: the file for `url`, the patched result for `patchUrl`.
+- Each module names `url` (full file), `patchUrl` (one ByteDelta patch against the stored copy of the running version) or `patches` (base-versioned hops, see "Patch chains"; `url` may sit beside them as the fallback). `sha256` is always the hash of the bytes that get loaded: the file for `url`, the patched result for `patchUrl`/`patches`.
 
 ## Signing
 
@@ -133,6 +133,29 @@ MorphoUpdate.rollback(context, "pricing")
 ```
 
 Each applied version records the previous one, and the previous file copy is kept. Rollback reloads the previous copy (downgrades allowed, hash still verified) and updates the record, so a second rollback walks further back when history exists. The bundled fallback is unchanged throughout: unload a module and everything it registered through its `ModuleScope` (adapters, actions, services) is removed, which puts the app back on whatever the app bundle provides.
+
+## Patch chains (update any old version over the wire-cheap path)
+
+A single `patchUrl` only helps devices on exactly the version the patch was made from. `patches` fixes that: one entry can carry several base-versioned patches, and each device downloads the hop made for the version it actually runs.
+
+```json
+{
+  "name": "pricing",
+  "version": 4,
+  "entryClass": "com.example.pricing.PricingModule",
+  "sha256": "<64 hex of the version-4 result bytes>",
+  "url": "https://updates.example.com/pricing-4.jar",
+  "patches": [
+    { "from": 3, "patchUrl": "https://updates.example.com/pricing-3to4.mpd" },
+    { "from": 1, "patchUrl": "https://updates.example.com/pricing-1to4.mpd" }
+  ],
+  "signature": "<base64 over the same v2 signed text>"
+}
+```
+
+- The device picks the hop whose `from` equals its installed version and downloads only that patch; the result still has to hash to `sha256`, and the signature still covers the same `name/version/entryClass/sha256` text, so a hop can never change what the result must be.
+- `url` is the fallback: when no hop matches the installed version, or the stored base is gone and the patch cannot apply, the full file is downloaded instead. An entry with patches but no `url` fails that module with a clear error when nothing matches.
+- A hop is one ByteDelta patch from `from` to this entry's version, made with `ByteDelta.diff(oldBytes, newBytes)` exactly like a single `patchUrl`.
 
 ## Install metrics
 

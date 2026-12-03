@@ -186,7 +186,13 @@ public object MorphoUpdate {
             public val etag: String? = null,
         )
 
-    /** One module entry of a manifest. Exactly one of [url]/[patchUrl] is set. */
+    /** One patch hop of a manifest entry: a ByteDelta patch that turns version [fromVersion] into this entry's version. */
+    public class PatchHop(
+        public val fromVersion: Int,
+        public val patchUrl: String,
+    )
+
+    /** One module entry of a manifest. At least one of [url]/[patchUrl]/[patches] is set. */
     public class ModuleEntry(
         public val name: String,
         public val version: Int,
@@ -195,6 +201,11 @@ public object MorphoUpdate {
         public val url: String?,
         public val patchUrl: String?,
         public val signature: ByteArray?,
+        /**
+         * Base-versioned patches: the hop whose [PatchHop.fromVersion] matches the installed version
+         * is downloaded and applied; [url] is the fallback when no hop matches (or the patch fails).
+         */
+        public val patches: List<PatchHop> = emptyList(),
     )
 
     public class Manifest(
@@ -523,7 +534,9 @@ public object MorphoUpdate {
         // Phase 1: download every module file, at most maxConcurrentDownloads at a time. Phase 2 then
         // applies them one by one in manifest order, so network waits overlap while class loading
         // stays exactly as deterministic as the old sequential loop.
-        val downloaded = downloadAll(app, cfg, manifest.modules)
+        val installedVersions = HashMap<String, Int>()
+        for ((k, r) in st.modules) installedVersions[k] = r.version
+        val downloaded = downloadAll(app, cfg, manifest.modules, installedVersions)
         val reports = ArrayList<ModuleReport>(manifest.modules.size)
         var totalBytes = 0L
         var failed = false
@@ -536,24 +549,30 @@ public object MorphoUpdate {
                 reports += ModuleReport(m.name, ModuleOutcome.FAILED, 0, 0, d.error)
                 continue
             }
-            totalBytes += bytes.size
-            val result =
-                if (m.patchUrl != null) {
+            var moduleBytes = bytes.size.toLong()
+            var result =
+                if (d.isPatch) {
                     cfg.manager.applyPatch(app, m.name, bytes, m.version, m.entryClass, m.sha256)
                 } else {
-                    val tmp = File(app.cacheDir, "morpho-update-${m.name}.jar")
-                    try {
-                        tmp.writeBytes(bytes)
-                        cfg.manager.apply(app, listOf(ModuleSpec(m.name, m.version, tmp, m.entryClass, m.sha256))).single()
-                    } catch (e: Exception) {
-                        ModuleResult(m.name, ModuleOutcome.FAILED, 0, e)
-                    } finally {
-                        tmp.delete()
-                    }
+                    applyFull(app, cfg, m, bytes)
                 }
+            if (d.isPatch && result.outcome == ModuleOutcome.FAILED && m.url != null) {
+                // The stored base may be gone or older than the hop expects; the full file always works.
+                val fullBytes =
+                    try {
+                        download(app, cfg, m.url, m.name)
+                    } catch (e: Exception) {
+                        null
+                    }
+                if (fullBytes != null) {
+                    moduleBytes += fullBytes.size
+                    result = applyFull(app, cfg, m, fullBytes)
+                }
+            }
+            totalBytes += moduleBytes
             if (result.outcome == ModuleOutcome.FAILED) failed = true
             if (result.outcome == ModuleOutcome.LOADED) loadedAny = true
-            reports += ModuleReport(m.name, result.outcome, bytes.size.toLong(), result.millis, result.error?.message ?: result.error?.javaClass?.simpleName)
+            reports += ModuleReport(m.name, result.outcome, moduleBytes, result.millis, result.error?.message ?: result.error?.javaClass?.simpleName)
         }
 
         if (!failed) {
@@ -599,20 +618,40 @@ public object MorphoUpdate {
     private class ModuleDownload(
         val bytes: ByteArray?,
         val error: String?,
+        val isPatch: Boolean = false,
     )
+
+    /** Applies a full module file downloaded to a temp file; the file is always cleaned up. */
+    private fun applyFull(
+        app: Context,
+        cfg: Config,
+        m: ModuleEntry,
+        bytes: ByteArray,
+    ): ModuleResult {
+        val tmp = File(app.cacheDir, "morpho-update-${m.name}.jar")
+        return try {
+            tmp.writeBytes(bytes)
+            cfg.manager.apply(app, listOf(ModuleSpec(m.name, m.version, tmp, m.entryClass, m.sha256))).single()
+        } catch (e: Exception) {
+            ModuleResult(m.name, ModuleOutcome.FAILED, 0, e)
+        } finally {
+            tmp.delete()
+        }
+    }
 
     /** Fetches every module body, bounded-parallel, and returns one result per manifest entry, in order. */
     private fun downloadAll(
         app: Context,
         cfg: Config,
         modules: List<ModuleEntry>,
+        installedVersions: Map<String, Int>,
     ): List<ModuleDownload> {
         if (modules.size <= 1 || cfg.maxConcurrentDownloads <= 1) {
-            return modules.map { fetchOne(app, cfg, it) }
+            return modules.map { fetchOne(app, cfg, it, installedVersions[it.name]) }
         }
         val pool = java.util.concurrent.Executors.newFixedThreadPool(minOf(cfg.maxConcurrentDownloads, modules.size))
         try {
-            val futures = modules.map { m -> pool.submit(java.util.concurrent.Callable { fetchOne(app, cfg, m) }) }
+            val futures = modules.map { m -> pool.submit(java.util.concurrent.Callable { fetchOne(app, cfg, m, installedVersions[m.name]) }) }
             return futures.map { f ->
                 try {
                     f.get()
@@ -632,9 +671,28 @@ public object MorphoUpdate {
         app: Context,
         cfg: Config,
         m: ModuleEntry,
+        installedVersion: Int?,
     ): ModuleDownload =
         try {
-            ModuleDownload(download(app, cfg, m.url ?: m.patchUrl!!, m.name), null)
+            val hop = m.patches.firstOrNull { it.fromVersion == installedVersion }
+            val sourceUrl: String
+            val isPatch: Boolean
+            when {
+                hop != null -> {
+                    sourceUrl = hop.patchUrl
+                    isPatch = true
+                }
+                m.patchUrl != null -> {
+                    sourceUrl = m.patchUrl
+                    isPatch = true
+                }
+                m.url != null -> {
+                    sourceUrl = m.url
+                    isPatch = false
+                }
+                else -> throw java.io.IOException("no patch from the installed version (${installedVersion ?: "none"}) and no full url")
+            }
+            ModuleDownload(download(app, cfg, sourceUrl, m.name), null, isPatch)
         } catch (e: Exception) {
             ModuleDownload(null, "download failed: ${e.message ?: e.javaClass.simpleName}")
         }
@@ -663,7 +721,23 @@ public object MorphoUpdate {
             val m = arr.getJSONObject(i)
             val url = m.optString("url").ifEmpty { null }
             val patchUrl = m.optString("patchUrl").ifEmpty { null }
-            if ((url == null) == (patchUrl == null)) throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} needs exactly one of url/patchUrl", null, com.morpho.core.error.ErrorContext(source = "update manifest", module = m.optString("name"), attribute = "url / patchUrl", expected = "exactly one of the two", actual = if (url == null) "neither" else "both"))
+            val hopsArr = m.optJSONArray("patches")
+            val hops = ArrayList<PatchHop>()
+            if (hopsArr != null) {
+                for (j in 0 until hopsArr.length()) {
+                    val p = hopsArr.getJSONObject(j)
+                    hops += PatchHop(p.getInt("from"), p.getString("patchUrl"))
+                }
+            }
+            if (patchUrl != null && hops.isNotEmpty()) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} has both patchUrl and patches", null, com.morpho.core.error.ErrorContext(source = "update manifest", module = m.optString("name"), attribute = "patchUrl / patches", expected = "one patch style", actual = "both"))
+            }
+            if (url == null && patchUrl == null && hops.isEmpty()) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} has nothing to download", null, com.morpho.core.error.ErrorContext(source = "update manifest", module = m.optString("name"), attribute = "url / patchUrl / patches", expected = "at least one of them", actual = "none"))
+            }
+            if (patchUrl != null && url != null) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} needs exactly one of url/patchUrl", null, com.morpho.core.error.ErrorContext(source = "update manifest", module = m.optString("name"), attribute = "url / patchUrl", expected = "exactly one of the two", actual = "both"))
+            }
             modules +=
                 ModuleEntry(
                     name = m.getString("name"),
@@ -673,6 +747,7 @@ public object MorphoUpdate {
                     url = url,
                     patchUrl = patchUrl,
                     signature = m.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) },
+                    patches = hops,
                 )
         }
         return Manifest(
