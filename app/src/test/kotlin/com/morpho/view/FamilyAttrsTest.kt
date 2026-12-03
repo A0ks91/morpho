@@ -43,7 +43,10 @@ class FamilyAttrsTest {
 
     @Test fun fabBorderIsDrawnByMorpho() {
         val fab = inflate("FloatingActionButton", "\"borderWidth\":4") as com.google.android.material.floatingactionbutton.FloatingActionButton
-        val fg = fab.foreground as com.google.android.material.shape.MaterialShapeDrawable
+        // The ring sits inside an InsetDrawable by half the stroke, so its outer edge lands on the
+        // shape edge and the whole ring stays inside the outline the elevation shadow follows.
+        val inset = fab.foreground as android.graphics.drawable.InsetDrawable
+        val fg = inset.drawable as com.google.android.material.shape.MaterialShapeDrawable
         assertEquals(4f, fg.strokeWidth)
         assertEquals(android.graphics.Color.TRANSPARENT, fg.fillColor!!.defaultColor)
         assertEquals(fab.rippleColorStateList!!.defaultColor, fg.strokeColor!!.defaultColor)

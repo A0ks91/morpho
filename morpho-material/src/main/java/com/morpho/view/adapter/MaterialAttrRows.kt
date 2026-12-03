@@ -761,7 +761,15 @@ private fun fabBorder(
     val stroke: android.content.res.ColorStateList =
         v.rippleColorStateList ?: android.content.res.ColorStateList.valueOf(android.graphics.Color.BLACK)
     shape.setStrokeColor(stroke)
-    v.foreground = shape
+    // The stroke paints centered on the shape edge, so half of it would lie OUTSIDE the view
+    // outline and get no elevation shadow. Insetting by half the stroke puts the ring's outer
+    // edge exactly on the shape edge: the whole ring is inside the outline, so the shadow the
+    // FAB already casts covers it, like the legacy border did.
+    v.foreground =
+        android.graphics.drawable.InsetDrawable(
+            shape,
+            (widthPx + 1) / 2,
+        )
 }
 
 /** SearchBar.setStrokeColor reads the current stroke colour first and throws when the theme gave none, so stroke its background shape directly. */

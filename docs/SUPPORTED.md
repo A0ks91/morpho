@@ -184,7 +184,7 @@ Still out, with exact reasons (checked with javap on the 1.14.0 aar): TabLayout 
 
 ## Attr sweep 15: FAB borderWidth
 
-FloatingActionButton `borderWidth` (the old design-library ring at the FAB edge). Modern Material exposes no setter, so Morpho draws it: a transparent MaterialShapeDrawable in the FAB's own shape appearance, stroked in the FAB's ripple colour (the legacy border colour), set as the view foreground. A pooled reset restores the previous foreground. The Compose path draws the same ring with a border modifier in the theme outline colour. The ring is drawn by Morpho, not by the FAB's background drawable, so unlike the legacy one it does not join the elevation shadow; the exact visual is device-only, unverified on the JVM beyond drawable structure.
+FloatingActionButton `borderWidth` (the old design-library ring at the FAB edge). Modern Material exposes no setter, so Morpho draws it: a transparent MaterialShapeDrawable in the FAB's own shape appearance, stroked in the FAB's ripple colour (the legacy border colour), set as the view foreground inside an InsetDrawable. A stroke paints centered on the shape edge, so an un-inset ring would lie half outside the view outline and get no elevation shadow; insetting by half the stroke puts the ring's outer edge exactly on the shape edge, so the shadow the FAB casts covers the whole ring, like the legacy border. A pooled reset restores the previous foreground. The Compose path draws the same ring with a border modifier in the theme outline colour (Compose's border is already inset by half its width, so it sits inside the silhouette too). The exact visual is device-only, unverified on the JVM beyond drawable structure.
 
 ## Attr sweep 14: state description, IME options and line breaking
 
