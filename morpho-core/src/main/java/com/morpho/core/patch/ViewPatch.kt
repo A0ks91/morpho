@@ -63,8 +63,9 @@ public object ViewPatcher {
     ): ViewPatchResult {
         var current = root
         val reports = ArrayList<ViewOpReport>(ops.size)
+        val ids = IdIndex()
         for (op in ops) {
-            val path = resolveTarget(current, op.target)?.takeIf { nodeAt(current, it) != null }
+            val path = resolveTarget(current, op.target, ids)?.takeIf { nodeAt(current, it) != null }
             if (path == null) {
                 reports += ViewOpReport(op, ViewOpStatus.TARGET_NOT_FOUND, "no view matches \"${op.target}\"")
                 continue
@@ -85,6 +86,7 @@ public object ViewPatcher {
                     }
                     val (newRoot, _) = editAt(current, path, 0) { replacement }
                     current = newRoot ?: current
+                    ids.onReplace(path, replacement)
                     reports += ViewOpReport(op, ViewOpStatus.APPLIED)
                 }
                 is ViewOp.Remove ->
@@ -93,6 +95,7 @@ public object ViewPatcher {
                     } else {
                         val (newRoot, _) = editAt(current, path, 0) { null }
                         current = newRoot ?: current
+                        ids.onRemove(path)
                         reports += ViewOpReport(op, ViewOpStatus.APPLIED)
                     }
             }
@@ -136,11 +139,12 @@ public object ViewPatcher {
     internal fun resolveTarget(
         root: LayoutNode,
         target: String,
+        ids: IdIndex = IdIndex(),
     ): List<Int>? =
         when {
             target.isEmpty() || target == "root" -> emptyList()
-            target.startsWith("id:") -> findById(root, target.substring(3), mutableListOf())
-            target.startsWith("#") -> findById(root, target.substring(1), mutableListOf())
+            target.startsWith("id:") -> ids.lookup(root, target.substring(3))
+            target.startsWith("#") -> ids.lookup(root, target.substring(1))
             target.startsWith("path:") -> parseIndexes(target.substring(5))
             else -> parseIndexes(target)
         }
@@ -154,18 +158,102 @@ public object ViewPatcher {
         return out
     }
 
-    private fun findById(
-        node: LayoutNode,
-        id: String,
-        path: MutableList<Int>,
-    ): List<Int>? {
-        if (node.id == id) return ArrayList(path)
-        node.children?.forEachIndexed { i, child ->
-            path += i
-            findById(child, id, path)?.let { return it }
-            path.removeAt(path.size - 1)
+    /**
+     * An id -> path map over the working tree, built lazily on the first id target (one tree walk)
+     * and kept exact as structural ops land, so each later id lookup is a map read instead of a
+     * fresh walk. A lookup returns the first match in depth-first order, exactly what the old
+     * per-op walk found. A `set` op never changes structure, so it needs no update. When a
+     * duplicate id is involved anywhere, incremental maintenance cannot tell which occurrence was
+     * first, so the index drops itself and rebuilds from the current tree on the next lookup.
+     */
+    internal class IdIndex {
+        private var first: HashMap<String, List<Int>>? = null
+        private var dupes = 0
+
+        /** The path of [id]'s first occurrence in depth-first order, or null. */
+        fun lookup(
+            root: LayoutNode,
+            id: String,
+        ): List<Int>? {
+            val m = first ?: HashMap<String, List<Int>>().also { build(root, it); first = it }
+            return m[id]
         }
-        return null
+
+        private fun build(
+            root: LayoutNode,
+            into: HashMap<String, List<Int>>,
+        ) {
+            dupes = 0
+            val path = ArrayList<Int>()
+            fun walk(node: LayoutNode) {
+                node.id?.let { id -> if (into.putIfAbsent(id, ArrayList(path)) != null) dupes++ }
+                node.children?.forEachIndexed { i, child ->
+                    path += i
+                    walk(child)
+                    path.removeAt(path.size - 1)
+                }
+            }
+            walk(root)
+        }
+
+        private fun invalidate() {
+            first = null
+        }
+
+        /** The subtree at [path] was removed: drop its ids and shift its later siblings' indexes. */
+        fun onRemove(path: List<Int>) {
+            val m = first ?: return
+            if (dupes > 0) return invalidate()
+            val parent = path.dropLast(1)
+            val removed = path.last()
+            val it = m.entries.iterator()
+            while (it.hasNext()) {
+                val entry = it.next()
+                val p = entry.value
+                when {
+                    startsWith(p, path) -> it.remove()
+                    p.size > parent.size && startsWith(p, parent) && p[parent.size] > removed ->
+                        entry.setValue(p.mapIndexed { i, v -> if (i == parent.size) v - 1 else v })
+                }
+            }
+        }
+
+        /** The subtree at [path] was swapped for [replacement]: drop its ids, index the new ones. */
+        fun onReplace(
+            path: List<Int>,
+            replacement: LayoutNode,
+        ) {
+            val m = first ?: return
+            if (dupes > 0) return invalidate()
+            val it = m.entries.iterator()
+            while (it.hasNext()) {
+                if (startsWith(it.next().value, path)) it.remove()
+            }
+            val added = ArrayList<Pair<String, List<Int>>>()
+            val rel = ArrayList<Int>()
+            var collision = false
+            fun walk(node: LayoutNode) {
+                node.id?.let { id ->
+                    if (m.containsKey(id) || added.any { it.first == id }) collision = true
+                    added += id to (path + rel)
+                }
+                node.children?.forEachIndexed { i, child ->
+                    rel += i
+                    walk(child)
+                    rel.removeAt(rel.size - 1)
+                }
+            }
+            walk(replacement)
+            // A new id that collides with a surviving one changes which occurrence is first in
+            // depth-first order; rather than reason about it, rebuild on the next lookup.
+            if (collision) return invalidate()
+            for ((id, p) in added) m[id] = p
+        }
+
+        private fun startsWith(
+            p: List<Int>,
+            prefix: List<Int>,
+        ): Boolean = p.size >= prefix.size && p.subList(0, prefix.size) == prefix
     }
 
     /**

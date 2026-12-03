@@ -119,4 +119,45 @@ class ViewPatchBenchmark {
         println(out)
         File("build/viewpatch-transport-benchmark.md").writeText(out.toString())
     }
+
+    private var deepCounter = 0
+
+    /** A deep, wide tree: [depth] levels, [branch] children per level (depth 7 x branch 3 = 3,280 views). */
+    private fun deepTree(depth: Int, branch: Int): String {
+        deepCounter = 0
+        val sb = StringBuilder()
+        fun node(d: Int, indent: String) {
+            val id = deepCounter++
+            if (d == 0) {
+                sb.append(indent).append("TextView(id=n$id, text=\"x\", width=match_parent, height=wrap_content)\n")
+            } else {
+                sb.append(indent).append("LinearLayout(id=n$id, orientation=vertical, width=match_parent, height=wrap_content) {\n")
+                for (i in 0 until branch) node(d - 1, "$indent  ")
+                sb.append(indent).append("}\n")
+            }
+        }
+        node(depth, "")
+        return sb.toString()
+    }
+
+    /**
+     * View-by-id target lookup on a deep, wide layout: 12 set ops aimed at the LAST views in
+     * depth-first order (the worst case for a per-op tree walk). The indexed applier walks the
+     * tree once, then each lookup is a map read.
+     */
+    @Test fun idLookup() {
+        assumeTrue(System.getenv("MORPHO_BENCH") == "1")
+        val src = deepTree(7, 3)
+        val tree = MorphoMlParser().parse(src)
+        val total = deepCounter
+        val ops = (0 until 12).map { k ->
+            ViewOp.Set("id:n${total - 1 - k}", attrs = mapOf("text" to "Changed $k"))
+        }
+        check(ViewPatcher.apply(tree, ops).reports.all { it.status == com.morpho.core.patch.ViewOpStatus.APPLIED })
+        val out = StringBuilder("| area | case | median us/op |\n|---|---|---|\n")
+        out.append("| id lookup | layout: depth 7 x branch 3, $total views, ${src.length} chars (MorphoML) |\n")
+        out.append("| id lookup | ViewPatcher.apply, 12 set ops on the 12 deepest ids | %.1f |\n".format(measure { ViewPatcher.apply(tree, ops) }))
+        println(out)
+        File("build/viewpatch-idlookup-benchmark.md").writeText(out.toString())
+    }
 }

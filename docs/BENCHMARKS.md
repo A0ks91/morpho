@@ -145,6 +145,17 @@ Patching the parsed tree costs about 4% of parsing it, which is what HOT_UPDATE.
 
 Writes `app/build/viewpatch-transport-benchmark.md`.
 
+### View patch id lookup (`ViewPatchBenchmark.idLookup`)
+
+Deep, wide layout (depth 7 x branch 3, 3,280 views, 305,028 chars of MorphoML); 12 set ops aimed at the 12 last views in depth-first order (the worst case for a per-op tree walk), median us/op:
+
+| applier | us |
+|---|---|
+| per-op tree walk (before) | 1505.2 |
+| id index (after) | 244.9 |
+
+The indexed applier walks the tree once to build the id map and keeps it exact across remove/replace (a duplicate id drops the index back to a fresh walk), so each later id lookup is a map read: about 6x faster for a 12-op patch on this tree, with the gap growing per op on bigger patches. Writes `app/build/viewpatch-idlookup-benchmark.md`.
+
 ## Not measurable here (device only)
 - Real inflate and first-frame time on hardware (Robolectric does not draw or measure).
 - Frame timing and jank, Compose recomposition cost on a device. No Compose timing is claimed: the JVM cannot capture it reliably (pixel capture times out under Robolectric).

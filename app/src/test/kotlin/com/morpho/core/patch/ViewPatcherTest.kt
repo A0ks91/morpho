@@ -149,6 +149,106 @@ class ViewPatcherTest {
         assertSame(t, ViewPatcher.apply(t, emptyList()).root)
     }
 
+    @Test fun idLookupStaysCorrectAfterRemoveShiftsSiblings() {
+        val t = LayoutNode(
+            type = "LinearLayout",
+            id = "root",
+            children = listOf(
+                leaf("TextView", "a", mapOf("text" to "A")),
+                leaf("TextView", "b", mapOf("text" to "B")),
+                leaf("TextView", "c", mapOf("text" to "C")),
+                leaf("TextView", "d", mapOf("text" to "D")),
+            ),
+        )
+        // The first op builds the index; the removal then shifts d from child 3 to child 2.
+        val r = ViewPatcher.apply(
+            t,
+            listOf(
+                ViewOp.Set("id:a", attrs = mapOf("seen" to true)),
+                ViewOp.Remove("id:b"),
+                ViewOp.Set("id:d", attrs = mapOf("text" to "D2")),
+            ),
+        )
+        assertEquals(3, r.appliedCount)
+        val texts = r.root.children!!.map { it.id to it.attributes?.get("text") }
+        assertEquals(listOf("a" to "A", "c" to "C", "d" to "D2"), texts)
+    }
+
+    @Test fun idLookupFindsIdsInsideAReplacement() {
+        val r = ViewPatcher.apply(
+            tree(),
+            listOf(
+                ViewOp.Set("id:title", attrs = mapOf("seen" to true)),
+                ViewOp.Replace("id:box", LayoutNode(type = "FrameLayout", id = "box2", children = listOf(leaf("Button", "inner", mapOf("text" to "In"))))),
+                ViewOp.Set("id:inner", attrs = mapOf("text" to "In2")),
+            ),
+        )
+        assertEquals(3, r.appliedCount)
+        val box2 = r.root.children!![1]
+        assertEquals("box2", box2.id)
+        assertEquals("In2", box2.children!![0].attributes?.get("text"))
+    }
+
+    @Test fun idFromReplacedSubtreeIsGone() {
+        val r = ViewPatcher.apply(
+            tree(),
+            listOf(
+                ViewOp.Set("id:go", attrs = mapOf("seen" to true)),
+                ViewOp.Replace("id:box", leaf("Button", "fresh")),
+                ViewOp.Set("id:go", attrs = mapOf("text" to "Ghost")),
+            ),
+        )
+        assertEquals(ViewOpStatus.APPLIED, r.reports[0].status)
+        assertEquals(ViewOpStatus.APPLIED, r.reports[1].status)
+        assertEquals(ViewOpStatus.TARGET_NOT_FOUND, r.reports[2].status)
+    }
+
+    @Test fun duplicateIdFallsBackToAFreshWalk() {
+        val t = LayoutNode(
+            type = "LinearLayout",
+            id = "root",
+            children = listOf(
+                LayoutNode(type = "FrameLayout", id = "branchA", children = listOf(leaf("TextView", "dup", mapOf("text" to "one")))),
+                leaf("TextView", "dup", mapOf("text" to "two")),
+            ),
+        )
+        val r = ViewPatcher.apply(
+            t,
+            listOf(
+                ViewOp.Set("id:dup", attrs = mapOf("text" to "first")),
+                ViewOp.Remove("id:branchA"),
+                ViewOp.Set("id:dup", attrs = mapOf("text" to "second")),
+            ),
+        )
+        assertEquals(3, r.appliedCount)
+        // The first dup took the first set; after its branch is removed, the surviving dup takes the next.
+        assertEquals(1, r.root.children!!.size)
+        assertEquals("second", r.root.children!![0].attributes?.get("text"))
+    }
+
+    @Test fun replaceIntroducingAnExistingIdResolvesFirstOccurrence() {
+        val t = LayoutNode(
+            type = "LinearLayout",
+            id = "root",
+            children = listOf(
+                LayoutNode(type = "FrameLayout", id = "slot", children = listOf(leaf("TextView", "y"))),
+                leaf("TextView", "x", mapOf("text" to "late")),
+            ),
+        )
+        val r = ViewPatcher.apply(
+            t,
+            listOf(
+                ViewOp.Set("id:y", attrs = mapOf("seen" to true)),
+                ViewOp.Replace("id:slot", LayoutNode(type = "FrameLayout", id = "slot2", children = listOf(leaf("TextView", "x", mapOf("text" to "early"))))),
+                ViewOp.Set("id:x", attrs = mapOf("text" to "hit")),
+            ),
+        )
+        assertEquals(3, r.appliedCount)
+        // The replacement's x now comes first in depth-first order, so it takes the set.
+        assertEquals("hit", r.root.children!![0].children!![0].attributes?.get("text"))
+        assertEquals("late", r.root.children!![1].attributes?.get("text"))
+    }
+
     @Test fun emptyAttributesAfterRemovalBecomeNull() {
         val r = ViewPatcher.apply(tree(), listOf(ViewOp.Set("id:go", attrs = mapOf("text" to null))))
         assertNull(r.root.children!![1].children!![0].attributes)
