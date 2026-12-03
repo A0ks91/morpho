@@ -13,14 +13,15 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * A device-bound integrity seal (HMAC-SHA256) for persisted layout patches. The seal is what makes
- * a tampered stored patch detectable even when the app does not verify updates with
- * [Config.publicKey]: a plain sha256 in the file only detects corruption, because anyone editing the
- * file can recompute it, while an HMAC needs the key, which lives outside the file.
+ * A local integrity seal (HMAC-SHA256) for persisted layout patches: a tamper check, not a
+ * signature. It is what makes a tampered stored patch detectable even when the app does not verify
+ * updates with [Config.publicKey]: a plain sha256 in the file only detects corruption, because
+ * anyone editing the file can recompute it, while an HMAC needs the key, which lives outside the
+ * file. The publisher signature stays the strong guarantee; this only fills the gap without one.
  *
  * The key is an AndroidKeyStore HMAC key when the device offers one (non-exportable, so even reading
- * the app's files does not reveal it), and otherwise a random per-install key in the app's private
- * files. A patch sealed by another install never verifies, so backup-transported or hand-placed
+ * the app's files does not reveal it; whether it is hardware-backed depends on the device and key),
+ * and otherwise a random per-install key in the app's private files. A patch sealed by another install never verifies, so backup-transported or hand-placed
  * files are dropped and re-fetched by the next update check. The seal covers the layout identity and
  * the sha256 of its canonical ops ([sealText]); it complements, never replaces, the sha256 check and
  * the optional signature check.

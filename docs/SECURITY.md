@@ -48,7 +48,7 @@ A custom `LayoutHttpClient` is your own transport: the https and host rules abov
 
 ## Not built, and why
 
-- **Authenticated update state file.** `state.json` lives in the app's private directory, which the Android sandbox protects from other apps. A seal key stored beside the file would not stop anyone who can already write the file, so it would be decoration. What bounds the damage today: module files are hash-checked on every load, signatures bind each module to your key, and entry classes are limited by the allowlist. A hardware-backed seal (Android Keystore) is possible and needs a device to verify.
+- **Authenticated update state file.** `state.json` lives in the app's private directory, which the Android sandbox protects from other apps. A seal key stored beside the file would not stop anyone who can already write the file, so it would be decoration. What bounds the damage today: module files are hash-checked on every load, signatures bind each module to your key, and entry classes are limited by the allowlist. A Keystore-backed seal (Android Keystore; hardware backing depends on the device and key) is possible and needs a device to verify.
 - **Layout signing by default.** Needs server-side signing, so it is opt-in.
 
 ## What a signature does not do
