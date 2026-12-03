@@ -1,8 +1,9 @@
 # Morpho docs
 
-Start with the top-level README for install and a first layout. This page groups the rest.
+Start with the top-level README for install and a first layout, then [GUIDELINES.md](GUIDELINES.md) for the whole system and its exact structures. This page groups the rest.
 
 ## Using Morpho
+- [GUIDELINES.md](GUIDELINES.md): the whole library in one place: layouts, naming and identity rules, view patches, the manifest format, the MVP binary, signing and the security model.
 - [XML_IMPORT.md](XML_IMPORT.md): turn Android layout XML into Morpho layouts.
 - [LANGUAGE.md](LANGUAGE.md): MorphoML, the text format.
 - [RUNTIME_MODULES.md](RUNTIME_MODULES.md): load new or changed code into a running app, and ship small update patches for it.
