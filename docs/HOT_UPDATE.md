@@ -95,6 +95,25 @@ val sig = Signature.getInstance("SHA256withRSA").apply {
 // base64(sig) goes into the manifest
 ```
 
+## Crash-loop protection
+
+A bad update that crashes the app at startup can never get a chance to be retracted by a later check, because the check never runs. Two calls close that hole:
+
+```kotlin
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        MorphoUpdate.configure(...)
+        val rolledBack = MorphoUpdate.enforceHealth(this) // rolls a crashing update back
+        ...
+        // Once the app has proven stable (first frame, your own smoke check):
+        MorphoUpdate.confirmHealthy(this)
+    }
+}
+```
+
+Every successful update marks its modules "unconfirmed". `enforceHealth` counts launches that happen while unconfirmed modules exist; at `Config.maxUnconfirmedLaunches` (default 2) it rolls all of them back through the same state-bound, signature-verified path as `rollback`, so the previous version comes back even when the new one never lets the app reach a check. `confirmHealthy` clears the mark, so an update the app survived is never touched. Nothing here phones home; both calls only read and write local state.
+
 ## Kill switch (retraction)
 
 A bad release can be pulled back from the server: publish a manifest with a new `version` and a `retract` field, and no module downloads.

@@ -147,6 +147,12 @@ public object MorphoUpdate {
              * the plain [fetch] hook predates this and never sends ETags.
              */
             public val manifestFetch: ((url: String, etag: String?, connectTimeoutMs: Int, readTimeoutMs: Int) -> ManifestResponse)? = null,
+            /**
+             * Crash-loop protection: how many app launches may happen with freshly installed modules
+             * that were never confirmed healthy (see [confirmHealthy]) before [enforceHealth] rolls
+             * them back. 1 rolls back on the first restart after an unconfirmed update.
+             */
+            public val maxUnconfirmedLaunches: Int = 2,
         )
 
     /** What a [Config.manifestFetch] answers: the body, or null for "not modified", plus the ETag seen. */
@@ -359,6 +365,60 @@ public object MorphoUpdate {
             state(context.applicationContext).modules.map { (n, r) -> InstalledModule(n, r.version, r.sha256, r.previousVersion) }
         }
 
+    /**
+     * Crash-loop protection, launch side. Call once per process start (after [configure], typically in
+     * Application.onCreate). When the last update was never confirmed healthy and the app has now
+     * started [Config.maxUnconfirmedLaunches] times without a confirmation, every unconfirmed module
+     * is rolled back through the same state-bound, signature-verified path as [rollback]. Returns the
+     * names of the modules it rolled back, empty when nothing was unconfirmed or the launch budget was
+     * not reached yet.
+     */
+    public fun enforceHealth(context: Context): List<String> {
+        val cfg = config ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.CONFIG, "MorphoUpdate.configure() was not called")
+        val app = context.applicationContext
+        synchronized(stateLock) {
+            val st = state(app)
+            if (st.unconfirmedModules.isEmpty()) return emptyList()
+            st.unconfirmedLaunches++
+            if (st.unconfirmedLaunches < cfg.maxUnconfirmedLaunches) {
+                save(app, st)
+                return emptyList()
+            }
+            val names = st.unconfirmedModules.toList()
+            val rolledBack = ArrayList<String>(names.size)
+            for (n in names) {
+                val ok =
+                    try {
+                        rollbackModuleLocked(app, cfg, st, n)
+                    } catch (e: Exception) {
+                        android.util.Log.w("MorphoUpdate", "health rollback of $n failed", e)
+                        false
+                    }
+                if (ok) rolledBack += n
+            }
+            st.unconfirmedModules.clear()
+            st.unconfirmedLaunches = 0
+            save(app, st)
+            return rolledBack
+        }
+    }
+
+    /**
+     * Crash-loop protection, healthy side. Call once the app has proven stable after an update (for
+     * example after the first frame, or after your own smoke check). Marks every freshly installed
+     * module healthy so [enforceHealth] leaves them alone.
+     */
+    public fun confirmHealthy(context: Context) {
+        val app = context.applicationContext
+        synchronized(stateLock) {
+            val st = state(app)
+            if (st.unconfirmedModules.isEmpty() && st.unconfirmedLaunches == 0) return
+            st.unconfirmedModules.clear()
+            st.unconfirmedLaunches = 0
+            save(app, st)
+        }
+    }
+
     // =========================================================================
 
     private fun runCheck(
@@ -459,8 +519,10 @@ public object MorphoUpdate {
                                 m.signature?.let { java.util.Base64.getEncoder().encodeToString(it) },
                                 prev?.signature,
                             )
+                        cur.unconfirmedModules += m.name
                     }
                 }
+                if (loadedAny) cur.unconfirmedLaunches = 0
                 cur.lastManifestVersion = manifest.version
                 save(app, cur)
             }
@@ -609,6 +671,9 @@ public object MorphoUpdate {
         /** ETag and body of the last manifest served, for conditional checks. */
         var manifestEtag: String? = null,
         var manifestBody: String? = null,
+        /** Freshly installed modules not yet confirmed healthy; see [enforceHealth]/[confirmHealthy]. */
+        val unconfirmedModules: MutableSet<String> = mutableSetOf(),
+        var unconfirmedLaunches: Int = 0,
     )
 
     private var cachedState: State? = null
@@ -640,6 +705,8 @@ public object MorphoUpdate {
                         mods,
                         o.optString("manifestEtag").ifEmpty { null },
                         o.optString("manifestBody").ifEmpty { null },
+                        (o.optJSONArray("unconfirmed") ?: JSONArray()).let { arr -> (0 until arr.length()).mapTo(mutableSetOf()) { arr.getString(it) } },
+                        o.optInt("unconfirmedLaunches", 0),
                     )
                 } catch (e: Exception) {
                     android.util.Log.w("MorphoUpdate", "update state was unreadable; starting fresh", e)
@@ -681,6 +748,8 @@ public object MorphoUpdate {
                 .apply {
                     st.manifestEtag?.let { put("manifestEtag", it) }
                     st.manifestBody?.let { put("manifestBody", it) }
+                    if (st.unconfirmedModules.isNotEmpty()) put("unconfirmed", JSONArray(st.unconfirmedModules.toList()))
+                    if (st.unconfirmedLaunches > 0) put("unconfirmedLaunches", st.unconfirmedLaunches)
                 }
         val f = stateFile(app)
         f.parentFile?.mkdirs()

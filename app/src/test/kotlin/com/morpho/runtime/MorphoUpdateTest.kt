@@ -162,6 +162,42 @@ class MorphoUpdateTest {
         assertEquals(1, MorphoUpdate.installed(ctx).single().version)
     }
 
+    @Test fun aCrashLoopRollsAnUnconfirmedUpdateBack() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        MorphoUpdate.confirmHealthy(ctx)
+
+        val (j2, b2) = manifest(2, "a", 2, "a2", ar)
+        updater(b2 + ("endpoint" to j2.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        assertEquals("اهلا", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+
+        // First restart without a confirmation: the update survives (budget is 2 launches).
+        assertEquals(emptyList<String>(), MorphoUpdate.enforceHealth(ctx))
+        assertEquals("اهلا", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        // Second restart: the app keeps dying unconfirmed, so the update is rolled back.
+        assertEquals(listOf("a"), MorphoUpdate.enforceHealth(ctx))
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+        // And later launches are clean.
+        assertEquals(emptyList<String>(), MorphoUpdate.enforceHealth(ctx))
+    }
+
+    @Test fun aConfirmedUpdateIsNeverRolledBack() {
+        val (j1, b1) = manifest(1, "a", 1, "a1", en)
+        updater(b1 + ("endpoint" to j1.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        val (j2, b2) = manifest(2, "a", 2, "a2", ar)
+        updater(b2 + ("endpoint" to j2.toByteArray()))
+        MorphoUpdate.checkNow(ctx)
+        MorphoUpdate.confirmHealthy(ctx)
+        assertEquals(emptyList<String>(), MorphoUpdate.enforceHealth(ctx))
+        assertEquals(emptyList<String>(), MorphoUpdate.enforceHealth(ctx))
+        assertEquals("اهلا", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertEquals(2, MorphoUpdate.installed(ctx).single().version)
+    }
+
     private fun fileBytes(bytes: Map<String, ByteArray>): Long = bytes.entries.first { it.key.startsWith("test://") }.value.size.toLong()
 
     @Test fun moduleDownloadsRunInParallel() {
