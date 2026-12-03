@@ -27,7 +27,7 @@ public class HotReload(
     private val context: Context,
     private val url: String,
     private val intervalMs: Long = 1000,
-    private val client: LayoutHttpClient = UrlConnectionLayoutClient(connectTimeoutMs = 1000, readTimeoutMs = 2000),
+    private val client: LayoutHttpClient = UrlConnectionLayoutClient(connectTimeoutMs = 1000, readTimeoutMs = 2000, allowInsecureHttp = true),
     private val onChange: (String) -> Unit,
 ) {
     private var lastBody: String? = null

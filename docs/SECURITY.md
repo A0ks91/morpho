@@ -32,12 +32,22 @@ Built and covered by tests (`UpdateSecurityTest`, `MorphoUpdateTest`, `ModuleVer
 
 Already in place: depth limits on the JSON, MorphoML, binary and XML parsers, size limits on layout downloads, a string-table cap on binding expressions, a nesting cap on expressions, and "clear errors over silent partial loads" (a malformed layout fails with a typed error, it does not half load). Layouts are data: nothing in a layout can load code.
 
-## Not built yet (honest list)
+## Layers for server-delivered layouts (`SduiEngine`)
 
-- Optional signing of layout and config payloads.
-- Tamper-evident update state on disk (the module files are hash-checked; the small state file is not yet authenticated).
-- HTTPS-only and host allowlist for the server-driven UI downloader (`SduiEngine`); today it uses whatever URL the host app gives it.
-- The signature covers a module's name and hash, not its version or entry class. The entry class is limited by the allowlist instead.
+Built and covered by `LayoutSecurityTest`:
+
+1. **HTTPS only** in the built-in downloader, unless `SduiConfig.allowInsecureHttp` is set (`NETWORK_POLICY`). The HotReload dev tool opts in because it talks to your dev machine.
+2. **Host allowlist** (`SduiConfig.allowedHosts`): when set, other hosts are refused before any request and redirects are not followed. When empty, the host is whatever `baseUrl` you built the engine with.
+3. **Optional payload signing** (`SduiConfig.layoutVerifier`, ready-made `SignatureLayoutVerifier`): the server sends the base64 signature of the layout body in `X-Morpho-Signature`. A missing or wrong signature rejects the layout and it is never cached (`PAYLOAD_SIGNATURE`). Off by default, because signing needs your server to sign.
+4. Size cap (8 MB) on every layout response.
+
+A custom `LayoutHttpClient` is your own transport: the https and host rules above do not apply to it, but the signature check does.
+
+## Not built, and why
+
+- **Authenticated update state file.** `state.json` lives in the app's private directory, which the Android sandbox protects from other apps. A seal key stored beside the file would not stop anyone who can already write the file, so it would be decoration. What bounds the damage today: module files are hash-checked on every load, signatures bind each module to your key, and entry classes are limited by the allowlist. A hardware-backed seal (Android Keystore) is possible and needs a device to verify.
+- **Signature over version and entry class.** The signature covers a module's name and hash. The entry class is bounded by the allowlist instead.
+- **Layout signing by default.** Needs server-side signing, so it is opt-in.
 
 ## What a signature does not do
 

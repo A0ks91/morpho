@@ -29,7 +29,7 @@ public class SduiEngine(
     private val baseUrl: String,
     private val cacheScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
     private val config: SduiConfig = SduiConfig(),
-    private val client: LayoutHttpClient = UrlConnectionLayoutClient(config.connectTimeoutMs, config.readTimeoutMs),
+    private val client: LayoutHttpClient = UrlConnectionLayoutClient(config.connectTimeoutMs, config.readTimeoutMs, config.allowInsecureHttp, config.allowedHosts),
 ) {
     private val disk: DiskLayoutCache? =
         if (config.enableDiskCache) DiskLayoutCache(java.io.File(context.cacheDir, "morpho-sdui")) else null
@@ -135,6 +135,12 @@ public class SduiEngine(
          */
         val storeBinary: Boolean = false,
         val userAgent: String = "Morpho-SduiEngine/1.0",
+        /** Opt in to plain http for layout downloads (built-in client only). Off by default. */
+        val allowInsecureHttp: Boolean = false,
+        /** When not empty, the built-in client only talks to these hosts and does not follow redirects. */
+        val allowedHosts: Set<String> = emptySet(),
+        /** When set, every downloaded layout must carry a valid signature or it is rejected and never cached. */
+        val layoutVerifier: com.morpho.sdui.LayoutVerifier? = null,
     )
 
     public data class SduiMetrics(
@@ -301,6 +307,11 @@ public class SduiEngine(
         val json = response.body
         if (response.code != HttpURLConnection.HTTP_OK || json == null) {
             throw SduiException("HTTP ${response.code}: ${response.message}", response.code)
+        }
+        config.layoutVerifier?.let { v ->
+            if (!v.verify(url, json.toByteArray(Charsets.UTF_8), response.header("X-Morpho-Signature"))) {
+                throw com.morpho.core.error.MorphoNetworkException("Layout signature is missing or invalid", null, com.morpho.core.error.ErrorContext(url = url, source = "layout payload"), com.morpho.core.error.MorphoException.Code.PAYLOAD_SIGNATURE)
+            }
         }
         metrics.totalBytesReceived.addAndGet(utf8Length(json))
         metrics.cacheMisses.incrementAndGet()

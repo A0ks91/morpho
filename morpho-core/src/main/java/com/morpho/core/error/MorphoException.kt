@@ -130,6 +130,9 @@ public open class MorphoException(
         UPDATE_DOWNLOAD(Area.UPDATE, "Check the URL is reachable and serves the file."),
 
         /** Update http */
+        PAYLOAD_SIGNATURE(Area.NETWORK, "Sign the layout body with the private key that matches the verifier public key and send it in the X-Morpho-Signature header."),
+
+        /** Update policy. */
         UPDATE_POLICY(Area.UPDATE, "Open the rule in MorphoUpdate.Config (allowedHosts, allowedEntryPackages, allowInsecureHttp) only if you mean to, or fix the manifest or server."),
 
         /** Update http. */
@@ -139,6 +142,9 @@ public open class MorphoException(
         UPDATE_STATE(Area.UPDATE, "Check the app can write to its own files directory."),
 
         /** Network */
+        NETWORK_POLICY(Area.NETWORK, "Use https, or open the rule (allowInsecureHttp, allowedHosts) only if you mean to."),
+
+        /** Network. */
         NETWORK(Area.NETWORK, "Check connectivity and the server response."),
 
         /** Argument */
@@ -262,7 +268,8 @@ public open class MorphoNetworkException(
     message: String,
     cause: Throwable? = null,
     context: ErrorContext = ErrorContext.EMPTY,
-) : MorphoException(Code.NETWORK, message, cause, context)
+    code: Code = Code.NETWORK,
+) : MorphoException(code, message, cause, context)
 
 /** The library was configured with values that cannot work. */
 public open class MorphoConfigException(

@@ -27,17 +27,67 @@ public fun interface LayoutHttpClient {
     ): LayoutHttpResponse
 }
 
-/** Default transport based on HttpURLConnection (no extra dependencies). */
+/**
+ * Checks a layout body against the signature the server sent (header `X-Morpho-Signature`, base64).
+ * Return false to reject the layout.
+ */
+public fun interface LayoutVerifier {
+    public fun verify(
+        url: String,
+        body: ByteArray,
+        signature: String?,
+    ): Boolean
+}
+
+/** [LayoutVerifier] using a public key pinned in the app. A missing signature is a rejection. */
+public class SignatureLayoutVerifier(
+    private val publicKey: java.security.PublicKey,
+    private val algorithm: String = "SHA256withRSA",
+) : LayoutVerifier {
+    override fun verify(
+        url: String,
+        body: ByteArray,
+        signature: String?,
+    ): Boolean {
+        if (signature == null) return false
+        return try {
+            java.security.Signature.getInstance(algorithm).run {
+                initVerify(publicKey)
+                update(body)
+                verify(java.util.Base64.getDecoder().decode(signature.trim()))
+            }
+        } catch (e: java.security.GeneralSecurityException) {
+            false
+        } catch (e: IllegalArgumentException) {
+            false
+        }
+    }
+}
+
+/**
+ * Default transport based on HttpURLConnection (no extra dependencies). Only https is allowed unless
+ * [allowInsecureHttp] is set; when [allowedHosts] is not empty, other hosts and redirects are refused.
+ */
 public class UrlConnectionLayoutClient(
     private val connectTimeoutMs: Int = 5000,
     private val readTimeoutMs: Int = 10000,
+    private val allowInsecureHttp: Boolean = false,
+    private val allowedHosts: Set<String> = emptySet(),
 ) : LayoutHttpClient {
     override fun get(
         url: String,
         headers: Map<String, String>,
     ): LayoutHttpResponse {
+        val uri = java.net.URI(url)
+        if (uri.scheme != "https" && !(allowInsecureHttp && uri.scheme == "http")) {
+            throw com.morpho.core.error.MorphoNetworkException("Only https layout URLs are allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = "https", actual = uri.scheme ?: "none"), com.morpho.core.error.MorphoException.Code.NETWORK_POLICY)
+        }
+        if (allowedHosts.isNotEmpty() && allowedHosts.none { it.equals(uri.host, ignoreCase = true) }) {
+            throw com.morpho.core.error.MorphoNetworkException("Layout host is not allowed", null, com.morpho.core.error.ErrorContext(url = url, expected = allowedHosts.joinToString(", "), actual = uri.host ?: "none"), com.morpho.core.error.MorphoException.Code.NETWORK_POLICY)
+        }
         val c = URL(url).openConnection() as HttpURLConnection
         try {
+            if (allowedHosts.isNotEmpty()) c.instanceFollowRedirects = false
             c.connectTimeout = connectTimeoutMs
             c.readTimeout = readTimeoutMs
             c.requestMethod = "GET"
@@ -52,6 +102,7 @@ public class UrlConnectionLayoutClient(
             val h = HashMap<String, String>()
             c.getHeaderField("ETag")?.let { h["etag"] = it }
             c.getHeaderField("Last-Modified")?.let { h["last-modified"] = it }
+            c.getHeaderField("X-Morpho-Signature")?.let { h["x-morpho-signature"] = it }
             return LayoutHttpResponse(code, c.responseMessage, body, h)
         } finally {
             c.disconnect()
