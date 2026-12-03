@@ -193,4 +193,58 @@ class ViewPatchInflationTest {
         val root = MorphoEngine().inflateSync(container, json.byteInputStream(), null).getOrThrow() as LinearLayout
         assertEquals(3, root.childCount)
     }
+
+
+    // The MorphoML @name directive and the imported-XML morpho:name attribute are the same patch
+    // identity as the JSON document "name", so they must reach real views exactly the same way.
+
+    private val namedMorphoMl =
+        "@name doc-mml\n" +
+            "Column {\n" +
+            "  Text(\"Hello\", id=title)\n" +
+            "  Text(\"Mid\", id=middle)\n" +
+            "  Text(\"Old\", id=footer)\n" +
+            "}\n"
+
+    private val namedXml =
+        """<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          |    xmlns:morpho="http://schemas.android.com/apk/morpho"
+          |    morpho:name="doc-xml"
+          |    android:orientation="vertical"
+          |    android:layout_width="match_parent"
+          |    android:layout_height="match_parent">
+          |  <TextView android:id="@+id/title" android:text="Hello" />
+          |  <TextView android:id="@+id/middle" android:text="Mid" />
+          |  <TextView android:id="@+id/footer" android:text="Old" />
+          |</LinearLayout>""".trimMargin()
+
+    @Test fun morphoMlDocumentNameGivesAKeylessInflationItsPatchIdentity() {
+        ViewPatches.register("doc-mml", listOf(ViewOp.Set("id:title", attrs = mapOf("text" to "Named"))))
+        val root = MorphoEngine().inflateSync(FrameLayout(context), namedMorphoMl.byteInputStream(), null).getOrThrow() as LinearLayout
+        assertEquals("Named", (root.getChildAt(0) as TextView).text)
+        assertEquals("Old", (root.getChildAt(2) as TextView).text)
+    }
+
+    @Test fun morphoMlDocumentNameSurvivesTheBinaryLayoutCache() {
+        // The second inflate decodes the MRPH cache entry; the name must ride along (binary v4).
+        ViewPatches.register("doc-mml", listOf(ViewOp.Remove("id:footer")))
+        val first = MorphoEngine().inflateSync(FrameLayout(context), namedMorphoMl.byteInputStream(), null).getOrThrow() as LinearLayout
+        assertEquals(2, first.childCount)
+        val second = MorphoEngine().inflateSync(FrameLayout(context), namedMorphoMl.byteInputStream(), null).getOrThrow() as LinearLayout
+        assertEquals(2, second.childCount)
+    }
+
+    @Test fun xmlDocumentNameGivesAnImportedLayoutItsPatchIdentity() {
+        ViewPatches.register("doc-xml", listOf(ViewOp.Set("id:title", attrs = mapOf("text" to "FromXml"))))
+        val root = MorphoEngine().inflateSync(FrameLayout(context), namedXml.byteInputStream(), null).getOrThrow() as LinearLayout
+        assertEquals("FromXml", (root.getChildAt(0) as TextView).text)
+        assertEquals(3, root.childCount)
+    }
+
+    @Test fun xmlDocumentNamePatchAppliesAlongsideACacheKey() {
+        // An arbitrary cache key with no patch of its own falls back to the XML document name.
+        ViewPatches.register("doc-xml", listOf(ViewOp.Remove("id:footer")))
+        val root = MorphoEngine().inflateSync(FrameLayout(context), namedXml.byteInputStream(), "screen:home").getOrThrow() as LinearLayout
+        assertEquals(2, root.childCount)
+    }
 }

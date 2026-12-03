@@ -120,6 +120,18 @@ Full 2,000,500 B, delta 61,437 B (about 33x smaller). Diff 10.6 ms, apply 0.76 m
 Layout patches (text only, separate from modules): 140 B against 121,793 B for a full resend.
 Bytes sent and end-to-end time are different numbers. Bytes were measured, not network time.
 
+### View patches (`ViewPatchBenchmark`)
+
+60 cards, 305 views, 33,319 chars of MorphoML; 3 ops (set + remove + replace), median us/op:
+
+| case | us |
+|---|---|
+| MorphoMlParser.parse | 605.0 |
+| ViewPatcher.apply | 23.2 |
+| parse + apply (a patched layout's render load) | 630.5 |
+
+Patching the parsed tree costs about 4% of parsing it, which is what HOT_UPDATE.md claims. Writes `app/build/viewpatch-benchmark.md`.
+
 ## Not measurable here (device only)
 - Real inflate and first-frame time on hardware (Robolectric does not draw or measure).
 - Frame timing and jank, Compose recomposition cost on a device. No Compose timing is claimed: the JVM cannot capture it reliably (pixel capture times out under Robolectric).
