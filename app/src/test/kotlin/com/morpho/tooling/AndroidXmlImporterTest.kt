@@ -168,4 +168,50 @@ class AndroidXmlImporterTest {
         val typed = AndroidXmlImporter.import(src.replace("\"removeTag\"", "\"es:removeTag\"").replace("\"pinTag\"", "\"es:pinTag\"").replace("\"open\"", "\"es:open\"").replace("\"tag\"", "\"as:tag\"").replace("\"true\"", "\"ab:true\"").replace("\"wrap_content\"", "\"ps:wrap_content\""), typed = true).root
         assertEquals("removeTag", typed.interaction!!["onCloseIconClick"]!!.action)
     }
+
+    @Test
+    fun morphoNameOnTheRootNamesTheDocument() {
+        val doc = """
+            <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                xmlns:morpho="http://schemas.android.com/apk/morpho"
+                morpho:name="home"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+                <TextView android:text="Hi" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        """.trimIndent()
+        assertEquals("home", AndroidXmlImporter.import(doc).root.name)
+    }
+
+    @Test
+    fun morphoNameOnAChildIsRefused() {
+        val doc = """
+            <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                xmlns:morpho="http://schemas.android.com/apk/morpho"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+                <TextView morpho:name="wrong" android:text="Hi" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        """.trimIndent()
+        try {
+            AndroidXmlImporter.import(doc)
+            fail("morpho:name on a child must be refused")
+        } catch (e: com.morpho.core.error.MorphoParseException) {
+            assertTrue(e.message!!.contains("root"))
+        }
+    }
+
+    @Test
+    fun morphoNameSurvivesTheBinaryRoundTrip() {
+        val doc = """
+            <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+                xmlns:morpho="http://schemas.android.com/apk/morpho"
+                morpho:name="home"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        """.trimIndent()
+        val bytes = AndroidXmlImporter.toBinary(doc)
+        assertEquals("home", MorphoBinary.decode(bytes).name)
+        assertEquals("home", MoshiStreamingParser().parse(bytes.inputStream()).name)
+    }
 }

@@ -13,10 +13,13 @@ Column(padding=16, width=match_parent) {
 
 The engine detects the format from the first non-space character: `{` is JSON, anything else is MorphoML. Files use the extension `.morpho`.
 
+A document may open with one `@name` directive giving the layout its update identity, the same role as the JSON document's `"name"` field: a view patch registered under that name (from a hot-update manifest) applies however the layout is inflated, cache key or not. The value may be quoted or a bare word (`@name home`). A second `@name`, an empty name, or an unknown `@directive` is a syntax error. `MorphoMlWriter` emits the directive when the tree is named.
+
 ## Grammar
 
 ```
-document  := node
+document  := directive* node
+directive := "@name" ( quoted string | bare word )
 node      := Name [ "(" args ")" ] [ "{" node* "}" ]
 args      := arg ( "," arg )*
 arg       := [ name "=" ] value        -- only the first argument may omit the name (it is the text)

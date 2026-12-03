@@ -63,7 +63,20 @@ Column(id=is:root, padding=ai:16, width=ps:match_parent) {
     android:layout_width="ps:match_parent" />
 ```
 
+An imported XML layout can carry the same update identity as the JSON `"name"` field: put a `morpho:name` attribute on the root element, with the `morpho` prefix bound to `http://schemas.android.com/apk/morpho`:
+
+```xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:morpho="http://schemas.android.com/apk/morpho"
+    morpho:name="home"
+    android:orientation="vertical">
+```
+
+The name belongs on the root element only; a `morpho:name` on a child, a second one, or an empty one is refused. A view patch registered under that name then applies however the layout is inflated, cache key or not.
+
 ## 2. MorphoML names
+
+A MorphoML document may open with one `@name` directive (`@name home`, or a quoted `@name "my layout"`). It is the layout's update identity, the same role as the JSON `"name"` field and the XML `morpho:name` attribute: a view patch registered under it applies however the layout is inflated, cache key or not. A second `@name`, an empty name, or an unknown `@directive` is an error. `MorphoMlWriter` emits the directive when the tree is named.
 
 | MorphoML name | becomes |
 | --- | --- |

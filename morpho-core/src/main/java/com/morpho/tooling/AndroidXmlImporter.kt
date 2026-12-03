@@ -188,6 +188,7 @@ public object AndroidXmlImporter {
         val stack = ArrayList<Frame>()
         val n = s.length
         var root: LayoutNode? = null
+        var docName: String? = null
         var skipDepth = 0
         var toolsPrefixes: ArrayList<String>? = null
         var i = 0
@@ -336,6 +337,22 @@ public object AndroidXmlImporter {
                     if (uri == TOOLS_NS) (toolsPrefixes ?: ArrayList<String>(1).also { toolsPrefixes = it }).add(prefix)
                     continue
                 }
+                // morpho:name on the root names the document: the layout's own update identity for
+                // view patches, the Android-XML form of the JSON document's top-level "name".
+                val colonAt = rawName.indexOf(':')
+                if (colonAt > 0 && rawName.substring(colonAt + 1) == "name" && namespaces[rawName.substring(0, colonAt)] == MORPHO_NS) {
+                    val nameLine = lineOf(s, an)
+                    if (stack.isNotEmpty()) {
+                        problems += "line $nameLine: morpho:name is only allowed on the root element"
+                    } else if (docName != null) {
+                        problems += "line $nameLine: morpho:name is declared twice"
+                    } else {
+                        var v = s.substring(vs, ve)
+                        if (v.indexOf('&') >= 0) v = unescape(v)
+                        if (v.isEmpty()) problems += "line $nameLine: morpho:name is empty" else docName = v
+                    }
+                    continue
+                }
                 if (builder == null) continue
                 var value = s.substring(vs, ve)
                 if (value.indexOf('&') >= 0) value = unescape(value)
@@ -361,8 +378,10 @@ public object AndroidXmlImporter {
         if (problems.isNotEmpty()) {
             throw com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.XML_INVALID, "Invalid layout XML:\n" + problems.take(MAX_PROBLEMS).joinToString("\n"))
         }
+        val rootNode =
+            root ?: throw com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.PARSE_MISSING_FIELD, "Layout XML has no root element", null, com.morpho.core.error.ErrorContext(source = "Android XML", expected = "one root element", actual = "none"))
         return Result(
-            root ?: throw com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.PARSE_MISSING_FIELD, "Layout XML has no root element", null, com.morpho.core.error.ErrorContext(source = "Android XML", expected = "one root element", actual = "none")),
+            docName?.let { rootNode.copy(name = it) } ?: rootNode,
             warnings,
             if (typed) emptyList() else inferred.toList(),
         )
@@ -528,6 +547,7 @@ public object AndroidXmlImporter {
     }
 
     private const val TOOLS_NS = "http://schemas.android.com/tools"
+    private const val MORPHO_NS = "http://schemas.android.com/apk/morpho"
 
     /** Layouts are a few hundred KB; this only stops a document that is not a layout at all. */
     private const val MAX_XML_CHARS = 8 * 1024 * 1024

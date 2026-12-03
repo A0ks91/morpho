@@ -6,7 +6,7 @@
 Mapping: package stripped from tags; `android:id` -> id; `layout_width/height` (`fill_parent` -> `match_parent`),
 weight and margins (Start/End -> left/right) -> layoutParams; `onClick` -> ActionBinding;
 `contentDescription` -> accessibility; `@{...}` -> bindings; other `android:`/`app:` attributes -> typed attributes;
-`tools:` and `xmlns` skipped; `<merge>` -> FrameLayout; `include`, `fragment` and `ViewStub` become
+`morpho:name` on the root element (prefix bound to `http://schemas.android.com/apk/morpho`) names the layout, its update identity for view patches; on a child, twice, or empty it is refused. `tools:` and `xmlns` skipped; `<merge>` -> FrameLayout; `include`, `fragment` and `ViewStub` become
 `Include`, `Fragment` and `ViewStub` nodes that the engine expands when it inflates (see below).
 Dimension strings such as `16dp` resolve through `ResourceResolver`.
 

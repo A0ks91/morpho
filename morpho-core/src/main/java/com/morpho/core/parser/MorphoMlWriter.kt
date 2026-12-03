@@ -18,7 +18,20 @@ public object MorphoMlWriter {
         node: LayoutNode,
         pretty: Boolean = true,
         typed: Boolean = true,
-    ): String = StringBuilder(4096).also { append(it, node, 0, pretty, typed) }.toString()
+    ): String =
+        StringBuilder(4096).also { sb ->
+            // A named document round-trips its update identity as the @name directive.
+            node.name?.let { name ->
+                sb.append("@name ")
+                if (name.all { it.isLetterOrDigit() || it == '_' || it == '.' || it == '-' } && name.isNotEmpty()) {
+                    sb.append(name)
+                } else {
+                    quote(sb, name)
+                }
+                if (pretty) sb.append('\n') else sb.append(' ')
+            }
+            append(sb, node, 0, pretty, typed)
+        }.toString()
 
     private fun append(
         sb: StringBuilder,

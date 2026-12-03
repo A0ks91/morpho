@@ -58,10 +58,31 @@ public class MorphoMlParser : LayoutParser {
 
         fun document(): LayoutNode {
             skipTrivia()
+            // Document directives come before the root; only @name exists: the layout's own update
+            // identity, the MorphoML form of the JSON document's top-level "name".
+            var docName: String? = null
+            while (peek() == '@') {
+                i++
+                val directive = identifier() ?: fail("Expected a directive after '@'")
+                if (directive != "name") fail("Unknown directive '@$directive' (only @name exists)")
+                if (docName != null) fail("@name is declared twice")
+                while (i < s.length && isSpace(s[i])) i++
+                docName =
+                    if (peek() == '"') {
+                        quoted()
+                    } else {
+                        val start = i
+                        while (i < s.length && !isSpace(s[i]) && s[i] != '/') i++
+                        if (i == start) fail("@name needs a value")
+                        s.substring(start, i)
+                    }
+                if (docName!!.isEmpty()) fail("@name needs a value")
+                skipTrivia()
+            }
             val node = node()
             skipTrivia()
             if (i < s.length) fail("Unexpected '${s[i]}' after the root node")
-            return node
+            return docName?.let { node.copy(name = it) } ?: node
         }
 
         private var depth = 0

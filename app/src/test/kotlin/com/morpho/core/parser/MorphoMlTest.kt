@@ -109,4 +109,47 @@ class MorphoMlTest {
         val tree = LayoutNode(type = "TextView", attributes = mapOf("text" to "int:5", "hint" to "str:x", "tag" to "bool:true", "label" to "float:1.5"))
         assertEquals(tree, parser.parse(MorphoMlWriter.write(tree)))
     }
+
+    @Test fun documentNameDirectiveNamesTheRoot() {
+        val root = parser.parse("@name home\nColumn { Text(\"Hi\") }")
+        assertEquals("home", root.name)
+        assertEquals("LinearLayout", root.type) // Column maps to LinearLayout
+    }
+
+    @Test fun documentNameAcceptsAQuotedValueAndComments() {
+        val root = parser.parse("// c\n@name \"my home\" // trailing\nText(\"Hi\")")
+        assertEquals("my home", root.name)
+    }
+
+    @Test fun documentNameDeclaredTwiceFails() {
+        try {
+            parser.parse("@name a\n@name b\nText(\"Hi\")")
+            fail("two @name directives must not parse")
+        } catch (e: MorphoMlException) {
+            assertTrue(e.message!!.contains("twice"))
+        }
+    }
+
+    @Test fun unknownDirectiveFails() {
+        try {
+            parser.parse("@version 2\nText(\"Hi\")")
+            fail("an unknown directive must not parse")
+        } catch (e: MorphoMlException) {
+            assertTrue(e.message!!.contains("@version"))
+        }
+    }
+
+    @Test fun documentNameRoundTripsThroughTheWriter() {
+        val root = parser.parse("@name home\nColumn { Text(\"Hi\", size=18sp) }")
+        val again = parser.parse(MorphoMlWriter.write(root))
+        assertEquals(root, again)
+        assertEquals("home", again.name)
+    }
+
+    @Test fun documentNameMatchesTheJsonDocumentName() {
+        // The same layout named in MorphoML and in JSON carries the same patch identity.
+        val fromMml = parser.parse("@name home\nText(\"Hi\")")
+        val fromJson = MoshiStreamingParser().parse("""{"name":"home","root":{"type":"TextView","attributes":{"text":"Hi"}}}""".byteInputStream())
+        assertEquals(fromJson.name, fromMml.name)
+    }
 }
