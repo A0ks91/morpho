@@ -46,8 +46,9 @@ import com.morpho.view.adapter.ViewAdapter
         val linear by lazy { LinearLayoutAdapter() }
         val frame by lazy { FrameLayoutAdapter() }
         reg("Toolbar") { ToolbarAdapter() }
+        reg("AppCompatToolbar") { ToolbarAdapter() }
         reg("SwitchCompat") { SwitchCompatAdapter() }
-        reg("AppCompatEditText") { editText }
+        reg("AppCompatEditText") { SubclassAdapter({ c: Context -> androidx.appcompat.widget.AppCompatEditText(c) }, editText) }
         reg("AppCompatTextView") { familyText }
         reg("AppCompatCheckBox") { TextWidgetAdapter { c: Context -> AppCompatCheckBox(c) } }
         reg("AppCompatRadioButton") { TextWidgetAdapter { c: Context -> AppCompatRadioButton(c) } }

@@ -72,6 +72,7 @@ import com.morpho.view.adapter.*
             "NestedScrollView",
             "ViewPager2",
             "Toolbar",
+            "AppCompatToolbar",
             "TabLayout",
             // Material widgets
             "CardView",

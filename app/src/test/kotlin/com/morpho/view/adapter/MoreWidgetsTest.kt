@@ -68,7 +68,8 @@ class MoreWidgetsTest {
 
     @Test fun frameworkWidgetsInflateAsTheirOwnClass() {
         val expect = mapOf(
-            "Switch" to android.widget.Switch::class.java,
+            // A bare Switch is the Material one (the AppCompat SwitchCompat keeps its own name).
+            "Switch" to com.google.android.material.materialswitch.MaterialSwitch::class.java,
             "TextClock" to android.widget.TextClock::class.java,
             "Chronometer" to android.widget.Chronometer::class.java,
             "Spinner" to android.widget.Spinner::class.java,

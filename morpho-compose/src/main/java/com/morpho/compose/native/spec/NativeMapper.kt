@@ -1179,7 +1179,7 @@ public object NativeMapper {
                     tints = tints(a, "buttonTint" to "checked") + if (flag(a["useMaterialThemeColors"])) CONTROL_THEME_TINTS else emptyMap(),
                 )
             // A bottom navigation is the same bar at the bottom; its items come from the same menuItems list.
-            "Toolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->
+            "Toolbar", "AppCompatToolbar", "MaterialToolbar", "TopAppBar", "BottomAppBar" ->
                 NativeSpec.AppBar(
                     title = a["title"]?.toString().orEmpty(),
                     subtitle = a["subtitle"]?.toString(),

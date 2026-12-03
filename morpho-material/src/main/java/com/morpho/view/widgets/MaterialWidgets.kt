@@ -10,6 +10,7 @@ import com.google.android.material.bottomsheet.BottomSheetDragHandleView
 import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.carousel.MaskableFrameLayout
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.circularreveal.CircularRevealFrameLayout
 import com.google.android.material.circularreveal.CircularRevealGridLayout
@@ -121,7 +122,7 @@ import com.morpho.view.adapter.ViewAdapter
         reg("ExtendedFloatingActionButton") { ExtendedFloatingActionButtonAdapter() }
         reg("BottomNavigationView") { BottomNavigationViewAdapter() }
         reg("TextInputLayout") { TextInputLayoutAdapter() }
-        reg("TextInputEditText") { editText }
+        reg("TextInputEditText") { SubclassAdapter({ c: Context -> com.google.android.material.textfield.TextInputEditText(c) }, editText) }
         reg("MaterialDivider") { SimpleViewAdapter(::MaterialDivider) }
         reg("FloatingActionButton") { SubclassAdapter(::FloatingActionButton, ImageViewAdapter()) }
         reg("MaterialCardView") { SubclassAdapter(::MaterialCardView, MaterialCardViewAdapter()) }
@@ -152,6 +153,27 @@ import com.morpho.view.adapter.ViewAdapter
         optional { reg("ShapeableImageView") { sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter()) } }
         optional { reg("BottomSheetDragHandleView") { sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter()) } }
         optional { reg("MaterialAutoCompleteTextView") { sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()) } }
+        // Bare names mean the Material version wherever one exists. The AppCompat versions stay under their own names
+        // (AppCompatButton, AppCompatTextView, SwitchCompat, AppCompatToolbar and so on), and a fully qualified
+        // androidx.appcompat class keeps resolving to them. This set registers after AppCompat, so these win.
+        @Suppress("UNCHECKED_CAST")
+        fun <B : View, M : B> prefer(
+            name: String,
+            materialClass: Class<M>,
+            material: (Context) -> B,
+            plain: (Context) -> B,
+            materialAdapter: () -> ViewAdapter<out B>,
+            plainAdapter: () -> ViewAdapter<B>,
+        ) = reg(name) { MaterialPreferredAdapter(materialClass, material, plain, lazy { materialAdapter() as ViewAdapter<B> }, lazy(plainAdapter)) }
+        prefer("Button", MaterialButton::class.java, { c -> MaterialButton(c) }, { c -> android.widget.Button(c) }, { MaterialButtonAdapter() }, { ButtonAdapter() })
+        prefer("TextView", MaterialTextView::class.java, { c -> MaterialTextView(c) }, { c -> android.widget.TextView(c) }, { TextViewAdapter() }, { TextViewAdapter() })
+        prefer("CheckBox", MaterialCheckBox::class.java, { c -> MaterialCheckBox(c) }, { c -> android.widget.CheckBox(c) }, { checkBoxAdapter() }, { checkBoxAdapter() })
+        prefer("RadioButton", MaterialRadioButton::class.java, { c -> MaterialRadioButton(c) }, { c -> android.widget.RadioButton(c) }, { radioButtonAdapter() }, { radioButtonAdapter() })
+        prefer("Switch", MaterialSwitch::class.java, { c -> MaterialSwitch(c) }, { c -> android.widget.Switch(c) }, { SwitchCompatAdapter() }, { TextWidgetAdapter { c: Context -> android.widget.Switch(c) } })
+        prefer("EditText", com.google.android.material.textfield.TextInputEditText::class.java, { c -> com.google.android.material.textfield.TextInputEditText(c) }, { c -> android.widget.EditText(c) }, { editText }, { editText })
+        prefer("Toolbar", MaterialToolbar::class.java, { c -> MaterialToolbar(c) }, { c -> androidx.appcompat.widget.Toolbar(c) }, { ToolbarAdapter() }, { ToolbarAdapter() })
+        optional { prefer("ImageView", ShapeableImageView::class.java, { c -> ShapeableImageView(c) }, { c -> android.widget.ImageView(c) }, { ImageViewAdapter() }, { ImageViewAdapter() }) }
+        optional { prefer("AutoCompleteTextView", MaterialAutoCompleteTextView::class.java, { c -> MaterialAutoCompleteTextView(c) }, { c -> android.widget.AutoCompleteTextView(c) }, { AutoCompleteAdapter() }, { AutoCompleteAdapter() }) }
         reg("SearchBar") { sub({ c: Context ->
                 com.google.android.material.search
                     .SearchBar(c)

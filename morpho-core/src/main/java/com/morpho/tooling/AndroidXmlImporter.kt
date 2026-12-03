@@ -549,7 +549,10 @@ public object AndroidXmlImporter {
 
     private fun simpleName(tag: String): String {
         val dot = tag.lastIndexOf('.')
-        return if (dot < 0) tag else tag.substring(dot + 1)
+        if (dot < 0) return tag
+        val simple = tag.substring(dot + 1)
+        // A bare Toolbar means the Material one; the fully qualified AppCompat Toolbar keeps its own type name.
+        return if (simple == "Toolbar" && tag == "androidx.appcompat.widget.Toolbar") "AppCompatToolbar" else simple
     }
 
     private class NodeBuilder(
