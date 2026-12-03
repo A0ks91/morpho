@@ -244,14 +244,14 @@ public class MorphoEngine(
         viewModel: Any? = null,
     ): Result<View> =
         try {
-            val compiled = compileWithData(inputStream)
+            val compiled = compileWithData(inputStream, cacheKey)
             val blueprint = compiled.blueprint
             val inflater =
                 com.morpho.core.inflate
                     .ViewInflator(container.context)
             val view = inflater.inflate(blueprint)
 
-            cacheKey?.let { blueprintCache.put(it, blueprint) }
+            cacheKey?.let { inflationService.cacheBlueprint(it, blueprint) }
 
             if (viewModel != null || compiled.bindings.isNotEmpty()) {
                 val binder = ViewDataBinder()
@@ -282,14 +282,20 @@ public class MorphoEngine(
             else -> null
         }
 
-    private fun compileWithData(inputStream: InputStream): CompiledLayout {
+    private fun compileWithData(
+        inputStream: InputStream,
+        patchKey: String? = null,
+    ): CompiledLayout {
         // Fresh parser per call: the data block lives on the parser instance,
         // so the shared engine parser races under parallel parses (full review F11).
         val p = MoshiStreamingParser()
         // Includes, ViewStubs and Fragments are expanded here too, so bindings reach nested includes.
         val node =
-            com.morpho.core.inflate.LayoutSources
-                .expand(p.parse(inputStream))
+            com.morpho.core.inflate.ViewPatches.apply(
+                patchKey,
+                com.morpho.core.inflate.LayoutSources
+                    .expand(p.parse(inputStream)),
+            )
         val dataVars = p.getDataBlock()?.variables ?: emptyMap()
         return compiler.compileWithBindings(node, dataVars)
     }

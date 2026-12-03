@@ -68,6 +68,8 @@ internal fun NativeSpec.animatesLayoutChanges(): Boolean =
  *
  * @param onAction called with the action name of a Button's onClick binding (state hoisting: the caller owns the handler).
  * @param lists list items keyed by list node id; defaults to [LocalMorphoLists]. Pass it to hoist the data explicitly.
+ * @param layoutName the layout's update identity: when a view patch is registered under this name in
+ * [com.morpho.core.inflate.ViewPatches] (by the hot-update client), its ops apply right after parsing.
  */
 @Composable
 public fun MorphoNative(
@@ -75,11 +77,17 @@ public fun MorphoNative(
     modifier: Modifier = Modifier,
     lists: Map<String, List<Map<String, Any?>>> = LocalMorphoLists.current,
     onAction: (String) -> Unit = {},
+    layoutName: String? = null,
 ) {
     val parser = LocalNativeLayoutParser.current
     val mapper = LocalNativeSpecMapper.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val spec = remember(json, parser, mapper, ctx) { mapper.map(NativeResources.resolve(ctx, parser.parse(json))) /* expects {"root":{...}} */ }
+    val generation = com.morpho.core.inflate.ViewPatches.generation
+    val spec =
+        remember(json, parser, mapper, ctx, layoutName, generation) {
+            // expects {"root":{...}}; a registered view patch transforms the tree before mapping.
+            mapper.map(NativeResources.resolve(ctx, com.morpho.core.inflate.ViewPatches.apply(layoutName, parser.parse(json))))
+        }
     MorphoNative(spec, modifier, lists, onAction)
 }
 

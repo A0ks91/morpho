@@ -37,17 +37,17 @@ import java.io.InputStream
     public fun load(name: String): LayoutNode? {
         val open = opener ?: return null
         try {
-            open("$name.mrph")?.use { return MorphoBinary.decode(it.readBytes()) }
+            open("$name.mrph")?.use { return ViewPatches.apply(name, MorphoBinary.decode(it.readBytes())) }
         } catch (e: Exception) {
             android.util.Log.w("Morpho", "Precompiled layout $name.mrph failed, using the text layout", e)
         }
         val bytes = open(name)?.use { it.readBytes() } ?: return null
         return try {
-            MoshiStreamingParser().parse(bytes.inputStream())
+            ViewPatches.apply(name, MoshiStreamingParser().parse(bytes.inputStream()))
         } catch (
             e: Exception,
         ) {
-            MorphoMlParser().parse(String(bytes, Charsets.UTF_8))
+            ViewPatches.apply(name, MorphoMlParser().parse(String(bytes, Charsets.UTF_8)))
         }
     }
 

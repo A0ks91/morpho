@@ -78,13 +78,23 @@ public class LayoutInflationService(
             try {
                 val compiled: com.morpho.core.parser.CompiledLayout =
                     if (cacheKey != null) {
+                        // A view patch registered for this key makes every cached or precompiled
+                        // blueprint stale: the patch exists only as tree ops, so the layout is
+                        // re-parsed and the ops applied (patches win over speed).
+                        val patched = com.morpho.core.inflate.ViewPatches.patch(cacheKey) != null
+                        val cached =
+                            synchronized(compiledCacheLock) {
+                                compiledCache[cacheKey]
+                                    ?.takeIf { it.generation == com.morpho.core.inflate.ViewPatches.generation }
+                                    ?.compiled
+                            }
                         (
-                            synchronized(compiledCacheLock) { compiledCache[cacheKey] }
-                                ?: GeneratedCodeHooks.precompiledLayout(cacheKey)
+                            cached
+                                ?: if (patched) null else GeneratedCodeHooks.precompiledLayout(cacheKey)
                         )?.also { closeQuietly(inputStream) }
                             ?: parseAndCacheCompiled(inputStream, cacheKey)
                     } else {
-                        parseFresh(inputStream)
+                        parseFresh(inputStream, null)
                     }
                 beforeShow?.invoke(context)
                 withContext(dispatchers.main) {
@@ -104,9 +114,16 @@ public class LayoutInflationService(
     // Bindings are part of the compiled layout, so both are cached together.
     // Synchronized: the service is a shared engine-level instance and async
     // inflates hit this map from background threads (full review F2).
+    // The generation snapshots ViewPatches.generation: registering a view patch bumps it
+    // and stale entries miss on read.
+    private class CachedCompiled(
+        val compiled: com.morpho.core.parser.CompiledLayout,
+        val generation: Int,
+    )
+
     private val compiledCache =
-        object : LinkedHashMap<String, com.morpho.core.parser.CompiledLayout>(32, 0.75f, true) {
-            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, com.morpho.core.parser.CompiledLayout>?): Boolean =
+        object : LinkedHashMap<String, CachedCompiled>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, CachedCompiled>?): Boolean =
                 size > 64
         }
     private val compiledCacheLock = Any()
@@ -115,9 +132,9 @@ public class LayoutInflationService(
         inputStream: InputStream,
         cacheKey: String,
     ): com.morpho.core.parser.CompiledLayout {
-        val compiled = parseFresh(inputStream)
-        blueprintCache.put(cacheKey, compiled.blueprint)
-        synchronized(compiledCacheLock) { compiledCache[cacheKey] = compiled }
+        val compiled = parseFresh(inputStream, cacheKey)
+        storeBlueprint(cacheKey, compiled.blueprint)
+        synchronized(compiledCacheLock) { compiledCache[cacheKey] = CachedCompiled(compiled, com.morpho.core.inflate.ViewPatches.generation) }
         return compiled
     }
 
@@ -128,22 +145,26 @@ public class LayoutInflationService(
      * lets the async path hand data-variable defaults to the compiler like
      * the sync path does.
      */
-    private fun parseFresh(inputStream: InputStream): com.morpho.core.parser.CompiledLayout {
+    private fun parseFresh(
+        inputStream: InputStream,
+        patchKey: String?,
+    ): com.morpho.core.parser.CompiledLayout {
         val bytes = inputStream.use { it.readBytes() }
         // The same text seen before is decoded from MRPH binary instead of parsed again. The cached
         // entry is the tree before includes are expanded, so an include is still resolved per load.
+        // View patches apply after expansion, keyed by the layout's cache key.
         val cached = LayoutBinaryCache.readEntry(bytes)
         val node: com.morpho.core.parser.LayoutNode
         val data: com.morpho.core.parser.MoshiStreamingParser.DataBlock?
         if (cached != null) {
-            node = LayoutSources.expand(cached.node)
+            node = com.morpho.core.inflate.ViewPatches.apply(patchKey, LayoutSources.expand(cached.node))
             data = cached.data
         } else {
             val p = MoshiStreamingParser()
             val parsed = p.parse(bytes.inputStream())
             data = p.getDataBlock()
             LayoutBinaryCache.write(bytes, parsed, data)
-            node = LayoutSources.expand(parsed)
+            node = com.morpho.core.inflate.ViewPatches.apply(patchKey, LayoutSources.expand(parsed))
         }
         return compiler.compileWithBindings(node, data?.variables ?: emptyMap())
     }
@@ -152,6 +173,12 @@ public class LayoutInflationService(
         inputStream: InputStream,
         cacheKey: String,
     ): ViewBlueprint = parseAndCacheCompiled(inputStream, cacheKey).blueprint
+
+    /** Stores a blueprint with the current view-patch generation stamped, like a parse would. */
+    public fun cacheBlueprint(
+        key: String,
+        blueprint: ViewBlueprint,
+    ): Unit = storeBlueprint(key, blueprint)
 
     /**
      * Synchronously inflates a layout on the calling thread.
@@ -216,11 +243,12 @@ public class LayoutInflationService(
         try {
             val blueprint: ViewBlueprint =
                 if (cacheKey != null) {
-                    (blueprintCache.get(cacheKey) ?: GeneratedCodeHooks.precompiledBlueprint(cacheKey))
+                    // A view patch on this key wins over every cache and the precompiled blueprint.
+                    (cachedBlueprint(cacheKey) ?: if (com.morpho.core.inflate.ViewPatches.patch(cacheKey) == null) GeneratedCodeHooks.precompiledBlueprint(cacheKey) else null)
                         ?.also { closeQuietly(inputStream) }
                         ?: parseAndCache(inputStream, cacheKey)
                 } else {
-                    parseFresh(inputStream).blueprint
+                    parseFresh(inputStream, null).blueprint
                 }
             InflationResult.success(show(container, blueprint))
         } catch (e: Exception) {
@@ -240,13 +268,15 @@ public class LayoutInflationService(
         scope.launch {
             try {
                 // Already cached or precompiled: no parse needed, but the stream is still ours to close.
-                if (blueprintCache.contains(cacheKey) || GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null) {
+                // A view patch on this key prefetches the patched layout instead.
+                val patched = com.morpho.core.inflate.ViewPatches.patch(cacheKey) != null
+                if (!patched && (cachedBlueprint(cacheKey) != null || GeneratedCodeHooks.precompiledBlueprint(cacheKey) != null)) {
                     closeQuietly(inputStream)
                     return@launch
                 }
-                parseFresh(inputStream)
+                parseFresh(inputStream, cacheKey)
                     .blueprint
-                    .let { blueprintCache.put(cacheKey, it) }
+                    .let { storeBlueprint(cacheKey, it) }
             } catch (e: Exception) {
                 Log.w(TAG, "Prefetch failed for key: $cacheKey", e)
             }
@@ -264,7 +294,8 @@ public class LayoutInflationService(
         for ((key, stream) in inputs) {
             scope.launch {
                 try {
-                    if (blueprintCache.contains(key)) {
+                    // Patched keys skip prefetch: the real inflate parses and applies the ops.
+                    if (com.morpho.core.inflate.ViewPatches.patch(key) != null || cachedBlueprint(key) != null) {
                         closeQuietly(stream)
                         return@launch
                     }
@@ -285,7 +316,7 @@ public class LayoutInflationService(
      */
     public fun parseBlueprint(inputStream: InputStream): Result<ViewBlueprint> =
         try {
-            Result.success(parseFresh(inputStream).blueprint)
+            Result.success(parseFresh(inputStream, null).blueprint)
         } catch (e: com.morpho.core.error.MorphoException) {
             Result.failure(e)
         } catch (e: Exception) {
@@ -298,14 +329,36 @@ public class LayoutInflationService(
     /**
      * Returns cached blueprint if available.
      */
-    public fun getCachedBlueprint(key: String): ViewBlueprint? = blueprintCache.get(key)
+    public fun getCachedBlueprint(key: String): ViewBlueprint? = cachedBlueprint(key)
 
     /**
      * Clears all caches.
      */
     public fun clearCache() {
         blueprintCache.clear()
-        synchronized(compiledCacheLock) { compiledCache.clear() }
+        synchronized(compiledCacheLock) {
+            compiledCache.clear()
+            cacheGenerations.clear()
+        }
+    }
+
+    // The generation a blueprintCache entry was stored under; a view patch change bumps
+    // ViewPatches.generation and the entry misses on its next read (kept under compiledCacheLock).
+    private val cacheGenerations = HashMap<String, Int>()
+
+    private fun cachedBlueprint(key: String): ViewBlueprint? {
+        val bp = blueprintCache.get(key) ?: return null
+        return synchronized(compiledCacheLock) {
+            bp.takeIf { cacheGenerations[key] == com.morpho.core.inflate.ViewPatches.generation }
+        }
+    }
+
+    private fun storeBlueprint(
+        key: String,
+        blueprint: ViewBlueprint,
+    ) {
+        blueprintCache.put(key, blueprint)
+        synchronized(compiledCacheLock) { cacheGenerations[key] = com.morpho.core.inflate.ViewPatches.generation }
     }
 
     private fun closeQuietly(stream: InputStream) {
