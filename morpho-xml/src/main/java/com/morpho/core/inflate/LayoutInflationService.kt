@@ -40,6 +40,13 @@ public class LayoutInflationService(
     private val scope: CoroutineScope = CoroutineScope(dispatchers.default),
 ) {
     /**
+     * Runs on the background thread after parsing and before the main-thread view creation. The engine
+     * uses it to finish its one-time setup (widget registration) there, so the main thread never waits
+     * for setup that a background warm-up is still doing.
+     */
+    @Volatile public var beforeShow: ((Context) -> Unit)? = null
+
+    /**
      * Asynchronously inflates a layout from an input stream.
      * Parsing runs off the main thread; [onComplete] / [onError] are invoked
      * on the main thread. The stream is always closed.
@@ -79,6 +86,7 @@ public class LayoutInflationService(
                     } else {
                         parseFresh(inputStream)
                     }
+                beforeShow?.invoke(context)
                 withContext(dispatchers.main) {
                     val view = show(container, compiled.blueprint)
                     onBound?.invoke(view, compiled, cacheKey)

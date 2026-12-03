@@ -54,44 +54,32 @@ import com.morpho.view.adapter.ViewPager2Adapter
 
         fun reg(
             name: String,
-            a: ViewAdapter<out View>,
-        ) = ViewFactoryRegistry.register(name, a)
-        reg("ConstraintLayout", ConstraintLayoutAdapter())
-        reg("CoordinatorLayout", CoordinatorLayoutAdapter())
-        reg("ViewPager2", ViewPager2Adapter())
-        reg("CardView", CardViewAdapter())
-        reg("Guideline", guidelineAdapter())
-        reg("Barrier", BarrierAdapter())
-        reg("FlexboxLayout", FlexboxLayoutAdapter())
-        reg("SwipeRefreshLayout", SwipeRefreshLayoutAdapter())
-        reg(
-            "DrawerLayout",
-            com.morpho.view.adapter
-                .DrawerLayoutAdapter(),
-        )
-        reg("Group", SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Group(c) })
-        reg(
-            "Flow",
-            SimpleViewAdapter { c: Context ->
+            a: () -> ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.registerLazy(name, a)
+        reg("ConstraintLayout") { ConstraintLayoutAdapter() }
+        reg("CoordinatorLayout") { CoordinatorLayoutAdapter() }
+        reg("ViewPager2") { ViewPager2Adapter() }
+        reg("CardView") { CardViewAdapter() }
+        reg("Guideline") { guidelineAdapter() }
+        reg("Barrier") { BarrierAdapter() }
+        reg("FlexboxLayout") { FlexboxLayoutAdapter() }
+        reg("SwipeRefreshLayout") { SwipeRefreshLayoutAdapter() }
+        reg("DrawerLayout") { com.morpho.view.adapter
+                .DrawerLayoutAdapter() }
+        reg("Group") { SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Group(c) } }
+        reg("Flow") { SimpleViewAdapter { c: Context ->
                 androidx.constraintlayout.helper.widget
                     .Flow(c)
-            },
-        )
-        reg(
-            "Layer",
-            SimpleViewAdapter { c: Context ->
+            } }
+        reg("Layer") { SimpleViewAdapter { c: Context ->
                 androidx.constraintlayout.helper.widget
                     .Layer(c)
-            },
-        )
-        reg("Placeholder", SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Placeholder(c) })
-        reg(
-            "MotionLayout",
-            sub({ c: Context ->
+            } }
+        reg("Placeholder") { SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Placeholder(c) } }
+        reg("MotionLayout") { sub({ c: Context ->
                 androidx.constraintlayout.motion.widget
                     .MotionLayout(c)
-            }, ConstraintLayoutAdapter()),
-        )
+            }, ConstraintLayoutAdapter()) }
         registerOptionalViews(::reg)
     }
 }

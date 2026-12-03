@@ -30,9 +30,10 @@ internal object Material114Widgets {
     }
 
     private fun registerAll() {
-        fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
-        val frame = FrameLayoutAdapter()
-        val linear = LinearLayoutAdapter()
+        fun reg(name: String, a: () -> ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.registerLazy(name, a)
+        val frame by lazy { FrameLayoutAdapter() }
+        val linear by lazy { LinearLayoutAdapter() }
         fun optional(block: () -> Unit) {
             try {
                 block()
@@ -40,20 +41,17 @@ internal object Material114Widgets {
                 android.util.Log.w("Morpho", "a Material widget is not in this Material version and was not registered", e)
             }
         }
-        optional { reg("LoadingIndicator", SimpleViewAdapter { c: Context -> LoadingIndicator(c) }) }
-        optional { reg("MaterialButtonGroup", ButtonGroupAdapter { c: Context -> MaterialButtonGroup(c) }) }
+        optional { reg("LoadingIndicator") { SimpleViewAdapter { c: Context -> LoadingIndicator(c) } } }
+        optional { reg("MaterialButtonGroup") { ButtonGroupAdapter { c: Context -> MaterialButtonGroup(c) } } }
         optional {
-            reg(
-                "MaterialSplitButton",
-                ButtonGroupAdapter { c: Context ->
+            reg("MaterialSplitButton") { ButtonGroupAdapter { c: Context ->
                     com.google.android.material.button
                         .MaterialSplitButton(c)
-                },
-            )
+                } }
         }
-        optional { reg("MaterialButtonToggleGroup", ButtonGroupAdapter { c: Context -> MaterialButtonToggleGroup(c) }) }
-        optional { reg("DockedToolbarLayout", sub({ c: Context -> DockedToolbarLayout(c) }, frame)) }
-        optional { reg("FloatingToolbarLayout", sub({ c: Context -> FloatingToolbarLayout(c) }, frame)) }
+        optional { reg("MaterialButtonToggleGroup") { ButtonGroupAdapter { c: Context -> MaterialButtonToggleGroup(c) } } }
+        optional { reg("DockedToolbarLayout") { sub({ c: Context -> DockedToolbarLayout(c) }, frame) } }
+        optional { reg("FloatingToolbarLayout") { sub({ c: Context -> FloatingToolbarLayout(c) }, frame) } }
     }
 }
 
@@ -68,9 +66,10 @@ internal object Material113Widgets {
     }
 
     private fun registerAll() {
-        fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
-        val frame = FrameLayoutAdapter()
-        val linear = LinearLayoutAdapter()
+        fun reg(name: String, a: () -> ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.registerLazy(name, a)
+        val frame by lazy { FrameLayoutAdapter() }
+        val linear by lazy { LinearLayoutAdapter() }
         fun optional(block: () -> Unit) {
             try {
                 block()
@@ -78,9 +77,9 @@ internal object Material113Widgets {
                 android.util.Log.w("Morpho", "a Material widget is not in this Material version and was not registered", e)
             }
         }
-        optional { reg("OverflowLinearLayout", sub({ c: Context -> OverflowLinearLayout(c) }, linear)) }
-        optional { reg("ListItemLayout", sub({ c: Context -> ListItemLayout(c) }, frame)) }
-        optional { reg("ListItemRevealLayout", SimpleViewAdapter { c: Context -> ListItemRevealLayout(c) }) }
-        optional { reg("ListItemCardView", sub({ c: Context -> ListItemCardView(c) }, MaterialCardViewAdapter())) }
+        optional { reg("OverflowLinearLayout") { sub({ c: Context -> OverflowLinearLayout(c) }, linear) } }
+        optional { reg("ListItemLayout") { sub({ c: Context -> ListItemLayout(c) }, frame) } }
+        optional { reg("ListItemRevealLayout") { SimpleViewAdapter { c: Context -> ListItemRevealLayout(c) } } }
+        optional { reg("ListItemCardView") { sub({ c: Context -> ListItemCardView(c) }, MaterialCardViewAdapter()) } }
     }
 }

@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.morpho.api.Morpho
 import com.morpho.core.inflate.LayoutBinaryCache
 import com.morpho.ui.theme.MorphoTheme
@@ -45,7 +47,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Morpho.initialize(this)
+        // One-time setup loads every widget adapter and costs hundreds of milliseconds: start it in the
+        // background so the first frame draws at once; the first inflate waits for it off the main thread.
+        Morpho.initializeAsync(this)
 
         setContent {
             MorphoTheme {
@@ -69,12 +73,11 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
     // launch, and the library's binary cache is installed so reopening skips text parsing.
     var saveLayouts by remember { mutableStateOf(prefs.getBoolean("saveLayouts", false)) }
     var pickedName by remember { mutableStateOf(prefs.getString("savedName", null)) }
-    var layoutBytes by remember {
-        mutableStateOf(if (saveLayouts && savedFile.exists()) savedFile.readBytes() else null)
-    }
+    // The saved layout is read off the main thread after the first frame, not during composition.
+    var layoutBytes by remember { mutableStateOf<ByteArray?>(null) }
     var status by remember {
         mutableStateOf(
-            if (layoutBytes != null) {
+            if (saveLayouts && pickedName != null && savedFile.exists()) {
                 "Restored saved layout: $pickedName"
             } else {
                 "Pick a .mml, .json, .mrph or .xml layout file"
@@ -82,8 +85,14 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
         )
     }
 
+    LaunchedEffect(Unit) {
+        if (saveLayouts && savedFile.exists()) {
+            layoutBytes = withContext(Dispatchers.IO) { savedFile.readBytes() }
+        }
+    }
+
     LaunchedEffect(saveLayouts) {
-        if (saveLayouts) LayoutBinaryCache.install(context)
+        if (saveLayouts) withContext(Dispatchers.IO) { LayoutBinaryCache.install(context) }
     }
 
     val container = remember { LinearLayout(context) }
@@ -94,7 +103,8 @@ fun LayoutDemo(modifier: Modifier = Modifier) {
         Morpho.inflateAsync(
             container = container,
             bytes = bytes,
-            cacheKey = "demo-picked",
+            // Keyed by the content: one fixed key made a second, different file show the first one again.
+            cacheKey = "demo-" + bytes.contentHashCode(),
             onError = { status = "Could not render $pickedName: ${it.message}" },
         )
     }

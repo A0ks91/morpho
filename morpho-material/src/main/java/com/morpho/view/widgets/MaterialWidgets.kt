@@ -99,8 +99,8 @@ import com.morpho.view.adapter.ViewAdapter
 
         fun reg(
             name: String,
-            a: ViewAdapter<out View>,
-        ) = ViewFactoryRegistry.register(name, a)
+            a: () -> ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.registerLazy(name, a)
         // Widgets that only exist in newer Material versions: a missing class skips that one type (logged), not the whole set.
         fun optional(block: () -> Unit) {
             try {
@@ -111,103 +111,70 @@ import com.morpho.view.adapter.ViewAdapter
         }
         Material114Widgets.register()
         Material113Widgets.register()
-        val editText = editTextAdapter()
-        val linear = LinearLayoutAdapter()
-        val frame = FrameLayoutAdapter()
-        reg("TabLayout", TabLayoutAdapter())
-        reg("Chip", ChipAdapter())
-        reg("ChipGroup", ChipGroupAdapter())
-        reg("MaterialButton", MaterialButtonAdapter())
-        reg("ExtendedFloatingActionButton", ExtendedFloatingActionButtonAdapter())
-        reg("BottomNavigationView", BottomNavigationViewAdapter())
-        reg("TextInputLayout", TextInputLayoutAdapter())
-        reg("TextInputEditText", editText)
-        reg("MaterialDivider", SimpleViewAdapter(::MaterialDivider))
-        reg("FloatingActionButton", SubclassAdapter(::FloatingActionButton, ImageViewAdapter()))
-        reg("MaterialCardView", SubclassAdapter(::MaterialCardView, MaterialCardViewAdapter()))
-        reg("MaterialToolbar", SubclassAdapter(::MaterialToolbar, ToolbarAdapter()))
-        reg("AppBarLayout", SubclassAdapter(::AppBarLayout, LinearLayoutAdapter()))
-        reg(
-            "Slider",
-            com.morpho.view.adapter
-                .SliderAdapter(),
-        )
-        reg(
-            "RangeSlider",
-            com.morpho.view.adapter
-                .RangeSliderAdapter(),
-        )
-        reg(
-            "Snackbar",
-            com.morpho.view.adapter
-                .SnackbarAdapter(),
-        )
-        reg(
-            "SideSheet",
-            com.morpho.view.adapter
-                .SideSheetAdapter(),
-        )
-        reg(
-            "BottomSheet",
-            com.morpho.view.adapter
-                .BottomSheetAdapter(),
-        )
-        reg(
-            "NavigationView",
-            com.morpho.view.adapter
-                .NavigationViewAdapter(),
-        )
-        reg(
-            "NavigationRailView",
-            com.morpho.view.adapter
-                .NavigationRailViewAdapter(),
-        )
-        reg("CollapsingToolbarLayout", SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()))
-        reg("BottomAppBar", SubclassAdapter(::BottomAppBar, ToolbarAdapter(), ConstructionOverlays::bottomAppBar))
-        reg("MaterialSwitch", SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()))
-        reg("LinearProgressIndicator", SubclassAdapter(::DelayedLinearProgress, ProgressBarAdapter()))
-        reg("CircularProgressIndicator", SubclassAdapter(::DelayedCircularProgress, ProgressBarAdapter()))
-        reg("MaterialTextView", TextWidgetAdapter { c: Context -> MaterialTextView(c) })
-        reg("MaterialCheckBox", TextWidgetAdapter { c: Context -> MaterialCheckBox(c) })
-        reg("MaterialRadioButton", TextWidgetAdapter { c: Context -> MaterialRadioButton(c) })
-        optional { reg("ShapeableImageView", sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter())) }
-        optional { reg("BottomSheetDragHandleView", sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter())) }
-        optional { reg("MaterialAutoCompleteTextView", sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter())) }
-        reg(
-            "SearchBar",
-            sub({ c: Context ->
+        val editText by lazy { editTextAdapter() }
+        val linear by lazy { LinearLayoutAdapter() }
+        val frame by lazy { FrameLayoutAdapter() }
+        reg("TabLayout") { TabLayoutAdapter() }
+        reg("Chip") { ChipAdapter() }
+        reg("ChipGroup") { ChipGroupAdapter() }
+        reg("MaterialButton") { MaterialButtonAdapter() }
+        reg("ExtendedFloatingActionButton") { ExtendedFloatingActionButtonAdapter() }
+        reg("BottomNavigationView") { BottomNavigationViewAdapter() }
+        reg("TextInputLayout") { TextInputLayoutAdapter() }
+        reg("TextInputEditText") { editText }
+        reg("MaterialDivider") { SimpleViewAdapter(::MaterialDivider) }
+        reg("FloatingActionButton") { SubclassAdapter(::FloatingActionButton, ImageViewAdapter()) }
+        reg("MaterialCardView") { SubclassAdapter(::MaterialCardView, MaterialCardViewAdapter()) }
+        reg("MaterialToolbar") { SubclassAdapter(::MaterialToolbar, ToolbarAdapter()) }
+        reg("AppBarLayout") { SubclassAdapter(::AppBarLayout, LinearLayoutAdapter()) }
+        reg("Slider") { com.morpho.view.adapter
+                .SliderAdapter() }
+        reg("RangeSlider") { com.morpho.view.adapter
+                .RangeSliderAdapter() }
+        reg("Snackbar") { com.morpho.view.adapter
+                .SnackbarAdapter() }
+        reg("SideSheet") { com.morpho.view.adapter
+                .SideSheetAdapter() }
+        reg("BottomSheet") { com.morpho.view.adapter
+                .BottomSheetAdapter() }
+        reg("NavigationView") { com.morpho.view.adapter
+                .NavigationViewAdapter() }
+        reg("NavigationRailView") { com.morpho.view.adapter
+                .NavigationRailViewAdapter() }
+        reg("CollapsingToolbarLayout") { SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()) }
+        reg("BottomAppBar") { SubclassAdapter(::BottomAppBar, ToolbarAdapter(), ConstructionOverlays::bottomAppBar) }
+        reg("MaterialSwitch") { SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()) }
+        reg("LinearProgressIndicator") { SubclassAdapter(::DelayedLinearProgress, ProgressBarAdapter()) }
+        reg("CircularProgressIndicator") { SubclassAdapter(::DelayedCircularProgress, ProgressBarAdapter()) }
+        reg("MaterialTextView") { TextWidgetAdapter { c: Context -> MaterialTextView(c) } }
+        reg("MaterialCheckBox") { TextWidgetAdapter { c: Context -> MaterialCheckBox(c) } }
+        reg("MaterialRadioButton") { TextWidgetAdapter { c: Context -> MaterialRadioButton(c) } }
+        optional { reg("ShapeableImageView") { sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter()) } }
+        optional { reg("BottomSheetDragHandleView") { sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter()) } }
+        optional { reg("MaterialAutoCompleteTextView") { sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()) } }
+        reg("SearchBar") { sub({ c: Context ->
                 com.google.android.material.search
                     .SearchBar(c)
-            }, ToolbarAdapter()),
-        )
-        reg(
-            "MaterialSearchView",
-            sub({ c: Context ->
+            }, ToolbarAdapter()) }
+        reg("MaterialSearchView") { sub({ c: Context ->
                 com.google.android.material.search
                     .SearchView(c)
-            }, FrameLayoutAdapter()),
-        )
-        reg(
-            "TabItem",
-            SimpleViewAdapter { c: Context ->
+            }, FrameLayoutAdapter()) }
+        reg("TabItem") { SimpleViewAdapter { c: Context ->
                 com.google.android.material.tabs
                     .TabItem(c)
-            },
-        )
-        optional { reg("CircularRevealLinearLayout", sub({ c: Context -> CircularRevealLinearLayout(c) }, linear)) }
-        optional { reg("MaskableFrameLayout", sub({ c: Context -> MaskableFrameLayout(c) }, frame)) }
-        optional { reg("CircularRevealFrameLayout", sub({ c: Context -> CircularRevealFrameLayout(c) }, frame)) }
-        optional { reg("CircularRevealGridLayout", sub({ c: Context -> CircularRevealGridLayout(c) }, GridLayoutAdapter())) }
-        reg("CircularRevealRelativeLayout", SimpleViewAdapter { c: Context -> CircularRevealRelativeLayout(c) })
-        optional { reg("CircularRevealCardView", sub({ c: Context -> CircularRevealCardView(c) }, MaterialCardViewAdapter())) }
-        optional { reg("CircularRevealCoordinatorLayout", sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter())) }
-        optional { reg("QuickContactBadge", sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter())) }
-        reg(
-            "CheckableImageButton",
-            sub({ c: Context ->
+            } }
+        optional { reg("CircularRevealLinearLayout") { sub({ c: Context -> CircularRevealLinearLayout(c) }, linear) } }
+        optional { reg("MaskableFrameLayout") { sub({ c: Context -> MaskableFrameLayout(c) }, frame) } }
+        optional { reg("CircularRevealFrameLayout") { sub({ c: Context -> CircularRevealFrameLayout(c) }, frame) } }
+        optional { reg("CircularRevealGridLayout") { sub({ c: Context -> CircularRevealGridLayout(c) }, GridLayoutAdapter()) } }
+        reg("CircularRevealRelativeLayout") { SimpleViewAdapter { c: Context -> CircularRevealRelativeLayout(c) } }
+        optional { reg("CircularRevealCardView") { sub({ c: Context -> CircularRevealCardView(c) }, MaterialCardViewAdapter()) } }
+        optional { reg("CircularRevealCoordinatorLayout") { sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()) } }
+        optional { reg("QuickContactBadge") { sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter()) } }
+        reg("CheckableImageButton") { sub({ c: Context ->
                 com.google.android.material.internal
                     .CheckableImageButton(c)
-            }, ImageViewAdapter()),
-        )
+            }, ImageViewAdapter()) }
     }
 }

@@ -38,6 +38,13 @@ public object Morpho {
     @JvmStatic public fun initialize(context: Context): Unit = engine.initialize(context)
 
     /**
+     * Starts the one-time setup on a background thread and returns at once, so the first frame is not
+     * held up by it. Async inflates wait for it on their own background thread; call [initialize] if
+     * you need the setup finished before a synchronous inflate.
+     */
+    @JvmStatic public fun initializeAsync(context: Context): Unit = engine.initializeAsync(context)
+
+    /**
      * Where `Include` and `ViewStub` layouts are read from, by name. Defaults to the app's assets
      * (name, then name.json, .mml, .xml). Return null for an unknown name.
      */

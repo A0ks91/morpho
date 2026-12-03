@@ -39,23 +39,24 @@ public object AppCompatInternalWidgets {
     }
 
     private fun registerAll() {
-        fun reg(name: String, a: ViewAdapter<out View>) = ViewFactoryRegistry.register(name, a)
-        val linear = LinearLayoutAdapter()
-        val frame = FrameLayoutAdapter()
-        reg("ButtonBarLayout", sub({ c: Context -> ButtonBarLayout(c, null) }, linear))
-        reg("FitWindowsLinearLayout", sub({ c: Context -> FitWindowsLinearLayout(c) }, linear))
-        reg("ContentFrameLayout", sub({ c: Context -> ContentFrameLayout(c) }, frame))
-        reg("FitWindowsFrameLayout", sub({ c: Context -> FitWindowsFrameLayout(c) }, frame))
+        fun reg(name: String, a: () -> ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.registerLazy(name, a)
+        val linear by lazy { LinearLayoutAdapter() }
+        val frame by lazy { FrameLayoutAdapter() }
+        reg("ButtonBarLayout") { sub({ c: Context -> ButtonBarLayout(c, null) }, linear) }
+        reg("FitWindowsLinearLayout") { sub({ c: Context -> FitWindowsLinearLayout(c) }, linear) }
+        reg("ContentFrameLayout") { sub({ c: Context -> ContentFrameLayout(c) }, frame) }
+        reg("FitWindowsFrameLayout") { sub({ c: Context -> FitWindowsFrameLayout(c) }, frame) }
         // Internal AppCompat views: they appear in inflated action bars and dialogs, so layouts may name them.
-        reg("ActionBarContainer", sub({ c: Context -> ActionBarContainer(c) }, frame))
-        reg("ActionBarContextView", SimpleViewAdapter { c: Context -> ActionBarContextView(c) })
-        reg("ActionBarOverlayLayout", SimpleViewAdapter { c: Context -> ActionBarOverlayLayout(c) })
-        reg("DialogTitle", TextWidgetAdapter { c: Context -> DialogTitle(c) })
-        reg("ListMenuItemView", sub({ c: Context -> ListMenuItemView(c, null) }, linear))
-        reg("ExpandedMenuView", sub({ c: Context -> ExpandedMenuView(c, null) }, ListViewAdapter()))
-        reg("ActionMenuItemView", TextWidgetAdapter { c: Context -> ActionMenuItemView(c) })
-        reg("ActivityChooserView", SimpleViewAdapter { c: Context -> ActivityChooserView(c) })
-        reg("AlertDialogLayout", sub({ c: Context -> AlertDialogLayout(c) }, LinearLayoutCompatAdapter()))
-        reg("ScrollingTabContainerView", sub({ c: Context -> ScrollingTabContainerView(c) }, HorizontalScrollViewAdapter()))
+        reg("ActionBarContainer") { sub({ c: Context -> ActionBarContainer(c) }, frame) }
+        reg("ActionBarContextView") { SimpleViewAdapter { c: Context -> ActionBarContextView(c) } }
+        reg("ActionBarOverlayLayout") { SimpleViewAdapter { c: Context -> ActionBarOverlayLayout(c) } }
+        reg("DialogTitle") { TextWidgetAdapter { c: Context -> DialogTitle(c) } }
+        reg("ListMenuItemView") { sub({ c: Context -> ListMenuItemView(c, null) }, linear) }
+        reg("ExpandedMenuView") { sub({ c: Context -> ExpandedMenuView(c, null) }, ListViewAdapter()) }
+        reg("ActionMenuItemView") { TextWidgetAdapter { c: Context -> ActionMenuItemView(c) } }
+        reg("ActivityChooserView") { SimpleViewAdapter { c: Context -> ActivityChooserView(c) } }
+        reg("AlertDialogLayout") { sub({ c: Context -> AlertDialogLayout(c) }, LinearLayoutCompatAdapter()) }
+        reg("ScrollingTabContainerView") { sub({ c: Context -> ScrollingTabContainerView(c) }, HorizontalScrollViewAdapter()) }
     }
 }

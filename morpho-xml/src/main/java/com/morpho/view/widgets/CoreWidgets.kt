@@ -40,83 +40,83 @@ import com.morpho.view.adapter.WebViewAdapter
 
         fun reg(
             name: String,
-            a: ViewAdapter<out View>,
-        ) = ViewFactoryRegistry.register(name, a)
-        val editText = editTextAdapter()
-        val linear = LinearLayoutAdapter()
-        val frame = FrameLayoutAdapter()
-        reg("TextView", TextViewAdapter())
-        reg("LinearLayout", LinearLayoutAdapter())
-        reg("ImageView", ImageViewAdapter())
-        reg("Button", ButtonAdapter())
-        reg("ScrollView", ScrollViewAdapter())
-        reg("RecyclerView", RecyclerViewAdapter())
-        reg("FrameLayout", FrameLayoutAdapter())
-        reg("ViewGroup", FrameLayoutAdapter())
-        reg("GridLayout", GridLayoutAdapter())
-        reg("HorizontalScrollView", HorizontalScrollViewAdapter())
-        reg("NestedScrollView", NestedScrollViewAdapter())
-        reg("ProgressBar", ProgressBarAdapter())
-        reg("ListView", ListViewAdapter())
-        reg("GridView", GridViewAdapter())
-        reg("RatingBar", RatingBarAdapter())
-        reg("WebView", WebViewAdapter())
-        reg("MorphoOptimizedViewGroup", MorphoOptimizedViewGroupAdapter())
-        reg("NumberPicker", NumberPickerAdapter())
-        reg("TimePicker", TimePickerAdapter())
-        reg("DatePicker", DatePickerAdapter())
-        reg("EditText", editText)
-        reg("CheckBox", checkBoxAdapter())
-        reg("RadioButton", radioButtonAdapter())
-        reg("RadioGroup", RadioGroupAdapter())
-        reg("ToggleButton", toggleButtonAdapter())
-        reg("SeekBar", SeekBarAdapter())
-        reg("ImageButton", ImageButtonAdapter())
-        reg("View", plainViewAdapter())
-        reg("Space", spaceAdapter())
-        reg("ComposeView", ComposeViewAdapter())
-        reg("Switch", TextWidgetAdapter(::Switch))
-        reg("TextClock", TextWidgetAdapter(::TextClock))
-        reg("Chronometer", TextWidgetAdapter(::Chronometer))
-        reg("Spinner", SimpleViewAdapter(::Spinner))
-        reg("ViewFlipper", SimpleViewAdapter(::ViewFlipper))
-        reg("CalendarView", CalendarViewAdapter())
-        reg("SearchView", SearchViewAdapter())
-        reg("AutoCompleteTextView", AutoCompleteAdapter())
-        reg("VideoView", VideoViewAdapter())
-        reg("CheckedTextView", TextWidgetAdapter { c: Context -> CheckedTextView(c) })
-        reg("MultiAutoCompleteTextView", sub({ c: Context -> MultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-        reg("RelativeLayout", RelativeLayoutAdapter())
+            a: () -> ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.registerLazy(name, a)
+        val editText by lazy { editTextAdapter() }
+        val linear by lazy { LinearLayoutAdapter() }
+        val frame by lazy { FrameLayoutAdapter() }
+        reg("TextView") { TextViewAdapter() }
+        reg("LinearLayout") { LinearLayoutAdapter() }
+        reg("ImageView") { ImageViewAdapter() }
+        reg("Button") { ButtonAdapter() }
+        reg("ScrollView") { ScrollViewAdapter() }
+        reg("RecyclerView") { RecyclerViewAdapter() }
+        reg("FrameLayout") { FrameLayoutAdapter() }
+        reg("ViewGroup") { FrameLayoutAdapter() }
+        reg("GridLayout") { GridLayoutAdapter() }
+        reg("HorizontalScrollView") { HorizontalScrollViewAdapter() }
+        reg("NestedScrollView") { NestedScrollViewAdapter() }
+        reg("ProgressBar") { ProgressBarAdapter() }
+        reg("ListView") { ListViewAdapter() }
+        reg("GridView") { GridViewAdapter() }
+        reg("RatingBar") { RatingBarAdapter() }
+        reg("WebView") { WebViewAdapter() }
+        reg("MorphoOptimizedViewGroup") { MorphoOptimizedViewGroupAdapter() }
+        reg("NumberPicker") { NumberPickerAdapter() }
+        reg("TimePicker") { TimePickerAdapter() }
+        reg("DatePicker") { DatePickerAdapter() }
+        reg("EditText") { editText }
+        reg("CheckBox") { checkBoxAdapter() }
+        reg("RadioButton") { radioButtonAdapter() }
+        reg("RadioGroup") { RadioGroupAdapter() }
+        reg("ToggleButton") { toggleButtonAdapter() }
+        reg("SeekBar") { SeekBarAdapter() }
+        reg("ImageButton") { ImageButtonAdapter() }
+        reg("View") { plainViewAdapter() }
+        reg("Space") { spaceAdapter() }
+        reg("ComposeView") { ComposeViewAdapter() }
+        reg("Switch") { TextWidgetAdapter(::Switch) }
+        reg("TextClock") { TextWidgetAdapter(::TextClock) }
+        reg("Chronometer") { TextWidgetAdapter(::Chronometer) }
+        reg("Spinner") { SimpleViewAdapter(::Spinner) }
+        reg("ViewFlipper") { SimpleViewAdapter(::ViewFlipper) }
+        reg("CalendarView") { CalendarViewAdapter() }
+        reg("SearchView") { SearchViewAdapter() }
+        reg("AutoCompleteTextView") { AutoCompleteAdapter() }
+        reg("VideoView") { VideoViewAdapter() }
+        reg("CheckedTextView") { TextWidgetAdapter { c: Context -> CheckedTextView(c) } }
+        reg("MultiAutoCompleteTextView") { sub({ c: Context -> MultiAutoCompleteTextView(c) }, AutoCompleteAdapter()) }
+        reg("RelativeLayout") { RelativeLayoutAdapter() }
         // A layout that names a Fragment gets an empty host; Morpho does not run a FragmentManager, so no fragment is attached.
-        reg("FragmentContainerView", sub({ c: Context -> androidx.fragment.app.FragmentContainerView(c) }, frame))
-        reg("GLSurfaceView", SimpleViewAdapter { c: Context -> android.opengl.GLSurfaceView(c) })
-        reg("GestureOverlayView", sub({ c: Context -> android.gesture.GestureOverlayView(c) }, frame))
+        reg("FragmentContainerView") { sub({ c: Context -> androidx.fragment.app.FragmentContainerView(c) }, frame) }
+        reg("GLSurfaceView") { SimpleViewAdapter { c: Context -> android.opengl.GLSurfaceView(c) } }
+        reg("GestureOverlayView") { sub({ c: Context -> android.gesture.GestureOverlayView(c) }, frame) }
         @Suppress("DEPRECATION") // platform widget deprecated in API 17, no replacement; still creatable
-        reg("TwoLineListItem", sub({ c: Context -> android.widget.TwoLineListItem(c) }, RelativeLayoutAdapter()))
+        reg("TwoLineListItem") { sub({ c: Context -> android.widget.TwoLineListItem(c) }, RelativeLayoutAdapter()) }
         @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
-        reg("DialerFilter", sub({ c: Context -> android.widget.DialerFilter(c) }, RelativeLayoutAdapter()))
-        reg("TableLayout", sub({ c: Context -> android.widget.TableLayout(c) }, linear))
-        reg("TableRow", sub({ c: Context -> android.widget.TableRow(c) }, linear))
+        reg("DialerFilter") { sub({ c: Context -> android.widget.DialerFilter(c) }, RelativeLayoutAdapter()) }
+        reg("TableLayout") { sub({ c: Context -> android.widget.TableLayout(c) }, linear) }
+        reg("TableRow") { sub({ c: Context -> android.widget.TableRow(c) }, linear) }
         @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
-        reg("TabWidget", sub({ c: Context -> android.widget.TabWidget(c) }, linear))
+        reg("TabWidget") { sub({ c: Context -> android.widget.TabWidget(c) }, linear) }
         @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
-        reg("ZoomControls", sub({ c: Context -> android.widget.ZoomControls(c) }, linear))
-        reg("ViewAnimator", sub({ c: Context -> android.widget.ViewAnimator(c) }, frame))
-        reg("ViewSwitcher", sub({ c: Context -> android.widget.ViewSwitcher(c) }, frame))
-        reg("TextSwitcher", sub({ c: Context -> android.widget.TextSwitcher(c) }, frame))
-        reg("ImageSwitcher", sub({ c: Context -> android.widget.ImageSwitcher(c) }, frame))
-        reg("AdapterViewFlipper", SimpleViewAdapter { c: Context -> android.widget.AdapterViewFlipper(c) })
-        reg("StackView", SimpleViewAdapter { c: Context -> android.widget.StackView(c) })
+        reg("ZoomControls") { sub({ c: Context -> android.widget.ZoomControls(c) }, linear) }
+        reg("ViewAnimator") { sub({ c: Context -> android.widget.ViewAnimator(c) }, frame) }
+        reg("ViewSwitcher") { sub({ c: Context -> android.widget.ViewSwitcher(c) }, frame) }
+        reg("TextSwitcher") { sub({ c: Context -> android.widget.TextSwitcher(c) }, frame) }
+        reg("ImageSwitcher") { sub({ c: Context -> android.widget.ImageSwitcher(c) }, frame) }
+        reg("AdapterViewFlipper") { SimpleViewAdapter { c: Context -> android.widget.AdapterViewFlipper(c) } }
+        reg("StackView") { SimpleViewAdapter { c: Context -> android.widget.StackView(c) } }
         @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
-        reg("ZoomButton", sub({ c: Context -> android.widget.ZoomButton(c) }, ImageViewAdapter()))
-        reg("ExpandableListView", sub({ c: Context -> android.widget.ExpandableListView(c) }, ListViewAdapter()))
-        reg("SurfaceView", SimpleViewAdapter { c: Context -> android.view.SurfaceView(c) })
-        reg("TextureView", SimpleViewAdapter { c: Context -> android.view.TextureView(c) })
-        reg("ViewStub", SimpleViewAdapter { c: Context -> android.view.ViewStub(c) })
-        reg("MediaController", sub({ c: Context -> android.widget.MediaController(c, false) }, frame))
+        reg("ZoomButton") { sub({ c: Context -> android.widget.ZoomButton(c) }, ImageViewAdapter()) }
+        reg("ExpandableListView") { sub({ c: Context -> android.widget.ExpandableListView(c) }, ListViewAdapter()) }
+        reg("SurfaceView") { SimpleViewAdapter { c: Context -> android.view.SurfaceView(c) } }
+        reg("TextureView") { SimpleViewAdapter { c: Context -> android.view.TextureView(c) } }
+        reg("ViewStub") { SimpleViewAdapter { c: Context -> android.view.ViewStub(c) } }
+        reg("MediaController") { sub({ c: Context -> android.widget.MediaController(c, false) }, frame) }
         @Suppress("DEPRECATION") // platform widget deprecated in API 30, no replacement; still creatable
-        reg("TabHost", sub({ c: Context -> android.widget.TabHost(c) }, frame))
+        reg("TabHost") { sub({ c: Context -> android.widget.TabHost(c) }, frame) }
         @Suppress("DEPRECATION") // platform widget deprecated in API 31, no replacement; still creatable
-        reg("AnalogClock", SimpleViewAdapter { c: Context -> android.widget.AnalogClock(c) })
+        reg("AnalogClock") { SimpleViewAdapter { c: Context -> android.widget.AnalogClock(c) } }
     }
 }

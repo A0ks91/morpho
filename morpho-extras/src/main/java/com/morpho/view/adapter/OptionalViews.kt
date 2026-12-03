@@ -16,16 +16,20 @@ private val OPTIONAL_VIEWS =
         "CircularProgressDrawableView" to "androidx.swiperefreshlayout.widget.CircularProgressDrawable",
     )
 
-@com.morpho.annot.MorphoInternalApi public fun registerOptionalViews(reg: (String, ViewAdapter<out View>) -> Unit) {
+/**
+ * Registers each optional type to be looked up on first use. A class the host app does not ship fails then with a
+ * NoClassDefFoundError, which the registry treats as "type not registered" and logs once, so nothing is loaded at startup.
+ */
+@com.morpho.annot.MorphoInternalApi public fun registerOptionalViews(reg: (String, () -> ViewAdapter<out View>) -> Unit) {
     for ((name, cls) in OPTIONAL_VIEWS) {
-        val ctor =
-            try {
-                Class.forName(cls).takeIf { View::class.java.isAssignableFrom(it) }?.getConstructor(Context::class.java)
-            } catch (e: ReflectiveOperationException) {
-                null
-            } catch (e: LinkageError) {
-                null
-            } ?: continue
-        reg(name, SimpleViewAdapter { c: Context -> ctor.newInstance(c) as View })
+        reg(name) {
+            val ctor =
+                try {
+                    Class.forName(cls).takeIf { View::class.java.isAssignableFrom(it) }?.getConstructor(Context::class.java)
+                } catch (e: ReflectiveOperationException) {
+                    null
+                } ?: throw NoClassDefFoundError(cls)
+            SimpleViewAdapter { c: Context -> ctor.newInstance(c) as View }
+        }
     }
 }

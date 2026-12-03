@@ -38,30 +38,30 @@ import com.morpho.view.adapter.ViewAdapter
 
         fun reg(
             name: String,
-            a: ViewAdapter<out View>,
-        ) = ViewFactoryRegistry.register(name, a)
+            a: () -> ViewAdapter<out View>,
+        ) = ViewFactoryRegistry.registerLazy(name, a)
         AppCompatInternalWidgets.register()
-        val editText = editTextAdapter()
-        val familyText = TextWidgetAdapter { c: Context -> AppCompatTextView(c) }
-        val linear = LinearLayoutAdapter()
-        val frame = FrameLayoutAdapter()
-        reg("Toolbar", ToolbarAdapter())
-        reg("SwitchCompat", SwitchCompatAdapter())
-        reg("AppCompatEditText", editText)
-        reg("AppCompatTextView", familyText)
-        reg("AppCompatCheckBox", TextWidgetAdapter { c: Context -> AppCompatCheckBox(c) })
-        reg("AppCompatRadioButton", TextWidgetAdapter { c: Context -> AppCompatRadioButton(c) })
-        reg("AppCompatToggleButton", TextWidgetAdapter { c: Context -> AppCompatToggleButton(c) })
-        reg("AppCompatCheckedTextView", TextWidgetAdapter { c: Context -> AppCompatCheckedTextView(c) })
-        reg("AppCompatButton", sub({ c: Context -> AppCompatButton(c) }, ButtonAdapter()))
-        reg("AppCompatImageView", sub({ c: Context -> AppCompatImageView(c) }, ImageViewAdapter()))
-        reg("AppCompatImageButton", sub({ c: Context -> AppCompatImageButton(c) }, ImageViewAdapter()))
-        reg("AppCompatSeekBar", sub({ c: Context -> AppCompatSeekBar(c) }, SeekBarAdapter()))
-        reg("AppCompatRatingBar", sub({ c: Context -> AppCompatRatingBar(c) }, RatingBarAdapter()))
-        reg("AppCompatSpinner", SimpleViewAdapter { c: Context -> AppCompatSpinner(c) })
-        reg("AppCompatAutoCompleteTextView", sub({ c: Context -> AppCompatAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-        reg("AppCompatMultiAutoCompleteTextView", sub({ c: Context -> AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()))
-        reg("ActionMenuView", SimpleViewAdapter { c: Context -> ActionMenuView(c) })
-        reg("LinearLayoutCompat", LinearLayoutCompatAdapter())
+        val editText by lazy { editTextAdapter() }
+        val familyText by lazy { TextWidgetAdapter { c: Context -> AppCompatTextView(c) } }
+        val linear by lazy { LinearLayoutAdapter() }
+        val frame by lazy { FrameLayoutAdapter() }
+        reg("Toolbar") { ToolbarAdapter() }
+        reg("SwitchCompat") { SwitchCompatAdapter() }
+        reg("AppCompatEditText") { editText }
+        reg("AppCompatTextView") { familyText }
+        reg("AppCompatCheckBox") { TextWidgetAdapter { c: Context -> AppCompatCheckBox(c) } }
+        reg("AppCompatRadioButton") { TextWidgetAdapter { c: Context -> AppCompatRadioButton(c) } }
+        reg("AppCompatToggleButton") { TextWidgetAdapter { c: Context -> AppCompatToggleButton(c) } }
+        reg("AppCompatCheckedTextView") { TextWidgetAdapter { c: Context -> AppCompatCheckedTextView(c) } }
+        reg("AppCompatButton") { sub({ c: Context -> AppCompatButton(c) }, ButtonAdapter()) }
+        reg("AppCompatImageView") { sub({ c: Context -> AppCompatImageView(c) }, ImageViewAdapter()) }
+        reg("AppCompatImageButton") { sub({ c: Context -> AppCompatImageButton(c) }, ImageViewAdapter()) }
+        reg("AppCompatSeekBar") { sub({ c: Context -> AppCompatSeekBar(c) }, SeekBarAdapter()) }
+        reg("AppCompatRatingBar") { sub({ c: Context -> AppCompatRatingBar(c) }, RatingBarAdapter()) }
+        reg("AppCompatSpinner") { SimpleViewAdapter { c: Context -> AppCompatSpinner(c) } }
+        reg("AppCompatAutoCompleteTextView") { sub({ c: Context -> AppCompatAutoCompleteTextView(c) }, AutoCompleteAdapter()) }
+        reg("AppCompatMultiAutoCompleteTextView") { sub({ c: Context -> AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()) }
+        reg("ActionMenuView") { SimpleViewAdapter { c: Context -> ActionMenuView(c) } }
+        reg("LinearLayoutCompat") { LinearLayoutCompatAdapter() }
     }
 }

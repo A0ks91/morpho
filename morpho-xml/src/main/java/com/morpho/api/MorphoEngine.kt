@@ -100,6 +100,7 @@ public class MorphoEngine(
             dispatchers = dispatchers,
             scope = scope,
         )
+        .also { service -> service.beforeShow = { ctx -> initialize(ctx) } }
 
     @Volatile private var isInitialized = false
 
@@ -114,6 +115,19 @@ public class MorphoEngine(
      * @param context Android context for resource access
      * @see BuiltinAdapters#registerAll
      * @see MorphoInitializer#initialize
+     */
+    public fun initializeAsync(context: Context) {
+        if (isInitialized || !warmUpStarted.compareAndSet(false, true)) return
+        val app = context.applicationContext
+        Thread({ initialize(app) }, "morpho-init").also { it.isDaemon = true }.start()
+    }
+
+    private val warmUpStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * One-time setup (widget adapters, hooks). It costs hundreds of milliseconds on a phone because it
+     * loads every adapter class, so call [initializeAsync] from `Application.onCreate` or the first
+     * `Activity.onCreate` and let the first async inflate finish it off the main thread.
      */
     public fun initialize(context: Context) {
         if (isInitialized) return
