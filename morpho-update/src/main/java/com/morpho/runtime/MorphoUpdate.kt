@@ -210,10 +210,13 @@ public object MorphoUpdate {
 
     /**
      * One `layoutPatches` entry of a manifest: view-level changes (set attributes, replace, remove)
-     * to the layout called [layout] (its cache key / LayoutSources name / document `"name"`). [opsJson]
-     * is the canonical form of the ops array that [sha256] and [signature] cover; [ops] is its parsed
-     * form. A [clear] entry is the server-side rollback: it carries no ops and retracts the layout's
-     * stored patch, so the layout renders as shipped again.
+     * to the layout called [layout] (its cache key / LayoutSources name / document `"name"`). The ops
+     * arrive one of two ways: inline as a JSON array ([opsJson] is its canonical form, which [sha256]
+     * and [signature] cover, and [ops] its parsed form), or as an MVP (Morpho view-patch binary)
+     * payload downloaded from [url], which [sha256] and [signature] cover byte for byte; a [url]
+     * entry's [ops] and [opsJson] stay empty until the payload is fetched and decoded. A [clear]
+     * entry is the server-side rollback: it carries no ops and retracts the layout's stored patch,
+     * so the layout renders as shipped again.
      * Data-only: no code loads, so this path is also safe for Play-distributed apps.
      */
     public class LayoutPatchEntry(
@@ -224,6 +227,8 @@ public object MorphoUpdate {
         public val signature: ByteArray?,
         /** True for a retraction entry (`"clear": true`): [ops] is empty and [sha256] unused. */
         public val clear: Boolean = false,
+        /** Where the MVP payload lives when the patch ships as binary instead of inline JSON ops. */
+        public val url: String? = null,
     )
 
     public class Manifest(
@@ -578,7 +583,7 @@ public object MorphoUpdate {
                 return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "layout patch ${badPatch.layout} has no valid signature")
             }
         }
-        val tamperedPatch = manifest.layoutPatches.firstOrNull { p -> !p.clear && sha256Hex(p.opsJson.toByteArray(Charsets.UTF_8)) != p.sha256.trim().lowercase() }
+        val tamperedPatch = manifest.layoutPatches.firstOrNull { p -> !p.clear && p.url == null && sha256Hex(p.opsJson.toByteArray(Charsets.UTF_8)) != p.sha256.trim().lowercase() }
         if (tamperedPatch != null) {
             return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "layout patch ${tamperedPatch.layout}: ops do not match their sha256")
         }
@@ -657,9 +662,33 @@ public object MorphoUpdate {
             }
         }
         // Layout patches apply only when the module phase is clean, same gate as the state save: a
-        // half-applied manifest must not leave new views on screen either. They take no network: the
-        // ops ride inside the manifest itself.
+        // half-applied manifest must not leave new views on screen either. Inline ops ride inside
+        // the manifest itself; MVP (binary) payloads are fetched here, their bytes checked against
+        // the declared sha256 and decoded, BEFORE the state save above would stick: a patch that
+        // cannot be fetched or verified fails the whole check, so the next one retries it.
         val lpReports = ArrayList<LayoutPatchReport>(manifest.layoutPatches.size)
+        val fetchedPatches = HashMap<String, Pair<List<com.morpho.core.patch.ViewOp>, ByteArray>>()
+        for (p in manifest.layoutPatches) {
+            if (p.clear || p.url == null) continue
+            try {
+                val bytes = download(app, cfg, p.url, "layout patch ${p.layout}")
+                totalBytes += bytes.size
+                if (!com.morpho.core.patch.ViewPatchBinary.isViewPatchBinary(bytes)) {
+                    throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch ${p.layout}: the payload is not an MVP binary", null, com.morpho.core.error.ErrorContext(source = "update download", attribute = "layoutPatches.url", expected = "MVP bytes", actual = p.url))
+                }
+                if (sha256Hex(bytes) != p.sha256.trim().lowercase()) {
+                    throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "layout patch ${p.layout}: the payload does not match its sha256", null, com.morpho.core.error.ErrorContext(source = "update download", attribute = "layoutPatches.sha256", expected = p.sha256, actual = sha256Hex(bytes)))
+                }
+                val (payloadLayout, decoded) = com.morpho.core.patch.ViewPatchBinary.decode(bytes)
+                if (payloadLayout != p.layout) {
+                    throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch ${p.layout}: the payload names a different layout", null, com.morpho.core.error.ErrorContext(source = "update download", attribute = "layoutPatches.layout", expected = p.layout, actual = payloadLayout))
+                }
+                fetchedPatches[p.layout] = decoded to bytes
+            } catch (e: Exception) {
+                failed = true
+                lpReports += LayoutPatchReport(p.layout, 0, 0, e.message ?: e.javaClass.simpleName)
+            }
+        }
         var patchesApplied = false
         if (!failed) {
             // Entries apply in manifest order, so one manifest can clear a layout and re-patch it.
@@ -670,9 +699,11 @@ public object MorphoUpdate {
                             clearLayoutPatch(app, p.layout)
                             lpReports += LayoutPatchReport(p.layout, 0, 0, null, cleared = true)
                         } else {
-                            com.morpho.core.inflate.ViewPatches.register(p.layout, p.ops)
-                            saveLayoutPatch(app, p)
-                            lpReports += LayoutPatchReport(p.layout, p.ops.size, p.ops.size, null)
+                            val fetched = if (p.url != null) fetchedPatches[p.layout] else null
+                            val ops = fetched?.first ?: p.ops
+                            com.morpho.core.inflate.ViewPatches.register(p.layout, ops)
+                            saveLayoutPatch(app, p, ops, fetched?.second)
+                            lpReports += LayoutPatchReport(p.layout, ops.size, ops.size, null)
                         }
                         true
                     } catch (e: Exception) {
@@ -709,9 +740,10 @@ public object MorphoUpdate {
     private fun layoutPatchFile(
         dir: File,
         layout: String,
+        ext: String = "mvp",
     ): File {
         if (unsafeLayoutName(layout)) throw IllegalArgumentException("unsafe layout name: $layout")
-        val f = File(dir, "$layout.json")
+        val f = File(dir, "$layout.$ext")
         check(f.canonicalFile.parentFile == dir.canonicalFile) { "layout patch file escapes its directory: $layout" }
         return f
     }
@@ -719,33 +751,39 @@ public object MorphoUpdate {
     private fun saveLayoutPatch(
         app: Context,
         entry: LayoutPatchEntry,
+        ops: List<com.morpho.core.patch.ViewOp>,
+        mvpPayload: ByteArray?,
     ) {
         val dir = layoutPatchDir(app)
         dir.mkdirs()
-        // The persisted envelope carries the integrity data with the ops (sha256, optional
-        // signature, and the device seal), so a restore can verify what it registers instead of
-        // trusting the file. Written atomically: a crash mid-write must never leave half a patch.
-        // The device seal binds the file to this install: without it a hand-edited file could just
-        // carry the sha256 of its own forged ops. When no seal key can be made the patch still
-        // applies for this session (it was already registered); it just is not persisted.
+        // The persisted file is one binary envelope (LayoutPatchStore): the patch's source bytes
+        // exactly as they arrived (canonical ops JSON or the MVP payload), the manifest sha256 of
+        // those bytes, the optional signature, and the device seal. Restore verifies all of it and
+        // never parses JSON for an MVP patch. Written atomically: a crash mid-write must never
+        // leave half a patch behind.
         val seal = LayoutPatchSeal.seal(app, entry.layout, entry.sha256)
         if (seal == null) {
             android.util.Log.w("Morpho", "No layout patch seal key available; patch for \"${entry.layout}\" applies until the next start but is not persisted")
             return
         }
-        val sb = StringBuilder(entry.opsJson.length + 240)
-        sb.append("{\"layout\":").append(JSONObject.quote(entry.layout))
-        sb.append(",\"sha256\":").append(JSONObject.quote(entry.sha256))
-        entry.signature?.let { sb.append(",\"signature\":").append(JSONObject.quote(android.util.Base64.encodeToString(it, android.util.Base64.NO_WRAP))) }
-        sb.append(",\"seal\":").append(JSONObject.quote(seal))
-        sb.append(",\"ops\":").append(entry.opsJson).append('}')
+        val bytes =
+            LayoutPatchStore.encode(
+                entry.layout,
+                entry.sha256,
+                entry.signature,
+                seal,
+                if (mvpPayload != null) LayoutPatchStore.FORMAT_MVP else LayoutPatchStore.FORMAT_JSON_OPS,
+                mvpPayload ?: entry.opsJson.toByteArray(Charsets.UTF_8),
+            )
         val target = layoutPatchFile(dir, entry.layout)
         val tmp = File(dir, "${entry.layout}.tmp")
-        tmp.writeText(sb.toString())
+        tmp.writeBytes(bytes)
         if (!tmp.renameTo(target)) {
             tmp.delete()
-            target.writeText(sb.toString())
+            target.writeBytes(bytes)
         }
+        // A previous version persisted JSON envelopes; keep one file per layout.
+        layoutPatchFile(dir, entry.layout, "json").delete()
     }
 
     /**
@@ -760,16 +798,23 @@ public object MorphoUpdate {
      * Returns how many layouts got their patch back.
      */
     public fun restoreLayoutPatches(app: Context): Int {
-        val files = layoutPatchDir(app).listFiles { f -> f.extension == "json" } ?: return 0
+        val files = layoutPatchDir(app).listFiles { f -> f.extension == "json" || f.extension == "mvp" } ?: return 0
         var restored = 0
         for (f in files.sortedBy { it.name }) {
             try {
-                val text = f.readText()
+                val head = f.readBytes()
+                if (LayoutPatchStore.isStoreEnvelope(head)) {
+                    if (restoreStoredPatch(app, f, LayoutPatchStore.decode(head))) restored++
+                    continue
+                }
+                val text = String(head, Charsets.UTF_8)
                 if (!text.trimStart().startsWith("{")) {
                     android.util.Log.w("Morpho", "Stored layout patch ${f.name} predates integrity data, dropping it; the next check re-applies it")
                     f.delete()
                     continue
                 }
+                // Legacy JSON envelope: kept readable so patches saved by the previous version
+                // survive the upgrade; new saves write the binary envelope.
                 val o = JSONObject(text)
                 val layout = o.getString("layout")
                 if (unsafeLayoutName(layout) || f.name != "$layout.json") {
@@ -809,6 +854,59 @@ public object MorphoUpdate {
         return restored
     }
 
+    /**
+     * Verifies one binary-envelope patch and registers it. The checks mirror the manifest checks:
+     * stored name must match the file, the source bytes must hash to the stored sha256, the device
+     * seal must verify, and the stored signature must verify when [Config.publicKey] is set.
+     * Returns true when the patch registered.
+     */
+    private fun restoreStoredPatch(
+        app: Context,
+        f: File,
+        stored: LayoutPatchStore.Stored,
+    ): Boolean {
+        val layout = stored.layout
+        if (unsafeLayoutName(layout) || f.name != "$layout.mvp") {
+            android.util.Log.w("Morpho", "Stored layout patch ${f.name} has an unsafe or mismatched layout name, dropping it")
+            f.delete()
+            return false
+        }
+        val sha = stored.sha256.trim().lowercase()
+        if (sha256Hex(stored.source) != sha) {
+            android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its sha256 check, dropping it")
+            f.delete()
+            return false
+        }
+        if (!LayoutPatchSeal.verify(app, layout, sha, stored.seal)) {
+            android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its device seal (edited, or sealed by another install), dropping it; the next check re-applies it")
+            f.delete()
+            return false
+        }
+        val key = config?.publicKey
+        if (key != null) {
+            if (stored.signature == null || !SignatureModuleVerifier(key, config?.signatureAlgorithm ?: "SHA256withRSA").verifyLayoutPatch(layout, sha, stored.signature)) {
+                android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails signature verification, dropping it")
+                f.delete()
+                return false
+            }
+        }
+        val ops =
+            when (stored.format) {
+                LayoutPatchStore.FORMAT_MVP -> {
+                    val (payloadLayout, decoded) = com.morpho.core.patch.ViewPatchBinary.decode(stored.source)
+                    if (payloadLayout != layout) {
+                        android.util.Log.w("Morpho", "Stored layout patch ${f.name} carries a payload for $payloadLayout, dropping it")
+                        f.delete()
+                        return false
+                    }
+                    decoded
+                }
+                else -> parseViewOps(layout, JSONArray(String(stored.source, Charsets.UTF_8)))
+            }
+        com.morpho.core.inflate.ViewPatches.register(layout, ops)
+        return true
+    }
+
     /** Drops the stored and registered patch for [layout]; the layout renders as shipped again. */
     public fun clearLayoutPatch(
         app: Context,
@@ -816,6 +914,7 @@ public object MorphoUpdate {
     ) {
         com.morpho.core.inflate.ViewPatches.unregister(layout)
         layoutPatchFile(layoutPatchDir(app), layout).delete()
+        layoutPatchFile(layoutPatchDir(app), layout, "json").delete()
     }
 
     private class ModuleDownload(
@@ -966,9 +1065,11 @@ public object MorphoUpdate {
     }
 
     /**
-     * Parses the optional top-level `"layoutPatches"` array. A patch entry needs `layout`, `ops` and
-     * `sha256` (the hash of the canonical ops JSON; recomputed and checked before anything applies);
-     * a clear entry (`"clear": true`) needs only `layout` and retracts the layout's stored patch.
+     * Parses the optional top-level `"layoutPatches"` array. A patch entry needs `layout` and
+     * `sha256`, plus the ops themselves either inline (`ops`, a JSON array; the hash covers its
+     * canonical form, recomputed and checked before anything applies) or by reference (`url`, an MVP
+     * binary payload; the hash covers the exact downloaded bytes, checked after the fetch). A clear
+     * entry (`"clear": true`) needs only `layout` and retracts the layout's stored patch.
      * `signature` is required only when [Config.publicKey] is set, exactly like module entries.
      */
     private fun parseLayoutPatches(o: JSONObject): List<LayoutPatchEntry> {
@@ -982,14 +1083,26 @@ public object MorphoUpdate {
             }
             val signature = e.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
             if (e.optBoolean("clear", false)) {
-                if (e.has("ops")) {
+                if (e.has("ops") || e.has("url")) {
                     throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch $layout is both a clear and a patch", null, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.clear", expected = "either clear: true or an ops array, not both"))
                 }
                 out += LayoutPatchEntry(layout = layout, ops = emptyList(), opsJson = "", sha256 = "", signature = signature, clear = true)
                 continue
             }
+            val url = e.optString("url").ifEmpty { null }
             val opsArr = e.optJSONArray("ops")
-                ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch $layout has no ops", null, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.ops", expected = "a JSON array of view operations"))
+            if (url != null && opsArr != null) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch $layout has both ops and a url", null, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.ops", expected = "either an ops array or an MVP payload url, not both"))
+            }
+            if (url != null) {
+                // Binary delivery: the sha256 (and signature) cover the MVP payload bytes, checked
+                // after download. The ops arrive when the payload is fetched and decoded.
+                out += LayoutPatchEntry(layout = layout, ops = emptyList(), opsJson = "", sha256 = e.getString("sha256"), signature = signature, url = url)
+                continue
+            }
+            if (opsArr == null) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch $layout has no ops", null, com.morpho.core.error.ErrorContext(source = "update manifest", attribute = "layoutPatches.ops", expected = "a JSON array of view operations, or a url to an MVP payload"))
+            }
             val canonical = canonicalJson(opsArr)
             val entry =
                 LayoutPatchEntry(

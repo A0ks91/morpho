@@ -58,6 +58,44 @@ class MorphoUpdateLayoutPatchTest {
 
     private fun canonicalOf(opsJson: String): String = MorphoUpdate.canonicalJson(org.json.JSONArray(opsJson))
 
+    private fun shaBytes(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    /** A manifest carrying one binary (MVP) layoutPatches entry, delivered by url. */
+    private fun binaryPatchManifest(
+        version: Long,
+        layout: String,
+        payload: ByteArray,
+        url: String,
+        signed: Boolean,
+        extraEntries: String = "",
+    ): String {
+        val hash = shaBytes(payload)
+        val sigLine =
+            if (signed) {
+                """, "signature": "${sign(SignatureModuleVerifier.signedLayoutPatchText(layout, hash))}""""
+            } else {
+                ""
+            }
+        return """{"version": $version, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "$layout", "url": "$url", "sha256": "$hash"$sigLine}$extraEntries]}"""
+    }
+
+    private fun updaterServing(
+        json: String,
+        payloads: Map<String, ByteArray>,
+        key: java.security.PublicKey? = null,
+    ) {
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                publicKey = key,
+                allowUnsigned = key == null,
+                manager = ModuleManager(same),
+                fetch = { url, _, _ -> if (url == "endpoint") json.toByteArray() else payloads[url] ?: throw java.io.IOException("no $url") },
+            ),
+        )
+    }
+
     private fun updater(
         json: String,
         key: java.security.PublicKey? = null,
@@ -133,7 +171,7 @@ class MorphoUpdateLayoutPatchTest {
     @Test fun patchPersistsAndRestoresAcrossProcesses() {
         updater(patchManifest(1, "home", setOps, signed = false))
         MorphoUpdate.checkNow(ctx)
-        assertTrue(ctx.filesDir.resolve("morpho-update/layout-patches/home.json").isFile)
+        assertTrue(ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp").isFile)
         // Simulate a cold start: the registry is in-memory only.
         com.morpho.core.inflate.ViewPatches.clear()
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
@@ -155,7 +193,7 @@ class MorphoUpdateLayoutPatchTest {
         MorphoUpdate.checkNow(ctx)
         MorphoUpdate.clearLayoutPatch(ctx, "home")
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
-        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.json").exists())
+        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp").exists())
     }
 
     @Test fun patchedLayoutRendersChangedThroughTheXmlPath() {
@@ -199,7 +237,7 @@ class MorphoUpdateLayoutPatchTest {
         val lp = r.layoutPatches.single()
         assertTrue(lp.cleared)
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
-        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.json").exists())
+        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp").exists())
     }
 
     @Test fun clearEntryWithoutAStoredPatchIsHarmless() {
@@ -281,21 +319,35 @@ class MorphoUpdateLayoutPatchTest {
         assertEquals("keep me", sentinel.readText())
     }
 
-    @Test fun persistedPatchCarriesIntegrityData() {
+    @Test fun persistedPatchIsABinaryEnvelopeWithTheIntegrityData() {
         updater(patchManifest(1, "home", setOps, signed = false))
         MorphoUpdate.checkNow(ctx)
-        val stored = org.json.JSONObject(ctx.filesDir.resolve("morpho-update/layout-patches/home.json").readText())
-        assertEquals("home", stored.getString("layout"))
-        assertEquals(64, stored.getString("sha256").length)
-        assertEquals(64, stored.getString("seal").length)
-        assertTrue(stored.getJSONArray("ops").length() == 1)
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp")
+        assertTrue(f.exists())
+        val bytes = f.readBytes()
+        // "MVP" 0x02 store envelope; the layout name, the sha256 and the seal all inside. The
+        // JSON-sourced ops ride as the source bytes, so "Patched" is still in there.
+        assertEquals('M'.code.toByte(), bytes[0])
+        assertEquals('V'.code.toByte(), bytes[1])
+        assertEquals('P'.code.toByte(), bytes[2])
+        assertEquals(2.toByte(), bytes[3])
+        val text = String(bytes, Charsets.UTF_8)
+        assertTrue(text.contains("home"))
+        assertTrue(text.contains(sha(canonicalOf(setOps))))
+        assertTrue(text.contains("Patched"))
+        // One file per layout: no legacy JSON sibling.
+        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.json").exists())
     }
 
     @Test fun tamperedPersistedPatchIsDroppedAtRestore() {
         updater(patchManifest(1, "home", setOps, signed = false))
         MorphoUpdate.checkNow(ctx)
-        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.json")
-        f.writeText(f.readText().replace("Patched", "Hacked!"))
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp")
+        val b = f.readBytes()
+        val i = String(b, Charsets.UTF_8).indexOf("Patched")
+        check(i >= 0) { "the source ops must be inside the envelope" }
+        "Hacked!".toByteArray().copyInto(b, i)
+        f.writeBytes(b)
         com.morpho.core.inflate.ViewPatches.clear()
         assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
@@ -318,12 +370,12 @@ class MorphoUpdateLayoutPatchTest {
         com.morpho.core.inflate.ViewPatches.clear()
         assertEquals(1, MorphoUpdate.restoreLayoutPatches(ctx))
         assertNotNull(com.morpho.core.inflate.ViewPatches.patch("home"))
-        // Tamper: a forged ops list under the real layout name fails the hash, and a forged
-        // signature fails verification; either way the patch is dropped.
-        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.json")
-        val o = org.json.JSONObject(f.readText())
-        o.put("ops", org.json.JSONArray("""[{"op":"remove","target":"id:title"}]"""))
-        f.writeText(o.toString())
+        // Tamper: flipping the last byte (inside the stored source) fails its sha256, so the
+        // patch is dropped even though the layout name, seal and signature are all in place.
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp")
+        val b = f.readBytes()
+        b[b.size - 1] = (b[b.size - 1].toInt() xor 0xFF).toByte()
+        f.writeBytes(b)
         com.morpho.core.inflate.ViewPatches.clear()
         assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
@@ -356,13 +408,16 @@ class MorphoUpdateLayoutPatchTest {
     @Test fun aTamperedSealIsDroppedAtRestore() {
         updater(patchManifest(1, "home", setOps, signed = false))
         MorphoUpdate.checkNow(ctx)
-        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.json")
-        val o = org.json.JSONObject(f.readText())
-        val seal = o.getString("seal")
-        assertEquals(64, seal.length)
-        // Flip the seal's first hex digit; the layout, ops and sha256 stay valid.
-        o.put("seal", (if (seal[0] == '0') '1' else '0') + seal.substring(1))
-        f.writeText(o.toString())
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp")
+        val b = f.readBytes()
+        // The seal is the last 64-char hex run in the envelope (layout, sha256, [sig], seal, ...):
+        // flip its first digit; the layout, source and sha256 stay valid.
+        val text = String(b, Charsets.UTF_8)
+        val runs = Regex("[0-9a-f]{64}").findAll(text).toList()
+        assertTrue("sha256 and seal must both be in the envelope", runs.size >= 2)
+        val sealRun = runs.last()
+        b[sealRun.range.first] = (if (sealRun.value[0] == '0') '1' else '0').code.toByte()
+        f.writeBytes(b)
         com.morpho.core.inflate.ViewPatches.clear()
         assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
@@ -380,7 +435,7 @@ class MorphoUpdateLayoutPatchTest {
         com.morpho.core.inflate.ViewPatches.clear()
         assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
-        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.json").exists())
+        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp").exists())
     }
 
     @Test fun aPreviousIntegrityEnvelopeWithoutASealIsDropped() {
@@ -393,5 +448,87 @@ class MorphoUpdateLayoutPatchTest {
         assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
         assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
         assertTrue(!dir.resolve("home.json").exists())
+    }
+
+
+    private val mvpOps = listOf(
+        com.morpho.core.patch.ViewOp.Set("id:title", attrs = mapOf("text" to "BinaryPatched", "size" to 3)),
+        com.morpho.core.patch.ViewOp.Remove("id:legacy"),
+    )
+
+    @Test fun aBinaryPatchFromAUrlAppliesAndPersists() {
+        val payload = com.morpho.core.patch.ViewPatchBinary.encode("home", mvpOps)
+        updaterServing(binaryPatchManifest(1, "home", payload, "https://updates.example/home.mvp", signed = false), mapOf("https://updates.example/home.mvp" to payload))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        assertEquals(2, r.layoutPatches.single().applied)
+        val ops = com.morpho.core.inflate.ViewPatches.patch("home")!!
+        assertEquals("BinaryPatched", (ops[0] as com.morpho.core.patch.ViewOp.Set).attrs["text"])
+        // Persisted in the binary form: no JSON parse needed at the next start.
+        val f = ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp")
+        assertTrue(f.exists())
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(1, MorphoUpdate.restoreLayoutPatches(ctx))
+        val restored = com.morpho.core.inflate.ViewPatches.patch("home")!!
+        assertEquals("BinaryPatched", (restored[0] as com.morpho.core.patch.ViewOp.Set).attrs["text"])
+    }
+
+    @Test fun aBinaryPayloadWithTheWrongHashFailsTheWholeCheck() {
+        val payload = com.morpho.core.patch.ViewPatchBinary.encode("home", mvpOps)
+        // Manifest declares the hash of different bytes: the download must be refused and the
+        // check must fail (not silently skip), so the next check retries.
+        val manifest = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "home", "url": "https://updates.example/home.mvp", "sha256": "${"0".repeat(64)}"}]}"""
+        updaterServing(manifest, mapOf("https://updates.example/home.mvp" to payload))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.MODULE_FAILED, r.status)
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertTrue(!ctx.filesDir.resolve("morpho-update/layout-patches/home.mvp").exists())
+    }
+
+    @Test fun aNonBinaryPayloadIsRefused() {
+        val notMvp = "[{\"op\":\"remove\",\"target\":\"id:title\"}]".toByteArray()
+        val manifest = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "home", "url": "https://updates.example/home.mvp", "sha256": "${shaBytes(notMvp)}"}]}"""
+        updaterServing(manifest, mapOf("https://updates.example/home.mvp" to notMvp))
+        assertEquals(MorphoUpdate.Status.MODULE_FAILED, MorphoUpdate.checkNow(ctx).status)
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+    }
+
+    @Test fun aPayloadNamingADifferentLayoutIsRefused() {
+        val payload = com.morpho.core.patch.ViewPatchBinary.encode("someone-else", mvpOps)
+        updaterServing(binaryPatchManifest(1, "home", payload, "https://updates.example/home.mvp", signed = false), mapOf("https://updates.example/home.mvp" to payload))
+        assertEquals(MorphoUpdate.Status.MODULE_FAILED, MorphoUpdate.checkNow(ctx).status)
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertNull(com.morpho.core.inflate.ViewPatches.patch("someone-else"))
+    }
+
+    @Test fun aSignedBinaryPatchAppliesUnderItsKey() {
+        val payload = com.morpho.core.patch.ViewPatchBinary.encode("home", mvpOps)
+        updaterServing(binaryPatchManifest(1, "home", payload, "https://updates.example/home.mvp", signed = true), mapOf("https://updates.example/home.mvp" to payload), key = pair.public)
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        assertNotNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(1, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertNotNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+    }
+
+    @Test fun inlineJsonOpsAndABinaryPatchApplySideBySide() {
+        val payload = com.morpho.core.patch.ViewPatchBinary.encode("screen2", mvpOps)
+        val canonical = canonicalOf(setOps)
+        val manifest = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "home", "ops": $setOps, "sha256": "${sha(canonical)}"}, {"layout": "screen2", "url": "https://updates.example/s2.mvp", "sha256": "${shaBytes(payload)}"}]}"""
+        updaterServing(manifest, mapOf("https://updates.example/s2.mvp" to payload))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.APPLIED, r.status)
+        assertEquals(2, r.layoutPatches.size)
+        assertNotNull(com.morpho.core.inflate.ViewPatches.patch("home"))
+        assertNotNull(com.morpho.core.inflate.ViewPatches.patch("screen2"))
+        com.morpho.core.inflate.ViewPatches.clear()
+        assertEquals(2, MorphoUpdate.restoreLayoutPatches(ctx))
+    }
+
+    @Test fun aPatchEntryWithBothOpsAndAUrlIsRefusedAtParse() {
+        val canonical = canonicalOf(setOps)
+        val manifest = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "home", "ops": $setOps, "url": "https://updates.example/x.mvp", "sha256": "${sha(canonical)}"}]}"""
+        updater(manifest)
+        assertEquals(MorphoUpdate.Status.CHECK_FAILED, MorphoUpdate.checkNow(ctx).status)
     }
 }

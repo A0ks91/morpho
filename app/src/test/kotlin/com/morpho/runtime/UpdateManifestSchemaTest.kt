@@ -48,7 +48,7 @@ class UpdateManifestSchemaTest {
     @Test fun layoutPatchFieldsMatchTheParser() {
         val defs = schema.getJSONObject("definitions")
         val patch = defs.getJSONObject("layoutPatch")
-        assertEquals(setOf("layout", "ops", "sha256", "signature", "clear"), keys(patch.getJSONObject("properties")))
+        assertEquals(setOf("layout", "ops", "sha256", "signature", "clear", "url"), keys(patch.getJSONObject("properties")))
         assertEquals(listOf("layout"), patch.getJSONArray("required").let { r -> (0 until r.length()).map { r.getString(it) } })
         val op = defs.getJSONObject("viewOp")
         assertEquals(setOf("op", "target", "attrs", "layoutParams", "view"), keys(op.getJSONObject("properties")))

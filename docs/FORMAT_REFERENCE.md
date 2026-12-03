@@ -170,6 +170,24 @@ Accessibility: `contentDescription`, `nextFocusDown`, `nextFocusUp`, `nextFocusL
 }
 ```
 
+## 4b. MVP (view-patch binary)
+
+`ViewPatchBinary` is the binary container for hot-update view patches (the `layoutPatches` ops): what a manifest delivers by `url`, what gets persisted, and what restore decodes — no JSON parsing on the device. The JSON ops form stays accepted everywhere; this is the fast path.
+
+```
+"MVP" version(1 byte, currently 1)
+layout name: varint byte length, UTF-8 bytes
+op count:    varint
+per op:      kind byte (0 set, 1 remove, 2 replace), target string, then:
+  set:       attrs map, layoutParams map  -- count, then (key string, typed value) each
+  replace:   varint byte length, MRPH bytes of the view node
+  remove:    nothing
+typed value: tag byte (0 null, 1 int, 2 long, 3 double, 4 false, 5 true, 6 string,
+             7 map, 8 list), then the value; maps and lists nest
+```
+
+Integers are LEB128 varints (zigzag for signed values); a double is 8 fixed bytes. There is no string table: payloads are a handful of ops, so one forward pass writes and reads them. `ViewPatchBinary.encode(layout, ops)` is the build-side writer, `decode` the reader; bad magic, a wrong version, truncation or trailing bytes are rejected.
+
 ## 5. MRPH binary
 
 ```

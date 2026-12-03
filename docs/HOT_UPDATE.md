@@ -88,6 +88,19 @@ MorphoUpdate.checkAsync(context) { report ->
 
 A manifest can also carry `layoutPatches`: view-level edits to layouts the app already ships, no new layout file and no code involved (Play-safe). Each entry names a layout by its update identity and a list of ops. A layout's update identity is the first of these that has a registered patch: the cache key you inflate with, its LayoutSources/include name, or the layout document's own name. Every format can carry one: the JSON document's top-level `"name"` (`{"name": "home", "root": {...}}`), the MorphoML `@name home` directive at the top of the file, or a `morpho:name="home"` attribute on the root element of an imported Android-XML layout (`http://schemas.android.com/apk/morpho`). A self-named layout is patched however it is inflated, cache key or not, in XML views and in Compose:
 
+The ops can also arrive as an MVP (Morpho view-patch binary) payload instead of inline JSON: put `url` on the entry (instead of `ops`) and the device downloads `ViewPatchBinary` bytes. `sha256` then hashes the exact payload bytes, `signature` is unchanged (it covers `<layout>:<sha256>` either way), and a payload naming a different layout is refused. Build-side, `ViewPatchBinary.encode(layout, ops)` writes the payload; it is ~40% smaller than the canonical JSON and several times faster to write and to read (measured in `docs/BENCHMARKS.md`). Inline `ops` keeps working unchanged; the two forms can sit side by side in one manifest:
+
+```json
+"layoutPatches": [{
+  "layout": "home",
+  "url": "https://updates.example/home.mvp",
+  "sha256": "<sha256 of the .mvp payload bytes>",
+  "signature": "<base64>"
+}]
+```
+
+A patch whose payload cannot be fetched, fails its hash, or names another layout fails the whole check, so the next check retries it. The same MVP bytes are what gets persisted, so an app start decodes binary straight into ops with no JSON parsing.
+
 ```json
 "layoutPatches": [{
   "layout": "home",
@@ -112,7 +125,7 @@ A manifest can also carry `layoutPatches`: view-level edits to layouts the app a
 - `sha256` covers the canonical ops JSON: object keys sorted, array order kept, no whitespace (`MorphoUpdate.canonicalJson` is the exact rule, public for your build tooling). It is always checked, signed or not. `signature` is required when `Config.publicKey` is set and covers `morpho-update-layoutpatch:v1:<layout>:<sha256>` (`SignatureModuleVerifier.signedLayoutPatchText`).
 - Applied patches persist: `MorphoUpdate.restoreLayoutPatches(context)` re-registers them at app start (call it in `Application.onCreate` next to `configure`), and a newer manifest's patch for the same layout replaces the old one. `MorphoUpdate.clearLayoutPatch(context, layout)` removes one. Results come back per layout in `UpdateReport.layoutPatches`.
 - A layout name that could escape the patch directory (empty, over 200 characters, or containing `/`, `\` or `..`) is refused: a manifest entry using one fails the whole check (`CHECK_FAILED`), and `clearLayoutPatch` throws instead of deleting anything.
-- Persisted patches are verified again at restore, never trusted from disk. Each stored file carries its layout name, canonical ops, `sha256`, a device `seal` and (when the app verifies) `signature`; at startup the name must match the file, the ops are re-canonicalized and their hash checked, the seal must verify, and the signature is verified when `Config.publicKey` is set. Anything that fails — a tampered file, an old-format file from before the full integrity data existed, a name that does not match — is dropped and logged, and the layout renders as shipped.
+- Persisted patches are verified again at restore, never trusted from disk. Each stored file is one binary envelope (`LayoutPatchStore`, `"MVP" 0x02`) carrying the layout name, the patch's source bytes exactly as they arrived (canonical ops JSON or the MVP payload), the manifest `sha256` of those bytes, a device `seal` and (when the app verifies) `signature`; at startup the name must match the file, the ops are re-canonicalized and their hash checked, the seal must verify, and the signature is verified when `Config.publicKey` is set. Anything that fails — a tampered file, an old-format file from before the full integrity data existed, a name that does not match — is dropped and logged, and the layout renders as shipped.
 - The `seal` is an HMAC-SHA256 over `morpho-update-layout-patch-seal:v1:<layout>:<sha256>` under a key bound to the device and install (an AndroidKeyStore key when the device offers one, otherwise a random key in the app's private files). It is what catches a hand-edited patch when the app does not verify signatures: a sha256 alone proves nothing there, because whoever edits the file can recompute it, while the seal key never leaves the device. A patch sealed by another install (backup transport, hand-placed files) fails the seal and is re-fetched by the next check.
 - Server-side rollback: an entry with `"clear": true` (and no `ops`) retracts the layout's stored patch, so the layout renders as shipped again — the view-patch counterpart of `"retract"` for modules. A clear carries no `sha256`; its signature covers `morpho-update-layoutpatch-clear:v1:<layout>` (`SignatureModuleVerifier.signedLayoutPatchClearText`), a different signed text from a patch, so a patch signature can never be replayed as a retraction. Entries apply in manifest order, so one manifest can clear a layout and re-patch it. The report's `LayoutPatchReport.cleared` marks them.
 - MRPH note: a self-named layout encodes as binary version 4 (older runtimes reject it cleanly); layouts without a `name` keep versions 2 and 3, so nothing already shipped changes.
