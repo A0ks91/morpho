@@ -14,7 +14,13 @@ import com.morpho.core.render.Attr
             table?.let { return it }
             val t =
                 AttrTable.build(
-                    Attr.PROGRESS to AttrRow { v, bp -> (v as ProgressBar).progress = bp.getIntAttr(Attr.PROGRESS) },
+                    // Progress clamps to max, so the row applies max first, the same way
+                    // SECONDARY_PROGRESS below does; firing order must not matter.
+                    Attr.PROGRESS to AttrRow { v, bp ->
+                        val pb = v as ProgressBar
+                        pb.max = bp.getIntAttr(Attr.PROGRESS_MAX, pb.max)
+                        pb.progress = bp.getIntAttr(Attr.PROGRESS)
+                    },
                     Attr.PROGRESS_MAX to AttrRow { v, bp -> (v as ProgressBar).max = bp.getIntAttr(Attr.PROGRESS_MAX) },
                     Attr.PROGRESS_TINT to AttrRow { v, bp -> bp.colorStateList(Attr.PROGRESS_TINT)?.let { (v as ProgressBar).progressTintList = it } },
                     Attr.INDETERMINATE_TINT to AttrRow { v, bp -> bp.colorStateList(Attr.INDETERMINATE_TINT)?.let { (v as ProgressBar).indeterminateTintList = it } },

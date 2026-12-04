@@ -34,7 +34,7 @@ import com.morpho.core.render.Attr
             Attr.MAX_LINES to AttrRow { v, bp ->
                 val view = tv(v)
                 applyInputType(view, bp)
-                bp.intOrNull(Attr.MAX_LINES)?.let { view.maxLines = it }
+                applyLines(view, bp)
             },
             Attr.SINGLE_LINE to AttrRow { v, bp ->
                 val view = tv(v)
@@ -69,8 +69,8 @@ import com.morpho.core.render.Attr
                 bp.string(Attr.IME_OPTIONS)?.let { applyImeOptions(tv(v), it) }
             },
             Attr.ELLIPSIZE to AttrRow { v, bp -> bp.string(Attr.ELLIPSIZE)?.let { applyEllipsize(tv(v), it) } },
-            Attr.MIN_LINES to AttrRow { v, bp -> bp.intOrNull(Attr.MIN_LINES)?.let { tv(v).minLines = it } },
-            Attr.LINES to AttrRow { v, bp -> bp.intOrNull(Attr.LINES)?.let { tv(v).setLines(it) } },
+            Attr.MIN_LINES to AttrRow { v, bp -> applyLines(tv(v), bp) },
+            Attr.LINES to AttrRow { v, bp -> applyLines(tv(v), bp) },
             Attr.AUTO_LINK to AttrRow { v, bp -> bp.string(Attr.AUTO_LINK)?.let { applyAutoLink(tv(v), it) } },
             Attr.TEXT_IS_SELECTABLE to AttrRow { v, bp -> bp.flag(Attr.TEXT_IS_SELECTABLE)?.let { tv(v).setTextIsSelectable(it) } },
             Attr.LINE_HEIGHT to AttrRow { v, bp ->
@@ -129,6 +129,21 @@ import com.morpho.core.render.Attr
         // An unknown name or no value leaves the field alone rather than clearing it to TYPE_NULL.
         val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.intOrNull(Attr.INPUT_TYPE) ?: return
         view.inputType = type
+    }
+
+    /**
+     * `lines` is a shorthand for both bounds, and the specific bound wins: setLines after maxLines
+     * would clobber it. All three attrs compute here, so their firing order does not matter.
+     */
+    private fun applyLines(
+        view: TextView,
+        bp: ViewBlueprint,
+    ) {
+        val lines = bp.intOrNull(Attr.LINES)
+        val min = bp.intOrNull(Attr.MIN_LINES) ?: lines
+        val max = bp.intOrNull(Attr.MAX_LINES) ?: lines
+        if (min != null) view.minLines = min
+        if (max != null) view.maxLines = max
     }
 
     private fun applyLineSpacing(

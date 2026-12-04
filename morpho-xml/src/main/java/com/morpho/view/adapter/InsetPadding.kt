@@ -16,12 +16,34 @@ import androidx.core.view.WindowInsetsCompat
     private const val TAG = 0x7A0B1C41
 
     private class State(
-        val start: Int,
-        val top: Int,
-        val end: Int,
-        val bottom: Int,
+        var start: Int,
+        var top: Int,
+        var end: Int,
+        var bottom: Int,
         var flags: Int,
     )
+
+    /**
+     * Records new layout padding as the base the insets are added on top of, and reapplies the
+     * insets. Returns true when insets are active on [view], in which case the caller must not
+     * write padding itself: the inset pass sets base + insets.
+     */
+    public fun rebase(
+        view: View,
+        start: Int,
+        top: Int,
+        end: Int,
+        bottom: Int,
+    ): Boolean {
+        val st = view.getTag(TAG) as? State ?: return false
+        if (st.start == start && st.top == top && st.end == end && st.bottom == bottom) return true
+        st.start = start
+        st.top = top
+        st.end = end
+        st.bottom = bottom
+        ViewCompat.requestApplyInsets(view)
+        return true
+    }
 
     public fun set(
         view: View,

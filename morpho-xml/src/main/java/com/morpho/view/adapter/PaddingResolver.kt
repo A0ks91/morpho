@@ -62,12 +62,17 @@ import com.morpho.core.render.Attr
             // through the relative setter instead of being pinned to left/right.
             val s = if (start != UNSET) start else resolvedLeft
             val e = if (end != UNSET) end else resolvedRight
+            // With system-inset padding active the view's padding is base + insets; update the base
+            // there and let the inset pass rewrite the padding, instead of clobbering the insets.
+            if (InsetPadding.rebase(view, s, t, e, b)) return true
             if (s == view.paddingStart && t == view.paddingTop && e == view.paddingEnd && b == view.paddingBottom) return false
             view.setPaddingRelative(s, t, e, b)
             return true
         }
         val l = resolvedLeft
         val r = resolvedRight
+        val rtl = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        if (InsetPadding.rebase(view, if (rtl) r else l, t, if (rtl) l else r, b)) return true
         if (l == view.paddingLeft && t == view.paddingTop && r == view.paddingRight && b == view.paddingBottom) return false
         view.setPadding(l, t, r, b)
         return true

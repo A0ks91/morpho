@@ -21,6 +21,23 @@ import org.robolectric.RuntimeEnvironment
 class AttrTableApplyTest {
     private val ctx = RuntimeEnvironment.getApplication()
 
+    /** Records setter order; Robolectric's ProgressBar drops the values themselves. */
+    private class RecordingBar(
+        ctx: android.content.Context,
+    ) : android.widget.ProgressBar(ctx) {
+        val calls = ArrayList<String>()
+
+        override fun setMax(max: Int) {
+            calls.add("max=" + max)
+            super.setMax(max)
+        }
+
+        override fun setProgress(progress: Int) {
+            calls.add("progress=" + progress)
+            super.setProgress(progress)
+        }
+    }
+
     private fun node(): ViewBlueprint =
         BlueprintCompiler().compile(
             LayoutNode(
@@ -43,6 +60,67 @@ class AttrTableApplyTest {
         // Every distinct attribute key fired once, no key fired twice, none was skipped.
         assertEquals(bp.attrKeys().distinct().size, calls.size)
         assertTrue(calls.values.all { it == 1 })
+    }
+
+    @Test
+    fun `progress above the default max is not clamped`() {
+        // Progress clamps to max, so the progress row must apply max first regardless of row order.
+        val bp =
+            BlueprintCompiler().compile(
+                LayoutNode(
+                    type = "ProgressBar",
+                    id = "p",
+                    attributes = mapOf("progressMax" to 200, "progress" to 150),
+                ),
+            )
+        // Robolectric's ProgressBar does not store progress, so the order the row calls the
+        // setters in is what the test can observe: max must land before progress, whichever row fires.
+        val bar = RecordingBar(ctx)
+        ProgressBarAdapter().applyAttributes(bar, bp)
+        val maxCall = bar.calls.indexOf("max=200")
+        val progressCall = bar.calls.indexOf("progress=150")
+        assertTrue(maxCall >= 0 && progressCall >= 0)
+        assertTrue(maxCall < progressCall)
+    }
+
+    @Test
+    fun `lines and its bounds apply as one group`() {
+        // lines=3, maxLines=1, minLines=2 must end at min=2 max=1 regardless of row order:
+        // setLines after maxLines would clobber it back to 3.
+        val bp =
+            BlueprintCompiler().compile(
+                LayoutNode(
+                    type = "TextView",
+                    id = "t2",
+                    attributes = mapOf("maxLines" to 1, "minLines" to 2, "lines" to 3),
+                ),
+            )
+        val view = android.widget.TextView(ctx)
+        TextViewAdapter().applyAttributes(view, bp)
+        assertEquals(2, view.minLines)
+        assertEquals(1, view.maxLines)
+
+        val linesOnly =
+            BlueprintCompiler().compile(
+                LayoutNode(
+                    type = "TextView",
+                    id = "t3",
+                    attributes = mapOf("lines" to 3),
+                ),
+            )
+        val v2 = android.widget.TextView(ctx)
+        TextViewAdapter().applyAttributes(v2, linesOnly)
+        assertEquals(3, v2.minLines)
+        assertEquals(3, v2.maxLines)
+    }
+
+    @Test
+    fun `gradient angle is not misread after an invalid color`() {
+        // A color literal that fails to parse must not shift the angle off the end of the list.
+        assertEquals(null, ShapeApplier.parseGradient("linear(#fff, bogus, #000, 45)"))
+        val ok = ShapeApplier.parseGradient("linear(#FF0000, #00FF00, 90)")
+        assertEquals(2, ok?.first?.size)
+        assertEquals(90f, ok?.second)
     }
 
     @Test

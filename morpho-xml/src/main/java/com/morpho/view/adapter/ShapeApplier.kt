@@ -86,10 +86,13 @@ import com.morpho.core.render.ResourceResolver
         val t = s.trim()
         if (!t.startsWith("linear(") || !t.endsWith(")")) return null
         val parts = t.substring(7, t.length - 1).split(',').map { it.trim() }
-        val colors = parts.mapNotNull { ResourceResolver.resolveColorLiteral(it) }
+        // The angle is the last entry when it is a number; counting parsed colors to locate it
+        // misreads the angle whenever a color literal fails to parse.
+        val angle = parts.lastOrNull()?.toFloatOrNull()
+        val colorParts = if (angle != null) parts.dropLast(1) else parts
+        val colors = colorParts.map { ResourceResolver.resolveColorLiteral(it) ?: return null }
         if (colors.size < 2) return null
-        val angle = parts.drop(colors.size).firstOrNull()?.toFloatOrNull() ?: 0f
-        return colors.toIntArray() to angle
+        return colors.toIntArray() to (angle ?: 0f)
     }
 
     public fun orientationFor(angle: Float): GradientDrawable.Orientation {
