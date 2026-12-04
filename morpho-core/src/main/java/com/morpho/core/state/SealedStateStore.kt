@@ -97,6 +97,42 @@ public class SealedStateStore(
         }
     }
 
+    /**
+     * Drops the newest good generation for [name]: its payload and seal are deleted and the index
+     * is pointed back at the previous good generation, which becomes what a restart would pick up.
+     * Returns that generation's number, or -1 when there was nothing left to fall back to, in which
+     * case everything saved for [name] is forgotten.
+     */
+    public fun rollback(name: String): Int {
+        val newest = newestGoodGeneration(name)
+        if (newest <= 0) return -1
+        payload(name, newest).delete()
+        sealOf(name, newest).delete()
+        var previous = newest - 1
+        while (previous > 0) {
+            val file = payload(name, previous)
+            val seal = readSeal(name, previous)
+            if (file.isFile && seal != null && runCatching { seal == sha256(file.readBytes()) }.getOrDefault(false)) break
+            previous--
+        }
+        if (previous <= 0) {
+            clear(name)
+            return -1
+        }
+        return try {
+            val d = dir(name)
+            val indexTmp = File(d, "index.tmp")
+            indexTmp.writeText(previous.toString())
+            if (!indexTmp.renameTo(indexFile(name))) {
+                indexTmp.delete()
+                return -1
+            }
+            previous
+        } catch (e: Exception) {
+            -1
+        }
+    }
+
     /** Thrown when an apply failed and the previous generation was restored in its place. */
     public class RollbackAppliedException(
         public val name: String,

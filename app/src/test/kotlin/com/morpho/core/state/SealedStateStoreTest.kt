@@ -125,4 +125,52 @@ class SealedStateStoreTest {
         assertTrue(s.generations("missing").isEmpty())
         assertFalse(s.verify("missing"))
     }
+
+    @Test
+    fun `rollback drops the newest good generation and points back at the previous one`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        s.save("screen", "two".toByteArray())
+        assertEquals(1, s.rollback("screen"))
+        assertEquals("one", String(s.lastGood("screen")!!))
+        assertEquals(1, s.newestGeneration("screen"))
+        // The dropped generation is really gone, not just unreferenced.
+        assertFalse(File(root, "screen/gen-2.bin").exists())
+    }
+
+    @Test
+    fun `rollback with nothing to fall back to forgets everything`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        assertEquals(-1, s.rollback("screen"))
+        assertNull(s.lastGood("screen"))
+        assertFalse(File(root, "screen").exists())
+    }
+
+    @Test
+    fun `rollback skips a corrupted generation on its way back`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        s.save("screen", "two".toByteArray())
+        s.save("screen", "three".toByteArray())
+        File(root, "screen/gen-2.bin").writeBytes("bad!".toByteArray())
+        assertEquals(1, s.rollback("screen"))
+        assertEquals("one", String(s.lastGood("screen")!!))
+    }
+
+    @Test
+    fun `a save after a rollback reuses the dropped generation number`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        s.save("screen", "two".toByteArray())
+        s.rollback("screen")
+        assertEquals(2, s.save("screen", "new".toByteArray()))
+        assertEquals("new", String(s.lastGood("screen")!!))
+    }
+
+    @Test
+    fun `rollback on an unknown name reports nothing fell back`() {
+        val s = store()
+        assertEquals(-1, s.rollback("missing"))
+    }
 }
