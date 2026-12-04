@@ -757,8 +757,16 @@ private const val MAX_NESTING = 32
     /** Hard cap so a hostile/buggy layout stream cannot grow this table without bound. */
     private const val MAX_ENTRIES = 4096
 
+    private val EMPTY = emptyArray<String>()
     private val list = ArrayList<String>()
     private val index = HashMap<String, Int>()
+
+    /**
+     * A published copy of [list]. Reading a literal happens on every evaluation, so it must not take the lock that
+     * interning takes; interning is rare (once per distinct literal) and copies the table when it does.
+     */
+    @Volatile
+    private var snapshot: Array<String> = EMPTY
 
     @Synchronized
     public fun intern(value: String): Int =
@@ -770,15 +778,20 @@ private const val MAX_NESTING = 32
                 )
             }
             list.add(value)
+            snapshot = list.toTypedArray()
             list.size - 1
         }
 
-    @Synchronized
-    public fun get(id: Int): String = list.getOrElse(id) { "" }
+    public fun get(id: Int): String {
+        val table = snapshot
+        return if (id >= 0 && id < table.size) table[id] else ""
+    }
 
     @Synchronized
     @com.morpho.annot.MorphoInternalApi public fun resetForTests() {
         list.clear()
         index.clear()
+        snapshot = EMPTY
     }
+
 }

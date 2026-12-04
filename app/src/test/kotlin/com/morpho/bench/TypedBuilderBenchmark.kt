@@ -2,6 +2,7 @@ package com.morpho.bench
 
 import android.util.SparseArray
 import androidx.core.util.size
+import com.morpho.core.bind.ExpressionStrings
 import com.morpho.core.parser.TypedAttributeArray
 import com.morpho.core.render.Attr
 import org.junit.Assume.assumeTrue
@@ -111,6 +112,16 @@ class TypedBuilderBenchmark {
             intK.toIntArray(), intV.toIntArray(), floatK.toIntArray(), floatV.toFloatArray(),
             stringK.toIntArray(), stringV.toTypedArray(), boolK.toIntArray(), boolV.toBooleanArray(),
         )
+    }
+
+    @Test
+    fun stringLiteralRead() {
+        assumeTrue(System.getenv("MORPHO_BENCH") == "1")
+        val id = ExpressionStrings.intern("hello")
+        val lock = Any()
+        val unlocked = measure { repeat(1000) { ExpressionStrings.get(id) } }
+        val locked = measure { repeat(1000) { synchronized(lock) { ExpressionStrings.get(id) } } }
+        println("MORPHO_STR_GET us per 1000 reads: unlocked=$unlocked withLock=$locked")
     }
 
     @Test
