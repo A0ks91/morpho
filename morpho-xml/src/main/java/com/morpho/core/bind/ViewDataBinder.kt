@@ -43,6 +43,16 @@ import java.util.concurrent.ConcurrentHashMap
 public class ViewDataBinder {
     private val binder = ViewDataBinderImpl()
 
+    /**
+     * The screen this binder belongs to, set when the engine stores it. Used to remember the last
+     * value a binding applied, so a restored screen can show it on its first frame.
+     */
+    internal var screenKey: String?
+        get() = binder.screenKey
+        set(value) {
+            binder.screenKey = value
+        }
+
     public fun bindViewModel(vm: Any): Unit = binder.bindViewModel(vm)
 
     /** Stops listening to the view model. Call when the binder is dropped, so the model does not keep it alive. */
@@ -372,11 +382,20 @@ private class ViewDataBinderImpl : PropertyObserver {
         if (value != null) scope.set(attrId, value)
     }
 
+    /**
+     * The screen this binder belongs to, set when the engine stores it. Used to remember the last
+     * value a binding applied, so a restored screen can show it on its first frame.
+     */
+    internal var screenKey: String? = null
+
     private fun applyToView(
         view: View,
         attrId: Int,
         value: Any?,
     ) {
+        // Remember what the binding actually put on the view. Hierarchy state covers what a widget
+        // keeps for itself; a TextView keeps nothing, so this is what a restore has to replay.
+        screenKey?.let { com.morpho.api.MorphoBindingValues.record(it, attrId, value) }
         when (attrId) {
             Attr.TEXT ->
                 (view as? TextView)?.let { tv ->

@@ -205,7 +205,10 @@ public class MorphoEngine(
                 compiled.dataVariables.forEach { (varName, varType) -> binder.setVariable(varName, defaultFor(varType)) }
                 if (viewModel != null) binder.bindViewModel(viewModel)
                 bindEachDeclaredView(view, compiled, binder)
-                key?.let { k -> synchronized(bindersLock) { binders[k] = binder } }
+                key?.let { k ->
+                    binder.screenKey = k
+                    synchronized(bindersLock) { binders[k] = binder }
+                }
             }
         }
     }
