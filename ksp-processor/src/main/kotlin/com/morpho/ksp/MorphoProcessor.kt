@@ -124,6 +124,7 @@ class MorphoProcessor(
         // custom registration for the same name would never be looked up.
         customAttrNames.removeAll(builtins.keys)
         val attrIds = loadAttrIds()
+        MorphoCodegen.customAttrConsts = MorphoCodegen.attrConstNames(attrIds)
         val deps = Dependencies(
             aggregating = true,
             *originatingFiles.distinct().toTypedArray()

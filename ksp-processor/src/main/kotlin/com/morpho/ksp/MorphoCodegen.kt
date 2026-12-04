@@ -67,8 +67,17 @@ object MorphoCodegen {
      */
     fun attrRef(name: String, customAttrNames: Set<String>, builtins: Map<String, String> = emptyMap()): String =
         builtins[name]?.let { "Attr.$it" }
+            ?: customAttrConsts[name]?.let { "MorphoAttrIds.$it" }
             ?: if (name in customAttrNames) "Attr.registerCustomAttr(${stringLiteral(name)})"
             else "Attr.${toConstName(name)}"
+
+    /**
+     * Const names for the attributes in the committed catalog, installed by the processor before
+     * it generates anything. A name found here is emitted as its compile-time id, so generated
+     * code holds an int literal and never resolves a name at runtime.
+     */
+    @Volatile
+    internal var customAttrConsts: Map<String, String> = emptyMap()
 
     /** Escapes a string as a valid Kotlin string literal (quotes, slashes, $, controls). */
     fun stringLiteral(s: String): String = buildString(s.length + 2) {

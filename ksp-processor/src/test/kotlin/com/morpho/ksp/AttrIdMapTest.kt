@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Test
 
 /**
@@ -100,5 +101,29 @@ class AttrIdMapTest {
         // The runtime table is seeded from these ids at init, so parsing and generated code agree.
         assertTrue(source.contains("public fun register()"))
         assertTrue(source.contains("Attr.seedCustomAttr(name, id)"))
+    }
+
+    @After
+    fun resetConsts() {
+        MorphoCodegen.customAttrConsts = emptyMap()
+    }
+
+    @Test
+    fun generatedCodeRefersToTheConstInsteadOfResolvingAName() {
+        MorphoCodegen.customAttrConsts = mapOf("cardColor" to "CARDCOLOR")
+        val setter =
+            MorphoCodegen.compiledSettersSource(
+                listOf(MorphoCodegen.DirectSetterInfo("cardColor", "com.example.Card", false, "cardColor", "Int")),
+                setOf("cardColor"),
+            )
+        assertTrue(setter.contains("MorphoAttrIds.CARDCOLOR"))
+        assertFalse(setter.contains("registerCustomAttr"))
+        val layout =
+            MorphoCodegen.precompiledBlueprintsSource(
+                mapOf("l" to MorphoCodegen.LayoutNode("TextView", "t", mapOf("cardColor" to "#fff"), null, null, null)),
+                setOf("cardColor"),
+            )
+        assertTrue(layout.contains("MorphoAttrIds.CARDCOLOR"))
+        assertFalse(layout.contains("registerCustomAttr"))
     }
 }
