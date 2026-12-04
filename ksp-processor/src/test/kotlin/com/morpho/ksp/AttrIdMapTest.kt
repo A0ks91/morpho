@@ -151,4 +151,21 @@ class AttrIdMapTest {
         assertTrue(source.contains("put(2, \"RecyclerView\")"))
         assertTrue(source.contains("intArrayOf(1, 2)"))
     }
+
+    @Test
+    fun catalogIdTracksNamesAndIdsButNotOrderOfIteration() {
+        val a = MorphoCodegen.catalogId(linkedMapOf("tint" to 2048, "glow" to 2049))
+        val b = MorphoCodegen.catalogId(linkedMapOf("tint" to 2048, "glow" to 2049))
+        assertEquals(a, b)
+        assertFalse(a == MorphoCodegen.catalogId(linkedMapOf("tint" to 2048, "glow" to 2050)))
+        assertFalse(a == MorphoCodegen.catalogId(linkedMapOf("tint" to 2048)))
+        assertFalse(a == MorphoCodegen.catalogId(linkedMapOf("tint" to 2048, "shine" to 2049)))
+    }
+
+    @Test
+    fun generatedCatalogsCarryTheirFingerprint() {
+        val ids = linkedMapOf("tint" to 2048)
+        assertTrue(MorphoCodegen.attrIdsSource(ids).contains("CATALOG_ID: Int = ${MorphoCodegen.catalogId(ids)}"))
+        assertTrue(MorphoCodegen.viewTypeIdsSource(linkedMapOf("TextView" to 1)).contains("CATALOG_ID: Int = ${MorphoCodegen.catalogId(linkedMapOf("TextView" to 1))}"))
+    }
 }

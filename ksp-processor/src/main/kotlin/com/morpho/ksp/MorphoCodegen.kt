@@ -132,6 +132,24 @@ object MorphoCodegen {
     // ── CompiledAttributeSetters ────────────────────────────────────────────
 
     /**
+     * A stable fingerprint of a catalog: FNV-1a 32 over each name and its id in assignment order.
+     * Two builds with the same catalog produce the same value; a catalog that gained or renumbered
+     * anything produces a different one. The binary format carries this so a payload built against
+     * one catalog can be rejected by a reader holding another, instead of resolving an id to the
+     * wrong name.
+     */
+    fun catalogId(ids: Map<String, Int>): Int {
+        var hash = -0x7ee3623b // 2166136261 as a signed Int
+        for ((name, id) in ids) {
+            for (b in (name + "\t" + id + "\n").toByteArray(Charsets.UTF_8)) {
+                hash = hash xor (b.toInt() and 0xFF)
+                hash *= 16777619
+            }
+        }
+        return hash
+    }
+
+    /**
      * Compile-time ids for developer-declared custom attributes, read from the committed catalog.
      * Each name becomes a const, so call sites hold an int literal and nothing is allocated or
      * looked up at runtime. An id here is permanent: the catalog only ever appends.
@@ -168,6 +186,8 @@ object MorphoCodegen {
             appendLine(" * An id here never changes once assigned. Do not edit. */")
             appendLine("@Suppress(\"unused\")")
             appendLine("public object MorphoAttrIds {")
+            appendLine("    /** Fingerprint of the catalog these ids came from. Payloads carry it. */")
+            appendLine("    public const val CATALOG_ID: Int = ${catalogId(ids)}")
             for ((name, id) in ids) appendLine("    public const val ${consts[name]}: Int = $id")
             appendLine()
             appendLine("    private val byName: Map<String, Int> =")
@@ -208,6 +228,8 @@ object MorphoCodegen {
             appendLine(" * once assigned. Do not edit. */")
             appendLine("@Suppress(\"unused\")")
             appendLine("public object MorphoViewTypeIds {")
+            appendLine("    /** Fingerprint of the catalog these ids came from. Payloads carry it. */")
+            appendLine("    public const val CATALOG_ID: Int = ${catalogId(ids)}")
             for ((name, id) in ids) appendLine("    public const val ${consts[name]}: Int = $id")
             appendLine()
             appendLine("    private val byName: Map<String, Int> =")
