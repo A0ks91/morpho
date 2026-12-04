@@ -9,19 +9,21 @@ package com.morpho.ksp
  * against an older catalog still decodes against a newer one, because adding an attribute can
  * only append a fresh id, never shift an existing one.
  *
- * Ids live in a band above the built-in range so a custom id can never collide with a built-in
- * one. Pure logic, no KSP types, so the rules are unit-tested directly.
+ * Ids live in a band of their own, between the built-in range and the range the runtime hands to
+ * names a server invents, so no two of the three can ever collide:
+ * built-ins 1..1997, compile-time custom 2048..9999, runtime-invented 10000..26383. Pure logic,
+ * no KSP types, so the rules are unit-tested directly.
  */
 internal class AttrIdMap private constructor(
     val entries: LinkedHashMap<String, Int>,
     val errors: List<String>,
 ) {
     companion object {
-        /** First id of the custom band; built-in attributes stay below it. */
+        /** First id of the compile-time band; built-in attributes stay below it. */
         const val BASE: Int = 2048
 
-        /** Last id of the custom band. */
-        const val MAX: Int = 65535
+        /** Last id of the compile-time band. The runtime band starts at 10000. */
+        const val MAX: Int = 9999
 
         private const val HEADER = "# Morpho custom attribute ids: name<TAB>id, one per line."
         private const val HEADER_TWO = "# Assigned once by the KSP processor and never reassigned. Commit this file."

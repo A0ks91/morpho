@@ -62,9 +62,16 @@ class AttrIdMapTest {
 
     @Test
     fun idsOutsideTheCustomBandAreErrors() {
-        val map = AttrIdMap.parse("tint\t7\nhuge\t70000\n")
+        val map = AttrIdMap.parse("tint\t7\nhuge\t10000\n")
         assertEquals(2, map.errors.size)
         assertTrue(map.entries.isEmpty())
+    }
+
+    @Test
+    fun theCompileTimeBandStopsBeforeTheRuntimeBand() {
+        // CustomAttributes.CUSTOM_ATTR_START is 10000: a compile-time id must never reach it.
+        assertTrue(AttrIdMap.MAX < 10000)
+        assertTrue(AttrIdMap.BASE > 1997)
     }
 
     @Test
