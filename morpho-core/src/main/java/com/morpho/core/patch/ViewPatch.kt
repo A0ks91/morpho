@@ -59,7 +59,10 @@ public class ViewPatchResult(
         get() = reports.count { it.status == ViewOpStatus.APPLIED }
 }
 
-/** TEMPORARY profiling counters for the apply path; removed before the optimization lands. */
+/**
+ * Counters for where the apply path spends its time, used by the opt-in ViewPatchBenchmark. Off by default, so
+ * production pays one boolean read per apply call and nothing per op.
+ */
 public object ViewPatcherProfile {
     @JvmField public var enabled: Boolean = false
     @JvmField public var ops: Long = 0
