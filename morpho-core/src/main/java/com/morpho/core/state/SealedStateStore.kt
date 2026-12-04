@@ -70,6 +70,44 @@ public class SealedStateStore(
         }
     }
 
+    /**
+     * Saves [bytes] as the next generation, then runs [apply] on them. If [apply] throws, the last
+     * good generation is restored as a new generation and the exception is reported, so a failed
+     * apply never leaves the newer bytes as the thing a restart would pick up.
+     *
+     * Returns the generation that is good after the call: the new one on success, the restored one
+     * on failure, or -1 when there was nothing to fall back to.
+     */
+    public fun applyOrRollback(
+        name: String,
+        bytes: ByteArray,
+        apply: (ByteArray) -> Unit,
+    ): Int {
+        val previous = lastGood(name)
+        val generation = save(name, bytes)
+        if (generation < 0) return -1
+        return try {
+            apply(bytes)
+            generation
+        } catch (e: Exception) {
+            // With nothing to fall back to, the generation this call wrote must not stay good:
+            // otherwise a restart would pick up bytes whose apply already failed.
+            val restored = previous?.let { save(name, it) } ?: run { clear(name); -1 }
+            throw RollbackAppliedException(name, generation, restored, e)
+        }
+    }
+
+    /** Thrown when an apply failed and the previous generation was restored in its place. */
+    public class RollbackAppliedException(
+        public val name: String,
+        public val failedGeneration: Int,
+        public val restoredGeneration: Int,
+        cause: Throwable,
+    ) : RuntimeException(
+            "Applying generation $failedGeneration for $name failed; restored generation $restoredGeneration",
+            cause,
+        )
+
     /** The newest generation whose seal verifies, or null when there is none. */
     public fun lastGood(name: String): ByteArray? {
         val newest = newestGoodGeneration(name)

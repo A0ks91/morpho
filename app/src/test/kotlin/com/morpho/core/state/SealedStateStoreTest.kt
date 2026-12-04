@@ -86,6 +86,38 @@ class SealedStateStoreTest {
     }
 
     @Test
+    fun `an apply that succeeds keeps the new generation`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        var applied: String? = null
+        val gen = s.applyOrRollback("screen", "two".toByteArray()) { applied = String(it) }
+        assertEquals("two", applied)
+        assertEquals(2, gen)
+        assertEquals("two", String(s.lastGood("screen")!!))
+    }
+
+    @Test
+    fun `an apply that fails restores the last good generation`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        val failure =
+            runCatching {
+                s.applyOrRollback("screen", "two".toByteArray()) { throw IllegalStateException("boom") }
+            }.exceptionOrNull()
+        assertTrue(failure is SealedStateStore.RollbackAppliedException)
+        // A restart reads the last good generation, which is the one that was in place before.
+        assertEquals("one", String(s.lastGood("screen")!!))
+        assertTrue(s.verify("screen"))
+    }
+
+    @Test
+    fun `a first apply that fails leaves nothing good behind`() {
+        val s = store()
+        runCatching { s.applyOrRollback("fresh", "one".toByteArray()) { throw IllegalStateException("boom") } }
+        assertNull(s.lastGood("fresh"))
+    }
+
+    @Test
     fun `an unknown name has nothing`() {
         val s = store()
         assertNull(s.lastGood("missing"))
