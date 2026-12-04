@@ -72,32 +72,13 @@ import java.util.concurrent.ConcurrentHashMap
         val dimResult = parseDimension(trimmed)
         if (dimResult != null) {
             val (num, unit) = dimResult
-            val unitEnum =
-                when (unit) {
-                    "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
-                    "sp" -> TypedValue.COMPLEX_UNIT_SP
-                    "px" -> TypedValue.COMPLEX_UNIT_PX
-                    "mm" -> TypedValue.COMPLEX_UNIT_MM
-                    "in" -> TypedValue.COMPLEX_UNIT_IN
-                    "pt" -> TypedValue.COMPLEX_UNIT_PT
-                    else -> return value
-                }
+            val unitEnum = complexUnit(unit) ?: return value
             return TypedValue.applyDimension(unitEnum, num, context.resources.displayMetrics)
         }
 
         if (trimmed.startsWith("#")) {
-            val hex = trimmed.substring(1)
-            val expanded =
-                when (hex.length) {
-                    // #RGB -> #RRGGBB
-                    3 -> hex.map { "$it$it" }.joinToString("")
-                    // #RGBA -> #AARRGGBB: Color.parseColor wants alpha first
-                    // (the old digit-by-digit expansion produced RRGGBBAA).
-                    4 -> "" + hex[3] + hex[3] + hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2]
-                    else -> hex
-                }
             return try {
-                "#$expanded".toColorInt()
+                resolveColorLiteral(trimmed)
             } catch (e: Exception) {
                 Log.d("ResourceResolver", "Failed to parse color: $value", e)
                 null
@@ -127,6 +108,18 @@ import java.util.concurrent.ConcurrentHashMap
         val num = numStr.toFloatOrNull() ?: return null
         return Pair(num, unit)
     }
+
+    /** The TypedValue unit for a dimension suffix, or null when the suffix is not a dimension. */
+    private fun complexUnit(unit: String): Int? =
+        when (unit) {
+            "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
+            "sp" -> TypedValue.COMPLEX_UNIT_SP
+            "px" -> TypedValue.COMPLEX_UNIT_PX
+            "mm" -> TypedValue.COMPLEX_UNIT_MM
+            "in" -> TypedValue.COMPLEX_UNIT_IN
+            "pt" -> TypedValue.COMPLEX_UNIT_PT
+            else -> null
+        }
 
     public fun clearCache() {
         resolvedCache.clear()
@@ -159,16 +152,7 @@ import java.util.concurrent.ConcurrentHashMap
      */
     public fun resolveDimensionPx(value: String): Int? {
         val (num, unit) = parseDimension(value.trim()) ?: return null
-        val unitEnum =
-            when (unit) {
-                "dp", "dip" -> TypedValue.COMPLEX_UNIT_DIP
-                "sp" -> TypedValue.COMPLEX_UNIT_SP
-                "px" -> return num.toInt()
-                "mm" -> TypedValue.COMPLEX_UNIT_MM
-                "in" -> TypedValue.COMPLEX_UNIT_IN
-                "pt" -> TypedValue.COMPLEX_UNIT_PT
-                else -> return null
-            }
+        val unitEnum = complexUnit(unit) ?: return null
         return TypedValue
             .applyDimension(
                 unitEnum,

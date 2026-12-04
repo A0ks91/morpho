@@ -37,7 +37,6 @@ import com.morpho.core.render.Attr
     override fun reset(view: SwitchCompat) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.isChecked = false
         view.text = ""
     }

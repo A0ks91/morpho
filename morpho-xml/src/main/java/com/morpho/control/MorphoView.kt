@@ -85,7 +85,7 @@ public object MorphoView {
         value: Any,
     ): Boolean {
         val bp = MorphoTags.getAppliedBlueprint(view) ?: return false
-        val id = Attr.forName(name)
+        val id = Attr.fromString(name)
         if (id == 0) return false
         @Suppress("UNCHECKED_CAST")
         val adapter = ViewFactoryRegistry.getAdapter(bp.type) as? ViewAdapter<View> ?: return false
@@ -109,7 +109,7 @@ public object MorphoView {
         name: String,
     ): Any? {
         val bp = MorphoTags.getAppliedBlueprint(view) ?: return null
-        val id = Attr.forName(name)
+        val id = Attr.fromString(name)
         if (id == 0) return null
         (view.getTag(KEY_OVERRIDES) as? Map<*, *>)?.get(id)?.let { return it }
         return if (bp.hasAttr(id)) bp.getAttr(id) ?: bp.getStringAttr(id) else null

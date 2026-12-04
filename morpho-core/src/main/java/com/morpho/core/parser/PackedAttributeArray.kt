@@ -151,32 +151,28 @@ public class PackedAttributeArray private constructor(
             for (i in 0 until sparse.size()) {
                 arr[i] = packTyped(sparse.keyAt(i), sparse.valueAt(i))
             }
-            arr.sort()
+            sortPairsByKey(arr)
             return PackedAttributeArray(arr)
         }
 
-        private fun packTyped(
+        /** The pair for a number or boolean [value] (floats keep their bits), or null for anything else. */
+        @com.morpho.annot.MorphoInternalApi public fun packNumber(
             key: Int,
             value: Any?,
-        ): Long =
+        ): Long? =
             when (value) {
                 is Int -> packPair(key, TAG_INT, value)
                 is Float -> packPair(key, TAG_FLOAT, value.toRawBits())
                 is Boolean -> packPair(key, TAG_BOOL, if (value) 1 else 0)
                 is Double -> packPair(key, TAG_FLOAT, value.toFloat().toRawBits())
                 is Long -> packPair(key, TAG_INT, value.toInt())
-                is String ->
-                    packPair(
-                        key,
-                        TAG_INT,
-                        try {
-                            value.toInt()
-                        } catch (_: NumberFormatException) {
-                            0
-                        },
-                    )
-                else -> packPair(key, TAG_INT, 0)
+                else -> null
             }
+
+        private fun packTyped(
+            key: Int,
+            value: Any?,
+        ): Long = packNumber(key, value) ?: packPair(key, TAG_INT, (value as? String)?.toIntOrNull() ?: 0)
 
         /** In-place quicksort on packed pairs, ordered by the upper 32 bits (the key). Shared by every packed-array builder. */
         @com.morpho.annot.MorphoInternalApi public fun sortPairsByKey(pairs: LongArray) {

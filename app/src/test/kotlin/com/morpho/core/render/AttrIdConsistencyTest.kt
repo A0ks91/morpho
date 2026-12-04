@@ -16,14 +16,14 @@ class AttrIdConsistencyTest {
     }
 
     @Test fun everyIdHasAName() {
-        val missing = ids.filter { it.key != "CUSTOM_ATTR_START" && Attr.getName(it.value) == null }
+        val missing = ids.filter { it.key != "CUSTOM_ATTR_START" && Attr.nameFor(it.value) == null }
         assertTrue("ids without a name: ${missing.keys}", missing.isEmpty())
     }
 
     @Test fun nameLookupRoundTrips() {
         for ((n, id) in ids) {
             if (n == "CUSTOM_ATTR_START") continue
-            val name = Attr.getName(id)!!
+            val name = Attr.nameFor(id)!!
             assertTrue("$n: $name resolves to ${Attr.fromString(name)} not $id", Attr.fromString(name) == id)
         }
     }

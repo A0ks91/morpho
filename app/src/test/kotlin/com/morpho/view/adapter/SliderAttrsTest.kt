@@ -12,10 +12,10 @@ class SliderAttrsTest {
     // Material widgets need a theme to construct, which the JVM test context lacks, so the clamping
     // rules are covered through the attribute plumbing only.
     @Test fun attrNamesResolve() {
-        assertEquals(Attr.SLIDER_VALUE_FROM, Attr.forName("valueFrom"))
-        assertEquals(Attr.SLIDER_VALUE_TO, Attr.forName("valueTo"))
-        assertEquals(Attr.SLIDER_STEP_SIZE, Attr.forName("stepSize"))
-        assertEquals(Attr.SLIDER_VALUE, Attr.forName("value"))
-        assertEquals(Attr.SLIDER_VALUES, Attr.forName("values"))
+        assertEquals(Attr.SLIDER_VALUE_FROM, Attr.fromString("valueFrom"))
+        assertEquals(Attr.SLIDER_VALUE_TO, Attr.fromString("valueTo"))
+        assertEquals(Attr.SLIDER_STEP_SIZE, Attr.fromString("stepSize"))
+        assertEquals(Attr.SLIDER_VALUE, Attr.fromString("value"))
+        assertEquals(Attr.SLIDER_VALUES, Attr.fromString("values"))
     }
 }

@@ -111,7 +111,7 @@ import com.morpho.view.adapter.ViewAdapter
                 if (patched == null) {
                     // Rebuild only this child, in place.
                     group.removeViewAt(baseline + i)
-                    release(childView)
+                    ViewInflator.release(childView)
                     group.addView(inflator.inflate(newChild), baseline + i, inflator.createLayoutParams(group, newChild.layoutParams))
                 }
             } else {
@@ -122,20 +122,8 @@ import com.morpho.view.adapter.ViewAdapter
         for (i in oldCount - 1 downTo new.children.size) {
             val gone = group.getChildAt(baseline + i)
             group.removeViewAt(baseline + i)
-            release(gone)
+            ViewInflator.release(gone)
         }
-    }
-
-    private fun release(view: View) {
-        if (view is ViewGroup) {
-            val baseline = MorphoTags.getChildBaseline(view) ?: view.childCount
-            for (i in view.childCount - 1 downTo baseline) release(view.getChildAt(i))
-            MorphoTags.removeMorphoChildren(view)
-        }
-        com.morpho.core.dispatch.EventDispatcher
-            .evictView(view)
-        val type = MorphoTags.getViewType(view)
-        if (type != null) ViewPool.release(type, view)
     }
 
     private fun sameAttributeKeys(

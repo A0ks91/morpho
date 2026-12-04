@@ -42,7 +42,6 @@ import com.morpho.core.render.ResourceResolver
     override fun reset(view: SwipeRefreshLayout) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.isRefreshing = false
         view.removeAllViews()
     }

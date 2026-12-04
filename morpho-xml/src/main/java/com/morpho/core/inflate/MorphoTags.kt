@@ -17,9 +17,6 @@ import android.view.ViewGroup
     /** Holds the additive event listeners InteractionController installed, so recycling can remove them. */
     @com.morpho.annot.MorphoInternalApi public const val KEY_INSTALLED_EVENTS: Int = 0x7A0B1C2E
 
-    /** Key used for storing state checksum */
-    private const val KEY_STATE_CHECKSUM = 0xABCDEF01.toInt()
-
     /** Key used for storing the blueprint view type (needed by ViewPool.release) */
     private const val KEY_VIEW_TYPE = 0x13579BDF.toInt()
 
@@ -64,27 +61,6 @@ import android.view.ViewGroup
      * @return The associated interaction data, or null if none
      */
     public fun getInteractionData(view: View?): Any? = view?.getTag(KEY_INTERACTION_DATA)
-
-    /**
-     * Sets the state checksum associated with a view.
-     *
-     * @param view The view to tag
-     * @param checksum The state checksum to associate, or 0 to clear
-     */
-    public fun setStateChecksum(
-        view: View?,
-        checksum: Int,
-    ) {
-        view?.setTag(KEY_STATE_CHECKSUM, checksum)
-    }
-
-    /**
-     * Gets the state checksum associated with a view.
-     *
-     * @param view The view to query
-     * @return The associated state checksum, or 0 if none
-     */
-    public fun getStateChecksum(view: View?): Int = view?.getTag(KEY_STATE_CHECKSUM) as? Int ?: 0
 
     /** Key used for the blueprint currently applied to the view (incremental reload). */
     private const val KEY_APPLIED_BLUEPRINT = 0x2468ACE0
@@ -133,15 +109,14 @@ import android.view.ViewGroup
     public fun getViewType(view: View?): String? = view?.getTag(KEY_VIEW_TYPE) as? String
 
     /**
-     * Clears all MorphoTags metadata from a view.
-     *
-     * @param view The view to clear
+     * Clears the identity tags from a recycled view. The child baseline and the installed-events tag are left:
+     * the first describes the view's own children, which survive recycling, and the second is released by the
+     * event controller that installed it.
      */
     public fun clear(view: View?) {
         view?.let {
             it.setTag(KEY_BLUEPRINT_ID, null)
             it.setTag(KEY_INTERACTION_DATA, null)
-            it.setTag(KEY_STATE_CHECKSUM, 0)
             it.setTag(KEY_VIEW_TYPE, null)
             it.setTag(KEY_APPLIED_BLUEPRINT, null)
         }

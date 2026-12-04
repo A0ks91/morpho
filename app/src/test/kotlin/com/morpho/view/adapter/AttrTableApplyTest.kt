@@ -127,6 +127,14 @@ class AttrTableApplyTest {
     }
 
     @Test
+    fun `attribute count is the distinct count, not the packed subset`() {
+        // textSize "16sp" and text pack differently: the string "x" cannot pack, so packed holds fewer keys.
+        val bp = node()
+        assertEquals(bp.attrKeys().size, bp.getAttrCount())
+        assertEquals(3, bp.getAttrCount())
+    }
+
+    @Test
     fun `attrKeys returns each key once`() {
         val bp = node()
         val keys = bp.attrKeys()

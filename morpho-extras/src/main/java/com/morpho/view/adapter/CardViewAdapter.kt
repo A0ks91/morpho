@@ -64,7 +64,6 @@ import com.morpho.core.render.Attr
     override fun reset(view: CardView) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.radius = 0f
         view.cardElevation = 0f
         view.setContentPadding(0, 0, 0, 0)

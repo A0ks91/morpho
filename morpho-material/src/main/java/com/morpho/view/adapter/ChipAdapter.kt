@@ -108,7 +108,6 @@ private fun Chip.setCornerRadius(radius: Float) {
     override fun reset(view: Chip) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.text = ""
         view.chipIcon = null
         view.closeIcon = null

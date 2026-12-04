@@ -22,20 +22,7 @@ public class BlueprintCompiler {
     public fun compile(node: LayoutNode): ViewBlueprint {
         var n = node
         while (canFlatten(n)) n = n.children!![0]
-        val attributes = n.attributes
-        val stores = compileAttrStores(attributes)
-        val (iKeys, iActions) = compileInteractions(n.interaction ?: emptyMap())
-        val (aKeys, aValues) = compileAccessibility(n.accessibility)
-        var flags = 0
-        if (n.focusable == true) flags = flags or 1
-        if (n.interaction != null && n.interaction.isNotEmpty()) flags = flags or 2
-        val visibility =
-            when (attributes?.get("visibility")) {
-                "invisible" -> 1
-                "gone" -> 2
-                else -> 0
-            }
-        flags = flags or (visibility shl 2)
+        val stores = compileAttrStores(n.attributes)
         val kids = n.children
         val children =
             if (kids == null) {
@@ -45,21 +32,44 @@ public class BlueprintCompiler {
                 for (c in kids) out.add(compile(c))
                 out
             }
-        val bp = ViewBlueprint(
-            type = n.type,
-            id = n.id,
-            persistence = n.persistence,
-            attrs = stores.sparse,
-            typedAttrs = stores.typed,
-            packedAttrs = stores.packed,
-            interactKeys = iKeys,
-            interactActions = iActions,
-            accessKeys = aKeys,
-            accessValues = aValues,
-            layoutParams = compileLayoutParams(n.layoutParams ?: emptyMap(), if (stores.marginAttrs) attributes else null),
-            children = children,
-            flags = flags,
-        )
+        return makeBlueprint(n, stores, children)
+    }
+
+    /** The one place a node and its already compiled children become a blueprint; both compile paths use it. */
+    private fun makeBlueprint(
+        n: LayoutNode,
+        stores: AttrStores,
+        children: List<ViewBlueprint>,
+    ): ViewBlueprint {
+        val attributes = n.attributes
+        val (iKeys, iActions) = compileInteractions(n.interaction ?: emptyMap())
+        val (aKeys, aValues) = compileAccessibility(n.accessibility)
+        var flags = 0
+        if (n.focusable == true) flags = flags or 1
+        if (!n.interaction.isNullOrEmpty()) flags = flags or 2
+        val visibility =
+            when (attributes?.get("visibility")) {
+                "invisible" -> 1
+                "gone" -> 2
+                else -> 0
+            }
+        flags = flags or (visibility shl 2)
+        val bp =
+            ViewBlueprint(
+                type = n.type,
+                id = n.id,
+                persistence = n.persistence,
+                attrs = stores.sparse,
+                typedAttrs = stores.typed,
+                packedAttrs = stores.packed,
+                interactKeys = iKeys,
+                interactActions = iActions,
+                accessKeys = aKeys,
+                accessValues = aValues,
+                layoutParams = compileLayoutParams(n.layoutParams ?: emptyMap(), if (stores.marginAttrs) attributes else null),
+                children = children,
+                flags = flags,
+            )
         bp.rareAttrKeys() // worked out here so a first inflate does no scan
         return bp
     }
@@ -107,16 +117,8 @@ public class BlueprintCompiler {
         var count = 0
         for (i in 0 until size) {
             val id = ids[i]
-            val packed: Long? =
-                when (val v = vals[i]) {
-                    is Int -> PackedAttributeArray.packPair(id, 0, v)
-                    is Float -> PackedAttributeArray.packPair(id, 1, v.toRawBits())
-                    is Boolean -> PackedAttributeArray.packPair(id, 2, if (v) 1 else 0)
-                    is Double -> PackedAttributeArray.packPair(id, 1, v.toFloat().toRawBits())
-                    is Long -> PackedAttributeArray.packPair(id, 0, v.toInt())
-                    is String -> packStringValue(id, v)
-                    else -> null
-                }
+            val v = vals[i]
+            val packed: Long? = if (v is String) packStringValue(id, v) else PackedAttributeArray.packNumber(id, v)
             if (packed != null) pairs[count++] = packed
         }
         if (count == 0) return null
@@ -136,10 +138,6 @@ public class BlueprintCompiler {
 
         val stores = compileAttrStores(node.attributes)
         val attrs = stores.sparse
-        val typedAttrs = stores.typed
-        val packedAttrs = stores.packed
-        val (iKeys, iActions) = compileInteractions(node.interaction ?: emptyMap())
-        val (aKeys, aValues) = compileAccessibility(node.accessibility)
 
         val nodeBindings = mutableListOf<BindingDeclaration>()
 
@@ -167,17 +165,6 @@ public class BlueprintCompiler {
             }
         }
 
-        var flags = 0
-        if (node.focusable == true) flags = flags or 1
-        if (node.interaction != null && node.interaction.isNotEmpty()) flags = flags or 2
-        val visibility =
-            when (node.attributes?.get("visibility")) {
-                "invisible" -> 1
-                "gone" -> 2
-                else -> 0
-            }
-        flags = flags or (visibility shl 2)
-
         val children =
             node.children?.mapIndexed { i, child ->
                 // Unique key per node (review round 1 #9): every node used to
@@ -200,23 +187,7 @@ public class BlueprintCompiler {
             }
         }
 
-        val blueprint =
-            ViewBlueprint(
-                type = node.type,
-                id = node.id,
-                persistence = node.persistence,
-                attrs = attrs,
-                typedAttrs = typedAttrs,
-                packedAttrs = packedAttrs,
-                interactKeys = iKeys,
-                interactActions = iActions,
-                accessKeys = aKeys,
-                accessValues = aValues,
-                layoutParams = compileLayoutParams(node.layoutParams ?: emptyMap(), if (stores.marginAttrs) node.attributes else null),
-                children = children.map { it.blueprint },
-                flags = flags,
-            )
-        blueprint.rareAttrKeys() // worked out here so a first inflate does no scan
+        val blueprint = makeBlueprint(node, stores, children.map { it.blueprint })
 
         return CompiledLayout(
             blueprint = blueprint,
@@ -385,11 +356,7 @@ public class BlueprintCompiler {
         when (value) {
             "match_parent" -> LayoutParamsBlueprint.MATCH_PARENT
             "wrap_content" -> LayoutParamsBlueprint.WRAP_CONTENT
-            is Number -> value.toInt()
-            is String ->
-                com.morpho.core.render.ResourceResolver
-                    .resolveDimensionPx(value) ?: value.toIntOrNull()
-            else -> null
+            else -> px(value)
         }
 
     /** Pixels from a number or a dimension string such as "16dp" (needed by MorphoML and XML imports). */

@@ -16,7 +16,7 @@ public class JavaTestViewAdapter implements ViewAdapter<JavaTestView> {
 
     @Override
     public void applyAttributes(JavaTestView view, ViewBlueprint blueprint) {
-        Integer titleAttrId = Attr.forName("title");
+        Integer titleAttrId = Attr.fromString("title");
         if (titleAttrId != null && titleAttrId != 0) {
             Object titleValue = blueprint.getAttr(titleAttrId);
             if (titleValue != null) {

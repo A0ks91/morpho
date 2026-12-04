@@ -78,7 +78,6 @@ import com.morpho.core.render.Attr
     override fun reset(view: MaterialButton) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.text = ""
         view.icon = null
         view.cornerRadius = 0

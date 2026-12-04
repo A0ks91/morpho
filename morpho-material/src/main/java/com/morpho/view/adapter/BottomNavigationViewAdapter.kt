@@ -44,7 +44,6 @@ import com.morpho.core.render.Attr
     override fun reset(view: BottomNavigationView) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.menu.clear()
     }
 }

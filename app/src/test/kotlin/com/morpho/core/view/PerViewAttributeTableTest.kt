@@ -45,7 +45,7 @@ class PerViewAttributeTableTest {
         sb.append("Items that are unsupported on purpose, with reasons, are in `docs/COVERAGE.md`.\n\n")
         val common = Regex("Attr\\.([A-Z][A-Z0-9_]*)").findAll(File("../morpho-xml/src/main/java/com/morpho/view/adapter/ViewPropertyApplier.kt").readText())
             .mapNotNull { m -> runCatching { Attr::class.java.getField(m.groupValues[1]).getInt(null) }.getOrNull() }
-            .mapNotNull { Attr.getName(it) }.toSortedSet()
+            .mapNotNull { Attr.nameFor(it) }.toSortedSet()
         sb.append("## Common attributes (${common.size})\n\nHandled by `ViewPropertyApplier` for every view type below (read from its source, since it walks the attribute list instead of asking for each key). An attribute only takes effect where the view has the matching property, for example text drawables only on text views:\n\n")
         sb.append(common.joinToString(", ") { "`$it`" } + "\n\n")
         sb.append("Per type, only the attributes beyond the common ones are listed.\n\n")
@@ -63,7 +63,7 @@ class PerViewAttributeTableTest {
             val tableIds = runCatching { com.morpho.view.adapter.FamilyAttrs.attrIdsFor(adapter.createView(ctx).javaClass).toList() }.getOrDefault(emptyList())
             // A table-driven adapter's per-type table is itself the source of truth: every attr id it holds applies.
             val drivenIds = (adapter as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds()?.toList() ?: emptyList()
-            val names = (rec.keys + tableIds + drivenIds).mapNotNull { Attr.getName(it) }.filter { it !in common }.toSortedSet().toList()
+            val names = (rec.keys + tableIds + drivenIds).mapNotNull { Attr.nameFor(it) }.filter { it !in common }.toSortedSet().toList()
             sb.append("## $t (${names.size})\n\n")
             sb.append(if (names.isEmpty()) "only the common attributes\n\n" else names.joinToString(", ") { "`$it`" } + "\n\n")
         }

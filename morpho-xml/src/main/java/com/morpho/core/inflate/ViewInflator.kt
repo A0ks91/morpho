@@ -69,6 +69,19 @@ import com.morpho.view.adapter.ViewAdapter
             return if (h == 0) 1 else h
         }
 
+        /** Returns [view] and the children Morpho inflated into it to the pool, deepest first; a view's own internal children stay. */
+        @com.morpho.annot.MorphoInternalApi public fun release(view: View) {
+            if (view is ViewGroup) {
+                val baseline = MorphoTags.getChildBaseline(view) ?: view.childCount
+                for (i in view.childCount - 1 downTo baseline) release(view.getChildAt(i))
+                MorphoTags.removeMorphoChildren(view)
+            }
+            com.morpho.core.dispatch.EventDispatcher
+                .evictView(view)
+            val type = MorphoTags.getViewType(view)
+            if (type != null) ViewPool.release(type, view)
+        }
+
         /** Visibility, focusable and clickable from the blueprint flags; shared by inflate and patch. */
         @com.morpho.annot.MorphoInternalApi public fun applyStateFlags(
             view: View,

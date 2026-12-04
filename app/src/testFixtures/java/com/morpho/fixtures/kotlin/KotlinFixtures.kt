@@ -18,8 +18,8 @@ class KotlinTestViewAdapter : ViewAdapter<KotlinTestView> {
     override fun createView(context: Context): KotlinTestView = KotlinTestView(context)
 
     override fun applyAttributes(view: KotlinTestView, blueprint: ViewBlueprint) {
-        blueprint.getAttr(Attr.forName("title"))?.let { view.setTitle(it.toString()) }
-        blueprint.getAttr(Attr.forName("subtitle"))?.let { view.setSubtitle(it.toString()) }
+        blueprint.getAttr(Attr.fromString("title"))?.let { view.setTitle(it.toString()) }
+        blueprint.getAttr(Attr.fromString("subtitle"))?.let { view.setSubtitle(it.toString()) }
     }
 }
 

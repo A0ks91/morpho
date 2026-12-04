@@ -86,7 +86,6 @@ import com.morpho.core.render.MorphoResources
     override fun reset(view: TextInputLayout) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.hint = null
         view.error = null
         view.helperText = null

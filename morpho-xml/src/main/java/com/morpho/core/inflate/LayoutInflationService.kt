@@ -197,12 +197,6 @@ public class LayoutInflationService(
     ): Unit = storeBlueprint(key, blueprint)
 
     /**
-     * Synchronously inflates a layout on the calling thread.
-     * Intended for tests and background precompute; never call on the main
-     * thread for user-facing layouts.
-     */
-
-    /**
      * Shows [blueprint] in [container]. When the container already holds a tree that
      * Morpho inflated, the tree is patched in place with only the changes (incremental
      * reload: same view instances, no flicker, no state loss). Otherwise it is inflated
@@ -256,7 +250,7 @@ public class LayoutInflationService(
                 changed = true
             }
             val t = typed
-            if (t != null && typedHasKey(t, attrId)) {
+            if (t != null && t.hasKey(attrId)) {
                 // A remembered value lands in the bucket its runtime type picks, so a binding that
                 // resolved a Double for a float attribute (or a Long for an int one) would slip into
                 // the string bucket and never replay. Narrowing to the bucket's type keeps it.
@@ -312,15 +306,6 @@ public class LayoutInflationService(
         return com.morpho.core.parser.PackedAttributeArray.fromSortedPairs(result)
     }
 
-    private fun typedHasKey(
-        typed: com.morpho.core.parser.TypedAttributeArray,
-        attrId: Int,
-    ): Boolean =
-        typed.intKeys.binarySearch(attrId) >= 0 ||
-            typed.floatKeys.binarySearch(attrId) >= 0 ||
-            typed.stringKeys.binarySearch(attrId) >= 0 ||
-            typed.boolKeys.binarySearch(attrId) >= 0
-
     /**
      * Rebuilds a typed array with one attribute replaced. TypedAttributeArray is immutable and
      * packed by type, so the entry is replaced in its own type bucket and the arrays are rebuilt
@@ -367,28 +352,15 @@ public class LayoutInflationService(
     /** Returns a container's current children to the pool, deepest first (#11). */
     private fun releaseChildren(container: ViewGroup) {
         for (i in container.childCount - 1 downTo 0) {
-            releaseRecursive(container.getChildAt(i))
+            ViewInflator.release(container.getChildAt(i))
         }
         container.removeAllViews()
     }
 
-    private fun releaseRecursive(view: View) {
-        if (view is ViewGroup) {
-            // Only children Morpho inflated (past the baseline); a view's own
-            // internal children, like a picker's spinner, stay (full review F7).
-            val baseline =
-                com.morpho.core.inflate.MorphoTags
-                    .getChildBaseline(view) ?: view.childCount
-            for (i in view.childCount - 1 downTo baseline) releaseRecursive(view.getChildAt(i))
-            com.morpho.core.inflate.MorphoTags
-                .removeMorphoChildren(view)
-        }
-        com.morpho.core.dispatch.EventDispatcher
-            .evictView(view)
-        val type = MorphoTags.getViewType(view)
-        if (type != null) ViewPool.release(type, view)
-    }
-
+    /**
+     * Synchronously inflates a layout on the calling thread. Intended for tests and background
+     * precompute; never call on the main thread for user-facing layouts.
+     */
     public fun inflateBlocking(
         container: ViewGroup,
         inputStream: InputStream,
@@ -445,24 +417,9 @@ public class LayoutInflationService(
         context: Context,
         inputs: List<Pair<String, InputStream>>,
     ) {
-        for ((key, stream) in inputs) {
-            scope.launch {
-                try {
-                    // Patched keys skip prefetch: the real inflate parses and applies the ops.
-                    if (com.morpho.core.inflate.ViewPatches.patch(key) != null || cachedBlueprint(key) != null) {
-                        closeQuietly(stream)
-                        return@launch
-                    }
-                    val itemParser = MoshiStreamingParser()
-                    val itemCompiler = BlueprintCompiler()
-                    stream
-                        .use { itemCompiler.compile(itemParser.parse(it)) }
-                        .let { blueprintCache.put(key, it) }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Prefetch failed for key: $key", e)
-                }
-            }
-        }
+        // One path for every prefetch: the same parse, include expansion, patches and generation
+        // stamp as a normal load. A private parse here stored blueprints with includes unexpanded.
+        for ((key, stream) in inputs) prefetch(context, stream, key)
     }
 
     /**
@@ -522,7 +479,12 @@ public class LayoutInflationService(
         blueprint: ViewBlueprint,
     ) {
         blueprintCache.put(key, blueprint)
-        synchronized(compiledCacheLock) { cacheGenerations[key] = com.morpho.core.inflate.ViewPatches.generation }
+        synchronized(compiledCacheLock) {
+            // blueprintCache evicts on its own; without a cap this map kept every key ever stored.
+            // Clearing only makes those entries miss once and re-parse, which is always correct.
+            if (cacheGenerations.size >= MAX_GENERATIONS) cacheGenerations.clear()
+            cacheGenerations[key] = com.morpho.core.inflate.ViewPatches.generation
+        }
     }
 
     private fun closeQuietly(stream: InputStream) {
@@ -534,6 +496,7 @@ public class LayoutInflationService(
 
     private companion object {
         const val TAG = "Morpho"
+        const val MAX_GENERATIONS = 512
     }
 }
 

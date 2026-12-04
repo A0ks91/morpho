@@ -38,7 +38,6 @@ import com.morpho.core.render.Attr
     override fun reset(view: ChipGroup) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.isSingleSelection = false
         view.isSelectionRequired = false
         view.isSingleLine = false

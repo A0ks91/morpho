@@ -21,7 +21,6 @@ import com.morpho.core.parser.ViewBlueprint
         // Clear the previous binding.
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         // No stale children.
         view.removeAllViews()
     }

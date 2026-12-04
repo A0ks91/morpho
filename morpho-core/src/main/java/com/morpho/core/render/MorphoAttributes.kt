@@ -30,8 +30,8 @@ import com.morpho.core.render.attrs.CustomAttributes
  *
  * ## Lookup Methods
  *
- * - [fromString] / [fromStringInline]: String → Int (for compilation/decoding)
- * - [nameFor] / [getName]: Int → String (for debugging/serialization)
+ * - [fromString]: String → Int (for compilation/decoding)
+ * - [nameFor]: Int → String (for debugging/serialization)
  *
  * @see AttrKey
  * @see DirectAttributeSetters
@@ -1559,23 +1559,13 @@ public object Attr {
     /**
      * Resolves a string attribute name to its integer ID.
      *
-     * Checks built-in attributes first via [fromStringInline], then falls back to
-     * the custom attribute registry.
+     * Checks built-in attributes first, then falls back to the custom attribute registry.
      *
      * @param key The string attribute name (e.g. "text", "visibility").
      * @return The integer attribute ID, or 0 if the attribute is unknown.
      */
     @JvmStatic
-    public fun fromString(key: String): Int = fromStringInline(key)
-
-    /**
-     * Alias for [fromString]. Resolves a string attribute name to its integer ID.
-     *
-     * @param name The string attribute name.
-     * @return The integer attribute ID, or 0 if unknown.
-     */
-    @JvmStatic
-    public fun forName(name: String): Int = fromString(name)
+    public fun fromString(key: String): Int = idMap[key] ?: CustomAttributes.getCustomAttrId(key) ?: 0
 
     /**
      * Registers a custom attribute and returns its unique integer ID.
@@ -1614,15 +1604,6 @@ public object Attr {
     public fun nameFor(id: Int): String? = nameMap[id] ?: CustomAttributes.getCustomAttrName(id)
 
     /**
-     * Alias for [nameFor]. Returns the string name for the given attribute ID.
-     *
-     * @param id The integer attribute ID.
-     * @return The string name, or `null` if unknown.
-     */
-    @JvmStatic
-    public fun getName(id: Int): String? = nameFor(id)
-
-    /**
      * Returns the number of registered custom attributes.
      *
      * @return The count of custom attributes currently registered.
@@ -1639,14 +1620,4 @@ public object Attr {
     public fun clearCustomAttrs() {
         CustomAttributes.clearCustomAttrs()
     }
-
-    /**
-     * Resolves a string attribute name to its integer ID with a hash lookup in the
-     * same table that [nameFor] uses. Falls back to [CustomAttributes] for unknown names.
-     *
-     * @param key The string attribute name (e.g. "text", "visibility").
-     * @return The integer attribute ID, or 0 if the attribute is unknown.
-     */
-    @JvmStatic
-    public fun fromStringInline(key: String): Int = idMap[key] ?: CustomAttributes.getCustomAttrId(key) ?: 0
 }

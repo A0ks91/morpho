@@ -38,7 +38,6 @@ import com.morpho.core.render.Attr
     override fun reset(view: GridLayout) {
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
-        MorphoTags.setStateChecksum(view, 0)
         view.columnCount = 0
         view.rowCount = 0
         view.removeAllViews()

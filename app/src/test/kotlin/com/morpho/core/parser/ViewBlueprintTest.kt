@@ -144,4 +144,27 @@ class ViewBlueprintTest {
         )
         assertEquals("Hello world", bp.getAccess(Attr.CONTENT_DESCRIPTION))
     }
+
+    private fun compiled(attributes: Map<String, Any>): ViewBlueprint =
+        BlueprintCompiler().compile(LayoutNode(type = "TextView", id = "t", attributes = attributes))
+
+    @Test
+    fun `blueprints differing only in a string attribute are not equal`() {
+        // The packed store holds numbers only, so it used to make these compare equal and an
+        // incremental reload skipped the changed text.
+        val one = compiled(mapOf("textSize" to "16sp", "text" to "one"))
+        val two = compiled(mapOf("textSize" to "16sp", "text" to "two"))
+        assertNotNull(one.packedAttrs)
+        assertNotNull(two.packedAttrs)
+        assertEquals(one.packedAttrs, two.packedAttrs)
+        assertNotEquals(one, two)
+    }
+
+    @Test
+    fun `blueprints with the same attributes are equal and hash alike`() {
+        val a = compiled(mapOf("textSize" to "16sp", "text" to "same"))
+        val b = compiled(mapOf("textSize" to "16sp", "text" to "same"))
+        assertEquals(a, b)
+        assertEquals(a.hashCode(), b.hashCode())
+    }
 }

@@ -21,7 +21,8 @@ import java.util.zip.Inflater
 @com.morpho.annot.MorphoInternalApi public object StateSyncEngine {
     private val scope = CoroutineScope(DefaultMorphoDispatchers.io + SupervisorJob())
     private const val STATE_DIR = "morpho_state"
-    private const val COMPRESSION_ENABLED = true
+    /** First int of a compressed file; an older uncompressed file starts with its entry count instead. */
+    private const val COMPRESSION_MARKER = -1
     private const val MAX_STATE_BYTES = 32 * 1024 * 1024
 
 
@@ -48,18 +49,10 @@ import java.util.zip.Inflater
     ) {
         val tmp = File(file.parentFile, file.name + ".tmp")
         DataOutputStream(tmp.outputStream().buffered()).use { dos ->
-            if (COMPRESSION_ENABLED) {
-                val compressed = compressState(state)
-                dos.writeInt(-1)
-                dos.writeInt(compressed.size)
-                dos.write(compressed)
-            } else {
-                dos.writeInt(state.size)
-                state.forEach { (id, viewState) ->
-                    dos.writeUTF(id)
-                    BinaryStatePersistence.write(dos, viewState)
-                }
-            }
+            val compressed = compressState(state)
+            dos.writeInt(COMPRESSION_MARKER)
+            dos.writeInt(compressed.size)
+            dos.write(compressed)
         }
         if (!tmp.renameTo(file)) {
             file.delete()
@@ -86,7 +79,7 @@ import java.util.zip.Inflater
         return try {
             DataInputStream(file.inputStream().buffered()).use { dis ->
                 val size = dis.readInt()
-                if (size == -1) {
+                if (size == COMPRESSION_MARKER) {
                     val compressedSize = dis.readInt()
                     // A corrupt size must not allocate blindly.
                     if (compressedSize < 0 || compressedSize > file.length()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state size")
@@ -102,7 +95,7 @@ import java.util.zip.Inflater
                             result[id] = state
                         }
                     }
-                    HashMap(result)
+                    result
                 }
             }
         } catch (e: Exception) {
@@ -164,7 +157,7 @@ import java.util.zip.Inflater
                     }
                 }
             }
-            return HashMap(result)
+            return result
         } catch (e: Exception) {
             Log.w("StateSyncEngine", "Decompression failed", e)
             return HashMap()

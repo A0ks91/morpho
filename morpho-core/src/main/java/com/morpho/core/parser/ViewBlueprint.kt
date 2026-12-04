@@ -173,6 +173,11 @@ public data class ViewBlueprint(
         return v?.toString()
     }
 
+    /**
+     * Writes the sparse store only. On a blueprint compiled with typed and packed stores those keep the compiled
+     * value, so this is for blueprints built without them (MorphoView.set builds a fresh one per call); a
+     * compiled blueprint is replaced, not edited (see LayoutInflationService.withRememberedValues).
+     */
     public fun setAttr(
         keyId: Int,
         value: Any?,
@@ -185,15 +190,7 @@ public data class ViewBlueprint(
     /** True when any store (packed, typed or sparse) holds [keyId]. */
     public fun hasAttr(keyId: Int): Boolean {
         if (packedAttrs?.hasKey(keyId) == true) return true
-        typedAttrs?.let {
-            if (it.intKeys.binarySearch(keyId) >= 0 ||
-                it.floatKeys.binarySearch(keyId) >= 0 ||
-                it.boolKeys.binarySearch(keyId) >= 0 ||
-                it.stringKeys.binarySearch(keyId) >= 0
-            ) {
-                return true
-            }
-        }
+        if (typedAttrs?.hasKey(keyId) == true) return true
         return attrs.indexOfKey(keyId) >= 0
     }
 
@@ -207,10 +204,8 @@ public data class ViewBlueprint(
         return value
     }
 
-    public fun getAttrCount(): Int =
-        packedAttrs?.size
-            ?: typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size }
-            ?: attrs.size
+    /** Number of distinct attributes. The packed store holds only a subset, so it cannot be the count. */
+    public fun getAttrCount(): Int = collectKeys(IntArray(keyCapacity()), 0)
 
     public fun getInteraction(eventId: Int): ActionBinding? {
         for (i in interactKeys.indices) {
@@ -247,14 +242,15 @@ public data class ViewBlueprint(
     }
 
     private fun attrsAreEqual(other: ViewBlueprint): Boolean {
-        // If both have packedAttrs, compare those (sorted, O(n))
-        if (packedAttrs != null && other.packedAttrs != null) {
-            return packedAttrs == other.packedAttrs
-        }
-        // If both have typedAttrs, compare those
-        if (typedAttrs != null && other.typedAttrs != null) {
-            return typedAttrs == other.typedAttrs
-        }
+        // The packed store holds numbers only, so it can rule equality out but never establish it: two nodes with
+        // the same numbers and different strings used to compare equal here and an incremental reload skipped them.
+        val packed = packedAttrs
+        val otherPacked = other.packedAttrs
+        if (packed != null && otherPacked != null && packed != otherPacked) return false
+        // The typed store holds every compiled attribute of every type, so it can establish equality on its own.
+        val typed = typedAttrs
+        val otherTyped = other.typedAttrs
+        if (typed != null && otherTyped != null && typed != otherTyped) return false
         // Fall back to SparseArray comparison
         val size = attrs.size
         if (size != other.attrs.size) return false
@@ -278,10 +274,11 @@ public data class ViewBlueprint(
         result = 31 * result + layoutParams.hashCode()
         result = 31 * result + children.hashCode()
 
-        // Use packed/typed attrs for hash if available (more efficient)
+        // Every store that is present takes part, so blueprints that differ only in a string attribute hash apart.
         if (packedAttrs != null) {
             result = 31 * result + packedAttrs.hashCode()
-        } else if (typedAttrs != null) {
+        }
+        if (typedAttrs != null) {
             result = 31 * result + typedAttrs.hashCode()
         } else {
             val size = attrs.size
