@@ -93,7 +93,7 @@ import com.morpho.core.render.Attr
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class SnackbarAdapter : ViewAdapter<MorphoSnackbar> {
+@com.morpho.annot.MorphoInternalApi public class SnackbarAdapter : ViewAdapter<MorphoSnackbar>, TableDrivenAdapter {
     override fun createView(context: Context): MorphoSnackbar = MorphoSnackbar(context)
 
     override fun applyAttributes(
@@ -101,11 +101,32 @@ import com.morpho.core.render.Attr
         blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        view.message.text = blueprint.string(Attr.TEXT) ?: ""
-        val a = blueprint.string(Attr.ACTION_TEXT)
+        AttrTable.apply(table, view, blueprint)
+        // The text row also clears: a reused snackbar whose new layout drops text or action shows neither.
+        if (!blueprint.hasAttr(Attr.TEXT) && !blueprint.hasAttr(Attr.ACTION_TEXT)) setText(view, blueprint)
+    }
+
+    override fun attrTableIds(): IntArray = AttrTable.idsOf(table)
+
+    /** Message and action travel together: the action's visibility follows whether there is one. */
+    private fun setText(
+        view: MorphoSnackbar,
+        bp: ViewBlueprint,
+    ) {
+        view.message.text = bp.string(Attr.TEXT) ?: ""
+        val a = bp.string(Attr.ACTION_TEXT)
         view.action.text = a ?: ""
-        view.animated = blueprint.flag(Attr.SNACK_ANIMATED) == true
-        view.durationMs = (blueprint.floatOrNull(Attr.SNACK_DURATION)?.toLong() ?: 0L).coerceAtLeast(0L)
         view.action.visibility = if (a.isNullOrEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+    }
+
+    private val table: Array<AttrRow?> by lazy {
+        AttrTable.build(
+            Attr.TEXT to AttrRow { v, bp -> setText(v as MorphoSnackbar, bp) },
+            Attr.ACTION_TEXT to AttrRow { v, bp -> setText(v as MorphoSnackbar, bp) },
+            Attr.SNACK_ANIMATED to AttrRow { v, bp -> (v as MorphoSnackbar).animated = bp.flag(Attr.SNACK_ANIMATED) == true },
+            Attr.SNACK_DURATION to AttrRow { v, bp ->
+                (v as MorphoSnackbar).durationMs = (bp.floatOrNull(Attr.SNACK_DURATION)?.toLong() ?: 0L).coerceAtLeast(0L)
+            },
+        )
     }
 }
