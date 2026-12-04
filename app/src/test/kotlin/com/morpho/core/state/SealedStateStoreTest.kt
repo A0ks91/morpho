@@ -1,0 +1,96 @@
+package com.morpho.core.state
+
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class SealedStateStoreTest {
+    private val root: File = File(System.getProperty("java.io.tmpdir"), "morpho-sealed-" + System.nanoTime())
+
+    @After
+    fun tearDown() {
+        root.deleteRecursively()
+    }
+
+    private fun store(max: Int = 3) = SealedStateStore(root, max)
+
+    @Test
+    fun `a saved payload comes back`() {
+        val s = store()
+        assertEquals(1, s.save("screen", "first".toByteArray()))
+        assertEquals("first", String(s.lastGood("screen")!!))
+        assertEquals(1, s.newestGeneration("screen"))
+    }
+
+    @Test
+    fun `every save is a new generation and the newest wins`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        s.save("screen", "two".toByteArray())
+        assertEquals(2, s.newestGeneration("screen"))
+        assertEquals("two", String(s.lastGood("screen")!!))
+    }
+
+    @Test
+    fun `a corrupted payload is not handed back`() {
+        val s = store()
+        s.save("screen", "good".toByteArray())
+        // Corrupt the bytes without touching the seal, the way a bad write or a tamper would.
+        File(root, "screen/gen-1.bin").writeBytes("bad!".toByteArray())
+        assertNull(s.lastGood("screen"))
+        assertFalse(s.verify("screen"))
+    }
+
+    @Test
+    fun `a corrupted newest generation falls back to the last good one`() {
+        val s = store()
+        s.save("screen", "one".toByteArray())
+        s.save("screen", "two".toByteArray())
+        File(root, "screen/gen-2.bin").writeBytes("bad!".toByteArray())
+        assertEquals("one", String(s.lastGood("screen")!!))
+        assertTrue(s.verify("screen"))
+    }
+
+    @Test
+    fun `older generations are pruned`() {
+        val s = store(max = 2)
+        s.save("screen", "one".toByteArray())
+        s.save("screen", "two".toByteArray())
+        s.save("screen", "three".toByteArray())
+        val kept = s.generations("screen").map { it.number }
+        assertEquals(listOf(3, 2), kept)
+    }
+
+    @Test
+    fun `generations report their seal and size`() {
+        val s = store()
+        s.save("screen", "abc".toByteArray())
+        val g = s.generations("screen").single()
+        assertEquals(1, g.number)
+        assertTrue(g.verified)
+        assertEquals(3, g.size)
+    }
+
+    @Test
+    fun `clear removes everything for one name and leaves the rest`() {
+        val s = store()
+        s.save("a", "one".toByteArray())
+        s.save("b", "two".toByteArray())
+        assertTrue(s.clear("a"))
+        assertNull(s.lastGood("a"))
+        assertEquals("two", String(s.lastGood("b")!!))
+    }
+
+    @Test
+    fun `an unknown name has nothing`() {
+        val s = store()
+        assertNull(s.lastGood("missing"))
+        assertEquals(0, s.newestGeneration("missing"))
+        assertTrue(s.generations("missing").isEmpty())
+        assertFalse(s.verify("missing"))
+    }
+}
