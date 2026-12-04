@@ -168,8 +168,14 @@ fun LayoutDemo(
         )
     }
 
+    // A repeat open of a screen whose plan this process already holds: the views are built inside
+    // the AndroidView factory, so they land in the same first frame as the rest of the screen
+    // instead of a frame later. The plan holds the whole tree, so nothing is read or parsed here.
+    val warmPlan = remember(planKey) { planKey != null && Morpho.hasCompiled(planKey) }
+
     LaunchedEffect(Unit) {
-        if (saveLayouts && savedFile.exists()) {
+        // Recreation (rotation, theme change) with a warm plan must not touch the file at all.
+        if (!warmPlan && saveLayouts && savedFile.exists()) {
             // Already read and converted in the background; otherwise read it here, still off main.
             layoutBytes = warmSaved() ?: withContext(Dispatchers.IO) { Morpho.toBinary(savedFile.readBytes()) }
         }
@@ -180,11 +186,6 @@ fun LayoutDemo(
     }
 
     val container = remember { LinearLayout(context) }
-
-    // A repeat open of a screen whose plan this process already holds: the views are built inside
-    // the AndroidView factory, so they land in the same first frame as the rest of the screen
-    // instead of a frame later. The plan holds the whole tree, so nothing is read or parsed here.
-    val warmPlan = remember(planKey) { planKey != null && Morpho.hasCompiled(planKey) }
 
     LaunchedEffect(layoutBytes, planKey, warmPlan) {
         container.removeAllViews()
