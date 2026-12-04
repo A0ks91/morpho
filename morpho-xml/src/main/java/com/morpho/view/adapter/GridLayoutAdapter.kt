@@ -6,26 +6,33 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
-@com.morpho.annot.MorphoInternalApi public class GridLayoutAdapter : ViewAdapter<GridLayout> {
+@com.morpho.annot.MorphoInternalApi public class GridLayoutAdapter : ViewAdapter<GridLayout>, TableDrivenAdapter {
+    private companion object {
+        @Volatile private var table: Array<AttrRow?>? = null
+
+        private fun table(): Array<AttrRow?> {
+            table?.let { return it }
+            val t =
+                AttrTable.build(
+                    Attr.GRID_COLUMN_COUNT to AttrRow { v, bp -> (v as GridLayout).columnCount = bp.getIntAttr(Attr.GRID_COLUMN_COUNT) },
+                    Attr.GRID_ROW_COUNT to AttrRow { v, bp -> (v as GridLayout).rowCount = bp.getIntAttr(Attr.GRID_ROW_COUNT) },
+                    Attr.GRID_ALIGNMENT_MODE to AttrRow { v, bp -> (v as GridLayout).alignmentMode = bp.getIntAttr(Attr.GRID_ALIGNMENT_MODE) },
+                    Attr.USE_DEFAULT_MARGINS to AttrRow { v, bp -> bp.flag(Attr.USE_DEFAULT_MARGINS)?.let { (v as GridLayout).useDefaultMargins = it } },
+                )
+            table = t
+            return t
+        }
+    }
+
+    override fun attrTableIds(): IntArray = AttrTable.idsOf(table())
     override fun createView(context: Context): GridLayout = GridLayout(context)
 
     override fun applyAttributes(
         view: GridLayout,
         blueprint: ViewBlueprint,
     ) {
-        ViewPropertyApplier.applyAll(
-            view,
-            blueprint,
-            AttrHandler { v, attrId, value, _ ->
-                val gl = v as GridLayout
-                when (attrId) {
-                    Attr.GRID_COLUMN_COUNT -> gl.columnCount = value
-                    Attr.GRID_ROW_COUNT -> gl.rowCount = value
-                    Attr.GRID_ALIGNMENT_MODE -> gl.alignmentMode = value
-                    Attr.USE_DEFAULT_MARGINS -> gl.useDefaultMargins = value == 1
-                }
-            },
-        )
+        ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
+        AttrTable.apply(table(), view, blueprint)
     }
 
     override fun reset(view: GridLayout) {
