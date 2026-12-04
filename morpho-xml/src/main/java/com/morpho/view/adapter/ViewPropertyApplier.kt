@@ -174,290 +174,19 @@ import com.morpho.core.render.Attr
             }
 
         val padding = PaddingResolver()
-        var margin = 0
-        // A side that was not named keeps the value of layout_margin (like Android), so these start unset.
-        var ml = UNSET
-        var mt = UNSET
-        var mr = UNSET
-        var mb = UNSET
-        // Start and end margins are relative: they are applied as such, so an RTL parent mirrors them.
-        var ms = UNSET
-        var me = UNSET
-        var hasMarginSides = false
+        val scratch = ApplyScratch()
+        // The base table is a direct-indexed array: applying an attribute is one index and a call.
+        val rows = baseRows()
 
         for (i in 0 until packed.size) {
             val v = packed.rawValueAt(i)
             val key = packed.keyAt(i)
             if (padding.accept(key, v)) continue
-            when (key) {
-                // ── Common (1-27) ──────────────────────────
-                Attr.VISIBILITY -> {
-                    if (view.visibility != v &&
-                        !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)
-                    ) {
-                        view.visibility = v
-                        changed = true
-                    }
-                }
-                Attr.ALPHA -> {
-                    val f = packed.floatValueAt(i)
-                    if (view.alpha != f) {
-                        view.alpha = f
-                        changed = true
-                    }
-                }
-                Attr.BACKGROUND -> {
-                    val bg = view.background
-                    if (bg !is ColorDrawable || bg.color != v) {
-                        view.setBackgroundColor(v)
-                        changed = true
-                    }
-                }
-                Attr.ENABLED -> {
-                    val b = v == 1
-                    if (view.isEnabled != b) {
-                        view.isEnabled = b
-                        changed = true
-                    }
-                }
-                Attr.CLICKABLE -> {
-                    val b = v == 1
-                    if (view.isClickable != b) {
-                        view.isClickable = b
-                        changed = true
-                    }
-                }
-                Attr.LONG_CLICKABLE -> {
-                    val b = v == 1
-                    if (view.isLongClickable != b) {
-                        view.isLongClickable = b
-                        changed = true
-                    }
-                }
-                Attr.FOCUSABLE -> {
-                    val b = v == 1
-                    if (view.isFocusable != b) {
-                        view.isFocusable = b
-                        changed = true
-                    }
-                }
-                Attr.FOCUSABLE_IN_TOUCH_MODE -> {
-                    val b =
-                        v == 1
-                    if (view.isFocusableInTouchMode != b) {
-                        view.isFocusableInTouchMode = b
-                        changed = true
-                    }
-                }
-                Attr.ELEVATION -> {
-                    val f = packed.floatValueAt(i)
-                    if (view.elevation != f) {
-                        view.elevation = f
-                        changed = true
-                    }
-                }
-                Attr.FOREGROUND -> {
-                    if (v != 0) {
-                        val fg = view.foreground
-                        if (fg !is ColorDrawable || fg.color != v) {
-                            view.foreground = v.toDrawable()
-                            changed = true
-                        }
-                    } else if (view.foreground != null) {
-                        view.foreground = null
-                        changed = true
-                    }
-                }
-                Attr.MIN_WIDTH -> {
-                    if (view.minimumWidth != v) {
-                        view.minimumWidth = v
-                        changed = true
-                    }
-                }
-                Attr.MIN_HEIGHT -> {
-                    if (view.minimumHeight != v) {
-                        view.minimumHeight = v
-                        changed = true
-                    }
-                }
-                Attr.OVER_SCROLL_MODE -> {
-                    if (view.overScrollMode != v) {
-                        view.overScrollMode = v
-                        changed = true
-                    }
-                }
-                Attr.IMPORTANT_FOR_ACCESSIBILITY -> {
-                    if (view.importantForAccessibility !=
-                        v
-                    ) {
-                        view.importantForAccessibility = v
-                        changed = true
-                    }
-                }
-                Attr.LAYER_TYPE -> {
-                    if (view.layerType != v) {
-                        view.setLayerType(v, null)
-                        changed = true
-                    }
-                }
-                Attr.FITS_SYSTEM_WINDOWS -> {
-                    val b =
-                        v == 1
-                    if (view.fitsSystemWindows != b) {
-                        view.fitsSystemWindows = b
-                        changed = true
-                    }
-                }
-                Attr.CLIP_TO_PADDING ->
-                    if (view is ViewGroup) {
-                        val b =
-                            v == 1
-                        if (view.clipToPadding != b) {
-                            view.clipToPadding = b
-                            changed = true
-                        }
-                    }
-                Attr.KEEP_SCREEN_ON -> {
-                    val b = v == 1
-                    if (view.keepScreenOn != b) {
-                        view.keepScreenOn = b
-                        changed = true
-                    }
-                }
-                Attr.SOUND_EFFECTS_ENABLED -> {
-                    val b =
-                        v == 1
-                    if (view.isSoundEffectsEnabled != b) {
-                        view.isSoundEffectsEnabled = b
-                        changed = true
-                    }
-                }
-                Attr.HAPTIC_FEEDBACK_ENABLED -> {
-                    val b =
-                        v == 1
-                    if (view.isHapticFeedbackEnabled != b) {
-                        view.isHapticFeedbackEnabled = b
-                        changed = true
-                    }
-                }
-                Attr.SCROLLBAR_FADE_DURATION -> {
-                    view.scrollBarFadeDuration = v
-                    changed = true
-                }
-                Attr.SCROLLBAR_STYLE -> {
-                    view.scrollBarStyle = v
-                    changed = true
-                }
-                Attr.DRAWABLE_PADDING -> {
-                    (view as? android.widget.TextView)?.let {
-                        if (it.compoundDrawablePadding !=
-                            v
-                        ) {
-                            it.compoundDrawablePadding = v
-                            changed = true
-                        }
-                    }
-                }
-                Attr.TEXT_DIRECTION -> {
-                    if (view.textDirection != v) {
-                        view.textDirection = v
-                        changed = true
-                    }
-                }
-                Attr.TEXT_ALIGNMENT -> {
-                    if (view.textAlignment != v) {
-                        view.textAlignment = v
-                        changed = true
-                    }
-                }
-                Attr.VERTICAL_SCROLLBAR_ENABLED -> {
-                    val b =
-                        v == 1
-                    if (view.isVerticalScrollBarEnabled != b) {
-                        view.isVerticalScrollBarEnabled = b
-                        changed = true
-                    }
-                }
-                Attr.HORIZONTAL_SCROLLBAR_ENABLED -> {
-                    val b =
-                        v == 1
-                    if (view.isHorizontalScrollBarEnabled != b) {
-                        view.isHorizontalScrollBarEnabled = b
-                        changed = true
-                    }
-                }
-                Attr.DESCENDANT_FOCUSABILITY ->
-                    if (view is ViewGroup) {
-                        view.descendantFocusability = v
-                        changed = true
-                    }
-                Attr.JUSTIFICATION_MODE ->
-                    if (view is android.widget.TextView &&
-                        android.os.Build.VERSION.SDK_INT >= 26
-                    ) {
-                        view.justificationMode = v
-                        changed = true
-                    }
-                // ── Transform (600-609) ──────────────────────
-                Attr.TRANSLATION_X -> view.translationX = packed.floatValueAt(i)
-                Attr.TRANSLATION_Y -> view.translationY = packed.floatValueAt(i)
-                Attr.TRANSLATION_Z -> view.translationZ = packed.floatValueAt(i)
-                Attr.SCALE_X -> view.scaleX = packed.floatValueAt(i)
-                Attr.SCALE_Y -> view.scaleY = packed.floatValueAt(i)
-                Attr.ROTATION -> view.rotation = packed.floatValueAt(i)
-                Attr.ROTATION_X -> view.rotationX = packed.floatValueAt(i)
-                Attr.ROTATION_Y -> view.rotationY = packed.floatValueAt(i)
-                Attr.TRANSFORM_PIVOT_X -> view.pivotX = packed.floatValueAt(i)
-                Attr.TRANSFORM_PIVOT_Y -> view.pivotY = packed.floatValueAt(i)
-                // ── Accessibility (500-505) ──────────────────
-                Attr.NEXT_FOCUS_DOWN -> view.nextFocusDownId = v
-                Attr.NEXT_FOCUS_UP -> view.nextFocusUpId = v
-                Attr.NEXT_FOCUS_LEFT -> view.nextFocusLeftId = v
-                Attr.NEXT_FOCUS_RIGHT -> view.nextFocusRightId = v
-                Attr.NEXT_FOCUS_FORWARD -> view.nextFocusForwardId = v
-                // ── ViewGroup (700-703) ──────────────────────
-                Attr.CLIP_CHILDREN ->
-                    if (view is ViewGroup) {
-                        val b =
-                            v == 1
-                        if (view.clipChildren != b) {
-                            view.clipChildren = b
-                            changed = true
-                        }
-                    }
-                Attr.SPLIT_MOTION_EVENTS ->
-                    if (view is ViewGroup) {
-                        val b =
-                            v == 1
-                        if (view.isMotionEventSplittingEnabled != b) {
-                            view.isMotionEventSplittingEnabled = b
-                            changed = true
-                        }
-                    }
-                // ── Widget (800) ─────────────────────────────
-                Attr.CHECKED -> if (view is android.widget.Checkable) view.isChecked = v == 1
-                // ── Layout margins (303-309) ─────────────────
-                Attr.LAYOUT_MARGIN -> margin = v
-                Attr.LAYOUT_MARGIN_LEFT -> {
-                    ml = v
-                    hasMarginSides = true
-                }
-                Attr.LAYOUT_MARGIN_TOP -> {
-                    mt = v
-                    hasMarginSides = true
-                }
-                Attr.LAYOUT_MARGIN_RIGHT -> {
-                    mr = v
-                    hasMarginSides = true
-                }
-                Attr.LAYOUT_MARGIN_BOTTOM -> {
-                    mb = v
-                    hasMarginSides = true
-                }
-                Attr.LAYOUT_MARGIN_START -> ms = v
-                Attr.LAYOUT_MARGIN_END -> me = v
-                // ── Delegate to adapter ──────────────────────
-                else -> handler?.handleAttr(view, packed.keyAt(i), v, packed)
+            val row = if (key < rows.size) rows[key] else null
+            if (row != null) {
+                if (row.apply(view, v, packed, i, scratch)) changed = true
+            } else {
+                handler?.handleAttr(view, key, v, packed)
             }
         }
 
@@ -469,11 +198,11 @@ import com.morpho.core.render.Attr
         // Deferred margins
         // Apply margin changes after the main loop to avoid multiple layout requests
         // which can trigger unnecessary layout passes
-        if (hasMarginSides || margin != 0) {
-            val fml = if (ml != UNSET) ml else margin
-            val fmt = if (mt != UNSET) mt else margin
-            val fmr = if (mr != UNSET) mr else margin
-            val fmb = if (mb != UNSET) mb else margin
+        if (scratch.hasMarginSides || scratch.margin != 0) {
+            val fml = if (scratch.ml != UNSET) scratch.ml else scratch.margin
+            val fmt = if (scratch.mt != UNSET) scratch.mt else scratch.margin
+            val fmr = if (scratch.mr != UNSET) scratch.mr else scratch.margin
+            val fmb = if (scratch.mb != UNSET) scratch.mb else scratch.margin
             val lp = view.layoutParams
             if (lp is ViewGroup.MarginLayoutParams) {
                 if (fml != lp.leftMargin || fmt != lp.topMargin || fmr != lp.rightMargin || fmb != lp.bottomMargin) {
@@ -488,14 +217,14 @@ import com.morpho.core.render.Attr
         }
 
         // Relative margins go through the start/end setters, so a right-to-left parent puts them on the other side.
-        if (ms != UNSET || me != UNSET) {
+        if (scratch.ms != UNSET || scratch.me != UNSET) {
             val lp = view.layoutParams
             if (lp is ViewGroup.MarginLayoutParams) {
-                val sameStart = ms == UNSET || lp.marginStart == ms
-                val sameEnd = me == UNSET || lp.marginEnd == me
+                val sameStart = scratch.ms == UNSET || lp.marginStart == scratch.ms
+                val sameEnd = scratch.me == UNSET || lp.marginEnd == scratch.me
                 if (!sameStart || !sameEnd) {
-                    if (!sameStart) lp.marginStart = ms
-                    if (!sameEnd) lp.marginEnd = me
+                    if (!sameStart) lp.marginStart = scratch.ms
+                    if (!sameEnd) lp.marginEnd = scratch.me
                     view.requestLayout()
                     changed = true
                 }
@@ -505,6 +234,316 @@ import com.morpho.core.render.Attr
         applyStringAttrs(view, blueprint)
 
         return changed
+    }
+
+    /**
+     * The base attribute table, indexed directly by attribute id: applying an attribute is one
+     * array index and a call, with no switch dispatch. Built on first use and cached; a racing
+     * second build writes the same content, so the fast path is a single volatile read, no lock.
+     */
+    @Volatile private var baseRowsCache: Array<BaseAttrRow?>? = null
+
+    private fun baseRows(): Array<BaseAttrRow?> {
+        baseRowsCache?.let { return it }
+        val rows = buildBaseRows()
+        baseRowsCache = rows
+        return rows
+    }
+
+    private fun buildBaseRows(): Array<BaseAttrRow?> {
+        val rows = arrayOfNulls<BaseAttrRow>(BASE_TABLE_SIZE)
+        rows[Attr.VISIBILITY] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.visibility != v &&
+                !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)
+            ) {
+                view.visibility = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.ALPHA] = BaseAttrRow { view, _, p, i, _ ->
+            val f = p.floatValueAt(i)
+            if (view.alpha != f) {
+                view.alpha = f
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.BACKGROUND] = BaseAttrRow { view, v, _, _, _ ->
+            val bg = view.background
+            if (bg !is ColorDrawable || bg.color != v) {
+                view.setBackgroundColor(v)
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.ENABLED] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isEnabled != b) {
+                view.isEnabled = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.CLICKABLE] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isClickable != b) {
+                view.isClickable = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.LONG_CLICKABLE] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isLongClickable != b) {
+                view.isLongClickable = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.FOCUSABLE] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isFocusable != b) {
+                view.isFocusable = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.FOCUSABLE_IN_TOUCH_MODE] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isFocusableInTouchMode != b) {
+                view.isFocusableInTouchMode = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.ELEVATION] = BaseAttrRow { view, _, p, i, _ ->
+            val f = p.floatValueAt(i)
+            if (view.elevation != f) {
+                view.elevation = f
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.FOREGROUND] = BaseAttrRow { view, v, _, _, _ ->
+            if (v != 0) {
+                val fg = view.foreground
+                if (fg !is ColorDrawable || fg.color != v) {
+                    view.foreground = v.toDrawable()
+                    true
+                } else {
+                    false
+                }
+            } else if (view.foreground != null) {
+                view.foreground = null
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.MIN_WIDTH] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.minimumWidth != v) {
+                view.minimumWidth = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.MIN_HEIGHT] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.minimumHeight != v) {
+                view.minimumHeight = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.OVER_SCROLL_MODE] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.overScrollMode != v) {
+                view.overScrollMode = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.IMPORTANT_FOR_ACCESSIBILITY] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.importantForAccessibility != v) {
+                view.importantForAccessibility = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.LAYER_TYPE] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.layerType != v) {
+                view.setLayerType(v, null)
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.FITS_SYSTEM_WINDOWS] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.fitsSystemWindows != b) {
+                view.fitsSystemWindows = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.CLIP_TO_PADDING] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view is ViewGroup && view.clipToPadding != b) {
+                view.clipToPadding = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.KEEP_SCREEN_ON] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.keepScreenOn != b) {
+                view.keepScreenOn = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.SOUND_EFFECTS_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isSoundEffectsEnabled != b) {
+                view.isSoundEffectsEnabled = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.HAPTIC_FEEDBACK_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isHapticFeedbackEnabled != b) {
+                view.isHapticFeedbackEnabled = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.SCROLLBAR_FADE_DURATION] = BaseAttrRow { view, v, _, _, _ ->
+            view.scrollBarFadeDuration = v
+            true
+        }
+        rows[Attr.SCROLLBAR_STYLE] = BaseAttrRow { view, v, _, _, _ ->
+            view.scrollBarStyle = v
+            true
+        }
+        rows[Attr.DRAWABLE_PADDING] = BaseAttrRow { view, v, _, _, _ ->
+            val tv = view as? android.widget.TextView
+            if (tv != null && tv.compoundDrawablePadding != v) {
+                tv.compoundDrawablePadding = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.TEXT_DIRECTION] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.textDirection != v) {
+                view.textDirection = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.TEXT_ALIGNMENT] = BaseAttrRow { view, v, _, _, _ ->
+            if (view.textAlignment != v) {
+                view.textAlignment = v
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.VERTICAL_SCROLLBAR_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isVerticalScrollBarEnabled != b) {
+                view.isVerticalScrollBarEnabled = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.HORIZONTAL_SCROLLBAR_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view.isHorizontalScrollBarEnabled != b) {
+                view.isHorizontalScrollBarEnabled = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.DESCENDANT_FOCUSABILITY] = BaseAttrRow { view, v, _, _, _ ->
+            if (view is ViewGroup) {
+                view.descendantFocusability = v
+            }
+            false
+        }
+        rows[Attr.JUSTIFICATION_MODE] = BaseAttrRow { view, v, _, _, _ ->
+            if (view is android.widget.TextView && android.os.Build.VERSION.SDK_INT >= 26) {
+                view.justificationMode = v
+            }
+            false
+        }
+        rows[Attr.TRANSLATION_X] = BaseAttrRow { view, _, p, i, _ -> view.translationX = p.floatValueAt(i); false }
+        rows[Attr.TRANSLATION_Y] = BaseAttrRow { view, _, p, i, _ -> view.translationY = p.floatValueAt(i); false }
+        rows[Attr.TRANSLATION_Z] = BaseAttrRow { view, _, p, i, _ -> view.translationZ = p.floatValueAt(i); false }
+        rows[Attr.SCALE_X] = BaseAttrRow { view, _, p, i, _ -> view.scaleX = p.floatValueAt(i); false }
+        rows[Attr.SCALE_Y] = BaseAttrRow { view, _, p, i, _ -> view.scaleY = p.floatValueAt(i); false }
+        rows[Attr.ROTATION] = BaseAttrRow { view, _, p, i, _ -> view.rotation = p.floatValueAt(i); false }
+        rows[Attr.ROTATION_X] = BaseAttrRow { view, _, p, i, _ -> view.rotationX = p.floatValueAt(i); false }
+        rows[Attr.ROTATION_Y] = BaseAttrRow { view, _, p, i, _ -> view.rotationY = p.floatValueAt(i); false }
+        rows[Attr.TRANSFORM_PIVOT_X] = BaseAttrRow { view, _, p, i, _ -> view.pivotX = p.floatValueAt(i); false }
+        rows[Attr.TRANSFORM_PIVOT_Y] = BaseAttrRow { view, _, p, i, _ -> view.pivotY = p.floatValueAt(i); false }
+        rows[Attr.NEXT_FOCUS_DOWN] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusDownId = v; false }
+        rows[Attr.NEXT_FOCUS_UP] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusUpId = v; false }
+        rows[Attr.NEXT_FOCUS_LEFT] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusLeftId = v; false }
+        rows[Attr.NEXT_FOCUS_RIGHT] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusRightId = v; false }
+        rows[Attr.NEXT_FOCUS_FORWARD] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusForwardId = v; false }
+        rows[Attr.CLIP_CHILDREN] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view is ViewGroup && view.clipChildren != b) {
+                view.clipChildren = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.SPLIT_MOTION_EVENTS] = BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (view is ViewGroup && view.isMotionEventSplittingEnabled != b) {
+                view.isMotionEventSplittingEnabled = b
+                true
+            } else {
+                false
+            }
+        }
+        rows[Attr.CHECKED] = BaseAttrRow { view, v, _, _, _ ->
+            if (view is android.widget.Checkable) view.isChecked = v == 1
+            false
+        }
+        // Margins accumulate and apply once after the loop, so a view gets one layout request.
+        rows[Attr.LAYOUT_MARGIN] = BaseAttrRow { _, v, _, _, s -> s.margin = v; false }
+        rows[Attr.LAYOUT_MARGIN_LEFT] = BaseAttrRow { _, v, _, _, s -> s.ml = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_TOP] = BaseAttrRow { _, v, _, _, s -> s.mt = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_RIGHT] = BaseAttrRow { _, v, _, _, s -> s.mr = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_BOTTOM] = BaseAttrRow { _, v, _, _, s -> s.mb = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_START] = BaseAttrRow { _, v, _, _, s -> s.ms = v; false }
+        rows[Attr.LAYOUT_MARGIN_END] = BaseAttrRow { _, v, _, _, s -> s.me = v; false }
+        return rows
     }
 
     /** String attrs (tag, transitionName, contentDescription) live in the typed store only. */
@@ -523,3 +562,33 @@ import com.morpho.core.render.Attr
 }
 
 private const val UNSET = Int.MIN_VALUE
+
+/** One past the highest attribute id; the base table is direct-indexed, so it covers the whole id space. */
+private const val BASE_TABLE_SIZE = 2048
+
+/** Mutable per-apply state the deferred handlers (margins) write into; one allocation per inflate pass. */
+@com.morpho.annot.MorphoInternalApi public class ApplyScratch {
+    public var margin: Int = 0
+    public var ml: Int = UNSET
+    public var mt: Int = UNSET
+    public var mr: Int = UNSET
+    public var mb: Int = UNSET
+    public var ms: Int = UNSET
+    public var me: Int = UNSET
+    public var hasMarginSides: Boolean = false
+}
+
+/**
+ * One base-table entry: applies the attribute at packed [index] to [view], returning whether the
+ * view visibly changed. [raw] is the stored bits at that index (int attrs read it directly).
+ */
+@com.morpho.annot.MorphoInternalApi public fun interface BaseAttrRow {
+    public fun apply(
+        view: View,
+        raw: Int,
+        packed: com.morpho.core.parser.PackedAttributeArray,
+        index: Int,
+        scratch: ApplyScratch,
+    ): Boolean
+}
+
