@@ -6,27 +6,33 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
-@com.morpho.annot.MorphoInternalApi public class RatingBarAdapter : ViewAdapter<RatingBar> {
+@com.morpho.annot.MorphoInternalApi public class RatingBarAdapter : ViewAdapter<RatingBar>, TableDrivenAdapter {
+    private companion object {
+        @Volatile private var table: Array<AttrRow?>? = null
+
+        private fun table(): Array<AttrRow?> {
+            table?.let { return it }
+            val t =
+                AttrTable.build(
+                    Attr.RATING to AttrRow { v, bp -> bp.floatOrNull(Attr.RATING)?.let { (v as RatingBar).rating = it } },
+                    Attr.NUM_STARS to AttrRow { v, bp -> bp.intOrNull(Attr.NUM_STARS)?.let { if (it > 0) (v as RatingBar).numStars = it } },
+                    Attr.SLIDER_STEP_SIZE to AttrRow { v, bp -> bp.floatOrNull(Attr.SLIDER_STEP_SIZE)?.let { if (it > 0f) (v as RatingBar).stepSize = it } },
+                    Attr.IS_INDICATOR to AttrRow { v, bp -> bp.flag(Attr.IS_INDICATOR)?.let { (v as RatingBar).setIsIndicator(it) } },
+                )
+            table = t
+            return t
+        }
+    }
+
+    override fun attrTableIds(): IntArray = AttrTable.idsOf(table())
     override fun createView(context: Context): RatingBar = RatingBar(context)
 
     override fun applyAttributes(
         view: RatingBar,
         blueprint: ViewBlueprint,
     ) {
-        ViewPropertyApplier.applyAll(
-            view,
-            blueprint,
-            AttrHandler { v, attrId, value, _ ->
-                val rb = v as RatingBar
-                when (attrId) {
-                    Attr.RATING -> rb.rating = Float.fromBits(value)
-                }
-            },
-        )
-        blueprint.intOrNull(Attr.NUM_STARS)?.let { if (it > 0) view.numStars = it }
-        blueprint.floatOrNull(Attr.SLIDER_STEP_SIZE)?.let { if (it > 0f) view.stepSize = it }
-        blueprint.flag(Attr.IS_INDICATOR)?.let { view.setIsIndicator(it) }
-        blueprint.floatOrNull(Attr.RATING)?.let { view.rating = it }
+        ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
+        AttrTable.apply(table(), view, blueprint)
     }
 
     override fun reset(view: RatingBar) {
