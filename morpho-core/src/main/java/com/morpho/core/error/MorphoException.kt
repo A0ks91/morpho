@@ -45,6 +45,7 @@ public open class MorphoException(
         /** Parse limit */
         PARSE_LIMIT(Area.PARSE, "The layout is nested or sized beyond the safety limit. Split it into includes or flatten it."),
 
+        MISSING_ROOT(Area.PARSE, "This layout has no root with that id. Check the id against the roots the document declares."),
         /** Parse missing field */
         PARSE_MISSING_FIELD(Area.PARSE, "Add the required field named in the message to the layout."),
 

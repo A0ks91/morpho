@@ -9,6 +9,7 @@ import androidx.core.util.size
 import com.morpho.core.interaction.AccessibilityInjector
 import com.morpho.core.interaction.InteractionController
 import com.morpho.core.lifecycle.PersistenceMode
+import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.LayoutParamsBlueprint
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.pool.ViewPool
@@ -35,6 +36,30 @@ import com.morpho.view.adapter.ViewAdapter
         com.morpho.core.view.ViewHooks
             .afterInflate(view)
         return view
+    }
+
+    /**
+     * Inflates every root of a multi-root document, in declaration order. Each root is its own
+     * tree with its own view ids, so they can be attached, patched and rolled back separately.
+     */
+    public fun inflateDocument(document: com.morpho.core.parser.LayoutDocument): List<View> =
+        document.roots.map { inflate(BlueprintCompiler().compile(it)) }
+
+    /**
+     * Inflates the root carrying [rootId]. A root id the document does not have fails loudly
+     * instead of inflating some other root.
+     */
+    public fun inflateRoot(
+        document: com.morpho.core.parser.LayoutDocument,
+        rootId: String,
+    ): View {
+        val root =
+            document.root(rootId)
+                ?: throw com.morpho.core.error.MorphoException(
+                    com.morpho.core.error.MorphoException.Code.MISSING_ROOT,
+                    "This layout has no root with id $rootId; roots are ${document.roots.mapNotNull { it.id }}",
+                )
+        return inflate(BlueprintCompiler().compile(root))
     }
 
     public companion object {
