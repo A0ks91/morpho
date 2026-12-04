@@ -147,9 +147,9 @@ import com.morpho.view.adapter.ViewAdapter
         reg("MaterialSwitch") { SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()) }
         reg("LinearProgressIndicator") { SubclassAdapter(::DelayedLinearProgress, ProgressBarAdapter()) }
         reg("CircularProgressIndicator") { SubclassAdapter(::DelayedCircularProgress, ProgressBarAdapter()) }
-        reg("MaterialTextView") { TextWidgetAdapter { c: Context -> MaterialTextView(c) } }
-        reg("MaterialCheckBox") { TextWidgetAdapter { c: Context -> MaterialCheckBox(c) } }
-        reg("MaterialRadioButton") { TextWidgetAdapter { c: Context -> MaterialRadioButton(c) } }
+        reg("MaterialTextView") { TextWidgetAdapter({ c: Context -> MaterialTextView(c) }) }
+        reg("MaterialCheckBox") { TextWidgetAdapter({ c: Context -> MaterialCheckBox(c) }) }
+        reg("MaterialRadioButton") { TextWidgetAdapter({ c: Context -> MaterialRadioButton(c) }) }
         optional { reg("ShapeableImageView") { sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter()) } }
         optional { reg("BottomSheetDragHandleView") { sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter()) } }
         optional { reg("MaterialAutoCompleteTextView") { sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()) } }
@@ -169,7 +169,7 @@ import com.morpho.view.adapter.ViewAdapter
         prefer("TextView", MaterialTextView::class.java, { c -> MaterialTextView(c) }, { c -> android.widget.TextView(c) }, { TextViewAdapter() }, { TextViewAdapter() })
         prefer("CheckBox", MaterialCheckBox::class.java, { c -> MaterialCheckBox(c) }, { c -> android.widget.CheckBox(c) }, { checkBoxAdapter() }, { checkBoxAdapter() })
         prefer("RadioButton", MaterialRadioButton::class.java, { c -> MaterialRadioButton(c) }, { c -> android.widget.RadioButton(c) }, { radioButtonAdapter() }, { radioButtonAdapter() })
-        prefer("Switch", MaterialSwitch::class.java, { c -> MaterialSwitch(c) }, { c -> android.widget.Switch(c) }, { SwitchCompatAdapter() }, { TextWidgetAdapter { c: Context -> android.widget.Switch(c) } })
+        prefer("Switch", MaterialSwitch::class.java, { c -> MaterialSwitch(c) }, { c -> android.widget.Switch(c) }, { SwitchCompatAdapter() }, { TextWidgetAdapter({ c: Context -> android.widget.Switch(c) }) })
         prefer("EditText", com.google.android.material.textfield.TextInputEditText::class.java, { c -> com.google.android.material.textfield.TextInputEditText(c) }, { c -> android.widget.EditText(c) }, { editText }, { editText })
         prefer("Toolbar", MaterialToolbar::class.java, { c -> MaterialToolbar(c) }, { c -> androidx.appcompat.widget.Toolbar(c) }, { ToolbarAdapter() }, { ToolbarAdapter() })
         optional { prefer("ImageView", ShapeableImageView::class.java, { c -> ShapeableImageView(c) }, { c -> android.widget.ImageView(c) }, { ImageViewAdapter() }, { ImageViewAdapter() }) }

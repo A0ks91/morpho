@@ -42,7 +42,7 @@ import com.morpho.view.adapter.ViewAdapter
         ) = ViewFactoryRegistry.registerLazy(name, a)
         AppCompatInternalWidgets.register()
         val editText by lazy { editTextAdapter() }
-        val familyText by lazy { TextWidgetAdapter { c: Context -> AppCompatTextView(c) } }
+        val familyText by lazy { TextWidgetAdapter({ c: Context -> AppCompatTextView(c) }) }
         val linear by lazy { LinearLayoutAdapter() }
         val frame by lazy { FrameLayoutAdapter() }
         reg("Toolbar") { ToolbarAdapter() }
@@ -50,10 +50,10 @@ import com.morpho.view.adapter.ViewAdapter
         reg("SwitchCompat") { SwitchCompatAdapter() }
         reg("AppCompatEditText") { SubclassAdapter({ c: Context -> androidx.appcompat.widget.AppCompatEditText(c) }, editText) }
         reg("AppCompatTextView") { familyText }
-        reg("AppCompatCheckBox") { TextWidgetAdapter { c: Context -> AppCompatCheckBox(c) } }
-        reg("AppCompatRadioButton") { TextWidgetAdapter { c: Context -> AppCompatRadioButton(c) } }
-        reg("AppCompatToggleButton") { TextWidgetAdapter { c: Context -> AppCompatToggleButton(c) } }
-        reg("AppCompatCheckedTextView") { TextWidgetAdapter { c: Context -> AppCompatCheckedTextView(c) } }
+        reg("AppCompatCheckBox") { TextWidgetAdapter({ c: Context -> AppCompatCheckBox(c) }) }
+        reg("AppCompatRadioButton") { TextWidgetAdapter({ c: Context -> AppCompatRadioButton(c) }) }
+        reg("AppCompatToggleButton") { TextWidgetAdapter({ c: Context -> AppCompatToggleButton(c) }) }
+        reg("AppCompatCheckedTextView") { TextWidgetAdapter({ c: Context -> AppCompatCheckedTextView(c) }) }
         reg("AppCompatButton") { sub({ c: Context -> AppCompatButton(c) }, ButtonAdapter()) }
         reg("AppCompatImageView") { sub({ c: Context -> AppCompatImageView(c) }, ImageViewAdapter()) }
         reg("AppCompatImageButton") { sub({ c: Context -> AppCompatImageButton(c) }, ImageViewAdapter()) }

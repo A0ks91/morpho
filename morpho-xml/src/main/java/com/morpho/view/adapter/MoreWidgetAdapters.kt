@@ -21,8 +21,11 @@ import com.morpho.core.render.Attr
  */
 @com.morpho.annot.MorphoInternalApi public open class TextWidgetAdapter<T : TextView>(
     private val create: (Context) -> T,
-) : ViewAdapter<T> {
+    private val editField: Boolean = false,
+) : ViewAdapter<T>, TableDrivenAdapter {
     override fun createView(context: Context): T = create(context)
+
+    override fun attrTableIds(): IntArray = if (editField) TextAttributes.editIds() else TextAttributes.ids()
 
     override fun applyAttributes(
         view: T,
@@ -39,7 +42,7 @@ import com.morpho.core.render.Attr
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public fun editTextAdapter(): TextWidgetAdapter<EditText> = TextWidgetAdapter(::EditText)
+@com.morpho.annot.MorphoInternalApi public fun editTextAdapter(): TextWidgetAdapter<EditText> = TextWidgetAdapter(::EditText, editField = true)
 
 @com.morpho.annot.MorphoInternalApi public fun checkBoxAdapter(): TextWidgetAdapter<CheckBox> = TextWidgetAdapter(::CheckBox)
 

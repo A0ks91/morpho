@@ -58,7 +58,7 @@ import java.util.Locale
 }
 
 /** AutoCompleteTextView: text handling plus completionHint and completionThreshold. */
-@com.morpho.annot.MorphoInternalApi public class AutoCompleteAdapter : ViewAdapter<AutoCompleteTextView> {
+@com.morpho.annot.MorphoInternalApi public class AutoCompleteAdapter : ViewAdapter<AutoCompleteTextView>, TableDrivenAdapter {
     override fun createView(context: Context): AutoCompleteTextView = AutoCompleteTextView(context)
 
     override fun applyAttributes(
@@ -70,6 +70,8 @@ import java.util.Locale
         blueprint.getStringAttr(Attr.AC_COMPLETION_HINT)?.let { view.completionHint = it }
         blueprint.getIntAttr(Attr.AC_THRESHOLD).takeIf { it > 0 }?.let { view.threshold = it }
     }
+
+    override fun attrTableIds(): IntArray = TextAttributes.editIds()
 
     override fun reset(view: AutoCompleteTextView) {
         view.text.clear()

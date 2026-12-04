@@ -6,7 +6,7 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
 /** Adapter for plain TextView; the text handling is shared with every TextView subclass. */
-@com.morpho.annot.MorphoInternalApi public open class TextViewAdapter : ViewAdapter<TextView> {
+@com.morpho.annot.MorphoInternalApi public open class TextViewAdapter : ViewAdapter<TextView>, TableDrivenAdapter {
     override fun createView(context: Context): TextView = TextView(context)
 
     override fun applyAttributes(
@@ -16,6 +16,8 @@ import com.morpho.core.render.Attr
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         applyText(view, blueprint)
     }
+
+    override fun attrTableIds(): IntArray = TextAttributes.ids()
 
     override fun reset(view: TextView) {
         view.text = ""
@@ -34,7 +36,8 @@ import com.morpho.core.render.Attr
             if (textSize != 0f) view.textSize = textSize
             val textColor = bp.getIntAttr(Attr.TEXT_COLOR)
             if (textColor != 0) view.setTextColor(textColor)
-            TextAttributes.apply(view, bp)
+            // Edit fields carry `editable` too; everything else uses the shared text table.
+            if (view is android.widget.EditText) TextAttributes.applyToEditText(view, bp) else TextAttributes.apply(view, bp)
         }
     }
 }

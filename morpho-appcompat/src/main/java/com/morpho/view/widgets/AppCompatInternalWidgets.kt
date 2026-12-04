@@ -51,10 +51,10 @@ public object AppCompatInternalWidgets {
         reg("ActionBarContainer") { sub({ c: Context -> ActionBarContainer(c) }, frame) }
         reg("ActionBarContextView") { SimpleViewAdapter { c: Context -> ActionBarContextView(c) } }
         reg("ActionBarOverlayLayout") { SimpleViewAdapter { c: Context -> ActionBarOverlayLayout(c) } }
-        reg("DialogTitle") { TextWidgetAdapter { c: Context -> DialogTitle(c) } }
+        reg("DialogTitle") { TextWidgetAdapter({ c: Context -> DialogTitle(c) }) }
         reg("ListMenuItemView") { sub({ c: Context -> ListMenuItemView(c, null) }, linear) }
         reg("ExpandedMenuView") { sub({ c: Context -> ExpandedMenuView(c, null) }, ListViewAdapter()) }
-        reg("ActionMenuItemView") { TextWidgetAdapter { c: Context -> ActionMenuItemView(c) } }
+        reg("ActionMenuItemView") { TextWidgetAdapter({ c: Context -> ActionMenuItemView(c) }) }
         reg("ActivityChooserView") { SimpleViewAdapter { c: Context -> ActivityChooserView(c) } }
         reg("AlertDialogLayout") { sub({ c: Context -> AlertDialogLayout(c) }, LinearLayoutCompatAdapter()) }
         reg("ScrollingTabContainerView") { sub({ c: Context -> ScrollingTabContainerView(c) }, HorizontalScrollViewAdapter()) }

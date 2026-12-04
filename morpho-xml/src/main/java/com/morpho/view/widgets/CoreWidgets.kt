@@ -84,7 +84,7 @@ import com.morpho.view.adapter.WebViewAdapter
         reg("SearchView") { SearchViewAdapter() }
         reg("AutoCompleteTextView") { AutoCompleteAdapter() }
         reg("VideoView") { VideoViewAdapter() }
-        reg("CheckedTextView") { TextWidgetAdapter { c: Context -> CheckedTextView(c) } }
+        reg("CheckedTextView") { TextWidgetAdapter({ c: Context -> CheckedTextView(c) }) }
         reg("MultiAutoCompleteTextView") { sub({ c: Context -> MultiAutoCompleteTextView(c) }, AutoCompleteAdapter()) }
         reg("RelativeLayout") { RelativeLayoutAdapter() }
         // A layout that names a Fragment gets an empty host; Morpho does not run a FragmentManager, so no fragment is attached.

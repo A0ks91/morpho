@@ -50,10 +50,7 @@ import com.morpho.core.parser.ViewBlueprint
         adapterFor(view).reset(view)
     }
 
-    /** The union of both candidate adapters' tables: either class may be the one created. */
-    override fun attrTableIds(): IntArray {
-        val a = (materialAdapter.value as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
-        val b = (plainAdapter.value as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
-        return (a.toSet() + b.toSet()).sorted().toIntArray()
-    }
+    /** The preferred (Material) adapter's table: that is the class this theme creates. */
+    override fun attrTableIds(): IntArray =
+        (materialAdapter.value as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
 }

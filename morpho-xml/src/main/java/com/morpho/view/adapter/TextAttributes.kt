@@ -12,94 +12,207 @@ import com.morpho.core.render.Attr
  * other TextView subclasses. Only attributes present in the blueprint are applied.
  */
 @com.morpho.annot.MorphoInternalApi public object TextAttributes {
+    /** Built on first use of a text view, cached; a racing build writes the same content. */
+    @Volatile private var table: Array<AttrRow?>? = null
+
+    /** The shared text table, so every text type dispatches through one indexed lookup per present attr. */
+    public fun table(): Array<AttrRow?> {
+        table?.let { return it }
+        val t = buildTable()
+        table = t
+        return t
+    }
+
+    private fun buildTable(): Array<AttrRow?> {
+        val tv = { v: android.view.View -> v as TextView }
+        return AttrTable.build(
+            // setInputType resets single-line state, so every row that single-line state can undo
+            // applies the input type itself first; the table is keyed by id, not by call order.
+            Attr.INPUT_TYPE to AttrRow { v, bp ->
+                val view = tv(v)
+                val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
+                view.inputType = type
+            },
+            Attr.HINT to AttrRow { v, bp -> bp.string(Attr.HINT)?.let { tv(v).hint = it } },
+            Attr.TEXT_COLOR_HINT to AttrRow { v, bp -> bp.intOrNull(Attr.TEXT_COLOR_HINT)?.let { tv(v).setHintTextColor(it) } },
+            Attr.MAX_LINES to AttrRow { v, bp ->
+                val view = tv(v)
+                applyInputType(view, bp)
+                bp.intOrNull(Attr.MAX_LINES)?.let { view.maxLines = it }
+            },
+            Attr.SINGLE_LINE to AttrRow { v, bp ->
+                val view = tv(v)
+                applyInputType(view, bp)
+                bp.flag(Attr.SINGLE_LINE)?.let { view.isSingleLine = it }
+            },
+            Attr.TEXT_ALL_CAPS to AttrRow { v, bp -> bp.flag(Attr.TEXT_ALL_CAPS)?.let { tv(v).isAllCaps = it } },
+            Attr.LETTER_SPACING to AttrRow { v, bp -> bp.floatOrNull(Attr.LETTER_SPACING)?.let { tv(v).letterSpacing = it } },
+            Attr.TEXT_SCALE_X to AttrRow { v, bp -> bp.floatOrNull(Attr.TEXT_SCALE_X)?.let { tv(v).textScaleX = it } },
+            Attr.LINE_SPACING_EXTRA to AttrRow { v, bp -> applyLineSpacing(tv(v), bp) },
+            Attr.LINE_SPACING_MULTIPLIER to AttrRow { v, bp -> applyLineSpacing(tv(v), bp) },
+            // The family row applies the text style before these, so the font only has to read it.
+            Attr.TEXT_STYLE to AttrRow { v, bp ->
+                val view = tv(v)
+                bp.string(Attr.TEXT_STYLE)?.let { view.setTypeface(view.typeface, parseStyle(it)) }
+            },
+            Attr.FONT_FAMILY to AttrRow { v, bp ->
+                val view = tv(v)
+                bp.string(Attr.FONT_FAMILY)?.let { view.typeface = Typeface.create(it, view.typeface?.style ?: Typeface.NORMAL) }
+            },
+            Attr.SHADOW_RADIUS to AttrRow { v, bp -> applyShadow(tv(v), bp) },
+            Attr.SHADOW_COLOR to AttrRow { v, bp -> applyShadow(tv(v), bp) },
+            Attr.MAX_LENGTH to AttrRow { v, bp ->
+                val view = tv(v)
+                bp.intOrNull(Attr.MAX_LENGTH)?.let { max ->
+                    view.filters = view.filters.filterNot { it is InputFilter.LengthFilter }.toTypedArray() +
+                        InputFilter.LengthFilter(max)
+                }
+            },
+            Attr.CURSOR_VISIBLE to AttrRow { v, bp -> bp.flag(Attr.CURSOR_VISIBLE)?.let { tv(v).isCursorVisible = it } },
+            Attr.IME_OPTIONS to AttrRow { v, bp ->
+                bp.string(Attr.IME_OPTIONS)?.let { applyImeOptions(tv(v), it) }
+            },
+            Attr.ELLIPSIZE to AttrRow { v, bp -> bp.string(Attr.ELLIPSIZE)?.let { applyEllipsize(tv(v), it) } },
+            Attr.MIN_LINES to AttrRow { v, bp -> bp.intOrNull(Attr.MIN_LINES)?.let { tv(v).minLines = it } },
+            Attr.LINES to AttrRow { v, bp -> bp.intOrNull(Attr.LINES)?.let { tv(v).setLines(it) } },
+            Attr.AUTO_LINK to AttrRow { v, bp -> bp.string(Attr.AUTO_LINK)?.let { applyAutoLink(tv(v), it) } },
+            Attr.TEXT_IS_SELECTABLE to AttrRow { v, bp -> bp.flag(Attr.TEXT_IS_SELECTABLE)?.let { tv(v).setTextIsSelectable(it) } },
+            Attr.LINE_HEIGHT to AttrRow { v, bp ->
+                bp.floatOrNull(Attr.LINE_HEIGHT)?.let {
+                    if (android.os.Build.VERSION.SDK_INT >= 28) tv(v).lineHeight = it.toInt()
+                }
+            },
+        )
+    }
+
+    /** The shared text table plus `editable`, for the types that are edit fields. */
+    @Volatile private var editTable: Array<AttrRow?>? = null
+
+    public fun editTable(): Array<AttrRow?> {
+        editTable?.let { return it }
+        val t = table().copyOf()
+        // editable=false makes a read-only field: no key input, no caret (EditText only).
+        t[Attr.EDITABLE] = AttrRow { v, bp ->
+            val view = v as android.widget.EditText
+            if (bp.flag(Attr.EDITABLE) == false) {
+                view.keyListener = null
+                view.isCursorVisible = false
+            }
+        }
+        editTable = t
+        return t
+    }
+
+    /** The ids the shared text table holds. */
+    public fun ids(): IntArray = AttrTable.idsOf(table())
+
+    /** The ids the edit-text table holds. */
+    public fun editIds(): IntArray = AttrTable.idsOf(editTable())
+
+    /** Applies the text attributes plus `editable`, for edit fields. */
+    public fun applyToEditText(
+        view: TextView,
+        bp: ViewBlueprint,
+    ) {
+        AttrTable.apply(editTable(), view, bp)
+    }
+
+    /** Applies every text attribute the blueprint holds, one indexed lookup per present attribute. */
     public fun apply(
         view: TextView,
         bp: ViewBlueprint,
     ) {
-        // First: setInputType resets single-line state, so maxLines/singleLine must come after it.
-        if (bp.hasAttr(Attr.INPUT_TYPE)) {
-            val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
-            view.inputType = type
+        AttrTable.apply(table(), view, bp)
+    }
+
+    private fun applyInputType(
+        view: TextView,
+        bp: ViewBlueprint,
+    ) {
+        if (!bp.hasAttr(Attr.INPUT_TYPE)) return
+        val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
+        view.inputType = type
+    }
+
+    private fun applyLineSpacing(
+        view: TextView,
+        bp: ViewBlueprint,
+    ) {
+        if (!bp.hasAttr(Attr.LINE_SPACING_EXTRA) && !bp.hasAttr(Attr.LINE_SPACING_MULTIPLIER)) return
+        view.setLineSpacing(
+            bp.floatOrNull(Attr.LINE_SPACING_EXTRA) ?: view.lineSpacingExtra,
+            bp.floatOrNull(Attr.LINE_SPACING_MULTIPLIER) ?: view.lineSpacingMultiplier,
+        )
+    }
+
+    private fun applyShadow(
+        view: TextView,
+        bp: ViewBlueprint,
+    ) {
+        if (!bp.hasAttr(Attr.SHADOW_RADIUS) && !bp.hasAttr(Attr.SHADOW_COLOR)) return
+        view.setShadowLayer(
+            bp.floatOrNull(Attr.SHADOW_RADIUS) ?: 0f,
+            bp.floatOrNull(Attr.SHADOW_DX) ?: 0f,
+            bp.floatOrNull(Attr.SHADOW_DY) ?: 0f,
+            bp.intOrNull(Attr.SHADOW_COLOR) ?: 0,
+        )
+    }
+
+    private fun applyImeOptions(
+        view: TextView,
+        v: String,
+    ) {
+        var o = 0
+        for (p in v.split('|')) {
+            o = o or
+                when (p.trim()) {
+                    "actionNone" -> android.view.inputmethod.EditorInfo.IME_ACTION_NONE
+                    "actionGo" -> android.view.inputmethod.EditorInfo.IME_ACTION_GO
+                    "actionSearch" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+                    "actionSend" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+                    "actionNext" -> android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+                    "actionDone" -> android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+                    "flagNoExtractUi" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
+                    "flagNoFullscreen" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
+                    else -> 0
+                }
         }
-        bp.string(Attr.HINT)?.let { view.hint = it }
-        bp.intOrNull(Attr.TEXT_COLOR_HINT)?.let { view.setHintTextColor(it) }
-        bp.intOrNull(Attr.MAX_LINES)?.let { view.maxLines = it }
-        bp.flag(Attr.SINGLE_LINE)?.let { view.isSingleLine = it }
-        // editable=false makes a read-only field: no key input, no caret (EditText only).
-        if (view is android.widget.EditText && bp.flag(Attr.EDITABLE) == false) {
-            view.keyListener = null
-            view.isCursorVisible = false
-        }
-        bp.flag(Attr.TEXT_ALL_CAPS)?.let { view.isAllCaps = it }
-        bp.floatOrNull(Attr.LETTER_SPACING)?.let { view.letterSpacing = it }
-        bp.floatOrNull(Attr.TEXT_SCALE_X)?.let { view.textScaleX = it }
-        if (bp.hasAttr(Attr.LINE_SPACING_EXTRA) || bp.hasAttr(Attr.LINE_SPACING_MULTIPLIER)) {
-            view.setLineSpacing(
-                bp.floatOrNull(Attr.LINE_SPACING_EXTRA) ?: view.lineSpacingExtra,
-                bp.floatOrNull(Attr.LINE_SPACING_MULTIPLIER) ?: view.lineSpacingMultiplier,
-            )
-        }
-        bp.string(Attr.TEXT_STYLE)?.let { view.setTypeface(view.typeface, parseStyle(it)) }
-        bp.string(Attr.FONT_FAMILY)?.let { view.typeface = Typeface.create(it, view.typeface?.style ?: Typeface.NORMAL) }
-        if (bp.hasAttr(Attr.SHADOW_RADIUS) || bp.hasAttr(Attr.SHADOW_COLOR)) {
-            view.setShadowLayer(
-                bp.floatOrNull(Attr.SHADOW_RADIUS) ?: 0f,
-                bp.floatOrNull(Attr.SHADOW_DX) ?: 0f,
-                bp.floatOrNull(Attr.SHADOW_DY) ?: 0f,
-                bp.intOrNull(Attr.SHADOW_COLOR) ?: 0,
-            )
-        }
-        bp.intOrNull(Attr.MAX_LENGTH)?.let { max ->
-            view.filters = view.filters.filterNot { it is InputFilter.LengthFilter }.toTypedArray() +
-                InputFilter.LengthFilter(max)
-        }
-        bp.flag(Attr.CURSOR_VISIBLE)?.let { view.isCursorVisible = it }
-        bp.string(Attr.IME_OPTIONS)?.let { v ->
-            var o = 0
-            for (p in v.split('|')) {
-                o = o or
-                    when (p.trim()) {
-                        "actionNone" -> android.view.inputmethod.EditorInfo.IME_ACTION_NONE
-                        "actionGo" -> android.view.inputmethod.EditorInfo.IME_ACTION_GO
-                        "actionSearch" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
-                        "actionSend" -> android.view.inputmethod.EditorInfo.IME_ACTION_SEND
-                        "actionNext" -> android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
-                        "actionDone" -> android.view.inputmethod.EditorInfo.IME_ACTION_DONE
-                        "flagNoExtractUi" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI
-                        "flagNoFullscreen" -> android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
-                        else -> 0
-                    }
-            }
-            if (o != 0) view.imeOptions = o
-        }
-        bp.string(Attr.ELLIPSIZE)?.trim()?.lowercase()?.let { name ->
+        if (o != 0) view.imeOptions = o
+    }
+
+    private fun applyEllipsize(
+        view: TextView,
+        raw: String,
+    ) {
+        val name = raw.trim().lowercase()
+        val at =
             when (name) {
                 "end" -> android.text.TextUtils.TruncateAt.END
                 "start" -> android.text.TextUtils.TruncateAt.START
                 "middle" -> android.text.TextUtils.TruncateAt.MIDDLE
                 "marquee" -> android.text.TextUtils.TruncateAt.MARQUEE
                 else -> null
-            }?.let { view.ellipsize = it }
-        }
-        bp.intOrNull(Attr.MIN_LINES)?.let { view.minLines = it }
-        bp.intOrNull(Attr.LINES)?.let { view.setLines(it) }
-        bp.string(Attr.AUTO_LINK)?.let { v ->
-            var mask = 0
-            for (p in v.split('|')) {
-                mask = mask or
-                    when (p.trim().lowercase()) {
-                        "web" -> android.text.util.Linkify.WEB_URLS
-                        "email" -> android.text.util.Linkify.EMAIL_ADDRESSES
-                        "phone" -> android.text.util.Linkify.PHONE_NUMBERS
-                        "map" -> LINKIFY_MAP
-                        "all" -> LINKIFY_ALL
-                        else -> 0
-                    }
             }
-            if (mask != 0) view.autoLinkMask = mask
+        if (at != null) view.ellipsize = at
+    }
+
+    private fun applyAutoLink(
+        view: TextView,
+        v: String,
+    ) {
+        var mask = 0
+        for (p in v.split('|')) {
+            mask = mask or
+                when (p.trim().lowercase()) {
+                    "web" -> android.text.util.Linkify.WEB_URLS
+                    "email" -> android.text.util.Linkify.EMAIL_ADDRESSES
+                    "phone" -> android.text.util.Linkify.PHONE_NUMBERS
+                    "map" -> LINKIFY_MAP
+                    "all" -> LINKIFY_ALL
+                    else -> 0
+                }
         }
-        bp.flag(Attr.TEXT_IS_SELECTABLE)?.let { view.setTextIsSelectable(it) }
-        bp.floatOrNull(Attr.LINE_HEIGHT)?.let { if (android.os.Build.VERSION.SDK_INT >= 28) view.lineHeight = it.toInt() }
+        if (mask != 0) view.autoLinkMask = mask
     }
 
     public fun parseStyle(s: String): Int {
