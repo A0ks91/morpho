@@ -1,6 +1,7 @@
 package com.morpho.bench
 
 import android.util.SparseArray
+import androidx.core.util.size
 import com.morpho.core.parser.TypedAttributeArray
 import com.morpho.core.render.Attr
 import org.junit.Assume.assumeTrue
@@ -55,13 +56,73 @@ class TypedBuilderBenchmark {
     private val ids = intArrayOf(Attr.VISIBILITY, Attr.ALPHA, Attr.TEXT_SIZE, Attr.TEXT, Attr.MAX_LINES, Attr.ENABLED, Attr.PADDING)
     private val values: Array<Any?> = arrayOf(0, 1.0f, "16sp", "hello", 2, true, 8)
 
+    // The builders as they were before the merge, kept here so the comparison runs in one JVM.
+    private fun legacyFromAttributes(attrs: Map<String, Any>): TypedAttributeArray {
+        val intK = mutableListOf<Int>(); val intV = mutableListOf<Int>()
+        val floatK = mutableListOf<Int>(); val floatV = mutableListOf<Float>()
+        val stringK = mutableListOf<Int>(); val stringV = mutableListOf<String>()
+        val boolK = mutableListOf<Int>(); val boolV = mutableListOf<Boolean>()
+        for ((k, v) in attrs) classify(v, Attr.fromString(k), intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+        return finish(intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+    }
+
+    private fun legacyFromSparseArray(sparse: SparseArray<Any?>): TypedAttributeArray? {
+        val n = sparse.size
+        if (n == 0) return null
+        val intK = mutableListOf<Int>(); val intV = mutableListOf<Int>()
+        val floatK = mutableListOf<Int>(); val floatV = mutableListOf<Float>()
+        val stringK = mutableListOf<Int>(); val stringV = mutableListOf<String>()
+        val boolK = mutableListOf<Int>(); val boolV = mutableListOf<Boolean>()
+        for (i in 0 until n) classify(sparse.valueAt(i), sparse.keyAt(i), intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+        return finish(intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+    }
+
+    private fun classify(
+        v: Any?, id: Int,
+        intK: MutableList<Int>, intV: MutableList<Int>,
+        floatK: MutableList<Int>, floatV: MutableList<Float>,
+        stringK: MutableList<Int>, stringV: MutableList<String>,
+        boolK: MutableList<Int>, boolV: MutableList<Boolean>,
+    ) {
+        when (v) {
+            is Int -> { intK.add(id); intV.add(v) }
+            is Float -> { floatK.add(id); floatV.add(v) }
+            is Boolean -> { boolK.add(id); boolV.add(v) }
+            else -> { stringK.add(id); stringV.add(v.toString()) }
+        }
+    }
+
+    private fun <T> sortByKey(keys: MutableList<Int>, values: MutableList<T>) {
+        if (keys.size <= 1) return
+        val n = keys.size
+        val pairs = Array(n) { i -> Pair(keys[i], values[i]) }
+        pairs.sortBy { it.first }
+        for (i in 0 until n) { keys[i] = pairs[i].first; values[i] = pairs[i].second }
+    }
+
+    private fun finish(
+        intK: MutableList<Int>, intV: MutableList<Int>,
+        floatK: MutableList<Int>, floatV: MutableList<Float>,
+        stringK: MutableList<Int>, stringV: MutableList<String>,
+        boolK: MutableList<Int>, boolV: MutableList<Boolean>,
+    ): TypedAttributeArray {
+        sortByKey(intK, intV); sortByKey(floatK, floatV); sortByKey(stringK, stringV); sortByKey(boolK, boolV)
+        return TypedAttributeArray(
+            intK.toIntArray(), intV.toIntArray(), floatK.toIntArray(), floatV.toFloatArray(),
+            stringK.toIntArray(), stringV.toTypedArray(), boolK.toIntArray(), boolV.toBooleanArray(),
+        )
+    }
+
     @Test
     fun builders() {
         assumeTrue(System.getenv("MORPHO_BENCH") == "1")
         // Resolve names once, outside the timed loop: the map builder does it per call by design.
+        val legacyMap = measure { legacyFromAttributes(map) }
+        val legacySparse = measure { legacyFromSparseArray(sparse) }
+        println("MORPHO_ATTR_BUILD_LEGACY us per call: fromAttributes=$legacyMap fromSparseArray=$legacySparse")
         val fromMap = measure { TypedAttributeArray.fromAttributes(map) }
         val fromSparse = measure { TypedAttributeArray.fromSparseArray(sparse) }
         val fromArrays = measure { TypedAttributeArray.fromIdsAndValues(ids, values, ids.size) }
-        println("MORPHO_ATTR_BUILD fromAttributes=${fromMap}ns fromSparseArray=${fromSparse}ns fromIdsAndValues=${fromArrays}ns")
+        println("MORPHO_ATTR_BUILD us per call: fromAttributes=$fromMap fromSparseArray=$fromSparse fromIdsAndValues=$fromArrays")
     }
 }

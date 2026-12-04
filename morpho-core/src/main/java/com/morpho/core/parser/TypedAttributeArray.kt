@@ -241,118 +241,34 @@ public class TypedAttributeArray(
             return IntArray(keys.size) { idx[it]!! }
         }
 
+        /**
+         * Builds from a name to value map: the names are resolved to ids, then the work is
+         * [fromIdsAndValues]'s, so there is one classify pass and one sort per type, with no boxing.
+         */
         public fun fromAttributes(attrs: Map<String, Any>): TypedAttributeArray {
-            val intK = mutableListOf<Int>()
-            val intV = mutableListOf<Int>()
-            val floatK = mutableListOf<Int>()
-            val floatV = mutableListOf<Float>()
-            val stringK = mutableListOf<Int>()
-            val stringV = mutableListOf<String>()
-            val boolK = mutableListOf<Int>()
-            val boolV = mutableListOf<Boolean>()
-
+            val n = attrs.size
+            val ids = IntArray(n)
+            val values = arrayOfNulls<Any?>(n)
+            var i = 0
             for ((k, v) in attrs) {
-                val id = Attr.fromString(k)
-                classify(v, id, intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+                ids[i] = Attr.fromString(k)
+                values[i] = v
+                i++
             }
-
-            sortByKey(intK, intV)
-            sortByKey(floatK, floatV)
-            sortByKey(stringK, stringV)
-            sortByKey(boolK, boolV)
-
-            return TypedAttributeArray(
-                intK.toIntArray(),
-                intV.toIntArray(),
-                floatK.toIntArray(),
-                floatV.toFloatArray(),
-                stringK.toIntArray(),
-                stringV.toTypedArray(),
-                boolK.toIntArray(),
-                boolV.toBooleanArray(),
-            )
+            return fromIdsAndValues(ids, values, n)
         }
 
+        /** Builds from a sparse store. Same path as [fromAttributes]: its keys are already ids. */
         public fun fromSparseArray(sparse: android.util.SparseArray<Any?>): TypedAttributeArray? {
             val n = sparse.size
             if (n == 0) return null
-            val intK = mutableListOf<Int>()
-            val intV = mutableListOf<Int>()
-            val floatK = mutableListOf<Int>()
-            val floatV = mutableListOf<Float>()
-            val stringK = mutableListOf<Int>()
-            val stringV = mutableListOf<String>()
-            val boolK = mutableListOf<Int>()
-            val boolV = mutableListOf<Boolean>()
-
+            val ids = IntArray(n)
+            val values = arrayOfNulls<Any?>(n)
             for (i in 0 until n) {
-                val id = sparse.keyAt(i)
-                val v = sparse.valueAt(i)
-                classify(v, id, intK, intV, floatK, floatV, stringK, stringV, boolK, boolV)
+                ids[i] = sparse.keyAt(i)
+                values[i] = sparse.valueAt(i)
             }
-
-            sortByKey(intK, intV)
-            sortByKey(floatK, floatV)
-            sortByKey(stringK, stringV)
-            sortByKey(boolK, boolV)
-
-            return TypedAttributeArray(
-                intK.toIntArray(),
-                intV.toIntArray(),
-                floatK.toIntArray(),
-                floatV.toFloatArray(),
-                stringK.toIntArray(),
-                stringV.toTypedArray(),
-                boolK.toIntArray(),
-                boolV.toBooleanArray(),
-            )
-        }
-
-        private fun classify(
-            v: Any?,
-            id: Int,
-            intK: MutableList<Int>,
-            intV: MutableList<Int>,
-            floatK: MutableList<Int>,
-            floatV: MutableList<Float>,
-            stringK: MutableList<Int>,
-            stringV: MutableList<String>,
-            boolK: MutableList<Int>,
-            boolV: MutableList<Boolean>,
-        ) {
-            when (v) {
-                is Int -> {
-                    intK.add(id)
-                    intV.add(v)
-                }
-                is Float -> {
-                    floatK.add(id)
-                    floatV.add(v)
-                }
-                is Boolean -> {
-                    boolK.add(id)
-                    boolV.add(v)
-                }
-                else -> {
-                    stringK.add(id)
-                    stringV.add(v.toString())
-                }
-            }
-        }
-
-        private fun <T> sortByKey(
-            keys: MutableList<Int>,
-            values: MutableList<T>,
-        ) {
-            if (keys.size <= 1) return
-            // Use more efficient sort - convert to array, sort, copy back
-            val n = keys.size
-            val pairs = Array(n) { i -> Pair(keys[i], values[i]) }
-            pairs.sortBy { it.first }
-            for (i in 0 until n) {
-                keys[i] = pairs[i].first
-                values[i] = pairs[i].second
-            }
+            return fromIdsAndValues(ids, values, n)
         }
     }
 }
