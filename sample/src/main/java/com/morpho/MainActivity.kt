@@ -181,8 +181,18 @@ fun LayoutDemo(
 
     val container = remember { LinearLayout(context) }
 
-    LaunchedEffect(layoutBytes, planKey) {
+    // A repeat open of a screen whose plan this process already holds: the views are built inside
+    // the AndroidView factory, so they land in the same first frame as the rest of the screen
+    // instead of a frame later. The plan holds the whole tree, so nothing is read or parsed here.
+    val warmPlan = remember(planKey) { planKey != null && Morpho.hasCompiled(planKey) }
+
+    LaunchedEffect(layoutBytes, planKey, warmPlan) {
         container.removeAllViews()
+        // Built in the factory below, in the first frame.
+        if (warmPlan) {
+            container.post { onContentReady() }
+            return@LaunchedEffect
+        }
         // Repeat open of the saved layout: the plan is already in this process, so nothing is read
         // and nothing is parsed. Views are built from the plan; a View cannot be shared.
         if (planKey != null && Morpho.hasCompiled(planKey)) {
@@ -271,7 +281,17 @@ fun LayoutDemo(
         Text(status, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
         // The picked file renders here: MRPH binary is decoded, JSON and MorphoML parsed, Android XML imported.
-        AndroidView(factory = { container }, modifier = Modifier.fillMaxSize())
+        AndroidView(
+            factory = {
+                if (warmPlan) {
+                    Morpho.inflateSync(container, ByteArray(0), planKey).onFailure {
+                        status = "Could not render $pickedName: ${it.message}"
+                    }
+                }
+                container
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
