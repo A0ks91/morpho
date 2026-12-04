@@ -1,0 +1,4 @@
+# Morpho view type ids: one "type<TAB>id" per line.
+# Assigned once by the KSP processor and never reassigned. Commit this file.
+CardView	1
+RoundTwoView	2

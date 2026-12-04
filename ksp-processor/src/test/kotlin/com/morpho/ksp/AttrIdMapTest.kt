@@ -3,6 +3,7 @@ package com.morpho.ksp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Test
@@ -125,5 +126,29 @@ class AttrIdMapTest {
             )
         assertTrue(layout.contains("MorphoAttrIds.CARDCOLOR"))
         assertFalse(layout.contains("registerCustomAttr"))
+    }
+    @Test
+    fun viewTypeIdsAreTheirOwnCatalogWithTheirOwnBand() {
+        val map = ViewTypeIdMap.parse("TextView\t1\n")
+        assertTrue(map.extend(listOf("RecyclerView")))
+        assertEquals(1, map.entries["TextView"])
+        assertEquals(2, map.entries["RecyclerView"])
+        // Type ids and attribute ids are separate namespaces: the type band starts at 1, and
+        // extending one catalog never touches the other.
+        assertEquals(1, ViewTypeIdMap.BASE)
+        assertEquals(2048, AttrIdMap.BASE)
+        val attrs = AttrIdMap.parse("")
+        attrs.extend(listOf("cardColor"))
+        assertNull(attrs.entries["TextView"])
+    }
+
+    @Test
+    fun viewTypeSourceCarriesBothDirections() {
+        val source = MorphoCodegen.viewTypeIdsSource(linkedMapOf("TextView" to 1, "RecyclerView" to 2))
+        assertTrue(source.contains("public const val TEXT_VIEW: Int = 1"))
+        assertTrue(source.contains("public fun idOf(name: String): Int"))
+        assertTrue(source.contains("public fun nameOf(id: Int): String?"))
+        assertTrue(source.contains("put(2, \"RecyclerView\")"))
+        assertTrue(source.contains("intArrayOf(1, 2)"))
     }
 }

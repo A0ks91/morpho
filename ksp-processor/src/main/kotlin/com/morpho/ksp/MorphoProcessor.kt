@@ -125,6 +125,7 @@ class MorphoProcessor(
         customAttrNames.removeAll(builtins.keys)
         val attrIds = loadAttrIds()
         MorphoCodegen.customAttrConsts = MorphoCodegen.attrConstNames(attrIds)
+        val viewTypeIds = loadViewTypeIds()
         val deps = Dependencies(
             aggregating = true,
             *originatingFiles.distinct().toTypedArray()
@@ -132,6 +133,7 @@ class MorphoProcessor(
 
         write(deps, "CompiledAdapters", MorphoCodegen.compiledAdaptersSource(adapters.toList()))
         write(deps, "MorphoAttrIds", MorphoCodegen.attrIdsSource(attrIds))
+        write(deps, "MorphoViewTypeIds", MorphoCodegen.viewTypeIdsSource(viewTypeIds))
         write(deps, "CompiledAttributeSetters", MorphoCodegen.compiledSettersSource(directSetters.toList(), customAttrNames, builtins))
         if (layouts.isNotEmpty()) {
             try {
@@ -200,6 +202,23 @@ class MorphoProcessor(
             logger.warn("attribute id catalog ${file.name}: new ids assigned, commit the file")
         }
         map.fullBandError?.let { logger.error("attribute id catalog ${file.name}: $it") }
+        return map.entries
+    }
+
+    /**
+     * Reads the committed view-type catalog and extends it with every adapter type this project
+     * declares. Type ids travel in the binary format, so they follow the same rule as attribute
+     * ids: assigned once, never reassigned.
+     */
+    private fun loadViewTypeIds(): Map<String, Int> {
+        val file = options["morpho.viewTypeIdsFile"]?.let { File(it) } ?: return emptyMap()
+        val map = if (file.isFile) ViewTypeIdMap.parse(file.readText()) else ViewTypeIdMap.parse("")
+        for (error in map.errors) logger.error("view type id catalog ${file.name}: $error")
+        if (map.extend(adapters.map { it.type }.distinct().sorted())) {
+            file.writeText(map.serialize())
+            logger.warn("view type id catalog ${file.name}: new ids assigned, commit the file")
+        }
+        map.fullBandError?.let { logger.error("view type id catalog ${file.name}: $it") }
         return map.entries
     }
 

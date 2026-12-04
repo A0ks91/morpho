@@ -137,11 +137,18 @@ object MorphoCodegen {
      * looked up at runtime. An id here is permanent: the catalog only ever appends.
      */
     /** The const name generated for each attribute name, de-duplicated after upper-casing. */
-    fun attrConstNames(ids: Map<String, Int>): Map<String, String> {
+    fun attrConstNames(ids: Map<String, Int>): Map<String, String> =
+        uniqueConsts(ids.keys) { name -> name.replace(Regex("[^A-Za-z0-9]"), "_").uppercase() }
+
+    /** One distinct const per name: a name that upper-cases onto another gets a numeric suffix. */
+    private fun uniqueConsts(
+        names: Collection<String>,
+        naming: (String) -> String,
+    ): Map<String, String> {
         val consts = LinkedHashMap<String, String>()
         val used = HashSet<String>()
-        for (name in ids.keys) {
-            var const = name.replace(Regex("[^A-Za-z0-9]"), "_").uppercase()
+        for (name in names) {
+            var const = naming(name)
             if (const.isEmpty() || const[0].isDigit()) const = "ATTR_$const"
             var candidate = const
             var n = 2
@@ -181,6 +188,46 @@ object MorphoCodegen {
             appendLine("    public fun register() {")
             appendLine("        for ((name, id) in byName) com.morpho.core.render.Attr.seedCustomAttr(name, id)")
             appendLine("    }")
+            appendLine("}")
+        }
+    }
+
+    /**
+     * Compile-time ids for view types, read from the committed catalog. The binary format stores
+     * one of these instead of a type name, so the id has to be permanent. The reverse map lets a
+     * decoder turn an id back into the name it registers under.
+     */
+    fun viewTypeIdsSource(ids: Map<String, Int>): String {
+        // Type names are class names, so they keep their camel-case word breaks in the const.
+        val consts = uniqueConsts(ids.keys) { toConstName(it) }
+        return buildString {
+            appendLine("package com.morpho.generated")
+            appendLine()
+            appendLine("/**")
+            appendLine(" * Ids for view types, from the committed catalog. An id here never changes")
+            appendLine(" * once assigned. Do not edit. */")
+            appendLine("@Suppress(\"unused\")")
+            appendLine("public object MorphoViewTypeIds {")
+            for ((name, id) in ids) appendLine("    public const val ${consts[name]}: Int = $id")
+            appendLine()
+            appendLine("    private val byName: Map<String, Int> =")
+            appendLine("        java.util.HashMap<String, Int>(${ids.size * 2}).apply {")
+            for ((name, id) in ids) appendLine("            put(\"${name.replace("\\", "\\\\").replace("\"", "\\\"")}\", ${consts[name]})")
+            appendLine("        }")
+            appendLine()
+            appendLine("    private val byId: Map<Int, String> =")
+            appendLine("        java.util.HashMap<Int, String>(${ids.size * 2}).apply {")
+            for ((name, id) in ids) appendLine("            put($id, \"${name.replace("\\", "\\\\").replace("\"", "\\\"")}\")")
+            appendLine("        }")
+            appendLine()
+            appendLine("    /** The id for a view type, or 0 when the type is not in the catalog. */")
+            appendLine("    public fun idOf(name: String): Int = byName[name] ?: 0")
+            appendLine()
+            appendLine("    /** The type name for an id, or null when the id is unknown to this catalog. */")
+            appendLine("    public fun nameOf(id: Int): String? = byId[id]")
+            appendLine()
+            appendLine("    /** Every type id in the catalog, for the catalog identity check. */")
+            appendLine("    public val all: IntArray = intArrayOf(${ids.values.joinToString(", ")})")
             appendLine("}")
         }
     }
