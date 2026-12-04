@@ -1,6 +1,5 @@
 package com.morpho.core.patch
 
-import java.security.MessageDigest
 
 /**
  * One replacement in a layout text. Lines and columns start at 1 and count UTF-16 characters, as editors do.
@@ -40,16 +39,7 @@ public enum class Reason { STALE_BASE, BAD_POSITION, OVERLAP, RESULT_HASH_MISMAT
 
 /** Applies a [LayoutPatch] to a layout text without side effects. */
 public object LayoutPatcher {
-    public fun sha256(text: String): String {
-        val md = digest.get() ?: MessageDigest.getInstance("SHA-256").also { digest.set(it) }
-        md.reset()
-        val d = md.digest(text.toByteArray(Charsets.UTF_8))
-        val sb = StringBuilder(d.size * 2)
-        for (b in d) {
-            sb.append(HEX[(b.toInt() shr 4) and 15]).append(HEX[b.toInt() and 15])
-        }
-        return sb.toString()
-    }
+    public fun sha256(text: String): String = com.morpho.core.util.Hashes.sha256Hex(text)
 
     /**
      * Returns the patched text, or a rejection. The edits are tried first when the base hash matches. If the base is
@@ -163,11 +153,4 @@ public object LayoutPatcher {
         return if (off > end) -1 else off
     }
 
-    private val HEX = "0123456789abcdef".toCharArray()
-
-    /** One digest per thread, reset between uses: a new instance per hash is small, but this is on the patch path. */
-    private val digest =
-        object : ThreadLocal<MessageDigest>() {
-            override fun initialValue(): MessageDigest = MessageDigest.getInstance("SHA-256")
-        }
 }

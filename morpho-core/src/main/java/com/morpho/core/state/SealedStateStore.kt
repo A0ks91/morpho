@@ -1,7 +1,6 @@
 package com.morpho.core.state
 
 import java.io.File
-import java.security.MessageDigest
 
 /**
  * Versioned, sealed, on-disk state that survives a restart, without knowing anything about updates.
@@ -221,17 +220,6 @@ public class SealedStateStore(
         }
     }
 
-    private fun sha256(bytes: ByteArray): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
-        val sb = StringBuilder(digest.size * 2)
-        for (b in digest) {
-            val v = b.toInt() and 0xff
-            sb.append(HEX[v ushr 4]).append(HEX[v and 15])
-        }
-        return sb.toString()
-    }
+    private fun sha256(bytes: ByteArray): String = com.morpho.core.util.Hashes.sha256Hex(bytes)
 
-    private companion object {
-        const val HEX = "0123456789abcdef"
-    }
 }

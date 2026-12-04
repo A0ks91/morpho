@@ -5,7 +5,6 @@ import com.morpho.core.parser.LayoutNode
 import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MoshiStreamingParser.DataBlock
 import java.io.File
-import java.security.MessageDigest
 
 /**
  * Remembers a layout that arrived as text as MRPH binary, keyed by the SHA-256 of its bytes, so
@@ -112,17 +111,5 @@ public object LayoutBinaryCache {
         }
     }
 
-    private val digest = ThreadLocal.withInitial { MessageDigest.getInstance("SHA-256") }
-
-    private fun key(bytes: ByteArray): String {
-        val d = digest.get()!!.digest(bytes)
-        val sb = StringBuilder(d.size * 2)
-        for (b in d) {
-            val v = b.toInt() and 0xff
-            sb.append(HEX[v ushr 4]).append(HEX[v and 15])
-        }
-        return sb.toString()
-    }
-
-    private const val HEX = "0123456789abcdef"
+    private fun key(bytes: ByteArray): String = com.morpho.core.util.Hashes.sha256Hex(bytes)
 }
