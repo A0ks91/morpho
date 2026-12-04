@@ -97,5 +97,8 @@ class AttrIdMapTest {
         assertTrue(source.contains("put(\"corner-size\", CORNER_SIZE)"))
         assertTrue(source.contains("public fun idOf(name: String): Int"))
         assertTrue(source.contains("intArrayOf(2048, 2049, 2050)"))
+        // The runtime table is seeded from these ids at init, so parsing and generated code agree.
+        assertTrue(source.contains("public fun register()"))
+        assertTrue(source.contains("Attr.seedCustomAttr(name, id)"))
     }
 }

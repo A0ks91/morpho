@@ -18,6 +18,15 @@ import java.util.concurrent.atomic.AtomicInteger
     @JvmStatic
     public fun registerCustomAttr(name: String): Int = table.register(name)
 
+    /** Installs a compile-time id from the generated catalog. Called once from generated code. */
+    @JvmStatic
+    public fun seed(
+        name: String,
+        id: Int,
+    ) {
+        table.seed(name, id)
+    }
+
     @JvmStatic
     public fun getCustomAttrId(name: String): Int? = table.idOf(name)
 
@@ -53,6 +62,27 @@ import java.util.concurrent.atomic.AtomicInteger
                 byId[id] = name
                 byName[name] = id
                 id
+            }
+        }
+    }
+
+    /**
+     * Installs a name at the id the build assigned it (the committed catalog), so a declared
+     * attribute keeps one id everywhere: precompiled layouts, parsed layouts and persisted
+     * payloads. The allocator moves past any seeded id, so a name the server invents later can
+     * never be handed an id a declared attribute already owns.
+     */
+    public fun seed(
+        name: String,
+        id: Int,
+    ) {
+        synchronized(this) {
+            // The first id a name gets is the one it keeps; a later seed is a no-op, not a second alias.
+            if (byName.putIfAbsent(name, id) == null) byId.putIfAbsent(id, name)
+            while (true) {
+                val current = next.get()
+                if (id < current) break
+                if (next.compareAndSet(current, id + 1)) break
             }
         }
     }

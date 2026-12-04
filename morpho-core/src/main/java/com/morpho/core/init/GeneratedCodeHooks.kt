@@ -80,6 +80,8 @@ import java.lang.reflect.Method
      * the consuming module produced them. Called once from initialization.
      */
     public fun registerAll() {
+        // Ids first: adapters and setters resolve custom attribute names to these ids.
+        invokeStatic("$PKG.MorphoAttrIds", "register")
         invokeStatic("$PKG.CompiledAdapters", "registerAll")
         invokeStatic("$PKG.CompiledAttributeSetters", "registerAll")
     }

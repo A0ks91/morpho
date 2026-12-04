@@ -127,7 +127,8 @@ object MorphoCodegen {
      * Each name becomes a const, so call sites hold an int literal and nothing is allocated or
      * looked up at runtime. An id here is permanent: the catalog only ever appends.
      */
-    fun attrIdsSource(ids: Map<String, Int>): String {
+    /** The const name generated for each attribute name, de-duplicated after upper-casing. */
+    fun attrConstNames(ids: Map<String, Int>): Map<String, String> {
         val consts = LinkedHashMap<String, String>()
         val used = HashSet<String>()
         for (name in ids.keys) {
@@ -138,6 +139,11 @@ object MorphoCodegen {
             while (!used.add(candidate)) candidate = const + "_" + n++
             consts[name] = candidate
         }
+        return consts
+    }
+
+    fun attrIdsSource(ids: Map<String, Int>): String {
+        val consts = attrConstNames(ids)
         return buildString {
             appendLine("package com.morpho.generated")
             appendLine()
@@ -158,6 +164,14 @@ object MorphoCodegen {
             appendLine()
             appendLine("    /** Every declared custom attribute id, for validation and diagnostics. */")
             appendLine("    public val all: IntArray = intArrayOf(${ids.values.joinToString(", ")})")
+            appendLine()
+            appendLine("    /**")
+            appendLine("     * Installs every id in the runtime table, so a name resolved by parsing and a name")
+            appendLine("     * baked into generated code get the same id. Called once from initialization.")
+            appendLine("     */")
+            appendLine("    public fun register() {")
+            appendLine("        for ((name, id) in byName) com.morpho.core.render.Attr.seedCustomAttr(name, id)")
+            appendLine("    }")
             appendLine("}")
         }
     }

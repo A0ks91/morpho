@@ -1590,6 +1590,19 @@ public object Attr {
     public fun registerCustomAttr(name: String): Int = CustomAttributes.registerCustomAttr(name)
 
     /**
+     * Installs a custom attribute at the id the build assigned it, from the committed catalog.
+     * Generated code calls this once at init so a declared name resolves to one id everywhere.
+     * A name that already has an id keeps it.
+     */
+    @JvmStatic
+    public fun seedCustomAttr(
+        name: String,
+        id: Int,
+    ) {
+        CustomAttributes.seed(name, id)
+    }
+
+    /**
      * Returns the string name for the given attribute ID.
      *
      * Checks built-in attributes first, then custom attributes.
