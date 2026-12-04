@@ -85,6 +85,8 @@ public class LayoutInflationService(
         val context = container.context
         scope.launch {
             try {
+                val inflateAt = android.os.SystemClock.uptimeMillis()
+                com.morpho.core.startup.MorphoStartup.mark("inflate-begin")
                 val compiled: com.morpho.core.parser.CompiledLayout =
                     if (cacheKey != null) {
                         // A view patch registered for this key makes every cached or precompiled
@@ -105,9 +107,12 @@ public class LayoutInflationService(
                     } else {
                         parseFresh(inputStream, null)
                     }
+                com.morpho.core.startup.MorphoStartup.span("parse", inflateAt)
                 beforeShow?.invoke(context)
+                val showAt = android.os.SystemClock.uptimeMillis()
                 withContext(dispatchers.main) {
                     val view = show(container, compiled.blueprint)
+                    com.morpho.core.startup.MorphoStartup.span("build-views", showAt)
                     onBound?.invoke(view, compiled, cacheKey)
                     onComplete(view)
                 }

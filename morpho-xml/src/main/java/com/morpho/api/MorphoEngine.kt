@@ -134,8 +134,11 @@ public class MorphoEngine(
         synchronized(this) {
             if (isInitialized) return
             try {
+                com.morpho.core.startup.MorphoStartup.mark("morpho-init-begin")
+                val adaptersAt = android.os.SystemClock.uptimeMillis()
                 // Register all 35 built-in view adapters
                 BuiltinAdapters.registerAll(context)
+                com.morpho.core.startup.MorphoStartup.span("adapter-registration", adaptersAt)
                 com.morpho.core.inflate.LayoutSources
                     .installAssets(context)
 
@@ -149,6 +152,7 @@ public class MorphoEngine(
                 )
 
                 isInitialized = true
+                com.morpho.core.startup.MorphoStartup.mark("morpho-init-end")
             } catch (e: Exception) {
                 Log.e(TAG, "Initialization failed", e)
             }

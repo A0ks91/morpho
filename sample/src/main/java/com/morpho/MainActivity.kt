@@ -43,7 +43,13 @@ import com.morpho.ui.theme.MorphoTheme
 import java.io.File
 
 /** The formats the picker accepts; the library detects the format from the content, not the name. */
-private const val FIRST_FRAME_LIMIT_MS = 1000L
+/**
+ * How long the window's first frame may be held while a saved layout is restored. Short on
+ * purpose: the shell (title, switch, status line) is drawn at once and the restored views appear
+ * when they are ready, so a slow restore costs a swap, not a blank window. A hold only ever hides
+ * work that finishes inside this budget; past it, drawing the shell beats drawing nothing.
+ */
+private const val FIRST_FRAME_LIMIT_MS = 150L
 
 private val ACCEPTED_EXTENSIONS = setOf("mml", "json", "mrph", "xml")
 
@@ -53,6 +59,8 @@ class MainActivity : ComponentActivity() {
 
         // One-time setup loads every widget adapter and costs hundreds of milliseconds: start it in the
         // background so the first frame draws at once; the first inflate waits for it off the main thread.
+        com.morpho.core.startup.MorphoStartup.enabled = true
+        com.morpho.core.startup.MorphoStartup.mark("activity-onCreate")
         Morpho.initializeAsync(this)
 
         // Only the window's very first frame is held, never the page: the draw is postponed until the saved layout
@@ -65,11 +73,14 @@ class MainActivity : ComponentActivity() {
         var released = !restoring
         val decor = window.decorView
         val start = SystemClock.uptimeMillis()
+        com.morpho.core.startup.MorphoStartup.value("restoring", if (restoring) 1 else 0)
         decor.viewTreeObserver.addOnPreDrawListener(
             object : ViewTreeObserver.OnPreDrawListener {
                 override fun onPreDraw(): Boolean {
                     if (released || SystemClock.uptimeMillis() - start >= FIRST_FRAME_LIMIT_MS) {
                         decor.viewTreeObserver.removeOnPreDrawListener(this)
+                        com.morpho.core.startup.MorphoStartup.span("first-frame-hold", start)
+                        com.morpho.core.startup.MorphoStartup.mark("first-draw")
                         return true
                     }
                     return false
@@ -77,6 +88,7 @@ class MainActivity : ComponentActivity() {
             },
         )
         val release = {
+            if (!released) com.morpho.core.startup.MorphoStartup.span("restore-until-release", start)
             released = true
             decor.invalidate()
         }

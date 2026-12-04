@@ -32,10 +32,26 @@ import com.morpho.core.parser.ViewBlueprint
 
     /** Assembles a table from (attribute id, row) pairs; the rows are the renderer's own handlers. */
     public fun build(vararg rows: Pair<Int, AttrRow>): Array<AttrRow?> {
+        val startedAt = if (com.morpho.core.startup.MorphoStartup.enabled) android.os.SystemClock.uptimeMillis() else 0L
         val table = arrayOfNulls<AttrRow>(SIZE)
         for ((id, row) in rows) table[id] = row
+        if (startedAt != 0L) {
+            val took = android.os.SystemClock.uptimeMillis() - startedAt
+            totalBuildMillis += took
+            tablesBuilt++
+            com.morpho.core.startup.MorphoStartup.value("attr-table-build-#$tablesBuilt", took)
+        }
         return table
     }
+
+    /** Milliseconds spent building tables so far, and how many were built; startup diagnostics only. */
+    @Volatile
+    public var totalBuildMillis: Long = 0L
+        private set
+
+    @Volatile
+    public var tablesBuilt: Int = 0
+        private set
 
     /** The sorted ids a built table holds. */
     public fun idsOf(table: Array<AttrRow?>): IntArray {
