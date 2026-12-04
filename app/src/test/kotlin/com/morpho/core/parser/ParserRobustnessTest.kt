@@ -56,4 +56,16 @@ class ParserRobustnessTest {
         val text = """{"root":{"type":"TextView"}}"""
         assertEquals(text, com.morpho.sdui.UrlConnectionLayoutClient.readBodyLimited(ByteArrayInputStream(text.toByteArray())))
     }
+
+    @Test fun unknownEnumsAreParseErrorsNotCrashes() {
+        // valueOf threw an IllegalArgumentException, so a misspelled persistence or touchMode escaped as an
+        // untyped crash instead of a parse error the caller can report.
+        val persistence = """{"version":1,"root":{"type":"TextView","persistence":"bogus"}}"""
+        val ex = runCatching { JsonLayoutScanner(persistence).parseDocument() }.exceptionOrNull()
+        assert(ex is com.morpho.core.error.MorphoParseException) { "expected MorphoParseException, got $ex" }
+
+        val touch = """{"version":1,"root":{"type":"TextView","touchMode":"bogus"}}"""
+        val ex2 = runCatching { JsonLayoutScanner(touch).parseDocument() }.exceptionOrNull()
+        assert(ex2 is com.morpho.core.error.MorphoParseException) { "expected MorphoParseException, got $ex2" }
+    }
 }

@@ -105,7 +105,7 @@ import com.morpho.core.lifecycle.PersistenceMode
                     when (readKey()) {
                         "type" -> type = readShared()
                         "id" -> id = readString()
-                        "persistence" -> persistence = PersistenceMode.valueOf(readString().uppercase())
+                        "persistence" -> persistence = persistenceOf(readString())
                         "attributes" -> attributes = readMap()
                         "layoutParams" -> layoutParams = readMap()
                         "children" -> {
@@ -122,7 +122,7 @@ import com.morpho.core.lifecycle.PersistenceMode
                         "interaction" -> interaction = readInteraction()
                         "accessibility" -> accessibility = readAccessibility()
                         "focusable" -> focusable = readBool()
-                        "touchMode" -> touchMode = TouchMode.valueOf(readString().uppercase())
+                        "touchMode" -> touchMode = touchModeOf(readString())
                         "bindings" -> bindings = readStringMap()
                         else -> skipValue()
                     }
@@ -511,6 +511,22 @@ import com.morpho.core.lifecycle.PersistenceMode
         ws()
         if (p >= n || s[p] != c) fail("Expected '$c'")
         p++
+    }
+
+    /**
+     * Enum by name, with a clean parse error for anything else. valueOf threw an IllegalArgumentException, so a
+     * layout with a misspelled persistence or touchMode crashed with an untyped exception instead of a parse error.
+     */
+    private fun persistenceOf(raw: String): PersistenceMode {
+        val name = raw.uppercase()
+        for (v in PersistenceMode.values()) if (v.name == name) return v
+        fail("Unknown persistence '$raw'")
+    }
+
+    private fun touchModeOf(raw: String): TouchMode {
+        val name = raw.uppercase()
+        for (v in TouchMode.values()) if (v.name == name) return v
+        fail("Unknown touchMode '$raw'")
     }
 
     private fun fail(msg: String): Nothing =
