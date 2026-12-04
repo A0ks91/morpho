@@ -47,6 +47,13 @@ public class TypedAttributeArray(
             boolValues.copyOf(),
         )
 
+    /** True when any bucket holds [key]. */
+    public fun hasKey(key: Int): Boolean =
+        intKeys.binarySearch(key) >= 0 ||
+            floatKeys.binarySearch(key) >= 0 ||
+            boolKeys.binarySearch(key) >= 0 ||
+            stringKeys.binarySearch(key) >= 0
+
     public fun getInt(
         key: Int,
         default: Int = 0,

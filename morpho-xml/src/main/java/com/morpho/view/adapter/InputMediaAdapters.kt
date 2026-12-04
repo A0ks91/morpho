@@ -34,9 +34,10 @@ import java.util.Locale
         blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        parseDate(blueprint.getAttr(Attr.CAL_DATE))?.let { view.date = it }
+        // Bounds before the date: CalendarView validates the date against them.
         parseDate(blueprint.getAttr(Attr.CAL_MIN_DATE))?.let { view.minDate = it }
         parseDate(blueprint.getAttr(Attr.CAL_MAX_DATE))?.let { view.maxDate = it }
+        parseDate(blueprint.getAttr(Attr.CAL_DATE))?.let { view.date = it }
         blueprint.getIntAttr(Attr.CAL_FIRST_DAY_OF_WEEK).takeIf { it in 1..7 }?.let { view.firstDayOfWeek = it }
     }
 }

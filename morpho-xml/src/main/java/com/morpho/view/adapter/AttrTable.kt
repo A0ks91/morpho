@@ -94,7 +94,7 @@ import com.morpho.core.parser.ViewBlueprint
             if (sparse.size() > typedCount) {
                 for (i in 0 until sparse.size()) {
                     val k = sparse.keyAt(i)
-                    if (k < SIZE && !hasKey(typed, k)) table[k]?.apply(view, bp)
+                    if (k < SIZE && !typed.hasKey(k)) table[k]?.apply(view, bp)
                 }
             }
         } else {
@@ -105,12 +105,4 @@ import com.morpho.core.parser.ViewBlueprint
         }
     }
 
-    private fun hasKey(
-        typed: com.morpho.core.parser.TypedAttributeArray,
-        k: Int,
-    ): Boolean =
-        typed.intKeys.binarySearch(k) >= 0 ||
-            typed.floatKeys.binarySearch(k) >= 0 ||
-            typed.boolKeys.binarySearch(k) >= 0 ||
-            typed.stringKeys.binarySearch(k) >= 0
 }

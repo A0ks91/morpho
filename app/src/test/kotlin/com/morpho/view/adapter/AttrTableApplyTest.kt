@@ -28,12 +28,15 @@ class AttrTableApplyTest {
         val calls = ArrayList<String>()
 
         override fun setMax(max: Int) {
-            calls.add("max=" + max)
+            // ProgressBar's constructor calls setMax before this subclass's fields exist.
+            @Suppress("SENSELESS_COMPARISON")
+            if (calls != null) calls.add("max=" + max)
             super.setMax(max)
         }
 
         override fun setProgress(progress: Int) {
-            calls.add("progress=" + progress)
+            @Suppress("SENSELESS_COMPARISON")
+            if (calls != null) calls.add("progress=" + progress)
             super.setProgress(progress)
         }
     }
@@ -121,6 +124,22 @@ class AttrTableApplyTest {
         val ok = ShapeApplier.parseGradient("linear(#FF0000, #00FF00, 90)")
         assertEquals(2, ok?.first?.size)
         assertEquals(90f, ok?.second)
+    }
+
+    @Test
+    fun `attrKeys returns each key once`() {
+        val bp = node()
+        val keys = bp.attrKeys()
+        assertEquals(keys.distinct().size, keys.size)
+        // Overriding a compiled key adds nothing; a genuinely new key adds exactly one.
+        bp.setAttr(com.morpho.core.render.Attr.TEXT_SIZE, 99)
+        val after = bp.attrKeys()
+        assertEquals(after.distinct().size, after.size)
+        assertEquals(keys.size, after.size)
+        bp.setAttr(com.morpho.core.render.Attr.HINT, "new key")
+        val grown = bp.attrKeys()
+        assertEquals(grown.distinct().size, grown.size)
+        assertEquals(keys.size + 1, grown.size)
     }
 
     @Test

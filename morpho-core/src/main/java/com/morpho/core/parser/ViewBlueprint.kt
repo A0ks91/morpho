@@ -69,25 +69,40 @@ public data class ViewBlueprint(
     @Volatile
     public var handlerPlan: Any? = null
 
-    /** Every attribute key this node holds, from all three stores, unsorted and possibly repeated across stores. Allocates; for one-time planning, not per-view work. */
+    /**
+     * Every distinct attribute key this node holds, unsorted. The typed store covers every compiled
+     * key and the packed store a subset of them, so with a typed store only a sparse key written
+     * after the stores were built can add to it; without one, the packed and sparse stores are
+     * unioned. Allocates; for one-time planning, not per-view work.
+     */
     public fun attrKeys(): IntArray {
         val packed = packedAttrs
         val typed = typedAttrs
-        val sparse = attrs.size
         val out =
             IntArray(
-                (packed?.size ?: 0) + (typed?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + sparse,
+                (packed?.size ?: 0) + (typed?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + attrs.size,
             )
         var n = 0
-        if (packed != null) for (i in 0 until packed.size) out[n++] = packed.keyAt(i)
         if (typed != null) {
             for (k in typed.intKeys) out[n++] = k
             for (k in typed.floatKeys) out[n++] = k
             for (k in typed.boolKeys) out[n++] = k
             for (k in typed.stringKeys) out[n++] = k
+            val typedCount = typed.intKeys.size + typed.floatKeys.size + typed.boolKeys.size + typed.stringKeys.size
+            if (attrs.size > typedCount) {
+                for (i in 0 until attrs.size) {
+                    val k = attrs.keyAt(i)
+                    if (!typed.hasKey(k)) out[n++] = k
+                }
+            }
+        } else {
+            if (packed != null) for (i in 0 until packed.size) out[n++] = packed.keyAt(i)
+            for (i in 0 until attrs.size) {
+                val k = attrs.keyAt(i)
+                if (packed == null || !packed.hasKey(k)) out[n++] = k
+            }
         }
-        for (i in 0 until sparse) out[n++] = attrs.keyAt(i)
-        return out
+        return out.copyOf(n)
     }
 
     public fun isFocusable(): Boolean = (flags and 1) != 0
