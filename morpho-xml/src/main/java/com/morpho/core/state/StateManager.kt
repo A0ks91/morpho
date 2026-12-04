@@ -11,12 +11,14 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Orchestrates per-activity state storage and synchronization.
  * Uses SparseArray for memory-efficient int-keyed state storage.
+ *
+ * State is keyed by view id: two views that share an id overwrite each other's state, and on
+ * restore either one may receive the other's. This matches the platform's own hierarchy state
+ * behaviour, and the rule for callers is the same as the platform's: give views whose state
+ * matters distinct ids.
  */
 public object StateManager {
     private val memoryStore = ConcurrentHashMap<String, SparseArray<ViewState>>()
-    private val cachedMap = ThreadLocal<HashMap<String, ViewState>>()
-
-    private fun getCachedMap(): HashMap<String, ViewState> = cachedMap.get() ?: HashMap<String, ViewState>(128).also { cachedMap.set(it) }
 
     public fun saveState(
         context: Context,
@@ -27,11 +29,11 @@ public object StateManager {
         synchronized(scopeStore) {
             traverseAndSave(root, scopeStore)
         }
-        getCachedMap().let { map ->
-            convertToMap(scopeStore, map)
-            StateSyncEngine.flushToDisk(context, scope, map)
-            map.clear()
-        }
+        // One map per call: retaining a reusable map per thread costs more memory than this
+        // single allocation saves.
+        val map = HashMap<String, ViewState>(scopeStore.size * 2)
+        convertToMap(scopeStore, map)
+        StateSyncEngine.flushToDisk(context, scope, map)
     }
 
     public fun restoreState(

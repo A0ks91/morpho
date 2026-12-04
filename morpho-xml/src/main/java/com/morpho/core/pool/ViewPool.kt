@@ -498,6 +498,8 @@ public object ViewPool {
         (view.getTag(WIDGET_DEFAULTS_TAG) as? WidgetDefaults)?.restore(view)
         if (view is android.widget.ImageView) {
             view.setImageDrawable(null)
+            // The recorded src resource id belongs to the drawable just cleared, not to the view.
+            view.setTag(com.morpho.core.state.ViewStateRegistry.IMAGE_SRC_TAG, null)
         }
         if (view is android.widget.CompoundButton) {
             view.setOnCheckedChangeListener(null)

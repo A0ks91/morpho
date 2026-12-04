@@ -15,7 +15,28 @@ import java.io.DataOutputStream
 
     /** Text over the 65535-byte writeUTF limit: int length plus UTF-8 bytes. */
     private const val TYPE_TEXT_LONG = 5
+    private const val TYPE_SPANNED = 6
+    private const val TYPE_IMAGE_RES = 7
+    private const val TYPE_IMAGE_BITMAP = 8
     private const val UTF_LIMIT = 0xFFFF
+
+    private fun writeLongUtf(
+        dos: DataOutputStream,
+        text: String,
+    ) {
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        dos.writeInt(bytes.size)
+        dos.write(bytes)
+    }
+
+    private fun readLongUtf(dis: DataInputStream): String {
+        // A corrupt length must not allocate blindly (full review F12).
+        val n = dis.readInt()
+        if (n < 0 || n > dis.available()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
+        val bytes = ByteArray(n)
+        dis.readFully(bytes)
+        return String(bytes, Charsets.UTF_8)
+    }
 
     public fun write(
         dos: DataOutputStream,
@@ -47,6 +68,23 @@ import java.io.DataOutputStream
                 dos.writeByte(TYPE_PROGRESS)
                 dos.writeInt(state.progress)
             }
+            is SpannedState -> {
+                dos.writeByte(TYPE_SPANNED)
+                writeLongUtf(dos, state.text)
+                dos.writeInt(state.parcel.size)
+                dos.write(state.parcel)
+            }
+            is ImageResState -> {
+                dos.writeByte(TYPE_IMAGE_RES)
+                dos.writeInt(state.resId)
+            }
+            is ImageBitmapState -> {
+                dos.writeByte(TYPE_IMAGE_BITMAP)
+                dos.writeInt(state.width)
+                dos.writeInt(state.height)
+                dos.writeInt(state.argb.size)
+                dos.write(state.argb)
+            }
         }
     }
 
@@ -65,6 +103,26 @@ import java.io.DataOutputStream
             TYPE_CHECK -> CheckState(dis.readBoolean())
             TYPE_SCROLL -> ScrollState(dis.readInt(), dis.readInt())
             TYPE_PROGRESS -> ProgressState(dis.readInt())
+            TYPE_SPANNED -> {
+                val text = readLongUtf(dis)
+                val n = dis.readInt()
+                if (n < 0 || n > dis.available()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
+                val parcel = ByteArray(n)
+                dis.readFully(parcel)
+                SpannedState(text, parcel)
+            }
+            TYPE_IMAGE_RES -> ImageResState(dis.readInt())
+            TYPE_IMAGE_BITMAP -> {
+                val w = dis.readInt()
+                val h = dis.readInt()
+                val n = dis.readInt()
+                if (w <= 0 || h <= 0 || n < 0 || n.toLong() != w.toLong() * h * 4 || n > dis.available()) {
+                    throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
+                }
+                val argb = ByteArray(n)
+                dis.readFully(argb)
+                ImageBitmapState(w, h, argb)
+            }
             else -> null
         }
     }

@@ -33,6 +33,20 @@ class StateSyncEngineTest {
         assertEquals(state, StateSyncEngine.readFile(f))
     }
 
+    @Test fun spannedAndImageStatesRoundTrip() {
+        val f = file()
+        val spanned = SpannedState("styled text", byteArrayOf(1, 2, 3, 4, 5))
+        val res = ImageResState(0x7f080123)
+        val bitmap = ImageBitmapState(2, 1, byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8))
+        StateSyncEngine.writeAtomically(f, mapOf("1" to spanned, "2" to res, "3" to bitmap))
+        val back = StateSyncEngine.readFile(f)!!
+        assertEquals("styled text", (back["1"] as SpannedState).text)
+        assertEquals(5, (back["1"] as SpannedState).parcel.size)
+        assertEquals(res, back["2"])
+        assertEquals(2, (back["3"] as ImageBitmapState).width)
+        assertEquals(8, (back["3"] as ImageBitmapState).argb.size)
+    }
+
     @Test fun noTempFileLeftBehind() {
         val f = file()
         StateSyncEngine.writeAtomically(f, mapOf("1" to TextState("x")))

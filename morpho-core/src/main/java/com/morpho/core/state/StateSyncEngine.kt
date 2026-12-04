@@ -24,13 +24,6 @@ import java.util.zip.Inflater
     private const val COMPRESSION_ENABLED = true
     private const val MAX_STATE_BYTES = 32 * 1024 * 1024
 
-    private val bufferThreadLocal = ThreadLocal<HashMap<String, ViewState>>()
-    private val byteBufferThreadLocal = ThreadLocal<ByteArrayOutputStream>()
-
-    private fun getBufferMap(): HashMap<String, ViewState> =
-        bufferThreadLocal.get() ?: HashMap<String, ViewState>(64).also {
-            bufferThreadLocal.set(it)
-        }
 
     public fun flushToDisk(
         context: Context,
@@ -101,8 +94,7 @@ import java.util.zip.Inflater
                     dis.readFully(compressed)
                     decompressState(compressed)
                 } else {
-                    val result = getBufferMap()
-                    result.clear()
+                    val result = HashMap<String, ViewState>(size * 2)
                     repeat(size) {
                         val id = dis.readUTF()
                         val state = BinaryStatePersistence.read(dis)
@@ -120,8 +112,8 @@ import java.util.zip.Inflater
     }
 
     private fun compressState(state: Map<String, ViewState>): ByteArray {
-        val buffer = byteBufferThreadLocal.get() ?: ByteArrayOutputStream(4096).also { byteBufferThreadLocal.set(it) }
-        buffer.reset()
+        // One stream per call: retaining one per thread costs more memory than this saves.
+        val buffer = ByteArrayOutputStream(4096)
         DataOutputStream(buffer).use { dos ->
             dos.writeInt(state.size)
             state.forEach { (id, viewState) ->
@@ -161,8 +153,7 @@ import java.util.zip.Inflater
                     throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "Truncated compressed state")
                 }
             }
-            val result = getBufferMap()
-            result.clear()
+            val result = HashMap<String, ViewState>(64)
             DataInputStream(ByteArrayInputStream(raw.toByteArray())).use { dis ->
                 val size = dis.readInt()
                 repeat(size) {

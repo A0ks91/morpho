@@ -29,7 +29,12 @@ import com.morpho.core.render.Attr
                 AttrTable.build(
                     Attr.SRC to AttrRow { view, bp ->
                         val src = bp.getIntAttr(Attr.SRC)
-                        if (src != 0) (view as ImageView).setImageResource(src)
+                        if (src != 0) {
+                            (view as ImageView).setImageResource(src)
+                            // Remember where the drawable came from, so saved state keeps the id
+                            // instead of the drawable (ImageViewSerializer reads this tag).
+                            view.setTag(com.morpho.core.state.ViewStateRegistry.IMAGE_SRC_TAG, src)
+                        }
                     },
                     // setAdjustViewBounds(true) resets the scale type to FIT_CENTER, so whichever of
                     // these two rows runs last must leave the declared scale type in place.

@@ -245,8 +245,16 @@ public class LayoutInflationService(
         if (values.isEmpty()) return blueprint
         var attrs = blueprint.attrs
         var typed = blueprint.typedAttrs
+        var packed = blueprint.packedAttrs
         var changed = false
         for ((attrId, value) in values) {
+            // The packed store is what the int/float/bool getters read first, so a replay that
+            // skipped it would be invisible there: override it too when it holds the attribute.
+            val p = packed
+            if (p != null && p.hasKey(attrId)) {
+                packed = overridePacked(p, attrId, value)
+                changed = true
+            }
             val t = typed
             if (t != null && typedHasKey(t, attrId)) {
                 // A remembered value lands in the bucket its runtime type picks, so a binding that
@@ -268,7 +276,40 @@ public class LayoutInflationService(
             }
         }
         if (!changed) return blueprint
-        return blueprint.copy(attrs = attrs, typedAttrs = typed)
+        return blueprint.copy(attrs = attrs, typedAttrs = typed, packedAttrs = packed)
+    }
+
+    /**
+     * Rebuilds a packed array with one attribute replaced. The value keeps the same packing the
+     * compiler uses; a value that cannot be packed (a String) drops the entry instead, so the
+     * packed store never answers a getter with a stale value the sparse and typed stores disagree
+     * with.
+     */
+    private fun overridePacked(
+        packed: com.morpho.core.parser.PackedAttributeArray,
+        attrId: Int,
+        value: Any?,
+    ): com.morpho.core.parser.PackedAttributeArray {
+        if (!packed.hasKey(attrId)) return packed
+        val tagValue: Pair<Int, Int>? =
+            when (value) {
+                is Int -> 0 to value
+                is Float -> 1 to value.toRawBits()
+                is Boolean -> 2 to if (value) 1 else 0
+                is Double -> 1 to value.toFloat().toRawBits()
+                is Long -> 0 to value.toInt()
+                else -> null
+            }
+        val old = packed.pairs
+        val out = LongArray(if (tagValue == null) old.size - 1 else old.size)
+        var n = 0
+        for (pair in old) {
+            if (((pair ushr 32).toInt() ushr 2) != attrId) out[n++] = pair
+        }
+        if (tagValue != null) out[n++] = com.morpho.core.parser.PackedAttributeArray.packPair(attrId, tagValue.first, tagValue.second)
+        val result = if (n == out.size) out else out.copyOf(n)
+        com.morpho.core.parser.PackedAttributeArray.sortPairsByKey(result)
+        return com.morpho.core.parser.PackedAttributeArray.fromSortedPairs(result)
     }
 
     private fun typedHasKey(

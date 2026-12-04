@@ -68,4 +68,16 @@ class BindingValueReplayTest {
         MorphoBindingValues.record("screen", 999999, "never applied")
         assertEquals("from the layout", inflate("screen").text.toString())
     }
+
+    @Test
+    fun `a remembered number reaches the getters that read the packed store first`() {
+        // alpha packs into the packed store, which the numeric getters answer from before the
+        // others; a replay that skipped it would be invisible there.
+        val withAlpha =
+            """{"version":1,"root":{"type":"TextView","id":"title","attributes":{"text":"x","alpha":0.9}}}"""
+        MorphoBindingValues.record("screen", Attr.ALPHA, 0.25f)
+        val container = FrameLayout(ctx)
+        Morpho.inflateSync(container, withAlpha.byteInputStream(), "screen").getOrThrow()
+        assertEquals(0.25f, (container.getChildAt(0) as TextView).alpha)
+    }
 }
