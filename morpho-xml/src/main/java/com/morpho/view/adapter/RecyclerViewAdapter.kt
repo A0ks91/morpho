@@ -26,7 +26,33 @@ import com.morpho.core.render.Attr
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class RecyclerViewAdapter : ViewAdapter<RecyclerView> {
+@com.morpho.annot.MorphoInternalApi public class RecyclerViewAdapter : ViewAdapter<RecyclerView>, TableDrivenAdapter {
+    /**
+     * Rows are per instance because the layout group calls this adapter's own helpers. One table
+     * per adapter instance, built on first apply.
+     */
+    private val table: Array<AttrRow?> by lazy {
+        AttrTable.build(
+            // The five layout ids share one row; the group lead is the only one that does the work.
+            Attr.RV_LAYOUT_MANAGER to AttrRow { v, bp -> if (isGroupLead(bp, Attr.RV_LAYOUT_MANAGER)) layoutGroup(v as RecyclerView, bp) },
+            Attr.ORIENTATION to AttrRow { v, bp -> if (isGroupLead(bp, Attr.ORIENTATION)) layoutGroup(v as RecyclerView, bp) },
+            Attr.RV_REVERSE_LAYOUT to AttrRow { v, bp -> if (isGroupLead(bp, Attr.RV_REVERSE_LAYOUT)) layoutGroup(v as RecyclerView, bp) },
+            Attr.RV_SPAN_COUNT to AttrRow { v, bp -> if (isGroupLead(bp, Attr.RV_SPAN_COUNT)) layoutGroup(v as RecyclerView, bp) },
+            Attr.RV_STACK_FROM_END to AttrRow { v, bp -> if (isGroupLead(bp, Attr.RV_STACK_FROM_END)) layoutGroup(v as RecyclerView, bp) },
+            Attr.RV_FIXED_SIZE to AttrRow { v, bp -> bp.flag(Attr.RV_FIXED_SIZE)?.let { (v as RecyclerView).setHasFixedSize(it) } },
+            Attr.RV_ITEM_ANIMATOR to AttrRow { v, bp ->
+                if (bp.string(Attr.RV_ITEM_ANIMATOR)?.lowercase() == "none") (v as RecyclerView).itemAnimator = null
+            },
+            Attr.RV_SNAP to AttrRow { v, bp -> applySnap(v as RecyclerView, bp.string(Attr.RV_SNAP)) },
+            Attr.RV_ITEM_SPACING to AttrRow { v, bp ->
+                applySpacing(v as RecyclerView, bp.floatOrNull(Attr.RV_ITEM_SPACING)?.takeIf { it.isFinite() }?.toInt() ?: 0)
+            },
+            Attr.RV_ITEM_VIEW_CACHE_SIZE to AttrRow { v, bp ->
+                bp.intOrNull(Attr.RV_ITEM_VIEW_CACHE_SIZE)?.let { (v as RecyclerView).setItemViewCacheSize(it.coerceAtLeast(0)) }
+            },
+        )
+    }
+
     override fun createView(context: Context): RecyclerView = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
 
     override fun applyAttributes(
@@ -34,34 +60,66 @@ import com.morpho.core.render.Attr
         blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        val kind = ListLayout.parse(blueprint.string(Attr.RV_LAYOUT_MANAGER))
+        AttrTable.apply(table, view, blueprint)
+    }
+
+    override fun attrTableIds(): IntArray = AttrTable.idsOf(table)
+
+    /**
+     * The layout manager is not one attribute: kind, orientation, reverse, span count and
+     * stack-from-end all feed a single creation call, and the custom registered-manager path
+     * resolves against the manager already installed. All five ids point here, and [isGroupLead]
+     * lets exactly one of them run it, so a node setting four of them still builds one manager.
+     */
+    private fun layoutGroup(
+        view: RecyclerView,
+        bp: ViewBlueprint,
+    ) {
+        val kind = ListLayout.parse(bp.string(Attr.RV_LAYOUT_MANAGER))
         val vertical =
             !(
-                blueprint.string(Attr.ORIENTATION)?.lowercase() == "horizontal" ||
-                    blueprint.intOrNull(Attr.ORIENTATION) == RecyclerView.HORIZONTAL
+                bp.string(Attr.ORIENTATION)?.lowercase() == "horizontal" ||
+                    bp.intOrNull(Attr.ORIENTATION) == RecyclerView.HORIZONTAL
             )
         val orientation = if (vertical) RecyclerView.VERTICAL else RecyclerView.HORIZONTAL
-        val reverse = blueprint.flag(Attr.RV_REVERSE_LAYOUT) ?: false
-        val spans = (blueprint.intOrNull(Attr.RV_SPAN_COUNT) ?: 2).coerceAtLeast(1)
-        val custom = blueprint.string(Attr.RV_LAYOUT_MANAGER)
+        val reverse = bp.flag(Attr.RV_REVERSE_LAYOUT) ?: false
+        val spans = (bp.intOrNull(Attr.RV_SPAN_COUNT) ?: 2).coerceAtLeast(1)
+        val custom = bp.string(Attr.RV_LAYOUT_MANAGER)
         if (kind == null && ListLayoutManagers.isRegistered(custom)) {
             ListLayoutManagers.resolve(custom, view.context, orientation, reverse, spans, view.layoutManager)
                 ?.let { if (it !== view.layoutManager) view.layoutManager = it }
         } else if (kind != null ||
-            blueprint.hasAttr(Attr.ORIENTATION) ||
-            blueprint.hasAttr(Attr.RV_REVERSE_LAYOUT) ||
-            blueprint.hasAttr(Attr.RV_SPAN_COUNT)
+            bp.hasAttr(Attr.ORIENTATION) ||
+            bp.hasAttr(Attr.RV_REVERSE_LAYOUT) ||
+            bp.hasAttr(Attr.RV_SPAN_COUNT)
         ) {
             view.layoutManager = createManager(view.context, kind ?: ListLayout.LINEAR, orientation, reverse, spans, view.layoutManager)
         }
-        blueprint.flag(Attr.RV_FIXED_SIZE)?.let { view.setHasFixedSize(it) }
-        if (blueprint.string(Attr.RV_ITEM_ANIMATOR)?.lowercase() == "none") view.itemAnimator = null
-        applySnap(view, blueprint.string(Attr.RV_SNAP))
-        applySpacing(view, blueprint.floatOrNull(Attr.RV_ITEM_SPACING)?.takeIf { it.isFinite() }?.toInt() ?: 0)
-        blueprint.intOrNull(Attr.RV_ITEM_VIEW_CACHE_SIZE)?.let { view.setItemViewCacheSize(it.coerceAtLeast(0)) }
-        val fromEnd = blueprint.flag(Attr.RV_STACK_FROM_END)
+        // Not its own row: stack-from-end has to land on the manager this group just installed.
+        val fromEnd = bp.flag(Attr.RV_STACK_FROM_END)
         val lm = view.layoutManager
         if (lm is LinearLayoutManager && (fromEnd != null || lm.stackFromEnd)) lm.stackFromEnd = fromEnd ?: false
+    }
+
+    /**
+     * True for the highest-priority present key of the layout group, so the group runs once: a key
+     * steps aside only for a key above it, never for one below it.
+     */
+    private fun isGroupLead(
+        bp: ViewBlueprint,
+        key: Int,
+    ): Boolean {
+        val manager = bp.hasAttr(Attr.RV_LAYOUT_MANAGER)
+        val orientation = bp.hasAttr(Attr.ORIENTATION)
+        val reverse = bp.hasAttr(Attr.RV_REVERSE_LAYOUT)
+        val spans = bp.hasAttr(Attr.RV_SPAN_COUNT)
+        return when (key) {
+            Attr.RV_LAYOUT_MANAGER -> true
+            Attr.ORIENTATION -> !manager
+            Attr.RV_REVERSE_LAYOUT -> !manager && !orientation
+            Attr.RV_SPAN_COUNT -> !manager && !orientation && !reverse
+            else -> !manager && !orientation && !reverse && !spans
+        }
     }
 
     /** "linear" snaps to the nearest item edge, "pager" one page per fling; anything else (or none) detaches. */
