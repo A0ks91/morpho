@@ -22,7 +22,10 @@ import com.morpho.core.lifecycle.PersistenceMode
     ): MorphoBinaryException =
         MorphoBinaryException(msg, null, com.morpho.core.error.ErrorContext(source = "MRPH binary", offset = p.toLong(), expected = expected, actual = actual), code)
 
-    public fun readRoot(): LayoutNode {
+    public fun readRoot(): LayoutNode = readDocument().roots[0]
+
+    /** Reads the whole document: every root, in the order the document declared them. */
+    public fun readDocument(): LayoutDocument {
         try {
             if (!MorphoBinary.isBinary(b, b.size)) throw bin("Not a Morpho binary (bad magic or version)", Code.BINARY_BAD_MAGIC, "MRPH header", "${b.take(5).joinToString(" ") { "%02x".format(it) }}")
             p = 5
@@ -77,9 +80,13 @@ import com.morpho.core.lifecycle.PersistenceMode
                 // Version 4 documents may carry an empty section (a name but no data block).
                 dataBlock = if (imports.isEmpty() && vars.isEmpty()) null else MoshiStreamingParser.DataBlock(imports, vars)
             }
-            val root = node()
+            // Version 5 carries an explicit root count; older versions hold exactly one root.
+            val rootCount = if (useIds) count() else 1
+            if (rootCount < 1) throw bin("A layout document needs at least one root", Code.BINARY_CORRUPT)
+            val roots = ArrayList<LayoutNode>(rootCount)
+            for (i in 0 until rootCount) roots.add(node())
             if (p != b.size) throw bin("Trailing bytes after the root node", Code.BINARY_CORRUPT)
-            return root
+            return LayoutDocument(roots, dataBlock)
         } catch (e: IndexOutOfBoundsException) {
             throw bin("Truncated Morpho binary", Code.BINARY_TRUNCATED)
         }

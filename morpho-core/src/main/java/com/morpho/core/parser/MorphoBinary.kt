@@ -46,6 +46,16 @@ public object MorphoBinary {
 
     public fun encode(root: LayoutNode): ByteArray = MorphoBufferWriter().write(root)
 
+    /**
+     * Encodes a document with its ordered roots. A document with more than one root needs version 5
+     * (the id-based header), because the root count only exists there; a one-root document is
+     * written exactly as [encode] writes it.
+     */
+    public fun encodeDocument(document: LayoutDocument): ByteArray = MorphoBufferWriter().writeDocument(document)
+
+    /** Decodes MRPH bytes into a document, keeping every root in declaration order. */
+    public fun decodeDocument(bytes: ByteArray): LayoutDocument = MorphoBufferReader(bytes).readDocument()
+
     /** Encodes [root] together with its data block (version 3) so the layout round-trips losslessly. */
     public fun encode(
         root: LayoutNode,
@@ -129,17 +139,24 @@ public class MorphoBufferWriter {
     public fun write(
         root: LayoutNode,
         data: MoshiStreamingParser.DataBlock? = null,
-    ): ByteArray {
+    ): ByteArray = writeDocument(LayoutDocument(listOf(root), data))
+
+    /** Writes every root of [document] in order; only version 5 can carry more than one. */
+    public fun writeDocument(document: LayoutDocument): ByteArray {
+        val data = document.data
         len = 0
         strings.clear()
         stringBytes.clear()
         // Ids only when the build installed both catalogs and every name this tree uses is in
         // them; otherwise the name-based format is written exactly as before.
-        useIds = MorphoCatalog.hasCatalogs && resolvable(root)
+        useIds = MorphoCatalog.hasCatalogs && document.roots.all { resolvable(it) }
+        require(useIds || document.roots.size == 1) {
+            "a document with ${document.roots.size} roots needs version 5: install the id catalogs to write it"
+        }
         val withData = data != null && (data.imports.isNotEmpty() || data.variables.isNotEmpty())
         // A named document is version 4, which always carries the data section (empty when the
         // layout has no data block): the reader finds it by version alone, before the nodes.
-        val hasName = named(root)
+        val hasName = document.roots.any { named(it) }
         // Version 5 always carries the data section, like version 4: the reader finds every part
         // of the document by version alone.
         if (useIds || withData || hasName) {
@@ -151,7 +168,8 @@ public class MorphoBufferWriter {
                 varint(str(v))
             }
         }
-        node(root)
+        if (useIds) varint(document.roots.size)
+        for (r in document.roots) node(r)
         val body = buf.copyOf(len)
         // Header and string table are written after the body so each string is stored once.
         len = 0

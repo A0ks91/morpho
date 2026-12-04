@@ -28,6 +28,31 @@ public data class LayoutNode(
     val name: String? = null,
 )
 
+/**
+ * A layout document: an ordered list of roots, most documents holding exactly one.
+ *
+ * A document with several roots is a screen made of independent trees (a toolbar, a list, a
+ * drawer) that share one parse and one data block but inflate, patch and roll back separately.
+ * Root order is the order the document declares, and it is preserved through every format.
+ */
+public data class LayoutDocument(
+    val roots: List<LayoutNode>,
+    val data: MoshiStreamingParser.DataBlock? = null,
+) {
+    init {
+        require(roots.isNotEmpty()) { "a layout document needs at least one root" }
+    }
+
+    /** The single root of a one-root document; throws when the document has several. */
+    public fun single(): LayoutNode {
+        require(roots.size == 1) { "document has ${roots.size} roots; pick one by id" }
+        return roots[0]
+    }
+
+    /** The root with [id], or null when no root carries it. */
+    public fun root(id: String): LayoutNode? = roots.firstOrNull { it.id == id }
+}
+
 public data class ActionBinding(
     val action: String,
     val target: String? = null,

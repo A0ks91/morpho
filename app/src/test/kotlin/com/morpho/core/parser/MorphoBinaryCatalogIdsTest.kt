@@ -131,3 +131,76 @@ class MorphoBinaryCatalogIdsTest {
         assertEquals(tree, MorphoBinary.decode(bytes))
     }
 }
+
+/** Multi-root documents in the version 5 header: ordered roots, one parse, one data block. */
+class MorphoBinaryMultiRootTest {
+    private val attributes = listOf("text")
+    private val types = listOf("LinearLayout", "TextView", "FrameLayout")
+
+    private fun install() {
+        MorphoCatalog.installAttributes(0x51A7, IntArray(attributes.size) { 2048 + it }, attributes.toTypedArray())
+        MorphoCatalog.installViewTypes(0x7E9, IntArray(types.size) { 1 + it }, types.toTypedArray())
+    }
+
+    @After
+    fun cleanUp() {
+        MorphoCatalog.clear()
+    }
+
+    private fun document() =
+        LayoutDocument(
+            listOf(
+                LayoutNode(type = "LinearLayout", id = "toolbar", attributes = mapOf("text" to "a")),
+                LayoutNode(type = "FrameLayout", id = "content", children = listOf(LayoutNode(type = "TextView", id = "body"))),
+            ),
+        )
+
+    @Test
+    fun rootsRoundTripInDeclarationOrder() {
+        install()
+        val bytes = MorphoBinary.encodeDocument(document())
+        assertEquals(MorphoBinary.VERSION_WITH_IDS, bytes[4].toInt())
+        assertEquals(document(), MorphoBinary.decodeDocument(bytes))
+    }
+
+    @Test
+    fun aSingleRootDocumentStillCarriesOneRoot() {
+        install()
+        val one = LayoutDocument(listOf(LayoutNode(type = "TextView", id = "t")))
+        assertEquals(one, MorphoBinary.decodeDocument(MorphoBinary.encodeDocument(one)))
+    }
+
+    @Test
+    fun decodeReturnsTheFirstRootOfAMultiRootDocument() {
+        install()
+        val bytes = MorphoBinary.encodeDocument(document())
+        assertEquals("toolbar", MorphoBinary.decode(bytes).id)
+    }
+
+    @Test
+    fun rootsAreFindableByIdAndSingleRefusesToGuess() {
+        val doc = document()
+        assertEquals("content", doc.root("content")?.id)
+        assertEquals(null, doc.root("nope"))
+        try {
+            doc.single()
+            fail("a two-root document has no single root")
+        } catch (e: IllegalArgumentException) {
+            assertTrue(e.message!!.contains("2 roots"))
+        }
+    }
+
+    @Test
+    fun aMultiRootDocumentWithoutCatalogsIsRefusedRatherThanDowngraded() {
+        val bytes = runCatching { MorphoBinary.encodeDocument(document()) }
+        assertTrue(bytes.isFailure)
+        assertTrue(bytes.exceptionOrNull()!!.message!!.contains("version 5"))
+    }
+
+    @Test
+    fun aNameBasedSingleRootPayloadStillDecodes() {
+        val old = MorphoBinary.encode(LayoutNode(type = "TextView", id = "t", attributes = mapOf("text" to "hi")))
+        install()
+        assertEquals("t", MorphoBinary.decodeDocument(old).roots.single().id)
+    }
+}
