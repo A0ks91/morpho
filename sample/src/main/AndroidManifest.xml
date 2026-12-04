@@ -11,11 +11,16 @@
         android:theme="@style/Theme.Morpho">
         <activity
             android:name="com.morpho.MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.Morpho.Launcher">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.morpho.SecondActivity"
+            android:exported="false"
+            android:label="Second screen" />
     </application>
 </manifest>

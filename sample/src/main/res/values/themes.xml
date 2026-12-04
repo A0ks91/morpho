@@ -1,4 +1,13 @@
 <resources>
 
-    <style name="Theme.Morpho" parent="Theme.MaterialComponents.Light" />
+    <!-- windowBackground is set on the app theme, so every activity inherits it and no first frame
+         can be white anywhere. -->
+    <style name="Theme.Morpho" parent="Theme.MaterialComponents.Light">
+        <item name="android:windowBackground">@drawable/window_background</item>
+    </style>
+
+    <!-- Launcher theme: same background with the icon, as polish. Not the workaround. -->
+    <style name="Theme.Morpho.Launcher">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
 </resources>

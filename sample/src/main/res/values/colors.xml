@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's own background. The window carries it before the first frame, so no screen can
+         ever flash white while a saved layout is being read, decoded or built. -->
+    <color name="morpho_background">#FF1C1B1F</color>
+</resources>

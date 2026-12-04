@@ -1,6 +1,7 @@
 package com.morpho
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.ViewTreeObserver
@@ -54,6 +55,20 @@ private const val FIRST_FRAME_LIMIT_MS = 150L
 private val ACCEPTED_EXTENSIONS = setOf("mml", "json", "mrph", "xml")
 
 class MainActivity : ComponentActivity() {
+    /** The saved layout, converted to MRPH off the main thread before composition asks for it. */
+    @Volatile
+    private var warmed: ByteArray? = null
+
+    /**
+     * The saved layout's plan identity: its name plus a cheap content stamp (size and last
+     * modified). An edited saved layout gets a new stamp, so it can never hit a stale plan, and a
+     * repeat open is recognised without reading the file.
+     */
+    private fun savedPlanKey(): String? {
+        val f = File(filesDir, "saved_layout.bin")
+        return if (f.exists()) "saved-layout:${f.length()}:${f.lastModified()}" else null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -61,6 +76,9 @@ class MainActivity : ComponentActivity() {
         // background so the first frame draws at once; the first inflate waits for it off the main thread.
         com.morpho.core.startup.MorphoStartup.enabled = true
         com.morpho.core.startup.MorphoStartup.mark("activity-onCreate")
+        // The window paints before Compose draws: give it the app's own background so a slow first
+        // frame is never a white flash.
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF1C1B1F.toInt()))
         Morpho.initializeAsync(this)
 
         // Only the window's very first frame is held, never the page: the draw is postponed until the saved layout
@@ -69,6 +87,18 @@ class MainActivity : ComponentActivity() {
         // keep the window from drawing.
         val restoring = getSharedPreferences("layout_demo", MODE_PRIVATE).let {
             it.getBoolean("saveLayouts", false) && it.getString("savedName", null) != null && File(filesDir, "saved_layout.bin").exists()
+        }
+        // Warm the restore before the first frame asks for it: read and convert on a background
+        // thread as early as the process allows, so composition usually finds the bytes ready.
+        val planKey = savedPlanKey()
+        // Nothing to warm when this process already holds the compiled plan: a repeat open reads
+        // and parses nothing at all.
+        if (restoring && planKey != null && !Morpho.hasCompiled(planKey)) {
+            val warmAt = SystemClock.uptimeMillis()
+            Thread({
+                warmed = runCatching { Morpho.toBinary(File(filesDir, "saved_layout.bin").readBytes()) }.getOrNull()
+                com.morpho.core.startup.MorphoStartup.span("restore-warm", warmAt)
+            }, "morpho-restore-warm").apply { isDaemon = true }.start()
         }
         var released = !restoring
         val decor = window.decorView
@@ -100,6 +130,7 @@ class MainActivity : ComponentActivity() {
                     LayoutDemo(
                         modifier = Modifier.padding(innerPadding),
                         onContentReady = release,
+                        warmSaved = { warmed },
                     )
                 }
             }
@@ -108,10 +139,18 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun LayoutDemo(modifier: Modifier = Modifier, onContentReady: () -> Unit = {}) {
+fun LayoutDemo(
+    modifier: Modifier = Modifier,
+    onContentReady: () -> Unit = {},
+    warmSaved: () -> ByteArray? = { null },
+) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("layout_demo", Context.MODE_PRIVATE) }
     val savedFile = remember { File(context.filesDir, "saved_layout.bin") }
+    // Same identity the activity warms against: name plus size and last-modified.
+    val planKey = remember(savedFile.exists(), savedFile.length(), savedFile.lastModified()) {
+        if (savedFile.exists()) "saved-layout:${savedFile.length()}:${savedFile.lastModified()}" else null
+    }
 
     // The switch's own state persists. On: the picked layout is saved and shows again on the next
     // launch, and the library's binary cache is installed so reopening skips text parsing.
@@ -131,7 +170,8 @@ fun LayoutDemo(modifier: Modifier = Modifier, onContentReady: () -> Unit = {}) {
 
     LaunchedEffect(Unit) {
         if (saveLayouts && savedFile.exists()) {
-            layoutBytes = withContext(Dispatchers.IO) { savedFile.readBytes() }
+            // Already read and converted in the background; otherwise read it here, still off main.
+            layoutBytes = warmSaved() ?: withContext(Dispatchers.IO) { Morpho.toBinary(savedFile.readBytes()) }
         }
     }
 
@@ -141,14 +181,29 @@ fun LayoutDemo(modifier: Modifier = Modifier, onContentReady: () -> Unit = {}) {
 
     val container = remember { LinearLayout(context) }
 
-    LaunchedEffect(layoutBytes) {
+    LaunchedEffect(layoutBytes, planKey) {
         container.removeAllViews()
+        // Repeat open of the saved layout: the plan is already in this process, so nothing is read
+        // and nothing is parsed. Views are built from the plan; a View cannot be shared.
+        if (planKey != null && Morpho.hasCompiled(planKey)) {
+            Morpho.inflateCompiledAsync(
+                container = container,
+                cacheKey = planKey,
+                onError = {
+                    status = "Could not render $pickedName: ${it.message}"
+                    onContentReady()
+                },
+                onComplete = { container.post { onContentReady() } },
+            )
+            return@LaunchedEffect
+        }
         val bytes = layoutBytes ?: return@LaunchedEffect
         Morpho.inflateAsync(
             container = container,
             bytes = bytes,
-            // Keyed by the content: one fixed key made a second, different file show the first one again.
-            cacheKey = "demo-" + bytes.contentHashCode(),
+            // The saved layout is keyed by identity and stamp; a picked file by its content, so a
+            // second, different file cannot show the first one again.
+            cacheKey = planKey ?: "demo-" + bytes.contentHashCode(),
             onError = {
                 status = "Could not render $pickedName: ${it.message}"
                 onContentReady()
@@ -171,9 +226,10 @@ fun LayoutDemo(modifier: Modifier = Modifier, onContentReady: () -> Unit = {}) {
                 layoutBytes = bytes
                 status = "Showing $name"
                 if (saveLayouts) {
-                    savedFile.writeBytes(bytes)
+                    // Saved as MRPH: the next launch decodes one forward pass instead of re-parsing text.
+                    savedFile.writeBytes(Morpho.toBinary(bytes))
                     prefs.edit().putString("savedName", name).apply()
-                    status = "Showing $name (saved - it shows again on the next launch)"
+                    status = "Showing $name (saved as binary - it shows again on the next launch)"
                 }
             }
         }
@@ -197,7 +253,7 @@ fun LayoutDemo(modifier: Modifier = Modifier, onContentReady: () -> Unit = {}) {
                         LayoutBinaryCache.install(context)
                         val bytes = layoutBytes
                         if (bytes != null) {
-                            savedFile.writeBytes(bytes)
+                            savedFile.writeBytes(Morpho.toBinary(bytes))
                             prefs.edit().putString("savedName", pickedName).apply()
                         }
                     } else {
@@ -206,6 +262,10 @@ fun LayoutDemo(modifier: Modifier = Modifier, onContentReady: () -> Unit = {}) {
                     }
                 },
             )
+        }
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = { context.startActivity(Intent(context, SecondActivity::class.java)) }) {
+            Text("Open second screen")
         }
         Spacer(Modifier.height(8.dp))
         Text(status, style = MaterialTheme.typography.bodySmall)

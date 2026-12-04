@@ -348,6 +348,16 @@ public class LayoutInflationService(
     public fun getCachedBlueprint(key: String): ViewBlueprint? = cachedBlueprint(key)
 
     /**
+     * True when a compiled plan for [key] is already in this process, so opening it again needs
+     * no read and no parse. Callers use this to skip reading the saved bytes at all: the plan
+     * already holds view types, attribute ids and typed values, so there is nothing left to parse.
+     */
+    public fun hasCompiled(key: String): Boolean =
+        synchronized(compiledCacheLock) {
+            compiledCache[key]?.generation == com.morpho.core.inflate.ViewPatches.generation
+        }
+
+    /**
      * Clears all caches.
      */
     public fun clearCache() {

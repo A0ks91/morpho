@@ -30,10 +30,21 @@ android {
         versionName = "1.0"
     }
 
+    // The demo release APK is signed with the local debug key so it can be installed straight from
+    // a file for startup measurements. It is a demo build, never a published artifact.
+    signingConfigs {
+        create("demoRelease") {
+            storeFile = File(System.getProperty("user.home"), ".android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     buildTypes {
         release {
             // Demo app: R8 is verified on the library (:app:assembleRelease).
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("demoRelease")
         }
     }
     compileOptions {

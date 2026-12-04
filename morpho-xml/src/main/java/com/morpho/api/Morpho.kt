@@ -143,7 +143,46 @@ public object Morpho {
         onComplete: (View) -> Unit = {},
     ): Unit = engine.inflateAsync(container, java.io.ByteArrayInputStream(bytes), cacheKey, onError, onComplete)
 
+    /**
+     * True when this process already holds the compiled plan for [cacheKey], so opening that
+     * screen again needs no read and no parse. The plan is the resolved layout: view types,
+     * attribute ids and already-typed values. Views are built from it fresh each time, because a
+     * View has a single parent and cannot serve two live screens.
+     */
+    @JvmStatic public fun hasCompiled(cacheKey: String): Boolean = engine.hasCompiled(cacheKey)
+
+    /**
+     * Inflates [cacheKey] from the plan this process already holds, reading nothing. Falls back to
+     * a parse error only if the plan is gone, so check [hasCompiled] first.
+     */
+    @JvmStatic
+    @JvmOverloads
+    public fun inflateCompiledAsync(
+        container: ViewGroup,
+        cacheKey: String,
+        onError: (Exception) -> Unit = {},
+        onComplete: (View) -> Unit = {},
+    ): Unit = engine.inflateAsync(container, java.io.ByteArrayInputStream(ByteArray(0)), cacheKey, onError, onComplete)
+
     public fun parseBlueprint(bytes: ByteArray): Result<ViewBlueprint> = engine.parseBlueprint(java.io.ByteArrayInputStream(bytes))
+
+    /**
+     * Converts a layout in any supported text format to MRPH binary, and returns MRPH bytes
+     * unchanged. Saving a layout this way means restoring it never re-parses text: the binary is
+     * decoded in one forward pass. A document that cannot be converted is returned as it came in,
+     * so saving never fails.
+     */
+    @JvmStatic public fun toBinary(bytes: ByteArray): ByteArray {
+        if (com.morpho.core.parser.MorphoBinary.isBinary(bytes, bytes.size)) return bytes
+        return try {
+            val parser = com.morpho.core.parser.MoshiStreamingParser()
+            val node = parser.parse(java.io.ByteArrayInputStream(bytes))
+            com.morpho.core.parser.MorphoBinary.encode(node, parser.getDataBlock())
+        } catch (e: Exception) {
+            android.util.Log.w("Morpho", "Layout kept in its own format: MRPH conversion failed", e)
+            bytes
+        }
+    }
 
     @JvmStatic public fun setViewModel(
         cacheKey: String,

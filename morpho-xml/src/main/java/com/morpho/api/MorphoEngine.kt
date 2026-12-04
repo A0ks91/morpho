@@ -182,6 +182,9 @@ public class MorphoEngine(
         onComplete: (View) -> Unit = {},
     ): Unit = inflateAsync(container, inputStream, cacheKey, null, onError, onComplete)
 
+    /** True when a compiled plan for [cacheKey] is already in this process; see [LayoutInflationService.hasCompiled]. */
+    public fun hasCompiled(cacheKey: String): Boolean = inflationService.hasCompiled(cacheKey)
+
     /**
      * Asynchronously inflates a layout and applies its bindings. When [viewModel] is
      * given, `@{prop}` expressions read it and `@={prop}` write back; later
