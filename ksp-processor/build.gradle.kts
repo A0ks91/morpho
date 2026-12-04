@@ -36,3 +36,14 @@ dependencies {
     implementation(libs.moshi)
     testImplementation(libs.junit)
 }
+
+// The discovery test reads a real third-party artifact: the fixture module depends only on the
+// annotations artifact, and its compiled classes are what the scanner has to find.
+dependencies {
+    testImplementation(project(":thirdparty-fixture"))
+}
+
+tasks.test {
+    dependsOn(":thirdparty-fixture:jar")
+    systemProperty("morpho.fixtureJar", project(":thirdparty-fixture").layout.buildDirectory.file("libs/thirdparty-fixture.jar").get().asFile.absolutePath)
+}

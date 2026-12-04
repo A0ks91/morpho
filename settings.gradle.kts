@@ -34,6 +34,7 @@ include(":app") // umbrella artifact "morpho": depends on every module, holds th
 include(":sample")
 include(":ksp-processor")
 include(":morpho-annotations")
+include(":thirdparty-fixture")
 
 // :ksp-processor is wired into :sample via the KSP Gradle plugin. It no longer
 // carries its own copy of the attribute table: built-in attribute references

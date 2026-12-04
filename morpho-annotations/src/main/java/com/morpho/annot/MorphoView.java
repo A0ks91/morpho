@@ -51,7 +51,9 @@ import java.lang.annotation.Target;
  * @param attrs List of attribute names this view handles. Default: empty
  */
 @Target(ElementType.TYPE)
-@Retention(RetentionPolicy.SOURCE)
+// CLASS, not SOURCE: a third-party view library's annotations have to survive into its class
+// files, because that is the only place Morpho's processor can read them from a dependency.
+@Retention(RetentionPolicy.CLASS)
 public @interface MorphoView {
     
     /**

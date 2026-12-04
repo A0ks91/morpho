@@ -123,9 +123,13 @@ class MorphoProcessor(
         // new runtime custom id: Attr.fromString resolves built-ins first, so a
         // custom registration for the same name would never be looked up.
         customAttrNames.removeAll(builtins.keys)
-        val attrIds = loadAttrIds()
+        // Discovered before the catalogs are extended, so a dependency view gets its ids the same
+        // way a first-party one does. Manual declarations win: a name the module declares itself is
+        // never taken from a dependency.
+        val discovered = loadDiscovered()
+        val attrIds = loadAttrIds(discovered.flatMap { type -> type.attributes.map { it.name } })
         MorphoCodegen.customAttrConsts = MorphoCodegen.attrConstNames(attrIds)
-        val viewTypeIds = loadViewTypeIds()
+        val viewTypeIds = loadViewTypeIds(discovered.map { it.type })
         val deps = Dependencies(
             aggregating = true,
             *originatingFiles.distinct().toTypedArray()
@@ -134,6 +138,13 @@ class MorphoProcessor(
         write(deps, "CompiledAdapters", MorphoCodegen.compiledAdaptersSource(adapters.toList()))
         write(deps, "MorphoAttrIds", MorphoCodegen.attrIdsSource(attrIds))
         write(deps, "MorphoViewTypeIds", MorphoCodegen.viewTypeIdsSource(viewTypeIds))
+        if (discovered.isNotEmpty()) {
+            write(
+                deps,
+                "DiscoveredSetters",
+                MorphoCodegen.discoveredSettersSource(discovered, attrIds, MorphoCodegen.attrConstNames(attrIds)),
+            )
+        }
         write(deps, "CompiledAttributeSetters", MorphoCodegen.compiledSettersSource(directSetters.toList(), customAttrNames, builtins))
         if (layouts.isNotEmpty()) {
             try {
@@ -193,11 +204,12 @@ class MorphoProcessor(
      * keep their ids: the catalog only ever appends, which is what lets a payload built against an
      * older catalog decode against a newer one.
      */
-    private fun loadAttrIds(): Map<String, Int> {
+    private fun loadAttrIds(discoveredNames: List<String> = emptyList()): Map<String, Int> {
         val file = options["morpho.attrIdsFile"]?.let { File(it) } ?: return emptyMap()
         val map = if (file.isFile) AttrIdMap.parse(file.readText()) else AttrIdMap.parse("")
         for (error in map.errors) logger.error("attribute id catalog ${file.name}: $error")
-        if (map.extend(customAttrNames)) {
+        val names = LinkedHashSet(customAttrNames).apply { addAll(discoveredNames) }
+        if (map.extend(names)) {
             file.writeText(map.serialize())
             logger.warn("attribute id catalog ${file.name}: new ids assigned, commit the file")
         }
@@ -210,16 +222,32 @@ class MorphoProcessor(
      * declares. Type ids travel in the binary format, so they follow the same rule as attribute
      * ids: assigned once, never reassigned.
      */
-    private fun loadViewTypeIds(): Map<String, Int> {
+    private fun loadViewTypeIds(discoveredTypes: List<String> = emptyList()): Map<String, Int> {
         val file = options["morpho.viewTypeIdsFile"]?.let { File(it) } ?: return emptyMap()
         val map = if (file.isFile) ViewTypeIdMap.parse(file.readText()) else ViewTypeIdMap.parse("")
         for (error in map.errors) logger.error("view type id catalog ${file.name}: $error")
-        if (map.extend(adapters.map { it.type }.distinct().sorted())) {
+        val names = LinkedHashSet(adapters.map { it.type }).apply { addAll(discoveredTypes) }
+        if (map.extend(names.distinct().sorted())) {
             file.writeText(map.serialize())
             logger.warn("view type id catalog ${file.name}: new ids assigned, commit the file")
         }
         map.fullBandError?.let { logger.error("view type id catalog ${file.name}: $it") }
         return map.entries
+    }
+
+    /**
+     * Scans the dependency artifacts the build points at for Morpho annotations. Cached per
+     * artifact, so an incremental build re-reads only what changed.
+     */
+    private fun loadDiscovered(): List<DependencyScanner.DiscoveredType> {
+        val paths = options["morpho.dependencyScan"].orEmpty()
+        if (paths.isBlank()) return emptyList()
+        val artifacts = paths.split(File.pathSeparator, ";", ",").map { File(it.trim()) }.filter { it.exists() }
+        if (artifacts.isEmpty()) return emptyList()
+        val cache = options["morpho.discoveryCache"]?.let { File(it) }
+        val types = DependencyScanner.scan(artifacts, cache)
+        // A discovered name that the module also declares itself stays the module's: manual wins.
+        return types.filter { it.type !in adapters.map { a -> a.type } }
     }
 
     private fun write(deps: Dependencies, name: String, source: String) {

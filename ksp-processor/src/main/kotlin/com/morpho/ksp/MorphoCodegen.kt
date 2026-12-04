@@ -254,6 +254,56 @@ object MorphoCodegen {
         }
     }
 
+    /**
+     * Setters for attributes discovered in a dependency. The library's own compiled class is on the
+     * consumer's compile classpath, so each setter is a direct typed call: no reflection, no name
+     * lookup, and a wrong value type fails at compile time.
+     */
+    internal fun discoveredSettersSource(
+        types: List<DependencyScanner.DiscoveredType>,
+        attrIds: Map<String, Int>,
+        consts: Map<String, String>,
+    ): String =
+        buildString {
+            appendLine("package com.morpho.generated")
+            appendLine()
+            appendLine("import com.morpho.core.render.DirectAttributeSetters")
+            appendLine()
+            appendLine("/** Setters discovered in dependency view libraries. Do not edit. */")
+            appendLine("@Suppress(\"unused\")")
+            appendLine("public object DiscoveredSetters {")
+            appendLine("    @JvmStatic")
+            appendLine("    public fun registerAll() {")
+            for (type in types) {
+                for (attr in type.attributes) {
+                    val const = consts[attr.name] ?: continue
+                    val setter = attr.setter ?: continue
+                    val valueType = valueTypeOf(attr.setterDescriptor ?: "") ?: continue
+                    appendLine("        DirectAttributeSetters.register(MorphoAttrIds.$const) { view, value ->")
+                    appendLine("            (view as ${type.className}).$setter(value as $valueType)")
+                    appendLine("        }")
+                }
+            }
+            appendLine("    }")
+            appendLine("}")
+        }
+
+    /** The Kotlin type a one-argument setter takes, from its JVM descriptor; null when unsupported. */
+    private fun valueTypeOf(descriptor: String): String? {
+        if (!descriptor.startsWith("(") || descriptor.count { it == ')' } != 1) return null
+        val param = descriptor.substringAfter('(').substringBefore(')')
+        return when (param) {
+            "I" -> "Int"
+            "J" -> "Long"
+            "F" -> "Float"
+            "D" -> "Double"
+            "Z" -> "Boolean"
+            "Ljava/lang/String;" -> "String"
+            "Ljava/lang/CharSequence;" -> "CharSequence"
+            else -> null
+        }
+    }
+
     fun compiledSettersSource(
         setters: List<DirectSetterInfo>,
         customAttrNames: Set<String>,
