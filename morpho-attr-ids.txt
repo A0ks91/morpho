@@ -1,0 +1,3 @@
+# Morpho custom attribute ids: name<TAB>id, one per line.
+# Assigned once by the KSP processor and never reassigned. Commit this file.
+cardColor	2048

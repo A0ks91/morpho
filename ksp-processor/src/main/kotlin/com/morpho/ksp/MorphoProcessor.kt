@@ -123,12 +123,14 @@ class MorphoProcessor(
         // new runtime custom id: Attr.fromString resolves built-ins first, so a
         // custom registration for the same name would never be looked up.
         customAttrNames.removeAll(builtins.keys)
+        val attrIds = loadAttrIds()
         val deps = Dependencies(
             aggregating = true,
             *originatingFiles.distinct().toTypedArray()
         )
 
         write(deps, "CompiledAdapters", MorphoCodegen.compiledAdaptersSource(adapters.toList()))
+        write(deps, "MorphoAttrIds", MorphoCodegen.attrIdsSource(attrIds))
         write(deps, "CompiledAttributeSetters", MorphoCodegen.compiledSettersSource(directSetters.toList(), customAttrNames, builtins))
         if (layouts.isNotEmpty()) {
             try {
@@ -180,6 +182,24 @@ class MorphoProcessor(
         }
         logger.info("Morpho KSP: ${map.size} built-in attributes read from ${file.name}")
         return map
+    }
+
+    /**
+     * Reads the committed custom-attribute catalog, extends it with any name the project declares
+     * that it does not hold yet, and writes it back so the new ids are committed. Existing names
+     * keep their ids: the catalog only ever appends, which is what lets a payload built against an
+     * older catalog decode against a newer one.
+     */
+    private fun loadAttrIds(): Map<String, Int> {
+        val file = options["morpho.attrIdsFile"]?.let { File(it) } ?: return emptyMap()
+        val map = if (file.isFile) AttrIdMap.parse(file.readText()) else AttrIdMap.parse("")
+        for (error in map.errors) logger.error("attribute id catalog ${file.name}: $error")
+        if (map.extend(customAttrNames)) {
+            file.writeText(map.serialize())
+            logger.warn("attribute id catalog ${file.name}: new ids assigned, commit the file")
+        }
+        map.fullBandError?.let { logger.error("attribute id catalog ${file.name}: $it") }
+        return map.entries
     }
 
     private fun write(deps: Dependencies, name: String, source: String) {

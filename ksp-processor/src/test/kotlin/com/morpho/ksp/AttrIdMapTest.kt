@@ -1,0 +1,94 @@
+package com.morpho.ksp
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The catalog rules the format depends on: an assigned id never moves, a new name only appends,
+ * and a broken catalog fails the build instead of silently renumbering.
+ */
+class AttrIdMapTest {
+    @Test
+    fun parseReadsPairsAndSkipsComments() {
+        val map = AttrIdMap.parse("# header\n\ntint\t2048\ncornerSize\t2049\n")
+        assertEquals(mapOf("tint" to 2048, "cornerSize" to 2049), map.entries)
+        assertTrue(map.errors.isEmpty())
+    }
+
+    @Test
+    fun extendAppendsAfterTheHighestId() {
+        val map = AttrIdMap.parse("tint\t2048\ncornerSize\t2050\n")
+        assertTrue(map.extend(listOf("glow", "shade")))
+        assertEquals(2051, map.entries["glow"])
+        assertEquals(2052, map.entries["shade"])
+        assertEquals(2048, map.entries["tint"])
+    }
+
+    @Test
+    fun extendKeepsIdsWhenANewNameSortsFirst() {
+        val map = AttrIdMap.parse("tint\t2048\nzoom\t2049\n")
+        // "abc" sorts before both, and must not take an id from either of them.
+        map.extend(listOf("abc"))
+        assertEquals(2048, map.entries["tint"])
+        assertEquals(2049, map.entries["zoom"])
+        assertEquals(2050, map.entries["abc"])
+    }
+
+    @Test
+    fun extendIsANoOpForKnownNames() {
+        val map = AttrIdMap.parse("tint\t2048\n")
+        assertFalse(map.extend(listOf("tint")))
+        assertEquals(1, map.entries.size)
+    }
+
+    @Test
+    fun serializeRoundTripsThroughParse() {
+        val map = AttrIdMap.parse("tint\t2048\n")
+        map.extend(listOf("glow"))
+        val again = AttrIdMap.parse(map.serialize())
+        assertTrue(again.errors.isEmpty())
+        assertEquals(map.entries, again.entries)
+    }
+
+    @Test
+    fun duplicateIdAndNameAreErrors() {
+        val map = AttrIdMap.parse("tint\t2048\nglow\t2048\ntint\t2049\n")
+        assertEquals(2, map.errors.size)
+        assertEquals(1, map.entries.size)
+    }
+
+    @Test
+    fun idsOutsideTheCustomBandAreErrors() {
+        val map = AttrIdMap.parse("tint\t7\nhuge\t70000\n")
+        assertEquals(2, map.errors.size)
+        assertTrue(map.entries.isEmpty())
+    }
+
+    @Test
+    fun malformedLinesAreErrors() {
+        val map = AttrIdMap.parse("tint\n")
+        assertEquals(1, map.errors.size)
+    }
+
+    @Test
+    fun aFullBandIsReportedNotSilentlyDropped() {
+        val map = AttrIdMap.parse("last\t${AttrIdMap.MAX}\n")
+        assertFalse(map.extend(listOf("one-more")))
+        assertNotNull(map.fullBandError)
+    }
+
+    @Test
+    fun generatedSourceHasAConstPerNameAndAUniqueNameLookup() {
+        val source = MorphoCodegen.attrIdsSource(linkedMapOf("tint" to 2048, "corner-size" to 2049, "Tint" to 2050))
+        assertTrue(source.contains("public const val TINT: Int = 2048"))
+        assertTrue(source.contains("public const val CORNER_SIZE: Int = 2049"))
+        // "Tint" would collide with "tint" once upper-cased, so it gets its own const.
+        assertTrue(source.contains("public const val TINT_2: Int = 2050"))
+        assertTrue(source.contains("put(\"corner-size\", CORNER_SIZE)"))
+        assertTrue(source.contains("public fun idOf(name: String): Int"))
+        assertTrue(source.contains("intArrayOf(2048, 2049, 2050)"))
+    }
+}

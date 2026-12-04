@@ -122,6 +122,46 @@ object MorphoCodegen {
 
     // ── CompiledAttributeSetters ────────────────────────────────────────────
 
+    /**
+     * Compile-time ids for developer-declared custom attributes, read from the committed catalog.
+     * Each name becomes a const, so call sites hold an int literal and nothing is allocated or
+     * looked up at runtime. An id here is permanent: the catalog only ever appends.
+     */
+    fun attrIdsSource(ids: Map<String, Int>): String {
+        val consts = LinkedHashMap<String, String>()
+        val used = HashSet<String>()
+        for (name in ids.keys) {
+            var const = name.replace(Regex("[^A-Za-z0-9]"), "_").uppercase()
+            if (const.isEmpty() || const[0].isDigit()) const = "ATTR_$const"
+            var candidate = const
+            var n = 2
+            while (!used.add(candidate)) candidate = const + "_" + n++
+            consts[name] = candidate
+        }
+        return buildString {
+            appendLine("package com.morpho.generated")
+            appendLine()
+            appendLine("/**")
+            appendLine(" * Ids for developer-declared custom attributes, from the committed catalog.")
+            appendLine(" * An id here never changes once assigned. Do not edit. */")
+            appendLine("@Suppress(\"unused\")")
+            appendLine("public object MorphoAttrIds {")
+            for ((name, id) in ids) appendLine("    public const val ${consts[name]}: Int = $id")
+            appendLine()
+            appendLine("    private val byName: Map<String, Int> =")
+            appendLine("        java.util.HashMap<String, Int>(${ids.size * 2}).apply {")
+            for ((name, id) in ids) appendLine("            put(\"${name.replace("\\", "\\\\").replace("\"", "\\\"")}\", ${consts[name]})")
+            appendLine("        }")
+            appendLine()
+            appendLine("    /** The id for a declared custom attribute, or 0 when the name is not in the catalog. */")
+            appendLine("    public fun idOf(name: String): Int = byName[name] ?: 0")
+            appendLine()
+            appendLine("    /** Every declared custom attribute id, for validation and diagnostics. */")
+            appendLine("    public val all: IntArray = intArrayOf(${ids.values.joinToString(", ")})")
+            appendLine("}")
+        }
+    }
+
     fun compiledSettersSource(
         setters: List<DirectSetterInfo>,
         customAttrNames: Set<String>,
