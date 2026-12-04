@@ -56,6 +56,7 @@ public open class MorphoException(
 
         /** Binary bad magic */
         BINARY_BAD_MAGIC(Area.PARSE, "The bytes are not an MRPH file or come from an incompatible version. Check the file you are loading."),
+        BINARY_CATALOG_MISMATCH(Area.PARSE, "This layout was built against a different attribute or view-type catalog. Ship the layout and the app that reads it from the same build, or load the layout as text."),
 
         /** Binary truncated */
         BINARY_TRUNCATED(Area.PARSE, "The file ended early. Re-download or re-export it."),

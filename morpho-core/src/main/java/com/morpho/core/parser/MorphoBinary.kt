@@ -28,6 +28,14 @@ public object MorphoBinary {
      * reader finds everything by version alone.
      */
     public const val VERSION_WITH_NAME: Int = 4
+
+    /**
+     * Version written when the build installed id catalogs (see [MorphoCatalog]): node types travel
+     * as view-type ids and attribute keys as attribute ids, and the header carries both catalog
+     * fingerprints so a reader holding a different catalog refuses the payload instead of mapping
+     * an id to the wrong name. Versions 2 to 4 keep decoding by name exactly as before.
+     */
+    public const val VERSION_WITH_IDS: Int = 5
     private val MAGIC = byteArrayOf('M'.code.toByte(), 'R'.code.toByte(), 'P'.code.toByte(), 'H'.code.toByte())
 
     /** True when [head] (at least 5 bytes) starts a MRPH document. */
@@ -116,6 +124,7 @@ public class MorphoBufferWriter {
     private var len = 0
     private val strings = LinkedHashMap<String, Int>()
     private val stringBytes = ArrayList<ByteArray>()
+    private var useIds = false
 
     public fun write(
         root: LayoutNode,
@@ -124,11 +133,16 @@ public class MorphoBufferWriter {
         len = 0
         strings.clear()
         stringBytes.clear()
+        // Ids only when the build installed both catalogs and every name this tree uses is in
+        // them; otherwise the name-based format is written exactly as before.
+        useIds = MorphoCatalog.hasCatalogs && resolvable(root)
         val withData = data != null && (data.imports.isNotEmpty() || data.variables.isNotEmpty())
         // A named document is version 4, which always carries the data section (empty when the
         // layout has no data block): the reader finds it by version alone, before the nodes.
         val hasName = named(root)
-        if (withData || hasName) {
+        // Version 5 always carries the data section, like version 4: the reader finds every part
+        // of the document by version alone.
+        if (useIds || withData || hasName) {
             varint(data?.imports?.size ?: 0)
             for (i in data?.imports ?: emptyList()) varint(str(i))
             varint(data?.variables?.size ?: 0)
@@ -142,7 +156,18 @@ public class MorphoBufferWriter {
         // Header and string table are written after the body so each string is stored once.
         len = 0
         for (b in MorphoBinary.MAGIC_BYTES) byte(b.toInt())
-        byte(if (hasName) MorphoBinary.VERSION_WITH_NAME else if (withData) MorphoBinary.VERSION_WITH_DATA else MorphoBinary.VERSION)
+        byte(
+            when {
+                useIds -> MorphoBinary.VERSION_WITH_IDS
+                hasName -> MorphoBinary.VERSION_WITH_NAME
+                withData -> MorphoBinary.VERSION_WITH_DATA
+                else -> MorphoBinary.VERSION
+            },
+        )
+        if (useIds) {
+            varint(MorphoCatalog.attributeCatalogId)
+            varint(MorphoCatalog.viewTypeCatalogId)
+        }
         varint(stringBytes.size)
         for (b in stringBytes) {
             varint(b.size)
@@ -152,8 +177,16 @@ public class MorphoBufferWriter {
         return buf.copyOf(len)
     }
 
+    /** True when every type and attribute name this tree carries has an id in the installed catalogs. */
+    private fun resolvable(n: LayoutNode): Boolean {
+        if (MorphoCatalog.viewTypeId(n.type) == 0) return false
+        n.attributes?.keys?.forEach { if (MorphoCatalog.attributeId(it) == 0) return false }
+        n.layoutParams?.keys?.forEach { if (MorphoCatalog.attributeId(it) == 0) return false }
+        return n.children.orEmpty().all { resolvable(it) }
+    }
+
     private fun node(n: LayoutNode) {
-        varint(str(n.type))
+        if (useIds) varint(MorphoCatalog.viewTypeId(n.type)) else varint(str(n.type))
         var f = 0
         if (n.id != null) f = f or MorphoBinary.F_ID
         if (!n.attributes.isNullOrEmpty()) f = f or MorphoBinary.F_ATTRS
@@ -168,8 +201,8 @@ public class MorphoBufferWriter {
         if (n.name != null) f = f or MorphoBinary.F_DOCNAME
         varint(f)
         n.id?.let { varint(str(it)) }
-        if (f and MorphoBinary.F_ATTRS != 0) map(n.attributes!!)
-        if (f and MorphoBinary.F_PARAMS != 0) map(n.layoutParams!!)
+        if (f and MorphoBinary.F_ATTRS != 0) map(n.attributes!!, useIds)
+        if (f and MorphoBinary.F_PARAMS != 0) map(n.layoutParams!!, useIds)
         if (f and MorphoBinary.F_CHILDREN != 0) {
             val kids = n.children!!
             varint(kids.size)
@@ -230,10 +263,10 @@ public class MorphoBufferWriter {
         for (v in vals) v?.let { varint(str(it)) }
     }
 
-    private fun map(m: Map<String, Any>) {
+    private fun map(m: Map<String, Any>, attrIds: Boolean = false) {
         varint(m.size)
         for ((k, v) in m) {
-            varint(str(k))
+            if (attrIds) varint(MorphoCatalog.attributeId(k)) else varint(str(k))
             value(v)
         }
     }

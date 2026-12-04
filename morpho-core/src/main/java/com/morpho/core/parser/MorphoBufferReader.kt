@@ -26,6 +26,35 @@ import com.morpho.core.lifecycle.PersistenceMode
         try {
             if (!MorphoBinary.isBinary(b, b.size)) throw bin("Not a Morpho binary (bad magic or version)", Code.BINARY_BAD_MAGIC, "MRPH header", "${b.take(5).joinToString(" ") { "%02x".format(it) }}")
             p = 5
+            if (b[4].toInt() == MorphoBinary.VERSION_WITH_IDS) {
+                val attrCatalog = varint()
+                val typeCatalog = varint()
+                if (!MorphoCatalog.hasCatalogs) {
+                    throw bin(
+                        "This layout stores attribute and view-type ids, but no catalog is installed",
+                        Code.BINARY_CATALOG_MISMATCH,
+                        "a build with the KSP processor",
+                        "no catalog",
+                    )
+                }
+                if (attrCatalog != MorphoCatalog.attributeCatalogId) {
+                    throw bin(
+                        "This layout was built against a different attribute catalog",
+                        Code.BINARY_CATALOG_MISMATCH,
+                        "attribute catalog ${MorphoCatalog.attributeCatalogId}",
+                        "attribute catalog $attrCatalog",
+                    )
+                }
+                if (typeCatalog != MorphoCatalog.viewTypeCatalogId) {
+                    throw bin(
+                        "This layout was built against a different view-type catalog",
+                        Code.BINARY_CATALOG_MISMATCH,
+                        "view-type catalog ${MorphoCatalog.viewTypeCatalogId}",
+                        "view-type catalog $typeCatalog",
+                    )
+                }
+                useIds = true
+            }
             val count = varint()
             if (count < 0 || count > b.size) throw bin("Corrupt string table", Code.BINARY_CORRUPT)
             strings =
@@ -63,10 +92,26 @@ import com.morpho.core.lifecycle.PersistenceMode
         depth++
     }
 
+    private var useIds = false
+
+    /** A node type id, resolved through the installed catalog; an unknown id fails loudly. */
+    private fun typeName(): String {
+        val id = varint()
+        return MorphoCatalog.viewTypeName(id)
+            ?: throw bin("Unknown view-type id $id in this layout", Code.BINARY_CATALOG_MISMATCH, "a type id in the installed catalog", "id $id")
+    }
+
+    /** An attribute id, resolved through the installed catalog; an unknown id fails loudly. */
+    private fun attrName(): String {
+        val id = varint()
+        return MorphoCatalog.attributeName(id)
+            ?: throw bin("Unknown attribute id $id in this layout", Code.BINARY_CATALOG_MISMATCH, "an attribute id in the installed catalog", "id $id")
+    }
+
     private fun node(): LayoutNode {
         enter()
         try {
-            val type = str()
+            val type = if (useIds) typeName() else str()
             val f = varint()
             val id = if (f and MorphoBinary.F_ID != 0) str() else null
             val attrs = if (f and MorphoBinary.F_ATTRS != 0) map() else null
@@ -151,7 +196,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             val n = count()
             val m = LinkedHashMap<String, Any>(n * 2)
             for (i in 0 until n) {
-                val k = str()
+                val k = if (useIds) attrName() else str()
                 m[k] = value()
             }
             return m

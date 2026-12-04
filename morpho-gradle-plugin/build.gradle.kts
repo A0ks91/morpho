@@ -19,7 +19,8 @@ repositories {
 val sharedFiles = listOf(
     "core/parser/LayoutNode.kt", "core/parser/MoshiStreamingParser.kt",
     "core/parser/JsonLayoutScanner.kt", "core/parser/MorphoMlParser.kt", "core/parser/MorphoMlWriter.kt",
-    "core/parser/MorphoBinary.kt", "core/parser/MorphoBufferReader.kt", "core/lifecycle/PersistenceMode.kt",
+    "core/parser/MorphoBinary.kt", "core/parser/MorphoBufferReader.kt", "core/parser/MorphoCatalog.kt",
+    "core/lifecycle/PersistenceMode.kt",
     "tooling/AndroidXmlImporter.kt", "annot/MorphoInternalApi.kt",
     "core/error/MorphoException.kt"
 )
