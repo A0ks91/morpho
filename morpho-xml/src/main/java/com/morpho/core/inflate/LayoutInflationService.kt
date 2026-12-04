@@ -249,7 +249,17 @@ public class LayoutInflationService(
         for ((attrId, value) in values) {
             val t = typed
             if (t != null && typedHasKey(t, attrId)) {
-                typed = overrideTyped(t, attrId, value)
+                // A remembered value lands in the bucket its runtime type picks, so a binding that
+                // resolved a Double for a float attribute (or a Long for an int one) would slip into
+                // the string bucket and never replay. Narrowing to the bucket's type keeps it.
+                val narrowed =
+                    when {
+                        value is Double && t.floatKeys.binarySearch(attrId) >= 0 -> value.toFloat()
+                        value is Long && value >= Int.MIN_VALUE && value <= Int.MAX_VALUE &&
+                            t.intKeys.binarySearch(attrId) >= 0 -> value.toInt()
+                        else -> value
+                    }
+                typed = overrideTyped(t, attrId, narrowed)
                 changed = true
             } else if (attrs.indexOfKey(attrId) >= 0) {
                 if (attrs === blueprint.attrs) attrs = blueprint.attrs.clone()

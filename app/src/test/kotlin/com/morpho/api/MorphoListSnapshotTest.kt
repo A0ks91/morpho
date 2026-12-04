@@ -67,7 +67,6 @@ class MorphoListSnapshotTest {
         (rv.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(12, -20)
         val saved = MorphoListSnapshot.save(rv)
         assertNotNull(saved.getParcelable<Parcelable>("lm"))
-        assertEquals(50, saved.getInt("count"))
     }
 
     @Test
@@ -124,6 +123,23 @@ class MorphoListSnapshotTest {
         assertEquals(5, MorphoListSnapshot.savedRowCount("screen", "feed"))
         assertTrue(MorphoListSnapshot.restoreRows("screen", "feed", list(20)))
         assertEquals(listOf<Any?>("item 0", "item 1", "item 2", "item 3", "item 4"), replayed)
+    }
+
+    @Test
+    fun `kept rows are bounded so old lists are evicted`() {
+        for (i in 0 until 40) {
+            MorphoListSnapshot.provideRows(
+                screenKey = "screen$i",
+                listId = "feed",
+                cap = 1,
+                snapshot = { listOf("row $i") },
+                replay = { _, _ -> },
+            )
+            MorphoListSnapshot.saveRows("screen$i", "feed", list(1))
+        }
+        // The bound is 32 lists: the oldest eight are gone, the newest are still there.
+        assertEquals(0, MorphoListSnapshot.savedRowCount("screen0", "feed"))
+        assertEquals(1, MorphoListSnapshot.savedRowCount("screen39", "feed"))
     }
 
     @Test

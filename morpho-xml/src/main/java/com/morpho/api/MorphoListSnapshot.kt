@@ -23,7 +23,9 @@ public object MorphoListSnapshot {
     public const val KEY: String = "com.morpho.liststate"
 
     private const val LM_STATE = "lm"
-    private const val ITEM_COUNT = "count"
+
+    /** How many lists keep their rows at once, so saved state cannot grow without bound. */
+    private const val MAX_LISTS = 32
 
     /** A registered row provider: how to read the showing rows, and how to put them back. */
     private class Provider(
@@ -35,7 +37,13 @@ public object MorphoListSnapshot {
     private val providers = HashMap<String, Provider>()
 
     /** Rows kept per screen and list, ready for a restore. Never written to disk by this class. */
-    private val savedRows = LinkedHashMap<String, List<Any?>>()
+    private val savedRows =
+        object : LinkedHashMap<String, List<Any?>>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Any?>>?) =
+                size > MAX_LISTS
+        }
+
+    private val lock = Any()
 
     /**
      * Registers how to read and replay the rows of one list. [cap] is the most rows kept; the default
@@ -50,17 +58,19 @@ public object MorphoListSnapshot {
         snapshot: (RecyclerView) -> List<Any?>,
         replay: (RecyclerView, List<Any?>) -> Unit,
     ) {
-        providers[key(screenKey, listId)] = Provider(cap, snapshot, replay)
+        synchronized(lock) { providers[key(screenKey, listId)] = Provider(cap, snapshot, replay) }
     }
 
     /** Forgets the provider for one list, or every provider when [screenKey] is null. */
     @JvmStatic
     public fun clearProviders(screenKey: String? = null) {
-        if (screenKey == null) {
-            providers.clear()
-            return
+        synchronized(lock) {
+            if (screenKey == null) {
+                providers.clear()
+                return
+            }
+            providers.keys.removeAll { it.startsWith("$screenKey|") }
         }
-        providers.keys.removeAll { it.startsWith("$screenKey|") }
     }
 
     /** Captures where [list] is. Call from `onSaveInstanceState`, like [MorphoViewState.save]. */
@@ -68,7 +78,6 @@ public object MorphoListSnapshot {
     public fun save(list: RecyclerView): Bundle {
         val out = Bundle()
         list.layoutManager?.onSaveInstanceState()?.let { out.putParcelable(LM_STATE, it) }
-        out.putInt(ITEM_COUNT, list.adapter?.itemCount ?: 0)
         return out
     }
 
@@ -97,7 +106,7 @@ public object MorphoListSnapshot {
         listId: String,
         list: RecyclerView,
     ): Int {
-        val provider = providers[key(screenKey, listId)] ?: return 0
+        val provider = synchronized(lock) { providers[key(screenKey, listId)] } ?: return 0
         val cap = if (provider.cap >= 0) provider.cap else list.childCount
         if (cap == 0) return 0
         val rows = try {
@@ -106,7 +115,7 @@ public object MorphoListSnapshot {
             return 0
         }
         val kept = if (rows.size > cap) rows.subList(0, cap).toList() else rows
-        savedRows[key(screenKey, listId)] = kept
+        synchronized(lock) { savedRows[key(screenKey, listId)] = kept }
         return kept.size
     }
 
@@ -120,8 +129,8 @@ public object MorphoListSnapshot {
         listId: String,
         list: RecyclerView,
     ): Boolean {
-        val rows = savedRows[key(screenKey, listId)] ?: return false
-        val provider = providers[key(screenKey, listId)] ?: return false
+        val rows = synchronized(lock) { savedRows[key(screenKey, listId)] } ?: return false
+        val provider = synchronized(lock) { providers[key(screenKey, listId)] } ?: return false
         return try {
             provider.replay(list, rows)
             true
@@ -135,16 +144,18 @@ public object MorphoListSnapshot {
     public fun savedRowCount(
         screenKey: String,
         listId: String,
-    ): Int = savedRows[key(screenKey, listId)]?.size ?: 0
+    ): Int = synchronized(lock) { savedRows[key(screenKey, listId)]?.size ?: 0 }
 
     /** Drops the rows kept for one list, or for every list when [screenKey] is null. */
     @JvmStatic
     public fun clearRows(screenKey: String? = null) {
-        if (screenKey == null) {
-            savedRows.clear()
-            return
+        synchronized(lock) {
+            if (screenKey == null) {
+                savedRows.clear()
+                return
+            }
+            savedRows.keys.removeAll { it.startsWith("$screenKey|") }
         }
-        savedRows.keys.removeAll { it.startsWith("$screenKey|") }
     }
 
     /** Packs [state] so it can travel inside another bundle, such as an activity's saved state. */
