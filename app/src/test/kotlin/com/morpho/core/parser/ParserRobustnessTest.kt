@@ -68,4 +68,20 @@ class ParserRobustnessTest {
         val ex2 = runCatching { JsonLayoutScanner(touch).parseDocument() }.exceptionOrNull()
         assert(ex2 is com.morpho.core.error.MorphoParseException) { "expected MorphoParseException, got $ex2" }
     }
+
+    @Test fun aPatchClaimingAHugeCollectionIsRejectedNotAllocated() {
+        // MVP header, layout name, one Set op whose attribute map claims 2^31-1 entries. The reader used to size
+        // the map from that number, so nine bytes could turn into an OutOfMemoryError instead of a typed rejection.
+        val bytes =
+            byteArrayOf(
+                'M'.code.toByte(), 'V'.code.toByte(), 'P'.code.toByte(), 1,
+                1, 'x'.code.toByte(),
+                1,
+                0,
+                1, 't'.code.toByte(),
+                0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0x07,
+            )
+        val ex = runCatching { com.morpho.core.patch.ViewPatchBinary.decode(bytes) }.exceptionOrNull()
+        assert(ex is com.morpho.core.error.MorphoParseException) { "expected a typed parse error, got $ex" }
+    }
 }

@@ -160,6 +160,17 @@ public object ViewPatchBinary {
             if (n < 0 || p + n > b.size) throw bin("Unexpected end of MVP bytes")
         }
 
+        /**
+         * A collection count. Every entry costs at least one byte, so a count larger than the bytes left is corrupt.
+         * Without this a nine-byte patch could announce a map of two billion entries and the allocation would fail
+         * with OutOfMemoryError instead of a typed rejection.
+         */
+        private fun count(): Int {
+            val n = varint()
+            if (n < 0 || n > b.size - p) throw bin("Corrupt count", "0..${b.size - p}", n.toString())
+            return n
+        }
+
         private fun byte(): Int {
             need(1)
             return b[p++].toInt() and 0xFF
@@ -205,7 +216,7 @@ public object ViewPatchBinary {
         }
 
         private fun map(): Map<String, Any?> {
-            val n = varint()
+            val n = count()
             val out = LinkedHashMap<String, Any?>(n)
             repeat(n) { out[string()] = value() }
             return out
@@ -222,7 +233,7 @@ public object ViewPatchBinary {
                 T_STRING -> string()
                 T_MAP -> map()
                 T_LIST -> {
-                    val n = varint()
+                    val n = count()
                     val out = ArrayList<Any?>(n)
                     repeat(n) { out.add(value()) }
                     out
@@ -239,7 +250,7 @@ public object ViewPatchBinary {
             if (version < 1 || version > VERSION) throw bin("Unsupported MVP version", "1..$VERSION", version.toString())
             p = 4
             val layout = string()
-            val count = varint()
+            val count = count()
             val ops = ArrayList<ViewOp>(count)
             repeat(count) {
                 when (val kind = byte()) {
