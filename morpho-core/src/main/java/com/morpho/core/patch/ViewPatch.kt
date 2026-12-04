@@ -59,6 +59,21 @@ public class ViewPatchResult(
         get() = reports.count { it.status == ViewOpStatus.APPLIED }
 }
 
+/** TEMPORARY profiling counters for the apply path; removed before the optimization lands. */
+public object ViewPatcherProfile {
+    @JvmField public var enabled: Boolean = false
+    @JvmField public var ops: Long = 0
+    @JvmField public var indexBuildNs: Long = 0
+    @JvmField public var resolveNs: Long = 0
+    @JvmField public var nodeAtNs: Long = 0
+    @JvmField public var mergeNs: Long = 0
+    @JvmField public var editNs: Long = 0
+    @JvmField public var indexMaintainNs: Long = 0
+    public fun reset() {
+        ops = 0; indexBuildNs = 0; resolveNs = 0; nodeAtNs = 0; mergeNs = 0; editNs = 0; indexMaintainNs = 0
+    }
+}
+
 /** Applies [ViewOp]s to a [LayoutNode] tree. Pure and side-effect free: the input tree is never mutated. */
 public object ViewPatcher {
     /** Applies [ops] in order, each op seeing the previous op's result. */
@@ -69,19 +84,34 @@ public object ViewPatcher {
         var current = root
         val reports = ArrayList<ViewOpReport>(ops.size)
         val ids = IdIndex()
+        val prof = ViewPatcherProfile.enabled
         for (op in ops) {
-            val path = resolveTarget(current, op.target, ids)?.takeIf { nodeAt(current, it) != null }
+            val r0 = if (prof) System.nanoTime() else 0L
+            val resolved = resolveTarget(current, op.target, ids)
+            val r1 = if (prof) System.nanoTime() else 0L
+            val path = resolved?.takeIf { nodeAt(current, it) != null }
+            val r2 = if (prof) System.nanoTime() else 0L
+            if (prof) { ViewPatcherProfile.ops++; ViewPatcherProfile.resolveNs += r1 - r0; ViewPatcherProfile.nodeAtNs += r2 - r1 }
             if (path == null) {
                 reports += ViewOpReport(op, ViewOpStatus.TARGET_NOT_FOUND, "no view matches \"${op.target}\"")
                 continue
             }
             when (op) {
                 is ViewOp.Set -> {
-                    val (newRoot, _) = editAt(current, path, 0) { node -> mergeInto(node, op) }
+                    val m0 = if (prof) System.nanoTime() else 0L
+                    var merged: LayoutNode? = null
+                    val (newRoot, _) = editAt(current, path, 0) { node ->
+                        val m1 = if (prof) System.nanoTime() else 0L
+                        merged = mergeInto(node, op)
+                        if (prof) ViewPatcherProfile.mergeNs += System.nanoTime() - m1
+                        merged
+                    }
+                    if (prof) ViewPatcherProfile.editNs += System.nanoTime() - m0
                     current = newRoot ?: current
                     reports += ViewOpReport(op, ViewOpStatus.APPLIED)
                 }
                 is ViewOp.Replace -> {
+                    val m0 = if (prof) System.nanoTime() else 0L
                     val old = nodeAt(current, path)
                     var replacement = op.view
                     // Carry-over: the replacement keeps what it does not say - the old view's
@@ -99,18 +129,25 @@ public object ViewPatcher {
                     if (replacement.layoutParams == null && old?.layoutParams != null) {
                         replacement = replacement.copy(layoutParams = old.layoutParams)
                     }
+                    val m1 = if (prof) System.nanoTime() else 0L
+                    if (prof) ViewPatcherProfile.mergeNs += m1 - m0
                     val (newRoot, _) = editAt(current, path, 0) { replacement }
                     current = newRoot ?: current
+                    val m2 = if (prof) System.nanoTime() else 0L
                     ids.onReplace(path, replacement)
+                    if (prof) { ViewPatcherProfile.editNs += m2 - m1; ViewPatcherProfile.indexMaintainNs += System.nanoTime() - m2 }
                     reports += ViewOpReport(op, ViewOpStatus.APPLIED)
                 }
                 is ViewOp.Remove ->
                     if (path.isEmpty()) {
                         reports += ViewOpReport(op, ViewOpStatus.INVALID_OP, "the root view cannot be removed")
                     } else {
+                        val m0 = if (prof) System.nanoTime() else 0L
                         val (newRoot, _) = editAt(current, path, 0) { null }
                         current = newRoot ?: current
+                        val m1 = if (prof) System.nanoTime() else 0L
                         ids.onRemove(path)
+                        if (prof) { ViewPatcherProfile.editNs += m1 - m0; ViewPatcherProfile.indexMaintainNs += System.nanoTime() - m1 }
                         reports += ViewOpReport(op, ViewOpStatus.APPLIED)
                     }
             }
@@ -177,12 +214,16 @@ public object ViewPatcher {
      * An id -> path map over the working tree, built lazily on the first id target (one tree walk)
      * and kept exact as structural ops land, so each later id lookup is a map read instead of a
      * fresh walk. A lookup returns the first match in depth-first order, exactly what the old
-     * per-op walk found. A `set` op never changes structure, so it needs no update. When a
-     * duplicate id is involved anywhere, incremental maintenance cannot tell which occurrence was
-     * first, so the index drops itself and rebuilds from the current tree on the next lookup.
+     * per-op walk found. A `set` op never changes structure, so it needs no update. Maintenance
+     * compares paths element-wise and shifts sibling indexes in place: no per-entry allocation, so
+     * keeping the index exact costs a fraction of a rebuild. When a duplicate id is involved
+     * anywhere, incremental maintenance cannot tell which occurrence was first, so the index drops
+     * itself and rebuilds from the current tree on the next lookup.
      */
     internal class IdIndex {
-        private var first: HashMap<String, List<Int>>? = null
+        private var first: HashMap<String, ArrayList<Int>>? = null
+        /** Top-level child index -> ids under it; -1 holds the root's own id. Lets a structural op scan only the affected subtree's ids. */
+        private var byTop: HashMap<Int, ArrayList<String>>? = null
         private var dupes = 0
 
         /** The path of [id]'s first occurrence in depth-first order, or null. */
@@ -190,18 +231,28 @@ public object ViewPatcher {
             root: LayoutNode,
             id: String,
         ): List<Int>? {
-            val m = first ?: HashMap<String, List<Int>>().also { build(root, it); first = it }
+            if (first == null && ViewPatcherProfile.enabled) {
+                val t0 = System.nanoTime()
+                val m = HashMap<String, ArrayList<Int>>().also { build(root, it); first = it }
+                ViewPatcherProfile.indexBuildNs += System.nanoTime() - t0
+                return m[id]
+            }
+            val m = first ?: HashMap<String, ArrayList<Int>>().also { build(root, it); first = it }
             return m[id]
         }
 
         private fun build(
             root: LayoutNode,
-            into: HashMap<String, List<Int>>,
+            into: HashMap<String, ArrayList<Int>>,
         ) {
             dupes = 0
+            val buckets = HashMap<Int, ArrayList<String>>()
             val path = ArrayList<Int>()
             fun walk(node: LayoutNode) {
-                node.id?.let { id -> if (into.putIfAbsent(id, ArrayList(path)) != null) dupes++ }
+                node.id?.let { id ->
+                    if (into.putIfAbsent(id, ArrayList(path)) != null) dupes++
+                    buckets.getOrPut(if (path.isEmpty()) -1 else path[0]) { ArrayList() } += id
+                }
                 node.children?.forEachIndexed { i, child ->
                     path += i
                     walk(child)
@@ -209,26 +260,60 @@ public object ViewPatcher {
                 }
             }
             walk(root)
+            byTop = buckets
         }
 
         private fun invalidate() {
             first = null
+            byTop = null
         }
 
-        /** The subtree at [path] was removed: drop its ids and shift its later siblings' indexes. */
+        /** [p] starts with the first [len] elements of [prefix], element-wise; no allocation. */
+        private fun startsWith(
+            p: List<Int>,
+            prefix: List<Int>,
+            len: Int = prefix.size,
+        ): Boolean {
+            if (p.size < len) return false
+            for (i in 0 until len) if (p[i] != prefix[i]) return false
+            return true
+        }
+
+        /** The subtree at [path] was removed: drop its ids and shift its later siblings' indexes in place. */
         fun onRemove(path: List<Int>) {
             val m = first ?: return
             if (dupes > 0) return invalidate()
-            val parent = path.dropLast(1)
-            val removed = path.last()
-            val it = m.entries.iterator()
-            while (it.hasNext()) {
-                val entry = it.next()
-                val p = entry.value
-                when {
-                    startsWith(p, path) -> it.remove()
-                    p.size > parent.size && startsWith(p, parent) && p[parent.size] > removed ->
-                        entry.setValue(p.mapIndexed { i, v -> if (i == parent.size) v - 1 else v })
+            val parentSize = path.size - 1
+            val removed = path[parentSize]
+            val scan: ArrayList<String>? =
+                if (path.size > 1 && byTop != null) byTop?.get(path[0]) else null
+            if (scan == null) {
+                val it = m.entries.iterator()
+                while (it.hasNext()) {
+                    val entry = it.next()
+                    val p = entry.value
+                    when {
+                        startsWith(p, path) -> it.remove()
+                        p.size > parentSize && startsWith(p, path, parentSize) && p[parentSize] > removed ->
+                            p[parentSize] = p[parentSize] - 1
+                    }
+                }
+                if (path.size == 1) byTop?.let { b ->
+                    b.remove(path[0])
+                    // Top-level indexes above the removed one shift down; rebuild the bucket keys.
+                    val rekey = b.entries.filter { it.key > path[0] }.sortedBy { it.key }
+                    for (e in rekey) { b.remove(e.key); b[e.key - 1] = e.value }
+                }
+            } else {
+                val it = scan.iterator()
+                while (it.hasNext()) {
+                    val id = it.next()
+                    val p = m[id] ?: continue
+                    when {
+                        startsWith(p, path) -> { it.remove(); m.remove(id) }
+                        p.size > parentSize && startsWith(p, path, parentSize) && p[parentSize] > removed ->
+                            p[parentSize] = p[parentSize] - 1
+                    }
                 }
             }
         }
@@ -240,17 +325,40 @@ public object ViewPatcher {
         ) {
             val m = first ?: return
             if (dupes > 0) return invalidate()
-            val it = m.entries.iterator()
-            while (it.hasNext()) {
-                if (startsWith(it.next().value, path)) it.remove()
+            if (path.isEmpty()) {
+                // A root replace drops every indexed id; the new tree is indexed below.
+                m.clear()
+                byTop?.clear()
+            } else {
+                val bucket = byTop?.get(path[0])
+                if (bucket != null) {
+                    val it = bucket.iterator()
+                    while (it.hasNext()) {
+                        val id = it.next()
+                        val p = m[id] ?: continue
+                        if (startsWith(p, path)) { it.remove(); m.remove(id) }
+                    }
+                } else {
+                    val it = m.entries.iterator()
+                    while (it.hasNext()) {
+                        val entry = it.next()
+                        if (startsWith(entry.value, path)) it.remove()
+                    }
+                }
             }
-            val added = ArrayList<Pair<String, List<Int>>>()
-            val rel = ArrayList<Int>()
             var collision = false
+            val rel = ArrayList<Int>()
             fun walk(node: LayoutNode) {
                 node.id?.let { id ->
-                    if (m.containsKey(id) || added.any { it.first == id }) collision = true
-                    added += id to (path + rel)
+                    if (m.containsKey(id)) {
+                        collision = true
+                    } else {
+                        val abs = ArrayList<Int>(path.size + rel.size)
+                        abs.addAll(path)
+                        abs.addAll(rel)
+                        m[id] = abs
+                        byTop?.getOrPut(if (abs.isEmpty()) -1 else abs[0]) { ArrayList() } += id
+                    }
                 }
                 node.children?.forEachIndexed { i, child ->
                     rel += i
@@ -261,14 +369,8 @@ public object ViewPatcher {
             walk(replacement)
             // A new id that collides with a surviving one changes which occurrence is first in
             // depth-first order; rather than reason about it, rebuild on the next lookup.
-            if (collision) return invalidate()
-            for ((id, p) in added) m[id] = p
+            if (collision) invalidate()
         }
-
-        private fun startsWith(
-            p: List<Int>,
-            prefix: List<Int>,
-        ): Boolean = p.size >= prefix.size && p.subList(0, prefix.size) == prefix
     }
 
     /**

@@ -141,6 +141,65 @@ class ViewPatchBenchmark {
     }
 
     /**
+     * Phase breakdown of ViewPatcher.apply on a realistic 46-op patch against the 305-view card
+     * layout, using ViewPatcherProfile counters: where do the microseconds actually go?
+     */
+    @Test fun applyProfile() {
+        assumeTrue(System.getenv("MORPHO_BENCH") == "1")
+        val src = layout(60)
+        val tree = MorphoMlParser().parse(src)
+        val ops = ArrayList<ViewOp>()
+        for (c in 0 until 40) {
+            ops.add(ViewOp.Set("id:t${c}_2", attrs = mapOf("text" to "Changed $c", "textColor" to "#FF5722", "textSize" to 16), layoutParams = mapOf("layout_height" to "wrap_content")))
+        }
+        for (c in 0 until 5) ops.add(ViewOp.Remove("id:b$c"))
+        ops.add(ViewOp.Replace("id:t5_1", com.morpho.core.parser.LayoutNode(type = "Button", id = "t5_1", attributes = mapOf("text" to "Swapped"))))
+        check(ViewPatcher.apply(tree, ops).reports.all { it.status == com.morpho.core.patch.ViewOpStatus.APPLIED })
+
+        // Warm up without profiling, then profile full rounds.
+        repeat(50) { ViewPatcher.apply(tree, ops) }
+        val rounds = 31
+        fun phase(block: (LongArray) -> Unit): Double {
+            val t = DoubleArray(rounds)
+            val acc = LongArray(1)
+            for (r in 0 until rounds) {
+                acc[0] = 0
+                block(acc)
+                t[r] = acc[0] / 1000.0
+            }
+            t.sort()
+            return t[rounds / 2]
+        }
+        fun profiled(field: (com.morpho.core.patch.ViewPatcherProfile) -> Long): Double {
+            val t = DoubleArray(rounds)
+            for (r in 0 until rounds) {
+                com.morpho.core.patch.ViewPatcherProfile.reset()
+                com.morpho.core.patch.ViewPatcherProfile.enabled = true
+                ViewPatcher.apply(tree, ops)
+                com.morpho.core.patch.ViewPatcherProfile.enabled = false
+                t[r] = field(com.morpho.core.patch.ViewPatcherProfile) / 1000.0
+            }
+            t.sort()
+            return t[rounds / 2]
+        }
+        val out = StringBuilder("| phase | median us per apply of 46 ops (305 views) |\n|---|---|\n")
+        out.append("| total apply (profiling off) | %.2f |\n".format(measure { ViewPatcher.apply(tree, ops) }))
+        out.append("| total apply (profiling on) | %.2f |\n".format(measure {
+            com.morpho.core.patch.ViewPatcherProfile.enabled = true
+            ViewPatcher.apply(tree, ops)
+            com.morpho.core.patch.ViewPatcherProfile.enabled = false
+        }))
+        out.append("| id-index build | %.2f |\n".format(profiled { it.indexBuildNs }))
+        out.append("| target resolve (all ops) | %.2f |\n".format(profiled { it.resolveNs }))
+        out.append("| nodeAt walks (all ops) | %.2f |\n".format(profiled { it.nodeAtNs }))
+        out.append("| attr/id/params merge (set+replace) | %.2f |\n".format(profiled { it.mergeNs }))
+        out.append("| spine rebuild (editAt) | %.2f |\n".format(profiled { it.editNs }))
+        out.append("| id-index maintenance (remove+replace) | %.2f |\n".format(profiled { it.indexMaintainNs }))
+        println(out)
+        File("build/viewpatch-apply-profile.md").writeText(out.toString())
+    }
+
+    /**
      * View-by-id target lookup on a deep, wide layout: 12 set ops aimed at the LAST views in
      * depth-first order (the worst case for a per-op tree walk). The indexed applier walks the
      * tree once, then each lookup is a map read.
