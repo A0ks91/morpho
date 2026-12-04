@@ -59,6 +59,20 @@ class RuntimeBenchmark {
             out.append("| inflate | $nodes views, Robolectric | %.1f |\n".format(us))
         }
         run {
+            // Attribute application alone: the table's own cost, away from view construction.
+            val bp = BlueprintCompiler().compile(tree(20))
+            val adapter = ViewFactoryRegistry.getAdapter("TextView")!!
+            val nodes = bp.children!!.first().children!!
+            @Suppress("UNCHECKED_CAST")
+            val a = adapter as com.morpho.view.adapter.ViewAdapter<View>
+            // One view, applied repeatedly: isolates attribute application from view construction.
+            val view = adapter.createView(ctx)
+            val us = measure {
+                for (node in nodes) a.applyAttributes(view, node)
+            }
+            out.append("| attrs | apply 5 text nodes to one view | %.2f |\n".format(us))
+        }
+        run {
             // 1000 lookups of names: Resources.getIdentifier (before) vs the build-time table (after).
             val names = Array(1000) { "name_$it" }
             val res = ctx.resources
