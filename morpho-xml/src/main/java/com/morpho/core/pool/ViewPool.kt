@@ -440,11 +440,9 @@ public object ViewPool {
         // Full reset (review round 1 #11): a recycled view must not keep a
         // stale click listener (ghost taps), text, padding or background from
         // the layout it came from.
+        // Drops every Morpho tag at once (blueprint id, view type, applied blueprint, interaction data, overrides)
+        // without a setTag per key: writing a null into an emptied tag store allocates a fresh one.
         view.tag = null
-        // Values set with MorphoView.set belong to the screen the view came from (checked first: setTag(null) would allocate).
-        if (view.getTag(com.morpho.control.MorphoView.KEY_OVERRIDES) != null) view.setTag(com.morpho.control.MorphoView.KEY_OVERRIDES, null)
-        com.morpho.core.inflate.MorphoTags
-            .clear(view)
         // First: some Material setters (MaterialButton.setCheckable) do nothing once the background is cleared below.
         com.morpho.view.adapter.FamilyAttrs
             .restore(view)

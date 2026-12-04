@@ -88,9 +88,7 @@ import com.morpho.core.parser.ViewBlueprint
     /**
      * Checks whether any attribute value differs between [old] and [new] blueprints.
      *
-     * Compares the packed attribute arrays (int/float/boolean) for the most common attributes,
-     * then falls back to comparing the general-purpose [SparseArray] for remaining attributes.
-     * Short-circuits on the first difference found.
+     * Uses [ViewBlueprint.hasSameAttrs], then compares the flags and layout params the differ cares about.
      *
      * @return `true` if any attribute value differs, `false` if all attributes are identical.
      */
@@ -98,44 +96,8 @@ import com.morpho.core.parser.ViewBlueprint
         old: ViewBlueprint,
         new: ViewBlueprint,
     ): Boolean {
-        // Compare packed attributes (int/float/boolean) — fastest path
-        val oldPacked = old.packedAttrs
-        val newPacked = new.packedAttrs
-        if (oldPacked != null && newPacked != null) {
-            if (oldPacked.size != newPacked.size) return true
-            val oldKeys = oldPacked.keys // diff runs once per state change, allocation acceptable
-            val oldVals = oldPacked.values
-            val newKeys = newPacked.keys
-            val newVals = newPacked.values
-            for (i in oldKeys.indices) {
-                if (oldKeys[i] != newKeys[i] || oldVals[i] != newVals[i]) {
-                    return true
-                }
-            }
-        } else if (oldPacked != null || newPacked != null) {
-            return true // One has packed, other doesn't
-        }
-
-        // Compare typed attributes (non-boxed primitives)
-        val oldTyped = old.typedAttrs
-        val newTyped = new.typedAttrs
-        if (oldTyped != null && newTyped != null) {
-            if (oldTyped != newTyped) return true // Structural equality check
-        } else if (oldTyped != null || newTyped != null) {
-            return true
-        }
-
-        // Compare general-purpose SparseArray attributes
-        val oldAttrs = old.attrs
-        val newAttrs = new.attrs
-        if (oldAttrs.size != newAttrs.size) return true
-        for (i in 0 until oldAttrs.size) {
-            val key = oldAttrs.keyAt(i)
-            if (newAttrs.indexOfKey(key) < 0) return true
-            val oldVal = oldAttrs.valueAt(i)
-            val newVal = newAttrs.get(key)
-            if (oldVal != newVal) return true
-        }
+        // One definition of attribute equality, shared with ViewBlueprint.equals.
+        if (!old.hasSameAttrs(new)) return true
 
         // Compare flags (visibility, focusable, clickable)
         if (old.flags != new.flags) return true

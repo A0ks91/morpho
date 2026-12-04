@@ -238,10 +238,15 @@ public data class ViewBlueprint(
         if (children != other.children) return false
 
         // Compare attrs efficiently using packed/typed if available
-        return attrsAreEqual(other)
+        return hasSameAttrs(other)
     }
 
-    private fun attrsAreEqual(other: ViewBlueprint): Boolean {
+    /**
+     * True when both nodes hold the same attribute values, whichever stores they use. The packed store holds
+     * numbers only, so it can rule equality out but never establish it; the typed store and the sparse store
+     * complete the check.
+     */
+    public fun hasSameAttrs(other: ViewBlueprint): Boolean {
         // The packed store holds numbers only, so it can rule equality out but never establish it: two nodes with
         // the same numbers and different strings used to compare equal here and an incremental reload skipped them.
         val packed = packedAttrs
