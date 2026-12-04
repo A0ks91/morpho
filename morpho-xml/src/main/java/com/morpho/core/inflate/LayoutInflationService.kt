@@ -111,7 +111,7 @@ public class LayoutInflationService(
                 beforeShow?.invoke(context)
                 val showAt = android.os.SystemClock.uptimeMillis()
                 withContext(dispatchers.main) {
-                    val view = show(container, compiled.blueprint)
+                    val view = show(container, compiled.blueprint, cacheKey)
                     com.morpho.core.startup.MorphoStartup.span("build-views", showAt)
                     onBound?.invoke(view, compiled, cacheKey)
                     onComplete(view)
@@ -211,19 +211,106 @@ public class LayoutInflationService(
     private fun show(
         container: ViewGroup,
         blueprint: ViewBlueprint,
+        cacheKey: String? = null,
     ): View {
+        // A binding's last value is replayed before the tree is built, so a restored screen shows
+        // real content on its first frame instead of an empty view waiting for data.
+        val effective = withRememberedValues(blueprint, cacheKey)
         if (container.childCount == 1) {
             val existing = container.getChildAt(0)
             val patched =
-                runCatching { ViewPatcher(container.context).patch(existing, blueprint) }
+                runCatching { ViewPatcher(container.context).patch(existing, effective) }
                     .onFailure { Log.w(TAG, "Incremental patch failed, rebuilding", it) }
                     .getOrNull()
             if (patched != null) return patched
         }
-        val view = ViewInflator(container.context).inflate(blueprint)
+        val view = ViewInflator(container.context).inflate(effective)
         releaseChildren(container)
         container.addView(view)
         return view
+    }
+
+    /**
+     * Replays the values bindings applied last time onto [blueprint], so the first frame after a
+     * restore shows real content. Only attributes the blueprint already declares are overridden: a
+     * remembered id the layout does not carry is ignored rather than invented, so a changed layout
+     * can never have a stale value pushed into an unrelated attribute.
+     */
+    private fun withRememberedValues(
+        blueprint: ViewBlueprint,
+        cacheKey: String?,
+    ): ViewBlueprint {
+        if (cacheKey == null) return blueprint
+        val values = com.morpho.api.MorphoBindingValues.snapshot(cacheKey)
+        if (values.isEmpty()) return blueprint
+        var attrs = blueprint.attrs
+        var typed = blueprint.typedAttrs
+        var changed = false
+        for ((attrId, value) in values) {
+            val t = typed
+            if (t != null && typedHasKey(t, attrId)) {
+                typed = overrideTyped(t, attrId, value)
+                changed = true
+            } else if (attrs.indexOfKey(attrId) >= 0) {
+                if (attrs === blueprint.attrs) attrs = blueprint.attrs.clone()
+                attrs.put(attrId, value)
+                changed = true
+            }
+        }
+        if (!changed) return blueprint
+        return blueprint.copy(attrs = attrs, typedAttrs = typed)
+    }
+
+    private fun typedHasKey(
+        typed: com.morpho.core.parser.TypedAttributeArray,
+        attrId: Int,
+    ): Boolean =
+        typed.intKeys.binarySearch(attrId) >= 0 ||
+            typed.floatKeys.binarySearch(attrId) >= 0 ||
+            typed.stringKeys.binarySearch(attrId) >= 0 ||
+            typed.boolKeys.binarySearch(attrId) >= 0
+
+    /**
+     * Rebuilds a typed array with one attribute replaced. TypedAttributeArray is immutable and
+     * packed by type, so the entry is replaced in its own type bucket and the arrays are rebuilt
+     * sorted, which is what its binary-search getters require.
+     */
+    private fun overrideTyped(
+        typed: com.morpho.core.parser.TypedAttributeArray,
+        attrId: Int,
+        value: Any?,
+    ): com.morpho.core.parser.TypedAttributeArray {
+        val cap = typed.intKeys.size + typed.floatKeys.size + typed.stringKeys.size + typed.boolKeys.size + 1
+        val ids = ArrayList<Int>(cap)
+        val vals = ArrayList<Any?>(cap)
+        for (i in typed.intKeys.indices) {
+            ids.add(typed.intKeys[i])
+            vals.add(typed.intValues[i])
+        }
+        for (i in typed.floatKeys.indices) {
+            ids.add(typed.floatKeys[i])
+            vals.add(typed.floatValues[i])
+        }
+        for (i in typed.stringKeys.indices) {
+            ids.add(typed.stringKeys[i])
+            vals.add(typed.stringValues[i])
+        }
+        for (i in typed.boolKeys.indices) {
+            ids.add(typed.boolKeys[i])
+            vals.add(typed.boolValues[i])
+        }
+        val at = ids.indexOf(attrId)
+        if (at >= 0) {
+            vals[at] = value
+        } else {
+            ids.add(attrId)
+            vals.add(value)
+        }
+        val order = ids.indices.sortedBy { ids[it] }
+        val outIds = IntArray(order.size) { ids[order[it]] }
+        val outVals = arrayOfNulls<Any>(order.size)
+        for (i in order.indices) outVals[i] = vals[order[i]]
+        return com.morpho.core.parser.TypedAttributeArray.fromIdsAndValues(outIds, outVals, order.size)
     }
 
     /** Returns a container's current children to the pool, deepest first (#11). */
@@ -266,7 +353,7 @@ public class LayoutInflationService(
                 } else {
                     parseFresh(inputStream, null).blueprint
                 }
-            InflationResult.success(show(container, blueprint))
+            InflationResult.success(show(container, blueprint, cacheKey))
         } catch (e: Exception) {
             Log.e(TAG, "Inflation failed", e)
             InflationResult.failure(e)

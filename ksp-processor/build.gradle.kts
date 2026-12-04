@@ -7,7 +7,7 @@ plugins {
 }
 
 group = (findProperty("GROUP") as String?) ?: "io.github.a0ks91"
-version = (findProperty("VERSION_NAME") as String?) ?: "0.1.0"
+version = (findProperty("VERSION_NAME") as String?) ?: "0.2.0"
 
 java { withSourcesJar() }
 
