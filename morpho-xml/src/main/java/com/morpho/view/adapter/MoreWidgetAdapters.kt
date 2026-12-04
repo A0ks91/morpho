@@ -65,7 +65,7 @@ import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public fun spaceAdapter(): SimpleViewAdapter<Space> = SimpleViewAdapter(::Space)
 
-@com.morpho.annot.MorphoInternalApi public class ImageButtonAdapter : ViewAdapter<ImageButton> {
+@com.morpho.annot.MorphoInternalApi public class ImageButtonAdapter : ViewAdapter<ImageButton>, TableDrivenAdapter {
     private val image = ImageViewAdapter()
 
     override fun createView(context: Context): ImageButton = ImageButton(context)
@@ -74,6 +74,9 @@ import com.morpho.core.render.Attr
         view: ImageButton,
         blueprint: ViewBlueprint,
     ): Unit = image.applyAttributes(view, blueprint)
+
+    /** The image adapter's table covers an image button too. */
+    override fun attrTableIds(): IntArray = image.attrTableIds()
 }
 
 @com.morpho.annot.MorphoInternalApi public class RadioGroupAdapter : ViewAdapter<RadioGroup> {
@@ -106,7 +109,7 @@ import com.morpho.core.render.Attr
     private val create: (Context) -> T,
     private val base: ViewAdapter<B>,
     private val overlay: ((ViewBlueprint) -> Int)? = null,
-) : ViewAdapter<T> {
+) : ViewAdapter<T>, TableDrivenAdapter {
     override fun createView(context: Context): T = create(context)
 
     override fun constructionOverlay(blueprint: ViewBlueprint): Int = overlay?.invoke(blueprint) ?: 0
@@ -117,4 +120,7 @@ import com.morpho.core.render.Attr
     ): Unit = base.applyAttributes(view, blueprint)
 
     override fun reset(view: T): Unit = base.reset(view)
+
+    /** The base adapter's table covers this subclass too; empty when the base is not table-driven. */
+    override fun attrTableIds(): IntArray = (base as? TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
 }

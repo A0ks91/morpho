@@ -15,7 +15,7 @@ import com.morpho.core.parser.ViewBlueprint
     private val plain: (Context) -> B,
     private val materialAdapter: Lazy<ViewAdapter<B>>,
     private val plainAdapter: Lazy<ViewAdapter<B>>,
-) : ViewAdapter<B> {
+) : ViewAdapter<B>, com.morpho.view.adapter.TableDrivenAdapter {
     override fun createView(context: Context): B =
         try {
             material(context)
@@ -48,5 +48,12 @@ import com.morpho.core.parser.ViewBlueprint
 
     override fun reset(view: B) {
         adapterFor(view).reset(view)
+    }
+
+    /** The union of both candidate adapters' tables: either class may be the one created. */
+    override fun attrTableIds(): IntArray {
+        val a = (materialAdapter.value as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
+        val b = (plainAdapter.value as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
+        return (a.toSet() + b.toSet()).sorted().toIntArray()
     }
 }

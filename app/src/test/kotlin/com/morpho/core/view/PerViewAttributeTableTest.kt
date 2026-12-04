@@ -61,7 +61,9 @@ class PerViewAttributeTableTest {
             }
             // Table rows are found from the node's own attrs, not asked one by one, so add the ids the table holds for the view class.
             val tableIds = runCatching { com.morpho.view.adapter.FamilyAttrs.attrIdsFor(adapter.createView(ctx).javaClass).toList() }.getOrDefault(emptyList())
-            val names = (rec.keys + tableIds).mapNotNull { Attr.getName(it) }.filter { it !in common }.toSortedSet().toList()
+            // A table-driven adapter's per-type table is itself the source of truth: every attr id it holds applies.
+            val drivenIds = (adapter as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds()?.toList() ?: emptyList()
+            val names = (rec.keys + tableIds + drivenIds).mapNotNull { Attr.getName(it) }.filter { it !in common }.toSortedSet().toList()
             sb.append("## $t (${names.size})\n\n")
             sb.append(if (names.isEmpty()) "only the common attributes\n\n" else names.joinToString(", ") { "`$it`" } + "\n\n")
         }
