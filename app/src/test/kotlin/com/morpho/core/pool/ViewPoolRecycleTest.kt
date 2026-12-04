@@ -8,9 +8,12 @@ import org.robolectric.RuntimeEnvironment
 import com.morpho.core.view.BuiltinAdapters
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertSame
+import com.morpho.core.inflate.MorphoTags
+import com.morpho.core.interaction.InteractionController
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -94,5 +97,46 @@ class ViewPoolRecycleTest {
         assertNull(com.morpho.core.inflate.MorphoTags.getViewType(view))
         assertNull(com.morpho.core.inflate.MorphoTags.getInteractionData(view))
         assertNull(com.morpho.core.inflate.MorphoTags.getAppliedBlueprint(view))
+    }
+
+    @Test fun clearKeepsTheChildBaselineSoOnlyMorphoChildrenAreRemoved() {
+        val group = FrameLayout(context)
+        val own = View(context)
+        group.addView(own)
+        MorphoTags.setChildBaseline(group, 1)
+        group.addView(View(context))
+        group.addView(View(context))
+
+        MorphoTags.clear(group)
+
+        assertEquals("the baseline describes the group's own children, which recycling keeps", 1, MorphoTags.getChildBaseline(group))
+        MorphoTags.removeMorphoChildren(group)
+        assertEquals(1, group.childCount)
+        assertSame(own, group.getChildAt(0))
+    }
+
+    @Test fun clearKeepsInstalledEventsSoTheControllerCanStillRemoveThem() {
+        val view = TextView(context)
+        InteractionController().bind(
+            view,
+            com.morpho.core.parser.ViewBlueprint(
+                type = "TextView",
+                id = "t",
+                interactKeys = intArrayOf(com.morpho.core.render.Attr.ON_CLICK),
+                interactActions = arrayOf(com.morpho.core.parser.ActionBinding("navigate")),
+            ),
+        )
+        assertTrue(view.hasOnClickListeners())
+        assertNotNull(view.getTag(MorphoTags.KEY_INSTALLED_EVENTS))
+
+        MorphoTags.clear(view)
+
+        assertNull(MorphoTags.getInteractionData(view))
+        assertNotNull("the controller needs this to undo its listeners", view.getTag(MorphoTags.KEY_INSTALLED_EVENTS))
+
+        // The real recycle path: the controller's scrub undoes the additive listeners, and reset drops the plain ones.
+        ViewPool.reset(view)
+        assertFalse("a reset view must not keep a ghost click listener", view.hasOnClickListeners())
+        assertNull(view.getTag(MorphoTags.KEY_INSTALLED_EVENTS))
     }
 }

@@ -107,4 +107,18 @@ import android.view.ViewGroup
     }
 
     public fun getViewType(view: View?): String? = view?.getTag(KEY_VIEW_TYPE) as? String
+
+    /**
+     * Clears the identity tags from a recycled view. The child baseline and the installed-events tag are left:
+     * the first describes the view's own children, which survive recycling, and the second is released by the
+     * event controller that installed it.
+     */
+    public fun clear(view: View?) {
+        view?.let {
+            it.setTag(KEY_BLUEPRINT_ID, null)
+            it.setTag(KEY_INTERACTION_DATA, null)
+            it.setTag(KEY_VIEW_TYPE, null)
+            it.setTag(KEY_APPLIED_BLUEPRINT, null)
+        }
+    }
 }
