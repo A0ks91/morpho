@@ -108,12 +108,8 @@ import java.util.concurrent.ConcurrentHashMap
 /** An int attr that also takes a name from [names] (case and underscores ignored). */
 @com.morpho.annot.MorphoInternalApi public fun named(names: Map<String, Int>): (ViewBlueprint, Int) -> Int? =
     { bp, id ->
-        bp
-            .string(id)
-            ?.trim()
-            ?.lowercase()
-            ?.replace("_", "")
-            ?.let { names[it] } ?: bp.string(id)?.trim()?.toIntOrNull()
+        val raw = bp.string(id)?.trim()
+        raw?.lowercase()?.replace("_", "")?.let { names[it] } ?: raw?.toIntOrNull()
     }
 
 /** A flag attr: names joined with `|` are OR-ed (`beginning|end`), a plain number is taken as is, unknown names make the attr skipped. */

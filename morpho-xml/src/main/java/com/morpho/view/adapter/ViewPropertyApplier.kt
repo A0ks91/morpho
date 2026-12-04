@@ -250,6 +250,21 @@ import com.morpho.core.render.Attr
         return rows
     }
 
+    /** One boolean property row: the many isX/setX rows share this guard-then-set body. */
+    private fun boolRow(
+        get: (View) -> Boolean,
+        set: (View, Boolean) -> Unit,
+    ): BaseAttrRow =
+        BaseAttrRow { view, v, _, _, _ ->
+            val b = v == 1
+            if (get(view) != b) {
+                set(view, b)
+                true
+            } else {
+                false
+            }
+        }
+
     private fun buildBaseRows(): Array<BaseAttrRow?> {
         val rows = arrayOfNulls<BaseAttrRow>(BASE_TABLE_SIZE)
         rows[Attr.VISIBILITY] = BaseAttrRow { view, v, _, _, _ ->
@@ -280,51 +295,11 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.ENABLED] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isEnabled != b) {
-                view.isEnabled = b
-                true
-            } else {
-                false
-            }
-        }
-        rows[Attr.CLICKABLE] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isClickable != b) {
-                view.isClickable = b
-                true
-            } else {
-                false
-            }
-        }
-        rows[Attr.LONG_CLICKABLE] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isLongClickable != b) {
-                view.isLongClickable = b
-                true
-            } else {
-                false
-            }
-        }
-        rows[Attr.FOCUSABLE] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isFocusable != b) {
-                view.isFocusable = b
-                true
-            } else {
-                false
-            }
-        }
-        rows[Attr.FOCUSABLE_IN_TOUCH_MODE] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isFocusableInTouchMode != b) {
-                view.isFocusableInTouchMode = b
-                true
-            } else {
-                false
-            }
-        }
+        rows[Attr.ENABLED] = boolRow({ it.isEnabled }, { view, b -> view.isEnabled = b })
+        rows[Attr.CLICKABLE] = boolRow({ it.isClickable }, { view, b -> view.isClickable = b })
+        rows[Attr.LONG_CLICKABLE] = boolRow({ it.isLongClickable }, { view, b -> view.isLongClickable = b })
+        rows[Attr.FOCUSABLE] = boolRow({ it.isFocusable }, { view, b -> view.isFocusable = b })
+        rows[Attr.FOCUSABLE_IN_TOUCH_MODE] = boolRow({ it.isFocusableInTouchMode }, { view, b -> view.isFocusableInTouchMode = b })
         rows[Attr.ELEVATION] = BaseAttrRow { view, _, p, i, _ ->
             val f = p.floatValueAt(i)
             if (view.elevation != f) {
@@ -390,15 +365,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.FITS_SYSTEM_WINDOWS] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.fitsSystemWindows != b) {
-                view.fitsSystemWindows = b
-                true
-            } else {
-                false
-            }
-        }
+        rows[Attr.FITS_SYSTEM_WINDOWS] = boolRow({ it.fitsSystemWindows }, { view, b -> view.fitsSystemWindows = b })
         rows[Attr.CLIP_TO_PADDING] = BaseAttrRow { view, v, _, _, _ ->
             val b = v == 1
             if (view is ViewGroup && view.clipToPadding != b) {
@@ -408,33 +375,9 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.KEEP_SCREEN_ON] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.keepScreenOn != b) {
-                view.keepScreenOn = b
-                true
-            } else {
-                false
-            }
-        }
-        rows[Attr.SOUND_EFFECTS_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isSoundEffectsEnabled != b) {
-                view.isSoundEffectsEnabled = b
-                true
-            } else {
-                false
-            }
-        }
-        rows[Attr.HAPTIC_FEEDBACK_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isHapticFeedbackEnabled != b) {
-                view.isHapticFeedbackEnabled = b
-                true
-            } else {
-                false
-            }
-        }
+        rows[Attr.KEEP_SCREEN_ON] = boolRow({ it.keepScreenOn }, { view, b -> view.keepScreenOn = b })
+        rows[Attr.SOUND_EFFECTS_ENABLED] = boolRow({ it.isSoundEffectsEnabled }, { view, b -> view.isSoundEffectsEnabled = b })
+        rows[Attr.HAPTIC_FEEDBACK_ENABLED] = boolRow({ it.isHapticFeedbackEnabled }, { view, b -> view.isHapticFeedbackEnabled = b })
         rows[Attr.SCROLLBAR_FADE_DURATION] = BaseAttrRow { view, v, _, _, _ ->
             view.scrollBarFadeDuration = v
             true
@@ -468,24 +411,8 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.VERTICAL_SCROLLBAR_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isVerticalScrollBarEnabled != b) {
-                view.isVerticalScrollBarEnabled = b
-                true
-            } else {
-                false
-            }
-        }
-        rows[Attr.HORIZONTAL_SCROLLBAR_ENABLED] = BaseAttrRow { view, v, _, _, _ ->
-            val b = v == 1
-            if (view.isHorizontalScrollBarEnabled != b) {
-                view.isHorizontalScrollBarEnabled = b
-                true
-            } else {
-                false
-            }
-        }
+        rows[Attr.VERTICAL_SCROLLBAR_ENABLED] = boolRow({ it.isVerticalScrollBarEnabled }, { view, b -> view.isVerticalScrollBarEnabled = b })
+        rows[Attr.HORIZONTAL_SCROLLBAR_ENABLED] = boolRow({ it.isHorizontalScrollBarEnabled }, { view, b -> view.isHorizontalScrollBarEnabled = b })
         rows[Attr.DESCENDANT_FOCUSABILITY] = BaseAttrRow { view, v, _, _, _ ->
             if (view is ViewGroup) {
                 view.descendantFocusability = v

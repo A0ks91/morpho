@@ -28,11 +28,7 @@ import com.morpho.core.render.Attr
         return AttrTable.build(
             // setInputType resets single-line state, so every row that single-line state can undo
             // applies the input type itself first; the table is keyed by id, not by call order.
-            Attr.INPUT_TYPE to AttrRow { v, bp ->
-                val view = tv(v)
-                val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
-                view.inputType = type
-            },
+            Attr.INPUT_TYPE to AttrRow { v, bp -> applyInputType(tv(v), bp) },
             Attr.HINT to AttrRow { v, bp -> bp.string(Attr.HINT)?.let { tv(v).hint = it } },
             Attr.TEXT_COLOR_HINT to AttrRow { v, bp -> bp.intOrNull(Attr.TEXT_COLOR_HINT)?.let { tv(v).setHintTextColor(it) } },
             Attr.MAX_LINES to AttrRow { v, bp ->
@@ -130,7 +126,8 @@ import com.morpho.core.render.Attr
         bp: ViewBlueprint,
     ) {
         if (!bp.hasAttr(Attr.INPUT_TYPE)) return
-        val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.getIntAttr(Attr.INPUT_TYPE)
+        // An unknown name or no value leaves the field alone rather than clearing it to TYPE_NULL.
+        val type = bp.string(Attr.INPUT_TYPE)?.let(::parseInputType) ?: bp.intOrNull(Attr.INPUT_TYPE) ?: return
         view.inputType = type
     }
 
