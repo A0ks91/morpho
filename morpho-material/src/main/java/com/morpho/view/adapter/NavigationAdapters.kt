@@ -8,8 +8,10 @@ import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
 /** NavigationView: container attrs plus a `menuItems` list. */
-@com.morpho.annot.MorphoInternalApi public class NavigationViewAdapter : ViewAdapter<NavigationView> {
+@com.morpho.annot.MorphoInternalApi public class NavigationViewAdapter : ViewAdapter<NavigationView>, com.morpho.view.adapter.TableDrivenAdapter {
     private val base = FrameLayoutAdapter()
+
+    override fun attrTableIds(): IntArray = (base as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
 
     override fun createView(context: Context): NavigationView = NavigationView(context)
 

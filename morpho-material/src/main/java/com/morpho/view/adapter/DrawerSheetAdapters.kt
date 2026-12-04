@@ -37,8 +37,10 @@ import com.morpho.core.render.Attr
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class BottomSheetAdapter : ViewAdapter<MorphoBottomSheet> {
+@com.morpho.annot.MorphoInternalApi public class BottomSheetAdapter : ViewAdapter<MorphoBottomSheet>, com.morpho.view.adapter.TableDrivenAdapter {
     private val base = FrameLayoutAdapter()
+
+    override fun attrTableIds(): IntArray = (base as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
 
     override fun createView(context: Context): MorphoBottomSheet = MorphoBottomSheet(context)
 
@@ -96,8 +98,10 @@ import com.morpho.core.render.Attr
     }
 }
 
-@com.morpho.annot.MorphoInternalApi public class SideSheetAdapter : ViewAdapter<MorphoSideSheet> {
+@com.morpho.annot.MorphoInternalApi public class SideSheetAdapter : ViewAdapter<MorphoSideSheet>, com.morpho.view.adapter.TableDrivenAdapter {
     private val base = FrameLayoutAdapter()
+
+    override fun attrTableIds(): IntArray = (base as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
 
     override fun createView(context: Context): MorphoSideSheet = MorphoSideSheet(context)
 

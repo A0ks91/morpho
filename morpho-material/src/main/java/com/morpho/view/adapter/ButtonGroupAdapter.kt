@@ -12,8 +12,10 @@ import com.morpho.core.render.Attr
  * `MaterialButtonGroup` and `MaterialButtonToggleGroup`: orientation, plus singleSelection and selectionRequired on the toggle group. */
 @com.morpho.annot.MorphoInternalApi public class ButtonGroupAdapter<T : android.widget.LinearLayout>(
     private val create: (Context) -> T,
-) : ViewAdapter<T> {
+) : ViewAdapter<T>, com.morpho.view.adapter.TableDrivenAdapter {
     private val linear = LinearLayoutAdapter()
+
+    override fun attrTableIds(): IntArray = (linear as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
 
     override fun createView(context: Context): T = create(context)
 

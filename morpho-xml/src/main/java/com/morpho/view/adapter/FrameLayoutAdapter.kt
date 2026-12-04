@@ -20,7 +20,19 @@ import com.morpho.core.render.Attr
  * @see ViewAdapter
  * @see ViewPropertyApplier
  */
-@com.morpho.annot.MorphoInternalApi public class FrameLayoutAdapter : ViewAdapter<FrameLayout> {
+@com.morpho.annot.MorphoInternalApi public class FrameLayoutAdapter : ViewAdapter<FrameLayout>, TableDrivenAdapter {
+    private companion object {
+        @Volatile private var table: Array<AttrRow?>? = null
+
+        private fun table(): Array<AttrRow?> {
+            table?.let { return it }
+            val t = AttrTable.build(Attr.MEASURE_ALL_CHILDREN to AttrRow { v, bp -> bp.flag(Attr.MEASURE_ALL_CHILDREN)?.let { (v as FrameLayout).measureAllChildren = it } })
+            table = t
+            return t
+        }
+    }
+
+    override fun attrTableIds(): IntArray = AttrTable.idsOf(table())
     /**
      * Creates a new [FrameLayout] instance with the given context.
      *
@@ -45,7 +57,7 @@ import com.morpho.core.render.Attr
     ) {
         /** Apply shared view properties: visibility, alpha, background, padding. */
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.flag(Attr.MEASURE_ALL_CHILDREN)?.let { view.measureAllChildren = it }
+        AttrTable.apply(table(), view, blueprint)
     }
 
     /**
