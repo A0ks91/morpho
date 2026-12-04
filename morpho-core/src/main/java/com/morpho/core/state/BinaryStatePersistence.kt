@@ -20,6 +20,14 @@ import java.io.DataOutputStream
     private const val TYPE_IMAGE_BITMAP = 8
     private const val UTF_LIMIT = 0xFFFF
 
+    /**
+     * Upper bound on any length read from the stream. It used to be [java.io.InputStream.available], which is exact
+     * only for an in-memory stream: on a buffered file it reports the buffer, so a long but valid entry was rejected.
+     */
+    private const val MAX_ENTRY_BYTES = 32 * 1024 * 1024
+
+    private fun corrupt(): Nothing = throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
+
     private fun writeLongUtf(
         dos: DataOutputStream,
         text: String,
@@ -30,9 +38,9 @@ import java.io.DataOutputStream
     }
 
     private fun readLongUtf(dis: DataInputStream): String {
-        // A corrupt length must not allocate blindly (full review F12).
+        // A corrupt length must not allocate blindly (full review F12). A short stream fails in readFully.
         val n = dis.readInt()
-        if (n < 0 || n > dis.available()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
+        if (n < 0 || n > MAX_ENTRY_BYTES) corrupt()
         val bytes = ByteArray(n)
         dis.readFully(bytes)
         return String(bytes, Charsets.UTF_8)
@@ -93,9 +101,9 @@ import java.io.DataOutputStream
         return when (dis.readByte().toInt()) {
             TYPE_TEXT -> TextState(dis.readUTF())
             TYPE_TEXT_LONG -> {
-                // A corrupt length must not allocate blindly (full review F12).
+                // A corrupt length must not allocate blindly (full review F12). A short stream fails in readFully.
                 val n = dis.readInt()
-                if (n < 0 || n > dis.available()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
+                if (n < 0 || n > MAX_ENTRY_BYTES) corrupt()
                 val bytes = ByteArray(n)
                 dis.readFully(bytes)
                 TextState(String(bytes, Charsets.UTF_8))
@@ -106,7 +114,7 @@ import java.io.DataOutputStream
             TYPE_SPANNED -> {
                 val text = readLongUtf(dis)
                 val n = dis.readInt()
-                if (n < 0 || n > dis.available()) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
+                if (n < 0 || n > MAX_ENTRY_BYTES) corrupt()
                 val parcel = ByteArray(n)
                 dis.readFully(parcel)
                 SpannedState(text, parcel)
@@ -116,9 +124,7 @@ import java.io.DataOutputStream
                 val w = dis.readInt()
                 val h = dis.readInt()
                 val n = dis.readInt()
-                if (w <= 0 || h <= 0 || n < 0 || n.toLong() != w.toLong() * h * 4 || n > dis.available()) {
-                    throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.STATE, "corrupt state entry")
-                }
+                if (w <= 0 || h <= 0 || n < 0 || n.toLong() != w.toLong() * h * 4 || n > MAX_ENTRY_BYTES) corrupt()
                 val argb = ByteArray(n)
                 dis.readFully(argb)
                 ImageBitmapState(w, h, argb)

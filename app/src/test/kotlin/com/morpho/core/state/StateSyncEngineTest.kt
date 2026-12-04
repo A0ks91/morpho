@@ -17,7 +17,7 @@ class StateSyncEngineTest {
     }
 
     @Test fun textBeyondTheWriteUtfLimitRoundTrips() {
-        val f = file()
+        val f = Files.createTempDirectory("morpho-state").resolve("s.state").toFile()
         val long = "\u0627".repeat(40_000) // 80,000 UTF-8 bytes, over the 65,535 writeUTF limit
         val state = mapOf<String, ViewState>("1" to TextState(long), "2" to TextState("short"))
         StateSyncEngine.writeAtomically(f, state)
@@ -65,5 +65,23 @@ class StateFileNameTest {
             val r = StateSyncEngine.stateFileName(n)
             org.junit.Assert.assertFalse(r, r.contains('/') || r.contains('\\') || r.contains('\u0000') || r.startsWith(".."))
         }
+    }
+
+    @Test fun theOldUncompressedFormatStillReadsLongText() {
+        // Files written before compression existed: an entry count, then writeUTF ids, then the entries. Reading goes
+        // through a buffered stream, where available() reports only the buffer and used to reject a long entry.
+        val f = Files.createTempDirectory("morpho-state").resolve("s.state").toFile()
+        val long = "\u0627".repeat(40_000)
+        java.io.DataOutputStream(f.outputStream().buffered()).use { dos ->
+            dos.writeInt(2)
+            dos.writeUTF("1")
+            BinaryStatePersistence.write(dos, TextState(long))
+            dos.writeUTF("2")
+            BinaryStatePersistence.write(dos, CheckState(true))
+        }
+        val back = StateSyncEngine.readFile(f)
+        assertNotNull(back)
+        assertEquals(long, (back!!["1"] as TextState).text)
+        assertEquals(CheckState(true), back["2"])
     }
 }
