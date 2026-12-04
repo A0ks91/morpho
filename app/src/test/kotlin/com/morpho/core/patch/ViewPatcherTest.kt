@@ -149,6 +149,44 @@ class ViewPatcherTest {
         assertSame(t, ViewPatcher.apply(t, emptyList()).root)
     }
 
+    @Test fun replaceCarriesOverOldAttributes() {
+        val r = ViewPatcher.apply(tree(), listOf(ViewOp.Replace("id:title", leaf("ImageView", attrs = mapOf("src" to "@drawable/x")))))
+        val swapped = r.root.children!![0]
+        // The op's own attribute plus everything the old view had.
+        assertEquals(mapOf("src" to "@drawable/x", "text" to "Hello", "textSize" to "14sp"), swapped.attributes)
+    }
+
+    @Test fun replaceOpsOwnAttributesWinOverCarriedOnes() {
+        val r = ViewPatcher.apply(tree(), listOf(ViewOp.Replace("id:title", leaf("TextView", attrs = mapOf("text" to "New")))))
+        assertEquals(mapOf("text" to "New", "textSize" to "14sp"), r.root.children!![0].attributes)
+    }
+
+    @Test fun replaceWithoutAnIdKeepsTheOldViewsId() {
+        val r = ViewPatcher.apply(tree(), listOf(ViewOp.Replace("id:title", leaf("ImageView"))))
+        assertEquals("title", r.root.children!![0].id)
+    }
+
+    @Test fun replaceOnRootCarriesTheRootIdAndAttributes() {
+        val t = tree().copy(attributes = mapOf("padding" to 16))
+        val r = ViewPatcher.apply(t, listOf(ViewOp.Replace("root", leaf("ScrollView"))))
+        assertEquals("ScrollView", r.root.type)
+        assertEquals("root", r.root.id)
+        assertEquals(mapOf("padding" to 16), r.root.attributes)
+    }
+
+    @Test fun replaceNeverCarriesChildren() {
+        val r = ViewPatcher.apply(tree(), listOf(ViewOp.Replace("id:box", leaf("TextView"))))
+        val swapped = r.root.children!![1]
+        assertEquals("box", swapped.id)
+        assertNull(swapped.children)
+    }
+
+    @Test fun replaceCarriesAttributesIntoANestedTarget() {
+        val r = ViewPatcher.apply(tree(), listOf(ViewOp.Replace("id:go", leaf("ImageView"))))
+        // The old button had attributes; the result carries them.
+        assertEquals(mapOf("text" to "Go"), r.root.children!![1].children!![0].attributes)
+    }
+
     @Test fun idLookupStaysCorrectAfterRemoveShiftsSiblings() {
         val t = LayoutNode(
             type = "LinearLayout",

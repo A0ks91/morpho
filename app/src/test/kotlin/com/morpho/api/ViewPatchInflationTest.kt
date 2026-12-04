@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.morpho.control.MorphoView
 import com.morpho.core.inflate.ViewPatches
 import com.morpho.core.patch.ViewOp
 import org.junit.After
@@ -55,6 +56,67 @@ class ViewPatchInflationTest {
         val root = inflate(MorphoEngine(), "vp1")
         assertEquals("Patched", (root.getChildAt(0) as TextView).text)
         assertEquals("Old", (root.getChildAt(2) as TextView).text)
+    }
+
+    @Test fun replaceCarriesOldAttributesOntoTheNewViewType() {
+        // Button -> Text swap: the op says only the text; color and visibility carry over.
+        val buttonJson =
+            """{"version":1,"root":{"type":"LinearLayout","children":[""" +
+                """{"type":"TextView","id":"title","attributes":{"text":"Hello"}},""" +
+                """{"type":"Button","id":"cta","attributes":{"text":"Old","textColor":"#FF0000","visibility":"gone"}},""" +
+                """{"type":"TextView","id":"footer","attributes":{"text":"Old"}}]}}"""
+        ViewPatches.register(
+            "vp_carry",
+            listOf(ViewOp.Replace("id:cta", com.morpho.core.parser.LayoutNode(type = "TextView", attributes = mapOf("text" to "New")))),
+        )
+        val container = FrameLayout(context)
+        val root = MorphoEngine().inflateSync(container, buttonJson.byteInputStream(), "vp_carry").getOrThrow() as LinearLayout
+        val swapped = root.getChildAt(1) as TextView
+        assertEquals("New", swapped.text) // the op's own value wins
+        assertEquals(0xFFFF0000.toInt(), swapped.currentTextColor) // carried from the old view
+        assertEquals(View.GONE, swapped.visibility) // carried too
+    }
+
+    @Test fun replaceWithoutAnIdKeepsTheTargetFindable() {
+        ViewPatches.register(
+            "vp_keepid",
+            listOf(ViewOp.Replace("id:middle", com.morpho.core.parser.LayoutNode(type = "Button", attributes = mapOf("text" to "Now")))),
+        )
+        val root = inflate(MorphoEngine(), "vp_keepid")
+        // The idless replacement keeps the old view's id, so code can still find the view.
+        val found = MorphoView.find(root, "middle")
+        assertEquals("Now", (found as android.widget.Button).text)
+    }
+
+    @Test fun setOpNeverAppliesAttributesTheViewTypeDoesNotSupport() {
+        // scaleType and progress belong to ImageView/ProgressBar; a TextView must ignore them.
+        ViewPatches.register(
+            "vp_unsupported",
+            listOf(ViewOp.Set("id:title", attrs = mapOf("scaleType" to "centerCrop", "progress" to 7, "text" to "Still applied"))),
+        )
+        val root = inflate(MorphoEngine(), "vp_unsupported")
+        val title = root.getChildAt(0) as TextView
+        assertEquals("Still applied", title.text) // supported attrs in the same op still land
+        assertEquals(3, root.childCount) // nothing broke
+    }
+
+    @Test fun carriedAttributesTheNewTypeDoesNotSupportAreNeverApplied() {
+        // CheckBox -> ImageView: `checked` and `text` mean nothing on an ImageView; the universal
+        // visibility attr still carries and applies.
+        val checkJson =
+            """{"version":1,"root":{"type":"LinearLayout","children":[""" +
+                """{"type":"TextView","id":"title","attributes":{"text":"Hello"}},""" +
+                """{"type":"CheckBox","id":"box","attributes":{"checked":true,"text":"Old","visibility":"invisible"}},""" +
+                """{"type":"TextView","id":"footer","attributes":{"text":"Old"}}]}}"""
+        ViewPatches.register(
+            "vp_carry_skip",
+            listOf(ViewOp.Replace("id:box", com.morpho.core.parser.LayoutNode(type = "ImageView"))),
+        )
+        val root =
+            MorphoEngine().inflateSync(FrameLayout(context), checkJson.byteInputStream(), "vp_carry_skip").getOrThrow() as LinearLayout
+        val swapped = root.getChildAt(1) as android.widget.ImageView
+        assertEquals(View.INVISIBLE, swapped.visibility) // carried, valid everywhere, applied
+        assertEquals(3, root.childCount) // nothing broke
     }
 
     @Test fun removeOpDropsAnExistingView() {

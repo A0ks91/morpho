@@ -93,6 +93,16 @@ class AndroidXmlVerifierTest {
         assertRejected("""<LinearLayout $ns android:id="title" />""", "not an id reference")
         assertRejected("""<LinearLayout $ns android:id="@+id/a"><View android:id="@id/a" /></LinearLayout>""", "duplicate id 'a'")
         assertRejected("""<LinearLayout $ns android:padding="lots" />""", "not a dimension")
+    }
+
+    @Test
+    fun onlyAndroidIdSetsAViewsIdentity() {
+        // There is one id attribute. Any other prefix's `id` (or a bare one) is refused, not
+        // silently treated as the view id.
+        assertRejected("""<LinearLayout $ns app:id="@+id/a" />""", "android:id is the only id attribute")
+        assertRejected("""<LinearLayout $ns xmlns:morpho="http://schemas.android.com/apk/morpho" morpho:id="@+id/a" />""", "android:id is the only id attribute")
+        assertRejected("""<LinearLayout $ns id="@+id/a" />""", "android:id is the only id attribute")
+        assertRejected("""<LinearLayout $ns app:id="is:a" />""", "android:id is the only id attribute", typed = true)
         assertAccepted("""<LinearLayout $ns android:padding="@dimen/gap" android:textColor="?attr/colorPrimary" />""")
     }
 

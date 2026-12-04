@@ -23,8 +23,13 @@ public sealed interface ViewOp {
     ) : ViewOp
 
     /**
-     * Swaps the target view (and its subtree) for [view]. When [view] carries no layout params of its
-     * own it inherits the replaced view's, the same convention `<include>` uses.
+     * Swaps the target view (and its subtree) for [view]. The replacement keeps what it does not
+     * say: attributes the old view had survive on the new one (the op's own values win), an [view]
+     * without an id keeps the old view's id, and when [view] carries no layout params of its own it
+     * inherits the replaced view's, the same convention `<include>` uses. Children never carry over:
+     * the old subtree is gone. Whether a carried attribute is valid on the new view type is decided
+     * where attributes are applied: each renderer reads only the attributes its view type supports,
+     * so an unsupported one is never applied.
      */
     public class Replace(
         public override val target: String,
@@ -77,12 +82,22 @@ public object ViewPatcher {
                     reports += ViewOpReport(op, ViewOpStatus.APPLIED)
                 }
                 is ViewOp.Replace -> {
-                    val replacement = if (op.view.layoutParams == null) {
-                        // Inherit the replaced view's params so the new view lands with the same sizing.
-                        val old = nodeAt(current, path)
-                        if (old?.layoutParams != null) op.view.copy(layoutParams = old.layoutParams) else op.view
-                    } else {
-                        op.view
+                    val old = nodeAt(current, path)
+                    var replacement = op.view
+                    // Carry-over: the replacement keeps what it does not say - the old view's
+                    // attributes (its own values win), its id when it brings none, and the old
+                    // layout params when it has none (the <include> convention), so the new view
+                    // lands with the same identity and sizing.
+                    if (old?.attributes != null) {
+                        val merged = LinkedHashMap<String, Any>(old.attributes!!)
+                        replacement.attributes?.let { merged.putAll(it) }
+                        replacement = replacement.copy(attributes = merged.ifEmpty { null })
+                    }
+                    if (replacement.id == null && old?.id != null) {
+                        replacement = replacement.copy(id = old.id)
+                    }
+                    if (replacement.layoutParams == null && old?.layoutParams != null) {
+                        replacement = replacement.copy(layoutParams = old.layoutParams)
                     }
                     val (newRoot, _) = editAt(current, path, 0) { replacement }
                     current = newRoot ?: current

@@ -424,6 +424,12 @@ public object AndroidXmlImporter {
             return null
         }
         val name = if (colon > 0) rawName.substring(colon + 1) else rawName
+        // One identity per view: plain android:id only. The prefix is stripped everywhere else so
+        // app:id or morpho:id would silently act as the id; refuse them instead.
+        if (name == "id" && rawName != "android:id") {
+            problems += "line $line: $rawName sets a view id; android:id is the only id attribute"
+            return null
+        }
         val isId = name == "id"
         val idForm = isId && (ID_REFERENCE.matches(value) || value.startsWith("@android:id/"))
         var marked: Marked? = null

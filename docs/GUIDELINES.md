@@ -52,7 +52,7 @@ Deeper: [LANGUAGE.md](LANGUAGE.md), [XML_IMPORT.md](XML_IMPORT.md), [BINARY.md](
 
 Two different names matter, and they do different jobs.
 
-**View ids.** A node's `id` (JSON `"id"`, MorphoML `id=...`, XML `android:id`) is the view's identity inside one layout. Ids are unique per layout: the linter refuses duplicates and id-hash collisions ahead of time, and inflate refuses two different ids that would share one View id, naming both. There is one id per view and it is how patches and code find a view (`"id:title"`, `MorphoView.find`).
+**View ids.** A node's `id` (JSON `"id"`, MorphoML `id=...`, XML `android:id`) is the view's identity inside one layout. It is the only id: XML import refuses any other prefix's id attribute (`app:id`, `morpho:id`, a bare `id`), it does not silently treat it as the view id. Ids are unique per layout: the linter refuses duplicates and id-hash collisions ahead of time, and inflate refuses two different ids that would share one View id, naming both. There is one id per view and it is how patches and code find a view (`"id:title"`, `MorphoView.find`).
 
 **Layout update identity.** This is the name a hot-update view patch uses to find the layout it edits. A patch applies to the first of these that has a registered patch:
 
@@ -92,9 +92,9 @@ A manifest's `layoutPatches` edit the views a layout already ships: set attribut
 | `target` | yes | `"id:<viewId>"` (or `"#<viewId>"`), a child-index path `"0/2/1"` (`"path:0/2/1"` accepted), or `"root"` |
 | `attrs` | `set` only, optional | merges into the view's attributes; a null value removes the key, keys not mentioned keep their values |
 | `layoutParams` | `set` only, optional | same merge rule for layout params |
-| `view` | `replace` only, required | one layout node object (same shape as a JSON node); when it carries no layout params it inherits the replaced view's, the `<include>` convention |
+| `view` | `replace` only, required | one layout node object (same shape as a JSON node). The new view keeps what the op does not say: the old view's attributes carry over (the op's own values win), an op view without an id keeps the old view's id, and layout params are inherited when the op carries none (the `<include>` convention); children never carry over |
 
-Semantics: `set` merges, `replace` swaps the whole view and its subtree at the old view's exact position, `remove` drops it (removing the root is refused). An op whose target is missing is skipped and logged (`ViewOpReport`), it never breaks rendering or stops the other ops.
+Semantics: `set` merges, `replace` swaps the whole view and its subtree at the old view's exact position, `remove` drops it (removing the root is refused). An op whose target is missing is skipped and logged (`ViewOpReport`), it never breaks rendering or stops the other ops. Attributes are applied per view type: each renderer reads only the attributes its view type supports, so a set or carried attribute the target type does not support is never applied.
 
 **Delivery.** Ops arrive inline (`ops` array) or as an MVP binary payload by `url` (section 6). Both forms hash and sign the same way and can sit side by side in one manifest. A `"clear": true` entry retracts a layout's stored patch from the server (section 5).
 
