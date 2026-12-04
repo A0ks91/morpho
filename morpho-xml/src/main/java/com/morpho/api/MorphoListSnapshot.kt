@@ -5,14 +5,18 @@ import android.os.Parcelable
 import androidx.recyclerview.widget.RecyclerView
 
 /**
- * Remembers where a Morpho list was, so a restored screen shows the list at the same place instead
- * of jumping back to the top.
+ * Remembers where a Morpho list was, and, when the app opts in, what was in the rows it was showing.
  *
- * What this carries is the layout manager's own saved state, which is the position plus the offset
- * of the first visible row, and works the same for a linear, grid or staggered manager. What it
- * cannot carry is the rows' content, because Morpho does not own the items: the app supplies the row
- * view and fills it. So the content comes back when the app supplies its data again, and until then
- * the list keeps its place.
+ * Morpho does not own list items: the app supplies the row view and fills it. So content comes back
+ * only when the app hands it over. Two levels, both opt-in:
+ *
+ * - Position only (default): the layout manager's own state, which is the first visible row and its
+ *   offset. A restored list keeps its place, but is empty until the app supplies data again.
+ * - Rows too: [provideRows] registers, per screen and list, how to read the rows that are showing
+ *   and how to put them back. Morpho calls the reader at save time, keeps at most [cap] rows (by
+ *   default as many as the list is showing, so a long list cannot grow the state), and calls the
+ *   replayer at restore so the list is populated in its first frame. The app still owns the data and
+ *   replaces the copy as soon as fresh data arrives.
  */
 public object MorphoListSnapshot {
     /** Bundle key the snapshot travels under when it is packed into another bundle. */
@@ -20,6 +24,44 @@ public object MorphoListSnapshot {
 
     private const val LM_STATE = "lm"
     private const val ITEM_COUNT = "count"
+
+    /** A registered row provider: how to read the showing rows, and how to put them back. */
+    private class Provider(
+        val cap: Int,
+        val snapshot: (RecyclerView) -> List<Any?>,
+        val replay: (RecyclerView, List<Any?>) -> Unit,
+    )
+
+    private val providers = HashMap<String, Provider>()
+
+    /** Rows kept per screen and list, ready for a restore. Never written to disk by this class. */
+    private val savedRows = LinkedHashMap<String, List<Any?>>()
+
+    /**
+     * Registers how to read and replay the rows of one list. [cap] is the most rows kept; the default
+     * of -1 means "as many as the list is showing", which bounds the state by the screen rather than
+     * by the list.
+     */
+    @JvmStatic
+    public fun provideRows(
+        screenKey: String,
+        listId: String,
+        cap: Int = -1,
+        snapshot: (RecyclerView) -> List<Any?>,
+        replay: (RecyclerView, List<Any?>) -> Unit,
+    ) {
+        providers[key(screenKey, listId)] = Provider(cap, snapshot, replay)
+    }
+
+    /** Forgets the provider for one list, or every provider when [screenKey] is null. */
+    @JvmStatic
+    public fun clearProviders(screenKey: String? = null) {
+        if (screenKey == null) {
+            providers.clear()
+            return
+        }
+        providers.keys.removeAll { it.startsWith("$screenKey|") }
+    }
 
     /** Captures where [list] is. Call from `onSaveInstanceState`, like [MorphoViewState.save]. */
     @JvmStatic
@@ -45,6 +87,66 @@ public object MorphoListSnapshot {
         return true
     }
 
+    /**
+     * Reads the rows the list is showing through its provider and keeps them, capped. Returns how
+     * many rows were kept, or 0 when no provider is registered for this list.
+     */
+    @JvmStatic
+    public fun saveRows(
+        screenKey: String,
+        listId: String,
+        list: RecyclerView,
+    ): Int {
+        val provider = providers[key(screenKey, listId)] ?: return 0
+        val cap = if (provider.cap >= 0) provider.cap else list.childCount
+        if (cap == 0) return 0
+        val rows = try {
+            provider.snapshot(list)
+        } catch (e: Exception) {
+            return 0
+        }
+        val kept = if (rows.size > cap) rows.subList(0, cap).toList() else rows
+        savedRows[key(screenKey, listId)] = kept
+        return kept.size
+    }
+
+    /**
+     * Replays the rows kept for this list, so it is populated in its first frame. Returns true when
+     * rows were replayed.
+     */
+    @JvmStatic
+    public fun restoreRows(
+        screenKey: String,
+        listId: String,
+        list: RecyclerView,
+    ): Boolean {
+        val rows = savedRows[key(screenKey, listId)] ?: return false
+        val provider = providers[key(screenKey, listId)] ?: return false
+        return try {
+            provider.replay(list, rows)
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** How many rows are held for this list right now. */
+    @JvmStatic
+    public fun savedRowCount(
+        screenKey: String,
+        listId: String,
+    ): Int = savedRows[key(screenKey, listId)]?.size ?: 0
+
+    /** Drops the rows kept for one list, or for every list when [screenKey] is null. */
+    @JvmStatic
+    public fun clearRows(screenKey: String? = null) {
+        if (screenKey == null) {
+            savedRows.clear()
+            return
+        }
+        savedRows.keys.removeAll { it.startsWith("$screenKey|") }
+    }
+
     /** Packs [state] so it can travel inside another bundle, such as an activity's saved state. */
     @JvmStatic
     public fun pack(state: Bundle): Bundle = Bundle().apply { putBundle(KEY, state) }
@@ -52,4 +154,9 @@ public object MorphoListSnapshot {
     /** Unpacks what [pack] wrapped. */
     @JvmStatic
     public fun unpack(wrapper: Bundle?): Bundle? = wrapper?.getBundle(KEY)
+
+    private fun key(
+        screenKey: String,
+        listId: String,
+    ): String = "$screenKey|$listId"
 }
