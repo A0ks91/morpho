@@ -66,31 +66,51 @@ import com.morpho.core.parser.ViewBlueprint
     /**
      * Applies every attribute [bp] holds that the type accepts: iterate the node's own keys, one
      * index each. Present attributes drive the work, so a node with two attributes set costs two
-     * indexes, no matter how many the type supports. Keys iterate packed store first, then the
-     * typed store, then the sparse store; rows that must run in a fixed order relative to another
-     * store apply their prerequisite themselves (see ImageViewAdapter's scaleType row).
+     * indexes, no matter how many the type supports.
+     *
+     * The compiler fills the typed and sparse stores with every attribute and the packed store
+     * with the packable subset, so iterating all three fired each row once per store. The typed
+     * store alone covers every key it holds; the sparse scan after it exists only for a key
+     * written after the stores were built, which lands in the sparse store alone. The packed
+     * store holds nothing the other two do not, so it is never iterated. Rows that must run in a
+     * fixed order relative to another store apply their prerequisite themselves (see
+     * ImageViewAdapter's scaleType row).
      */
     public fun apply(
         table: Array<AttrRow?>,
         view: View,
         bp: ViewBlueprint,
     ) {
-        bp.packedAttrs?.let { p ->
-            for (i in 0 until p.size) {
-                val k = p.keyAt(i)
+        val typed = bp.typedAttrs
+        val sparse = bp.attrs
+        if (typed != null) {
+            for (k in typed.intKeys) if (k < SIZE) table[k]?.apply(view, bp)
+            for (k in typed.floatKeys) if (k < SIZE) table[k]?.apply(view, bp)
+            for (k in typed.boolKeys) if (k < SIZE) table[k]?.apply(view, bp)
+            for (k in typed.stringKeys) if (k < SIZE) table[k]?.apply(view, bp)
+            val typedCount = typed.intKeys.size + typed.floatKeys.size + typed.boolKeys.size + typed.stringKeys.size
+            // Equal counts mean the stores hold the same keys, the common case: one comparison,
+            // no scan. Only a sparse store with extra keys pays the membership checks.
+            if (sparse.size() > typedCount) {
+                for (i in 0 until sparse.size()) {
+                    val k = sparse.keyAt(i)
+                    if (k < SIZE && !hasKey(typed, k)) table[k]?.apply(view, bp)
+                }
+            }
+        } else {
+            for (i in 0 until sparse.size()) {
+                val k = sparse.keyAt(i)
                 if (k < SIZE) table[k]?.apply(view, bp)
             }
         }
-        bp.typedAttrs?.let { t ->
-            for (k in t.intKeys) if (k < SIZE) table[k]?.apply(view, bp)
-            for (k in t.floatKeys) if (k < SIZE) table[k]?.apply(view, bp)
-            for (k in t.boolKeys) if (k < SIZE) table[k]?.apply(view, bp)
-            for (k in t.stringKeys) if (k < SIZE) table[k]?.apply(view, bp)
-        }
-        val sparse = bp.attrs
-        for (i in 0 until sparse.size()) {
-            val k = sparse.keyAt(i)
-            if (k < SIZE) table[k]?.apply(view, bp)
-        }
     }
+
+    private fun hasKey(
+        typed: com.morpho.core.parser.TypedAttributeArray,
+        k: Int,
+    ): Boolean =
+        typed.intKeys.binarySearch(k) >= 0 ||
+            typed.floatKeys.binarySearch(k) >= 0 ||
+            typed.boolKeys.binarySearch(k) >= 0 ||
+            typed.stringKeys.binarySearch(k) >= 0
 }
