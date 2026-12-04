@@ -37,6 +37,9 @@ android {
 }
 
 dependencies {
+    // The annotations live in their own dependency-free module so a third-party view library can
+    // depend on it alone; core re-exports it, so existing consumers see no change.
+    api(project(":morpho-annotations"))
     api(libs.androidx.core.ktx)
     api(libs.androidx.lifecycle.runtime.ktx)
     api(libs.androidx.lifecycle.viewmodel.ktx)
