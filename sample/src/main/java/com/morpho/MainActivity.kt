@@ -39,6 +39,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.morpho.api.Morpho
+import com.morpho.api.MorphoViewState
 import com.morpho.core.inflate.LayoutBinaryCache
 import com.morpho.ui.theme.MorphoTheme
 import java.io.File
@@ -52,12 +53,25 @@ import java.io.File
  */
 private const val FIRST_FRAME_LIMIT_MS = 150L
 
+/** Saved-instance-state key for the restored tree's hierarchy state. */
+private const val TREE_STATE_KEY = "morpho-tree-state"
+
 private val ACCEPTED_EXTENSIONS = setOf("mml", "json", "mrph", "xml")
 
 class MainActivity : ComponentActivity() {
     /** The saved layout, converted to MRPH off the main thread before composition asks for it. */
     @Volatile
     private var warmed: ByteArray? = null
+
+    /** The view host, so the hierarchy state of the restored tree can be saved on recreation. */
+    private var treeHost: LinearLayout? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // The tree is rebuilt from the plan on recreation; what the plan cannot carry is live state
+        // (scroll, typed text, checked states), so that travels here, keyed by the layout's own ids.
+        treeHost?.let { outState.putBundle(TREE_STATE_KEY, MorphoViewState.save(it)) }
+    }
 
     /**
      * The saved layout's plan identity: its name plus a cheap content stamp (size and last
@@ -131,6 +145,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding),
                         onContentReady = release,
                         warmSaved = { warmed },
+                        onHostReady = { treeHost = it },
+                        initialTreeState = savedInstanceState?.getBundle(TREE_STATE_KEY),
                     )
                 }
             }
@@ -143,6 +159,8 @@ fun LayoutDemo(
     modifier: Modifier = Modifier,
     onContentReady: () -> Unit = {},
     warmSaved: () -> ByteArray? = { null },
+    onHostReady: (LinearLayout) -> Unit = {},
+    initialTreeState: Bundle? = null,
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("layout_demo", Context.MODE_PRIVATE) }
@@ -173,6 +191,7 @@ fun LayoutDemo(
     // instead of a frame later. The plan holds the whole tree, so nothing is read or parsed here.
     val warmPlan = remember(planKey) { planKey != null && Morpho.hasCompiled(planKey) }
 
+
     LaunchedEffect(Unit) {
         // Recreation (rotation, theme change) with a warm plan must not touch the file at all.
         if (!warmPlan && saveLayouts && savedFile.exists()) {
@@ -186,6 +205,9 @@ fun LayoutDemo(
     }
 
     val container = remember { LinearLayout(context) }
+
+    // The activity saves this host's hierarchy state on recreation.
+    LaunchedEffect(container) { onHostReady(container) }
 
     LaunchedEffect(layoutBytes, planKey, warmPlan) {
         container.removeAllViews()
@@ -220,7 +242,10 @@ fun LayoutDemo(
                 onContentReady()
             },
             // One frame later, so the new views are measured before the page is shown.
-            onComplete = { container.post { onContentReady() } },
+            onComplete = {
+                MorphoViewState.restore(container, initialTreeState)
+                container.post { onContentReady() }
+            },
         )
     }
 
@@ -288,6 +313,8 @@ fun LayoutDemo(
                     Morpho.inflateSync(container, ByteArray(0), planKey).onFailure {
                         status = "Could not render $pickedName: ${it.message}"
                     }
+                    // Recreated with a warm plan: same ids, so the saved state lands on the new views.
+                    MorphoViewState.restore(container, initialTreeState)
                 }
                 container
             },
