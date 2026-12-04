@@ -68,6 +68,23 @@ import com.morpho.view.adapter.ViewAdapter
             val h = blueprintId.hashCode() and 0x7FFFFFFF
             return if (h == 0) 1 else h
         }
+
+        /** Visibility, focusable and clickable from the blueprint flags; shared by inflate and patch. */
+        @com.morpho.annot.MorphoInternalApi public fun applyStateFlags(
+            view: View,
+            blueprint: ViewBlueprint,
+        ) {
+            val vis =
+                when ((blueprint.flags shr 2) and 0x3) {
+                    1 -> View.INVISIBLE
+                    2 -> View.GONE
+                    else -> View.VISIBLE
+                }
+            // A ViewStub inflates when made visible and throws without a ViewGroup parent; it stays GONE until attached.
+            if (view.visibility != vis && !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)) view.visibility = vis
+            if (view.isFocusable != blueprint.isFocusable()) view.isFocusable = blueprint.isFocusable()
+            if (view.isClickable != blueprint.isClickable()) view.isClickable = blueprint.isClickable()
+        }
     }
 
     private fun inflateInternal(blueprint: ViewBlueprint): View {
@@ -171,22 +188,6 @@ import com.morpho.view.adapter.ViewAdapter
                 com.morpho.core.error.MorphoException.Code.INFLATE_DUPLICATE_ID,
             )
         }
-    }
-
-    private fun applyStateFlags(
-        view: View,
-        blueprint: ViewBlueprint,
-    ) {
-        val vis =
-            when ((blueprint.flags shr 2) and 0x3) {
-                1 -> View.INVISIBLE
-                2 -> View.GONE
-                else -> View.VISIBLE
-            }
-        // A ViewStub inflates when made visible and throws without a ViewGroup parent; it stays GONE until attached.
-        if (view.visibility != vis && !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)) view.visibility = vis
-        if (view.isFocusable != blueprint.isFocusable()) view.isFocusable = blueprint.isFocusable()
-        if (view.isClickable != blueprint.isClickable()) view.isClickable = blueprint.isClickable()
     }
 
     private fun resolveThemeContext(blueprint: ViewBlueprint): Context {

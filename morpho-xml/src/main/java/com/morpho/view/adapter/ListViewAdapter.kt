@@ -6,20 +6,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
-/**
- * View adapter for [android.widget.ListView] that maps server-driven blueprint attributes
- * to native ListView properties.
- *
- * This adapter handles only common view properties (visibility, alpha, background, padding)
- * via [ViewPropertyApplier.applyCommonAttributes]. ListView-specific attributes (divider, choice mode,
- * etc.) can be added as the server-driven UI schema evolves.
- *
- * This adapter is registered in the morpho view factory under the "ListView" type key and is
- * used whenever the server-driven UI tree contains a list container node.
- *
- * @see ViewAdapter
- * @see ViewPropertyApplier
- */
+/** Adapter for ListView: divider height, choice mode, fast scroll, stack from bottom. */
 @com.morpho.annot.MorphoInternalApi public class ListViewAdapter : ViewAdapter<ListView>, TableDrivenAdapter {
     private companion object {
         @Volatile private var table: Array<AttrRow?>? = null
@@ -51,47 +38,23 @@ import com.morpho.core.render.Attr
     }
 
     override fun attrTableIds(): IntArray = AttrTable.idsOf(table())
-    /**
-     * Creates a new [ListView] instance with the given context.
-     *
-     * @param context The Android [Context] used to instantiate the ListView.
-     * @return A new, uninitialized [ListView].
-     */
     override fun createView(context: Context): ListView = ListView(context)
 
-    /**
-     * Applies blueprint attributes to the [ListView].
-     *
-     * Delegates entirely to [ViewPropertyApplier.applyCommonAttributes] to handle shared view
-     * properties (visibility, alpha, background, padding). ListView-specific attributes
-     * can be added here as needed.
-     *
-     * @param view The [ListView] to configure.
-     * @param blueprint The blueprint containing attribute values to apply.
-     */
     override fun applyAttributes(
         view: ListView,
         blueprint: ViewBlueprint,
     ) {
-        /** Apply shared view properties: visibility, alpha, background, padding. */
+        // Shared view properties first.
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         AttrTable.apply(table(), view, blueprint)
     }
 
-    /**
-     * Resets the [ListView] to its default state for safe reuse from a view pool.
-     *
-     * Clears morpho tags (blueprint ID, interaction data, state checksum) and removes all
-     * child views to prevent stale children from previous bindings.
-     *
-     * @param view The [ListView] to reset.
-     */
     override fun reset(view: ListView) {
-        /** Clear morpho tags (blueprint ID, interaction data, state checksum) from the previous binding. */
+        // Clear the previous binding.
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
         MorphoTags.setStateChecksum(view, 0)
-        /** Remove all child views to prevent stale children. */
+        // No stale children.
         view.removeAllViews()
     }
 }

@@ -6,20 +6,7 @@ import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
-/**
- * View adapter for [android.webkit.WebView] that maps server-driven blueprint attributes
- * to native WebView properties.
- *
- * This adapter handles only common view properties (visibility, alpha, background, padding)
- * via [ViewPropertyApplier.applyCommonAttributes]. WebView-specific attributes (URL, JavaScript
- * settings, etc.) can be added as the server-driven UI schema evolves.
- *
- * This adapter is registered in the morpho view factory under the "WebView" type key and is
- * used whenever the server-driven UI tree contains a web content node.
- *
- * @see ViewAdapter
- * @see ViewPropertyApplier
- */
+/** Adapter for WebView: JavaScript, DOM storage, user agent, zoom and html/url loading. */
 @com.morpho.annot.MorphoInternalApi public class WebViewAdapter : ViewAdapter<WebView>, TableDrivenAdapter {
     private companion object {
         @Volatile private var table: Array<AttrRow?>? = null
@@ -70,47 +57,23 @@ import com.morpho.core.render.Attr
     }
 
     override fun attrTableIds(): IntArray = AttrTable.idsOf(table())
-    /**
-     * Creates a new [WebView] instance with the given context.
-     *
-     * @param context The Android [Context] used to instantiate the WebView.
-     * @return A new, uninitialized [WebView].
-     */
     override fun createView(context: Context): WebView = WebView(context)
 
-    /**
-     * Applies blueprint attributes to the [WebView].
-     *
-     * Delegates entirely to [ViewPropertyApplier.applyCommonAttributes] to handle shared view
-     * properties (visibility, alpha, background, padding). WebView-specific attributes
-     * can be added here as needed.
-     *
-     * @param view The [WebView] to configure.
-     * @param blueprint The blueprint containing attribute values to apply.
-     */
     override fun applyAttributes(
         view: WebView,
         blueprint: ViewBlueprint,
     ) {
-        /** Apply shared view properties: visibility, alpha, background, padding. */
+        // Shared view properties first.
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         AttrTable.apply(table(), view, blueprint)
     }
 
-    /**
-     * Resets the [WebView] to its default state for safe reuse from a view pool.
-     *
-     * Clears morpho tags (blueprint ID, interaction data, state checksum) and loads a blank
-     * page to clear any previously loaded web content.
-     *
-     * @param view The [WebView] to reset.
-     */
     override fun reset(view: WebView) {
-        /** Clear morpho tags (blueprint ID, interaction data, state checksum) from the previous binding. */
+        // Clear the previous binding.
         MorphoTags.setBlueprintId(view, null)
         MorphoTags.setInteractionData(view, null)
         MorphoTags.setStateChecksum(view, 0)
-        /** Load a blank page to clear any previously loaded web content. */
+        // Blank page clears loaded content.
         view.loadUrl("about:blank")
     }
 }

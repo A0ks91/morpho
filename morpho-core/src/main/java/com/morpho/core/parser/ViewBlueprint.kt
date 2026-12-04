@@ -69,27 +69,29 @@ public data class ViewBlueprint(
     @Volatile
     public var handlerPlan: Any? = null
 
+    /** Upper bound on [collectKeys] output: every store counted once. */
+    public fun keyCapacity(): Int =
+        (packedAttrs?.size ?: 0) + (typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + attrs.size
+
     /**
-     * Every distinct attribute key this node holds, unsorted. The typed store covers every compiled
-     * key and the packed store a subset of them, so with a typed store only a sparse key written
-     * after the stores were built can add to it; without one, the packed and sparse stores are
-     * unioned. Allocates; for one-time planning, not per-view work.
+     * Writes every distinct attribute key into [out] from [offset], unsorted, and returns how many.
+     * The typed store covers every compiled key and the packed store a subset, so with a typed store
+     * only a sparse key written after the stores were built can add to it; without one, the packed
+     * and sparse stores are unioned. Does not allocate; [out] needs [keyCapacity] room.
      */
-    public fun attrKeys(): IntArray {
+    public fun collectKeys(
+        out: IntArray,
+        offset: Int,
+    ): Int {
         val packed = packedAttrs
         val typed = typedAttrs
-        val out =
-            IntArray(
-                (packed?.size ?: 0) + (typed?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + attrs.size,
-            )
-        var n = 0
+        var n = offset
         if (typed != null) {
             for (k in typed.intKeys) out[n++] = k
             for (k in typed.floatKeys) out[n++] = k
             for (k in typed.boolKeys) out[n++] = k
             for (k in typed.stringKeys) out[n++] = k
-            val typedCount = typed.intKeys.size + typed.floatKeys.size + typed.boolKeys.size + typed.stringKeys.size
-            if (attrs.size > typedCount) {
+            if (attrs.size > n - offset) {
                 for (i in 0 until attrs.size) {
                     val k = attrs.keyAt(i)
                     if (!typed.hasKey(k)) out[n++] = k
@@ -102,7 +104,13 @@ public data class ViewBlueprint(
                 if (packed == null || !packed.hasKey(k)) out[n++] = k
             }
         }
-        return out.copyOf(n)
+        return n - offset
+    }
+
+    /** Every distinct attribute key this node holds, unsorted. Allocates; for one-time planning, not per-view work. */
+    public fun attrKeys(): IntArray {
+        val out = IntArray(keyCapacity())
+        return out.copyOf(collectKeys(out, 0))
     }
 
     public fun isFocusable(): Boolean = (flags and 1) != 0

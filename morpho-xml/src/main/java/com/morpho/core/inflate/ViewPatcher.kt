@@ -74,7 +74,7 @@ import com.morpho.view.adapter.ViewAdapter
             @Suppress("UNCHECKED_CAST")
             val adapter = ViewFactoryRegistry.getAdapter(new.type) as? ViewAdapter<View> ?: return null
             adapter.applyAttributes(view, new)
-            applyFlags(view, new)
+            ViewInflator.applyStateFlags(view, new)
             if (parent != null) {
                 view.layoutParams = inflator.createLayoutParams(parent, new.layoutParams)
             }
@@ -126,21 +126,6 @@ import com.morpho.view.adapter.ViewAdapter
         }
     }
 
-    private fun applyFlags(
-        view: View,
-        bp: ViewBlueprint,
-    ) {
-        val vis =
-            when ((bp.flags shr 2) and 0x3) {
-                1 -> View.INVISIBLE
-                2 -> View.GONE
-                else -> View.VISIBLE
-            }
-        if (view.visibility != vis) view.visibility = vis
-        if (view.isFocusable != bp.isFocusable()) view.isFocusable = bp.isFocusable()
-        if (view.isClickable != bp.isClickable()) view.isClickable = bp.isClickable()
-    }
-
     private fun release(view: View) {
         if (view is ViewGroup) {
             val baseline = MorphoTags.getChildBaseline(view) ?: view.childCount
@@ -164,9 +149,9 @@ import com.morpho.view.adapter.ViewAdapter
         // recursion: the comparison finishes before patchChildren recurses.
         val buf =
             com.morpho.core.pool.ThreadLocalBuffers
-                .intArray(keyCapacity(a) + keyCapacity(b))
-        val na = collectKeys(a, buf, 0)
-        val nb = collectKeys(b, buf, na)
+                .intArray(a.keyCapacity() + b.keyCapacity())
+        val na = a.collectKeys(buf, 0)
+        val nb = b.collectKeys(buf, na)
         insertionSort(buf, 0, na)
         insertionSort(buf, na, na + nb)
         var i = 0
@@ -182,32 +167,6 @@ import com.morpho.view.adapter.ViewAdapter
             i++
             j++
         }
-    }
-
-    private fun keyCapacity(bp: ViewBlueprint): Int {
-        var total = bp.attrs.size
-        bp.typedAttrs?.let { t ->
-            total += t.intKeys.size + t.floatKeys.size + t.stringKeys.size + t.boolKeys.size
-        }
-        bp.packedAttrs?.let { total += it.size }
-        return total
-    }
-
-    private fun collectKeys(
-        bp: ViewBlueprint,
-        buf: IntArray,
-        offset: Int,
-    ): Int {
-        var n = offset
-        for (i in 0 until bp.attrs.size) buf[n++] = bp.attrs.keyAt(i)
-        bp.typedAttrs?.let { t ->
-            t.intKeys.forEach { buf[n++] = it }
-            t.floatKeys.forEach { buf[n++] = it }
-            t.stringKeys.forEach { buf[n++] = it }
-            t.boolKeys.forEach { buf[n++] = it }
-        }
-        bp.packedAttrs?.let { p -> for (i in 0 until p.size) buf[n++] = p.keyAt(i) }
-        return n - offset
     }
 
     private fun insertionSort(
