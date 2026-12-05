@@ -1316,8 +1316,6 @@ public sealed interface NativeSpec {
         val strokeDp: Float = 0f,
         val elevationDp: Float = 0f,
         val gradient: Gradient? = null,
-        /** Background while the view is pressed (a minimal state-list selector). */
-        val pressedBackgroundArgb: Int? = null,
         /** Backgrounds per state: keys "disabled", "pressed", "focused", "selected", "checked" (see [StateSelector]). */
         val stateBackgrounds: Map<String, Int> = emptyMap(),
         /** States the view is in without user input: from the enabled, selected and checked attrs. */
@@ -1400,8 +1398,6 @@ public sealed interface NativeSpec {
         val checkedStrokeArgb: Int? = null,
         /** `cardRippleColor`: colour of the tap ripple on a clickable view. */
         val rippleArgb: Int? = null,
-        /** `cardMaxElevation`: cap on the elevation; 0 means no cap. */
-        val maxElevationDp: Float = 0f,
         /** `checkedIcon` on a checkable card: a drawable drawn at a card corner while the card is checked. Material3 cards ship no default icon. */
         val cardCheckedIcon: String = "",
         /** `checkedIconTint`; while checked, the Material default is the checked entry of m3_card_stroke_color (?attr/colorSecondary). */

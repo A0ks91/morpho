@@ -17,7 +17,6 @@ public object NativeMapper {
     private enum class StyleKey(val attr: String) {
         ALPHA("alpha"),
         BACKGROUND("background"),
-        BACKGROUND_PRESSED("backgroundPressed"),
         BACKGROUND_TINT("backgroundTint"),
         BACKGROUND_TINT_LIST("backgroundTintList"),
         BACKGROUND_TINT_MODE("backgroundTintMode"),
@@ -187,7 +186,6 @@ public object NativeMapper {
                         if (max > 0f && e > max) max else e
                     },
                 gradient = gradient(sv[StyleKey.GRADIENT]),
-                pressedBackgroundArgb = color(sv[StyleKey.BACKGROUND_PRESSED]),
                 stateBackgrounds = stateBackgrounds(a),
                 staticStates =
                     if (!hasStateBackgroundValue(a)) {
@@ -239,7 +237,6 @@ public object NativeMapper {
                 checkedStrokeArgb = color(sv[StyleKey.CARD_CHECKED_STROKE_COLOR]),
                 // MaterialCardView cardForegroundColor is the ripple colour of its foreground drawable: the same slot as cardRippleColor here.
                 rippleArgb = color(sv[StyleKey.CARD_RIPPLE_COLOR] ?: sv[StyleKey.CARD_FOREGROUND_COLOR]),
-                maxElevationDp = dp(sv[StyleKey.CARD_MAX_ELEVATION]),
                 // MaterialCardView checked icon (checkedIcon/Gravity/Size/Margin/Tint): an overlay at a card corner while checked. M3 cards ship no default icon.
                 cardCheckedIcon = if (node.type in CARD_TYPES) drawableName(sv[StyleKey.CHECKED_ICON]) else "",
                 cardCheckedIconTintArgb = if (node.type in CARD_TYPES) color(sv[StyleKey.CHECKED_ICON_TINT]) else null,

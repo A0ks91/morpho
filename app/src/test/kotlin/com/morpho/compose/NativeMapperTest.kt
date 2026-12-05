@@ -635,7 +635,7 @@ class NativeMapperTest {
             {"type":"TextView","attributes":{"text":"b","gradient":"linear(#FF0000,#0000FF,90)"}}]}""") as NativeSpec.Column
         val a = (spec.children[0] as NativeSpec.Styled).style
         assertEquals(12f, a.cornerDp); assertEquals(0xFF000000.toInt(), a.strokeArgb); assertEquals(2f, a.strokeDp)
-        assertEquals(4f, a.elevationDp); assertEquals(0xFFEEEEEE.toInt(), a.pressedBackgroundArgb)
+        assertEquals(4f, a.elevationDp); assertEquals(0xFFEEEEEE.toInt(), a.stateBackgrounds["pressed"])
         val g = (spec.children[1] as NativeSpec.Styled).style.gradient!!
         assertEquals(listOf(0xFFFF0000.toInt(), 0xFF0000FF.toInt()), g.colors); assertEquals(90f, g.angle)
     }
