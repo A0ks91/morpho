@@ -16,7 +16,19 @@ public class ModuleSpec
     )
 
 /** How one module ended up in an [ModuleManager.apply] call. */
-public enum class ModuleOutcome { LOADED, UNCHANGED, SKIPPED_OLDER_VERSION, SKIPPED_MISSING_DEPENDENCY, FAILED }
+public enum class ModuleOutcome {
+    LOADED,
+    UNCHANGED,
+    SKIPPED_OLDER_VERSION,
+    SKIPPED_MISSING_DEPENDENCY,
+
+    /**
+     * The module was built for another base build than this one, so it was never downloaded. Only
+     * MorphoUpdate's manifest path produces this: [ModuleManager.apply] itself never sees the module.
+     */
+    BASE_MISMATCH,
+    FAILED,
+}
 
 /** Result for one module, with the time the load took (0 when nothing was loaded). */
 public class ModuleResult(

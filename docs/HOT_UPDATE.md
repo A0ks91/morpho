@@ -64,7 +64,8 @@ MorphoUpdate.checkAsync(context) { report ->
       "entryClass": "com.example.pricing.PricingModule",
       "sha256": "<64 hex of the file bytes>",
       "url": "https://updates.example.com/pricing-3.jar",
-      "signature": "<base64>"
+      "signature": "<base64>",
+      "baseId": "com.example.app:142:2.4.0"
     },
     {
       "name": "greeter",
@@ -83,6 +84,7 @@ MorphoUpdate.checkAsync(context) { report ->
 - `minAppVersion`/`maxAppVersion` (optional, app `versionCode`) gate which app builds a manifest targets (`APP_VERSION_NOT_TARGETED`).
 - `rollout` (optional, 0-100) is a stable percentage: each device hashes its persisted install id with the manifest version into a bucket, so the same device stays in (or out) as you raise the percentage, and no device sees partial dice rolls (`NOT_IN_ROLLOUT`).
 - Each module names `url` (full file), `patchUrl` (one ByteDelta patch against the stored copy of the running version) or `patches` (base-versioned hops, see "Patch chains"; `url` may sit beside them as the fallback). `sha256` is always the hash of the bytes that get loaded: the file for `url`, the patched result for `patchUrl`/`patches`.
+- `baseId` (optional) is the app build the module was compiled against, recorded from `MorphoUpdate.baseId(context)` at build time: package name, version code and version name. A module whose `baseId` is not this build's is skipped before anything is downloaded, because a module compiled against another base build may call classes or resources this one does not have. The module is reported per module, and when every module in a manifest is skipped this way the run ends `Status.BASE_MISMATCH`. Bump the version code or name whenever the classes a module compiles against change, or leave `baseId` out and accept that the module is offered to every build.
 
 ## View patches (change or remove existing views)
 

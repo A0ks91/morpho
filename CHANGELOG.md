@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- `MorphoUpdate.baseId(context)`: this build's identity, package name, version code and version name. A manifest module entry may carry the same string in `"baseId"`, and a module built for another base build is now skipped before anything is downloaded (per-module report, and `Status.BASE_MISMATCH` when every module is skipped that way). A module compiled against another base build can call classes or resources this build does not have.
+
 ### Changed
 - Attribute ids are never invented at runtime any more. `Attr.registerCustomAttr` and `CustomAttributes.registerCustomAttr` are gone, and so is the allocator behind them: a custom attribute takes the id the build assigned from the committed catalog. Two public surfaces take a name from the app and now require it to be declared: the `intAttr`/`floatAttr`/`stringAttr`/`boolAttr` of a `CustomViews` spec, which fails with `UNKNOWN_ATTRIBUTE` naming the attribute, the surface and the declaration to add. A layout attribute no catalog knows builds the node without it and is reported through `AttributeDiagnostics`, with a strict mode that turns the report into a failure. Binding paths and the view model's named values are app state, not attributes, and keep their own table inside the binding package. Five names the library uses itself (`minValue`, `maxValue`, `selected`, `isLoading`, `error`) are now real attribute constants.
 

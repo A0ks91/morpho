@@ -99,6 +99,13 @@ public object MorphoUpdate {
         MODULE_FAILED,
 
         /**
+         * Every module in the manifest declares a [ModuleEntry.baseId] that is not this build's
+         * ([baseId]), so nothing was downloaded. A module built against another base cannot be
+         * trusted to match the classes and resources around it.
+         */
+        BASE_MISMATCH,
+
+        /**
          * The server ordered a retraction: the named modules (or every installed one) went back to
          * their previous versions. This is the kill switch for a bad release.
          */
@@ -206,6 +213,13 @@ public object MorphoUpdate {
          * is downloaded and applied; [url] is the fallback when no hop matches (or the patch fails).
          */
         public val patches: List<PatchHop> = emptyList(),
+        /**
+         * The base build this module was made for, as the server recorded [baseId] at build time.
+         * When it is set and does not match this build, the module is skipped before anything is
+         * downloaded: a module compiled against another base build may call classes or resources
+         * this one does not have.
+         */
+        public val baseId: String? = null,
     )
 
     /**
@@ -588,16 +602,36 @@ public object MorphoUpdate {
             return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "layout patch ${tamperedPatch.layout}: ops do not match their sha256")
         }
 
+        // A module built for another base build is skipped before anything is fetched: it was
+        // compiled against classes and resources this build may not have.
+        val currentBaseId = baseId(app)
+        val eligible = manifest.modules.filter { it.baseId == null || it.baseId == currentBaseId }
+        if (eligible.isEmpty() && manifest.modules.isNotEmpty()) {
+            return UpdateReport(
+                Status.BASE_MISMATCH,
+                manifest.version,
+                emptyList(),
+                0,
+                "every module is built for another base build; this build is $currentBaseId",
+            )
+        }
+
         // Phase 1: download every module file, at most maxConcurrentDownloads at a time. Phase 2 then
         // applies them one by one in manifest order, so network waits overlap while class loading
         // stays exactly as deterministic as the old sequential loop.
-        val downloaded = downloadAll(app, cfg, manifest.modules, installedVersions)
+        val downloaded = downloadAll(app, cfg, eligible, installedVersions)
+        val byName = HashMap<String, ModuleDownload>(eligible.size)
+        for ((i, m) in eligible.withIndex()) byName[m.name] = downloaded[i]
         val reports = ArrayList<ModuleReport>(manifest.modules.size)
         var totalBytes = 0L
         var failed = false
         var loadedAny = false
         for ((i, m) in manifest.modules.withIndex()) {
-            val d = downloaded[i]
+            val d = byName[m.name]
+            if (d == null) {
+                reports += ModuleReport(m.name, ModuleOutcome.BASE_MISMATCH, 0, 0, "built for base ${m.baseId}, this build is $currentBaseId")
+                continue
+            }
             val bytes = d.bytes
             if (bytes == null) {
                 failed = true
@@ -1039,6 +1073,7 @@ public object MorphoUpdate {
                     patchUrl = patchUrl,
                     signature = m.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) },
                     patches = hops,
+                    baseId = m.optString("baseId").ifEmpty { null },
                 )
         }
         return Manifest(
@@ -1228,6 +1263,17 @@ public object MorphoUpdate {
         val info = app.packageManager.getPackageInfo(app.packageName, 0)
         return if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
     }
+
+    private fun appVersionName(app: Context): String = app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: ""
+
+    /**
+     * The identity of this build: package name, version code and version name. A manifest module
+     * entry carries the same string in `"baseId"`, recorded from this function when the module was
+     * built, and a module whose base id is not this one is skipped before it is downloaded. Two
+     * builds with the same version code and name share a base id, so bump one of them when the
+     * classes a module compiles against change.
+     */
+    public fun baseId(app: Context): String = "${app.packageName}:${appVersionCode(app)}:${appVersionName(app)}"
 
     /** ConnectivityManager's word on whether the active network is metered; no network counts as not metered (the check then fails the usual way). */
     private fun isMetered(app: Context): Boolean {

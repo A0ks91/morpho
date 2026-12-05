@@ -76,6 +76,50 @@ class MorphoUpdateTest {
         assertEquals(1, MorphoUpdate.installed(ctx).single().version)
     }
 
+    private fun manifestWithBase(baseId: String?): Pair<String, ByteArray> {
+        val body = "payload"
+        val base = baseId?.let { ", \"baseId\": \"$it\"" } ?: ""
+        val json = """{"version": 4, "channel": "stable", "modules": [{"name": "a", "version": 1, "entryClass": "$en", "sha256": "${sha(body)}", "url": "test://base"$base}]}"""
+        return json to body.toByteArray()
+    }
+
+    @Test fun aModuleBuiltForAnotherBaseIsSkippedBeforeAnythingIsDownloaded() {
+        val (json, body) = manifestWithBase("other.app:7:1.0")
+        val requested = mutableListOf<String>()
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                fetch = { url, _, _ ->
+                    requested += url
+                    if (url == "endpoint") json.toByteArray() else body
+                },
+            ),
+        )
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.BASE_MISMATCH, r.status)
+        assertEquals("only the manifest was fetched", listOf("endpoint"), requested)
+        assertTrue(r.modules.isEmpty())
+        assertTrue(MorphoUpdate.installed(ctx).isEmpty())
+    }
+
+    @Test fun aModuleBuiltForThisBaseApplies() {
+        val (json, body) = manifestWithBase(MorphoUpdate.baseId(ctx))
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                fetch = { url, _, _ -> if (url == "endpoint") json.toByteArray() else body },
+            ),
+        )
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+    }
+
     @Test fun aModuleNameCannotShapeThePathItIsWrittenTo() {
         val body = "payload"
         val json = """{"version": 3, "channel": "stable", "modules": [{"name": "../../escape", "version": 1, "entryClass": "$en", "sha256": "${sha(body)}", "url": "test://escape"}]}"""
