@@ -26,22 +26,7 @@ class FormatBenchmark {
     private val rounds = 41
     private val inner = 20
 
-    private fun json(n: LayoutNode): String {
-        val sb = StringBuilder("{\"version\":1,\"root\":")
-        fun v(x: Any): String = if (x is String) "\"" + x.replace("\"", "\\\"") + "\"" else x.toString()
-        fun map(m: Map<String, Any>) = m.entries.joinToString(",", "{", "}") { "\"${it.key}\":${v(it.value)}" }
-        fun node(n: LayoutNode) {
-            sb.append("{\"type\":\"${n.type}\"")
-            n.id?.let { sb.append(",\"id\":\"$it\"") }
-            n.attributes?.let { sb.append(",\"attributes\":").append(map(it)) }
-            n.layoutParams?.let { sb.append(",\"layoutParams\":").append(map(it)) }
-            n.bindings?.let { sb.append(",\"bindings\":").append(map(it)) }
-            n.children?.let { ch -> sb.append(",\"children\":["); ch.forEachIndexed { i, c -> if (i > 0) sb.append(','); node(c) }; sb.append(']') }
-            sb.append('}')
-        }
-        node(n); sb.append('}')
-        return sb.toString()
-    }
+    private fun json(n: LayoutNode): String = jsonOf(n)
 
     private fun xml(n: LayoutNode): String {
         val sb = StringBuilder("<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:layout_width=\"match_parent\" android:layout_height=\"match_parent\">")
