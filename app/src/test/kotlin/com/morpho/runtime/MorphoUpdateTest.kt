@@ -108,6 +108,49 @@ class MorphoUpdateTest {
         }
     }
 
+    private fun configureForStaging() {
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                loaderFactory = ModuleClassLoaderFactory { _, _, parent -> parent },
+                fetch = { url, _, _ -> throw java.io.IOException("no $url") },
+            ),
+        )
+    }
+
+    @Test fun aStagedModuleDoesNotLoadUntilActivation() {
+        configureForStaging()
+        val record = MorphoUpdate.stage(ctx, "a", "a1".toByteArray(), 1, en, sha("a1"))
+        assertTrue(record.prepared)
+        assertEquals(1, MorphoUpdate.staged(ctx).size)
+        assertTrue("nothing is registered at stage time", MorphoModules.loadedNames().isEmpty())
+        assertTrue(MorphoUpdate.installed(ctx).isEmpty())
+        val reports = MorphoUpdate.activateStaged(ctx)
+        assertEquals(ModuleOutcome.LOADED, reports.single().outcome)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertTrue("activation clears the staged list", MorphoUpdate.staged(ctx).isEmpty())
+        assertEquals(1, MorphoUpdate.installed(ctx).single().version)
+    }
+
+    @Test fun aStagedModuleWhoseBytesDoNotMatchItsHashIsRefused() {
+        configureForStaging()
+        try {
+            MorphoUpdate.stage(ctx, "a", "a1".toByteArray(), 1, en, sha("something else"))
+            org.junit.Assert.fail("a module whose bytes do not match its hash must not stage")
+        } catch (e: com.morpho.core.error.MorphoUpdateException) {
+            assertTrue(e.message.orEmpty(), e.message.orEmpty().contains("hash"))
+        }
+        assertTrue(MorphoUpdate.staged(ctx).isEmpty())
+    }
+
+    @Test fun activatingWithNothingStagedDoesNothing() {
+        configureForStaging()
+        assertTrue(MorphoUpdate.activateStaged(ctx).isEmpty())
+    }
+
     @Test fun aModuleBuiltForAnotherBaseIsSkippedBeforeAnythingIsDownloaded() {
         val (json, body) = manifestWithBase("other.app:7:1.0")
         val requested = mutableListOf<String>()

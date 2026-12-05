@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `MorphoUpdate.stage(...)`, `activateStaged(context)` and `staged(context)`: a module can be downloaded and prepared without becoming active. `stage` verifies the hash (and signature), writes the file into the staging folder named by its hash, opens it, loads the entry class and the hot classes, and writes the staged record last. `activateStaged` then loads what is staged through the normal module path in one state write, so activation is a read plus a register rather than loader work on the main thread. Both hold a file lock on the update directory.
 - `MorphoUpdate.recordCrashes(context)` and `crashRecord(context)`: an uncaught-exception handler that chains to the one already installed and records the crash's cause (class, message, thread, first stack frames) with the modules that were active and the manifest version, so the next launch can report what went wrong rather than only which modules were loaded. `confirmHealthy` clears the record.
 - `MorphoUpdate.baseId(context)`: this build's identity, package name, version code and version name. A manifest module entry may carry the same string in `"baseId"`, and a module built for another base build is now skipped before anything is downloaded (per-module report, and `Status.BASE_MISMATCH` when every module is skipped that way). A module compiled against another base build can call classes or resources this build does not have.
 

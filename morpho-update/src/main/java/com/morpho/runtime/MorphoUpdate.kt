@@ -183,6 +183,12 @@ public object MorphoUpdate {
              * Set it for a custom policy, for example treating roaming as metered.
              */
             public val meteredCheck: ((context: Context) -> Boolean)? = null,
+            /**
+             * Creates the class loader [stage] uses to prepare a staged module. Defaults to the
+             * DexClassLoader factory the module manager uses, so preparation opens the module the
+             * same way activation will.
+             */
+            public val loaderFactory: ModuleClassLoaderFactory = MorphoModules.dexClassLoaderFactory,
         )
 
     /** What a [Config.manifestFetch] answers: the body, or null for "not modified", plus the ETag seen. */
@@ -544,6 +550,159 @@ public object MorphoUpdate {
             save(app, st)
         }
     }
+
+    /**
+     * A module that is downloaded and prepared but not active. See [stage] and [activateStaged].
+     */
+    public class StagedRecord(
+        public val name: String,
+        public val version: Int,
+        public val entryClass: String,
+        public val sha256: String,
+        /** True when the entry class (and every hot class) already loaded from this file at stage time. */
+        public val prepared: Boolean,
+        public val stagedAtMillis: Long,
+    )
+
+    /**
+     * Stages a module: verifies it, writes it to the staging folder, opens it and loads its entry
+     * class (plus [hotClasses]) so verification and linking happen here rather than at activation,
+     * and writes the staged record last. Nothing is registered and no code runs: the module becomes
+     * active only in [activateStaged].
+     *
+     * This is the call to make on a background thread when a download completes. The work that must
+     * not happen on the main thread at startup (opening the file, creating the loader, resolving and
+     * linking the entry class) happens here instead.
+     */
+    public fun stage(
+        context: Context,
+        name: String,
+        bytes: ByteArray,
+        version: Int,
+        entryClass: String,
+        sha256: String,
+        hotClasses: List<String> = emptyList(),
+    ): StagedRecord {
+        val cfg = config ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.CONFIG, "MorphoUpdate.configure() was not called")
+        val app = context.applicationContext
+        if (!name.matches(MorphoModules.MODULE_NAME)) {
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module has an unsafe name", null, com.morpho.core.error.ErrorContext(source = "stage", module = name, attribute = "name", expected = "[A-Za-z0-9_.-]+", actual = name))
+        }
+        if (!entryClassAllowed(app, cfg, entryClass)) {
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_POLICY, "module $name: entry class $entryClass is outside the allowed packages")
+        }
+        val sha = sha256.trim().lowercase()
+        val actual = com.morpho.core.util.Hashes.sha256Hex(bytes)
+        if (actual != sha) {
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "module $name: the bytes hash to $actual, not $sha")
+        }
+        val dir = stagingDir(app)
+        dir.mkdirs()
+        // The file is named by its hash, never by the module name, so a name cannot shape a path.
+        val file = File(dir, "$sha.jar")
+        val tmp = File(dir, "$sha.tmp")
+        tmp.writeBytes(bytes)
+        if (!tmp.renameTo(file)) {
+            tmp.delete()
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_STATE, "could not write the staged module $name")
+        }
+        // Prepare: open the file, resolve and link the entry class and the hot classes. A module that
+        // cannot do this is refused here, while nothing is active, instead of at activation.
+        try {
+            val loader = cfg.loaderFactory.create(file, File(app.codeCacheDir, "morpho-modules"), app.classLoader)
+            Class.forName(entryClass, true, loader)
+            for (h in hotClasses) Class.forName(h, false, loader)
+        } catch (e: Throwable) {
+            file.delete()
+            throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_STATE, "staged module $name failed to prepare: ${e.message ?: e.javaClass.simpleName}", e)
+        }
+        // The staged record is the last thing written: a record never exists without its file.
+        return synchronized(stateLock) {
+            val st = state(app)
+            val record = StagedRecord(name, version, entryClass, sha, true, System.currentTimeMillis())
+            st.staged[name] = record
+            save(app, st)
+            record
+        }
+    }
+
+    /** Every module that is staged and not active yet, in the order it was staged. */
+    public fun staged(context: Context): List<StagedRecord> = synchronized(stateLock) { state(context.applicationContext).staged.values.toList() }
+
+    /**
+     * Activates every staged module: reads each staged file, checks its hash again, loads it through
+     * the same path a downloaded module takes, and records the result in one state write made last.
+     * Nothing here compiles code or touches the network, so it is cheap enough for
+     * Application.onCreate: a read, a load and a register.
+     *
+     * Call it once per process, before the first inflate, so no screen is ever built from the old
+     * generation and swapped afterwards. A module that fails keeps its previous version; a staged
+     * file that no longer matches its hash is deleted instead of loaded.
+     */
+    public fun activateStaged(context: Context): List<ModuleReport> {
+        val cfg = config ?: throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.CONFIG, "MorphoUpdate.configure() was not called")
+        val app = context.applicationContext
+        val records = staged(app)
+        if (records.isEmpty()) return emptyList()
+        val reports = ArrayList<ModuleReport>(records.size)
+        return withGuard(app) {
+            val promoted = LinkedHashMap<String, StagedRecord>()
+            for (r in records) {
+                val file = File(stagingDir(app), "${r.sha256}.jar")
+                if (!file.isFile) {
+                    reports += ModuleReport(r.name, ModuleOutcome.FAILED, 0, 0, "staged file is gone")
+                    continue
+                }
+                val bytes = file.readBytes()
+                if (com.morpho.core.util.Hashes.sha256Hex(bytes) != r.sha256) {
+                    file.delete()
+                    reports += ModuleReport(r.name, ModuleOutcome.FAILED, 0, 0, "staged file no longer matches its sha256, dropped")
+                    continue
+                }
+                val entry = ModuleEntry(r.name, r.version, r.entryClass, r.sha256, null, null, null)
+                val result = applyFull(app, cfg, entry, bytes)
+                reports += ModuleReport(r.name, result.outcome, bytes.size.toLong(), result.millis, result.error?.message ?: result.error?.javaClass?.simpleName)
+                if (result.outcome == ModuleOutcome.LOADED || result.outcome == ModuleOutcome.UNCHANGED) promoted[r.name] = r
+            }
+            // One write, last: what loaded becomes current, and the staged list loses exactly those.
+            synchronized(stateLock) {
+                val st = state(app)
+                for ((n, r) in promoted) {
+                    val prev = st.modules[n]
+                    st.modules[n] =
+                        ModuleRecord(r.version, r.sha256, r.entryClass, prev?.version, prev?.sha256, prev?.entryClass, null, null)
+                    st.unconfirmedModules += n
+                    File(stagingDir(app), "${r.sha256}.jar").delete()
+                }
+                st.staged.keys.removeAll(promoted.keys)
+                save(app, st)
+            }
+            reports
+        }
+    }
+
+    /**
+     * Holds the update lock for the duration of [block], so activation and cleanup cannot delete a
+     * version another process or thread is using. The lock is a file lock, so it holds across
+     * processes; a second caller waits for the first to finish rather than racing it.
+     */
+    private fun <T> withGuard(
+        app: Context,
+        block: () -> T,
+    ): T {
+        val dir = stateFile(app).parentFile ?: app.filesDir
+        dir.mkdirs()
+        java.io.RandomAccessFile(File(dir, "guard.lock"), "rw").use { raf ->
+            val lock = raf.channel.lock()
+            try {
+                return block()
+            } finally {
+                lock.release()
+            }
+        }
+    }
+
+    private fun stagingDir(app: Context): File = File(app.filesDir, "morpho-update/staged")
 
     /**
      * Crash-loop protection, launch side. Call once per process start (after [configure], typically in
@@ -1384,6 +1543,8 @@ public object MorphoUpdate {
         val metrics: MutableMap<String, ModuleMetrics> = mutableMapOf(),
         /** The last crash seen while an update was active; see [recordCrashes]/[crashRecord]. */
         var crash: CrashRecord? = null,
+        /** Modules that are staged and not active yet; see [stage]/[activateStaged]. */
+        val staged: MutableMap<String, StagedRecord> = linkedMapOf(),
     )
 
     private var cachedState: State? = null
@@ -1434,6 +1595,22 @@ public object MorphoUpdate {
                                 c.optLong("at", 0),
                             )
                         },
+                        (o.optJSONObject("staged") ?: JSONObject()).let { sj ->
+                            val out = LinkedHashMap<String, StagedRecord>()
+                            for (k in sj.keys()) {
+                                val q = sj.getJSONObject(k)
+                                out[k] =
+                                    StagedRecord(
+                                        q.getString("name"),
+                                        q.getInt("version"),
+                                        q.getString("entryClass"),
+                                        q.getString("sha256"),
+                                        q.optBoolean("prepared", false),
+                                        q.optLong("at", 0),
+                                    )
+                            }
+                            out
+                        },
                     )
                 } catch (e: Exception) {
                     android.util.Log.w("MorphoUpdate", "update state was unreadable; starting fresh", e)
@@ -1477,6 +1654,22 @@ public object MorphoUpdate {
                     st.manifestBody?.let { put("manifestBody", it) }
                     if (st.unconfirmedModules.isNotEmpty()) put("unconfirmed", JSONArray(st.unconfirmedModules.toList()))
                     if (st.unconfirmedLaunches > 0) put("unconfirmedLaunches", st.unconfirmedLaunches)
+                    if (st.staged.isNotEmpty()) {
+                        val sj = JSONObject()
+                        for ((k, r) in st.staged) {
+                            sj.put(
+                                k,
+                                JSONObject()
+                                    .put("name", r.name)
+                                    .put("version", r.version)
+                                    .put("entryClass", r.entryClass)
+                                    .put("sha256", r.sha256)
+                                    .put("prepared", r.prepared)
+                                    .put("at", r.stagedAtMillis),
+                            )
+                        }
+                        put("staged", sj)
+                    }
                     st.crash?.let { c ->
                         put(
                             "crash",

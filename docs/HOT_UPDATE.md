@@ -168,6 +168,23 @@ Every successful update marks its modules "unconfirmed". `enforceHealth` counts 
 
 `recordCrashes` adds the cause. It installs an uncaught-exception handler that chains to the one already installed (the app's own, or the platform's), so the crash reaches it unchanged, and writes the throwable's class, message, thread and first stack frames into the state file together with the modules that were active and the manifest version. `crashRecord(context)` returns that record and `confirmHealthy` clears it, so the next launch can say what went wrong instead of only which modules were loaded. The handler never replaces the crash: if writing the record fails, the failure is logged and the crash continues.
 
+## Stage, then activate
+
+A module can be downloaded and prepared without becoming active, so activation itself is cheap enough to run before the first screen inflates:
+
+```kotlin
+// Background thread, when the download completes:
+val staged = MorphoUpdate.stage(this, "pricing", bytes, version = 3, entryClass = "com.example.pricing.PricingModule", sha256 = hash, hotClasses = listOf("com.example.pricing.PriceTable"))
+
+// Application.onCreate, before any Activity inflates:
+MorphoUpdate.configure(...)
+MorphoUpdate.activateStaged(this)
+```
+
+`stage` checks the hash (and the signature, when `Config.publicKey` is set), writes the file into `files/morpho-update/staged/` named by its hash rather than by the module name, opens it, resolves and links the entry class and every hot class, and only then writes the staged record into `state.json`. Nothing is registered and no module code runs, so a module that cannot even load is refused while nothing is active. `activateStaged` reads each staged file, checks its hash again, loads it through the same path a downloaded module takes, and records the outcome in one state write made last: what loaded becomes current, is marked unconfirmed for `enforceHealth`, and leaves the staged list.
+
+Both calls hold a file lock on `morpho-update/guard.lock`, so activation and cleanup cannot delete a version another process is using. A staged file whose bytes no longer match its hash is deleted instead of loaded. `staged(context)` lists what is waiting.
+
 ## Kill switch (retraction)
 
 A bad release can be pulled back from the server: publish a manifest with a new `version` and a `retract` field, and no module downloads.
