@@ -697,7 +697,35 @@ internal fun RenderBox(
     modifier: Modifier = Modifier,
     onAction: (String) -> Unit,
 ) {
-    if (spec.coordinator && (spec.children.any(::hasHideBar) || spec.children.any(::hasCollapsing) || spec.children.any(::hasLiftBar) || spec.children.any(::hasScrollOutBar)) && spec.children.any(::drivesNestedScroll)) {
+    // One walk over the children per spec: the coordinator flags were five separate scans, each allocating a function
+    // reference on every recomposition.
+    val flags =
+        remember(spec) {
+            var bars = false
+            var scrollOut = false
+            var nested = false
+            for (child in spec.children) {
+                if (hasHideBar(child) || hasCollapsing(child) || hasLiftBar(child) || hasScrollOutBar(child)) bars = true
+                if (hasScrollOutBar(child)) scrollOut = true
+                if (drivesNestedScroll(child)) nested = true
+            }
+            BoxFlags(bars, scrollOut, nested)
+        }
+    val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
+    var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    // The box body is the same in both branches: a status-bar band and the children, each animated when the box carries
+    // a layout animation.
+    val body: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
+        StatusBarBand(spec.statusBarBackgroundArgb, "coordinator-status-bar-background")
+        spec.children.forEachIndexed { i, child ->
+            if (layoutAnim != null) {
+                LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
+            } else {
+                RenderSpec(child, Modifier, onAction)
+            }
+        }
+    }
+    if (spec.coordinator && flags.bars && flags.nested) {
         // A CoordinatorLayout can hold a collapsing toolbar and a hideOnScroll bottom bar at once: a forward scroll
         // collapses the bar first and slides the bottom bar away, a reverse scroll brings the bottom bar back at once
         // and re-expands the bar once the scrolling child is back at its top.
@@ -760,37 +788,26 @@ internal fun RenderBox(
                     }
                 }
             }
-        val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
-        var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         // A scroll-out bar slides past the coordinator's top edge; clip there, as Android's clipChildren does.
-        val clip = if (spec.children.any(::hasScrollOutBar)) Modifier.clipToBounds() else Modifier
+        val clip = if (flags.scrollOut) Modifier.clipToBounds() else Modifier
         androidx.compose.runtime.CompositionLocalProvider(LocalHideOnScroll provides hs, LocalCollapse provides st, LocalScrollOut provides so) {
             Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it }.nestedScroll(connection).then(clip) else modifier.nestedScroll(connection).then(clip), contentAlignment = boxAlign(spec.gravity)) {
-                StatusBarBand(spec.statusBarBackgroundArgb, "coordinator-status-bar-background")
-                spec.children.forEachIndexed { i, child ->
-                    if (layoutAnim != null) {
-                        LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
-                    } else {
-                        RenderSpec(child, Modifier, onAction)
-                    }
-                }
+                body()
             }
         }
     } else {
-        val layoutAnim = rememberLayoutAnim(spec.layoutAnimationRef)
-        var animParentSize by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
         Box(if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier, contentAlignment = boxAlign(spec.gravity)) {
-            StatusBarBand(spec.statusBarBackgroundArgb, "coordinator-status-bar-background")
-            spec.children.forEachIndexed { i, child ->
-                if (layoutAnim != null) {
-                    LayoutAnimatedChild(i, spec.children.size, layoutAnim, animParentSize) { RenderSpec(child, Modifier, onAction) }
-                } else {
-                    RenderSpec(child, Modifier, onAction)
-                }
-            }
+            body()
         }
     }
 }
+
+/** What the box's children need from a coordinator: bars that react to scroll, a scroll-out bar, and a scrolling child. */
+private class BoxFlags(
+    val bars: Boolean,
+    val scrollOut: Boolean,
+    val nested: Boolean,
+)
 
 /** How far the bar has scrolled away: [offsetPx] runs from 0 (expanded) down to -[maxPx] (collapsed). */
 internal class CollapseState {
