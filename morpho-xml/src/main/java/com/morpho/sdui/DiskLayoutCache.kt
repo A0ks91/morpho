@@ -50,6 +50,9 @@ public class DiskLayoutCache(
         private const val MAGIC = 0x4D525043 // "MRPC"
         private const val FORMAT = 2
 
+        /** Largest body or binary blob one entry may declare. */
+        private const val MAX_ENTRY_BYTES = 64 * 1024 * 1024
+
         public fun encode(
             out: DataOutputStream,
             v: SduiEngine.CachedLayout,
@@ -84,12 +87,16 @@ public class DiskLayoutCache(
             return SduiEngine.CachedLayout(String(body, Charsets.UTF_8), version, etag, lm, at, bin)
         }
 
-        /** A corrupt length must not allocate beyond what the entry actually holds (full review F12). */
+        /**
+         * A corrupt length must not allocate blindly (full review F12). The bound is a constant rather than
+         * available(), which reports only the buffer on a buffered stream, so a large but valid entry could be called
+         * corrupt; a short file now fails in readFully instead.
+         */
         private fun boundedSize(
             inp: DataInputStream,
             n: Int,
         ): Int {
-            if (!(n >= 0 && n <= inp.available())) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.CACHE, "corrupt length $n")
+            if (n < 0 || n > MAX_ENTRY_BYTES) throw com.morpho.core.error.MorphoException(com.morpho.core.error.MorphoException.Code.CACHE, "corrupt length $n")
             return n
         }
 

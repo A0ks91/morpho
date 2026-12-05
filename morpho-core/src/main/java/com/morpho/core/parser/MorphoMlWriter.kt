@@ -1,10 +1,9 @@
 package com.morpho.core.parser
 
 /**
- * Writes a [LayoutNode] as MorphoML text. The output parses back to an equal
- * tree (round trip). Limits: action options other than action and target
- * (debounce, validator...) and focus-order accessibility fields have no
- * MorphoML syntax yet and are not written.
+ * Writes a [LayoutNode] as MorphoML text. The output parses back to an equal tree (round trip), including the
+ * event options (debounceMs, preventDoubleTap, doubleTapWindowMs, validator) and the focus-order accessibility
+ * fields.
  *
  * With [typed] (the default) every value states where it goes and what type it
  * is, three characters in front of it: `a` attribute, `p` layout param,
@@ -73,12 +72,24 @@ public object MorphoMlWriter {
         n.interaction?.entries?.sortedBy { it.key }?.forEach { (k, b) ->
             argKey(sb, wrote, k)
             wrote = true
-            text(sb, if (b.target != null) "${b.action}:${b.target}" else b.action, 'e', typed)
+            val value =
+                buildString {
+                    append(b.action)
+                    b.target?.let { append(':').append(it) }
+                    b.debounceMs?.let { append(";debounceMs=").append(it) }
+                    b.preventDoubleTap?.let { append(";preventDoubleTap=").append(it) }
+                    b.doubleTapWindowMs?.let { append(";doubleTapWindowMs=").append(it) }
+                    b.validator?.let { append(";validator=").append(it) }
+                }
+            text(sb, value, 'e', typed)
         }
-        n.accessibility?.contentDescription?.let {
-            argKey(sb, wrote, "contentDescription")
-            wrote = true
-            text(sb, it, 'd', typed)
+        n.accessibility?.let { a ->
+            for ((name, value) in listOf("contentDescription" to a.contentDescription, "nextFocusDown" to a.nextFocusDown, "nextFocusUp" to a.nextFocusUp, "nextFocusLeft" to a.nextFocusLeft, "nextFocusRight" to a.nextFocusRight, "nextFocusForward" to a.nextFocusForward)) {
+                if (value == null) continue
+                argKey(sb, wrote, name)
+                wrote = true
+                text(sb, value, 'd', typed)
+            }
         }
         if (wrote) sb.append(')')
         val kids = n.children

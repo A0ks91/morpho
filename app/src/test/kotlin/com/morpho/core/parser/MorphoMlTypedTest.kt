@@ -140,4 +140,38 @@ class MorphoMlTypedTest {
         } catch (e: MorphoMlException) {
             e
         }
+
+    @Test fun eventOptionsAndFocusOrderRoundTrip() {
+        // Both used to have no MorphoML syntax, so writing a layout silently dropped them.
+        val node =
+            LayoutNode(
+                type = "Button",
+                attributes = mapOf("text" to "Go"),
+                interaction =
+                    mapOf(
+                        "onClick" to
+                            ActionBinding(
+                                action = "navigate",
+                                target = "detail",
+                                debounceMs = 250,
+                                preventDoubleTap = true,
+                                doubleTapWindowMs = 300,
+                                validator = "com.example.Valid",
+                            ),
+                    ),
+                accessibility =
+                    AccessibilityMetadata(
+                        contentDescription = "Open detail",
+                        nextFocusDown = "field2",
+                        nextFocusUp = "field0",
+                        nextFocusLeft = "left",
+                        nextFocusRight = "right",
+                        nextFocusForward = "next",
+                    ),
+            )
+        for (typed in listOf(true, false)) {
+            val text = MorphoMlWriter.write(node, pretty = false, typed = typed)
+            assertEquals("typed=$typed: $text", node, parser.parse(text))
+        }
+    }
 }

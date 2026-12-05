@@ -430,7 +430,12 @@ public class MorphoMlParser : LayoutParser {
         var layoutParams: HashMap<String, Any>? = null
         var bindings: HashMap<String, String>? = null
         var interaction: HashMap<String, ActionBinding>? = null
-        var accessibilityDescription: String? = null
+        var desc: String? = null
+        var focusDown: String? = null
+        var focusUp: String? = null
+        var focusLeft: String? = null
+        var focusRight: String? = null
+        var focusForward: String? = null
         var id: String? = null
         var children: List<LayoutNode>? = null
 
@@ -447,13 +452,8 @@ public class MorphoMlParser : LayoutParser {
                     'p' -> (layoutParams ?: HashMap<String, Any>().also { layoutParams = it })[marked] = v
                     'b' -> (bindings ?: HashMap<String, String>().also { bindings = it })[marked] = v.toString()
                     'i' -> id = v.toString()
-                    'd' -> accessibilityDescription = v.toString()
-                    else -> {
-                        val text = v.toString()
-                        val colon = text.indexOf(':')
-                        val binding = if (colon < 0) ActionBinding(text) else ActionBinding(text.substring(0, colon), text.substring(colon + 1))
-                        (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[marked] = binding
-                    }
+                    'd' -> accessibilityField(marked, v.toString())
+                    else -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[marked] = bindingOf(v.toString())
                 }
                 return
             }
@@ -461,19 +461,14 @@ public class MorphoMlParser : LayoutParser {
             val name = route.name
             when (route.kind) {
                 K_ID -> id = v.toString()
-                K_DESC -> accessibilityDescription = v.toString()
+                K_DESC -> accessibilityField(name, v.toString())
                 K_PARAM ->
                     (
                         layoutParams
                             ?: HashMap<String, Any>().also { layoutParams = it }
                     )[name] =
                         v
-                K_EVENT -> {
-                    val text = v.toString()
-                    val colon = text.indexOf(':')
-                    val binding = if (colon < 0) ActionBinding(text) else ActionBinding(text.substring(0, colon), text.substring(colon + 1))
-                    (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[name] = binding
-                }
+                K_EVENT -> (interaction ?: HashMap<String, ActionBinding>().also { interaction = it })[name] = bindingOf(v.toString())
                 else ->
                     if (bindingsPossible && v is String && v.contains("@{")) {
                         (bindings ?: HashMap<String, String>().also { bindings = it })[name] = v
@@ -483,6 +478,63 @@ public class MorphoMlParser : LayoutParser {
             }
         }
 
+        /**
+         * One event value: `action[:target]` then any options as `;name=value`. The options are the ones the JSON form
+         * carries (debounceMs, preventDoubleTap, doubleTapWindowMs, validator), so a written layout round trips.
+         */
+        private fun bindingOf(text: String): ActionBinding {
+            var head = text
+            var options = ""
+            val semi = text.indexOf(';')
+            if (semi >= 0) {
+                head = text.substring(0, semi)
+                options = text.substring(semi + 1)
+            }
+            val colon = head.indexOf(':')
+            val action = if (colon < 0) head else head.substring(0, colon)
+            val target = if (colon < 0) null else head.substring(colon + 1)
+            var debounce: Int? = null
+            var prevent: Boolean? = null
+            var window: Int? = null
+            var validator: String? = null
+            if (options.isNotEmpty()) {
+                for (opt in options.split(';')) {
+                    val eq = opt.indexOf('=')
+                    if (eq <= 0) continue
+                    val value = opt.substring(eq + 1)
+                    when (opt.substring(0, eq)) {
+                        "debounceMs" -> debounce = value.toIntOrNull()
+                        "preventDoubleTap" -> prevent = value.toBooleanStrictOrNull()
+                        "doubleTapWindowMs" -> window = value.toIntOrNull()
+                        "validator" -> validator = value
+                    }
+                }
+            }
+            return ActionBinding(action, target, debounce, prevent, window, validator)
+        }
+
+        private fun accessibilityField(
+            name: String,
+            value: String,
+        ) {
+            when (name) {
+                "contentDescription" -> desc = value
+                "nextFocusDown" -> focusDown = value
+                "nextFocusUp" -> focusUp = value
+                "nextFocusLeft" -> focusLeft = value
+                "nextFocusRight" -> focusRight = value
+                "nextFocusForward" -> focusForward = value
+                else -> desc = value
+            }
+        }
+
+        private fun accessibility(): AccessibilityMetadata? =
+            if (desc == null && focusDown == null && focusUp == null && focusLeft == null && focusRight == null && focusForward == null) {
+                null
+            } else {
+                AccessibilityMetadata(desc, focusDown, focusUp, focusLeft, focusRight, focusForward)
+            }
+
         fun build() =
             LayoutNode(
                 type = type,
@@ -491,7 +543,7 @@ public class MorphoMlParser : LayoutParser {
                 layoutParams = layoutParams,
                 children = children,
                 interaction = interaction,
-                accessibility = accessibilityDescription?.let { AccessibilityMetadata(contentDescription = it) },
+                accessibility = accessibility(),
                 bindings = bindings,
             )
     }
@@ -504,7 +556,7 @@ public class MorphoMlParser : LayoutParser {
             val kind =
                 when {
                     name == "id" -> K_ID
-                    name == "contentDescription" -> K_DESC
+                    name == "contentDescription" || name in ACCESSIBILITY_FOCUS -> K_DESC
                     name in MorphoMlVocabulary.LAYOUT_PARAMS || MorphoMlVocabulary.isParentParam(name) -> K_PARAM
                     name in MorphoMlVocabulary.EVENTS -> K_EVENT
                     else -> K_ATTR
@@ -521,6 +573,9 @@ public class MorphoMlParser : LayoutParser {
         const val K_PARAM = 2
         const val K_EVENT = 3
         const val K_ATTR = 4
+
+        /** Accessibility fields that are not the description; they route to the accessibility map, not attributes. */
+        val ACCESSIBILITY_FOCUS = setOf("nextFocusDown", "nextFocusUp", "nextFocusLeft", "nextFocusRight", "nextFocusForward")
     }
 }
 
