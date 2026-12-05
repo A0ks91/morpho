@@ -4,10 +4,11 @@ All numbers are JVM (Robolectric) medians on one dev machine. They compare chang
 
 ## Rerun
 
-    MORPHO_BENCH=1 gradle :app:testDebugUnitTest --tests "com.morpho.bench.*"
+    MORPHO_BENCH=1 ./gradlew :app:testDebugUnitTest --tests "com.morpho.bench.*"
 
-Both classes skip themselves unless `MORPHO_BENCH=1`, so the normal suite stays fast.
-Results land in `app/build/benchmark-results.md` (formats, import, compile, diff) and `app/build/benchmark-results-runtime.md` (inflate, pool, ids, hashing).
+Every benchmark skips itself unless its environment variable is set, so the normal suite stays fast. `MORPHO_BENCH=1` covers most of them. Three use their own variable so they can be run without the rest: `MORPHO_INFLATE=1` (inflate head to head), `MORPHO_PARSER_CUTS=1` (parser cut variants), `MORPHO_XMLBIN=1` (Android XML against MRPH binary).
+
+Each benchmark writes a Markdown file next to the module's build directory, under `app/build/`: `benchmark-results.md` (formats, import, compile, diff), `benchmark-results-runtime.md` (inflate, pool, ids, hashing), `parser-speedup.md`, `patch-benchmark.md`, `bindings-benchmark.md`, `compose-benchmark.md`, `pool-reuse-benchmark.md`, `viewpatch-benchmark.md`, `viewpatch-transport-benchmark.md`, `viewpatch-idlookup-benchmark.md`, `viewpatch-apply-profile.md`.
 
 ## Results (measured)
 
@@ -130,7 +131,7 @@ Bytes sent and end-to-end time are different numbers. Bytes were measured, not n
 | ViewPatcher.apply | 23.2 |
 | parse + apply (a patched layout's render load) | 630.5 |
 
-Patching the parsed tree costs about 4% of parsing it, which is what HOT_UPDATE.md claims. Writes `app/build/viewpatch-benchmark.md`.
+Patching the parsed tree costs about 4% of parsing it, which is the order HOT_UPDATE.md describes as microseconds next to parsing. Writes `app/build/viewpatch-benchmark.md`.
 
 ### View patch transport: MVP binary against JSON (`ViewPatchBenchmark.transportComparison`)
 
