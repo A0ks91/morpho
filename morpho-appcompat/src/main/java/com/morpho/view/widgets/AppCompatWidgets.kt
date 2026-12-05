@@ -36,33 +36,63 @@ import com.morpho.view.adapter.ViewAdapter
             (v as androidx.appcompat.widget.LinearLayoutCompat).baselineAlignedChildIndex = i
         }
 
-        fun reg(
-            name: String,
-            a: () -> ViewAdapter<out View>,
-        ) = ViewFactoryRegistry.registerLazy(name, a)
-        AppCompatInternalWidgets.register()
-        val editText by lazy { editTextAdapter() }
-        val familyText by lazy { TextWidgetAdapter({ c: Context -> AppCompatTextView(c) }) }
-        val linear by lazy { LinearLayoutAdapter() }
-        val frame by lazy { FrameLayoutAdapter() }
-        reg("Toolbar") { ToolbarAdapter() }
-        reg("AppCompatToolbar") { ToolbarAdapter() }
-        reg("SwitchCompat") { SwitchCompatAdapter() }
-        reg("AppCompatEditText") { SubclassAdapter({ c: Context -> androidx.appcompat.widget.AppCompatEditText(c) }, editText) }
-        reg("AppCompatTextView") { familyText }
-        reg("AppCompatCheckBox") { TextWidgetAdapter({ c: Context -> AppCompatCheckBox(c) }) }
-        reg("AppCompatRadioButton") { TextWidgetAdapter({ c: Context -> AppCompatRadioButton(c) }) }
-        reg("AppCompatToggleButton") { TextWidgetAdapter({ c: Context -> AppCompatToggleButton(c) }) }
-        reg("AppCompatCheckedTextView") { TextWidgetAdapter({ c: Context -> AppCompatCheckedTextView(c) }) }
-        reg("AppCompatButton") { sub({ c: Context -> AppCompatButton(c) }, ButtonAdapter()) }
-        reg("AppCompatImageView") { sub({ c: Context -> AppCompatImageView(c) }, ImageViewAdapter()) }
-        reg("AppCompatImageButton") { sub({ c: Context -> AppCompatImageButton(c) }, ImageViewAdapter()) }
-        reg("AppCompatSeekBar") { sub({ c: Context -> AppCompatSeekBar(c) }, SeekBarAdapter()) }
-        reg("AppCompatRatingBar") { sub({ c: Context -> AppCompatRatingBar(c) }, RatingBarAdapter()) }
-        reg("AppCompatSpinner") { SimpleViewAdapter { c: Context -> AppCompatSpinner(c) } }
-        reg("AppCompatAutoCompleteTextView") { sub({ c: Context -> AppCompatAutoCompleteTextView(c) }, AutoCompleteAdapter()) }
-        reg("AppCompatMultiAutoCompleteTextView") { sub({ c: Context -> AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter()) }
-        reg("ActionMenuView") { SimpleViewAdapter { c: Context -> ActionMenuView(c) } }
-        reg("LinearLayoutCompat") { LinearLayoutCompatAdapter() }
+        for (i in NAMES.indices) {
+            val name = NAMES[i]
+            ViewFactoryRegistry.registerLazy(name) { create(i) }
+        }
     }
+
+    private val editText by lazy { editTextAdapter() }
+    private val familyText by lazy { TextWidgetAdapter({ c: Context -> AppCompatTextView(c) }) }
+    private val linear by lazy { LinearLayoutAdapter() }
+    private val frame by lazy { FrameLayoutAdapter() }
+
+    /** The type names this set registers, in the same order as [create]. */
+    private val NAMES: Array<String> =
+        arrayOf(
+            "Toolbar",
+            "AppCompatToolbar",
+            "SwitchCompat",
+            "AppCompatEditText",
+            "AppCompatTextView",
+            "AppCompatCheckBox",
+            "AppCompatRadioButton",
+            "AppCompatToggleButton",
+            "AppCompatCheckedTextView",
+            "AppCompatButton",
+            "AppCompatImageView",
+            "AppCompatImageButton",
+            "AppCompatSeekBar",
+            "AppCompatRatingBar",
+            "AppCompatSpinner",
+            "AppCompatAutoCompleteTextView",
+            "AppCompatMultiAutoCompleteTextView",
+            "ActionMenuView",
+            "LinearLayoutCompat",
+        )
+
+    /** One switch instead of one supplier lambda per type: each lambda is a class the JVM loads during init. */
+    private fun create(i: Int): ViewAdapter<out View> =
+        when (i) {
+        0 -> ToolbarAdapter()
+        1 -> ToolbarAdapter()
+        2 -> SwitchCompatAdapter()
+        3 -> SubclassAdapter({ c: Context -> androidx.appcompat.widget.AppCompatEditText(c) }, editText)
+        4 -> familyText
+        5 -> TextWidgetAdapter({ c: Context -> AppCompatCheckBox(c) })
+        6 -> TextWidgetAdapter({ c: Context -> AppCompatRadioButton(c) })
+        7 -> TextWidgetAdapter({ c: Context -> AppCompatToggleButton(c) })
+        8 -> TextWidgetAdapter({ c: Context -> AppCompatCheckedTextView(c) })
+        9 -> sub({ c: Context -> AppCompatButton(c) }, ButtonAdapter())
+        10 -> sub({ c: Context -> AppCompatImageView(c) }, ImageViewAdapter())
+        11 -> sub({ c: Context -> AppCompatImageButton(c) }, ImageViewAdapter())
+        12 -> sub({ c: Context -> AppCompatSeekBar(c) }, SeekBarAdapter())
+        13 -> sub({ c: Context -> AppCompatRatingBar(c) }, RatingBarAdapter())
+        14 -> SimpleViewAdapter { c: Context -> AppCompatSpinner(c) }
+        15 -> sub({ c: Context -> AppCompatAutoCompleteTextView(c) }, AutoCompleteAdapter())
+        16 -> sub({ c: Context -> AppCompatMultiAutoCompleteTextView(c) }, AutoCompleteAdapter())
+        17 -> SimpleViewAdapter { c: Context -> ActionMenuView(c) }
+        18 -> LinearLayoutCompatAdapter()
+            else -> throw IllegalArgumentException("no appcompat adapter at index $i")
+        }
 }
