@@ -647,42 +647,6 @@ private fun OverscrollProvider(sb: NativeSpec.Scrollbars, canScroll: () -> Boole
     }
 }
 
-@Composable
-private fun RenderHScrollBody(
-    spec: NativeSpec.HScroll,
-    modifier: Modifier,
-    onAction: (String) -> Unit,
-    st: androidx.compose.foundation.ScrollState,
-    sb: NativeSpec.Scrollbars,
-) {
-    var viewportW by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    // onScrollChanged: fire with the new scrollX once it actually moves (the initial emission is not a change).
-    if (spec.scrollAction != null) {
-        val a = spec.scrollAction
-        androidx.compose.runtime.LaunchedEffect(st) {
-            var last = -1
-            androidx.compose.runtime.snapshotFlow { st.value }.collect { v ->
-                if (v != last) {
-                    val moved = last >= 0
-                    last = v
-                    if (moved) onAction("$a:$v,0")
-                }
-            }
-        }
-    }
-    Box(
-        modifier.then(if (sb.inset && sb.horizontalEnabled) Modifier.padding(bottom = 4.dp) else Modifier)
-            .onSizeChanged { viewportW = it.width }
-            .horizontalScroll(st)
-            .scrollbarH(st, sb),
-    ) {
-        val minW = if (spec.fillViewport && viewportW > 0) with(androidx.compose.ui.platform.LocalDensity.current) { viewportW.toDp() } else 0.dp
-        // clipToPadding=false: the padding lives inside the scroll, so it scrolls away with the content.
-        val innerPad = if (!spec.clipToPadding && spec.paddingDp > 0f) Modifier.padding(spec.paddingDp.dp) else Modifier
-        Box(innerPad.then(if (minW > 0.dp) Modifier.widthIn(min = minW) else Modifier)) { RenderSpec(spec.child, Modifier, onAction) }
-    }
-}
-
 /** A colour band the height of the status bar across a container's top (CoordinatorLayout statusBarBackground, AppBarLayout statusBarForeground). The band's height follows the system bars, so its real size is device-side. */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.StatusBarBand(argb: Int?, tag: String) {
@@ -1062,7 +1026,6 @@ internal fun RenderScroll(
 ) {
     val st = rememberScrollState()
     val sb = spec.scrollbars
-    var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
     OverscrollProvider(sb, canScroll = { st.maxValue > 0 }) {
         RenderScrollBody(spec, modifier, onAction, st, sb)
     }
@@ -1075,32 +1038,71 @@ private fun RenderScrollBody(
     onAction: (String) -> Unit,
     st: androidx.compose.foundation.ScrollState,
     sb: NativeSpec.Scrollbars,
+) = ScrollBody(modifier, onAction, st, sb, vertical = true, paddingDp = spec.paddingDp, clipToPadding = spec.clipToPadding, fillViewport = spec.fillViewport, scrollAction = spec.scrollAction) {
+    RenderSpec(spec.child, Modifier, onAction)
+}
+
+@Composable
+private fun RenderHScrollBody(
+    spec: NativeSpec.HScroll,
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+    st: androidx.compose.foundation.ScrollState,
+    sb: NativeSpec.Scrollbars,
+) = ScrollBody(modifier, onAction, st, sb, vertical = false, paddingDp = spec.paddingDp, clipToPadding = spec.clipToPadding, fillViewport = spec.fillViewport, scrollAction = spec.scrollAction) {
+    RenderSpec(spec.child, Modifier, onAction)
+}
+
+/**
+ * One scroll container for both axes: they differ only in which scroll modifier, scrollbar and fill limit apply, and in
+ * the order the onScrollChanged action reports the offset in. Written twice before, once per axis.
+ */
+@Composable
+private fun ScrollBody(
+    modifier: Modifier,
+    onAction: (String) -> Unit,
+    st: androidx.compose.foundation.ScrollState,
+    sb: NativeSpec.Scrollbars,
+    vertical: Boolean,
+    paddingDp: Float,
+    clipToPadding: Boolean,
+    fillViewport: Boolean,
+    scrollAction: String?,
+    content: @Composable () -> Unit,
 ) {
-    var viewportH by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    // onScrollChanged: fire with the new scrollY once it actually moves (the initial emission is not a change).
-    if (spec.scrollAction != null) {
-        val a = spec.scrollAction
+    var viewport by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // onScrollChanged: fire with the new offset once it actually moves (the initial emission is not a change).
+    if (scrollAction != null) {
+        val a = scrollAction
         androidx.compose.runtime.LaunchedEffect(st) {
             var last = -1
             androidx.compose.runtime.snapshotFlow { st.value }.collect { v ->
                 if (v != last) {
                     val moved = last >= 0
                     last = v
-                    if (moved) onAction("$a:0,$v")
+                    if (moved) onAction(if (vertical) "$a:0,$v" else "$a:$v,0")
                 }
             }
         }
     }
+    val barInset =
+        if (sb.inset && (if (vertical) sb.verticalEnabled else sb.horizontalEnabled)) {
+            if (vertical) Modifier.padding(end = 4.dp) else Modifier.padding(bottom = 4.dp)
+        } else {
+            Modifier
+        }
     Box(
-        modifier.then(if (sb.inset && sb.verticalEnabled) Modifier.padding(end = 4.dp) else Modifier)
-            .onSizeChanged { viewportH = it.height }
-            .verticalScroll(st)
-            .scrollbarV(st, sb),
+        modifier
+            .then(barInset)
+            .onSizeChanged { viewport = if (vertical) it.height else it.width }
+            .then(if (vertical) Modifier.verticalScroll(st) else Modifier.horizontalScroll(st))
+            .then(if (vertical) Modifier.scrollbarV(st, sb) else Modifier.scrollbarH(st, sb)),
     ) {
-        val minH = if (spec.fillViewport && viewportH > 0) with(androidx.compose.ui.platform.LocalDensity.current) { viewportH.toDp() } else 0.dp
+        val minSize = if (fillViewport && viewport > 0) with(androidx.compose.ui.platform.LocalDensity.current) { viewport.toDp() } else 0.dp
         // clipToPadding=false: the padding lives inside the scroll, so it scrolls away with the content.
-        val innerPad = if (!spec.clipToPadding && spec.paddingDp > 0f) Modifier.padding(spec.paddingDp.dp) else Modifier
-        Box(innerPad.then(if (minH > 0.dp) Modifier.heightIn(min = minH) else Modifier)) { RenderSpec(spec.child, Modifier, onAction) }
+        val innerPad = if (!clipToPadding && paddingDp > 0f) Modifier.padding(paddingDp.dp) else Modifier
+        val fill = if (minSize > 0.dp) (if (vertical) Modifier.heightIn(min = minSize) else Modifier.widthIn(min = minSize)) else Modifier
+        Box(innerPad.then(fill)) { content() }
     }
 }
 
