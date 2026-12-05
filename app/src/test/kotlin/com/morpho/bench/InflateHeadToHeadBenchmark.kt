@@ -55,7 +55,11 @@ class InflateHeadToHeadBenchmark {
     @Test
     fun run() {
         assumeTrue(System.getenv("MORPHO_INFLATE") == "1")
-        val ctx = RuntimeEnvironment.getApplication()
+        // A plain theme on purpose, so LayoutInflater installs no substituting factory. Known library difference, not
+        // fixed here and not normalised away: Morpho's adapters build Material widgets (MaterialTextView for a
+        // TextView), while LayoutInflater on this theme builds android.widget.TextView. Every case drops on that class
+        // difference today, which is why nothing is timed yet.
+        val ctx = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), android.R.style.Theme_Material_Light)
         com.morpho.core.view.ViewFactoryRegistry.clear()
         com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
         val inflater = LayoutInflater.from(ctx)
