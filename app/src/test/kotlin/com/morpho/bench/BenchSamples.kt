@@ -58,3 +58,20 @@ fun jsonOf(n: LayoutNode): String {
     node(n); sb.append('}')
     return sb.toString()
 }
+
+/** The same layout as an Android XML document, for the XML-import versus binary comparison. */
+fun xmlOf(n: LayoutNode): String {
+    val sb = StringBuilder("<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:layout_width=\"match_parent\" android:layout_height=\"match_parent\">")
+    fun node(n: LayoutNode) {
+        sb.append('<').append(n.type)
+        n.id?.let { sb.append(" android:id=\"@+id/$it\"") }
+        n.attributes?.forEach { (k, v) -> sb.append(" android:$k=\"$v\"") }
+        n.layoutParams?.forEach { (k, v) -> sb.append(" android:layout_$k=\"$v\"") }
+        n.bindings?.forEach { (k, v) -> sb.append(" android:$k=\"$v\"") }
+        val ch = n.children
+        if (ch == null) sb.append("/>") else { sb.append('>'); ch.forEach { node(it) }; sb.append("</").append(n.type).append('>') }
+    }
+    node(n)
+    return sb.append("</LinearLayout>").toString()
+}
+

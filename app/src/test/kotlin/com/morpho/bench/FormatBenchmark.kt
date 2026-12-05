@@ -28,20 +28,7 @@ class FormatBenchmark {
 
     private fun json(n: LayoutNode): String = jsonOf(n)
 
-    private fun xml(n: LayoutNode): String {
-        val sb = StringBuilder("<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:layout_width=\"match_parent\" android:layout_height=\"match_parent\">")
-        fun node(n: LayoutNode) {
-            sb.append('<').append(n.type)
-            n.id?.let { sb.append(" android:id=\"@+id/$it\"") }
-            n.attributes?.forEach { (k, v) -> sb.append(" android:$k=\"$v\"") }
-            n.layoutParams?.forEach { (k, v) -> sb.append(" android:layout_$k=\"$v\"") }
-            n.bindings?.forEach { (k, v) -> sb.append(" android:$k=\"$v\"") }
-            val ch = n.children
-            if (ch == null) sb.append("/>") else { sb.append('>'); ch.forEach { node(it) }; sb.append("</").append(n.type).append('>') }
-        }
-        node(n)
-        return sb.append("</LinearLayout>").toString()
-    }
+    private fun xml(n: LayoutNode): String = xmlOf(n)
 
     private fun count(n: LayoutNode): Int = 1 + (n.children?.sumOf { count(it) } ?: 0)
 
