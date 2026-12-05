@@ -32,6 +32,12 @@ class RecompositionCostTest {
 
     private var leafCompositions = 0
 
+    /** How often the host renderer itself ran, so a measurement can tell "the call site re-ran" from "it never did". */
+    private var hostCompositions = 0
+
+    /** State the host renderer reads: changing it recomposes the host, the way a module renderer that owns state does. */
+    private var hostTick by mutableStateOf(0)
+
     /** A registered view type that counts how often it is composed, so a re-run of its parent shows up as a number. */
     private val countingLeaf =
         ComposeTypeRenderer { _, modifier, _, _ ->
@@ -42,7 +48,11 @@ class RecompositionCostTest {
     /** A registered host type that draws its children, the way a module renderer does. */
     private val host =
         ComposeTypeRenderer { _, modifier, children, _ ->
-            Column(modifier) { children.forEach { it() } }
+            hostCompositions++
+            Column(modifier) {
+                androidx.compose.material3.Text("host:$hostTick")
+                children.forEach { it() }
+            }
         }
 
     private fun leaf() = NativeSpec.Custom(type = "RecomposeCounter", attrs = emptyMap(), children = emptyList())
@@ -51,7 +61,7 @@ class RecompositionCostTest {
     private fun allocatedBytes(): Long =
         runCatching {
             val bean = ManagementFactory.getThreadMXBean()
-            val id = Thread.currentThread().id
+            val id = Thread.currentThread().threadId()
             bean.javaClass.getMethod("getThreadAllocatedBytes", Long::class.javaPrimitiveType).invoke(bean, id) as Long
         }.getOrDefault(-1L)
 
@@ -66,19 +76,16 @@ class RecompositionCostTest {
                     attrs = emptyMap(),
                     children = listOf(leaf()),
                 )
-            var tick by mutableStateOf(0)
-            rule.setContent {
-                // Reading tick here recomposes the host on every change; the leaf under it should not be re-run.
-                @Suppress("UNUSED_EXPRESSION")
-                tick
-                MorphoNative(spec, Modifier)
-            }
+            rule.setContent { MorphoNative(spec, Modifier) }
             rule.waitForIdle()
             val first = leafCompositions
-            tick = 1
+            // The state lives in the host renderer, so this recomposes the host and re-runs its children call site.
+            hostTick = 1
             rule.waitForIdle()
             val second = leafCompositions
-            println("MORPHO_RECOMPOSE_CUSTOM_VIEW leaf_compositions first=$first after_parent_recompose=$second")
+            println("MORPHO_RECOMPOSE_CUSTOM_VIEW host_compositions=$hostCompositions leaf_compositions first=$first after_parent_recompose=$second")
+            // The host re-ran (2), the leaf composed once: a fresh child-lambda list per recomposition changes nothing,
+            // because the Compose compiler memoizes the lambdas. That is why RenderCustom builds its list inline.
             assertEquals("the leaf is composed once", 1, first)
             assertEquals("a parent recomposition must not re-run the custom view's children", first, second)
         } finally {

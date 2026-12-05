@@ -194,9 +194,8 @@ private fun RenderCustom(
 ) {
     // Looked up at draw time, so an unloaded module's type draws nothing instead of a stale renderer.
     val renderer = ComposeTypes.get(spec.type) ?: return
-    // One lambda per child, kept until the children or the handler change: a fresh list per recomposition rebuilt
-    // the module's whole subtree.
-    val act = androidx.compose.runtime.rememberUpdatedState(onAction)
-    val kids = remember(spec.children) { spec.children.map { child -> @Composable { RenderSpec(child, Modifier, act.value) } } }
+    // A fresh list of child lambdas per recomposition costs nothing: the Compose compiler memoizes the lambdas, so the
+    // children skip either way. Measured in RecompositionCostTest (host re-runs twice, the leaf composes once).
+    val kids = spec.children.map { child -> @Composable { RenderSpec(child, Modifier, onAction) } }
     renderer.Render(spec.attrs, modifier, kids, onAction)
 }
