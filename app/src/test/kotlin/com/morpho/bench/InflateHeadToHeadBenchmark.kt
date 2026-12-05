@@ -62,15 +62,24 @@ class InflateHeadToHeadBenchmark {
         val ctx = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), android.R.style.Theme_Material_Light)
         com.morpho.core.view.ViewFactoryRegistry.clear()
         com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
-        // The Material widgets module re-registers TextView to build MaterialTextView when it is on the classpath.
-        // Both sides must build the same class, so this test registers the plain adapter back for the types the XML
-        // uses. Test configuration only; library behaviour is untouched.
-        com.morpho.core.view.ViewFactoryRegistry.register("TextView", com.morpho.view.adapter.TextViewAdapter())
-        // Both sides build the same classes: the factory below is Android's own mechanism for choosing a view class,
-        // standing in for what Morpho's adapter registry does. Morpho registers Material widgets, so a TextView here
-        // is a MaterialTextView - that is the library difference recorded at the top of this file, not a defect of the
-        // benchmark.
+        // Both sides build the same classes: Morpho's adapters register Material widgets when morpho-material is on
+        // the classpath, so the inflater side gets the same factory here. It must be set before the first inflate.
         val inflater = LayoutInflater.from(ctx)
+        inflater.factory2 =
+            object : LayoutInflater.Factory2 {
+                override fun onCreateView(
+                    parent: View?,
+                    name: String,
+                    context: android.content.Context,
+                    attrs: android.util.AttributeSet,
+                ): View? = if (name == "TextView") com.google.android.material.textview.MaterialTextView(context, attrs) else null
+
+                override fun onCreateView(
+                    name: String,
+                    context: android.content.Context,
+                    attrs: android.util.AttributeSet,
+                ): View? = onCreateView(null, name, context, attrs)
+            }
         val compiler = BlueprintCompiler()
         for (c in cases) {
             val id = ctx.resources.getIdentifier("morpho_bench_${c.name}", "layout", ctx.packageName)
