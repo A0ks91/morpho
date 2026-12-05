@@ -1,0 +1,17 @@
+@name dashboard
+LinearLayout(id=is:dashboard, orientation=as:vertical, padding=as:16dp, height=ps:match_parent, width=ps:match_parent) {
+  MaterialCardView(id=is:card, cardCornerRadius=as:12dp, cardElevation=as:2dp, strokeColor=as:#22000000, strokeWidth=as:1dp, height=ps:wrap_content, marginBottom=ps:16dp, width=ps:match_parent) {
+    LinearLayout(orientation=as:vertical, padding=as:16dp, height=ps:wrap_content, width=ps:match_parent) {
+      TextView(id=is:headline, textColor=as:#FF111111, textSize=as:20sp, height=ps:wrap_content, width=ps:match_parent, text=bs:"@{user.profile.name}")
+      TextInputLayout(id=is:queryField, hint=as:@string/search_hint, height=ps:wrap_content, marginTop=ps:12dp, width=ps:match_parent) {
+        TextInputEditText(id=is:query, inputType=as:text, maxLines=ai:1, height=ps:wrap_content, width=ps:match_parent, text=bs:"@={state.query}", contentDescription=ds:@string/search_field, nextFocusForward=ds:list)
+      }
+      Slider(id=is:threshold, stepSize=ai:5, value=ai:25, valueFrom=ai:0, valueTo=ai:100, height=ps:wrap_content, marginTop=ps:8dp, width=ps:match_parent, value=bs:"@={state.threshold}")
+    }
+  }
+  LinearLayout(orientation=as:horizontal, height=ps:wrap_content, width=ps:match_parent) {
+    Chip(id=is:filterChip, checkable=ab:true, chipIconVisible=ab:false, text=as:@string/filter, height=ps:wrap_content, marginEnd=ps:8dp, width=ps:wrap_content)
+    MaterialButton(id=is:open, text=as:@string/open, height=ps:wrap_content, width=ps:wrap_content, onClick=es:navigate:detail)
+  }
+  RecyclerView(id=is:list, layoutManager=as:androidx.recyclerview.widget.LinearLayoutManager, height=ps:0dp, weight=pi:1, width=ps:match_parent)
+}

@@ -6,6 +6,7 @@ import com.morpho.core.parser.MorphoMlParser
 import com.morpho.core.parser.MorphoMlWriter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,6 +37,28 @@ class ExamplesTest {
     fun theCommittedFilesAreWhatTheWritersProduce() {
         assertEquals(text("screen.mml"), MorphoMlWriter.write(plain))
         assertTrue(MorphoBinary.encode(plain).contentEquals(File(dir, "screen.mrph").readBytes()))
+    }
+
+    private val dashboard = JsonLayoutScanner(text("dashboard.json")).parseDocument()
+
+    @Test
+    fun theDashboardLoadsFromEveryFormat() {
+        assertEquals("the document name survives JSON", "dashboard", dashboard.name)
+        assertEquals("MorphoML", dashboard, MorphoMlParser().parse(text("dashboard.mml")))
+        assertEquals("binary", dashboard, MorphoBinary.decode(File(dir, "dashboard.mrph").readBytes()))
+    }
+
+    @Test
+    fun theDashboardFilesAreWhatTheWritersProduce() {
+        assertEquals(text("dashboard.mml"), MorphoMlWriter.write(dashboard))
+        assertTrue(MorphoBinary.encode(dashboard).contentEquals(File(dir, "dashboard.mrph").readBytes()))
+    }
+
+    @Test
+    fun regenerateTheDashboardFiles() {
+        assumeTrue(System.getenv("UPDATE_EXAMPLES") == "1")
+        File(dir, "dashboard.mml").writeText(MorphoMlWriter.write(dashboard))
+        File(dir, "dashboard.mrph").writeBytes(MorphoBinary.encode(dashboard))
     }
 
     @Test

@@ -1,7 +1,8 @@
 # Examples
 
-One screen, written four ways. Every file here loads to the same tree, and
-`ExamplesTest` in the app module fails if they ever disagree.
+Two screens. The first is written four ways (XML, typed XML, MorphoML, JSON and binary all load to the same tree); the
+second, the dashboard, is written three ways (JSON, MorphoML, binary). `ExamplesTest` in the app module fails if the
+formats of either screen ever disagree, and if a committed file is not exactly what its writer produces.
 
 | File | What it is |
 | --- | --- |
@@ -10,10 +11,30 @@ One screen, written four ways. Every file here loads to the same tree, and
 | `screen.mml` | MorphoML, written by `MorphoMlWriter` from `screen.xml` |
 | `screen.json` | JSON |
 | `screen.mrph` | MRPH binary, written by `MorphoBinary.encode` from `screen.xml` |
+| `dashboard.json` | a second, richer screen, written by hand in JSON |
+| `dashboard.mml` | the same dashboard as MorphoML, written by `MorphoMlWriter` |
+| `dashboard.mrph` | the same dashboard as MRPH binary (version 4, because it is a named document) |
 | `broken.xml` | a layout with three mistakes |
 | `broken.expected.txt` | what `AndroidXmlImporter.verify` reports for it, with line numbers |
 | `morpho-attr-ids.txt` | the committed custom attribute id catalog: name and id per line, assigned once and never reassigned |
 | `morpho-view-type-ids.txt` | the committed view type id catalog, same rule |
+
+## The dashboard
+
+The first screen is deliberately plain. `dashboard.json` covers what a real screen adds on top of it: Material views
+(`MaterialCardView`, `TextInputLayout` with `TextInputEditText`, `Slider`, `Chip`, `MaterialButton`), a two-way binding
+(`"text": "@={state.query}"`, so the view writes back to the variable), a dotted-path binding (`@{user.profile.name}`),
+an event with a target (`navigate` to `detail`), RTL-aware margins (`marginEnd`), accessibility fields including focus
+order, and a document name. The name is why its binary is version 4: it travels as a `@name dashboard` directive in
+MorphoML and as the document-name flag in binary, so a hot-update patch registered under `dashboard` applies however
+the layout is loaded.
+
+All three dashboard files have to agree with each other, and the committed MorphoML and binary have to be exactly what
+the writers produce. Regenerate them after changing `dashboard.json`:
+
+```sh
+UPDATE_EXAMPLES=1 ./gradlew :app:testDebugUnitTest --tests '*ExamplesTest'
+```
 
 ## Converting
 

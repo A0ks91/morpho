@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "name": "dashboard",
+  "root": {
+    "type": "LinearLayout",
+    "id": "dashboard",
+    "attributes": { "orientation": "vertical", "padding": "16dp" },
+    "layoutParams": { "width": "match_parent", "height": "match_parent" },
+    "children": [
+      {
+        "type": "MaterialCardView",
+        "id": "card",
+        "attributes": { "cardCornerRadius": "12dp", "cardElevation": "2dp", "strokeColor": "#22000000", "strokeWidth": "1dp" },
+        "layoutParams": { "width": "match_parent", "height": "wrap_content", "marginBottom": "16dp" },
+        "children": [
+          {
+            "type": "LinearLayout",
+            "attributes": { "orientation": "vertical", "padding": "16dp" },
+            "layoutParams": { "width": "match_parent", "height": "wrap_content" },
+            "children": [
+              {
+                "type": "TextView",
+                "id": "headline",
+                "attributes": { "textSize": "20sp", "textColor": "#FF111111" },
+                "layoutParams": { "width": "match_parent", "height": "wrap_content" },
+                "bindings": { "text": "@{user.profile.name}" }
+              },
+              {
+                "type": "TextInputLayout",
+                "id": "queryField",
+                "attributes": { "hint": "@string/search_hint" },
+                "layoutParams": { "width": "match_parent", "height": "wrap_content", "marginTop": "12dp" },
+                "children": [
+                  {
+                    "type": "TextInputEditText",
+                    "id": "query",
+                    "attributes": { "inputType": "text", "maxLines": 1 },
+                    "layoutParams": { "width": "match_parent", "height": "wrap_content" },
+                    "bindings": { "text": "@={state.query}" },
+                    "accessibility": { "contentDescription": "@string/search_field", "nextFocusForward": "list" }
+                  }
+                ]
+              },
+              {
+                "type": "Slider",
+                "id": "threshold",
+                "attributes": { "valueFrom": 0.0, "valueTo": 100.0, "value": 25.0, "stepSize": 5.0 },
+                "layoutParams": { "width": "match_parent", "height": "wrap_content", "marginTop": "8dp" },
+                "bindings": { "value": "@={state.threshold}" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "LinearLayout",
+        "attributes": { "orientation": "horizontal" },
+        "layoutParams": { "width": "match_parent", "height": "wrap_content" },
+        "children": [
+          {
+            "type": "Chip",
+            "id": "filterChip",
+            "attributes": { "text": "@string/filter", "chipIconVisible": false, "checkable": true },
+            "layoutParams": { "width": "wrap_content", "height": "wrap_content", "marginEnd": "8dp" }
+          },
+          {
+            "type": "MaterialButton",
+            "id": "open",
+            "attributes": { "text": "@string/open" },
+            "layoutParams": { "width": "wrap_content", "height": "wrap_content" },
+            "interaction": { "onClick": { "action": "navigate", "target": "detail" } }
+          }
+        ]
+      },
+      {
+        "type": "RecyclerView",
+        "id": "list",
+        "attributes": { "layoutManager": "androidx.recyclerview.widget.LinearLayoutManager" },
+        "layoutParams": { "width": "match_parent", "height": "0dp", "weight": 1.0 }
+      }
+    ]
+  }
+}
