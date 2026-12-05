@@ -12,6 +12,8 @@ One screen, written four ways. Every file here loads to the same tree, and
 | `screen.mrph` | MRPH binary, written by `MorphoBinary.encode` from `screen.xml` |
 | `broken.xml` | a layout with three mistakes |
 | `broken.expected.txt` | what `AndroidXmlImporter.verify` reports for it, with line numbers |
+| `morpho-attr-ids.txt` | the committed custom attribute id catalog: name and id per line, assigned once and never reassigned |
+| `morpho-view-type-ids.txt` | the committed view type id catalog, same rule |
 
 ## Converting
 

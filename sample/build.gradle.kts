@@ -9,8 +9,8 @@ ksp {
     arg("morpho.assetsDir", file("src/main/assets/layouts").absolutePath)
     arg("morpho.attrSource", rootProject.file("morpho-core/src/main/java/com/morpho/core/render/MorphoAttributes.kt").absolutePath)
     arg("morpho.resourcesClass", "com.morpho.sample.MorphoResources")
-    arg("morpho.attrIdsFile", rootProject.file("morpho-attr-ids.txt").absolutePath)
-    arg("morpho.viewTypeIdsFile", rootProject.file("morpho-view-type-ids.txt").absolutePath)
+    arg("morpho.attrIdsFile", rootProject.file("examples/morpho-attr-ids.txt").absolutePath)
+    arg("morpho.viewTypeIdsFile", rootProject.file("examples/morpho-view-type-ids.txt").absolutePath)
 }
 
 morpho {
