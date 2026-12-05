@@ -344,7 +344,9 @@ internal fun RenderAppBar(
             val offset = with(d) { spec.fabCradleVerticalOffsetDp.dp.toPx() }
             val corner = with(d) { (if (spec.fabCradleCornerDp >= 0f) spec.fabCradleCornerDp else 0f).dp.toPx() }
             // fabAnimationMode: "slide" eases the cradle to a new alignment, "scale" shrinks it away and back.
-            val slide by androidx.compose.animation.core.animateFloatAsState(if (spec.fabAlignment == "end") 1f else 0f, label = "fabSlide")
+            // The state object is kept, not its value: the shape reads it while it builds the outline, so a slide frame
+            // redraws the bar instead of recomposing it.
+            val slideState = androidx.compose.animation.core.animateFloatAsState(if (spec.fabAlignment == "end") 1f else 0f, label = "fabSlide")
             val scale = remember { androidx.compose.animation.core.Animatable(1f) }
             androidx.compose.runtime.LaunchedEffect(spec.fabAlignment) {
                 if (spec.fabAnimationMode == "scale") {
@@ -352,10 +354,13 @@ internal fun RenderAppBar(
                     scale.animateTo(1f, androidx.compose.animation.core.tween(150))
                 }
             }
-            androidx.compose.foundation.shape.GenericShape { size, _ ->
+            // One shape per bar: a new instance on every recomposition made the Surface remeasure the bar.
+            remember(spec, d, rtl) {
+                androidx.compose.foundation.shape.GenericShape { size, _ ->
+                    val slide = slideState.value
                 val cxEnd = if (rtl) endMargin + with(d) { 28.dp.toPx() } else size.width - endMargin - with(d) { 28.dp.toPx() }
-                val cxStill = if (spec.fabAlignment == "end") cxEnd else size.width / 2f
-                val cx = if (spec.fabAnimationMode == "slide") size.width / 2f + (cxEnd - size.width / 2f) * slide else cxStill
+                    val cxStill = if (spec.fabAlignment == "end") cxEnd else size.width / 2f
+                    val cx = if (spec.fabAnimationMode == "slide") size.width / 2f + (cxEnd - size.width / 2f) * slide else cxStill
                 val r = if (spec.fabAnimationMode == "scale") radius * scale.value else radius
                 val rect = androidx.compose.ui.graphics.Path().apply { addRect(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height)) }
                 val hole =
@@ -377,7 +382,8 @@ internal fun RenderAppBar(
                             close()
                         }
                     }
-                addPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, rect, hole))
+                    addPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, rect, hole))
+                }
             }
         }
     val hide = if (spec.hideOnScroll) LocalHideOnScroll.current else null
