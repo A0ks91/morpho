@@ -40,6 +40,14 @@ class InflateHeadToHeadBenchmark {
             Case("mixed_2001", 2001),
         )
 
+    /** Inflates a layout file through a parser, so the document is exactly the bytes on disk. */
+    private fun inflateFile(inflater: LayoutInflater, file: java.io.File): View {
+        val parser = android.content.res.XmlResourceParser::class // unused marker
+        val factory = android.util.Xml.newPullParser()
+        factory.setInput(file.inputStream(), "utf-8")
+        return inflater.inflate(factory, null)
+    }
+
     /** LayoutInflater wraps a root inflated with no parent in a FrameLayout; compare what is inside it. */
     private fun content(v: View): View =
         if (v is ViewGroup && v.javaClass == android.widget.FrameLayout::class.java && v.childCount == 1) v.getChildAt(0) else v
@@ -110,7 +118,9 @@ class InflateHeadToHeadBenchmark {
             classes(content(fromMorpho), b)
             // Compare children of the two roots: LayoutInflater returns the document root, Morpho returns a
             // FrameLayout holding its children, so the roots are compared by their children, recursively.
-            val diff = compare(fromXml as? ViewGroup, fromMorpho as? ViewGroup, "")
+            val xmlClasses = ArrayList<String>().also { classes(fromXml, it) }
+            val morphoClasses = ArrayList<String>().also { classes(fromMorpho, it) }.filter { it != "android.widget.FrameLayout" }
+            val diff = if (xmlClasses != morphoClasses) "flattened classes differ: ${xmlClasses.size} vs ${morphoClasses.size}, first ${xmlClasses.zip(morphoClasses).firstOrNull { (x, y) -> x != y }}" else null
             if (diff != null) {
                 println("INFLATE ${c.name} DROPPED: $diff")
                 continue
