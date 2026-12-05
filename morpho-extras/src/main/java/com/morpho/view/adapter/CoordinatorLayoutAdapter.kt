@@ -1,11 +1,10 @@
 package com.morpho.view.adapter
-import androidx.core.graphics.drawable.toDrawable
 
 import android.content.Context
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.graphics.drawable.toDrawable
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
-import com.morpho.view.adapter.ViewPropertyApplier
 
 @com.morpho.annot.MorphoInternalApi public class CoordinatorLayoutAdapter : ViewAdapter<CoordinatorLayout> {
     override fun createView(context: Context): CoordinatorLayout = CoordinatorLayout(context)
@@ -20,15 +19,22 @@ import com.morpho.view.adapter.ViewPropertyApplier
         val statusBarBackground = blueprint.getIntAttr(Attr.STATUS_BAR_BACKGROUND)
         if (statusBarBackground != 0) {
             view.setStatusBarBackground(statusBarBackground.toDrawable())
-            synchronized(applied) { applied.add(view) }
+            // Marked on the view itself: a synchronized set of every view this adapter touched kept a lock and
+            // a weak reference on the apply path for the same answer.
+            view.setTag(KEY_STATUS_BAR_BACKGROUND_SET, true)
         }
     }
 
     /** Only a background this adapter set is cleared, so a theme's own status bar background stays. */
     override fun resetForPool(view: CoordinatorLayout) {
-        val ours = synchronized(applied) { applied.remove(view) }
-        if (ours) view.setStatusBarBackground(null as android.graphics.drawable.Drawable?)
+        if (view.getTag(KEY_STATUS_BAR_BACKGROUND_SET) == true) {
+            view.setStatusBarBackground(null as android.graphics.drawable.Drawable?)
+            view.setTag(KEY_STATUS_BAR_BACKGROUND_SET, null)
+        }
     }
 
-    private val applied: MutableSet<CoordinatorLayout> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+    private companion object {
+        /** Not a MorphoTags key: the pool clears those before resetForPool runs, and this flag has to survive until then. */
+        const val KEY_STATUS_BAR_BACKGROUND_SET = 0x53544247
+    }
 }

@@ -40,4 +40,9 @@ import android.view.View
     public class Orientation(
         public val value: Int,
     )
+
+    /** The elevation a view starts with. */
+    public class Elevation(
+        public val value: Float,
+    )
 }

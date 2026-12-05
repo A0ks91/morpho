@@ -9,20 +9,43 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public class DrawerLayoutAdapter : ViewAdapter<DrawerLayout> {
     override fun createView(context: Context): DrawerLayout = DrawerLayout(context)
 
+    override fun captureDefaults(view: DrawerLayout) {
+        CreatedDefaults.capture(view, CreatedDefaults.Elevation(view.drawerElevation))
+    }
+
+    override fun resetForPool(view: DrawerLayout) {
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.Elevation ?: return
+        if (view.drawerElevation != created.value) view.setDrawerElevation(created.value)
+    }
+
     override fun applyAttributes(
         view: DrawerLayout,
         blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         blueprint.floatOrNull(Attr.DRAWER_ELEVATION)?.let { view.setDrawerElevation(it) }
-        blueprint.colorStateList(Attr.SCRIM_COLOR)?.let { view.setScrimColor(it.defaultColor) }
+        blueprint.colorStateList(Attr.SCRIM_COLOR)?.let {
+            view.setScrimColor(it.defaultColor)
+            dropFromPool(view)
+        }
         blueprint.string(Attr.DRAWER_LOCK_MODE)?.trim()?.lowercase()?.let {
             when (it) {
                 "locked_closed" -> DrawerLayout.LOCK_MODE_LOCKED_CLOSED
                 "locked_open" -> DrawerLayout.LOCK_MODE_LOCKED_OPEN
                 "unlocked" -> DrawerLayout.LOCK_MODE_UNLOCKED
                 else -> null
-            }?.let { mode -> view.setDrawerLockMode(mode) }
+            }?.let { mode ->
+                view.setDrawerLockMode(mode)
+                dropFromPool(view)
+            }
         }
+    }
+
+    /**
+     * A scrim color has no getter on DrawerLayout and the lock mode belongs to one drawer, so neither can be put
+     * back when the next layout leaves it out: the view is dropped on release instead of carrying it forward.
+     */
+    private fun dropFromPool(view: DrawerLayout) {
+        PostChildrenAttrs.markUnpoolable(view)
     }
 }
