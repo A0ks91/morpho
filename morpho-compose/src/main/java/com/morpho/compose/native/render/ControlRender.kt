@@ -602,6 +602,20 @@ private fun RenderTextFieldBody(
     val autoFocus = spec.search && spec.autoShowKeyboard && spec.enabled && !spec.readOnly
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     if (autoFocus) androidx.compose.runtime.LaunchedEffect(Unit) { searchFocus.requestFocus() }
+    // SearchView useWindowInsetsController: Material shows the keyboard through the window insets controller by
+    // default and through InputMethodManager when the flag is false (Material 1.13.0, ViewUtils.showKeyboard 71-80).
+    // Compose's focus request above is the insets path, so only the false case needs a call of its own. Which path
+    // ran is not observable in the test harness - its InputMethodManager shadow reads "visible" on both, and the
+    // keyboard showing itself is device-side, like autoShowKeyboard above.
+    if (autoFocus && !spec.useWindowInsetsController) {
+        val hostView = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.LaunchedEffect(hostView) {
+            hostView.post {
+                hostView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    ?.showSoftInput(hostView, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+            }
+        }
+    }
     val fieldModifier = if (autoFocus) modifier.focusRequester(searchFocus) else modifier
     val t = rememberTints(spec.tints)
     val iconTint = spec.tints["icon"]
