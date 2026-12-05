@@ -135,7 +135,7 @@ public object ViewPool {
             adapter?.let { a ->
                 val toCreate = minOf(clampedSize, entry.maxSize) - entry.count
                 if (toCreate > 0) {
-                    repeat(toCreate) { if (!entry.offer(fresh(a.createView(context)))) return@repeat }
+                    repeat(toCreate) { if (!entry.offer(fresh(a.createView(context), 0))) return@repeat }
                 }
             }
         }
@@ -162,7 +162,7 @@ public object ViewPool {
             adapter?.let { a ->
                 val toCreate = (minOf(needed, entry.maxSize) - entry.count).coerceAtLeast(0)
                 if (toCreate > 0) {
-                    repeat(toCreate) { if (!entry.offer(fresh(a.createView(context)))) return@repeat }
+                    repeat(toCreate) { if (!entry.offer(fresh(a.createView(context), 0))) return@repeat }
                 }
             }
         }
@@ -217,7 +217,7 @@ public object ViewPool {
             (adapter ?: ViewFactoryRegistry.getAdapterOrFallback(type))
                 ?.createView(if (overlay != 0) android.view.ContextThemeWrapper(context, overlay) else context)
                 ?.also { if (overlay != 0) it.setTag(OVERLAY_TAG, overlay) }
-                ?.let { fresh(it) }
+                ?.let { fresh(it, overlay) }
                 ?: throw com.morpho.core.error.MorphoInflateException("No adapter registered for this view type", null, com.morpho.core.error.ErrorContext(viewType = type), com.morpho.core.error.MorphoException.Code.INFLATE_NO_ADAPTER)
 
         // If persistent, store in persistent pool
@@ -308,18 +308,63 @@ public object ViewPool {
 
     private val recyclerReset by lazy { com.morpho.view.adapter.RecyclerViewAdapter() }
 
-    private fun fresh(view: View): View {
+    private fun fresh(
+        view: View,
+        overlay: Int,
+    ): View {
+        // The background is the view's own drawable, so it stays per view; everything else a fresh view came with is
+        // the same for every instance of that class built by the same context, so one record serves them all. This
+        // only runs on a pool miss, so it is cold-start work, never per-inflate work.
         view.background?.let { view.setTag(ORIGINAL_LOOK_TAG, OriginalLook(it, view.backgroundTintList)) }
-        if (view is android.widget.TextView) view.setTag(TEXT_DEFAULTS_TAG, TextDefaults(view))
+        if (view is android.widget.TextView) view.setTag(TEXT_DEFAULTS_TAG, textDefaultsFor(view, overlay))
         when (view) {
-            is android.widget.RatingBar -> view.setTag(WIDGET_DEFAULTS_TAG, RatingDefaults(view))
-            is android.widget.ProgressBar -> view.setTag(WIDGET_DEFAULTS_TAG, ProgressDefaults(view))
-            is android.widget.ImageView -> view.setTag(WIDGET_DEFAULTS_TAG, ImageDefaults(view))
+            is android.widget.RatingBar -> view.setTag(WIDGET_DEFAULTS_TAG, widgetDefaultsFor(view, overlay) { RatingDefaults(view) })
+            is android.widget.ProgressBar -> view.setTag(WIDGET_DEFAULTS_TAG, widgetDefaultsFor(view, overlay) { ProgressDefaults(view) })
+            is android.widget.ImageView -> view.setTag(WIDGET_DEFAULTS_TAG, widgetDefaultsFor(view, overlay) { ImageDefaults(view) })
         }
         @Suppress("UNCHECKED_CAST")
         (com.morpho.core.view.ViewFactoryRegistry.getAdapterByView(view) as? com.morpho.view.adapter.ViewAdapter<View>)
             ?.captureDefaults(view)
         return view
+    }
+
+    /**
+     * What makes two fresh views of the same kind identical: the class, the context that themed them (one context
+     * per style id, cached by the inflator) and the construction overlay they were built under.
+     */
+    private class DefaultsKey(
+        val cls: Class<*>,
+        val context: android.content.Context,
+        val overlay: Int,
+    ) {
+        override fun equals(other: Any?): Boolean =
+            other is DefaultsKey && other.cls === cls && other.context === context && other.overlay == overlay
+
+        override fun hashCode(): Int = (cls.hashCode() * 31 + System.identityHashCode(context)) * 31 + overlay
+    }
+
+    private val textDefaults = java.util.concurrent.ConcurrentHashMap<DefaultsKey, TextDefaults>()
+    private val widgetDefaults = java.util.concurrent.ConcurrentHashMap<DefaultsKey, WidgetDefaults>()
+
+    private fun textDefaultsFor(
+        view: android.widget.TextView,
+        overlay: Int,
+    ): TextDefaults {
+        val key = DefaultsKey(view.javaClass, view.context, overlay)
+        textDefaults[key]?.let { return it }
+        val made = TextDefaults(view)
+        return textDefaults.putIfAbsent(key, made) ?: made
+    }
+
+    private fun widgetDefaultsFor(
+        view: View,
+        overlay: Int,
+        make: () -> WidgetDefaults,
+    ): WidgetDefaults {
+        val key = DefaultsKey(view.javaClass, view.context, overlay)
+        widgetDefaults[key]?.let { return it }
+        val made = make()
+        return widgetDefaults.putIfAbsent(key, made) ?: made
     }
 
     private interface WidgetDefaults { fun restore(v: View) }
