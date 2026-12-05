@@ -44,6 +44,20 @@ class InflateHeadToHeadBenchmark {
     private fun content(v: View): View =
         if (v is ViewGroup && v.javaClass == android.widget.FrameLayout::class.java && v.childCount == 1) v.getChildAt(0) else v
 
+    /** First divergence between two trees, with its path, or null when they match. */
+    private fun compare(a: ViewGroup?, b: ViewGroup?, path: String): String? {
+        if (a == null || b == null) return if (a === b) null else "$path: ${a?.javaClass?.simpleName} vs ${b?.javaClass?.simpleName}"
+        if (a.childCount != b.childCount) return "$path: childCount ${a.childCount} vs ${b.childCount}"
+        for (i in 0 until a.childCount) {
+            val x = a.getChildAt(i)
+            val y = b.getChildAt(i)
+            val here = "$path/$i"
+            if (x.javaClass != y.javaClass) return "$here: ${x.javaClass.simpleName} vs ${y.javaClass.simpleName}"
+            if (x is ViewGroup && y is ViewGroup) compare(x, y, here)?.let { return it }
+        }
+        return null
+    }
+
     private fun classes(v: View, out: MutableList<String>) {
         out.add(v.javaClass.name)
         if (v is ViewGroup) for (i in 0 until v.childCount) classes(v.getChildAt(i), out)
@@ -92,13 +106,11 @@ class InflateHeadToHeadBenchmark {
             val b = ArrayList<String>()
             classes(content(fromXml), a)
             classes(content(fromMorpho), b)
-            // The roots differ by construction: LayoutInflater returns the document's LinearLayout, Morpho returns a
-            // FrameLayout holding the same children. The comparison is on the flattened descendants, and the root
-            // difference is printed on every case rather than hidden.
-            val rootNote = if (a.firstOrNull() != b.firstOrNull()) "root ${a.firstOrNull()} vs ${b.firstOrNull()}" else "roots match"
-            if (a.drop(1) != b.drop(1)) {
-                val at = a.zip(b).indexOfFirst { (x, y) -> x != y }
-                println("INFLATE ${c.name} DROPPED: trees differ at index $at (${a.getOrNull(at)} vs ${b.getOrNull(at)}), sizes ${a.size} vs ${b.size}")
+            // Compare children of the two roots: LayoutInflater returns the document root, Morpho returns a
+            // FrameLayout holding its children, so the roots are compared by their children, recursively.
+            val diff = compare(fromXml as? ViewGroup, fromMorpho as? ViewGroup, "")
+            if (diff != null) {
+                println("INFLATE ${c.name} DROPPED: $diff")
                 continue
             }
             repeat(warmup) {
@@ -115,7 +127,7 @@ class InflateHeadToHeadBenchmark {
                 MorphoBinary.decode(binary).let { compiler.compile(it) }.let { ViewInflator(ctx).inflate(it) }
                 bs[r] = (System.nanoTime() - t) / 1000.0
             }
-            println("INFLATE ${c.name} nodes=${a.size} ($rootNote) xml[${spread(xs)}] morpho[${spread(bs)}] ratio=%.2f".format(median(xs) / median(bs)))
+            println("INFLATE ${c.name} nodes=${a.size} xml[${spread(xs)}] morpho[${spread(bs)}] ratio=%.2f".format(median(xs) / median(bs)))
             // Second pass: measure and layout included.
             repeat(warmup / 4) {
                 val v = inflater.inflate(id, null)
