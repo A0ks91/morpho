@@ -119,7 +119,7 @@ class InflateHeadToHeadBenchmark {
             // Compare children of the two roots: LayoutInflater returns the document root, Morpho returns a
             // FrameLayout holding its children, so the roots are compared by their children, recursively.
             val xmlClasses = ArrayList<String>().also { classes(fromXml, it) }
-            val morphoClasses = ArrayList<String>().also { classes(fromMorpho, it) }.filter { it != "android.widget.FrameLayout" }
+            val morphoClasses = ArrayList<String>().also { classes(fromMorpho, it) }
             val diff = if (xmlClasses != morphoClasses) "flattened classes differ: ${xmlClasses.size} vs ${morphoClasses.size}, first ${xmlClasses.zip(morphoClasses).firstOrNull { (x, y) -> x != y }}" else null
             if (diff != null) {
                 println("INFLATE ${c.name} DROPPED: $diff")
