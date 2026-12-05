@@ -1152,7 +1152,9 @@ internal fun RenderTable(
         },
         modifier = if (layoutAnim != null) modifier.onSizeChanged { animParentSize = it } else modifier,
     ) { measurables, constraints ->
-        val flat = spec.rows.flatten()
+        // The cells were flattened for the content above; flattening them again on every measure pass was a second copy
+        // of the same list on each layout.
+        val flat = flatCells
         val wanted = flat.indices.map { i -> measurables[i].maxIntrinsicWidth(constraints.maxHeight.coerceAtMost(INTRINSIC_HEIGHT)) }
         val natural =
             TableSolver.columnWidths(columns, flat.mapIndexed { i, c -> Triple(c.column, c.span, wanted[i]) })
