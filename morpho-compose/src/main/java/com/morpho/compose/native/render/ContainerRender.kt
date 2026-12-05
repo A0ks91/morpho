@@ -1526,8 +1526,8 @@ internal fun RenderDrawer(
     var open by androidx.compose.runtime.remember(spec) { androidx.compose.runtime.mutableIntStateOf(if (spec.lockMode == "locked_open" && spec.panes.isNotEmpty()) 0 else -1) }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val scrim = spec.scrimArgb ?: 0x99000000.toInt()
-    val canOpen = spec.lockMode == "unlocked"
-    val canClose = spec.lockMode == "unlocked"
+    // unlocked is the only mode that lets the user open and close by hand; the locked modes fix the drawer.
+    val unlocked = spec.lockMode == "unlocked"
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val minFling = with(density) { 400.dp.toPx() }
     Box(modifier) {
@@ -1535,28 +1535,40 @@ internal fun RenderDrawer(
         spec.panes.forEachIndexed { i, pane ->
             val widthDp = if (pane.widthDp > 0f) pane.widthDp else 280f
             val widthPx = with(density) { widthDp.dp.toPx() }
-            val progress = androidx.compose.runtime.remember(spec, i) { androidx.compose.animation.core.Animatable(if (spec.lockMode == "locked_open") 1f else 0f) }
-            val p = progress.value
+            // How far the pane is out, 0 (closed) to 1 (open). A plain state, not an Animatable: the drag callback writes it
+            // synchronously, so dragging launches no coroutine per pointer move, and only a settle animates it.
+            val fraction = androidx.compose.runtime.remember(spec, i) { androidx.compose.runtime.mutableFloatStateOf(if (spec.lockMode == "locked_open") 1f else 0f) }
+            val p = fraction.floatValue
             val align = if (pane.end) androidx.compose.ui.Alignment.CenterEnd else androidx.compose.ui.Alignment.CenterStart
             fun settle(openIt: Boolean) {
                 open = if (openIt) i else -1
-                scope.launch { progress.animateTo(if (openIt) 1f else 0f) }
+                val target = if (openIt) 1f else 0f
+                scope.launch {
+                    androidx.compose.animation.core.animate(
+                        initialValue = fraction.floatValue,
+                        targetValue = target,
+                        animationSpec = androidx.compose.animation.core.tween(250),
+                    ) { value, _ -> fraction.floatValue = value }
+                }
             }
-            if (canOpen && open == -1) {
+            // One drag state for the edge strip and the pane: they used to carry two identical copies of the same lambda.
+            val dragState =
+                androidx.compose.foundation.gestures.rememberDraggableState { d ->
+                    val towardOpen = if (pane.end) -d else d
+                    fraction.floatValue = (fraction.floatValue + towardOpen / widthPx).coerceIn(0f, 1f)
+                }
+            fun dragStopped(velocity: Float) {
+                val towardOpenVelocity = if (pane.end) -velocity else velocity
+                settle(DrawerMath.settle(fraction.floatValue, towardOpenVelocity, minFling))
+            }
+            if (unlocked && open == -1) {
                 Box(
                     Modifier.align(align).fillMaxHeight().width(20.dp).testTag("drawer-edge-$i")
                         .then(
                             Modifier.draggable(
                                 orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
-                                state =
-                                    androidx.compose.foundation.gestures.rememberDraggableState { d ->
-                                        val towardOpen = if (pane.end) -d else d
-                                        scope.launch { progress.snapTo((progress.value + towardOpen / widthPx).coerceIn(0f, 1f)) }
-                                    },
-                                onDragStopped = { vel ->
-                                    val towardOpenVel = if (pane.end) -vel else vel
-                                    settle(DrawerMath.settle(progress.value, towardOpenVel, minFling))
-                                },
+                                state = dragState,
+                                onDragStopped = { vel -> dragStopped(vel) },
                             ),
                         ),
                 )
@@ -1564,25 +1576,18 @@ internal fun RenderDrawer(
             if (p > 0f) {
                 Box(
                     Modifier.fillMaxWidth().fillMaxHeight().background(androidx.compose.ui.graphics.Color(scrim).copy(alpha = androidx.compose.ui.graphics.Color(scrim).alpha * p))
-                        .then(if (canClose) Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { settle(false) } else Modifier)
+                        .then(if (unlocked) Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { settle(false) } else Modifier)
                         .testTag("drawer-scrim-$i"),
                 )
                 Box(
                     Modifier.align(align).width(widthDp.dp).fillMaxHeight()
                         .graphicsLayer { translationX = (1f - p) * widthPx * (if (pane.end) 1f else -1f) }
                         .then(
-                            if (canClose) {
+                            if (unlocked) {
                                 Modifier.draggable(
                                     orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
-                                    state =
-                                        androidx.compose.foundation.gestures.rememberDraggableState { d ->
-                                            val towardOpen = if (pane.end) -d else d
-                                            scope.launch { progress.snapTo((progress.value + towardOpen / widthPx).coerceIn(0f, 1f)) }
-                                        },
-                                    onDragStopped = { vel ->
-                                        val towardOpenVel = if (pane.end) -vel else vel
-                                        settle(DrawerMath.settle(progress.value, towardOpenVel, minFling))
-                                    },
+                                    state = dragState,
+                                    onDragStopped = { vel -> dragStopped(vel) },
                                 )
                             } else {
                                 Modifier
