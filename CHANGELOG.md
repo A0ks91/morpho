@@ -5,6 +5,7 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `MorphoUpdate.recordCrashes(context)` and `crashRecord(context)`: an uncaught-exception handler that chains to the one already installed and records the crash's cause (class, message, thread, first stack frames) with the modules that were active and the manifest version, so the next launch can report what went wrong rather than only which modules were loaded. `confirmHealthy` clears the record.
 - `MorphoUpdate.baseId(context)`: this build's identity, package name, version code and version name. A manifest module entry may carry the same string in `"baseId"`, and a module built for another base build is now skipped before anything is downloaded (per-module report, and `Status.BASE_MISMATCH` when every module is skipped that way). A module compiled against another base build can call classes or resources this build does not have.
 
 ### Changed

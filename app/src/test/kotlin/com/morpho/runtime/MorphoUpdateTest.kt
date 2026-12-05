@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,6 +82,30 @@ class MorphoUpdateTest {
         val base = baseId?.let { ", \"baseId\": \"$it\"" } ?: ""
         val json = """{"version": 4, "channel": "stable", "modules": [{"name": "a", "version": 1, "entryClass": "$en", "sha256": "${sha(body)}", "url": "test://base"$base}]}"""
         return json to body.toByteArray()
+    }
+
+    @Test fun aCrashWhileAnUpdateIsActiveIsRecordedWithItsCause() {
+        val (json, bytes) = manifest(1, "a", 1, "a1", en)
+        updater(bytes + ("endpoint" to json.toByteArray()))
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        val chained = java.util.concurrent.atomic.AtomicReference<Throwable>()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> chained.set(e) }
+        try {
+            MorphoUpdate.recordCrashes(ctx)
+            val boom = IllegalStateException("module exploded")
+            Thread.getDefaultUncaughtExceptionHandler().uncaughtException(Thread.currentThread(), boom)
+            val record = MorphoUpdate.crashRecord(ctx)
+            assertNotNull(record)
+            assertEquals("java.lang.IllegalStateException", record!!.cause)
+            assertTrue(record.detail.orEmpty(), record.detail.orEmpty().contains("module exploded"))
+            assertTrue(record.modules.toString(), record.modules.contains("a:1"))
+            assertSame("the crash still reaches the handler that was already installed", boom, chained.get())
+            MorphoUpdate.confirmHealthy(ctx)
+            assertNull("a healthy launch clears it", MorphoUpdate.crashRecord(ctx))
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(previous)
+        }
     }
 
     @Test fun aModuleBuiltForAnotherBaseIsSkippedBeforeAnythingIsDownloaded() {

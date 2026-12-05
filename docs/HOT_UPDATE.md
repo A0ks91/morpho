@@ -155,6 +155,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         MorphoUpdate.configure(...)
+        MorphoUpdate.recordCrashes(this) // keeps the cause of a crash, not just the launch count
         val rolledBack = MorphoUpdate.enforceHealth(this) // rolls a crashing update back
         ...
         // Once the app has proven stable (first frame, your own smoke check):
@@ -164,6 +165,8 @@ class App : Application() {
 ```
 
 Every successful update marks its modules "unconfirmed". `enforceHealth` counts launches that happen while unconfirmed modules exist; at `Config.maxUnconfirmedLaunches` (default 2) it rolls all of them back through the same state-bound, signature-verified path as `rollback`, so the previous version comes back even when the new one never lets the app reach a check. `confirmHealthy` clears the mark, so an update the app survived is never touched. Nothing here phones home; both calls only read and write local state.
+
+`recordCrashes` adds the cause. It installs an uncaught-exception handler that chains to the one already installed (the app's own, or the platform's), so the crash reaches it unchanged, and writes the throwable's class, message, thread and first stack frames into the state file together with the modules that were active and the manifest version. `crashRecord(context)` returns that record and `confirmHealthy` clears it, so the next launch can say what went wrong instead of only which modules were loaded. The handler never replaces the crash: if writing the record fails, the failure is logged and the crash continues.
 
 ## Kill switch (retraction)
 

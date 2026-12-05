@@ -477,6 +477,75 @@ public object MorphoUpdate {
         }
 
     /**
+     * The last crash seen while an update was active, with its cause. Written by the handler
+     * [recordCrashes] installs, so the next launch can say what went wrong instead of only which
+     * modules were loaded, and cleared by [confirmHealthy].
+     */
+    public class CrashRecord(
+        /** The throwable's class name. */
+        public val cause: String,
+        /** Its message, the thread name and the first stack frames, when the record has them. */
+        public val detail: String?,
+        /** The modules that were active when it happened, as `name:version`. */
+        public val modules: List<String>,
+        public val manifestVersion: Long,
+        public val atMillis: Long,
+    )
+
+    private val crashHandlerInstalled = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /**
+     * Records the cause of a crash that happens while an update is active, so the next launch can
+     * report it through [crashRecord] instead of guessing from launch counts. Call once per process,
+     * next to [configure], typically in Application.onCreate.
+     *
+     * The handler chains to the one already installed, so the crash still reaches the app's own
+     * handler (or the platform's) unchanged. Writing the record never replaces the crash: any failure
+     * inside it is swallowed and the crash continues.
+     */
+    public fun recordCrashes(context: Context) {
+        if (!crashHandlerInstalled.compareAndSet(false, true)) return
+        val app = context.applicationContext
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                writeCrash(app, thread, error)
+            } catch (ignored: Throwable) {
+                android.util.Log.w("MorphoUpdate", "could not record the crash", ignored)
+            }
+            if (previous != null) previous.uncaughtException(thread, error) else throw error
+        }
+    }
+
+    /** The crash [recordCrashes] last recorded, or null when none happened since the last [confirmHealthy]. */
+    public fun crashRecord(context: Context): CrashRecord? = synchronized(stateLock) { state(context.applicationContext).crash }
+
+    private fun writeCrash(
+        app: Context,
+        thread: Thread,
+        error: Throwable,
+    ) {
+        synchronized(stateLock) {
+            val st = state(app)
+            val detail =
+                buildString {
+                    error.message?.let { append(it).append('\n') }
+                    append("thread ").append(thread.name).append('\n')
+                    error.stackTrace.take(6).forEach { append("  at ").append(it).append('\n') }
+                }.trimEnd()
+            st.crash =
+                CrashRecord(
+                    cause = error.javaClass.name,
+                    detail = detail.ifEmpty { null },
+                    modules = st.modules.map { (n, r) -> "$n:${r.version}" },
+                    manifestVersion = st.lastManifestVersion,
+                    atMillis = System.currentTimeMillis(),
+                )
+            save(app, st)
+        }
+    }
+
+    /**
      * Crash-loop protection, launch side. Call once per process start (after [configure], typically in
      * Application.onCreate). When the last update was never confirmed healthy and the app has now
      * started [Config.maxUnconfirmedLaunches] times without a confirmation, every unconfirmed module
@@ -494,6 +563,9 @@ public object MorphoUpdate {
             if (st.unconfirmedLaunches < cfg.maxUnconfirmedLaunches) {
                 save(app, st)
                 return emptyList()
+            }
+            st.crash?.let { c ->
+                android.util.Log.w("MorphoUpdate", "rolling back after a crash in ${c.cause} (manifest ${c.manifestVersion}): ${c.detail}")
             }
             val names = st.unconfirmedModules.toList()
             val rolledBack = ArrayList<String>(names.size)
@@ -523,9 +595,10 @@ public object MorphoUpdate {
         val app = context.applicationContext
         synchronized(stateLock) {
             val st = state(app)
-            if (st.unconfirmedModules.isEmpty() && st.unconfirmedLaunches == 0) return
+            if (st.unconfirmedModules.isEmpty() && st.unconfirmedLaunches == 0 && st.crash == null) return
             st.unconfirmedModules.clear()
             st.unconfirmedLaunches = 0
+            st.crash = null
             save(app, st)
         }
     }
@@ -1309,6 +1382,8 @@ public object MorphoUpdate {
         var unconfirmedLaunches: Int = 0,
         /** Accumulated per-module install cost; see [metrics]. */
         val metrics: MutableMap<String, ModuleMetrics> = mutableMapOf(),
+        /** The last crash seen while an update was active; see [recordCrashes]/[crashRecord]. */
+        var crash: CrashRecord? = null,
     )
 
     private var cachedState: State? = null
@@ -1349,6 +1424,15 @@ public object MorphoUpdate {
                                 out[k] = ModuleMetrics(k, q.getInt("applyCount"), q.getLong("lastApplyMillis"), q.getLong("lastApplyBytes"), q.getLong("totalApplyBytes"))
                             }
                             out
+                        },
+                        o.optJSONObject("crash")?.let { c ->
+                            CrashRecord(
+                                c.optString("cause", "unknown"),
+                                c.optString("detail").ifEmpty { null },
+                                (c.optJSONArray("modules") ?: JSONArray()).let { arr -> (0 until arr.length()).map { arr.getString(it) } },
+                                c.optLong("manifestVersion", 0),
+                                c.optLong("at", 0),
+                            )
                         },
                     )
                 } catch (e: Exception) {
@@ -1393,6 +1477,17 @@ public object MorphoUpdate {
                     st.manifestBody?.let { put("manifestBody", it) }
                     if (st.unconfirmedModules.isNotEmpty()) put("unconfirmed", JSONArray(st.unconfirmedModules.toList()))
                     if (st.unconfirmedLaunches > 0) put("unconfirmedLaunches", st.unconfirmedLaunches)
+                    st.crash?.let { c ->
+                        put(
+                            "crash",
+                            JSONObject()
+                                .put("cause", c.cause)
+                                .put("detail", c.detail ?: "")
+                                .put("modules", JSONArray(c.modules))
+                                .put("manifestVersion", c.manifestVersion)
+                                .put("at", c.atMillis),
+                        )
+                    }
                     if (st.metrics.isNotEmpty()) {
                         val mj = JSONObject()
                         for ((k, v) in st.metrics) {
