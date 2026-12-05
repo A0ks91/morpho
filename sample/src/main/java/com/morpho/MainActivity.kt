@@ -138,6 +138,28 @@ class MainActivity : ComponentActivity() {
         }
         if (restoring) decor.postDelayed({ release() }, FIRST_FRAME_LIMIT_MS)
 
+        // The three numbers this track is judged on: which generation drew, when the first frame
+        // landed and when the content became usable. They are device numbers; the sample prints them
+        // through the same MORPHO_STARTUP lines as the rest of startup and shows the generation in the
+        // title so it is visible without logcat.
+        val activation = com.morpho.runtime.MorphoUpdate.activation()
+        title =
+            buildString {
+                append("Morpho sample")
+                append(" · ")
+                append(if (activation?.fromUpdate == true) "update" else "base")
+                if (activation?.timedOut == true) append(" (budget spent)")
+            }
+        decor.post {
+            com.morpho.core.startup.MorphoStartup.mark("usable-content")
+            activation?.let { a ->
+                com.morpho.core.startup.MorphoStartup.value("update-generation", if (a.fromUpdate) 1 else 0)
+                com.morpho.core.startup.MorphoStartup.value("update-budget-spent", if (a.timedOut) 1 else 0)
+                com.morpho.core.startup.MorphoStartup.value("update-decision-ms", a.decisionMillis)
+                com.morpho.core.startup.MorphoStartup.value("update-budget-ms", a.budgetMillis)
+            }
+        }
+
         setContent {
             MorphoTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
