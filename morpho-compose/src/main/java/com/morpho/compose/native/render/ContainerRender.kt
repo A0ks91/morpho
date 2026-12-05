@@ -852,49 +852,30 @@ private fun drivesNestedScroll(spec: NativeSpec): Boolean =
         else -> false
     }
 
-private fun hasLiftBar(spec: NativeSpec): Boolean =
-    when (spec) {
-        is NativeSpec.AppBar -> spec.liftOnScroll
-        is NativeSpec.Box -> spec.children.any(::hasLiftBar)
-        is NativeSpec.Column -> spec.children.any(::hasLiftBar)
-        is NativeSpec.Row -> spec.children.any(::hasLiftBar)
-        is NativeSpec.Styled -> hasLiftBar(spec.child)
-        else -> false
+/**
+ * Whether [spec] or a descendant satisfies [test], looking through the containers a bar can sit in (a box, a column, a
+ * row, or a styled wrapper). The four bar predicates below were four copies of this walk.
+ */
+private fun NativeSpec.anyInTree(test: (NativeSpec) -> Boolean): Boolean =
+    when (this) {
+        is NativeSpec.Box -> children.any { it.anyInTree(test) }
+        is NativeSpec.Column -> children.any { it.anyInTree(test) }
+        is NativeSpec.Row -> children.any { it.anyInTree(test) }
+        is NativeSpec.Styled -> child.anyInTree(test)
+        else -> test(this)
     }
 
-private fun hasHideBar(spec: NativeSpec): Boolean =
-    when (spec) {
-        is NativeSpec.AppBar -> spec.hideOnScroll
-        is NativeSpec.Box -> spec.children.any(::hasHideBar)
-        is NativeSpec.Column -> spec.children.any(::hasHideBar)
-        is NativeSpec.Row -> spec.children.any(::hasHideBar)
-        is NativeSpec.Styled -> hasHideBar(spec.child)
-        else -> false
-    }
+private fun hasLiftBar(spec: NativeSpec): Boolean = spec.anyInTree { it is NativeSpec.AppBar && it.liftOnScroll }
 
-private fun hasScrollOutBar(spec: NativeSpec): Boolean =
-    when (spec) {
-        is NativeSpec.TextField -> spec.scrollOut
-        is NativeSpec.Box -> spec.children.any(::hasScrollOutBar)
-        is NativeSpec.Column -> spec.children.any(::hasScrollOutBar)
-        is NativeSpec.Row -> spec.children.any(::hasScrollOutBar)
-        is NativeSpec.Styled -> hasScrollOutBar(spec.child)
-        else -> false
-    }
+private fun hasHideBar(spec: NativeSpec): Boolean = spec.anyInTree { it is NativeSpec.AppBar && it.hideOnScroll }
+
+private fun hasScrollOutBar(spec: NativeSpec): Boolean = spec.anyInTree { it is NativeSpec.TextField && it.scrollOut }
 
 private fun isScrollOutBar(spec: NativeSpec): Boolean =
     (spec is NativeSpec.TextField && spec.scrollOut) ||
         (spec is NativeSpec.Styled && spec.child is NativeSpec.TextField && (spec.child as NativeSpec.TextField).scrollOut)
 
-private fun hasCollapsing(spec: NativeSpec): Boolean =
-    when (spec) {
-        is NativeSpec.CollapsingToolbar -> true
-        is NativeSpec.Box -> spec.children.any(::hasCollapsing)
-        is NativeSpec.Column -> spec.children.any(::hasCollapsing)
-        is NativeSpec.Row -> spec.children.any(::hasCollapsing)
-        is NativeSpec.Styled -> hasCollapsing(spec.child)
-        else -> false
-    }
+private fun hasCollapsing(spec: NativeSpec): Boolean = spec.anyInTree { it is NativeSpec.CollapsingToolbar }
 
 @Composable
 internal fun RenderCollapsingToolbar(
