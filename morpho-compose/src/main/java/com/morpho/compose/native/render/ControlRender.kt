@@ -1584,6 +1584,10 @@ internal fun RenderRangeSlider(
     )
 }
 
+/** Material's own defaults for the two track sizes, used when the layout does not set the attr. */
+private val DEFAULT_THUMB_TRACK_GAP = 6.dp
+private val DEFAULT_TRACK_INSIDE_CORNER = 2.dp
+
 /** True when a set attr needs the hand-drawn track (the Material track slot takes none of them). */
 private fun NativeSpec.SliderLook.needsCustomTrack(): Boolean =
     trackHeightDp >= 0f || trackCornerDp >= 0f || stopIndicatorPaddingDp >= 0f || tickRadiusActiveDp >= 0f || tickRadiusInactiveDp >= 0f || centered
@@ -1595,8 +1599,8 @@ private fun LookTrack(
     look: NativeSpec.SliderLook,
     colors: androidx.compose.material3.SliderColors,
 ) {
-    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else 6.dp
-    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else 2.dp
+    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else DEFAULT_THUMB_TRACK_GAP
+    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else DEFAULT_TRACK_INSIDE_CORNER
     val stop = look.stopIndicatorDp
     val stopColor = colors.activeTrackColor
     val noTick: androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset, androidx.compose.ui.graphics.Color) -> Unit = { _, _ -> }
@@ -1620,8 +1624,8 @@ private fun LookRangeTrack(
     look: NativeSpec.SliderLook,
     colors: androidx.compose.material3.SliderColors,
 ) {
-    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else 6.dp
-    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else 2.dp
+    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else DEFAULT_THUMB_TRACK_GAP
+    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else DEFAULT_TRACK_INSIDE_CORNER
     val stop = look.stopIndicatorDp
     val stopColor = colors.activeTrackColor
     val noTick: androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset, androidx.compose.ui.graphics.Color) -> Unit = { _, _ -> }

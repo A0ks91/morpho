@@ -28,6 +28,24 @@ internal object FlexMath {
 
     class Result(val items: List<Item>, val mainExtent: Int, val crossExtent: Int, val lines: List<List<Int>>)
 
+    /**
+     * Where a run of [count] items starts and the gap between them, for the shared justify/align-content
+     * names. Both axes use the same table: only the free space and the count differ.
+     */
+    private fun spacing(
+        mode: String,
+        free: Float,
+        count: Int,
+    ): Pair<Float, Float> =
+        when {
+            mode == "flex_end" -> free to 0f
+            mode == "center" -> free / 2f to 0f
+            mode == "space_between" -> 0f to if (count > 1) free / (count - 1) else 0f
+            mode == "space_around" && count > 0 -> (free / count / 2f) to (free / count)
+            mode == "space_evenly" && count > 0 -> (free / (count + 1)) to (free / (count + 1))
+            else -> 0f to 0f
+        }
+
     fun layout(
         plan: Input,
         baseMain: List<Int>,
@@ -78,29 +96,12 @@ internal object FlexMath {
         // Align content: spare cross room among the lines.
         val spare = containerCross - totalCross
         val count = lines.size
-        var lineStart = 0f
-        var lineGap = 0f
-        when (plan.alignContent) {
-            "flex_end" -> lineStart = spare.toFloat()
-            "center" -> lineStart = spare / 2f
-            "space_between" -> if (count > 1) lineGap = spare.toFloat() / (count - 1)
-            "space_around" -> if (count > 0) { lineGap = spare.toFloat() / count; lineStart = lineGap / 2f }
-            "space_evenly" -> if (count > 0) { lineGap = spare.toFloat() / (count + 1); lineStart = lineGap }
-        }
+        val (lineStart, lineGap) = spacing(plan.alignContent, spare.toFloat(), count)
         val out = arrayOfNulls<Item>(n)
         var crossCursor = lineStart
         lines.forEachIndexed { li, line ->
             val free2 = (mainExtent - lineUsed[li]).coerceAtLeast(0)
-            var start = 0f
-            var gap = 0f
-            val k = line.size
-            when (plan.justify) {
-                "flex_end" -> start = free2.toFloat()
-                "center" -> start = free2 / 2f
-                "space_between" -> if (k > 1) gap = free2.toFloat() / (k - 1)
-                "space_around" -> { gap = free2.toFloat() / k; start = gap / 2f }
-                "space_evenly" -> { gap = free2.toFloat() / (k + 1); start = gap }
-            }
+            val (start, gap) = spacing(plan.justify, free2.toFloat(), line.size)
             var cursor = start
             line.forEach { i ->
                 val stretch = plan.aligns[i] == "stretch"

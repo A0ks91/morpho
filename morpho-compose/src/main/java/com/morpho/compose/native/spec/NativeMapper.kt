@@ -1726,9 +1726,12 @@ private fun pickerMillis(v: Any?): Long? =
         else -> null
     }
 
+/** The one date shape a layout may carry; compiled once, not per mapped node. */
+private val ISO_DAY = Regex("""(\d{4})-(\d{2})-(\d{2})""")
+
 /** `yyyy-MM-dd` as UTC epoch millis, or null when the text is not a real calendar day. java.util.Calendar keeps minSdk 24 without desugaring. */
 private fun isoDayUtcMillis(s: String): Long? {
-    val m = Regex("""(\d{4})-(\d{2})-(\d{2})""").matchEntire(s) ?: return null
+    val m = ISO_DAY.matchEntire(s) ?: return null
     val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
     cal.isLenient = false
     cal.clear()
