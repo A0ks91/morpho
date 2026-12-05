@@ -1,0 +1,6 @@
+# Morpho custom attribute ids: name<TAB>id, one per line.
+# Owned by the custom-view example app, not by the sample. Assigned once, never reassigned.
+gaugeMax	2048
+gaugeLevel	2049
+gaugeUnit	2050
+gaugeAnimated	2051

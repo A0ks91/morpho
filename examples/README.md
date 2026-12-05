@@ -16,8 +16,18 @@ formats of either screen ever disagree, and if a committed file is not exactly w
 | `dashboard.mrph` | the same dashboard as MRPH binary (version 4, because it is a named document) |
 | `broken.xml` | a layout with three mistakes |
 | `broken.expected.txt` | what `AndroidXmlImporter.verify` reports for it, with line numbers |
-| `morpho-attr-ids.txt` | the committed custom attribute id catalog: name and id per line, assigned once and never reassigned |
-| `morpho-view-type-ids.txt` | the committed view type id catalog, same rule |
+| `morpho-attr-ids.txt` | the sample app's committed custom attribute id catalog: name and id per line, assigned once and never reassigned |
+| `morpho-view-type-ids.txt` | the sample app's committed view type id catalog, same rule |
+| `patches/` | view patches: `dashboard.ops.json` (inline) and `dashboard.mvp` (binary) |
+| `custom-view/` | a `Gauge` view with its own attributes, and its own catalog pair |
+| `multi-root/` | one document with three roots as `document.mrph`, and its own catalog pair |
+| `rollback/` | two generations of one patch, `headline-v1.mvp` and `headline-v2.mvp`, for the scoped rollback |
+
+## The id catalogs belong to an app
+
+The two catalog files are one pair per app, never shared. The files in this folder's root are the sample app's pair (its
+build points the KSP processor at them). `custom-view/` and `multi-root/` each carry their own pair, because a catalog
+fixes the id of every name that app declares and a second app must not move them. A new example app brings its own pair.
 
 ## The dashboard
 
@@ -83,4 +93,54 @@ $ java -jar morpho-cli.jar import-xml examples/broken.xml /tmp/out.mml
 line 4: android:layout_width="wide" is not a dimension (16dp, 0dp, match_parent, wrap_content)
 line 11: android:text="@string" is not a resource reference (@type/name or @+id/name)
 line 14: duplicate id 'row', already declared on line 8
+```
+
+## Patches
+
+`patches/dashboard.ops.json` is what a manifest `layoutPatches` entry carries inline: three ops on the dashboard, a
+`set` (headline text size and color), a `replace` (the filter chip becomes a button and keeps the attributes the op does
+not say), and a `remove` (the slider). `patches/dashboard.mvp` is the same patch as the compact binary a manifest
+delivers by `url`. The test applies both to `dashboard.json` and checks they give the same tree, that an op whose target
+is missing is skipped without failing the rest, and that the committed `.mvp` is exactly what `ViewPatchBinary.encode`
+writes.
+
+```kotlin
+val (layout, ops) = ViewPatchBinary.decode(bytes)   // "dashboard", the three ops
+val patched = ViewPatcher.apply(tree, ops).root
+```
+
+## A custom view
+
+`custom-view/gauge.json` is one `Gauge` with four attributes of its own. The attribute names are declared in
+`custom-view/morpho-attr-ids.txt` and the type in `custom-view/morpho-view-type-ids.txt`; the test seeds the ids from
+those files the way generated code does, registers the view, and inflates the layout:
+
+```kotlin
+CustomViews.register("Gauge", { Gauge(it) }) {
+    intAttr("gaugeMax", default = 100) { v, x -> v.max = x }
+    floatAttr("gaugeLevel", default = 0f) { v, x -> v.level = x }
+    stringAttr("gaugeUnit") { v, x -> v.unit = x }
+    boolAttr("gaugeAnimated", default = true) { v, x -> v.animated = x }
+}
+```
+
+## A multi-root document
+
+Only binary and code carry several roots; JSON and MorphoML hold one. `multi-root/document.mrph` has three roots
+(`toolbar`, `content`, `footer`), written in the version 5 binary, which needs the id catalogs, so the test installs the
+pair beside it first. It checks the round trip, the root order, and that `inflateRoot(document, "content")` inflates
+one root and `inflateDocument` all three.
+
+## Rolling back by scope
+
+`ScopedStateStore` keeps versioned, sealed files under a dotted scope: `activity.main`, then `.page.home`, `.area.feed`,
+`.view.card`. The test saves `rollback/headline-v1.mvp` then `headline-v2.mvp` in each of the four scopes and shows that
+rolling back the view, the page (`rollbackScope`) or the activity goes back one generation for that scope's own files
+only, never the scopes nested under it or above it. A patch that does not decode (`applyOrRollback`) restores the
+previous generation by itself.
+
+Regenerate the binary files after changing a patch or the document:
+
+```sh
+UPDATE_EXAMPLES=1 ./gradlew :app:testDebugUnitTest --tests '*ExamplesSurfaceTest'
 ```

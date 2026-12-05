@@ -1,0 +1,5 @@
+# Morpho view type ids: one "type<TAB>id" per line.
+# Owned by the multi-root example app, not by the sample. Assigned once, never reassigned.
+LinearLayout	1
+FrameLayout	2
+TextView	3

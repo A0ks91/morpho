@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "root": {
+    "type": "Gauge",
+    "id": "speed",
+    "attributes": { "gaugeMax": 240, "gaugeLevel": 0.4, "gaugeUnit": "km/h", "gaugeAnimated": false },
+    "layoutParams": { "width": "wrap_content", "height": "wrap_content" }
+  }
+}

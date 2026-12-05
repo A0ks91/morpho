@@ -1,0 +1,8 @@
+{
+  "layout": "dashboard",
+  "ops": [
+    { "op": "set", "target": "id:headline", "attrs": { "textSize": "24sp", "textColor": "#FFB00020" } },
+    { "op": "replace", "target": "id:filterChip", "view": { "type": "MaterialButton", "attributes": { "text": "Filters" } } },
+    { "op": "remove", "target": "id:threshold" }
+  ]
+}
