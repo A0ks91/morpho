@@ -732,16 +732,7 @@ private fun RenderTextFieldBody(
         // expandedHintEnabled=false: the label stays collapsed (floating) even while empty and unfocused. Compose floats the
         // label from the value it is handed, so the decoration box gets a zero-width space while the field is empty.
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-        val fcolors =
-            androidx.compose.material3.TextFieldDefaults.colors(
-                focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
-                unfocusedLabelColor = hint, disabledLabelColor = hint,
-                focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
-                focusedIndicatorColor = t["stroke"] ?: u, unfocusedIndicatorColor = t["stroke"] ?: u, errorIndicatorColor = t["errorStroke"] ?: u,
-                cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
-                focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
-                focusedLeadingIconColor = u, focusedTrailingIconColor = u,
-            )
+        val fcolors = filledFieldColors(text, hint, t)
         androidx.compose.foundation.text.BasicTextField(
             value = value,
             onValueChange = onChange,
@@ -798,16 +789,7 @@ private fun RenderTextFieldBody(
             visualTransformation = visual,
             textStyle = fieldStyle,
             shape = shape ?: androidx.compose.material3.TextFieldDefaults.shape,
-            colors =
-                androidx.compose.material3.TextFieldDefaults.colors(
-                    focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
-                    unfocusedLabelColor = hint, disabledLabelColor = hint,
-                    focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
-                    focusedIndicatorColor = t["stroke"] ?: u, unfocusedIndicatorColor = t["stroke"] ?: u, errorIndicatorColor = t["errorStroke"] ?: u,
-                    cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
-                    focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
-                    focusedLeadingIconColor = u, focusedTrailingIconColor = u,
-                ),
+            colors = filledFieldColors(text, hint, t),
             modifier = fieldModifier,
         )
     } else if (spec.strokeWidthDp > 0f || spec.strokeWidthFocusedDp > 0f || (spec.hint != null && (!spec.hintAnimation || !spec.expandedHint))) {
@@ -821,14 +803,7 @@ private fun RenderTextFieldBody(
             if (plain) {
                 androidx.compose.material3.OutlinedTextFieldDefaults.colors()
             } else {
-                androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
-                    unfocusedLabelColor = hint, disabledLabelColor = hint,
-                    focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
-                    focusedBorderColor = t["stroke"] ?: u, unfocusedBorderColor = t["stroke"] ?: u, errorBorderColor = t["errorStroke"] ?: u,
-                    cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
-                    focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
-                )
+                outlinedFieldColors(text, hint, t)
             }
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         val focused by source.collectIsFocusedAsState()
@@ -946,18 +921,51 @@ private fun RenderTextFieldBody(
                 if (plain) {
                     androidx.compose.material3.OutlinedTextFieldDefaults.colors()
                 } else {
-                    androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
-                        unfocusedLabelColor = hint, disabledLabelColor = hint,
-                        focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
-                        focusedBorderColor = t["stroke"] ?: u, unfocusedBorderColor = t["stroke"] ?: u, errorBorderColor = t["errorStroke"] ?: u,
-                        cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
-                        focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
-                    )
+                    outlinedFieldColors(text, hint, t)
                 },
             modifier = fieldModifier,
         )
     }
+}
+
+/** The outlined field's colours, same rule as [filledFieldColors]: one copy, used by both outlined paths. */
+@androidx.compose.runtime.Composable
+private fun outlinedFieldColors(
+    text: androidx.compose.ui.graphics.Color,
+    hint: androidx.compose.ui.graphics.Color,
+    t: Map<String, androidx.compose.ui.graphics.Color>,
+): androidx.compose.material3.TextFieldColors {
+    val u = androidx.compose.ui.graphics.Color.Unspecified
+    return androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+        focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
+        unfocusedLabelColor = hint, disabledLabelColor = hint,
+        focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
+        focusedBorderColor = t["stroke"] ?: u, unfocusedBorderColor = t["stroke"] ?: u, errorBorderColor = t["errorStroke"] ?: u,
+        cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
+        focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
+    )
+}
+
+/**
+ * The filled field's colours: every role a layout can set, in one place, for both the decoration-box path and
+ * the stock field. Material's TextFieldDefaults.colors takes no shared instance, so this is the single copy.
+ */
+@androidx.compose.runtime.Composable
+private fun filledFieldColors(
+    text: androidx.compose.ui.graphics.Color,
+    hint: androidx.compose.ui.graphics.Color,
+    t: Map<String, androidx.compose.ui.graphics.Color>,
+): androidx.compose.material3.TextFieldColors {
+    val u = androidx.compose.ui.graphics.Color.Unspecified
+    return androidx.compose.material3.TextFieldDefaults.colors(
+        focusedTextColor = text, unfocusedTextColor = text, disabledTextColor = text,
+        unfocusedLabelColor = hint, disabledLabelColor = hint,
+        focusedContainerColor = t["container"] ?: u, unfocusedContainerColor = t["container"] ?: u, errorContainerColor = t["container"] ?: u,
+        focusedIndicatorColor = t["stroke"] ?: u, unfocusedIndicatorColor = t["stroke"] ?: u, errorIndicatorColor = t["errorStroke"] ?: u,
+        cursorColor = t["cursor"] ?: u, errorCursorColor = t["errorCursor"] ?: t["cursor"] ?: u,
+        focusedPlaceholderColor = t["placeholder"] ?: u, unfocusedPlaceholderColor = t["placeholder"] ?: u,
+        focusedLeadingIconColor = u, focusedTrailingIconColor = u,
+    )
 }
 
 private fun imeActionFor(kind: String): androidx.compose.ui.text.input.ImeAction =

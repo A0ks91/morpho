@@ -492,16 +492,18 @@ private fun Modifier.viewEvents(
                         val d = e.toAndroidDragEvent()
                         act.value("$a:${d.action}:${d.x.toInt()},${d.y.toInt()}")
                     }
-                    override fun onDrop(e: androidx.compose.ui.draganddrop.DragAndDropEvent): Boolean {
-                        report(e)
+                    // The parameter is named `event` because the supertype names it so: a named-argument call
+                    // would not compile against a different name.
+                    override fun onDrop(event: androidx.compose.ui.draganddrop.DragAndDropEvent): Boolean {
+                        report(event)
                         return true
                     }
-                    override fun onStarted(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
-                    override fun onEntered(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
-                    override fun onMoved(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
-                    override fun onExited(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
-                    override fun onChanged(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
-                    override fun onEnded(e: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(e)
+                    override fun onStarted(event: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(event)
+                    override fun onEntered(event: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(event)
+                    override fun onMoved(event: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(event)
+                    override fun onExited(event: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(event)
+                    override fun onChanged(event: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(event)
+                    override fun onEnded(event: androidx.compose.ui.draganddrop.DragAndDropEvent) = report(event)
                 }
             }
         m = m.dragAndDropTarget(shouldStartDragAndDrop = { true }, target = target)
