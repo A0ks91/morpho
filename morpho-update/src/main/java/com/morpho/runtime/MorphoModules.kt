@@ -38,7 +38,14 @@ public class Scope(
     override val context: Context,
     override val classLoader: ClassLoader,
 ) : ModuleScope {
-    private val disposers = ArrayList<() -> Unit>()
+    /** One thing this scope put in place: what it installed, what that displaced, and how to undo it. */
+    private class Entry(
+        val installed: Any,
+        var previous: Any?,
+        val undo: (Entry) -> Unit,
+    )
+
+    private val entries = ArrayList<Entry>()
 
     override fun registerAdapter(
         type: String,
@@ -46,11 +53,13 @@ public class Scope(
     ) {
         val previous = ViewFactoryRegistry.getAdapter(type)
         ViewFactoryRegistry.register(type, adapter)
-        disposers += {
-            if (ViewFactoryRegistry.getAdapter(type) === adapter) {
-                if (previous != null) ViewFactoryRegistry.register(type, previous) else ViewFactoryRegistry.unregister(type)
+        entries +=
+            Entry(adapter, previous) { e ->
+                if (ViewFactoryRegistry.getAdapter(type) === adapter) {
+                    val back = e.previous
+                    if (back != null) ViewFactoryRegistry.register(type, back as ViewAdapter<out View>) else ViewFactoryRegistry.unregister(type)
+                }
             }
-        }
     }
 
     override fun registerAction(
@@ -59,37 +68,54 @@ public class Scope(
     ) {
         val previous = ActionRegistry.getHandler(name)
         ActionRegistry.register(name, handler)
-        disposers += {
-            if (ActionRegistry.getHandler(name) === handler) {
-                if (previous != null) ActionRegistry.register(name, previous) else ActionRegistry.unregister(name)
+        entries +=
+            Entry(handler, previous) { e ->
+                if (ActionRegistry.getHandler(name) === handler) {
+                    val back = e.previous
+                    if (back != null) ActionRegistry.register(name, back as ActionHandler) else ActionRegistry.unregister(name)
+                }
             }
-        }
     }
 
     override fun registerService(
         key: String,
         service: Any,
     ) {
-        val hadPrevious = MorphoModules.services.containsKey(key)
         val previous = MorphoModules.services.put(key, service)
-        disposers += {
-            if (MorphoModules.services[key] === service) {
-                if (hadPrevious && previous != null) MorphoModules.services[key] = previous else MorphoModules.services.remove(key)
+        entries +=
+            Entry(service, previous) { e ->
+                if (MorphoModules.services[key] === service) {
+                    val back = e.previous
+                    if (back != null) MorphoModules.services[key] = back else MorphoModules.services.remove(key)
+                }
             }
-        }
     }
 
     override fun onDispose(block: () -> Unit) {
-        disposers += block
+        entries += Entry(Unit, null) { block() }
     }
 
+    /**
+     * Forgets a displaced value that [older] had put in place. A module that replaces another one records what it
+     * displaced, and when that displaced value belonged to the module being replaced it must not come back: undoing
+     * the new module would otherwise restore a module that is already gone.
+     */
+    public fun dropPreviousOf(older: Scope) {
+        for (e in entries) {
+            val previous = e.previous ?: continue
+            if (older.installed(previous)) e.previous = null
+        }
+    }
+
+    private fun installed(value: Any): Boolean = entries.any { it.installed === value }
+
     public fun dispose() {
-        for (d in disposers.asReversed()) {
-            runCatching(d).onFailure {
+        for (e in entries.asReversed()) {
+            runCatching { e.undo(e) }.onFailure {
                 android.util.Log.w("MorphoModules", "A module disposer failed; continuing with the rest", it)
             }
         }
-        disposers.clear()
+        entries.clear()
     }
 }
 
@@ -194,9 +220,12 @@ public object MorphoModules {
             if (old != null) fire(ModuleEvent.ROLLED_BACK, name)
             throw t
         }
-        // Only a module that installed cleanly takes over; the old one's registrations come out after, and its
-        // disposers leave alone any slot the new module already owns.
-        old?.scope?.dispose()
+        // Only a module that installed cleanly takes over. What the new module displaced from the old one is forgotten
+        // first, so unloading the new module cannot bring the old one's registrations back.
+        if (old != null) {
+            scope.dropPreviousOf(old.scope)
+            old.scope.dispose()
+        }
         fire(if (old != null) ModuleEvent.REPLACED else ModuleEvent.LOADED, name)
         return LoadedModule(name, entryClass, actual, loader, module, scope).also { modules[name] = it }
     }
