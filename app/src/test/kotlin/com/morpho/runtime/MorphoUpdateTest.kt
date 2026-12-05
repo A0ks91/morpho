@@ -539,6 +539,25 @@ class MorphoUpdateTest {
         assertEquals(patch.size.toLong(), r.totalBytes)
     }
 
+    @Test fun aSavedLayoutPatchComesBackAtStartAndTamperingDropsIt() {
+        val ops = org.json.JSONArray("""[{"op":"set","target":"root","attrs":{"text":"hi"}}]""")
+        val json = """{"version": 1, "channel": "stable", "modules": [], "layoutPatches": [{"layout": "activity_main", "ops": $ops, "sha256": "${sha(MorphoUpdate.canonicalJson(ops))}"}]}"""
+        updater(mapOf("endpoint" to json.toByteArray()))
+        assertEquals(MorphoUpdate.Status.APPLIED, MorphoUpdate.checkNow(ctx).status)
+        val stored = ctx.filesDir.resolve("morpho-update/layout-patches/activity_main.mvp")
+        assertTrue(stored.isFile)
+        // A restart: the registry starts empty and the stored envelope must verify and register.
+        com.morpho.core.inflate.ViewPatches.unregister("activity_main")
+        assertEquals(1, MorphoUpdate.restoreLayoutPatches(ctx))
+        // One flipped byte must never register; the file is dropped so the next check re-applies it.
+        val bytes = stored.readBytes()
+        bytes[bytes.size - 1] = (bytes[bytes.size - 1] + 1).toByte()
+        stored.writeBytes(bytes)
+        com.morpho.core.inflate.ViewPatches.unregister("activity_main")
+        assertEquals(0, MorphoUpdate.restoreLayoutPatches(ctx))
+        assertFalse(stored.exists())
+    }
+
     @Test fun stateSurvivesARestart() {
         val (json, bytes) = manifest(1, "a", 1, "a1", en)
         updater(bytes + ("endpoint" to json.toByteArray()))

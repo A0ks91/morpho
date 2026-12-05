@@ -804,7 +804,7 @@ public object MorphoUpdate {
             try {
                 val head = f.readBytes()
                 if (LayoutPatchStore.isStoreEnvelope(head)) {
-                    if (restoreStoredPatch(app, f, LayoutPatchStore.decode(head))) restored++
+                    if (restoreStoredPatch(app, f, LayoutPatchStore.decode(head), "mvp")) restored++
                     continue
                 }
                 val text = String(head, Charsets.UTF_8)
@@ -816,36 +816,16 @@ public object MorphoUpdate {
                 // Legacy JSON envelope: kept readable so patches saved by the previous version
                 // survive the upgrade; new saves write the binary envelope.
                 val o = JSONObject(text)
-                val layout = o.getString("layout")
-                if (unsafeLayoutName(layout) || f.name != "$layout.json") {
-                    android.util.Log.w("Morpho", "Stored layout patch ${f.name} has an unsafe or mismatched layout name, dropping it")
-                    f.delete()
-                    continue
-                }
-                val opsText = canonicalJson(o.getJSONArray("ops"))
-                val sha = o.getString("sha256").trim().lowercase()
-                if (sha256Hex(opsText.toByteArray(Charsets.UTF_8)) != sha) {
-                    android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its sha256 check, dropping it")
-                    f.delete()
-                    continue
-                }
-                val seal = o.optString("seal").ifEmpty { null }
-                if (seal == null || !LayoutPatchSeal.verify(app, layout, sha, seal)) {
-                    android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its device seal (edited, or sealed by another install), dropping it; the next check re-applies it")
-                    f.delete()
-                    continue
-                }
-                val key = config?.publicKey
-                if (key != null) {
-                    val sig = o.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) }
-                    if (sig == null || !SignatureModuleVerifier(key, config?.signatureAlgorithm ?: "SHA256withRSA").verifyLayoutPatch(layout, sha, sig)) {
-                        android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails signature verification, dropping it")
-                        f.delete()
-                        continue
-                    }
-                }
-                com.morpho.core.inflate.ViewPatches.register(layout, parseViewOps(layout, JSONArray(opsText)))
-                restored++
+                val stored =
+                    LayoutPatchStore.Stored(
+                        o.getString("layout"),
+                        o.getString("sha256"),
+                        o.optString("signature").ifEmpty { null }?.let { android.util.Base64.decode(it, android.util.Base64.DEFAULT) },
+                        o.optString("seal").ifEmpty { null } ?: "",
+                        LayoutPatchStore.FORMAT_JSON_OPS,
+                        canonicalJson(o.getJSONArray("ops")).toByteArray(Charsets.UTF_8),
+                    )
+                if (restoreStoredPatch(app, f, stored, "json")) restored++
             } catch (e: Exception) {
                 android.util.Log.w("Morpho", "Stored layout patch ${f.name} does not parse, dropping it", e)
                 f.delete()
@@ -855,18 +835,21 @@ public object MorphoUpdate {
     }
 
     /**
-     * Verifies one binary-envelope patch and registers it. The checks mirror the manifest checks:
-     * stored name must match the file, the source bytes must hash to the stored sha256, the device
-     * seal must verify, and the stored signature must verify when [Config.publicKey] is set.
+     * Verifies one stored patch and registers it. The checks mirror the manifest checks: stored name
+     * must match the file, the source bytes must hash to the stored sha256, the device seal must
+     * verify, and the stored signature must verify when [Config.publicKey] is set. The legacy JSON
+     * envelope is turned into the same [LayoutPatchStore.Stored] shape and verified here, so the two
+     * on-disk formats share one verification path instead of two copies of it.
      * Returns true when the patch registered.
      */
     private fun restoreStoredPatch(
         app: Context,
         f: File,
         stored: LayoutPatchStore.Stored,
+        ext: String,
     ): Boolean {
         val layout = stored.layout
-        if (unsafeLayoutName(layout) || f.name != "$layout.mvp") {
+        if (unsafeLayoutName(layout) || f.name != "$layout.$ext") {
             android.util.Log.w("Morpho", "Stored layout patch ${f.name} has an unsafe or mismatched layout name, dropping it")
             f.delete()
             return false
