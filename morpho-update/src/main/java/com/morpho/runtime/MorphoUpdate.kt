@@ -583,7 +583,7 @@ public object MorphoUpdate {
                 return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "layout patch ${badPatch.layout} has no valid signature")
             }
         }
-        val tamperedPatch = manifest.layoutPatches.firstOrNull { p -> !p.clear && p.url == null && sha256Hex(p.opsJson.toByteArray(Charsets.UTF_8)) != p.sha256.trim().lowercase() }
+        val tamperedPatch = manifest.layoutPatches.firstOrNull { p -> !p.clear && p.url == null && com.morpho.core.util.Hashes.sha256Hex(p.opsJson.toByteArray(Charsets.UTF_8)) != p.sha256.trim().lowercase() }
         if (tamperedPatch != null) {
             return UpdateReport(Status.SIGNATURE_INVALID, manifest.version, emptyList(), 0, "layout patch ${tamperedPatch.layout}: ops do not match their sha256")
         }
@@ -676,8 +676,8 @@ public object MorphoUpdate {
                 if (!com.morpho.core.patch.ViewPatchBinary.isViewPatchBinary(bytes)) {
                     throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "layout patch ${p.layout}: the payload is not an MVP binary", null, com.morpho.core.error.ErrorContext(source = "update download", attribute = "layoutPatches.url", expected = "MVP bytes", actual = p.url))
                 }
-                if (sha256Hex(bytes) != p.sha256.trim().lowercase()) {
-                    throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "layout patch ${p.layout}: the payload does not match its sha256", null, com.morpho.core.error.ErrorContext(source = "update download", attribute = "layoutPatches.sha256", expected = p.sha256, actual = sha256Hex(bytes)))
+                if (com.morpho.core.util.Hashes.sha256Hex(bytes) != p.sha256.trim().lowercase()) {
+                    throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "layout patch ${p.layout}: the payload does not match its sha256", null, com.morpho.core.error.ErrorContext(source = "update download", attribute = "layoutPatches.sha256", expected = p.sha256, actual = com.morpho.core.util.Hashes.sha256Hex(bytes)))
                 }
                 val (payloadLayout, decoded) = com.morpho.core.patch.ViewPatchBinary.decode(bytes)
                 if (payloadLayout != p.layout) {
@@ -855,7 +855,7 @@ public object MorphoUpdate {
             return false
         }
         val sha = stored.sha256.trim().lowercase()
-        if (sha256Hex(stored.source) != sha) {
+        if (com.morpho.core.util.Hashes.sha256Hex(stored.source) != sha) {
             android.util.Log.w("Morpho", "Stored layout patch ${f.name} fails its sha256 check, dropping it")
             f.delete()
             return false
@@ -1205,13 +1205,6 @@ public object MorphoUpdate {
         }
     }
 
-    private fun sha256Hex(bytes: ByteArray): String {
-        val d = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
-        val sb = StringBuilder(d.size * 2)
-        for (b in d) sb.append("%02x".format(b))
-        return sb.toString()
-    }
-
     /** `"retract": true` = every installed module, `"retract": ["name", ...]` = those modules, absent/false = none. */
     private fun parseRetract(o: JSONObject): Set<String>? {
         val field = o.opt("retract") ?: return null
@@ -1229,6 +1222,8 @@ public object MorphoUpdate {
         }
     }
 
+    // versionCode is the only field below API 28; longVersionCode is the modern one above it.
+    @Suppress("DEPRECATION")
     private fun appVersionCode(app: Context): Long {
         val info = app.packageManager.getPackageInfo(app.packageName, 0)
         return if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
@@ -1500,7 +1495,7 @@ public object MorphoUpdate {
         val wanted = pins.map { it.trim().lowercase() }.toSet()
         return certs.any { c ->
             val d = MessageDigest.getInstance("SHA-256").digest(c.publicKey.encoded)
-            val hex = d.joinToString("") { "%02x".format(it) }
+            val hex = com.morpho.core.util.Hashes.hex(d)
             val b64 = java.util.Base64.getEncoder().encodeToString(d).lowercase()
             hex in wanted || b64 in wanted
         }

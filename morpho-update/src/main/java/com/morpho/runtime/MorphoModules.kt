@@ -199,7 +199,7 @@ public object MorphoModules {
             val copied = copyAndHash(file, tmp)
             if (!hashMatches(copied, expected)) {
                 tmp.delete()
-                throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "Module file hash does not match the expected SHA-256", null, com.morpho.core.error.ErrorContext(module = name, source = file.path, expected = expected, actual = copied.toString()))
+                throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_HASH_MISMATCH, "Module file hash does not match the expected SHA-256", null, com.morpho.core.error.ErrorContext(module = name, source = file.path, expected = expected, actual = copied))
             }
             tmp.setReadOnly()
             if (!tmp.renameTo(copy)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_LOAD, "Could not store module file", null, com.morpho.core.error.ErrorContext(module = name, source = copy.path, hint = "Check the app can write to its code cache and has free space."))
@@ -385,7 +385,7 @@ public object MorphoModules {
                 md.update(buf, 0, n)
             }
         }
-        return hex(md.digest())
+        return com.morpho.core.util.Hashes.hex(md.digest())
     }
 
     /** Copies [from] to [to] and returns the SHA-256 of the bytes written. */
@@ -405,21 +405,10 @@ public object MorphoModules {
                 }
             }
         }
-        return hex(md.digest())
-    }
-
-    private fun hex(bytes: ByteArray): String {
-        val out = CharArray(bytes.size * 2)
-        for (i in bytes.indices) {
-            val v = bytes[i].toInt() and 0xFF
-            out[i * 2] = HEX[v ushr 4]
-            out[i * 2 + 1] = HEX[v and 15]
-        }
-        return String(out)
+        return com.morpho.core.util.Hashes.hex(md.digest())
     }
 
     private const val BUFFER = 64 * 1024
-    private val HEX = "0123456789abcdef".toCharArray()
     /** The only names a module may use: the name becomes part of a file name. */
     internal val MODULE_NAME = Regex("[A-Za-z0-9_.-]+")
 }

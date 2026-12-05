@@ -95,7 +95,7 @@ internal object LayoutPatchSeal {
         try {
             val mac = if (source.macProvider != null) Mac.getInstance("HmacSHA256", source.macProvider) else Mac.getInstance("HmacSHA256")
             mac.init(source.key)
-            mac.doFinal(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+            com.morpho.core.util.Hashes.hex(mac.doFinal(text.toByteArray(Charsets.UTF_8)))
         } catch (t: Throwable) {
             null
         }

@@ -96,7 +96,7 @@ public object MorphoCli {
         }
     }
 
-    private fun sha256(bytes: ByteArray): String = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    private fun sha256(bytes: ByteArray): String = com.morpho.core.util.Hashes.sha256Hex(bytes)
 }
 
 /** The files `morpho init` writes. It never overwrites a file that already exists. */
