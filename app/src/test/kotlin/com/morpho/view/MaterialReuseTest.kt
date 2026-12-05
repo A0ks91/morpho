@@ -19,7 +19,9 @@ import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.view.adapter.RangeSliderAdapter
 import com.morpho.view.adapter.SliderAdapter
+import com.morpho.view.adapter.TabLayoutAdapter
 import com.morpho.view.adapter.TabPagerLink
+import com.morpho.view.adapter.TabSizing
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +45,20 @@ class MaterialReuseTest {
     }
 
     private val red: ColorStateList = ColorStateList.valueOf(0xFFFF0000.toInt())
+
+    @Test fun `a recycled tab layout forgets the previous tab sizes`() {
+        val adapter = TabLayoutAdapter()
+        val view = adapter.createView(ctx) as TabLayout
+        val fresh = TabLayout(ctx)
+        view.addTab(view.newTab().setText("One"))
+        fresh.addTab(fresh.newTab().setText("One"))
+        TabSizing.setStart(view, 40)
+        assertEquals(40, view.getTabAt(0)!!.view!!.paddingStart)
+        adapter.resetForPool(view)
+        view.addTab(view.newTab().setText("One"))
+        TabSizing.apply(view)
+        assertEquals(fresh.getTabAt(0)!!.view!!.paddingStart, view.getTabAt(0)!!.view!!.paddingStart)
+    }
 
     @Test fun `a circular reveal relative layout takes gravity`() {
         val view = inflate("CircularRevealRelativeLayout", """"gravity":"center"""")

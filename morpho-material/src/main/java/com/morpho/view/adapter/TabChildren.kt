@@ -10,6 +10,9 @@ import com.morpho.core.render.Attr
  * ignored, since TabLayout throws on anything but a TabItem.
  */
 @com.morpho.annot.MorphoInternalApi public object TabChildren {
+    // Resolved once: the registry lookup used to run for every TabItem on every build.
+    private val selectedAttr: Int by lazy { Attr.registerCustomAttr("selected") }
+
     public fun populate(
         tl: TabLayout,
         bp: ViewBlueprint,

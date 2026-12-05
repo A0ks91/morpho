@@ -80,6 +80,9 @@ import com.morpho.core.render.Attr
 
     /** A recycled tab layout must not show the previous screen's tabs when the next layout adds none. */
     override fun resetForPool(view: TabLayout) {
+        // The stored sizes live on a keyed tag and on the tab views, which TabLayout keeps for reuse: both are reset
+        // before the tabs go, or the next screen inherits this one's tab padding and minimum width.
+        TabSizing.clear(view)
         if (view.tabCount != 0) view.removeAllTabs()
     }
 }
