@@ -298,8 +298,10 @@ internal fun RenderFlex(
     val horizontal = spec.direction != "column" && spec.direction != "column_reverse"
     val reversed = spec.direction.endsWith("_reverse")
     // layout_order: ascending wins; ties keep the document order (sortedBy is stable). A reverse direction mirrors the result.
-    val sorted = spec.children.indices.sortedBy { spec.orders.getOrElse(it) { 0 } }
-    val idx = if (reversed) sorted.asReversed() else sorted
+    // Remembered: sorting on every recomposition re-allocated the index list for a flex container that had not changed.
+    val sorted =
+        remember(spec) { spec.children.indices.sortedBy { spec.orders.getOrElse(it) { 0 } } }
+    val idx = remember(sorted, reversed) { if (reversed) sorted.asReversed() else sorted }
     fun grow(i: Int) = spec.grows.getOrElse(i) { 0f }
     fun basis(i: Int) = spec.basisPercents.getOrElse(i) { -1f }
     fun align(i: Int) = spec.alignSelfs.getOrElse(i) { "" }.takeIf { it.isNotEmpty() && it != "auto" } ?: spec.alignItems
