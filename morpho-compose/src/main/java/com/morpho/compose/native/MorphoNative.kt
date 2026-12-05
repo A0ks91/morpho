@@ -194,6 +194,9 @@ private fun RenderCustom(
 ) {
     // Looked up at draw time, so an unloaded module's type draws nothing instead of a stale renderer.
     val renderer = ComposeTypes.get(spec.type) ?: return
-    val kids = spec.children.map { child -> @Composable { RenderSpec(child, Modifier, onAction) } }
+    // One lambda per child, kept until the children or the handler change: a fresh list per recomposition rebuilt
+    // the module's whole subtree.
+    val act = androidx.compose.runtime.rememberUpdatedState(onAction)
+    val kids = remember(spec.children) { spec.children.map { child -> @Composable { RenderSpec(child, Modifier, act.value) } } }
     renderer.Render(spec.attrs, modifier, kids, onAction)
 }

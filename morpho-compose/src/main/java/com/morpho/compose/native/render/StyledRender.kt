@@ -56,6 +56,9 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 
+/** The all-zero insets: compared against on every styled node, so one instance is shared instead of allocated per call. */
+private val NO_INSETS = NativeSpec.Insets()
+
 @Composable
 internal fun RenderStyled(
     spec: NativeSpec.Styled,
@@ -92,7 +95,7 @@ internal fun RenderStyled(
         }
     }
     if (st.marginDp > 0f) sm = sm.padding(st.marginDp.dp)
-    if (st.margin != NativeSpec.Insets()) sm = sm.insets(st.margin)
+    if (st.margin != NO_INSETS) sm = sm.insets(st.margin)
     if (st.fitsSystemWindows) sm = sm.windowInsetsPadding(WindowInsets.systemBars)
     if (st.systemInsetsSides.isNotEmpty()) {
         val ws = androidx.compose.foundation.layout.WindowInsetsSides
@@ -225,10 +228,13 @@ internal fun RenderStyled(
         if (st.stateBackgrounds.isEmpty()) {
             emptySet()
         } else {
-            buildSet {
-                addAll(st.staticStates)
-                if (pressed) add("pressed")
-                if (focused) add("focused")
+            // Rebuilt only when a state changes; otherwise a recomposition for any other reason allocates nothing.
+            remember(pressed, focused, st.staticStates) {
+                buildSet {
+                    addAll(st.staticStates)
+                    if (pressed) add("pressed")
+                    if (focused) add("focused")
+                }
             }
         }
     if (!st.soundEffects || !st.hapticFeedback) {
@@ -269,7 +275,11 @@ internal fun RenderStyled(
             st.clickAction?.let(onAction)
         }
     }
-    val ripple = st.rippleArgb?.let { c -> androidx.compose.material3.ripple(color = Color(c)) }
+    // One indication per ripple colour: a fresh one on every recomposition would rebuild the clickable node.
+    val ripple =
+        remember(st.rippleArgb) {
+            st.rippleArgb?.let { c -> androidx.compose.material3.ripple(color = Color(c)) }
+        }
     if (st.clickable || st.checkable || longClick != null || doubleClick != null || st.longClickable) {
         sm =
             if (longClick != null || doubleClick != null || st.longClickable) {
@@ -337,7 +347,7 @@ internal fun RenderStyled(
             }
         }
     }
-    if (st.padding != NativeSpec.Insets()) sm = sm.insets(st.padding)
+    if (st.padding != NO_INSETS) sm = sm.insets(st.padding)
     val styledContent: @androidx.compose.runtime.Composable () -> Unit = {
         // Children read the parent elevation sum for the elevation overlay, like ViewUtils.getParentAbsoluteElevation.
         androidx.compose.runtime.CompositionLocalProvider(ElevationOverlay.LocalAbsoluteElevation provides absoluteElevation) {

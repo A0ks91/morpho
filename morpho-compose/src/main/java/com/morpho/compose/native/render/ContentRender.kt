@@ -128,13 +128,17 @@ public fun webUrlToLoad(
     return if (u == lastRequested) null else u
 }
 
+/** The vendor grow behaviours: show grows the bar, hide shrinks it. Shared sets, so a recomposition allocates nothing. */
+private val SHOW_GROW = setOf("outward", "inward")
+private val HIDE_GROW = setOf("outward", "inward", "escape")
+
 @Composable
 internal fun RenderProgress(
     spec: NativeSpec.Progress,
     modifier: Modifier = Modifier,
 ) {
-    val showAnim = spec.showAnimationBehavior in setOf("outward", "inward")
-    val hideAnim = spec.hideAnimationBehavior in setOf("outward", "inward", "escape")
+    val showAnim = spec.showAnimationBehavior in SHOW_GROW
+    val hideAnim = spec.hideAnimationBehavior in HIDE_GROW
     if (spec.showDelayMs <= 0 && spec.minHideDelayMs <= 0 && !showAnim && !hideAnim) {
         RenderProgressBody(spec, modifier)
         return
