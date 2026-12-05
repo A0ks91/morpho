@@ -22,6 +22,24 @@ class MorphoProcessorParseTest {
         f.delete()
     }
 
+    @Test fun `hasFixedSize is a build error naming the attribute and the layout`() {
+        val dir = java.nio.file.Files.createTempDirectory("layouts").toFile()
+        val file = File(dir, "feed.json")
+        file.writeText(
+            """{"root":{"type":"LinearLayout","children":[{"type":"RecyclerView","attributes":{"hasFixedSize":"true"}}]}}"""
+        )
+        val node = MorphoProcessor.parseLayoutForTest(file)!!
+        val errors = MorphoProcessor.fixedSizeErrors("feed", node)
+        assertEquals(1, errors.size)
+        assertTrue(errors.single().contains("hasFixedSize"))
+        assertTrue(errors.single().contains("feed"))
+        assertTrue(errors.single().contains("RecyclerView"))
+        // A layout without the key reports nothing.
+        file.writeText("""{"root":{"type":"RecyclerView","attributes":{"reverseLayout":"true"}}}""")
+        assertTrue(MorphoProcessor.fixedSizeErrors("feed", MorphoProcessor.parseLayoutForTest(file)!!).isEmpty())
+        dir.deleteRecursively()
+    }
+
     @Test fun `layouts in subfolders are found and a duplicate name is reported once`() {
         val dir = java.nio.file.Files.createTempDirectory("layouts").toFile()
         File(dir, "screens").mkdirs()

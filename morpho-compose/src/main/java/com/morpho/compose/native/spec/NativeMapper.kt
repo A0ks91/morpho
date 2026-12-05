@@ -1409,7 +1409,6 @@ public object NativeMapper {
                             it != "@null" && it.lowercase() != "null"
                         }
                             ?: true,
-                    hasFixedSize = a["hasFixedSize"] == true || a["hasFixedSize"] == "true",
                     nestedScrollingEnabled = a["nestedScrollingEnabled"]?.let { flag(it) } ?: true,
                     scrollbars = scrollbars(a),
                     hSpacingDp = dp(a["horizontalSpacing"]).coerceAtLeast(0f),

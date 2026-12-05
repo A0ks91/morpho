@@ -336,11 +336,11 @@ class NativeMapperTest {
         assertFalse(bogus is NativeSpec.Styled && bogus.style.layerType.isNotEmpty())
     }
 
-    @Test fun hasFixedSizeIsParsedThoughItNeedsNoCodePath() {
-        // A lazy list's own size comes from its modifiers and constraints alone, never from its items, so
-        // RecyclerView's hasFixedSize=true case is the only behaviour; the flag is parsed, not acted on.
-        assertTrue((map("{\"type\":\"RecyclerView\",\"id\":\"a\",\"attributes\":{\"hasFixedSize\":\"true\"}}") as NativeSpec.ItemList).hasFixedSize)
-        assertFalse((map("{\"type\":\"RecyclerView\",\"id\":\"b\"}") as NativeSpec.ItemList).hasFixedSize)
+    @Test fun aHasFixedSizeKeyNoLongerReachesTheList() {
+        // RecyclerView's flag only lets the platform view skip invalidating its own layout when the adapter changes,
+        // and Compose has no equivalent switch, so the processor rejects the key at build time (see
+        // MorphoProcessorParseTest). A tree that still carries it maps to a plain list with nothing recorded.
+        assertTrue(map("""{"type":"RecyclerView","id":"a","attributes":{"hasFixedSize":"true"}}""") is NativeSpec.ItemList)
     }
 
     @Test fun sliderCenteredIsMappedAndDefaultsToTheMidpoint() {

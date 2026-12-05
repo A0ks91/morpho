@@ -451,11 +451,12 @@ public sealed interface NativeSpec {
         /** `autoShowKeyboard` (SearchView): the field takes focus when it first shows, so the keyboard opens. */
         val autoShowKeyboard: Boolean = false,
         /**
-         * SearchBar `onLoadAnimationFadeInEnabled` (default true), parsed and kept for fidelity. In Material it only
+         * SearchBar `onLoadAnimationFadeInEnabled` (default true), parsed and kept for fidelity. In Material 1.13.0 it only
          * toggles the optional centre view's fade-in inside the on-load animation, and that animation runs only when
          * the app calls startOnLoadAnimation() itself (SearchBarAnimationHelper); a SearchBar without a centre view
          * is unaffected. Morpho search bars have no centre view and no on-load animation trigger, so there is nothing
-         * for the flag to animate.
+         * for the flag to animate: Material 1.13.0 has no consumer for it in anything Morpho renders, and a fade of the
+         * field's own text would be behaviour no Material view has.
          */
         val loadFadeInEnabled: Boolean = true,
         /**
@@ -1018,13 +1019,6 @@ public sealed interface NativeSpec {
         val stretchMode: String = "columnWidth",
         /** `android:itemAnimator`: items animate on add, remove and move (like RecyclerView's default); `@null` turns it off. */
         val itemAnimator: Boolean = true,
-        /**
-         * RecyclerView `hasFixedSize`: there the flag only lets the view skip invalidating its own layout when the
-         * adapter changes. A lazy list's own size here comes from its modifiers and constraints alone, never from
-         * its items, so the RecyclerView true case is the only behaviour and the flag needs no code path; it is
-         * parsed so layouts can carry it honestly.
-         */
-        val hasFixedSize: Boolean = false,
         /** `nestedScrollingEnabled` false: this list's scrolls do not drive a surrounding CoordinatorLayout's collapse, hide or lift behaviours (the platform view stops dispatching nested scrolls). */
         val nestedScrollingEnabled: Boolean = true,
         val scrollbars: Scrollbars = Scrollbars(),

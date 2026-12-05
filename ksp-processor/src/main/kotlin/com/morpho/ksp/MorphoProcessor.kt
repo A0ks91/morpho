@@ -262,7 +262,10 @@ class MorphoProcessor(
         val result = LinkedHashMap<String, MorphoCodegen.LayoutNode>()
         for ((name, file) in layoutFiles(dir) { logger.error(it) }) {
             try {
-                parseLayout(file)?.let { result[name] = it }
+                parseLayout(file)?.let {
+                    result[name] = it
+                    fixedSizeErrors(name, it).forEach { message -> logger.warn(message) }
+                }
             } catch (e: Exception) {
                 logger.error("Failed to parse layout ${file.name}: ${e.message}")
             }
@@ -271,6 +274,31 @@ class MorphoProcessor(
     }
 
     companion object {
+        /**
+         * `hasFixedSize` is RecyclerView's own optimization - "RecyclerView can avoid invalidating the whole layout when
+         * its adapter contents change" (RecyclerView.java, setHasFixedSize) - and Compose has no switch for it: a lazy
+         * list's size already comes from its modifiers and constraints, never from its items. Accepting the attribute
+         * would mean dropping it silently, so it is reported at build time with the attribute, the node and the layout
+     * file named. A warning rather than an error because the View path still applies the flag to a real RecyclerView:
+     * failing the build would break a layout that renders correctly on the platform.
+         */
+        internal fun fixedSizeErrors(
+            name: String,
+            node: MorphoCodegen.LayoutNode,
+        ): List<String> {
+            val out = ArrayList<String>()
+            fun walk(n: MorphoCodegen.LayoutNode) {
+                if (n.attributes?.containsKey("hasFixedSize") == true) {
+                    out +=
+                        "Layout \"$name\" sets hasFixedSize on <${n.type}>: Compose has no equivalent of RecyclerView's " +
+                            "fixed-size layout-invalidation hint, so the attribute would be accepted and ignored. Remove it."
+                }
+                n.children?.forEach { walk(it) }
+            }
+            walk(node)
+            return out
+        }
+
         /**
          * Every `*.json` layout under [dir], at any depth, as blueprint name to file, in path order so a
          * build is deterministic. A layout's blueprint name is its file name without the extension, so two
