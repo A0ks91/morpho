@@ -36,6 +36,7 @@ import com.morpho.view.adapter.ViewAdapter
             (v as androidx.appcompat.widget.LinearLayoutCompat).baselineAlignedChildIndex = i
         }
 
+        AppCompatInternalWidgets.register()
         for (i in NAMES.indices) {
             val name = NAMES[i]
             ViewFactoryRegistry.registerLazy(name) { create(i) }

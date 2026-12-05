@@ -129,6 +129,10 @@ import com.morpho.view.adapter.ViewAdapter
         optional { reg("ShapeableImageView") { sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter()) } }
         optional { reg("BottomSheetDragHandleView") { sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter()) } }
         optional { reg("MaterialAutoCompleteTextView") { sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()) } }
+        for (i in NAMES.indices) {
+            val name = NAMES[i]
+            ViewFactoryRegistry.registerLazy(name) { create(i) }
+        }
         // Bare names mean the Material version wherever one exists. The AppCompat versions stay under their own names
         // (AppCompatButton, AppCompatTextView, SwitchCompat, AppCompatToolbar and so on), and a fully qualified
         // androidx.appcompat class keeps resolving to them. This set registers after AppCompat, so these win.
