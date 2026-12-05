@@ -1595,6 +1595,30 @@ private val DEFAULT_TRACK_INSIDE_CORNER = 2.dp
 private fun NativeSpec.SliderLook.needsCustomTrack(): Boolean =
     trackHeightDp >= 0f || trackCornerDp >= 0f || stopIndicatorPaddingDp >= 0f || tickRadiusActiveDp >= 0f || tickRadiusInactiveDp >= 0f || centered
 
+/** The track arguments both slider shapes share: the gap, the inside corner, and the stop-indicator and tick drawers. */
+private class SliderTrackArgs(
+    val gap: androidx.compose.ui.unit.Dp,
+    val corner: androidx.compose.ui.unit.Dp,
+    val stop: Float,
+    val noTick: androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset, androidx.compose.ui.graphics.Color) -> Unit,
+    val circle: (androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset) -> Unit)?,
+)
+
+private fun sliderTrackArgs(
+    look: NativeSpec.SliderLook,
+    colors: androidx.compose.material3.SliderColors,
+): SliderTrackArgs {
+    val stop = look.stopIndicatorDp
+    val stopColor = colors.activeTrackColor
+    return SliderTrackArgs(
+        gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else DEFAULT_THUMB_TRACK_GAP,
+        corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else DEFAULT_TRACK_INSIDE_CORNER,
+        stop = stop,
+        noTick = { _, _ -> },
+        circle = if (stop > 0f) { o -> drawCircle(stopColor, radius = stop.dp.toPx() / 2f, center = o) } else null,
+    )
+}
+
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun LookTrack(
@@ -1602,21 +1626,15 @@ private fun LookTrack(
     look: NativeSpec.SliderLook,
     colors: androidx.compose.material3.SliderColors,
 ) {
-    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else DEFAULT_THUMB_TRACK_GAP
-    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else DEFAULT_TRACK_INSIDE_CORNER
-    val stop = look.stopIndicatorDp
-    val stopColor = colors.activeTrackColor
-    val noTick: androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset, androidx.compose.ui.graphics.Color) -> Unit = { _, _ -> }
-    val circle: (androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset) -> Unit)? =
-        if (stop > 0f) { o -> drawCircle(stopColor, radius = stop.dp.toPx() / 2f, center = o) } else null
-    if (stop < 0f && look.tickVisible) {
-        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
-    } else if (stop < 0f) {
-        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    val a = sliderTrackArgs(look, colors)
+    if (a.stop < 0f && look.tickVisible) {
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
+    } else if (a.stop < 0f) {
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawTick = a.noTick, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
     } else if (look.tickVisible) {
-        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawStopIndicator = circle, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawStopIndicator = a.circle, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
     } else {
-        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawStopIndicator = circle, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+        androidx.compose.material3.SliderDefaults.Track(sliderState = state, colors = colors, drawStopIndicator = a.circle, drawTick = a.noTick, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
     }
 }
 
@@ -1627,21 +1645,15 @@ private fun LookRangeTrack(
     look: NativeSpec.SliderLook,
     colors: androidx.compose.material3.SliderColors,
 ) {
-    val gap = if (look.thumbTrackGapDp >= 0f) look.thumbTrackGapDp.dp else DEFAULT_THUMB_TRACK_GAP
-    val corner = if (look.trackInsideCornerDp >= 0f) look.trackInsideCornerDp.dp else DEFAULT_TRACK_INSIDE_CORNER
-    val stop = look.stopIndicatorDp
-    val stopColor = colors.activeTrackColor
-    val noTick: androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset, androidx.compose.ui.graphics.Color) -> Unit = { _, _ -> }
-    val circle: (androidx.compose.ui.graphics.drawscope.DrawScope.(androidx.compose.ui.geometry.Offset) -> Unit)? =
-        if (stop > 0f) { o -> drawCircle(stopColor, radius = stop.dp.toPx() / 2f, center = o) } else null
-    if (stop < 0f && look.tickVisible) {
-        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
-    } else if (stop < 0f) {
-        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+    val a = sliderTrackArgs(look, colors)
+    if (a.stop < 0f && look.tickVisible) {
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
+    } else if (a.stop < 0f) {
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawTick = a.noTick, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
     } else if (look.tickVisible) {
-        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawStopIndicator = circle, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawStopIndicator = a.circle, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
     } else {
-        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawStopIndicator = circle, drawTick = noTick, thumbTrackGapSize = gap, trackInsideCornerSize = corner)
+        androidx.compose.material3.SliderDefaults.Track(rangeSliderState = state, colors = colors, drawStopIndicator = a.circle, drawTick = a.noTick, thumbTrackGapSize = a.gap, trackInsideCornerSize = a.corner)
     }
 }
 
