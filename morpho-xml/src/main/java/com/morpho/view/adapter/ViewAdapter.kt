@@ -52,6 +52,13 @@ public interface ViewAdapter<T : View> {
     public fun resetForPool(view: T) {}
 
     /**
+     * Called once, right after this adapter created the view, so [resetForPool] can put back the values the view
+     * was created with: a layout's orientation and gravity, a switch's text on and off. Those rows only run when a
+     * layout names the attribute, so without a record a recycled view keeps the previous layout's value.
+     */
+    public fun captureDefaults(view: T) {}
+
+    /**
      * Resets a view for reuse (optional override).
      */
     public fun reset(view: T) {

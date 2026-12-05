@@ -42,6 +42,10 @@ import com.morpho.core.parser.ViewBlueprint
         adapterFor(view).applyAttribute(view, attrId, value)
     }
 
+    override fun captureDefaults(view: B) {
+        adapterFor(view).captureDefaults(view)
+    }
+
     override fun resetForPool(view: B) {
         adapterFor(view).resetForPool(view)
     }

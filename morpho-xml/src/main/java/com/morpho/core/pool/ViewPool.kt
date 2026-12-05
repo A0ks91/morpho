@@ -315,6 +315,9 @@ public object ViewPool {
             is android.widget.ProgressBar -> view.setTag(WIDGET_DEFAULTS_TAG, ProgressDefaults(view))
             is android.widget.ImageView -> view.setTag(WIDGET_DEFAULTS_TAG, ImageDefaults(view))
         }
+        @Suppress("UNCHECKED_CAST")
+        (com.morpho.core.view.ViewFactoryRegistry.getAdapterByView(view) as? com.morpho.view.adapter.ViewAdapter<View>)
+            ?.captureDefaults(view)
         return view
     }
 

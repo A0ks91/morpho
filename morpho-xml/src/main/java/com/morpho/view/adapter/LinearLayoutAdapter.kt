@@ -7,12 +7,6 @@ import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class LinearLayoutAdapter : ViewAdapter<LinearLayout>, TableDrivenAdapter {
     private companion object {
-        val ORIENTATION_MAP =
-            mapOf(
-                "vertical" to LinearLayout.VERTICAL,
-                "horizontal" to LinearLayout.HORIZONTAL,
-            )
-
         /** Built on first use, cached; a racing build writes the same content. */
         @Volatile private var table: Array<AttrRow?>? = null
 
@@ -22,30 +16,31 @@ import com.morpho.core.render.Attr
                 AttrTable.build(
                     Attr.ORIENTATION to AttrRow { v, bp ->
                         val view = v as LinearLayout
-                        val orientation =
-                            bp.getIntAttr(Attr.ORIENTATION, -1).let {
-                                if (it != -1) it else parseOrientation(bp.getStringAttr(Attr.ORIENTATION) ?: "")
-                            }
                         // AppBarLayout is always vertical and throws on a horizontal orientation (the default here).
-                        if (!isVerticalOnly(view)) view.orientation = orientation
+                        if (!isVerticalOnly(view)) LayoutAttrParsing.orientationOrNull(bp)?.let { view.orientation = it }
                     },
                     Attr.GRAVITY to AttrRow { v, bp ->
-                        (v as LinearLayout).gravity =
-                            bp.getIntAttr(Attr.GRAVITY, -1).let {
-                                if (it != -1) it else com.morpho.core.render.GravityParser.parse(bp.getStringAttr(Attr.GRAVITY))
-                            }
+                        LayoutAttrParsing.gravityOrNull(bp)?.let { (v as LinearLayout).gravity = it }
                     },
                 )
             table = t
             return t
         }
-
-        private fun parseOrientation(value: String): Int = ORIENTATION_MAP[value.lowercase()] ?: LinearLayout.HORIZONTAL
     }
 
     override fun attrTableIds(): IntArray = AttrTable.idsOf(table())
 
     override fun createView(context: Context): LinearLayout = LinearLayout(context)
+
+    override fun captureDefaults(view: LinearLayout) {
+        CreatedDefaults.capture(view, CreatedDefaults.OrientationAndGravity(view.orientation, view.gravity))
+    }
+
+    override fun resetForPool(view: LinearLayout) {
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.OrientationAndGravity ?: return
+        if (view.orientation != created.orientation) view.orientation = created.orientation
+        if (view.gravity != created.gravity) view.gravity = created.gravity
+    }
 
     override fun applyAttributes(
         view: LinearLayout,

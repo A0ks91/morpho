@@ -85,12 +85,23 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public class RadioGroupAdapter : ViewAdapter<RadioGroup> {
     override fun createView(context: Context): RadioGroup = RadioGroup(context)
 
+    override fun captureDefaults(view: RadioGroup) {
+        CreatedDefaults.capture(view, CreatedDefaults.Orientation(view.orientation))
+    }
+
+    override fun resetForPool(view: RadioGroup) {
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.Orientation ?: return
+        if (view.orientation != created.value) view.orientation = created.value
+    }
+
     override fun applyAttributes(
         view: RadioGroup,
         blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.intOrNull(Attr.ORIENTATION)?.let { view.orientation = it }
+        // Read through the shared reader: reading the name as an int returned the int default, so a group
+        // written orientation="vertical" was set horizontal.
+        LayoutAttrParsing.orientationOrNull(blueprint)?.let { view.orientation = it }
     }
 }
 
@@ -123,6 +134,10 @@ import com.morpho.core.render.Attr
     ): Unit = base.applyAttributes(view, blueprint)
 
     override fun reset(view: T): Unit = base.reset(view)
+
+    override fun captureDefaults(view: T): Unit = base.captureDefaults(view)
+
+    override fun resetForPool(view: T): Unit = base.resetForPool(view)
 
     /** The base adapter's table covers this subclass too; empty when the base is not table-driven. */
     override fun attrTableIds(): IntArray = (base as? TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)

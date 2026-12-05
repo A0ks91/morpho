@@ -1,9 +1,10 @@
 package com.morpho.view.adapter
 
 import android.content.Context
+import android.widget.RelativeLayout
 
 /** RelativeLayout: common attrs plus `gravity`. Child rules (alignParent*, toLeftOf...) live in the layout-params factory. */
-@com.morpho.annot.MorphoInternalApi public class RelativeLayoutAdapter : ViewAdapter<android.widget.RelativeLayout>, TableDrivenAdapter {
+@com.morpho.annot.MorphoInternalApi public class RelativeLayoutAdapter : ViewAdapter<RelativeLayout>, TableDrivenAdapter {
     private companion object {
         @Volatile private var table: Array<AttrRow?>? = null
 
@@ -12,9 +13,7 @@ import android.content.Context
             val t =
                 AttrTable.build(
                     com.morpho.core.render.Attr.GRAVITY to AttrRow { v, bp ->
-                        bp.string(com.morpho.core.render.Attr.GRAVITY)?.let {
-                            (v as android.widget.RelativeLayout).gravity = com.morpho.core.render.GravityParser.parse(it)
-                        }
+                        LayoutAttrParsing.gravityOrNull(bp)?.let { (v as RelativeLayout).gravity = it }
                     },
                 )
             table = t
@@ -23,10 +22,19 @@ import android.content.Context
     }
 
     override fun attrTableIds(): IntArray = AttrTable.idsOf(table())
-    override fun createView(context: Context): android.widget.RelativeLayout = android.widget.RelativeLayout(context)
+    override fun createView(context: Context): RelativeLayout = RelativeLayout(context)
+
+    override fun captureDefaults(view: RelativeLayout) {
+        CreatedDefaults.capture(view, CreatedDefaults.Gravity(view.gravity))
+    }
+
+    override fun resetForPool(view: RelativeLayout) {
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.Gravity ?: return
+        if (view.gravity != created.flags) view.gravity = created.flags
+    }
 
     override fun applyAttributes(
-        view: android.widget.RelativeLayout,
+        view: RelativeLayout,
         blueprint: com.morpho.core.parser.ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)

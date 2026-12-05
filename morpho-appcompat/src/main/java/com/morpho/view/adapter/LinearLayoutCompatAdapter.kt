@@ -1,28 +1,32 @@
 package com.morpho.view.adapter
 
 import android.content.Context
+import androidx.appcompat.widget.LinearLayoutCompat
+import com.morpho.core.parser.ViewBlueprint
 
-/** LinearLayoutCompat is not a LinearLayout subclass, so it gets its own orientation and gravity handling. */
-@com.morpho.annot.MorphoInternalApi public class LinearLayoutCompatAdapter : ViewAdapter<androidx.appcompat.widget.LinearLayoutCompat> {
-    override fun createView(context: Context): androidx.appcompat.widget.LinearLayoutCompat =
-        androidx.appcompat.widget.LinearLayoutCompat(context)
+/**
+ * LinearLayoutCompat is not a LinearLayout subclass, so it gets its own adapter. The attributes are read
+ * through the same reader as LinearLayout, so `orientation` and `gravity` mean the same thing on both.
+ */
+@com.morpho.annot.MorphoInternalApi public class LinearLayoutCompatAdapter : ViewAdapter<LinearLayoutCompat> {
+    override fun createView(context: Context): LinearLayoutCompat = LinearLayoutCompat(context)
+
+    override fun captureDefaults(view: LinearLayoutCompat) {
+        CreatedDefaults.capture(view, CreatedDefaults.OrientationAndGravity(view.orientation, view.gravity))
+    }
+
+    override fun resetForPool(view: LinearLayoutCompat) {
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.OrientationAndGravity ?: return
+        if (view.orientation != created.orientation) view.orientation = created.orientation
+        if (view.gravity != created.gravity) view.gravity = created.gravity
+    }
 
     override fun applyAttributes(
-        view: androidx.appcompat.widget.LinearLayoutCompat,
-        blueprint: com.morpho.core.parser.ViewBlueprint,
+        view: LinearLayoutCompat,
+        blueprint: ViewBlueprint,
     ) {
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.string(com.morpho.core.render.Attr.ORIENTATION)?.let {
-            view.orientation =
-                if (it.trim().equals("vertical", true) || it.trim() == "1")
-                    androidx.appcompat.widget.LinearLayoutCompat.VERTICAL
-                else
-                    androidx.appcompat.widget.LinearLayoutCompat.HORIZONTAL
-        }
-        blueprint.string(com.morpho.core.render.Attr.GRAVITY)?.let {
-            view.gravity =
-                com.morpho.core.render.GravityParser
-                    .parse(it)
-        }
+        LayoutAttrParsing.orientationOrNull(blueprint)?.let { view.orientation = it }
+        LayoutAttrParsing.gravityOrNull(blueprint)?.let { view.gravity = it }
     }
 }
