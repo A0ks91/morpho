@@ -603,8 +603,12 @@ public object MorphoUpdate {
      * The decision is pinned for the life of the process: a second call returns the first outcome and
      * never activates anything, so one screen can never show two generations.
      */
-    public fun startup(context: Context): ActivationOutcome {
-        activationOutcome.get()?.let { return it }
+    public fun startup(context: Context): ActivationOutcome =
+        activationOutcome.get() ?: synchronized(activationLock) { activationOutcome.get() ?: decide(context) }
+
+    private val activationLock = Any()
+
+    private fun decide(context: Context): ActivationOutcome {
         val app = context.applicationContext
         val cfg = config ?: bootstrapFactory?.invoke(app)?.also { config = it }
         if (cfg == null) {
@@ -753,6 +757,7 @@ public object MorphoUpdate {
         val reports = ArrayList<ModuleReport>(records.size)
         return withGuard(app) {
             val promoted = LinkedHashMap<String, StagedRecord>()
+            val dropped = LinkedHashSet<String>()
             for (r in records) {
                 val file = File(stagingDir(app), "${r.sha256}.jar")
                 if (!file.isFile) {
@@ -768,7 +773,15 @@ public object MorphoUpdate {
                 val entry = ModuleEntry(r.name, r.version, r.entryClass, r.sha256, null, null, null)
                 val result = applyFull(app, cfg, entry, bytes)
                 reports += ModuleReport(r.name, result.outcome, bytes.size.toLong(), result.millis, result.error?.message ?: result.error?.javaClass?.simpleName)
-                if (result.outcome == ModuleOutcome.LOADED || result.outcome == ModuleOutcome.UNCHANGED) promoted[r.name] = r
+                if (result.outcome == ModuleOutcome.LOADED || result.outcome == ModuleOutcome.UNCHANGED) {
+                    promoted[r.name] = r
+                } else {
+                    // A staged module that cannot load is dropped instead of retried on every start:
+                    // the same bytes would fail the same way, and a start that retries them pays for it
+                    // every time.
+                    dropped += r.name
+                    file.delete()
+                }
             }
             // One write, last: what loaded becomes current, and the staged list loses exactly those.
             synchronized(stateLock) {
@@ -780,7 +793,7 @@ public object MorphoUpdate {
                     st.unconfirmedModules += n
                     File(stagingDir(app), "${r.sha256}.jar").delete()
                 }
-                st.staged.keys.removeAll(promoted.keys)
+                st.staged.keys.removeAll(promoted.keys + dropped)
                 save(app, st)
             }
             reports
