@@ -47,10 +47,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 
 /** One child slot in a LayoutTransition container: content-keyed so a child that left can play its exit animation. */
-private class TransitionChild(
-    val key: Int,
-    val spec: NativeSpec,
-    val visible: androidx.compose.animation.core.MutableTransitionState<Boolean>,
+@com.morpho.annot.MorphoInternalApi public class TransitionChild(
+    public val key: Int,
+    public val spec: NativeSpec,
+    public val visible: androidx.compose.animation.core.MutableTransitionState<Boolean>,
 )
 
 /** Content key: the spec's identity plus its occurrence index among equal siblings, so removing one sibling shifts no other key. */
@@ -61,6 +61,43 @@ private fun transitionKeys(children: List<NativeSpec>): List<Int> {
         seen[c] = k + 1
         c.hashCode() * 31 + k
     }
+}
+
+/**
+ * The slot list for [children] given the current one: a slot whose key is still there keeps its visibility state, a new
+ * key gets a slot that fades in, and a slot whose key is gone keeps its old index with its exit animation running.
+ *
+ * The slot for a key is found through a map built once, so the work is linear in the number of children; the previous
+ * version searched the current list for every child, which is quadratic and re-hashed whole specs while doing it.
+ */
+@com.morpho.annot.MorphoInternalApi public fun syncTransitionChildren(
+    current: List<TransitionChild>,
+    children: List<NativeSpec>,
+): List<TransitionChild> {
+    val keys = transitionKeys(children)
+    val unmatched = HashMap<Int, TransitionChild>(current.size)
+    for (slot in current) unmatched[slot.key] = slot
+    val next = ArrayList<TransitionChild>(children.size + current.size)
+    for (i in keys.indices) {
+        val key = keys[i]
+        val spec = children[i]
+        val kept = unmatched.remove(key)
+        next.add(
+            if (kept != null) {
+                TransitionChild(key, spec, kept.visible)
+            } else {
+                TransitionChild(key, spec, androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true })
+            },
+        )
+    }
+    current.forEachIndexed { oldIdx, slot ->
+        // Anything still unmatched has left the container: it keeps its old position and plays its exit animation there.
+        if (unmatched.containsKey(slot.key)) {
+            slot.visible.targetState = false
+            next.add(minOf(oldIdx, next.size), slot)
+        }
+    }
+    return next
 }
 
 /**
@@ -84,19 +121,7 @@ internal fun TransitionChildren(
             }
         }
     androidx.compose.runtime.LaunchedEffect(children) {
-        val keys = transitionKeys(children)
-        val byKey = keys.mapIndexed { i, k -> k to children[i] }.toMap()
-        val next =
-            keys.map { k ->
-                rendered.find { it.key == k }?.let { TransitionChild(k, byKey.getValue(k), it.visible) }
-                    ?: TransitionChild(k, byKey.getValue(k), androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true })
-            }.toMutableList()
-        rendered.forEachIndexed { oldIdx, slot ->
-            if (slot.key !in byKey) {
-                slot.visible.targetState = false
-                next.add(minOf(oldIdx, next.size), slot)
-            }
-        }
+        val next = syncTransitionChildren(rendered, children)
         rendered.clear()
         rendered.addAll(next)
     }
