@@ -71,7 +71,7 @@ import com.morpho.core.lifecycle.PersistenceMode
                 val imports = ArrayList<String>(ic).also { for (i in 0 until ic) it.add(str()) }
                 val vc = count()
                 val vars =
-                    LinkedHashMap<String, String>(vc * 2).also {
+                    HashMap<String, String>(vc * 2).also {
                         for (i in 0 until vc) {
                             val k = str()
                             it[k] = str()
@@ -133,7 +133,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             val interaction =
                 if (f and MorphoBinary.F_INTERACTION != 0) {
                     val n = count()
-                    LinkedHashMap<String, ActionBinding>(n * 2).also {
+                    HashMap<String, ActionBinding>(n * 2).also {
                         for (i in 0 until n) {
                             val k = str()
                             it[k] = action()
@@ -146,7 +146,7 @@ import com.morpho.core.lifecycle.PersistenceMode
             val bindings =
                 if (f and MorphoBinary.F_BINDINGS != 0) {
                     val n = count()
-                    LinkedHashMap<String, String>(n * 2).also {
+                    HashMap<String, String>(n * 2).also {
                         for (i in 0 until n) {
                             val k = str()
                             it[k] = str()
@@ -201,7 +201,7 @@ import com.morpho.core.lifecycle.PersistenceMode
         enter()
         try {
             val n = count()
-            val m = LinkedHashMap<String, Any>(n * 2)
+            val m = HashMap<String, Any>(n * 2)
             for (i in 0 until n) {
                 val k = if (useIds) attrName() else str()
                 m[k] = value()
