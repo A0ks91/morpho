@@ -40,6 +40,10 @@ class InflateHeadToHeadBenchmark {
             Case("mixed_2001", 2001),
         )
 
+    /** LayoutInflater wraps a root inflated with no parent in a FrameLayout; compare what is inside it. */
+    private fun content(v: View): View =
+        if (v is android.widget.FrameLayout && v.childCount == 1) v.getChildAt(0) else v
+
     private fun classes(v: View, out: MutableList<String>) {
         out.add(v.javaClass.name)
         if (v is ViewGroup) for (i in 0 until v.childCount) classes(v.getChildAt(i), out)
@@ -62,24 +66,10 @@ class InflateHeadToHeadBenchmark {
         val ctx = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), android.R.style.Theme_Material_Light)
         com.morpho.core.view.ViewFactoryRegistry.clear()
         com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
-        // Both sides build the same classes: Morpho's adapters register Material widgets when morpho-material is on
-        // the classpath, so the inflater side gets the same factory here. It must be set before the first inflate.
+        // Both sides build the same classes: the layouts name classes explicitly (<view class="...">), so no factory
+        // substitutes, and Morpho is told to build the platform classes for this test.
+        com.morpho.core.view.ViewFactoryRegistry.register("TextView", com.morpho.view.adapter.TextViewAdapter())
         val inflater = LayoutInflater.from(ctx)
-        inflater.factory2 =
-            object : LayoutInflater.Factory2 {
-                override fun onCreateView(
-                    parent: View?,
-                    name: String,
-                    context: android.content.Context,
-                    attrs: android.util.AttributeSet,
-                ): View? = if (name == "TextView") com.google.android.material.textview.MaterialTextView(context, attrs) else null
-
-                override fun onCreateView(
-                    name: String,
-                    context: android.content.Context,
-                    attrs: android.util.AttributeSet,
-                ): View? = onCreateView(null, name, context, attrs)
-            }
         val compiler = BlueprintCompiler()
         for (c in cases) {
             val id = ctx.resources.getIdentifier("morpho_bench_${c.name}", "layout", ctx.packageName)
@@ -100,8 +90,8 @@ class InflateHeadToHeadBenchmark {
             val fromMorpho = ViewInflator(ctx).inflate(blueprint)
             val a = ArrayList<String>()
             val b = ArrayList<String>()
-            classes(fromXml, a)
-            classes(fromMorpho, b)
+            classes(content(fromXml), a)
+            classes(content(fromMorpho), b)
             if (a != b) {
                 val at = a.zip(b).indexOfFirst { (x, y) -> x != y }
                 println("INFLATE ${c.name} DROPPED: trees differ at index $at (${a.getOrNull(at)} vs ${b.getOrNull(at)}), sizes ${a.size} vs ${b.size}")
