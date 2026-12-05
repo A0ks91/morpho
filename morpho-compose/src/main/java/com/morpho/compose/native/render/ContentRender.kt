@@ -650,8 +650,9 @@ private fun TextCoreContent(
     chosenSp: Float?,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val family = remember(spec.fontFamily) { fontFamilyFor(ctx, spec.fontFamily) }
+    // One lookup: the family is derived from the typeface, so a font resource is resolved once per text node.
     val typeface = remember(spec.fontFamily) { typefaceFor(ctx, spec.fontFamily) }
+    val family = remember(spec.fontFamily, typeface) { fontFamilyOf(spec.fontFamily, typeface) }
     Text(
         text = remember(spec.text, spec.allCaps, spec.autoLink) { linkified(if (spec.allCaps) spec.text.uppercase() else spec.text, spec.autoLink) },
         modifier =
@@ -771,6 +772,12 @@ internal fun textAlignmentFor(name: String): androidx.compose.ui.text.style.Text
 @com.morpho.annot.MorphoInternalApi public fun fontFamilyFor(
     ctx: android.content.Context,
     name: String,
+): androidx.compose.ui.text.font.FontFamily? = fontFamilyOf(name, typefaceFor(ctx, name))
+
+/** The Compose family for a `fontFamily` value and its already-resolved [typeface]: the four basic families map to Compose's own, any other name wraps the typeface. */
+internal fun fontFamilyOf(
+    name: String,
+    typeface: android.graphics.Typeface?,
 ): androidx.compose.ui.text.font.FontFamily? {
     if (name.isEmpty()) return null
     when (name.lowercase()) {
@@ -779,7 +786,7 @@ internal fun textAlignmentFor(name: String): androidx.compose.ui.text.style.Text
         "monospace" -> return androidx.compose.ui.text.font.FontFamily.Monospace
         "casual", "cursive" -> return androidx.compose.ui.text.font.FontFamily.Cursive
     }
-    return typefaceFor(ctx, name)?.let { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(it)) }
+    return typeface?.let { androidx.compose.ui.text.font.FontFamily(androidx.compose.ui.text.font.Typeface(it)) }
 }
 
 /** The Android typeface behind a `fontFamily` value, or null for none or an unknown resource. */
