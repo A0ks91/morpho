@@ -10,6 +10,101 @@ public object NativeMapper {
     private val EDIT_TYPES = setOf("EditText", "TextInputEditText", "AppCompatEditText", "MaterialAutoCompleteTextView")
     private val IMAGE_TYPES = setOf("ImageView", "ImageButton", "AppCompatImageView", "AppCompatImageButton", "ShapeableImageView")
 
+    /**
+     * The attribute names the style block reads. One pass over the node's own attributes fills a slot per key, so each
+     * key is hashed once per node instead of once per use, which is where nearly half the mapper's time went.
+     */
+    private enum class StyleKey(val attr: String) {
+        ALPHA("alpha"),
+        BACKGROUND("background"),
+        BACKGROUND_PRESSED("backgroundPressed"),
+        BACKGROUND_TINT("backgroundTint"),
+        BACKGROUND_TINT_LIST("backgroundTintList"),
+        BACKGROUND_TINT_MODE("backgroundTintMode"),
+        CACHE_LAYER("cacheLayer"),
+        CARD_BACKGROUND_COLOR("cardBackgroundColor"),
+        CARD_CHECKABLE("cardCheckable"),
+        CARD_CHECKED_STROKE_COLOR("cardCheckedStrokeColor"),
+        CARD_CORNER_RADIUS("cardCornerRadius"),
+        CARD_ELEVATION("cardElevation"),
+        CARD_FOREGROUND_COLOR("cardForegroundColor"),
+        CARD_MAX_ELEVATION("cardMaxElevation"),
+        CARD_RIPPLE_COLOR("cardRippleColor"),
+        CARD_STROKE_COLOR("cardStrokeColor"),
+        CARD_STROKE_WIDTH("cardStrokeWidth"),
+        CHECKED("checked"),
+        CHECKED_ICON("checkedIcon"),
+        CHECKED_ICON_GRAVITY("checkedIconGravity"),
+        CHECKED_ICON_MARGIN("checkedIconMargin"),
+        CHECKED_ICON_SIZE("checkedIconSize"),
+        CHECKED_ICON_TINT("checkedIconTint"),
+        CLICKABLE("clickable"),
+        CLIP_CHILDREN("clipChildren"),
+        CLIP_TO_OUTLINE("clipToOutline"),
+        CORNER_FAMILY("cornerFamily"),
+        CORNER_RADIUS("cornerRadius"),
+        DESCENDANT_FOCUSABILITY("descendantFocusability"),
+        ELEVATION("elevation"),
+        ENABLED("enabled"),
+        FITS_SYSTEM_WINDOWS("fitsSystemWindows"),
+        FOCUSABLE("focusable"),
+        FOCUSABLE_IN_TOUCH_MODE("focusableInTouchMode"),
+        FORCE_APPLY_SYSTEM_WINDOW_INSET_TOP("forceApplySystemWindowInsetTop"),
+        FOREGROUND("foreground"),
+        GRADIENT("gradient"),
+        HAPTIC_FEEDBACK_ENABLED("hapticFeedbackEnabled"),
+        IMPORTANT_FOR_ACCESSIBILITY("importantForAccessibility"),
+        KEEP_SCREEN_ON("keepScreenOn"),
+        LAYER_TYPE("layerType"),
+        LAYOUT_DIRECTION("layoutDirection"),
+        LONG_CLICKABLE("longClickable"),
+        MAX_HEIGHT("maxHeight"),
+        MAX_WIDTH("maxWidth"),
+        MIN_HEIGHT("minHeight"),
+        MIN_WIDTH("minWidth"),
+        PADDING_BOTTOM_SYSTEM_WINDOW_INSETS("paddingBottomSystemWindowInsets"),
+        PADDING_END_SYSTEM_WINDOW_INSETS("paddingEndSystemWindowInsets"),
+        PADDING_START_SYSTEM_WINDOW_INSETS("paddingStartSystemWindowInsets"),
+        PADDING_TOP_SYSTEM_WINDOW_INSETS("paddingTopSystemWindowInsets"),
+        RADIUS("radius"),
+        ROTATION("rotation"),
+        ROTATION_X("rotationX"),
+        ROTATION_Y("rotationY"),
+        SCALE_X("scaleX"),
+        SCALE_Y("scaleY"),
+        SELECTED("selected"),
+        SHAPE_APPEARANCE("shapeAppearance"),
+        SHAPE_APPEARANCE_OVERLAY("shapeAppearanceOverlay"),
+        SOUND_EFFECTS_ENABLED("soundEffectsEnabled"),
+        SPLIT_MOTION_EVENTS("splitMotionEvents"),
+        STROKE_COLOR("strokeColor"),
+        STROKE_TINT("strokeTint"),
+        STROKE_WIDTH("strokeWidth"),
+        TAG("tag"),
+        TRANSFORM_PIVOT_X("transformPivotX"),
+        TRANSFORM_PIVOT_Y("transformPivotY"),
+        TRANSITION_NAME("transitionName"),
+        TRANSLATION_X("translationX"),
+        TRANSLATION_Y("translationY"),
+        TRANSLATION_Z("translationZ"),
+    }
+
+    private val STYLE_KEY_BY_ATTR: Map<String, StyleKey> = StyleKey.entries.associateBy { it.attr }
+
+    /** One slot per [StyleKey], filled from the node's attributes. */
+    private class StyleValues(a: Map<String, Any?>) {
+        private val slots = arrayOfNulls<Any?>(StyleKey.entries.size)
+
+        init {
+            for ((k, value) in a) {
+                val key = STYLE_KEY_BY_ATTR[k] ?: continue
+                slots[key.ordinal] = value
+            }
+        }
+
+        operator fun get(key: StyleKey): Any? = slots[key.ordinal]
+    }
+
     public fun map(
         node: LayoutNode,
         onUnsupported: (String) -> Unit = {},
@@ -53,116 +148,117 @@ public object NativeMapper {
         if (visibility == "gone" && !keepForDelay) return NativeSpec.Unsupported("gone")
         val base = mapBase(node, onUnsupported)
         if (base is NativeSpec.Unsupported || !(hasStyleAttributes(a, lp) || VIEW_EVENTS.any { node.interaction?.get(it)?.action != null })) return base
+        val sv = StyleValues(a)
         val style =
             NativeSpec.Style(
                 backgroundArgb =
-                    color(a["background"])
-                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") color(a["cardBackgroundColor"]) ?: color(a["backgroundTint"] ?: a["backgroundTintList"]) else null,
-                alpha = (a["alpha"] as? Number)?.toFloat() ?: (a["alpha"] as? String)?.toFloatOrNull() ?: 1f,
+                    color(sv[StyleKey.BACKGROUND])
+                        ?: if (node.type == "MaterialCardView" || node.type == "CardView") color(sv[StyleKey.CARD_BACKGROUND_COLOR]) ?: color(sv[StyleKey.BACKGROUND_TINT] ?: sv[StyleKey.BACKGROUND_TINT_LIST]) else null,
+                alpha = (sv[StyleKey.ALPHA] as? Number)?.toFloat() ?: (sv[StyleKey.ALPHA] as? String)?.toFloatOrNull() ?: 1f,
                 visibility = if (visibility == "invisible") NativeSpec.Visibility.INVISIBLE else NativeSpec.Visibility.VISIBLE,
                 fillWidth = (p("width") as? String)?.lowercase() == "match_parent",
                 fillHeight = (p("height") as? String)?.lowercase() == "match_parent",
                 widthDp = if (node.type == "Space" || node.type in IMAGE_TYPES) 0f else dp(p("width")),
                 heightDp = if (node.type == "Space" || node.type in IMAGE_TYPES) 0f else dp(p("height")),
                 weight = dp(p("weight")),
-                minWidthDp = dp(a["minWidth"]),
-                minHeightDp = dp(a["minHeight"]),
-                maxWidthDp = dp(a["maxWidth"]),
-                maxHeightDp = dp(a["maxHeight"]),
+                minWidthDp = dp(sv[StyleKey.MIN_WIDTH]),
+                minHeightDp = dp(sv[StyleKey.MIN_HEIGHT]),
+                maxWidthDp = dp(sv[StyleKey.MAX_WIDTH]),
+                maxHeightDp = dp(sv[StyleKey.MAX_HEIGHT]),
                 marginDp = dp(p("margin")),
                 margin = insets(MARGIN_KEYS, any),
                 padding = plus(plus(insets(PADDING_KEYS, any), cardCompatPadding(node, a)), fabCompatPadding(node, a)),
                 cornerDp =
-                    dp(a["cornerRadius"]).takeIf { it > 0f }
+                    dp(sv[StyleKey.CORNER_RADIUS]).takeIf { it > 0f }
                         ?: if (node.type == "MaterialCardView" || node.type == "CardView") {
-                            dp(a["cardCornerRadius"]).takeIf { it > 0f } ?: dp(a["radius"])
+                            dp(sv[StyleKey.CARD_CORNER_RADIUS]).takeIf { it > 0f } ?: dp(sv[StyleKey.RADIUS])
                         } else {
                             0f
                         },
-                backgroundRef = ref(a["background"]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(a["cardBackgroundColor"]) ?: ref(a["backgroundTint"] ?: a["backgroundTintList"]) else null,
-                cornerFamily = a["cornerFamily"]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
+                backgroundRef = ref(sv[StyleKey.BACKGROUND]) ?: if (node.type == "MaterialCardView" || node.type == "CardView") ref(sv[StyleKey.CARD_BACKGROUND_COLOR]) ?: ref(sv[StyleKey.BACKGROUND_TINT] ?: sv[StyleKey.BACKGROUND_TINT_LIST]) else null,
+                cornerFamily = sv[StyleKey.CORNER_FAMILY]?.toString()?.trim()?.lowercase()?.takeIf { it == "cut" || it == "rounded" },
                 cornerSizesDp = cornerSizes(a),
-                shapeStyle = (a["shapeAppearance"] ?: a["shapeAppearanceOverlay"])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
-                strokeArgb = color(a["strokeColor"]) ?: color(a["cardStrokeColor"]) ?: strokeTintArgb(a["strokeTint"]),
-                strokeDp = dp(a["strokeWidth"]).takeIf { it > 0f } ?: dp(a["cardStrokeWidth"]),
+                shapeStyle = (sv[StyleKey.SHAPE_APPEARANCE] ?: sv[StyleKey.SHAPE_APPEARANCE_OVERLAY])?.toString()?.takeIf { it.startsWith("@") && it.contains(":style/") || it.startsWith("@style/") },
+                strokeArgb = color(sv[StyleKey.STROKE_COLOR]) ?: color(sv[StyleKey.CARD_STROKE_COLOR]) ?: strokeTintArgb(sv[StyleKey.STROKE_TINT]),
+                strokeDp = dp(sv[StyleKey.STROKE_WIDTH]).takeIf { it > 0f } ?: dp(sv[StyleKey.CARD_STROKE_WIDTH]),
                 elevationDp =
-                    (dp(a["elevation"]).takeIf { it > 0f } ?: dp(a["cardElevation"])).let { e ->
-                        val max = dp(a["cardMaxElevation"])
+                    (dp(sv[StyleKey.ELEVATION]).takeIf { it > 0f } ?: dp(sv[StyleKey.CARD_ELEVATION])).let { e ->
+                        val max = dp(sv[StyleKey.CARD_MAX_ELEVATION])
                         if (max > 0f && e > max) max else e
                     },
-                gradient = gradient(a["gradient"]),
-                pressedBackgroundArgb = color(a["backgroundPressed"]),
+                gradient = gradient(sv[StyleKey.GRADIENT]),
+                pressedBackgroundArgb = color(sv[StyleKey.BACKGROUND_PRESSED]),
                 stateBackgrounds = stateBackgrounds(a),
                 staticStates =
                     if (!hasStateBackgroundValue(a)) {
                         emptySet()
                     } else {
                         buildSet {
-                            if (a["enabled"] == false || a["enabled"] == "false") add("disabled")
-                            if (a["selected"] == true || a["selected"] == "true") add("selected")
-                            if (a["checked"] == true || a["checked"] == "true") add("checked")
+                            if (sv[StyleKey.ENABLED] == false || sv[StyleKey.ENABLED] == "false") add("disabled")
+                            if (sv[StyleKey.SELECTED] == true || sv[StyleKey.SELECTED] == "true") add("selected")
+                            if (sv[StyleKey.CHECKED] == true || sv[StyleKey.CHECKED] == "true") add("checked")
                         }
                     },
-                rotation = num(a["rotation"], 0f),
-                rotationX = num(a["rotationX"], 0f),
-                rotationY = num(a["rotationY"], 0f),
-                scaleX = num(a["scaleX"], 1f),
-                scaleY = num(a["scaleY"], 1f),
-                translationXDp = dp(a["translationX"]),
-                translationYDp = dp(a["translationY"]),
-                pivotXDp = if (a["transformPivotX"] == null) Float.NaN else dp(a["transformPivotX"]),
-                pivotYDp = if (a["transformPivotY"] == null) Float.NaN else dp(a["transformPivotY"]),
-                accessibility = a["importantForAccessibility"]?.toString()?.trim()?.lowercase()?.let { if (it == "no") "no" else if (it == "nohidedescendants") "noHideDescendants" else "" }.orEmpty(),
-                translationZDp = dp(a["translationZ"]),
-                clip = flag(a["clipChildren"]) || flag(a["clipToOutline"]),
-                keepScreenOn = flag(a["keepScreenOn"]),
-                cacheLayer = flag(a["cacheLayer"]),
-                layerType = a["layerType"]?.toString()?.trim()?.lowercase()?.takeIf { it == "none" || it == "software" || it == "hardware" }.orEmpty(),
-                soundEffects = a["soundEffectsEnabled"]?.let { flag(it) } ?: true,
-                hapticFeedback = a["hapticFeedbackEnabled"]?.let { flag(it) } ?: true,
-                tag = (a["tag"] as? String).orEmpty(),
-                transitionName = (a["transitionName"] as? String).orEmpty(),
-                fitsSystemWindows = flag(a["fitsSystemWindows"]),
+                rotation = num(sv[StyleKey.ROTATION], 0f),
+                rotationX = num(sv[StyleKey.ROTATION_X], 0f),
+                rotationY = num(sv[StyleKey.ROTATION_Y], 0f),
+                scaleX = num(sv[StyleKey.SCALE_X], 1f),
+                scaleY = num(sv[StyleKey.SCALE_Y], 1f),
+                translationXDp = dp(sv[StyleKey.TRANSLATION_X]),
+                translationYDp = dp(sv[StyleKey.TRANSLATION_Y]),
+                pivotXDp = if (sv[StyleKey.TRANSFORM_PIVOT_X] == null) Float.NaN else dp(sv[StyleKey.TRANSFORM_PIVOT_X]),
+                pivotYDp = if (sv[StyleKey.TRANSFORM_PIVOT_Y] == null) Float.NaN else dp(sv[StyleKey.TRANSFORM_PIVOT_Y]),
+                accessibility = sv[StyleKey.IMPORTANT_FOR_ACCESSIBILITY]?.toString()?.trim()?.lowercase()?.let { if (it == "no") "no" else if (it == "nohidedescendants") "noHideDescendants" else "" }.orEmpty(),
+                translationZDp = dp(sv[StyleKey.TRANSLATION_Z]),
+                clip = flag(sv[StyleKey.CLIP_CHILDREN]) || flag(sv[StyleKey.CLIP_TO_OUTLINE]),
+                keepScreenOn = flag(sv[StyleKey.KEEP_SCREEN_ON]),
+                cacheLayer = flag(sv[StyleKey.CACHE_LAYER]),
+                layerType = sv[StyleKey.LAYER_TYPE]?.toString()?.trim()?.lowercase()?.takeIf { it == "none" || it == "software" || it == "hardware" }.orEmpty(),
+                soundEffects = sv[StyleKey.SOUND_EFFECTS_ENABLED]?.let { flag(it) } ?: true,
+                hapticFeedback = sv[StyleKey.HAPTIC_FEEDBACK_ENABLED]?.let { flag(it) } ?: true,
+                tag = (sv[StyleKey.TAG] as? String).orEmpty(),
+                transitionName = (sv[StyleKey.TRANSITION_NAME] as? String).orEmpty(),
+                fitsSystemWindows = flag(sv[StyleKey.FITS_SYSTEM_WINDOWS]),
                 systemInsetsSides =
                     buildSet {
-                        if (flag(a["paddingTopSystemWindowInsets"]) || flag(a["forceApplySystemWindowInsetTop"])) add("top")
-                        if (flag(a["paddingBottomSystemWindowInsets"])) add("bottom")
-                        if (flag(a["paddingStartSystemWindowInsets"])) add("start")
-                        if (flag(a["paddingEndSystemWindowInsets"])) add("end")
+                        if (flag(sv[StyleKey.PADDING_TOP_SYSTEM_WINDOW_INSETS]) || flag(sv[StyleKey.FORCE_APPLY_SYSTEM_WINDOW_INSET_TOP])) add("top")
+                        if (flag(sv[StyleKey.PADDING_BOTTOM_SYSTEM_WINDOW_INSETS])) add("bottom")
+                        if (flag(sv[StyleKey.PADDING_START_SYSTEM_WINDOW_INSETS])) add("start")
+                        if (flag(sv[StyleKey.PADDING_END_SYSTEM_WINDOW_INSETS])) add("end")
                     },
-                focusable = flag(a["focusable"]),
-                focusableInTouchMode = flag(a["focusableInTouchMode"]),
-                blockDescendantFocus = a["descendantFocusability"]?.toString()?.trim()?.lowercase() == "blocksdescendants",
-                splitMotionEvents = a["splitMotionEvents"]?.let { flag(it) } ?: true,
-                clickable = flag(a["clickable"]) && node.type !in CLICK_OWN_TYPES,
-                longClickable = flag(a["longClickable"]) && node.type !in CLICK_OWN_TYPES,
+                focusable = flag(sv[StyleKey.FOCUSABLE]),
+                focusableInTouchMode = flag(sv[StyleKey.FOCUSABLE_IN_TOUCH_MODE]),
+                blockDescendantFocus = sv[StyleKey.DESCENDANT_FOCUSABILITY]?.toString()?.trim()?.lowercase() == "blocksdescendants",
+                splitMotionEvents = sv[StyleKey.SPLIT_MOTION_EVENTS]?.let { flag(it) } ?: true,
+                clickable = flag(sv[StyleKey.CLICKABLE]) && node.type !in CLICK_OWN_TYPES,
+                longClickable = flag(sv[StyleKey.LONG_CLICKABLE]) && node.type !in CLICK_OWN_TYPES,
                 clickAction = if (node.type in CLICK_OWN_TYPES) null else node.interaction?.get("onClick")?.action,
                 events = VIEW_EVENTS.mapNotNull { n -> node.interaction?.get(n)?.action?.let { n to it } }.toMap(),
-                checkable = flag(a["cardCheckable"]),
-                checked = flag(a["cardCheckable"]) && flag(a["checked"]),
-                checkedStrokeArgb = color(a["cardCheckedStrokeColor"]),
+                checkable = flag(sv[StyleKey.CARD_CHECKABLE]),
+                checked = flag(sv[StyleKey.CARD_CHECKABLE]) && flag(sv[StyleKey.CHECKED]),
+                checkedStrokeArgb = color(sv[StyleKey.CARD_CHECKED_STROKE_COLOR]),
                 // MaterialCardView cardForegroundColor is the ripple colour of its foreground drawable: the same slot as cardRippleColor here.
-                rippleArgb = color(a["cardRippleColor"] ?: a["cardForegroundColor"]),
-                maxElevationDp = dp(a["cardMaxElevation"]),
+                rippleArgb = color(sv[StyleKey.CARD_RIPPLE_COLOR] ?: sv[StyleKey.CARD_FOREGROUND_COLOR]),
+                maxElevationDp = dp(sv[StyleKey.CARD_MAX_ELEVATION]),
                 // MaterialCardView checked icon (checkedIcon/Gravity/Size/Margin/Tint): an overlay at a card corner while checked. M3 cards ship no default icon.
-                cardCheckedIcon = if (node.type in CARD_TYPES) drawableName(a["checkedIcon"]) else "",
-                cardCheckedIconTintArgb = if (node.type in CARD_TYPES) color(a["checkedIconTint"]) else null,
-                cardCheckedIconTintRef = if (node.type in CARD_TYPES) ref(a["checkedIconTint"]) ?: if (a["checkedIcon"] != null && a["checkedIconTint"] == null) "?attr/colorSecondary" else null else null,
-                cardCheckedIconSizeDp = if (node.type in CARD_TYPES) dp(a["checkedIconSize"]).let { if (it > 0f) it else 24f } else 24f,
-                cardCheckedIconMarginDp = if (node.type in CARD_TYPES) dp(a["checkedIconMargin"]) else 0f,
-                cardCheckedIconEnd = node.type !in CARD_TYPES || a["checkedIconGravity"]?.toString()?.trim()?.lowercase()?.contains("start") != true,
-                cardCheckedIconBottom = node.type in CARD_TYPES && a["checkedIconGravity"]?.toString()?.trim()?.lowercase()?.contains("bottom") == true,
+                cardCheckedIcon = if (node.type in CARD_TYPES) drawableName(sv[StyleKey.CHECKED_ICON]) else "",
+                cardCheckedIconTintArgb = if (node.type in CARD_TYPES) color(sv[StyleKey.CHECKED_ICON_TINT]) else null,
+                cardCheckedIconTintRef = if (node.type in CARD_TYPES) ref(sv[StyleKey.CHECKED_ICON_TINT]) ?: if (sv[StyleKey.CHECKED_ICON] != null && sv[StyleKey.CHECKED_ICON_TINT] == null) "?attr/colorSecondary" else null else null,
+                cardCheckedIconSizeDp = if (node.type in CARD_TYPES) dp(sv[StyleKey.CHECKED_ICON_SIZE]).let { if (it > 0f) it else 24f } else 24f,
+                cardCheckedIconMarginDp = if (node.type in CARD_TYPES) dp(sv[StyleKey.CHECKED_ICON_MARGIN]) else 0f,
+                cardCheckedIconEnd = node.type !in CARD_TYPES || sv[StyleKey.CHECKED_ICON_GRAVITY]?.toString()?.trim()?.lowercase()?.contains("start") != true,
+                cardCheckedIconBottom = node.type in CARD_TYPES && sv[StyleKey.CHECKED_ICON_GRAVITY]?.toString()?.trim()?.lowercase()?.contains("bottom") == true,
                 // The theme attr `elevationOverlayEnabled` (Material dark themes) only overlays card-type backgrounds that match ?attr/colorSurface.
                 elevationOverlay = node.type in CARD_TYPES,
-                foregroundArgb = color(a["foreground"]),
-                foregroundRef = ref(a["foreground"]),
-                backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(a["backgroundTint"] ?: a["backgroundTintList"]),
-                backgroundTintRef = if (node.type in CLICK_OWN_TYPES) null else ref(a["backgroundTint"] ?: a["backgroundTintList"]),
-                backgroundTintMode = a["backgroundTintMode"]?.toString()?.trim()?.lowercase().orEmpty(),
-                viewId = if (flag(a["focusable"]) || listOf("nextFocusUp", "nextFocusDown", "nextFocusLeft", "nextFocusRight", "nextFocusForward").any { a[it] != null }) node.id.orEmpty() else "",
+                foregroundArgb = color(sv[StyleKey.FOREGROUND]),
+                foregroundRef = ref(sv[StyleKey.FOREGROUND]),
+                backgroundTintArgb = if (node.type in CLICK_OWN_TYPES) null else color(sv[StyleKey.BACKGROUND_TINT] ?: sv[StyleKey.BACKGROUND_TINT_LIST]),
+                backgroundTintRef = if (node.type in CLICK_OWN_TYPES) null else ref(sv[StyleKey.BACKGROUND_TINT] ?: sv[StyleKey.BACKGROUND_TINT_LIST]),
+                backgroundTintMode = sv[StyleKey.BACKGROUND_TINT_MODE]?.toString()?.trim()?.lowercase().orEmpty(),
+                viewId = if (flag(sv[StyleKey.FOCUSABLE]) || listOf("nextFocusUp", "nextFocusDown", "nextFocusLeft", "nextFocusRight", "nextFocusForward").any { a[it] != null }) node.id.orEmpty() else "",
                 nextFocus = listOf("up" to "nextFocusUp", "down" to "nextFocusDown", "left" to "nextFocusLeft", "right" to "nextFocusRight", "next" to "nextFocusForward").mapNotNull { (role, key) -> a[key]?.toString()?.trim()?.removePrefix("@+id/")?.removePrefix("@id/")?.takeIf { it.isNotEmpty() }?.let { role to it } }.toMap(),
                 direction =
-                    when ((a["layoutDirection"] as? String)?.trim()?.lowercase()) {
+                    when ((sv[StyleKey.LAYOUT_DIRECTION] as? String)?.trim()?.lowercase()) {
                         "rtl" -> NativeSpec.Direction.RTL
                         "ltr" -> NativeSpec.Direction.LTR
                         else -> NativeSpec.Direction.INHERIT
