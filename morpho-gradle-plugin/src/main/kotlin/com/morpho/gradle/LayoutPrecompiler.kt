@@ -21,7 +21,17 @@ object LayoutPrecompiler {
     ): List<File> {
         outDir.mkdirs()
         val written = ArrayList<File>(files.size)
+        val sourceOf = HashMap<String, File>(files.size)
         for (f in files) {
+            // The output name is the layout name, and the runtime opens a layout by that name, so two sources
+            // with the same base name cannot both ship: the second would silently replace the first.
+            val clash = sourceOf.put(f.nameWithoutExtension, f)
+            if (clash != null) {
+                val msg = "${f.path} and ${clash.path} both write ${f.nameWithoutExtension}.mrph"
+                if (strict) throw com.morpho.core.error.MorphoParseException(message = "Cannot precompile: $msg")
+                warn("Morpho: skipped ${f.path}: $msg")
+                continue
+            }
             val parser = MoshiStreamingParser()
             val node = try {
                 f.inputStream().use { parser.parse(it) }

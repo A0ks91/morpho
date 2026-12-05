@@ -59,7 +59,11 @@ internal object ResourceTableGenerator {
     private val GROUP = Regex("""<(?:staging-)?public-group(?:-final)?\s+type="([a-z]+)"\s+first-id="0x([0-9a-fA-F]{1,8})"""")
     private val BARE = Regex("""<public\s+name="([A-Za-z0-9_.]+)"\s*/>""")
 
-    fun addAndroid(table: Map<String, Map<String, String>>, publicXml: File?): Map<String, Map<String, String>> {
+    fun addAndroid(
+        table: Map<String, Map<String, String>>,
+        publicXml: File?,
+        warn: (String) -> Unit = {},
+    ): Map<String, Map<String, String>> {
         if (publicXml == null || !publicXml.isFile) return table
         val out = java.util.TreeMap<String, Map<String, String>>(table)
         val found = java.util.TreeMap<String, java.util.TreeMap<String, String>>()
@@ -80,7 +84,15 @@ internal object ResourceTableGenerator {
             }
             val gt = groupType
             if (gt != null) {
-                val b = BARE.find(line) ?: return@forEachLine
+                val b = BARE.find(line)
+                if (b == null) {
+                    // A group's ids count up from first-id, so one unreadable entry makes every id after it
+                    // wrong. Dropping the group costs those names; guessing would hand out wrong resource ids.
+                    if (line.contains("<public")) warn("Morpho: could not read a public-group entry for android:$gt, skipping the rest of that group")
+                    found.remove("android:$gt")
+                    groupType = null
+                    return@forEachLine
+                }
                 found.getOrPut("android:$gt") { java.util.TreeMap() }.putIfAbsent(b.groupValues[1], java.lang.Long.toHexString(nextId))
                 nextId++
                 return@forEachLine
@@ -114,7 +126,7 @@ internal object ResourceTableGenerator {
         appendLine("import com.morpho.core.resource.ResourcesTypes")
         appendLine()
         appendLine("object MorphoResources : ResourcesBridge {")
-        appendLine("    private val CHUNKS = arrayOf(")
+        appendLine("    private val CHUNKS = arrayOf<String>(")
         for (c in chunks) appendLine("        \"${c.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("$", "\\$")}\",")
         appendLine("    )")
         appendLine()

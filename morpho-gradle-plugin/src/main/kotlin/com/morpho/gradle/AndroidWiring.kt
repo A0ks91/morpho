@@ -51,17 +51,15 @@ internal object AndroidWiring {
             // This output must not nest inside the generate task's outputDir: Gradle attributes files under a nested
             // dir to both tasks and fails validation because mergeAssets only declares the precompile task.
             val precompiledDir = project.layout.buildDirectory.dir("generated/morpho-assets/${variant.name}")
-            val precompileTask = project.tasks.register(
-                "morphoPrecompile${variant.name.replaceFirstChar { it.uppercase() }}Layouts",
-                PrecompileLayoutsTask::class.java,
-                object : org.gradle.api.Action<PrecompileLayoutsTask> {
-                    override fun execute(task: PrecompileLayoutsTask) {
-                        task.inputFiles.from(project.provider { LayoutDiscovery.layouts(project, extension) })
-                        task.strict.set(false)
-                        task.outputDir.set(precompiledDir)
-                    }
-                }
-            )
+            val precompileTask =
+                registerPrecompileTask(
+                    project,
+                    "morphoPrecompile${variant.name.replaceFirstChar { it.uppercase() }}Layouts",
+                    extension,
+                    precompiledDir,
+                    "Converts this variant's layouts to MRPH binary into its generated assets",
+                    strictWhenListed = false,
+                )
             variant.sources.assets?.addGeneratedSourceDirectory(precompileTask) { it.outputDir }
 
             // Register generated source directory (IDE-visible after sync)

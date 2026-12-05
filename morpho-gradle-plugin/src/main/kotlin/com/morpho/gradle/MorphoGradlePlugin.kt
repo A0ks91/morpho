@@ -3,11 +3,13 @@ package com.morpho.gradle
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
-import org.gradle.api.tasks.IgnoreEmptyDirectories
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -22,15 +24,16 @@ class MorphoGradlePlugin : Plugin<Project> {
         // every layout under src/main/assets and src/main/res/layout. Listed files must convert (the
         // build fails naming the bad one); discovered files that do not convert are a warning, because
         // the text layout they came from still loads.
-        project.tasks.register("morphoPrecompileLayouts", PrecompileLayoutsTask::class.java, org.gradle.api.Action<PrecompileLayoutsTask> {
-            group = "morpho"
-            description = "Converts layouts to MRPH binary (the listed files, or every layout in the conventional folders)"
-            inputFiles.from(project.provider { LayoutDiscovery.layouts(project, extension) })
-            strict.set(project.provider { extension.precompileFiles.isNotEmpty() })
-            outputDir.set(project.layout.dir(project.provider {
+        registerPrecompileTask(
+            project,
+            "morphoPrecompileLayouts",
+            extension,
+            project.layout.dir(project.provider {
                 File(extension.precompileOutputDir ?: "${project.layout.buildDirectory.get().asFile}/morpho/precompiled")
-            }))
-        })
+            }),
+            "Converts layouts to MRPH binary (the listed files, or every layout in the conventional folders)",
+            strictWhenListed = true,
+        )
 
         // Android wiring lives in its own method so projects without AGP never load its classes.
         var wired = false
@@ -48,13 +51,13 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     abstract val packageName: Property<String>
 
     /** The app's merged `R.txt` (project, libraries and their dependencies). It is the only source of the table. */
-    @get:org.gradle.api.tasks.InputFiles
+    @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
-    abstract val rTxtFiles: org.gradle.api.file.ConfigurableFileCollection
+    abstract val rTxtFiles: ConfigurableFileCollection
 
     /** The compile SDK's `data/res/values/public-final.xml`: the public framework resources and their ids. */
     @get:Optional
-    @get:org.gradle.api.tasks.InputFile
+    @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val androidPublicXml: org.gradle.api.file.RegularFileProperty
 
@@ -70,7 +73,7 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
         val table = ResourceTableGenerator.addAndroid(
             ResourceTableGenerator.scan(files) { msg -> logger.warn(msg) },
             androidPublicXml.orNull?.asFile,
-        )
+        ) { msg -> logger.warn(msg) }
         if (androidPublicXml.orNull == null) logger.warn("Morpho: compile SDK public-final.xml not found, @android: uses the built-in ids")
         val outFile = File(outputDir.asFile.get(), "${pkg.replace('.', '/')}/MorphoResources.kt")
         outFile.parentFile.mkdirs()
@@ -79,11 +82,11 @@ abstract class GenerateMorphoResourcesTask : DefaultTask() {
     }
 }
 
-@org.gradle.api.tasks.CacheableTask
+@CacheableTask
 abstract class PrecompileLayoutsTask : DefaultTask() {
-    @get:org.gradle.api.tasks.InputFiles
+    @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val inputFiles: org.gradle.api.file.ConfigurableFileCollection
+    abstract val inputFiles: ConfigurableFileCollection
 
     /** True when the files were named by the build, so a failure is an error; false for discovered files. */
     @get:Input
@@ -108,15 +111,29 @@ open class MorphoPluginExtension {
     /** Layout files (paths relative to the project) that `morphoPrecompileLayouts` converts. Nothing else is touched. */
     var precompileFiles: List<String> = emptyList()
     var precompileOutputDir: String? = null
-    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
-    var outputDir: String? = null
     var packageName: String? = null
-    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
-    var layoutDir: String? = null
-    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
-    var enablePreprocessing: Boolean = true
-    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
-    var enableValidation: Boolean = true
-    @Deprecated("Not used by the plugin; setting it has no effect and it will be removed.")
-    var minSdk: Int = 24
 }
+
+/**
+ * The one place a layout-precompile task is configured. Two of them exist per Android module (the named one and
+ * the per-variant one that feeds the variant's assets), and they differ only in output directory and strictness.
+ */
+internal fun registerPrecompileTask(
+    project: Project,
+    name: String,
+    extension: MorphoPluginExtension,
+    outDir: org.gradle.api.provider.Provider<org.gradle.api.file.Directory>,
+    taskDescription: String,
+    strictWhenListed: Boolean,
+): org.gradle.api.tasks.TaskProvider<PrecompileLayoutsTask> =
+    project.tasks.register(
+        name,
+        PrecompileLayoutsTask::class.java,
+        org.gradle.api.Action<PrecompileLayoutsTask> {
+            group = "morpho"
+            description = taskDescription
+            inputFiles.from(project.provider { LayoutDiscovery.layouts(project, extension) })
+            strict.set(project.provider { strictWhenListed && extension.precompileFiles.isNotEmpty() })
+            outputDir.set(outDir)
+        },
+    )

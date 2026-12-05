@@ -51,6 +51,35 @@ class ResourceTableGeneratorTest {
         assertTrue(chunkLines.all { it.length < 40000 })
     }
 
+    @Test fun anEmptyTableStillRendersKotlinThatCompiles() {
+        val out = ResourceTableGenerator.render("p", emptyMap())
+        assertTrue(out.contains("arrayOf<String>("))
+    }
+
+    @Test fun anUnreadableGroupEntryDropsThatGroupInsteadOfShiftingItsIds() {
+        val f =
+            File.createTempFile("pub", ".xml").apply {
+                deleteOnExit()
+                writeText(
+                    """
+                    <resources>
+                      <public-group type="attr" first-id="0x01010a00">
+                        <public name="alpha" />
+                        <public type="attr" name="broken" id="0x01010a01" />
+                        <public name="beta" />
+                      </public-group>
+                      <public type="string" name="ok" id="0x01040000" />
+                    </resources>
+                    """.trimIndent(),
+                )
+            }
+        val warnings = mutableListOf<String>()
+        val t = ResourceTableGenerator.addAndroid(emptyMap(), f) { warnings += it }
+        assertFalse(t.containsKey("android:attr"))
+        assertEquals("01040000", t["android:string"]!!["ok"])
+        assertEquals(1, warnings.size)
+    }
+
     @Test fun qualifiedNames() {
         assertTrue(ResourceTableGenerator.isQualifiedName("com.example.app"))
         assertFalse(ResourceTableGenerator.isQualifiedName("com..x"))
