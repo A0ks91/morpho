@@ -189,6 +189,14 @@ public object MorphoUpdate {
              * same way activation will.
              */
             public val loaderFactory: ModuleClassLoaderFactory = MorphoModules.dexClassLoaderFactory,
+            /**
+             * How long cold-start activation may take, measured from process start to the decision
+             * (see [startup]). When the budget is already spent, the process opens on the last
+             * known-good generation and keeps it; the next process start picks the update up. The
+             * default is deliberately small: activation is a read plus a register, and a longer
+             * budget buys nothing but a later first frame.
+             */
+            public val activationBudgetMillis: Long = 120,
         )
 
     /** What a [Config.manifestFetch] answers: the body, or null for "not modified", plus the ETag seen. */
@@ -550,6 +558,104 @@ public object MorphoUpdate {
             save(app, st)
         }
     }
+
+    /**
+     * What the cold-start activation decided, and how long it took to decide. This is the record the
+     * first-frame guarantee is checked against: [fromUpdate] says which generation drew, [timedOut]
+     * says the budget was spent before the decision, and [decisionMillis] is the whole distance from
+     * process start to the decision, not just the part after the Activity started.
+     */
+    public class ActivationOutcome(
+        /** True when a staged update became current in this process. */
+        public val fromUpdate: Boolean,
+        /** True when the activation budget was already spent, so this process opened on the last known-good generation. */
+        public val timedOut: Boolean,
+        /** Modules that were activated, empty when nothing was staged or the budget was spent. */
+        public val modules: List<String>,
+        /** Process start to the decision, in milliseconds. */
+        public val decisionMillis: Long,
+        /** The budget the decision was measured against. */
+        public val budgetMillis: Long,
+    )
+
+    private val activationOutcome = java.util.concurrent.atomic.AtomicReference<ActivationOutcome?>(null)
+    private var bootstrapFactory: ((Context) -> Config)? = null
+
+    /**
+     * Registers how to build the [Config] when [startup] runs before the app has called [configure],
+     * which is the normal case: [MorphoActivationProvider] is created before `Application.onCreate`.
+     * Call it from `Application.attachBaseContext`, which the platform runs before any provider.
+     */
+    public fun bootstrap(factory: (Context) -> Config) {
+        bootstrapFactory = factory
+    }
+
+    /**
+     * Cold-start activation, called once per process before any Activity inflates:
+     * [MorphoActivationProvider] does it at provider creation, and calling it again is harmless.
+     *
+     * It is a read plus a register, because everything expensive already happened in [stage]. The
+     * decision is made against [Config.activationBudgetMillis] measured from process start, so a slow
+     * start cannot push activation into the first frame: when the budget is already spent, this
+     * process opens on the last known-good generation, logs it, and does not swap it later. The next
+     * process start picks the update up.
+     *
+     * The decision is pinned for the life of the process: a second call returns the first outcome and
+     * never activates anything, so one screen can never show two generations.
+     */
+    public fun startup(context: Context): ActivationOutcome {
+        activationOutcome.get()?.let { return it }
+        val app = context.applicationContext
+        val cfg = config ?: bootstrapFactory?.invoke(app)?.also { config = it }
+        if (cfg == null) {
+            val outcome = ActivationOutcome(false, false, emptyList(), 0, 0)
+            activationOutcome.compareAndSet(null, outcome)
+            return outcome
+        }
+        val budget = cfg.activationBudgetMillis
+        val elapsed = processElapsedMillis()
+        if (elapsed > budget) {
+            val outcome = ActivationOutcome(false, true, emptyList(), elapsed, budget)
+            activationOutcome.compareAndSet(null, outcome)
+            android.util.Log.w(
+                "MorphoUpdate",
+                "activation budget spent before the decision: ${elapsed}ms of ${budget}ms since process start; opening on the last known-good generation and keeping it for this process",
+            )
+            return activationOutcome.get() ?: outcome
+        }
+        val started = System.currentTimeMillis()
+        val reports = try {
+            activateStaged(app)
+        } catch (e: Exception) {
+            android.util.Log.w("MorphoUpdate", "activation failed; keeping the previous generation", e)
+            emptyList()
+        }
+        val modules = reports.filter { it.outcome == ModuleOutcome.LOADED || it.outcome == ModuleOutcome.UNCHANGED }.map { it.name }
+        val outcome = ActivationOutcome(modules.isNotEmpty(), false, modules, processElapsedMillis(), budget)
+        activationOutcome.compareAndSet(null, outcome)
+        android.util.Log.i("MorphoUpdate", "activation decided in ${outcome.decisionMillis}ms (budget ${budget}ms, ${System.currentTimeMillis() - started}ms in activation): generation ${if (outcome.fromUpdate) "update" else "base"}, modules $modules")
+        return activationOutcome.get() ?: outcome
+    }
+
+    /** The decision [startup] made in this process, or null when it has not run. */
+    public fun activation(): ActivationOutcome? = activationOutcome.get()
+
+    /**
+     * Clears the pinned activation decision. Internal: the pin is per process on purpose, so only a
+     * test that needs a second process-worth of behaviour may drop it.
+     */
+    @com.morpho.annot.MorphoInternalApi
+    public fun resetActivationForTests() {
+        activationOutcome.set(null)
+    }
+
+    /** Milliseconds since this process started, the whole span the activation budget covers. */
+    private fun processElapsedMillis(): Long =
+        try {
+            android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
+        } catch (e: Throwable) {
+            android.os.SystemClock.elapsedRealtime()
+        }
 
     /**
      * A module that is downloaded and prepared but not active. See [stage] and [activateStaged].

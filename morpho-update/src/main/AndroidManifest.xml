@@ -1,2 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Cold-start activation: runs MorphoUpdate.startup before Application.onCreate and before any
+      Activity inflates, so a staged update is current for the first frame instead of appearing after
+      it. It does nothing when no Config is registered (MorphoUpdate.configure or bootstrap).
+    -->
+    <application>
+        <provider
+            android:name="com.morpho.runtime.MorphoActivationProvider"
+            android:authorities="${applicationId}.morpho-activation"
+            android:exported="false"
+            android:initOrder="1000" />
+    </application>
+</manifest>

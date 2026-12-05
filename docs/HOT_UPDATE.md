@@ -187,6 +187,30 @@ MorphoUpdate.activateStaged(this)
 
 Both calls hold a file lock on `morpho-update/guard.lock`, so activation and cleanup cannot delete a version another process is using. A staged file whose bytes no longer match its hash is deleted instead of loaded. `staged(context)` lists what is waiting.
 
+## The first frame is never the old one
+
+An update that becomes active after the screen is on shows the base views first and the new ones afterwards, and a changed view shows its old form and then changes. To avoid that, activation happens before any Activity inflates, and it is bounded:
+
+- `morpho-update` declares a `ContentProvider` (`MorphoActivationProvider`). The platform creates it before `Application.onCreate` and before any Activity, and its `onCreate` calls `MorphoUpdate.startup`. That is the same moment an androidx.startup initializer runs, without adding a dependency to the library.
+- `startup` is a read of `state.json` plus a register, because `stage` already verified, opened and linked the module. Its cost is measured from process start, not from the moment it is called.
+- The budget is `Config.activationBudgetMillis` (default 120 ms). When it is already spent, the process opens on the last known-good generation, logs the elapsed time and the budget, and keeps that generation for the rest of the process. The next process start picks the update up. There is no later swap.
+- The decision is pinned per process: a second `startup` call returns the first outcome and never activates anything, so one screen cannot show two generations. `MorphoUpdate.activation()` returns the outcome, and `resetActivationForTests()` clears the pin for tests only.
+
+Because the provider runs before `Application.onCreate`, `MorphoUpdate.configure` has not run yet. Register the config earlier, from `Application.attachBaseContext`:
+
+```kotlin
+class App : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        MorphoUpdate.bootstrap { ctx -> MorphoUpdate.Config(endpoint = "https://updates.example.com/manifest.json", publicKey = key) }
+    }
+}
+```
+
+`startup` does nothing when no config is registered either way, so a library that is on the classpath but unused costs nothing.
+
+What is measured and what is not: the decision time and the generation that drew are recorded on every start (`ActivationOutcome.decisionMillis`, `fromUpdate`, `timedOut`). Time to first display, time to usable content and which generation actually drew, across an update being ready, no update, and a spent budget, can only be measured on a device: Robolectric says nothing about first-frame timing, so no number is claimed here.
+
 ## Kill switch (retraction)
 
 A bad release can be pulled back from the server: publish a manifest with a new `version` and a `retract` field, and no module downloads.

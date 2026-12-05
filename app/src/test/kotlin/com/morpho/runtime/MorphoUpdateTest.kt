@@ -24,6 +24,7 @@ class MorphoUpdateTest {
     private val ar = GreeterModuleAr::class.java.name
 
     @After fun cleanup() {
+        MorphoUpdate.resetActivationForTests()
         for (n in MorphoModules.loadedNames()) MorphoModules.unload(n)
         MorphoModules.unregisterService("greeter")
         ctx.filesDir.resolve("morpho-update").deleteRecursively()
@@ -119,6 +120,39 @@ class MorphoUpdateTest {
                 fetch = { url, _, _ -> throw java.io.IOException("no $url") },
             ),
         )
+    }
+
+    @Test fun aStagedUpdateIsActivatedBeforeTheFirstInflate() {
+        configureForStaging()
+        MorphoUpdate.stage(ctx, "a", "a1".toByteArray(), 1, en, sha("a1"))
+        val outcome = MorphoUpdate.startup(ctx)
+        assertTrue(outcome.fromUpdate)
+        assertEquals(listOf("a"), outcome.modules)
+        assertFalse(outcome.timedOut)
+        assertEquals("hello", MorphoModules.serviceAs<Greeter>("greeter")?.greet())
+        assertSame("the decision is pinned for the process", outcome, MorphoUpdate.startup(ctx))
+        assertSame(outcome, MorphoUpdate.activation())
+    }
+
+    @Test fun aSpentBudgetOpensOnTheKnownGoodGenerationAndKeepsIt() {
+        MorphoUpdate.configure(
+            MorphoUpdate.Config(
+                endpoint = "endpoint",
+                allowUnsigned = true,
+                allowedEntryPackages = listOf("com.morpho"),
+                manager = ModuleManager(same),
+                loaderFactory = ModuleClassLoaderFactory { _, _, parent -> parent },
+                activationBudgetMillis = 0,
+                fetch = { url, _, _ -> throw java.io.IOException("no $url") },
+            ),
+        )
+        MorphoUpdate.stage(ctx, "a", "a1".toByteArray(), 1, en, sha("a1"))
+        val outcome = MorphoUpdate.startup(ctx)
+        assertTrue(outcome.timedOut)
+        assertFalse(outcome.fromUpdate)
+        assertTrue("nothing is activated once the budget is spent", outcome.modules.isEmpty())
+        assertTrue("the staged module stays staged for the next process", MorphoUpdate.staged(ctx).size == 1)
+        assertTrue("nothing is registered", MorphoModules.loadedNames().isEmpty())
     }
 
     @Test fun aStagedModuleDoesNotLoadUntilActivation() {
