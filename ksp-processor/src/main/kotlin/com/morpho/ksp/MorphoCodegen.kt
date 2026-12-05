@@ -178,25 +178,18 @@ object MorphoCodegen {
 
     fun attrIdsSource(ids: Map<String, Int>): String {
         val consts = attrConstNames(ids)
-        return buildString {
-            appendLine("package com.morpho.generated")
-            appendLine()
-            appendLine("/**")
-            appendLine(" * Ids for developer-declared custom attributes, from the committed catalog.")
-            appendLine(" * An id here never changes once assigned. Do not edit. */")
-            appendLine("@Suppress(\"unused\")")
-            appendLine("public object MorphoAttrIds {")
-            appendLine("    /** Fingerprint of the catalog these ids came from. Payloads carry it. */")
-            appendLine("    public const val CATALOG_ID: Int = ${catalogId(ids)}")
-            for ((name, id) in ids) appendLine("    public const val ${consts[name]}: Int = $id")
-            appendLine()
-            appendLine("    private val byName: Map<String, Int> =")
-            appendLine("        java.util.HashMap<String, Int>(${ids.size * 2}).apply {")
-            for ((name, id) in ids) appendLine("            put(\"${name.replace("\\", "\\\\").replace("\"", "\\\"")}\", ${consts[name]})")
-            appendLine("        }")
-            appendLine()
-            appendLine("    /** The id for a declared custom attribute, or 0 when the name is not in the catalog. */")
-            appendLine("    public fun idOf(name: String): Int = byName[name] ?: 0")
+        return catalogSource(
+            objectName = "MorphoAttrIds",
+            doc =
+                listOf(
+                    "/**",
+                    " * Ids for developer-declared custom attributes, from the committed catalog.",
+                    " * An id here never changes once assigned. Do not edit. */",
+                ),
+            idOfDoc = "/** The id for a declared custom attribute, or 0 when the name is not in the catalog. */",
+            ids = ids,
+            consts = consts,
+        ) {
             appendLine()
             appendLine("    /** Every declared custom attribute id, for validation and diagnostics. */")
             appendLine("    public val all: IntArray = intArrayOf(${ids.values.joinToString(", ")})")
@@ -208,7 +201,6 @@ object MorphoCodegen {
             appendLine("    public fun register() {")
             appendLine("        for ((name, id) in byName) com.morpho.core.render.Attr.seedCustomAttr(name, id)")
             appendLine("    }")
-            appendLine("}")
         }
     }
 
@@ -220,39 +212,65 @@ object MorphoCodegen {
     fun viewTypeIdsSource(ids: Map<String, Int>): String {
         // Type names are class names, so they keep their camel-case word breaks in the const.
         val consts = uniqueConsts(ids.keys) { toConstName(it) }
-        return buildString {
-            appendLine("package com.morpho.generated")
-            appendLine()
-            appendLine("/**")
-            appendLine(" * Ids for view types, from the committed catalog. An id here never changes")
-            appendLine(" * once assigned. Do not edit. */")
-            appendLine("@Suppress(\"unused\")")
-            appendLine("public object MorphoViewTypeIds {")
-            appendLine("    /** Fingerprint of the catalog these ids came from. Payloads carry it. */")
-            appendLine("    public const val CATALOG_ID: Int = ${catalogId(ids)}")
-            for ((name, id) in ids) appendLine("    public const val ${consts[name]}: Int = $id")
-            appendLine()
-            appendLine("    private val byName: Map<String, Int> =")
-            appendLine("        java.util.HashMap<String, Int>(${ids.size * 2}).apply {")
-            for ((name, id) in ids) appendLine("            put(\"${name.replace("\\", "\\\\").replace("\"", "\\\"")}\", ${consts[name]})")
-            appendLine("        }")
+        return catalogSource(
+            objectName = "MorphoViewTypeIds",
+            doc =
+                listOf(
+                    "/**",
+                    " * Ids for view types, from the committed catalog. An id here never changes",
+                    " * once assigned. Do not edit. */",
+                ),
+            idOfDoc = "/** The id for a view type, or 0 when the type is not in the catalog. */",
+            ids = ids,
+            consts = consts,
+        ) {
             appendLine()
             appendLine("    private val byId: Map<Int, String> =")
             appendLine("        java.util.HashMap<Int, String>(${ids.size * 2}).apply {")
-            for ((name, id) in ids) appendLine("            put($id, \"${name.replace("\\", "\\\\").replace("\"", "\\\"")}\")")
+            for ((name, id) in ids) appendLine("            put($id, ${stringLiteral(name)})")
             appendLine("        }")
-            appendLine()
-            appendLine("    /** The id for a view type, or 0 when the type is not in the catalog. */")
-            appendLine("    public fun idOf(name: String): Int = byName[name] ?: 0")
             appendLine()
             appendLine("    /** The type name for an id, or null when the id is unknown to this catalog. */")
             appendLine("    public fun nameOf(id: Int): String? = byId[id]")
             appendLine()
             appendLine("    /** Every type id in the catalog, for the catalog identity check. */")
             appendLine("    public val all: IntArray = intArrayOf(${ids.values.joinToString(", ")})")
-            appendLine("}")
         }
     }
+
+    /**
+     * One generated id catalog: the fingerprint, a const per name, the name-to-id map and [idOf].
+     * Both catalogs differ only in their doc, their const naming and the extra members they
+     * publish, so those are the parameters; the rest is emitted once.
+     */
+    private fun catalogSource(
+        objectName: String,
+        doc: List<String>,
+        idOfDoc: String,
+        ids: Map<String, Int>,
+        consts: Map<String, String>,
+        extra: StringBuilder.() -> Unit,
+    ): String =
+        buildString {
+            appendLine("package com.morpho.generated")
+            appendLine()
+            for (line in doc) appendLine(line)
+            appendLine("@Suppress(\"unused\")")
+            appendLine("public object $objectName {")
+            appendLine("    /** Fingerprint of the catalog these ids came from. Payloads carry it. */")
+            appendLine("    public const val CATALOG_ID: Int = ${catalogId(ids)}")
+            for ((name, id) in ids) appendLine("    public const val ${consts[name]}: Int = $id")
+            appendLine()
+            appendLine("    private val byName: Map<String, Int> =")
+            appendLine("        java.util.HashMap<String, Int>(${ids.size * 2}).apply {")
+            for ((name, id) in ids) appendLine("            put(${stringLiteral(name)}, ${consts[name]})")
+            appendLine("        }")
+            appendLine()
+            appendLine("    $idOfDoc")
+            appendLine("    public fun idOf(name: String): Int = byName[name] ?: 0")
+            extra()
+            appendLine("}")
+        }
 
     /**
      * Setters for attributes discovered in a dependency. The library's own compiled class is on the
@@ -322,15 +340,10 @@ object MorphoCodegen {
             appendLine("    fun registerAll() {")
             for (s in setters) {
                 val ref = attrRef(s.attrName, customAttrNames, builtins)
-                if (s.isMethod) {
-                    appendLine("        DirectAttributeSetters.register($ref) { view, value ->")
-                    appendLine("            (view as ${s.enclosingClass}).${s.targetName}(value as ${s.propertyType})")
-                    appendLine("        }")
-                } else {
-                    appendLine("        DirectAttributeSetters.register($ref) { view, value ->")
-                    appendLine("            (view as ${s.enclosingClass}).${s.targetName} = value as ${s.propertyType}")
-                    appendLine("        }")
-                }
+                val call = if (s.isMethod) "${s.targetName}(value as ${s.propertyType})" else "${s.targetName} = value as ${s.propertyType}"
+                appendLine("        DirectAttributeSetters.register($ref) { view, value ->")
+                appendLine("            (view as ${s.enclosingClass}).$call")
+                appendLine("        }")
             }
             appendLine("    }")
             appendLine("}")
@@ -504,9 +517,11 @@ object MorphoCodegen {
 
     private const val FUNCTION_BUDGET = 400
 
-    private fun weight(n: LayoutNode): Int =
-        1 + (n.attributes?.size ?: 0) + (n.layoutParams?.size ?: 0) + (n.interactions?.size ?: 0) +
-            n.children.orEmpty().sumOf { weight(it) }
+    /** The node's own cost, without its children: one line plus one per attribute, param and interaction. */
+    private fun ownWeight(n: LayoutNode): Int =
+        1 + (n.attributes?.size ?: 0) + (n.layoutParams?.size ?: 0) + (n.interactions?.size ?: 0)
+
+    private fun weight(n: LayoutNode): Int = ownWeight(n) + n.children.orEmpty().sumOf { weight(it) }
 
     private fun blueprintExpr(
         node: LayoutNode,
@@ -531,7 +546,7 @@ object MorphoCodegen {
         else "intArrayOf(${interactions.keys.joinToString(", ") { attrRef(it, emptySet(), builtins) }})"
         val actionsExpr = if (interactions.isEmpty()) "emptyArray()"
         else "arrayOf(${interactions.values.joinToString(", ") { actionExpr(it) }})"
-        used[0] += 1 + (node.attributes?.size ?: 0) + (node.layoutParams?.size ?: 0) + (node.interactions?.size ?: 0)
+        used[0] += ownWeight(node)
         val childrenExpr = if (node.children.isNullOrEmpty()) "emptyList()"
         else "listOf(${node.children.joinToString(", ") { child ->
             val w = weight(flatten(child))
@@ -649,11 +664,6 @@ object MorphoCodegen {
         else -> "-2"
     }
 
-    private object LayoutParamsBlueprintConst {
-        const val MATCH_PARENT = -1
-        const val WRAP_CONTENT = -2
-    }
-
     private fun flags(attrs: Map<String, Any?>?, interactions: Map<String, Map<String, Any?>>?, focusable: Boolean?): Int {
         var flags = 0
         // Runtime BlueprintCompiler reads the top-level focusable key only.
@@ -684,7 +694,15 @@ object MorphoCodegen {
         is Int -> v.toString()
         is Long -> "${v}L"
         is Float -> "${v}f"
-        is Double -> "${v}f"
+        // The runtime scanner turns every non-integral JSON number into a Float, so a double is
+        // written as a float literal; one too large for a float is the infinity the scanner makes of
+        // it, because a literal out of range would not compile.
+        is Double ->
+            when {
+                v.toFloat().isInfinite() && v > 0 -> "java.lang.Float.POSITIVE_INFINITY"
+                v.toFloat().isInfinite() -> "java.lang.Float.NEGATIVE_INFINITY"
+                else -> "${v}f"
+            }
         else -> "null"
     }
 }

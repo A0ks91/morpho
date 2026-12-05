@@ -142,7 +142,7 @@ public object DependencyScanner {
                             append(t.type).append('\t')
                             append(t.className).append('\t')
                             append(t.priority).append('\t')
-                            append(t.attributes.joinToString(",") { "${it.name}=${it.type}@${it.setter}" })
+                            append(t.attributes.joinToString(",") { "${it.name}=${it.type}@${it.setter}@${it.setterDescriptor}" })
                             append('\n')
                         }
                     }
@@ -162,8 +162,12 @@ public object DependencyScanner {
                             val name = spec.substringBefore('=')
                             val rest = spec.substringAfter('=', "STRING")
                             val type = rest.substringBefore('@')
-                            val setter = rest.substringAfter('@', "").takeIf { it.isNotEmpty() }
-                            DiscoveredAttribute(name, type, setter, null)
+                            // name=TYPE@setter@descriptor: the descriptor is what says which type the
+                            // setter takes, so a cached artifact still generates its typed setters.
+                            val tail = rest.substringAfter('@', "")
+                            val setter = tail.substringBefore('@').takeIf { it.isNotEmpty() && it != "null" }
+                            val descriptor = tail.substringAfter('@', "").takeIf { it.isNotEmpty() }
+                            DiscoveredAttribute(name, type, setter, descriptor)
                         }
                     entries.getOrPut(parts[0]) { mutableListOf() } +=
                         DiscoveredType(parts[1], parts[2], parts[3].toIntOrNull() ?: 0, attributes)

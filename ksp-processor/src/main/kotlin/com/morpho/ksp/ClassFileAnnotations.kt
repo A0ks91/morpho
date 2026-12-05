@@ -47,50 +47,23 @@ internal object ClassFileAnnotations {
     const val ATTR: String = "Lcom/morpho/annot/MorphoAttr;"
 
     /** Parses one class file, or returns null when it cannot be read. */
-    fun parse(bytes: ByteArray): ClassInfo? {
+    fun parse(bytes: ByteArray): ClassInfo? = parse(bytes, keepMethods = false)
+
+    /**
+     * Parses a class file keeping its methods too. [parse] is the same read with the methods
+     * dropped: a view type needs its setters, a class-level annotation check does not.
+     */
+    fun parseWithMethods(bytes: ByteArray): ClassInfo? = parse(bytes, keepMethods = true)
+
+    private fun parse(
+        bytes: ByteArray,
+        keepMethods: Boolean,
+    ): ClassInfo? {
         val r = Reader(bytes)
         return try {
             if (r.u4() != 0xCAFEBABE.toInt()) return null
             r.u2() // minor
             r.u2() // major
-            val pool = readConstantPool(r)
-            r.u2() // access
-            val thisClass = r.u2()
-            val superClass = r.u2()
-            r.u2() // interfaces count
-            skipMembers(r, pool)
-            skipMembers(r, pool)
-            val className = pool.className(thisClass) ?: return null
-            val superName = pool.className(superClass)
-            var classAnnotations: Map<String, Map<String, Any?>> = emptyMap()
-            var methods: List<Method> = emptyList()
-            // Attributes come after fields and methods; we re-read them below, so stash what we saw.
-            val attrCount = r.u2()
-            repeat(attrCount) {
-                val name = pool.utf(r.u2()) ?: return@repeat
-                val length = r.u4()
-                if (name == "RuntimeVisibleAnnotations" || name == "RuntimeInvisibleAnnotations") {
-                    classAnnotations = readAnnotations(r, pool)
-                } else {
-                    r.skip(length)
-                }
-            }
-            ClassInfo(className, superName, 0, classAnnotations, methods)
-        } catch (e: IndexOutOfBoundsException) {
-            null
-        }
-    }
-
-    /**
-     * Parses a class file keeping its methods too. [parse] is the cheap path used when only the
-     * class-level annotations matter; this one is used for view types, where setters are methods.
-     */
-    fun parseWithMethods(bytes: ByteArray): ClassInfo? {
-        val r = Reader(bytes)
-        return try {
-            if (r.u4() != 0xCAFEBABE.toInt()) return null
-            r.u2()
-            r.u2()
             val pool = readConstantPool(r)
             val access = r.u2()
             val thisClass = r.u2()
@@ -102,24 +75,9 @@ internal object ClassFileAnnotations {
             val fields = r.u2()
             repeat(fields) { skipMember(r) }
             val methodCount = r.u2()
-            val methods = ArrayList<Method>(methodCount)
+            val methods = if (keepMethods) ArrayList<Method>(methodCount) else null
             repeat(methodCount) {
-                val methodAccess = r.u2()
-                if (methodAccess and 0x0002 != 0) return@repeat // private: no generated call reaches it
-                val name = pool.utf(r.u2()) ?: return@repeat
-                val descriptor = pool.utf(r.u2()) ?: return@repeat
-                val attrCount = r.u2()
-                var annotations: Map<String, Map<String, Any?>> = emptyMap()
-                repeat(attrCount) {
-                    val attrName = pool.utf(r.u2()) ?: return@repeat
-                    val length = r.u4()
-                    if (attrName == "RuntimeVisibleAnnotations" || attrName == "RuntimeInvisibleAnnotations") {
-                        annotations = readAnnotations(r, pool)
-                    } else {
-                        r.skip(length)
-                    }
-                }
-                if (annotations.isNotEmpty()) methods.add(Method(name, descriptor, annotations))
+                if (methods == null) skipMember(r) else readMethod(r, pool)?.let { methods.add(it) }
             }
             var classAnnotations: Map<String, Map<String, Any?>> = emptyMap()
             val attrCount = r.u2()
@@ -132,18 +90,37 @@ internal object ClassFileAnnotations {
                     r.skip(length)
                 }
             }
-            ClassInfo(className, superName, access, classAnnotations, methods)
+            ClassInfo(className, superName, access, classAnnotations, methods.orEmpty())
         } catch (e: IndexOutOfBoundsException) {
             null
         }
     }
 
-    private fun skipMembers(
+    /** One method and its annotations; null when it is private (no generated call reaches it) or carries none. */
+    private fun readMethod(
         r: Reader,
         pool: ConstantPool,
-    ) {
-        val count = r.u2()
-        repeat(count) { skipMember(r) }
+    ): Method? {
+        val methodAccess = r.u2()
+        val isPrivate = methodAccess and 0x0002 != 0
+        val name = pool.utf(r.u2())
+        val descriptor = pool.utf(r.u2())
+        val attrCount = r.u2()
+        var annotations: Map<String, Map<String, Any?>> = emptyMap()
+        repeat(attrCount) {
+            val attrName = pool.utf(r.u2()) ?: return@repeat
+            val length = r.u4()
+            if (attrName == "RuntimeVisibleAnnotations" || attrName == "RuntimeInvisibleAnnotations") {
+                annotations = readAnnotations(r, pool)
+            } else {
+                r.skip(length)
+            }
+        }
+        return if (name == null || descriptor == null || isPrivate || annotations.isEmpty()) {
+            null
+        } else {
+            Method(name, descriptor, annotations)
+        }
     }
 
     private fun skipMember(r: Reader) {

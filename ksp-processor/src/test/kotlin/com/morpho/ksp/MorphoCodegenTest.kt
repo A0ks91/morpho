@@ -8,6 +8,39 @@ import java.io.File
 
 class MorphoCodegenTest {
 
+    @Test
+    fun `both catalogs publish the members the runtime calls`() {
+        val ids = linkedMapOf("cardColor" to 2048, "badgeColor" to 2049)
+        val attrs = MorphoCodegen.attrIdsSource(ids)
+        val types = MorphoCodegen.viewTypeIdsSource(linkedMapOf("CardView" to 1, "Chip" to 2))
+        for (src in listOf(attrs, types)) {
+            assertTrue(src.contains("CATALOG_ID"))
+            assertTrue(src.contains("public fun idOf(name: String): Int = byName[name] ?: 0"))
+            assertTrue(src.contains("public val all: IntArray = intArrayOf("))
+        }
+        assertTrue(attrs.contains("public object MorphoAttrIds"))
+        assertTrue(attrs.contains("public fun register()"))
+        assertTrue(attrs.contains("put(\"cardColor\", CARDCOLOR)"))
+        assertTrue(types.contains("public object MorphoViewTypeIds"))
+        assertTrue(types.contains("public fun nameOf(id: Int): String? = byId[id]"))
+    }
+
+    @Test
+    fun `a double too large for a float is written as the infinity the runtime scanner makes of it`() {
+        val layout =
+            MorphoCodegen.LayoutNode(
+                type = "TextView",
+                id = null,
+                attributes = mapOf("alpha" to 1e300, "small" to 0.5),
+                layoutParams = null,
+                children = null,
+            )
+        val src = MorphoCodegen.precompiledBlueprintsSource(mapOf("screen" to layout), emptySet())
+        assertTrue(src.contains("java.lang.Float.POSITIVE_INFINITY"))
+        assertFalse(src.contains("1.0E300"))
+        assertTrue(src.contains("0.5f"))
+    }
+
     // ── name mapping ────────────────────────────────────────────────────────
 
     @Test

@@ -44,6 +44,12 @@ class DependencyScannerTest {
         val second = DependencyScanner.scan(listOf(fixtureJar), cache)
         assertEquals(first.map { it.type }, second.map { it.type })
         assertEquals(first.first().attributes.map { it.name }, second.first().attributes.map { it.name })
+        // The setter descriptor has to survive the cache too: without it the cached pass generates no
+        // typed setters at all, so the second build differs from the first.
+        assertEquals(first.first().attributes.map { it.setterDescriptor }, second.first().attributes.map { it.setterDescriptor })
+        val ids = linkedMapOf("badgeColor" to 2048, "badgeLabel" to 2049)
+        val source = MorphoCodegen.discoveredSettersSource(second, ids, MorphoCodegen.attrConstNames(ids))
+        assertTrue(source.contains("setBadgeColor(value as Int)"))
     }
 
     @Test
