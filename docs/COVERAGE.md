@@ -1,12 +1,12 @@
 # Coverage list
 
-Generated from the registry golden (`app/src/test/resources/registry.txt`, pinned by `RegistrySnapshotTest`) and the attribute name table in `MorphoAttributes`. If either changes, regenerate this file.
+Checked against the registry golden (`app/src/test/resources/registry.txt`, pinned by `RegistrySnapshotTest`) and the attribute name table in `MorphoAttributes`. `CoverageDocTest` fails when this table and the golden disagree, so edit both together.
 
 Per-view attribute table (generated from the adapters, kept in step by a test): `docs/COVERAGE_ATTRS.md`.
 
 Every registered view type is created by its own adapter and covered by a test that checks the inflated class (`FamilyWidgetsTest` and the registry snapshot). Unknown types never crash: they become a plain container (View path) or draw nothing (Compose path).
 
-## View types (167)
+## View types (168)
 
 ### Android framework (64)
 
@@ -77,7 +77,7 @@ Every registered view type is created by its own adapter and covered by a test t
 | ZoomButton | SubclassAdapter | `android.widget.ZoomButton` |
 | ZoomControls | SubclassAdapter | `android.widget.ZoomControls` |
 
-### AppCompat (31)
+### AppCompat (32)
 
 | Type | Adapter | Class |
 |------|---------|-------|
@@ -112,6 +112,7 @@ Every registered view type is created by its own adapter and covered by a test t
 | ScrollingTabContainerView | SubclassAdapter | `androidx.appcompat.widget.ScrollingTabContainerView` |
 | SwitchCompat | SwitchCompatAdapter | `androidx.appcompat.widget.SwitchCompat` |
 | Toolbar | ToolbarAdapter | `androidx.appcompat.widget.Toolbar` |
+| AppCompatToolbar | ToolbarAdapter | `androidx.appcompat.widget.Toolbar` |
 
 ### Material (46)
 
@@ -129,7 +130,7 @@ Every registered view type is created by its own adapter and covered by a test t
 | CircularRevealFrameLayout | SubclassAdapter | `com.google.android.material.circularreveal.CircularRevealFrameLayout` |
 | CircularRevealGridLayout | SubclassAdapter | `com.google.android.material.circularreveal.CircularRevealGridLayout` |
 | CircularRevealLinearLayout | SubclassAdapter | `com.google.android.material.circularreveal.CircularRevealLinearLayout` |
-| CircularRevealRelativeLayout | SimpleViewAdapter | `com.google.android.material.circularreveal.CircularRevealRelativeLayout` |
+| CircularRevealRelativeLayout | SubclassAdapter | `com.google.android.material.circularreveal.CircularRevealRelativeLayout` |
 | CollapsingToolbarLayout | SubclassAdapter | `com.google.android.material.appbar.CollapsingToolbarLayout` |
 | DockedToolbarLayout | SubclassAdapter | `com.google.android.material.dockedtoolbar.DockedToolbarLayout` |
 | ExtendedFloatingActionButton | ExtendedFloatingActionButtonAdapter | `com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton` |
