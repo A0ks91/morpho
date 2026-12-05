@@ -52,34 +52,50 @@ import com.morpho.view.adapter.ViewPager2Adapter
             .addLayoutParams(layoutParams)
         com.morpho.core.view.ViewHooks.refresh = refreshHook
 
-        fun reg(
-            name: String,
-            a: () -> ViewAdapter<out View>,
-        ) = ViewFactoryRegistry.registerLazy(name, a)
-        reg("ConstraintLayout") { ConstraintLayoutAdapter() }
-        reg("CoordinatorLayout") { CoordinatorLayoutAdapter() }
-        reg("ViewPager2") { ViewPager2Adapter() }
-        reg("CardView") { CardViewAdapter() }
-        reg("Guideline") { guidelineAdapter() }
-        reg("Barrier") { BarrierAdapter() }
-        reg("FlexboxLayout") { FlexboxLayoutAdapter() }
-        reg("SwipeRefreshLayout") { SwipeRefreshLayoutAdapter() }
-        reg("DrawerLayout") { com.morpho.view.adapter
-                .DrawerLayoutAdapter() }
-        reg("Group") { SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Group(c) } }
-        reg("Flow") { SimpleViewAdapter { c: Context ->
-                androidx.constraintlayout.helper.widget
-                    .Flow(c)
-            } }
-        reg("Layer") { SimpleViewAdapter { c: Context ->
-                androidx.constraintlayout.helper.widget
-                    .Layer(c)
-            } }
-        reg("Placeholder") { SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Placeholder(c) } }
-        reg("MotionLayout") { sub({ c: Context ->
-                androidx.constraintlayout.motion.widget
-                    .MotionLayout(c)
-            }, ConstraintLayoutAdapter()) }
-        registerOptionalViews(::reg)
+        for (i in NAMES.indices) {
+            val name = NAMES[i]
+            ViewFactoryRegistry.registerLazy(name) { create(i) }
+        }
+        registerOptionalViews { name, supplier -> ViewFactoryRegistry.registerLazy(name, supplier) }
+
     }
+
+    /** The type names this set registers, in the same order as [create]. */
+    private val NAMES: Array<String> =
+        arrayOf(
+            "ConstraintLayout",
+            "CoordinatorLayout",
+            "ViewPager2",
+            "CardView",
+            "Guideline",
+            "Barrier",
+            "FlexboxLayout",
+            "SwipeRefreshLayout",
+            "DrawerLayout",
+            "Group",
+            "Flow",
+            "Layer",
+            "Placeholder",
+            "MotionLayout",
+        )
+
+    /** One switch instead of one supplier lambda per type: each lambda is a class the JVM loads during init. */
+    private fun create(i: Int): ViewAdapter<out View> =
+        when (i) {
+        0 -> ConstraintLayoutAdapter()
+        1 -> CoordinatorLayoutAdapter()
+        2 -> ViewPager2Adapter()
+        3 -> CardViewAdapter()
+        4 -> guidelineAdapter()
+        5 -> BarrierAdapter()
+        6 -> FlexboxLayoutAdapter()
+        7 -> SwipeRefreshLayoutAdapter()
+        8 -> com.morpho.view.adapter.DrawerLayoutAdapter()
+        9 -> SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Group(c) }
+        10 -> SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Flow(c) }
+        11 -> SimpleViewAdapter { c: Context -> androidx.constraintlayout.helper.widget.Layer(c) }
+        12 -> SimpleViewAdapter { c: Context -> androidx.constraintlayout.widget.Placeholder(c) }
+        13 -> sub({ c: Context -> androidx.constraintlayout.motion.widget.MotionLayout(c) }, ConstraintLayoutAdapter())
+            else -> throw IllegalArgumentException("no extras adapter at index $i")
+        }
 }
