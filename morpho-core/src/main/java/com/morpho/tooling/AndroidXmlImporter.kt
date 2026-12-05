@@ -146,23 +146,42 @@ public object AndroidXmlImporter {
 
     private fun fail(
         msg: String,
-        s: String,
+        lines: LineIndex,
         pos: Int,
     ): Nothing =
         throw com.morpho.core.error.MorphoParseException(
             com.morpho.core.error.MorphoException.Code.XML_INVALID,
             "Invalid layout XML: $msg",
             null,
-            com.morpho.core.error.ErrorContext(source = "Android XML", line = lineOf(s, pos)),
+            com.morpho.core.error.ErrorContext(source = "Android XML", line = lines.lineOf(pos)),
         )
 
-    private fun lineOf(
-        s: String,
-        pos: Int,
-    ): Int {
-        var line = 1
-        for (i in 0 until minOf(pos, s.length)) if (s[i] == '\n') line++
-        return line
+    /**
+     * Line numbers for one document, built once. Counting newlines from the start of the text on every
+     * lookup is quadratic in the document size: on a 2000-node layout that alone was 5.9 seconds of the
+     * import. The offsets are collected in one pass and each lookup binary searches them.
+     */
+    private class LineIndex(private val text: String) {
+        private val newlines: IntArray =
+            run {
+                var count = 0
+                for (c in text) if (c == '\n') count++
+                val offsets = IntArray(count)
+                var k = 0
+                for (idx in text.indices) if (text[idx] == '\n') offsets[k++] = idx
+                offsets
+            }
+
+        fun lineOf(pos: Int): Int {
+            val at = pos.coerceIn(0, text.length)
+            var lo = 0
+            var hi = newlines.size
+            while (lo < hi) {
+                val mid = (lo + hi) ushr 1
+                if (newlines[mid] < at) lo = mid + 1 else hi = mid
+            }
+            return lo + 1
+        }
     }
 
     // ASCII first: the Unicode tables are only consulted for non-ASCII characters.
@@ -177,7 +196,8 @@ public object AndroidXmlImporter {
         s: String,
         typed: Boolean,
     ): Result {
-        if (s.length > MAX_XML_CHARS) fail("document is larger than $MAX_XML_CHARS characters", s, 0)
+        if (s.length > MAX_XML_CHARS) fail("document is larger than $MAX_XML_CHARS characters", LineIndex(s), 0)
+        val lines = LineIndex(s)
         val warnings = ArrayList<String>()
         // Verification collects every problem it can see and refuses the document at the end, so one
         // run reports all of them instead of the first.
@@ -196,29 +216,29 @@ public object AndroidXmlImporter {
             val lt = s.indexOf('<', i)
             if (lt < 0) break
             i = lt + 1
-            if (i >= n) fail("unexpected end of document", s, i)
+            if (i >= n) fail("unexpected end of document", lines, i)
             val c = s[i]
             if (c == '?') {
                 val e = s.indexOf("?>", i)
-                if (e < 0) fail("unterminated <? ?>", s, i)
+                if (e < 0) fail("unterminated <? ?>", lines, i)
                 // Only the XML declaration is allowed: a stylesheet or any other instruction can pull
                 // in something from outside the document.
                 val isDeclaration = s.startsWith("?xml", i) && i + 4 < n && isSpace(s[i + 4])
-                if (!isDeclaration) problems += "line ${lineOf(s, i)}: processing instruction <?${s.substring(minOf(i + 1, n), minOf(e, i + 24))}?> is not allowed"
+                if (!isDeclaration) problems += "line ${lines.lineOf(i)}: processing instruction <?${s.substring(minOf(i + 1, n), minOf(e, i + 24))}?> is not allowed"
                 i = e + 2
                 continue
             }
             if (c == '!') {
                 if (s.startsWith("!--", i)) {
                     val e = s.indexOf("-->", i + 3)
-                    if (e < 0) fail("unterminated comment", s, i)
+                    if (e < 0) fail("unterminated comment", lines, i)
                     i = e + 3
                 } else if (s.startsWith("![CDATA[", i)) {
                     val e = s.indexOf("]]>", i)
                     if (e <
                         0
                     ) {
-                        fail("unterminated CDATA", s, i)
+                        fail("unterminated CDATA", lines, i)
                     }
                     i = e + 3
                 } else {
@@ -226,7 +246,7 @@ public object AndroidXmlImporter {
                     // it is refused instead of skipped.
                     val decl = s.substring(i + 1, minOf(n, i + 10)).uppercase()
                     if (decl.startsWith("DOCTYPE") || decl.startsWith("ENTITY") || decl.startsWith("ELEMENT") || decl.startsWith("ATTLIST")) {
-                        problems += "line ${lineOf(s, i)}: document type declarations and entities are not allowed"
+                        problems += "line ${lines.lineOf(i)}: document type declarations and entities are not allowed"
                     }
                     var d = 0
                     while (i < n) {
@@ -242,19 +262,19 @@ public object AndroidXmlImporter {
             }
             if (c == '/') {
                 val e = s.indexOf('>', i)
-                if (e < 0) fail("unterminated end tag", s, i)
+                if (e < 0) fail("unterminated end tag", lines, i)
                 val name = s.substring(i + 1, e).trim()
                 i = e + 1
                 if (skipDepth > 0) {
                     skipDepth--
                     continue
                 }
-                if (stack.isEmpty()) fail("unexpected end tag </$name>", s, i)
+                if (stack.isEmpty()) fail("unexpected end tag </$name>", lines, i)
                 val top = stack.removeAt(stack.size - 1)
-                if (top.tag != name) fail("end tag </$name> does not match <${top.tag}>", s, i)
+                if (top.tag != name) fail("end tag </$name> does not match <${top.tag}>", lines, i)
                 val node = top.builder.build(top.children)
                 if (stack.isEmpty()) {
-                    if (root != null) problems += "line ${lineOf(s, i)}: a second root element <$name>; a layout has one root"
+                    if (root != null) problems += "line ${lines.lineOf(i)}: a second root element <$name>; a layout has one root"
                     root = node
                 } else {
                     stack[stack.size - 1].children.add(node)
@@ -264,11 +284,11 @@ public object AndroidXmlImporter {
             // start tag
             val nameStart = i
             while (i < n && isNameChar(s[i])) i++
-            if (i == nameStart) fail("bad tag name", s, i)
+            if (i == nameStart) fail("bad tag name", lines, i)
             val tag = s.substring(nameStart, i)
             val first = tag[0]
             if (!first.isLetter() && first != '_') {
-                problems += "line ${lineOf(s, nameStart)}: '$tag' is not a valid element name"
+                problems += "line ${lines.lineOf(nameStart)}: '$tag' is not a valid element name"
             }
             val simple = simpleName(tag)
             val skipThis = skipDepth > 0 || simple == "requestFocus"
@@ -289,7 +309,7 @@ public object AndroidXmlImporter {
             var attrNames: ArrayList<String>? = null
             while (true) {
                 while (i < n && isSpace(s[i])) i++
-                if (i >= n) fail("unterminated tag <$tag>", s, i)
+                if (i >= n) fail("unterminated tag <$tag>", lines, i)
                 val ch = s[i]
                 if (ch == '>') {
                     i++
@@ -301,29 +321,29 @@ public object AndroidXmlImporter {
                         i += 2
                         break
                     } else {
-                        fail("bad tag <$tag>", s, i)
+                        fail("bad tag <$tag>", lines, i)
                     }
                 }
                 val an = i
                 while (i < n && isNameChar(s[i])) i++
-                if (i == an) fail("bad attribute in <$tag>", s, i)
+                if (i == an) fail("bad attribute in <$tag>", lines, i)
                 val rawName = s.substring(an, i)
                 while (i < n && isSpace(s[i])) i++
-                if (i >= n || s[i] != '=') fail("attribute $rawName has no value", s, i)
+                if (i >= n || s[i] != '=') fail("attribute $rawName has no value", lines, i)
                 i++
                 while (i < n && isSpace(s[i])) i++
-                if (i >= n || (s[i] != '"' && s[i] != '\'')) fail("attribute $rawName is not quoted", s, i)
+                if (i >= n || (s[i] != '"' && s[i] != '\'')) fail("attribute $rawName is not quoted", lines, i)
                 val q = s[i]
                 val vs = i + 1
                 val ve = s.indexOf(q, vs)
-                if (ve < 0) fail("unterminated attribute value", s, i)
+                if (ve < 0) fail("unterminated attribute value", lines, i)
                 i = ve + 1
                 // XML forbids a repeated attribute and a raw '<' inside a value; Android's own parser refuses both.
                 val seenNames = attrNames ?: ArrayList<String>(8).also { attrNames = it }
-                if (seenNames.contains(rawName)) problems += "line ${lineOf(s, an)}: <$tag> has the attribute $rawName twice" else seenNames.add(rawName)
+                if (seenNames.contains(rawName)) problems += "line ${lines.lineOf(an)}: <$tag> has the attribute $rawName twice" else seenNames.add(rawName)
                 for (k in vs until ve) {
                     if (s[k] == '<') {
-                        problems += "line ${lineOf(s, an)}: $rawName contains '<', which XML only allows as &lt;"
+                        problems += "line ${lines.lineOf(an)}: $rawName contains '<', which XML only allows as &lt;"
                         break
                     }
                 }
@@ -331,7 +351,7 @@ public object AndroidXmlImporter {
                     val prefix = rawName.substring(6)
                     val uri = s.substring(vs, ve)
                     if (uri !in KNOWN_NAMESPACES) {
-                        problems += "line ${lineOf(s, an)}: unknown namespace \"$uri\" for prefix '$prefix' (known: ${KNOWN_NAMESPACES.values.joinToString(", ")})"
+                        problems += "line ${lines.lineOf(an)}: unknown namespace \"$uri\" for prefix '$prefix' (known: ${KNOWN_NAMESPACES.values.joinToString(", ")})"
                     }
                     namespaces[prefix] = uri
                     if (uri == TOOLS_NS) (toolsPrefixes ?: ArrayList<String>(1).also { toolsPrefixes = it }).add(prefix)
@@ -341,7 +361,7 @@ public object AndroidXmlImporter {
                 // view patches, the Android-XML form of the JSON document's top-level "name".
                 val colonAt = rawName.indexOf(':')
                 if (colonAt > 0 && rawName.substring(colonAt + 1) == "name" && namespaces[rawName.substring(0, colonAt)] == MORPHO_NS) {
-                    val nameLine = lineOf(s, an)
+                    val nameLine = lines.lineOf(an)
                     if (stack.isNotEmpty()) {
                         problems += "line $nameLine: morpho:name is only allowed on the root element"
                     } else if (docName != null) {
@@ -356,25 +376,25 @@ public object AndroidXmlImporter {
                 if (builder == null) continue
                 var value = s.substring(vs, ve)
                 if (value.indexOf('&') >= 0) value = unescape(value)
-                val marked = checkAttribute(rawName, value, an, s, namespaces, toolsPrefixes, problems, idLines, inferred, typed)
-                builder.put(rawName, value, warnings, marked, problems, s, an, toolsPrefixes)
+                val marked = checkAttribute(rawName, value, an, lines, namespaces, toolsPrefixes, problems, idLines, inferred, typed)
+                builder.put(rawName, value, warnings, marked, problems, lines, an, toolsPrefixes)
             }
             if (skipThis) {
                 if (!selfClose) skipDepth++
             } else if (selfClose) {
                 val node = builder!!.build(emptyList())
                 if (stack.isEmpty()) {
-                    if (root != null) problems += "line ${lineOf(s, nameStart)}: a second root element <$tag>; a layout has one root"
+                    if (root != null) problems += "line ${lines.lineOf(nameStart)}: a second root element <$tag>; a layout has one root"
                     root = node
                 } else {
                     stack[stack.size - 1].children.add(node)
                 }
             } else {
-                if (stack.size >= com.morpho.core.parser.MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max ${com.morpho.core.parser.MAX_LAYOUT_DEPTH})", s, i)
+                if (stack.size >= com.morpho.core.parser.MAX_LAYOUT_DEPTH) fail("Layout nesting too deep (max ${com.morpho.core.parser.MAX_LAYOUT_DEPTH})", lines, i)
                 stack.add(Frame(builder!!, tag))
             }
         }
-        if (stack.isNotEmpty()) fail("unclosed element <${stack[stack.size - 1].tag}>", s, n)
+        if (stack.isNotEmpty()) fail("unclosed element <${stack[stack.size - 1].tag}>", lines, n)
         if (problems.isNotEmpty()) {
             throw com.morpho.core.error.MorphoParseException(com.morpho.core.error.MorphoException.Code.XML_INVALID, "Invalid layout XML:\n" + problems.take(MAX_PROBLEMS).joinToString("\n"))
         }
@@ -407,7 +427,7 @@ public object AndroidXmlImporter {
         rawName: String,
         value: String,
         pos: Int,
-        s: String,
+        lines: LineIndex,
         namespaces: Map<String, String>,
         toolsPrefixes: List<String>?,
         problems: MutableList<String>,
@@ -415,7 +435,7 @@ public object AndroidXmlImporter {
         inferred: MutableSet<String>,
         typed: Boolean,
     ): Marked? {
-        val line = lineOf(s, pos)
+        val line = lines.lineOf(pos)
         val colon = rawName.indexOf(':')
         val prefix = if (colon > 0) rawName.substring(0, colon) else ""
         if (prefix in (toolsPrefixes ?: emptyList()) || prefix == "tools") return null
@@ -603,7 +623,7 @@ public object AndroidXmlImporter {
             warnings: MutableList<String>,
             marked: Marked?,
             problems: MutableList<String>,
-            src: String,
+            lines: LineIndex,
             pos: Int,
             toolsPrefixes: List<String>?,
         ) {
@@ -616,7 +636,7 @@ public object AndroidXmlImporter {
             val name = if (colon < 0) rawName else rawName.substring(colon + 1)
             // A typed value has already said what it is; without a marker the text decides.
             val text = marked?.body ?: value
-            val v: Any = if (marked != null) coerce(marked.type, text, problems, src, pos) else typed(text)
+            val v: Any = if (marked != null) coerce(marked.type, text, problems, lines, pos) else typed(text)
             when (name) {
                 "id" -> id = text.substringAfterLast('/')
                 "contentDescription" -> description = text
@@ -661,17 +681,17 @@ public object AndroidXmlImporter {
             type: Char,
             v: String,
             problems: MutableList<String>,
-            src: String,
+            lines: LineIndex,
             pos: Int,
         ): Any = when (type) {
             'i' ->
                 v.toIntOrNull() ?: run {
-                    problems += "line ${lineOf(src, pos)}: '$v' is marked as an int but is not one"
+                    problems += "line ${lines.lineOf(pos)}: '$v' is marked as an int but is not one"
                     v
                 }
             'f' ->
                 v.toFloatOrNull() ?: run {
-                    problems += "line ${lineOf(src, pos)}: '$v' is marked as a float but is not one"
+                    problems += "line ${lines.lineOf(pos)}: '$v' is marked as a float but is not one"
                     v
                 }
             'b' ->
@@ -679,7 +699,7 @@ public object AndroidXmlImporter {
                     "true" -> true
                     "false" -> false
                     else -> {
-                        problems += "line ${lineOf(src, pos)}: '$v' is marked as a boolean but is not true or false"
+                        problems += "line ${lines.lineOf(pos)}: '$v' is marked as a boolean but is not true or false"
                         v
                     }
                 }
