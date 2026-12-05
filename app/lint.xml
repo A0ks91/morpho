@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+        The head-to-head benchmark generates whole screens as one-line layout resources (up to about 2000 views each).
+        Lint reports every view in them and prints the source line with each finding, which grows the report to the
+        point that lintReportDebug runs out of heap. They are measurement input, not product layouts, so lint skips
+        exactly these generated files. Everything else in the app, including other debug resources, is still checked.
+    -->
+    <issue id="all">
+        <ignore path="src/debug/res/layout/morpho_bench_*.xml" />
+    </issue>
+</lint>
