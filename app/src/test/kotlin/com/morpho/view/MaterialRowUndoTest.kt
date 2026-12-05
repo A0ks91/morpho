@@ -31,7 +31,6 @@ class MaterialRowUndoTest {
      */
     private val cannotUndo =
         setOf(
-            "TabLayout.S8_TAB_MAX_WIDTH",
             "LinearProgressIndicator.S4_TRACK_STOP_INDICATOR_PADDING",
             "Toolbar.S3_LOGO_DESCRIPTION",
             "Toolbar.S3_COLLAPSE_CONTENT_DESCRIPTION",
