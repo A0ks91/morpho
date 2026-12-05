@@ -169,8 +169,10 @@ class MorphoCodegenTest {
         }
         assertTrue(src.contains("DirectAttributeSetters.register(MorphoAttrIds.TITLE)"))
         assertTrue(src.contains("(view as com.x.Card).setTitle(value as String)"))
-        assertTrue(src.contains("DirectAttributeSetters.register(Attr.ELEVATION)"))
-        assertTrue(src.contains("(view as com.x.Card).elevation = value as Float"))
+        assertTrue(src.contains("DirectAttributeSetters.registerFloat(Attr.ELEVATION)"))
+        assertTrue(src.contains("(view as com.x.Card).elevation = value"))
+        // A Float setter takes the primitive: no boxed value, no cast.
+        assertFalse(src.contains("elevation = value as Float"))
     }
 
     // ── blueprints ──────────────────────────────────────────────────────────

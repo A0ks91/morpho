@@ -22,11 +22,17 @@ import com.morpho.view.adapter.ViewAdapter
 ) {
     private val interactionController = InteractionController()
 
-    /** View id -> blueprint id for the tree being inflated, so two different ids sharing one View id fail loudly. */
-    private var seenIds: HashMap<Int, String>? = null
+    /** View ids in the tree being inflated, so two different ids sharing one View id fail loudly. */
+    private var seenIds: ViewIdSet? = null
+
+    /** One compiler per inflator: a document's roots share it instead of each root building its own. */
+    private val compiler: BlueprintCompiler by lazy { BlueprintCompiler() }
+
+    /** Style id -> themed context. A ContextThemeWrapper is immutable for a given style, so one serves every node that names it. */
+    private val themeContexts = HashMap<String, Context>()
 
     public fun inflate(blueprint: ViewBlueprint): View {
-        seenIds = HashMap()
+        seenIds = ViewIdSet()
         val view =
             try {
                 inflateInternal(blueprint)
@@ -43,7 +49,7 @@ import com.morpho.view.adapter.ViewAdapter
      * tree with its own view ids, so they can be attached, patched and rolled back separately.
      */
     public fun inflateDocument(document: com.morpho.core.parser.LayoutDocument): List<View> =
-        document.roots.map { inflate(BlueprintCompiler().compile(it)) }
+        document.roots.map { inflate(compiler.compile(it)) }
 
     /**
      * Inflates the root carrying [rootId]. A root id the document does not have fails loudly
@@ -59,7 +65,7 @@ import com.morpho.view.adapter.ViewAdapter
                     com.morpho.core.error.MorphoException.Code.MISSING_ROOT,
                     "This layout has no root with id $rootId; roots are ${document.roots.mapNotNull { it.id }}",
                 )
-        return inflate(BlueprintCompiler().compile(root))
+        return inflate(compiler.compile(root))
     }
 
     public companion object {
@@ -101,8 +107,12 @@ import com.morpho.view.adapter.ViewAdapter
     }
 
     private fun inflateInternal(blueprint: ViewBlueprint): View {
-        blueprint.id?.let { checkUniqueViewId(it) }
+        val blueprintId = blueprint.id
+        blueprintId?.let { checkUniqueViewId(it) }
         val resolvedContext = resolveThemeContext(blueprint)
+        // One adapter lookup for the whole node: the pool needs it to construct, this method needs it to apply.
+        @Suppress("UNCHECKED_CAST")
+        val adapter = ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
         val view =
             ViewPool.acquire(
                 resolvedContext,
@@ -112,7 +122,8 @@ import com.morpho.view.adapter.ViewAdapter
                 com.morpho.view.adapter.PostChildrenAttrs
                     .wantedIndex(blueprint),
                 blueprint.children.size,
-                ViewFactoryRegistry.getAdapterOrFallback(blueprint.type)?.constructionOverlay(blueprint) ?: 0,
+                adapter?.constructionOverlay(blueprint) ?: 0,
+                adapter,
             )
 
         // Pooled-view fast path: keyed by MorphoTags, never the default tag
@@ -122,13 +133,11 @@ import com.morpho.view.adapter.ViewAdapter
         // focusable and clickable (full review F7).
         // Only a view already showing this exact blueprint can skip its children: a persistent view
         // kept by id can come back with different content, and its old children would stay on screen.
-        if (blueprint.id != null &&
-            MorphoTags.getBlueprintId(view) == blueprint.id &&
+        if (blueprintId != null &&
+            view.id == stableViewId(blueprintId) &&
             MorphoTags.getAppliedBlueprint(view) === blueprint &&
             ((view as? ViewGroup)?.childCount ?: 0) > 0
         ) {
-            @Suppress("UNCHECKED_CAST")
-            val adapter = ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
             adapter?.applyAttributes(view, blueprint)
             applyStateFlags(view, blueprint)
             interactionController.bind(view, blueprint)
@@ -142,17 +151,15 @@ import com.morpho.view.adapter.ViewAdapter
             return view
         }
 
-        MorphoTags.setBlueprintId(view, blueprint.id)
         MorphoTags.setViewType(view, blueprint.type)
 
         // StateManager save/restore keys off View.id; without this the whole
         // state-persistence path was a silent no-op (deep review D9).
-        view.id = blueprint.id?.let { stableViewId(it) } ?: View.NO_ID
+        view.id = blueprintId?.let { stableViewId(it) } ?: View.NO_ID
 
-        @Suppress("UNCHECKED_CAST")
-        val adapter =
-            ViewFactoryRegistry.getAdapterOrFallback(blueprint.type) as? ViewAdapter<View>
-                ?: throw com.morpho.core.error.MorphoInflateException("No adapter registered for this view type", null, com.morpho.core.error.ErrorContext(viewType = blueprint.type, viewId = blueprint.id), com.morpho.core.error.MorphoException.Code.INFLATE_NO_ADAPTER)
+        if (adapter == null) {
+            throw com.morpho.core.error.MorphoInflateException("No adapter registered for this view type", null, com.morpho.core.error.ErrorContext(viewType = blueprint.type, viewId = blueprintId), com.morpho.core.error.MorphoException.Code.INFLATE_NO_ADAPTER)
+        }
 
         // Simplified - both branches did the same thing
         adapter.applyAttributes(view, blueprint)
@@ -178,8 +185,7 @@ import com.morpho.view.adapter.ViewAdapter
             } else {
                 for (childBlueprint in blueprint.children) {
                     val childView = inflateInternal(childBlueprint)
-                    val layoutParams = createLayoutParams(view, childBlueprint.layoutParams)
-                    view.addView(childView, layoutParams)
+                    view.addView(childView, createLayoutParams(view, childBlueprint.layoutParams))
                 }
             }
             com.morpho.view.adapter.PostChildrenAttrs
@@ -192,10 +198,11 @@ import com.morpho.view.adapter.ViewAdapter
 
     private fun checkUniqueViewId(id: String) {
         val seen = seenIds ?: return
-        val other = seen.putIfAbsent(stableViewId(id), id)
-        if (other != null && other != id) {
+        val viewId = stableViewId(id)
+        val other = seen.add(viewId, id)
+        if (other != null) {
             throw com.morpho.core.error.MorphoInflateException(
-                "Two blueprint ids map to the same View id (${stableViewId(id)})",
+                "Two blueprint ids map to the same View id ($viewId)",
                 null,
                 com.morpho.core.error.ErrorContext(viewId = id, expected = "unique ids", actual = "\"$other\" and \"$id\" collide", hint = "Rename \"$id\" or \"$other\"."),
                 com.morpho.core.error.MorphoException.Code.INFLATE_DUPLICATE_ID,
@@ -213,11 +220,15 @@ import com.morpho.view.adapter.ViewAdapter
         val themeRef = attrs.valueAt(idx)?.toString() ?: return context
         // Resolve @style/Name through the context's own resources
         // (review round 1: MorphoResources was KSP-generated, now gone).
+        themeContexts[themeRef]?.let { return it }
         val name = themeRef.removePrefix("@style/")
         val id =
             com.morpho.core.render.MorphoResources
                 .idOf(context, "@style/$name")
-        return if (id != 0) ContextThemeWrapper(context, id) else context
+        if (id == 0) return context
+        val themed = ContextThemeWrapper(context, id)
+        themeContexts[themeRef] = themed
+        return themed
     }
 
     private fun themeAttrId(): Int {
@@ -234,12 +245,7 @@ import com.morpho.view.adapter.ViewAdapter
     ): ViewGroup.LayoutParams {
         // Default params case: fresh instance every time (review round 1 #12:
         // the old shared/cached LayoutParams were mutated in place by parents).
-        if (blueprint.isDefaultShape()) {
-            return ViewGroup.MarginLayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
-        }
+        if (blueprint.isDefaultShape()) return LayoutParamsFactory.createDefault(parent)
         return LayoutParamsFactory.create(parent, blueprint, ::stableViewId)
     }
 

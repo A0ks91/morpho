@@ -307,13 +307,32 @@ object MorphoCodegen {
                     val const = consts[attr.name] ?: continue
                     val setter = attr.setter ?: continue
                     val valueType = valueTypeOf(attr.setterDescriptor ?: "") ?: continue
-                    appendLine("        DirectAttributeSetters.register(MorphoAttrIds.$const) { view, value ->")
-                    appendLine("            (view as ${type.className}).$setter(value as $valueType)")
+                    appendLine("        DirectAttributeSetters.${primitiveRegister(valueType)}(MorphoAttrIds.$const) { view, value ->")
+                    appendLine("            (view as ${type.className}).$setter(${primitiveCast(valueType)})")
                     appendLine("        }")
                 }
             }
             appendLine("    }")
             appendLine("}")
+        }
+
+    /**
+     * The registration call for a value type: Int, Float and Boolean go to a primitive table so the setter
+     * never receives a boxed value; everything else uses the boxed table.
+     */
+    private fun primitiveRegister(kotlinType: String): String =
+        when (kotlinType) {
+            "Int" -> "registerInt"
+            "Float" -> "registerFloat"
+            "Boolean" -> "registerBool"
+            else -> "register"
+        }
+
+    /** The value expression handed to the setter: a primitive table already carries the primitive, so no cast. */
+    private fun primitiveCast(kotlinType: String): String =
+        when (kotlinType) {
+            "Int", "Float", "Boolean" -> "value"
+            else -> "value as $kotlinType"
         }
 
     /** The Kotlin type a one-argument setter takes, from its JVM descriptor; null when unsupported. */
@@ -350,8 +369,8 @@ object MorphoCodegen {
             appendLine("    fun registerAll() {")
             for (s in setters) {
                 val ref = attrRef(s.attrName, customAttrNames, builtins)
-                val call = if (s.isMethod) "${s.targetName}(value as ${s.propertyType})" else "${s.targetName} = value as ${s.propertyType}"
-                appendLine("        DirectAttributeSetters.register($ref) { view, value ->")
+                val call = if (s.isMethod) "${s.targetName}(${primitiveCast(s.propertyType)})" else "${s.targetName} = ${primitiveCast(s.propertyType)}"
+                appendLine("        DirectAttributeSetters.${primitiveRegister(s.propertyType)}($ref) { view, value ->")
                 appendLine("            (view as ${s.enclosingClass}).$call")
                 appendLine("        }")
             }

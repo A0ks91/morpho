@@ -8,38 +8,32 @@ import android.view.ViewGroup
  * This allows associating custom data with views without interfering with their normal operation.
  */
 @com.morpho.annot.MorphoInternalApi public object MorphoTags {
-    /** Key used for storing the blueprint ID */
-    private const val KEY_BLUEPRINT_ID = 0x12345678.toInt()
-
     /** Key used for storing interaction data */
     private const val KEY_INTERACTION_DATA = 0x87654321.toInt()
 
     /** Holds the additive event listeners InteractionController installed, so recycling can remove them. */
     @com.morpho.annot.MorphoInternalApi public const val KEY_INSTALLED_EVENTS: Int = 0x7A0B1C2E
 
-    /** Key used for storing the blueprint view type (needed by ViewPool.release) */
-    private const val KEY_VIEW_TYPE = 0x13579BDF.toInt()
-
     /**
-     * Sets the blueprint ID associated with a view.
+     * The view type a view was inflated as, for `ViewPool.release`.
      *
-     * @param view The view to tag
-     * @param blueprintId The blueprint ID to associate, or null to clear
+     * One side map instead of a tag per view: the view's own id is its identity, so the only thing left to
+     * remember is the type. Keyed by the view itself because a view with no id (`View.NO_ID`) would collide
+     * with every other id-less view in a map keyed by id, and those views would be pooled under the wrong type.
      */
-    public fun setBlueprintId(
+    private val viewTypes = java.util.concurrent.ConcurrentHashMap<View, String>()
+
+    /** Records the type a view was inflated as, so recycling can return it to the right pool. */
+    public fun setViewType(
         view: View?,
-        blueprintId: String?,
+        type: String?,
     ) {
-        view?.setTag(KEY_BLUEPRINT_ID, blueprintId)
+        if (view == null) return
+        if (type == null) viewTypes.remove(view) else viewTypes[view] = type
     }
 
-    /**
-     * Gets the blueprint ID associated with a view.
-     *
-     * @param view The view to query
-     * @return The associated blueprint ID, or null if none
-     */
-    public fun getBlueprintId(view: View?): String? = view?.getTag(KEY_BLUEPRINT_ID) as? String
+    /** The type a view was inflated as, or null when it never came through Morpho. */
+    public fun getViewType(view: View?): String? = view?.let { viewTypes[it] }
 
     /**
      * Sets interaction data associated with a view.
@@ -99,15 +93,6 @@ import android.view.ViewGroup
     public fun getAppliedBlueprint(view: View?): com.morpho.core.parser.ViewBlueprint? =
         view?.getTag(KEY_APPLIED_BLUEPRINT) as? com.morpho.core.parser.ViewBlueprint
 
-    public fun setViewType(
-        view: View?,
-        type: String?,
-    ) {
-        view?.setTag(KEY_VIEW_TYPE, type)
-    }
-
-    public fun getViewType(view: View?): String? = view?.getTag(KEY_VIEW_TYPE) as? String
-
     /**
      * Clears the identity tags from a recycled view. The child baseline and the installed-events tag are left:
      * the first describes the view's own children, which survive recycling, and the second is released by the
@@ -115,9 +100,8 @@ import android.view.ViewGroup
      */
     public fun clear(view: View?) {
         view?.let {
-            it.setTag(KEY_BLUEPRINT_ID, null)
+            viewTypes.remove(it)
             it.setTag(KEY_INTERACTION_DATA, null)
-            it.setTag(KEY_VIEW_TYPE, null)
             it.setTag(KEY_APPLIED_BLUEPRINT, null)
         }
     }

@@ -74,8 +74,8 @@ class DiscoveredSettersTest {
         val types = DependencyScanner.scan(listOf(fixtureJar))
         val ids = linkedMapOf("badgeColor" to 2048, "badgeLabel" to 2049)
         val source = MorphoCodegen.discoveredSettersSource(types, ids, MorphoCodegen.attrConstNames(ids))
-        assertTrue(source.contains("DirectAttributeSetters.register(MorphoAttrIds.BADGECOLOR) { view, value ->"))
-        assertTrue(source.contains("(view as com.example.fancy.FancyBadge).setBadgeColor(value as Int)"))
+        assertTrue(source.contains("DirectAttributeSetters.registerInt(MorphoAttrIds.BADGECOLOR) { view, value ->"))
+        assertTrue(source.contains("(view as com.example.fancy.FancyBadge).setBadgeColor(value)"))
         assertTrue(source.contains("(view as com.example.fancy.FancyBadge).setBadgeLabel(value as String)"))
         assertFalse(source.contains("reflect", ignoreCase = true))
     }

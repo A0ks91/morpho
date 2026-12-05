@@ -187,6 +187,7 @@ public object ViewPool {
         baselineIndex: Int = -1,
         childCount: Int = 0,
         overlay: Int = 0,
+        adapter: com.morpho.view.adapter.ViewAdapter<View>? = null,
     ): View {
         val owner = ownerOf(context)
         if (isPersistent && id != null) {
@@ -213,7 +214,7 @@ public object ViewPool {
 
         metrics.misses.incrementAndGet()
         val createdView =
-            (ViewFactoryRegistry.getAdapterOrFallback(type))
+            (adapter ?: ViewFactoryRegistry.getAdapterOrFallback(type))
                 ?.createView(if (overlay != 0) android.view.ContextThemeWrapper(context, overlay) else context)
                 ?.also { if (overlay != 0) it.setTag(OVERLAY_TAG, overlay) }
                 ?.let { fresh(it) }

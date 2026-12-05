@@ -45,6 +45,19 @@ import com.morpho.core.parser.LayoutParamsBlueprint
         return lp
     }
 
+    /**
+     * The parent's own params type at the default shape, so `addView` keeps them instead of converting them into a
+     * second allocation. Unknown parents get plain [ViewGroup.MarginLayoutParams], which their own conversion accepts.
+     */
+    public fun createDefault(parent: ViewGroup): ViewGroup.LayoutParams =
+        when (parent) {
+            is LinearLayout -> LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            is FrameLayout -> FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            is RelativeLayout -> RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            is GridLayout -> GridLayout.LayoutParams()
+            else -> ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+
     public const val NO_MARGIN: Int = Int.MIN_VALUE
 
     @com.morpho.annot.MorphoInternalApi public fun normalize(key: String): String =

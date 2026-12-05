@@ -265,8 +265,16 @@ import java.util.concurrent.ConcurrentHashMap
     private class Plan(
         val cls: Class<*>,
         val version: Int,
-        val rows: Array<FamilyAttr<*, *>>,
-    )
+        var rows: Array<FamilyAttr<*, *>>,
+    ) {
+        /**
+         * True once the rows have been through one guarded pass. A row that throws is dropped there, so the
+         * loop that runs for every later view of this blueprint needs no exception table around it.
+         */
+        var checked: Boolean = false
+    }
+
+    private val EMPTY_ROWS: Array<FamilyAttr<*, *>> = emptyArray()
 
     /** Bumped when rows are registered, so a plan built earlier is rebuilt. */
     @Volatile private var version = 0
@@ -349,9 +357,12 @@ import java.util.concurrent.ConcurrentHashMap
         cls: Class<*>,
         bp: ViewBlueprint,
     ): Plan {
-        val cr = classRows(cls)
         // The blueprint already holds only its rare keys (worked out when it was compiled).
         val keys = bp.rareAttrKeys()
+        if (keys.isEmpty()) return Plan(cls, version, EMPTY_ROWS)
+        // Build any family this node needs before the class's rows are taken, once per blueprint.
+        loadFor(keys)
+        val cr = classRows(cls)
         var hit = IntArray(8)
         var n = 0
         for (k in keys) {
@@ -365,7 +376,10 @@ import java.util.concurrent.ConcurrentHashMap
         java.util.Arrays.sort(hit, 0, n)
         var unique = 0
         for (i in 0 until n) if (i == 0 || hit[i] != hit[i - 1]) hit[unique++] = hit[i]
-        return Plan(cls, version, Array(unique) { cr.rows[hit[it]] })
+        // An attr whose method is missing in the installed library never reaches the loop at all.
+        val rows = Array(unique) { cr.rows[hit[it]] }
+        val usable = if (unavailable.isEmpty()) rows else rows.filter { it.attrId !in unavailable }.toTypedArray()
+        return Plan(cls, version, usable)
     }
 
     /** Applies every table attr the blueprint carries that fits [view]. A class with no rows returns at once; the blueprint remembers its rows. */
@@ -374,36 +388,39 @@ import java.util.concurrent.ConcurrentHashMap
         bp: ViewBlueprint,
     ) {
         val cls = view.javaClass
-        val keys = bp.rareAttrKeys()
-        if (keys.isEmpty()) return
-        loadFor(keys)
-        if (classRows(cls).rows.isEmpty()) return
         var plan = bp.handlerPlan as? Plan
+        // The blueprint carries only its rare keys, and the plan holds this class's rows for them, so the
+        // per-view work is a field read and one loop. The class lookup and the family load happen once.
         if (plan == null || plan.cls !== cls || plan.version != version) {
             plan = plan(cls, bp)
             bp.handlerPlan = plan
         }
-        if (plan.rows.isEmpty()) return
+        val rows = plan.rows
+        if (rows.isEmpty()) return
         @Suppress("UNCHECKED_CAST")
         var originals = view.getTag(TAG_KEY) as? HashMap<Int, Any?>
-        for (r in plan.rows) {
-            if (originals == null) {
-                originals = HashMap()
-                view.setTag(TAG_KEY, originals)
-            }
-            if (unavailable.isNotEmpty() && r.attrId in unavailable) continue
-            try {
-                r.applyTo(view, bp, originals)
-            } catch (
-                e: RuntimeException,
-            ) {
-                android.util.Log.w("Morpho", "attr ${r.attrId} skipped on ${view.javaClass.simpleName}", e)
-            } catch (
-                e: LinkageError,
-            ) {
-                markUnavailable(r.attrId, view, e)
-            }
+        if (originals == null) {
+            originals = HashMap()
+            view.setTag(TAG_KEY, originals)
         }
+        if (!plan.checked) {
+            // One guarded pass per blueprint: a row that throws is dropped here instead of on every view.
+            val kept = ArrayList<FamilyAttr<*, *>>(rows.size)
+            for (r in rows) {
+                try {
+                    r.applyTo(view, bp, originals)
+                    kept.add(r)
+                } catch (e: RuntimeException) {
+                    android.util.Log.w("Morpho", "attr ${r.attrId} skipped on ${cls.simpleName}", e)
+                } catch (e: LinkageError) {
+                    markUnavailable(r.attrId, view, e)
+                }
+            }
+            plan.rows = kept.toTypedArray()
+            plan.checked = true
+            return
+        }
+        for (i in rows.indices) rows[i].applyTo(view, bp, originals)
     }
 
     // Attrs whose Android or Material method is missing or not accessible in the installed library version (NoSuchMethodError,
@@ -417,6 +434,8 @@ import java.util.concurrent.ConcurrentHashMap
     ) {
         if (unavailable.add(attrId)) {
             android.util.Log.w("Morpho", "attr $attrId is not available in this library version (${view.javaClass.simpleName}); skipped from now on", e)
+            // Every plan drops it on the next build, so no later loop has to test for it.
+            version++
         }
     }
 
