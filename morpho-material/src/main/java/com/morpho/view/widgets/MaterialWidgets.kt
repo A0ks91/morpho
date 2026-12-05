@@ -112,22 +112,6 @@ import com.morpho.view.adapter.ViewAdapter
         }
         Material114Widgets.register()
         Material113Widgets.register()
-        val editText by lazy { editTextAdapter() }
-        val linear by lazy { LinearLayoutAdapter() }
-        val frame by lazy { FrameLayoutAdapter() }
-        reg("TabLayout") { TabLayoutAdapter() }
-        reg("Chip") { ChipAdapter() }
-        reg("ChipGroup") { ChipGroupAdapter() }
-        reg("MaterialButton") { MaterialButtonAdapter() }
-        reg("ExtendedFloatingActionButton") { ExtendedFloatingActionButtonAdapter() }
-        reg("BottomNavigationView") { BottomNavigationViewAdapter() }
-        reg("TextInputLayout") { TextInputLayoutAdapter() }
-        reg("TextInputEditText") { SubclassAdapter({ c: Context -> com.google.android.material.textfield.TextInputEditText(c) }, editText) }
-        reg("MaterialDivider") { SimpleViewAdapter(::MaterialDivider) }
-        reg("FloatingActionButton") { SubclassAdapter(::FloatingActionButton, ImageViewAdapter()) }
-        reg("MaterialCardView") { SubclassAdapter(::MaterialCardView, MaterialCardViewAdapter()) }
-        reg("MaterialToolbar") { SubclassAdapter(::MaterialToolbar, ToolbarAdapter()) }
-        reg("AppBarLayout") { SubclassAdapter(::AppBarLayout, LinearLayoutAdapter()) }
         reg("Slider") { com.morpho.view.adapter
                 .SliderAdapter() }
         reg("RangeSlider") { com.morpho.view.adapter
@@ -142,14 +126,6 @@ import com.morpho.view.adapter.ViewAdapter
                 .NavigationViewAdapter() }
         reg("NavigationRailView") { com.morpho.view.adapter
                 .NavigationRailViewAdapter() }
-        reg("CollapsingToolbarLayout") { SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter()) }
-        reg("BottomAppBar") { SubclassAdapter(::BottomAppBar, ToolbarAdapter(), ConstructionOverlays::bottomAppBar) }
-        reg("MaterialSwitch") { SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter()) }
-        reg("LinearProgressIndicator") { SubclassAdapter(::DelayedLinearProgress, ProgressBarAdapter()) }
-        reg("CircularProgressIndicator") { SubclassAdapter(::DelayedCircularProgress, ProgressBarAdapter()) }
-        reg("MaterialTextView") { TextWidgetAdapter({ c: Context -> MaterialTextView(c) }) }
-        reg("MaterialCheckBox") { TextWidgetAdapter({ c: Context -> MaterialCheckBox(c) }) }
-        reg("MaterialRadioButton") { TextWidgetAdapter({ c: Context -> MaterialRadioButton(c) }) }
         optional { reg("ShapeableImageView") { sub({ c: Context -> ShapeableImageView(c) }, ImageViewAdapter()) } }
         optional { reg("BottomSheetDragHandleView") { sub({ c: Context -> BottomSheetDragHandleView(c) }, ImageViewAdapter()) } }
         optional { reg("MaterialAutoCompleteTextView") { sub({ c: Context -> MaterialAutoCompleteTextView(c) }, AutoCompleteAdapter()) } }
@@ -190,7 +166,6 @@ import com.morpho.view.adapter.ViewAdapter
         optional { reg("MaskableFrameLayout") { sub({ c: Context -> MaskableFrameLayout(c) }, frame) } }
         optional { reg("CircularRevealFrameLayout") { sub({ c: Context -> CircularRevealFrameLayout(c) }, frame) } }
         optional { reg("CircularRevealGridLayout") { sub({ c: Context -> CircularRevealGridLayout(c) }, GridLayoutAdapter()) } }
-        reg("CircularRevealRelativeLayout") { sub({ c: Context -> CircularRevealRelativeLayout(c) }, RelativeLayoutAdapter()) }
         optional { reg("CircularRevealCardView") { sub({ c: Context -> CircularRevealCardView(c) }, MaterialCardViewAdapter()) } }
         optional { reg("CircularRevealCoordinatorLayout") { sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()) } }
         optional { reg("QuickContactBadge") { sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter()) } }
@@ -199,4 +174,67 @@ import com.morpho.view.adapter.ViewAdapter
                     .CheckableImageButton(c)
             }, ImageViewAdapter()) }
     }
+
+    /**
+     * The types whose adapter needs nothing from the constructor but a Context, in the same order as [create].
+     * The rest stay as suppliers: prefer() and optional() read class literals while registering, which is what
+     * decides whether an older Material version has the widget at all.
+     */
+    private val editText by lazy { editTextAdapter() }
+    private val linear by lazy { LinearLayoutAdapter() }
+    private val frame by lazy { FrameLayoutAdapter() }
+
+    private val NAMES: Array<String> =
+        arrayOf(
+            "TabLayout",
+            "Chip",
+            "ChipGroup",
+            "MaterialButton",
+            "ExtendedFloatingActionButton",
+            "BottomNavigationView",
+            "TextInputLayout",
+            "TextInputEditText",
+            "MaterialDivider",
+            "FloatingActionButton",
+            "MaterialCardView",
+            "MaterialToolbar",
+            "AppBarLayout",
+            "CollapsingToolbarLayout",
+            "BottomAppBar",
+            "MaterialSwitch",
+            "LinearProgressIndicator",
+            "CircularProgressIndicator",
+            "MaterialTextView",
+            "MaterialCheckBox",
+            "MaterialRadioButton",
+            "CircularRevealRelativeLayout",
+        )
+
+    /** One switch instead of one supplier lambda per type: each lambda is a class the JVM loads during init. */
+    private fun create(i: Int): ViewAdapter<out View> =
+        when (i) {
+        0 -> TabLayoutAdapter()
+        1 -> ChipAdapter()
+        2 -> ChipGroupAdapter()
+        3 -> MaterialButtonAdapter()
+        4 -> ExtendedFloatingActionButtonAdapter()
+        5 -> BottomNavigationViewAdapter()
+        6 -> TextInputLayoutAdapter()
+        7 -> SubclassAdapter({ c: Context -> com.google.android.material.textfield.TextInputEditText(c) }, editText)
+        8 -> SimpleViewAdapter(::MaterialDivider)
+        9 -> SubclassAdapter(::FloatingActionButton, ImageViewAdapter())
+        10 -> SubclassAdapter(::MaterialCardView, MaterialCardViewAdapter())
+        11 -> SubclassAdapter(::MaterialToolbar, ToolbarAdapter())
+        12 -> SubclassAdapter(::AppBarLayout, LinearLayoutAdapter())
+        13 -> SubclassAdapter(::CollapsingToolbarLayout, FrameLayoutAdapter())
+        14 -> SubclassAdapter(::BottomAppBar, ToolbarAdapter(), ConstructionOverlays::bottomAppBar)
+        15 -> SubclassAdapter(::MaterialSwitch, SwitchCompatAdapter())
+        16 -> SubclassAdapter(::DelayedLinearProgress, ProgressBarAdapter())
+        17 -> SubclassAdapter(::DelayedCircularProgress, ProgressBarAdapter())
+        18 -> TextWidgetAdapter({ c: Context -> MaterialTextView(c) })
+        19 -> TextWidgetAdapter({ c: Context -> MaterialCheckBox(c) })
+        20 -> TextWidgetAdapter({ c: Context -> MaterialRadioButton(c) })
+        21 -> sub({ c: Context -> CircularRevealRelativeLayout(c) }, RelativeLayoutAdapter())
+            else -> throw IllegalArgumentException("no material adapter at index $i")
+        }
 }
