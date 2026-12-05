@@ -185,18 +185,18 @@ public object MorphoModules {
         val module = instance as? MorphoModule ?: throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_BAD_ENTRY, "Entry class does not implement MorphoModule", null, com.morpho.core.error.ErrorContext(module = name, className = entryClass, expected = "a MorphoModule", actual = instance.javaClass.name))
 
         val old = modules[name]
-        old?.scope?.dispose()
         val scope = Scope(app, loader)
         try {
             module.install(scope)
         } catch (t: Throwable) {
+            // The running module was never uninstalled, so its adapters, actions and services are still in place.
             scope.dispose()
-            old?.let {
-                restore(app, it)
-                fire(ModuleEvent.ROLLED_BACK, name)
-            }
+            if (old != null) fire(ModuleEvent.ROLLED_BACK, name)
             throw t
         }
+        // Only a module that installed cleanly takes over; the old one's registrations come out after, and its
+        // disposers leave alone any slot the new module already owns.
+        old?.scope?.dispose()
         fire(if (old != null) ModuleEvent.REPLACED else ModuleEvent.LOADED, name)
         return LoadedModule(name, entryClass, actual, loader, module, scope).also { modules[name] = it }
     }
@@ -248,10 +248,10 @@ public object MorphoModules {
     @Synchronized
     public fun cleanup(context: Context): Int {
         val dir = File(context.applicationContext.codeCacheDir, "morpho-modules")
-        val keep = modules.values.map { "${it.name}-${it.sha256}." }
+        val keep = modules.values.map { "${it.name}-${it.sha256}" }
         var removed = 0
         for (f in dir.listFiles().orEmpty()) {
-            if (!f.isFile || keep.any { f.name.startsWith(it) && !f.name.endsWith(".tmp") }) continue
+            if (!f.isFile || keep.any { isStoredFileOf(f.name, it) }) continue
             f.setWritable(true)
             if (f.delete()) removed++
         }
@@ -327,18 +327,19 @@ public object MorphoModules {
 
     public fun loadedNames(): Set<String> = modules.keys.toSet()
 
-    private fun restore(
-        app: Context,
-        old: LoadedModule,
-    ) {
-        val scope = Scope(app, old.classLoader)
-        runCatching {
-            old.module.install(
-                scope,
-            )
-        }.onFailure { android.util.Log.e("MorphoModules", "Rollback of module ${old.name} failed", it) }
-        modules[old.name] = LoadedModule(old.name, old.entryClass, old.sha256, old.classLoader, old.module, scope)
-    }
+    /**
+     * True when [fileName] is the stored copy of the module whose name and hash make up [prefix]. The character after
+     * the prefix has to be the dot before the extension and nothing after it may hold another dot, so a module named
+     * `a-<hash>` is never mistaken for the stored copy of a module named `a`.
+     */
+    private fun isStoredFileOf(
+        fileName: String,
+        prefix: String,
+    ): Boolean =
+        fileName.length > prefix.length + 1 &&
+            fileName.startsWith(prefix) &&
+            fileName[prefix.length] == '.' &&
+            fileName.indexOf('.', prefix.length + 1) < 0
 
     private fun hashMatches(
         actual: String,

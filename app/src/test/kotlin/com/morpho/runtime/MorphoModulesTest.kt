@@ -35,6 +35,32 @@ class ModuleBroken : MorphoModule {
         error("boom")
     }
 }
+/** Registers one of each thing a module can add, so a failed replacement can be checked against all three. */
+private object NoopAction : com.morpho.core.events.ActionHandler {
+    override fun handle(
+        context: Context,
+        view: View,
+        binding: com.morpho.core.parser.ActionBinding,
+    ) {}
+}
+
+class ModuleEverything : MorphoModule {
+    override fun install(scope: ModuleScope) {
+        scope.registerAdapter("RtWidget", AdapterV1())
+        scope.registerAction("rtAction", NoopAction)
+        scope.registerService("rtService", "v1")
+    }
+}
+
+class ModuleBrokenAfterRegistering : MorphoModule {
+    override fun install(scope: ModuleScope) {
+        scope.registerAdapter("RtWidget", AdapterV2())
+        scope.registerAction("rtAction", NoopAction)
+        scope.registerService("rtService", "v2")
+        error("boom")
+    }
+}
+
 class NotAModule
 
 @RunWith(RobolectricTestRunner::class)
@@ -125,5 +151,43 @@ class MorphoModulesTest {
         val (f, _) = file("v1-badpin")
         val ex = runCatching { MorphoModules.load(ctx, "m", f, ModuleV1::class.java.name, "../../evil", sameLoader) }.exceptionOrNull()
         assertTrue("expected MorphoModuleException, got $ex", ex is com.morpho.core.error.MorphoModuleException)
+    }
+
+    @Test fun aFailedReplacementLeavesTheRunningModuleInPlace() {
+        val (f1, s1) = file("keep-v1")
+        val (f2, s2) = file("broken-v2")
+        MorphoModules.load(ctx, "m", f1, ModuleEverything::class.java.name, s1, sameLoader)
+        val events = mutableListOf<ModuleEvent>()
+        val listener = ModuleListener { event, _ -> events += event }
+        MorphoModules.addListener(listener)
+        try {
+            try {
+                MorphoModules.load(ctx, "m", f2, ModuleBrokenAfterRegistering::class.java.name, s2, sameLoader)
+                fail("the broken install should throw")
+            } catch (expected: IllegalStateException) {
+                // the module failed on purpose
+            }
+        } finally {
+            MorphoModules.removeListener(listener)
+        }
+        assertTrue("adapter", ViewFactoryRegistry.getAdapter("RtWidget") is AdapterV1)
+        assertSame("action", NoopAction, com.morpho.core.events.ActionRegistry.getHandler("rtAction"))
+        assertEquals("service", "v1", MorphoModules.service("rtService"))
+        assertEquals(listOf(ModuleEvent.ROLLED_BACK), events)
+        assertTrue(MorphoModules.unload("m"))
+        assertNull(ViewFactoryRegistry.getAdapter("RtWidget"))
+        assertNull(MorphoModules.service("rtService"))
+    }
+
+    @Test fun cleanupKeepsOnlyTheLoadedModulesOwnFile() {
+        val (f, sha) = file("separator")
+        MorphoModules.load(ctx, "a", f, ModuleV1::class.java.name, sha, sameLoader)
+        val dir = File(ctx.codeCacheDir, "morpho-modules")
+        // A module named "a-<hash>" stores a file whose name begins with the prefix of module "a".
+        val impostor = File(dir, "a-$sha-${"0".repeat(64)}.jar").apply { writeText("another module") }
+        MorphoModules.cleanup(ctx)
+        assertTrue("the loaded module keeps its own copy", File(dir, "a-$sha.jar").exists())
+        assertFalse("another module's copy is not kept", impostor.exists())
+        assertTrue(MorphoModules.unload("a"))
     }
 }
