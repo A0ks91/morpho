@@ -274,8 +274,6 @@ import java.util.concurrent.ConcurrentHashMap
         var checked: Boolean = false
     }
 
-    private val EMPTY_ROWS: Array<FamilyAttr<*, *>> = emptyArray()
-
     /** Bumped when rows are registered, so a plan built earlier is rebuilt. */
     @Volatile private var version = 0
 
@@ -359,7 +357,6 @@ import java.util.concurrent.ConcurrentHashMap
     ): Plan {
         // The blueprint already holds only its rare keys (worked out when it was compiled).
         val keys = bp.rareAttrKeys()
-        if (keys.isEmpty()) return Plan(cls, version, EMPTY_ROWS)
         // Build any family this node needs before the class's rows are taken, once per blueprint.
         loadFor(keys)
         val cr = classRows(cls)
@@ -387,6 +384,8 @@ import java.util.concurrent.ConcurrentHashMap
         view: View,
         bp: ViewBlueprint,
     ) {
+        // A node with no rare attrs gets no plan at all: nothing to hold and nothing to allocate.
+        if (bp.rareAttrKeys().isEmpty()) return
         val cls = view.javaClass
         var plan = bp.handlerPlan as? Plan
         // The blueprint carries only its rare keys, and the plan holds this class's rows for them, so the
