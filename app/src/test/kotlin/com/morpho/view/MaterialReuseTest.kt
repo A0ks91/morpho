@@ -46,6 +46,37 @@ class MaterialReuseTest {
 
     private val red: ColorStateList = ColorStateList.valueOf(0xFFFF0000.toInt())
 
+    @Test fun `a recycled slider goes back to its created range and value`() {
+        val adapter = SliderAdapter()
+        val view = adapter.createView(ctx) as Slider
+        val created = Slider(ctx)
+        adapter.captureDefaults(view)
+        view.valueFrom = 10f
+        view.valueTo = 60f
+        view.stepSize = 5f
+        view.value = 40f
+        adapter.resetForPool(view)
+        assertEquals(created.valueFrom, view.valueFrom, 0f)
+        assertEquals(created.valueTo, view.valueTo, 0f)
+        assertEquals(created.value, view.value, 0f)
+        assertEquals(created.stepSize, view.stepSize, 0f)
+    }
+
+    @Test fun `a recycled range slider goes back to its created range and values`() {
+        val adapter = RangeSliderAdapter()
+        val view = adapter.createView(ctx) as RangeSlider
+        val created = RangeSlider(ctx)
+        adapter.captureDefaults(view)
+        view.valueTo = 100f
+        view.stepSize = 10f
+        view.values = listOf(20f, 80f)
+        adapter.resetForPool(view)
+        assertEquals(created.values, view.values)
+        assertEquals(created.valueFrom, view.valueFrom, 0f)
+        assertEquals(created.valueTo, view.valueTo, 0f)
+        assertEquals(created.stepSize, view.stepSize, 0f)
+    }
+
     @Test fun `a recycled tab layout forgets the previous tab sizes`() {
         val adapter = TabLayoutAdapter()
         val view = adapter.createView(ctx) as TabLayout

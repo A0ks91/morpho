@@ -67,8 +67,12 @@ private object SliderRules {
     }
 }
 
-/** The sizes and tints a slider was created with; each is set only when a layout names it. */
+/** The range, value, sizes and tints a slider was created with; each is set only when a layout names it. */
 private class SliderDefaults(
+    val from: Float,
+    val to: Float,
+    val step: Float,
+    val values: List<Float>,
     val trackHeight: Int,
     val thumbRadius: Int,
     val activeTint: android.content.res.ColorStateList?,
@@ -76,18 +80,69 @@ private class SliderDefaults(
     val thumbTint: android.content.res.ColorStateList?,
 )
 
+/** The range of a slider or a range slider; Material keeps their shared base class package private. */
+private class RangeHandles(
+    val from: () -> Float,
+    val to: () -> Float,
+    val step: () -> Float,
+    val setFrom: (Float) -> Unit,
+    val setTo: (Float) -> Unit,
+    val setStep: (Float) -> Unit,
+)
+
+/**
+ * Puts the range back the way Material allows it: every setter rejects a state where the value sits outside the range,
+ * so the range first widens to cover both the current and the created bounds with the step off, the value moves, and
+ * only then does the range narrow to the created bounds and the step go back on.
+ */
+private fun restoreRange(
+    h: RangeHandles,
+    from: Float,
+    to: Float,
+    step: Float,
+    moveValue: () -> Unit,
+) {
+    if (h.step() != 0f) h.setStep(0f)
+    val lo = minOf(h.from(), from)
+    val hi = maxOf(h.to(), to)
+    if (h.from() != lo) h.setFrom(lo)
+    if (h.to() != hi) h.setTo(hi)
+    moveValue()
+    if (h.from() != from) h.setFrom(from)
+    if (h.to() != to) h.setTo(to)
+    if (step > 0f && h.step() != step) h.setStep(step)
+}
+
 @com.morpho.annot.MorphoInternalApi public class SliderAdapter : ViewAdapter<Slider> {
     override fun createView(context: Context): Slider = Slider(context)
 
     override fun captureDefaults(view: Slider) {
         CreatedDefaults.capture(
             view,
-            SliderDefaults(view.trackHeight, view.thumbRadius, view.trackActiveTintList, view.trackInactiveTintList, view.thumbTintList),
+            SliderDefaults(
+                view.valueFrom,
+                view.valueTo,
+                view.stepSize,
+                listOf(view.value),
+                view.trackHeight,
+                view.thumbRadius,
+                view.trackActiveTintList,
+                view.trackInactiveTintList,
+                view.thumbTintList,
+            ),
         )
     }
 
     override fun resetForPool(view: Slider) {
         val created = CreatedDefaults.get(view) as? SliderDefaults ?: return
+        restoreRange(
+            RangeHandles({ view.valueFrom }, { view.valueTo }, { view.stepSize }, { view.valueFrom = it }, { view.valueTo = it }, { view.stepSize = it }),
+            created.from,
+            created.to,
+            created.step,
+        ) {
+            if (view.value != created.values.first()) view.value = created.values.first()
+        }
         if (view.trackHeight != created.trackHeight) view.trackHeight = created.trackHeight
         if (view.thumbRadius != created.thumbRadius) view.thumbRadius = created.thumbRadius
         created.activeTint?.takeIf { it !== view.trackActiveTintList }?.let { view.trackActiveTintList = it }
@@ -115,12 +170,30 @@ private class SliderDefaults(
     override fun captureDefaults(view: RangeSlider) {
         CreatedDefaults.capture(
             view,
-            SliderDefaults(view.trackHeight, view.thumbRadius, view.trackActiveTintList, view.trackInactiveTintList, view.thumbTintList),
+            SliderDefaults(
+                view.valueFrom,
+                view.valueTo,
+                view.stepSize,
+                view.values,
+                view.trackHeight,
+                view.thumbRadius,
+                view.trackActiveTintList,
+                view.trackInactiveTintList,
+                view.thumbTintList,
+            ),
         )
     }
 
     override fun resetForPool(view: RangeSlider) {
         val created = CreatedDefaults.get(view) as? SliderDefaults ?: return
+        restoreRange(
+            RangeHandles({ view.valueFrom }, { view.valueTo }, { view.stepSize }, { view.valueFrom = it }, { view.valueTo = it }, { view.stepSize = it }),
+            created.from,
+            created.to,
+            created.step,
+        ) {
+            if (view.values != created.values) view.values = created.values
+        }
         if (view.trackHeight != created.trackHeight) view.trackHeight = created.trackHeight
         if (view.thumbRadius != created.thumbRadius) view.thumbRadius = created.thumbRadius
         created.activeTint?.takeIf { it !== view.trackActiveTintList }?.let { view.trackActiveTintList = it }
