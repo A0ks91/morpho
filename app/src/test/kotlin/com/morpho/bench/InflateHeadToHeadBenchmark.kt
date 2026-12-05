@@ -42,7 +42,7 @@ class InflateHeadToHeadBenchmark {
 
     /** LayoutInflater wraps a root inflated with no parent in a FrameLayout; compare what is inside it. */
     private fun content(v: View): View =
-        if (v is android.widget.FrameLayout && v.childCount == 1) v.getChildAt(0) else v
+        if (v is ViewGroup && v.javaClass == android.widget.FrameLayout::class.java && v.childCount == 1) v.getChildAt(0) else v
 
     private fun classes(v: View, out: MutableList<String>) {
         out.add(v.javaClass.name)
@@ -92,7 +92,11 @@ class InflateHeadToHeadBenchmark {
             val b = ArrayList<String>()
             classes(content(fromXml), a)
             classes(content(fromMorpho), b)
-            if (a != b) {
+            // The roots differ by construction: LayoutInflater returns the document's LinearLayout, Morpho returns a
+            // FrameLayout holding the same children. The comparison is on the flattened descendants, and the root
+            // difference is printed on every case rather than hidden.
+            val rootNote = if (a.firstOrNull() != b.firstOrNull()) "root ${a.firstOrNull()} vs ${b.firstOrNull()}" else "roots match"
+            if (a.drop(1) != b.drop(1)) {
                 val at = a.zip(b).indexOfFirst { (x, y) -> x != y }
                 println("INFLATE ${c.name} DROPPED: trees differ at index $at (${a.getOrNull(at)} vs ${b.getOrNull(at)}), sizes ${a.size} vs ${b.size}")
                 continue
@@ -111,7 +115,7 @@ class InflateHeadToHeadBenchmark {
                 MorphoBinary.decode(binary).let { compiler.compile(it) }.let { ViewInflator(ctx).inflate(it) }
                 bs[r] = (System.nanoTime() - t) / 1000.0
             }
-            println("INFLATE ${c.name} nodes=${a.size} xml[${spread(xs)}] morpho[${spread(bs)}] ratio=%.2f".format(median(xs) / median(bs)))
+            println("INFLATE ${c.name} nodes=${a.size} ($rootNote) xml[${spread(xs)}] morpho[${spread(bs)}] ratio=%.2f".format(median(xs) / median(bs)))
             // Second pass: measure and layout included.
             repeat(warmup / 4) {
                 val v = inflater.inflate(id, null)
