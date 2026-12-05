@@ -76,6 +76,15 @@ class MorphoUpdateTest {
         assertEquals(1, MorphoUpdate.installed(ctx).single().version)
     }
 
+    @Test fun aModuleNameCannotShapeThePathItIsWrittenTo() {
+        val body = "payload"
+        val json = """{"version": 3, "channel": "stable", "modules": [{"name": "../../escape", "version": 1, "entryClass": "$en", "sha256": "${sha(body)}", "url": "test://escape"}]}"""
+        updater(mapOf("test://escape" to body.toByteArray(), "endpoint" to json.toByteArray()))
+        val r = MorphoUpdate.checkNow(ctx)
+        assertEquals(MorphoUpdate.Status.CHECK_FAILED, r.status)
+        assertFalse("a module name never becomes part of a path", File(ctx.cacheDir.parentFile, "escape.jar").exists())
+    }
+
     @Test fun notModifiedReusesTheCachedManifest() {
         val (json, bytes) = manifest(1, "a", 1, "a1", en)
         val seenEtags = mutableListOf<String?>()

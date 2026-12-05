@@ -180,7 +180,7 @@ public object MorphoModules {
         expectedSha256: String,
         factory: ModuleClassLoaderFactory = dexClassLoaderFactory,
     ): LoadedModule {
-        if (!name.matches(NAME)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_NAME, "Module name is not allowed", null, com.morpho.core.error.ErrorContext(module = name, expected = "[A-Za-z0-9_.-]+", actual = name))
+        if (!name.matches(MODULE_NAME)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_NAME, "Module name is not allowed", null, com.morpho.core.error.ErrorContext(module = name, expected = "[A-Za-z0-9_.-]+", actual = name))
         val app = context.applicationContext
         val expected = expectedSha256.trim().lowercase()
         // The hash becomes part of a file name, so anything but 64 hex digits is refused up front.
@@ -245,7 +245,7 @@ public object MorphoModules {
         verifier: ModuleVerifier,
         factory: ModuleClassLoaderFactory = dexClassLoaderFactory,
     ): LoadedModule {
-        if (!name.matches(NAME)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_NAME, "Module name is not allowed", null, com.morpho.core.error.ErrorContext(module = name, expected = "[A-Za-z0-9_.-]+", actual = name))
+        if (!name.matches(MODULE_NAME)) throw com.morpho.core.error.MorphoModuleException(com.morpho.core.error.MorphoException.Code.MODULE_NAME, "Module name is not allowed", null, com.morpho.core.error.ErrorContext(module = name, expected = "[A-Za-z0-9_.-]+", actual = name))
         val sha = sha256(file)
         if (!verifier.verify(name, sha, signature)) throw com.morpho.core.error.MorphoSignatureException("Module signature is not valid", null, com.morpho.core.error.ErrorContext(module = name, source = file.path, expected = "signature matching SHA-256 $sha"))
         return load(context, name, file, entryClass, sha, factory)
@@ -420,5 +420,6 @@ public object MorphoModules {
 
     private const val BUFFER = 64 * 1024
     private val HEX = "0123456789abcdef".toCharArray()
-    private val NAME = Regex("[A-Za-z0-9_.-]+")
+    /** The only names a module may use: the name becomes part of a file name. */
+    internal val MODULE_NAME = Regex("[A-Za-z0-9_.-]+")
 }

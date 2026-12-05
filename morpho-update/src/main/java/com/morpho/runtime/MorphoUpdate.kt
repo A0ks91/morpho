@@ -930,7 +930,8 @@ public object MorphoUpdate {
         m: ModuleEntry,
         bytes: ByteArray,
     ): ModuleResult {
-        val tmp = File(app.cacheDir, "morpho-update-${m.name}.jar")
+        // A fresh file per apply: the module name never shapes the path, and two checks cannot share one.
+        val tmp = File.createTempFile("morpho-update-", ".jar", app.cacheDir)
         return try {
             tmp.writeBytes(bytes)
             cfg.manager.apply(app, listOf(ModuleSpec(m.name, m.version, tmp, m.entryClass, m.sha256))).single()
@@ -1040,9 +1041,14 @@ public object MorphoUpdate {
             if (patchUrl != null && url != null) {
                 throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module ${m.optString("name")} needs exactly one of url/patchUrl", null, com.morpho.core.error.ErrorContext(source = "update manifest", module = m.optString("name"), attribute = "url / patchUrl", expected = "exactly one of the two", actual = "both"))
             }
+            val name = m.getString("name")
+            // The name becomes part of a file name before anything else looks at it, so it is checked here.
+            if (!name.matches(MorphoModules.MODULE_NAME)) {
+                throw com.morpho.core.error.MorphoUpdateException(com.morpho.core.error.MorphoException.Code.UPDATE_MANIFEST, "module has an unsafe name", null, com.morpho.core.error.ErrorContext(source = "update manifest", module = name, attribute = "modules.name", expected = "[A-Za-z0-9_.-]+", actual = name))
+            }
             modules +=
                 ModuleEntry(
-                    name = m.getString("name"),
+                    name = name,
                     version = m.getInt("version"),
                     entryClass = m.getString("entryClass"),
                     sha256 = m.getString("sha256"),
