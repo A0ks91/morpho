@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
+import com.morpho.core.render.AttributeIds
 import com.morpho.core.view.ViewFactoryRegistry
 
 /**
@@ -46,7 +47,7 @@ public class CustomViewSpec<V : View> internal constructor() {
         default: Int? = null,
         set: (V, Int) -> Unit,
     ) {
-        val id = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+        val id = AttributeIds.require(name, "CustomViewSpec attribute")
         setters += { v, bp ->
             val value = if (bp.hasAttr(id)) bp.getIntAttr(id) else default
             if (value != null) set(v, value)
@@ -58,7 +59,7 @@ public class CustomViewSpec<V : View> internal constructor() {
         default: Float? = null,
         set: (V, Float) -> Unit,
     ) {
-        val id = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+        val id = AttributeIds.require(name, "CustomViewSpec attribute")
         setters += { v, bp ->
             val value = if (bp.hasAttr(id)) bp.getFloatAttr(id) else default
             if (value != null) set(v, value)
@@ -70,7 +71,7 @@ public class CustomViewSpec<V : View> internal constructor() {
         default: Boolean? = null,
         set: (V, Boolean) -> Unit,
     ) {
-        val id = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+        val id = AttributeIds.require(name, "CustomViewSpec attribute")
         setters += { v, bp ->
             val value = if (bp.hasAttr(id)) bp.getBooleanAttr(id) else default
             if (value != null) set(v, value)
@@ -82,7 +83,7 @@ public class CustomViewSpec<V : View> internal constructor() {
         default: String? = null,
         set: (V, String) -> Unit,
     ) {
-        val id = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+        val id = AttributeIds.require(name, "CustomViewSpec attribute")
         setters += { v, bp -> bp.getStringAttr(id)?.let { set(v, it) } ?: default?.let { set(v, it) } }
     }
 }

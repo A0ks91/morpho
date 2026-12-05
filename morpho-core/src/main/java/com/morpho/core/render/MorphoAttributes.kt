@@ -8,7 +8,7 @@ import com.morpho.core.render.attrs.CustomAttributes
  *
  * Attribute IDs enable O(1) lookup via integer indexing instead of string comparison. The system
  * supports both built-in attributes (IDs 1–999) and custom attributes (IDs ≥ 10000, dynamically
- * allocated via [registerCustomAttr]).
+ * assigned by the build and seeded from the committed catalog).
  *
  * ## Attribute Ranges
  *
@@ -22,7 +22,7 @@ import com.morpho.core.render.attrs.CustomAttributes
  * - **700–799**: ViewGroup attributes (clipChildren, animateLayoutChanges, etc.)
  * - **800–899**: Widget attributes (switchText, progress, columns, checked, rating)
  * - **900–999**: ConstraintLayout attributes (constraints, bias, chains, etc.)
- * - **10000+**: Custom attributes (registered at runtime via [CustomAttributes])
+ * - **10000+**: was the runtime custom band; custom attributes now take their id from the committed catalog
  * - **1300–1399**: Material attributes (cornerRadius, rippleColor, chip, textInputLayout, etc.)
  * - **1400–1419**: CardView attributes
  * - **1420–1439**: FlexboxLayout attributes
@@ -442,6 +442,13 @@ public object Attr {
     public const val SW_USE_COMPAT_PADDING: Int = 1804
     public const val SW_FAB_CUSTOM_SIZE: Int = 1805
     public const val FAB_BORDER_WIDTH: Int = 1997
+
+    // Names the library resolves itself, which used to be allocated at runtime (1998-2002)
+    public const val MIN_VALUE: Int = 1998
+    public const val MAX_VALUE: Int = 1999
+    public const val SELECTED: Int = 2000
+    public const val IS_LOADING: Int = 2001
+    public const val ERROR: Int = 2002
     public const val SW_ICON_PADDING: Int = 1806
     public const val SW_OPTICAL_CENTER_ENABLED: Int = 1807
     public const val SW_TOGGLE_CHECKED_STATE_ON_CLICK: Int = 1808
@@ -1230,6 +1237,12 @@ public object Attr {
             RV_STACK_FROM_END to "stackFromEnd",
             VP_USER_INPUT_ENABLED to "userInputEnabled",
             V_TOOLTIP_TEXT to "tooltipText",
+            // Names the library resolves itself (1998-2002)
+            MIN_VALUE to "minValue",
+            MAX_VALUE to "maxValue",
+            SELECTED to "selected",
+            IS_LOADING to "isLoading",
+            ERROR to "error",
             V_CLIP_TO_OUTLINE to "clipToOutline",
             V_PIVOT_X to "pivotX",
             V_PIVOT_Y to "pivotY",
@@ -1559,25 +1572,13 @@ public object Attr {
     /**
      * Resolves a string attribute name to its integer ID.
      *
-     * Checks built-in attributes first, then falls back to the custom attribute registry.
+     * Checks built-in attributes first, then the ids the build seeded from the committed catalog.
      *
      * @param key The string attribute name (e.g. "text", "visibility").
      * @return The integer attribute ID, or 0 if the attribute is unknown.
      */
     @JvmStatic
     public fun fromString(key: String): Int = idMap[key] ?: CustomAttributes.getCustomAttrId(key) ?: 0
-
-    /**
-     * Registers a custom attribute and returns its unique integer ID.
-     *
-     * If the attribute was previously registered, returns the existing ID. Custom IDs
-     * are assigned sequentially starting from [CUSTOM_ATTR_START].
-     *
-     * @param name The custom attribute name.
-     * @return The unique integer ID for this custom attribute.
-     */
-    @JvmStatic
-    public fun registerCustomAttr(name: String): Int = CustomAttributes.registerCustomAttr(name)
 
     /**
      * Installs a custom attribute at the id the build assigned it, from the committed catalog.

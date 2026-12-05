@@ -73,8 +73,34 @@ private const val VAL_METHOD = 120
 private const val MAX_NESTING = 32
 
 @com.morpho.annot.MorphoInternalApi public object ExpressionParser {
-    /** Id for a variable name: a built-in attribute id, or a registered custom id. Never 0. */
-    public fun idFor(name: String): Int = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+    /**
+     * Id for a name in a binding path. A name that is also an attribute keeps the attribute id, so a
+     * bound attribute and its binding agree. Anything else is a variable of the app's own state
+     * (`@{user.name}`), which is not an attribute at all, so it gets an id from this parser's own
+     * table, below the attribute bands and never written into them.
+     */
+    public fun idFor(name: String): Int {
+        val attribute = Attr.fromString(name)
+        if (attribute != 0) return attribute
+        varIds[name]?.let { return it }
+        synchronized(varIds) {
+            varIds[name]?.let { return it }
+            val id = varIds.size + VAR_ID_BASE
+            varIds[name] = id
+            varNames[id] = name
+            return id
+        }
+    }
+
+    /** The name a binding id stands for, attribute or variable, or null when neither knows it. */
+    public fun nameFor(id: Int): String? = Attr.nameFor(id) ?: varNames[id]
+
+    /** Binding variables by name and back; private to this parser and separate from the attribute ids. */
+    private val varIds = HashMap<String, Int>(64)
+    private val varNames = HashMap<Int, String>(64)
+
+    /** Above every attribute band, so a binding variable id can never be mistaken for one. */
+    private const val VAR_ID_BASE = 1 shl 24
 
     // Pre-compiled patterns - Regex is compiled lazily on first use
     private val exprPattern = Regex("""@\{(.+?)\}""")
@@ -255,7 +281,7 @@ private const val MAX_NESTING = 32
                     }
                     val methodId = expr[p]
                     p++
-                    val method = Attr.nameFor(methodId) ?: ""
+                    val method = nameFor(methodId) ?: ""
                     stack[s++] = hashTarget(obj, method)
                 }
                 OP_NEG -> {
@@ -670,7 +696,7 @@ private const val MAX_NESTING = 32
         nameId: Int,
     ): Any? {
         if (obj == null) return null
-        val name = Attr.nameFor(nameId) ?: return null
+        val name = nameFor(nameId) ?: return null
         if (obj is Map<*, *>) return obj[name]
         val key = obj.javaClass.name + '#' + name
         val accessor = memberCache.getOrPut(key) { findAccessor(obj.javaClass, name) ?: NULL_ACCESSOR }

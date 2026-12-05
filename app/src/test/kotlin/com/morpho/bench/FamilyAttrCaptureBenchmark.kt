@@ -64,16 +64,19 @@ class FamilyAttrCaptureBenchmark {
 
     @Test fun run() {
         assumeTrue(System.getenv("MORPHO_BENCH") == "1")
+        // The rows need ids, and an id now comes from the build: seed the names the way generated
+        // code does rather than inventing them at runtime.
+        names.forEachIndexed { i, n -> com.morpho.core.render.attrs.CustomAttributes.seed(n, 2100 + i) }
         val rows =
             listOf(
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[0]), int, { it.p0 }, { v, x -> v.p0 = x }),
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[1]), int, { it.p1 }, { v, x -> v.p1 = x }),
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[2]), int, { it.p2 }, { v, x -> v.p2 = x }),
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[3]), int, { it.p3 }, { v, x -> v.p3 = x }),
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[4]), int, { it.p4 }, { v, x -> v.p4 = x }),
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[5]), int, { it.p5 }, { v, x -> v.p5 = x }),
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[6]), int, { it.p6 }, { v, x -> v.p6 = x }),
-                row<ProbeView, Int>(Attr.registerCustomAttr(names[7]), int, { it.p7 }, { v, x -> v.p7 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[0]), int, { it.p0 }, { v, x -> v.p0 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[1]), int, { it.p1 }, { v, x -> v.p1 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[2]), int, { it.p2 }, { v, x -> v.p2 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[3]), int, { it.p3 }, { v, x -> v.p3 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[4]), int, { it.p4 }, { v, x -> v.p4 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[5]), int, { it.p5 }, { v, x -> v.p5 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[6]), int, { it.p6 }, { v, x -> v.p6 = x }),
+                row<ProbeView, Int>(Attr.fromString(names[7]), int, { it.p7 }, { v, x -> v.p7 = x }),
             )
         FamilyAttrs.register(rows)
         val bp = blueprint()

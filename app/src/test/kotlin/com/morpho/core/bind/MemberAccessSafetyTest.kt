@@ -22,12 +22,11 @@ class MemberAccessSafetyTest {
     }
 
     private class MapScope(private val vars: Map<String, Any?>) : Bindable {
-        override fun get(propId: Int): Any? = vars[com.morpho.core.render.Attr.nameFor(propId) ?: return null]
+        override fun get(propId: Int): Any? = vars[ExpressionParser.nameFor(propId) ?: return null]
         override fun set(propId: Int, value: Any?) {}
     }
 
     private fun eval(path: String, vm: Vm): Any? {
-        com.morpho.core.render.Attr.registerCustomAttr("vm")
         return ExpressionParser.evaluateValue(ExpressionParser.getOrParse(path), MapScope(mapOf("vm" to vm)))
     }
 

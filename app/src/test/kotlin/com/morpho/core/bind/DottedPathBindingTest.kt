@@ -16,14 +16,13 @@ class DottedPathBindingTest {
 
     private class MapScope(private val vars: Map<String, Any?>) : Bindable {
         override fun get(propId: Int): Any? {
-            val name = com.morpho.core.render.Attr.nameFor(propId) ?: return null
+            val name = ExpressionParser.nameFor(propId) ?: return null
             return vars[name]
         }
         override fun set(propId: Int, value: Any?) {}
     }
 
     private fun scopeOf(vararg pairs: Pair<String, Any?>): Bindable {
-        pairs.forEach { (k, _) -> com.morpho.core.render.Attr.registerCustomAttr(k) }
         return MapScope(mapOf(*pairs))
     }
 

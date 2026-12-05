@@ -11,7 +11,7 @@ import com.morpho.core.render.Attr
  */
 @com.morpho.annot.MorphoInternalApi public object TabChildren {
     // Resolved once: the registry lookup used to run for every TabItem on every build.
-    private val selectedAttr: Int by lazy { Attr.registerCustomAttr("selected") }
+    private val selectedAttr: Int = Attr.SELECTED
 
     public fun populate(
         tl: TabLayout,
@@ -33,7 +33,7 @@ import com.morpho.core.render.Attr
                 }.getOrNull()?.let { tab.setIcon(it) }
             }
             child.string(Attr.CONTENT_DESCRIPTION)?.let { tab.setContentDescription(it) }
-            val isSelected = child.flag(Attr.registerCustomAttr("selected")) == true
+            val isSelected = child.flag(Attr.SELECTED) == true
             tl.addTab(tab, false)
             if (isSelected) selected = tl.tabCount - 1
         }

@@ -72,7 +72,8 @@ class ViewDataBinderTest {
         val binder = ViewDataBinder()
         val view = TextView(context)
         val received = java.util.concurrent.atomic.AtomicReference<Any?>()
-        val attrId = Attr.registerCustomAttr("captureAttrForBindingTest")
+        com.morpho.core.render.attrs.CustomAttributes.seed("captureAttrForBindingTest", 2049)
+        val attrId = Attr.fromString("captureAttrForBindingTest")
         com.morpho.core.render.DirectAttributeSetters.register(attrId) { _, value -> received.set(value) }
 
         binder.setVariable("s", "hello")

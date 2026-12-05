@@ -32,6 +32,10 @@ class CustomViewsTest {
         context = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), com.google.android.material.R.style.Theme_Material3_DayNight)
         BuiltinAdapters.registerAll(context)
         ViewPool.reset()
+        // A custom view's attribute names are declared in the build and committed to the catalog, so
+        // the test seeds them the way generated code does. Nothing is allocated at runtime.
+        listOf("gaugeMax", "gaugeLevel", "gaugeUnit", "gaugeAnimated")
+            .forEachIndexed { i, n -> com.morpho.core.render.attrs.CustomAttributes.seed(n, 3100 + i) }
         CustomViews.register("Gauge", { Gauge(it) }) {
             intAttr("gaugeMax", default = 100) { v, x -> v.max = x }
             floatAttr("gaugeLevel", default = 0f) { v, x -> v.level = x }

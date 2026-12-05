@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import com.morpho.core.bind.Bindable
 import com.morpho.core.bind.ObservableBindable
 import com.morpho.core.render.Attr
+import com.morpho.core.bind.ExpressionParser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,10 +67,10 @@ public class MorphoViewModel :
     public fun setValue(
         name: String,
         value: Any?,
-    ): Unit = set(Attr.registerCustomAttr(name), value)
+    ): Unit = set(ExpressionParser.idFor(name), value)
 
     /** Reads a property set through [setValue] or a two-way binding. */
-    public fun getValue(name: String): Any? = get(Attr.registerCustomAttr(name))
+    public fun getValue(name: String): Any? = get(ExpressionParser.idFor(name))
 
     override fun addObserver(listener: () -> Unit): () -> Unit {
         observers.add(listener)
@@ -94,8 +95,8 @@ public class MorphoViewModel :
     public fun getError(): String? = _state.value.error
 
     public companion object {
-        private val IS_LOADING_ID = Attr.registerCustomAttr("isLoading")
-        private val ERROR_ID = Attr.registerCustomAttr("error")
+        private val IS_LOADING_ID = Attr.IS_LOADING
+        private val ERROR_ID = Attr.ERROR
     }
 }
 

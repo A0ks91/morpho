@@ -222,6 +222,8 @@ CustomViews.register("Gauge", { Gauge(it) }) {
 }
 ```
 
+The names in `intAttr`/`floatAttr`/`stringAttr`/`boolAttr` are declared in the build, not invented at runtime: declare each one with `@MorphoAttr("max")`, build once, and commit the attribute catalog the processor points at (`morpho.attrIdsFile`). The build then assigns the id, and a spec name that was never declared fails with the attribute, the surface and the declaration to add. Binding paths (`@{user.name}`) and the view model's named values are app state rather than attributes, so they need no declaration.
+
 `{"type": "Gauge", "max": 50, "level": 0.4, "unit": "km"}` now inflates a `Gauge`, and the common attributes (size, margins, background, click) work as on any view. An attribute with a `default` goes back to it when a layout leaves it out, so a pooled view never keeps the last screen's value. Without a default the attribute is only applied when set.
 
 ## Events

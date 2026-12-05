@@ -25,10 +25,10 @@ class MorphoViewModelTest {
     @Test fun bindableReadsTheSameState() {
         val vm = MorphoViewModel()
         vm.setLoading(true)
-        val loadingId = com.morpho.core.render.Attr.registerCustomAttr("isLoading")
+        val loadingId = com.morpho.core.render.Attr.IS_LOADING
         assertEquals(true, vm.get(loadingId))
         vm.setError(null)
-        assertNull(vm.get(com.morpho.core.render.Attr.registerCustomAttr("error")))
+        assertNull(vm.get(com.morpho.core.render.Attr.ERROR))
         assertTrue(vm.state.value.isLoading)
     }
 }

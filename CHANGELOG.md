@@ -4,6 +4,9 @@ All notable changes to Morpho are documented here. Format follows Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- Attribute ids are never invented at runtime any more. `Attr.registerCustomAttr` and `CustomAttributes.registerCustomAttr` are gone, and so is the allocator behind them: a custom attribute takes the id the build assigned from the committed catalog. Two public surfaces take a name from the app and now require it to be declared: the `intAttr`/`floatAttr`/`stringAttr`/`boolAttr` of a `CustomViews` spec, which fails with `UNKNOWN_ATTRIBUTE` naming the attribute, the surface and the declaration to add. A layout attribute no catalog knows builds the node without it and is reported through `AttributeDiagnostics`, with a strict mode that turns the report into a failure. Binding paths and the view model's named values are app state, not attributes, and keep their own table inside the binding package. Five names the library uses itself (`minValue`, `maxValue`, `selected`, `isLoading`, `error`) are now real attribute constants.
+
 - Renamed the Gradle plugin id from `com.morpho` to `io.github.A0ks91.morpho` and its published group from `com.morpho.gradle` to `io.github.A0ks91`, so it sits under the GitHub-tied namespace the Gradle Plugin Portal approves without domain proof. Apply it with `plugins { id("io.github.A0ks91.morpho") version "0.1.0" }`; JitPack module coordinates are unchanged.
 
 ## [0.1.0] - 2026-12-01

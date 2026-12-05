@@ -14,8 +14,8 @@ import com.morpho.view.adapter.ViewPropertyApplier
     override fun createView(context: Context): NumberPicker = NumberPicker(context)
 
     public companion object {
-        private val MIN_VALUE = Attr.registerCustomAttr("minValue")
-        private val MAX_VALUE = Attr.registerCustomAttr("maxValue")
+        private val MIN_VALUE = Attr.MIN_VALUE
+        private val MAX_VALUE = Attr.MAX_VALUE
     }
 
     override fun applyAttributes(

@@ -13,6 +13,12 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class BlueprintCompilerPackTest {
 
+    // The test's attribute names are made up, and an id now comes from the build: seed them the way
+    // generated code does instead of letting the compiler invent one.
+    private fun seed(vararg names: String) {
+        names.forEachIndexed { i, n -> com.morpho.core.render.attrs.CustomAttributes.seed(n, 3000 + i) }
+    }
+
     private fun packedOf(attrsJson: String): PackedAttributeArray? {
         val node = JsonLayoutScanner(
             """{"version":1,"root":{"type":"TextView","attributes":$attrsJson}}"""
@@ -21,13 +27,14 @@ class BlueprintCompilerPackTest {
     }
 
     @Test fun stringResolutionResultsAreStable() {
+        seed("a", "b", "badcolor", "e", "f", "k", "neg", "dim", "negdim", "g", "h", "i", "ref")
         val packed = packedOf("""{
             "a":"#FFF", "b":"#FF1A1A2E", "badcolor":"#ZZZ",
             "e":"12", "f":"1.5", "k":"0.5", "neg":"-7",
             "dim":"16dp", "negdim":"-4dp",
             "g":"abc", "h":"vertical", "i":"Welcome to Morpho", "ref":"@style/X"
         }""".trimIndent())!!
-        fun id(name: String) = Attr.fromString(name).takeIf { it != 0 } ?: Attr.registerCustomAttr(name)
+        fun id(name: String) = Attr.fromString(name)
 
         // Colors resolve to ints.
         assertEquals(0xFFFFFFFF.toInt(), packed.getInt(id("a")))
