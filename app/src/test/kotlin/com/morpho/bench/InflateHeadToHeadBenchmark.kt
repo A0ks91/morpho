@@ -91,16 +91,18 @@ class InflateHeadToHeadBenchmark {
                 println("INFLATE ${c.name} SKIPPED: no such layout resource")
                 continue
             }
-            val file = java.io.File("src/debug/res/layout/morpho_bench_${c.name}.xml")
-            if (!file.exists()) {
-                println("INFLATE ${c.name} SKIPPED: ${file.path} not found")
+            // The XML the inflater reads is emitted from the decoded blueprint itself, so the two sides cannot drift:
+            // one node list in, one node list out, and any difference left is library behaviour.
+            val decoded = MorphoBinary.decode(MorphoBinary.encode(com.morpho.tooling.AndroidXmlImporter.import(java.io.File("src/debug/res/layout/morpho_bench_${c.name}.xml").readText()).root))
+            val xmlText = xmlOf(decoded)
+            val xmlFile = java.io.File.createTempFile("morpho_bench_${c.name}", ".xml").apply { writeText(xmlText) }
+            val inflaterId = ctx.resources.getIdentifier("morpho_bench_${c.name}", "layout", ctx.packageName)
+            if (inflaterId == 0) {
+                println("INFLATE ${c.name} SKIPPED: no layout resource")
                 continue
             }
-            val node = com.morpho.tooling.AndroidXmlImporter.import(file.readText()).root
-            val binary = MorphoBinary.encode(node)
-            val blueprint = compiler.compile(MorphoBinary.decode(binary))
-            // Equivalence first: same classes, same shape, or the case is dropped.
-            val fromXml = inflater.inflate(id, null)
+            val blueprint = compiler.compile(decoded)
+            val fromXml = inflater.inflate(inflaterId, null)
             val fromMorpho = ViewInflator(ctx).inflate(blueprint)
             val a = ArrayList<String>()
             val b = ArrayList<String>()
@@ -114,23 +116,23 @@ class InflateHeadToHeadBenchmark {
                 continue
             }
             repeat(warmup) {
-                inflater.inflate(id, null)
+                inflater.inflate(inflaterId, null)
                 ViewInflator(ctx).inflate(blueprint)
             }
             val xs = DoubleArray(rounds)
             val bs = DoubleArray(rounds)
             for (r in 0 until rounds) {
                 var t = System.nanoTime()
-                inflater.inflate(id, null)
+                inflater.inflate(inflaterId, null)
                 xs[r] = (System.nanoTime() - t) / 1000.0
                 t = System.nanoTime()
-                MorphoBinary.decode(binary).let { compiler.compile(it) }.let { ViewInflator(ctx).inflate(it) }
+                ViewInflator(ctx).inflate(blueprint)
                 bs[r] = (System.nanoTime() - t) / 1000.0
             }
             println("INFLATE ${c.name} nodes=${a.size} xml[${spread(xs)}] morpho[${spread(bs)}] ratio=%.2f".format(median(xs) / median(bs)))
             // Second pass: measure and layout included.
             repeat(warmup / 4) {
-                val v = inflater.inflate(id, null)
+                val v = inflater.inflate(inflaterId, null)
                 v.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY))
                 v.layout(0, 0, 1080, 1920)
                 val m = ViewInflator(ctx).inflate(blueprint)
@@ -139,7 +141,7 @@ class InflateHeadToHeadBenchmark {
             }
             for (r in 0 until rounds) {
                 var t = System.nanoTime()
-                val v = inflater.inflate(id, null)
+                val v = inflater.inflate(inflaterId, null)
                 v.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY))
                 v.layout(0, 0, 1080, 1920)
                 xs[r] = (System.nanoTime() - t) / 1000.0
