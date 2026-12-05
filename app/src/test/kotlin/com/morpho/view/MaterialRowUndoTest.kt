@@ -31,34 +31,40 @@ class MaterialRowUndoTest {
      */
     private val cannotUndo =
         setOf(
-            "TabLayout#1994",
-            "Toolbar#1895",
-            "Toolbar#1856",
-            "Toolbar#1857",
-            "LinearProgressIndicator#1860",
-            "Slider#1782",
-            "Slider#1795",
-            "Slider#1796",
-            "RangeSlider#1782",
-            "RangeSlider#1795",
-            "RangeSlider#1796",
-            "FloatingActionButton#1992",
-            "FloatingActionButton#1993",
-            "FloatingActionButton#1663",
-            "Chip#1992",
-            "Chip#1993",
-            "View#1310",
-            "View#1769",
-            "MaterialToolbar#1709",
-            "TextInputLayout#1731",
-            "TextInputLayout#1737",
-            "TextInputLayout#1743",
-            "TextInputLayout#1746",
-            "TextInputLayout#1748",
-            "TextInputLayout#1751",
-            "SearchBar#104",
-            "SearchView#104",
+            "TabLayout.S8_TAB_MAX_WIDTH",
+            "LinearProgressIndicator.S4_TRACK_STOP_INDICATOR_PADDING",
+            "Toolbar.S3_LOGO_DESCRIPTION",
+            "Toolbar.S3_COLLAPSE_CONTENT_DESCRIPTION",
+            "Slider.SW_THUMB_STROKE_COLOR",
+            "Slider.SW_TRACK_ICON_ACTIVE_COLOR",
+            "Slider.SW_TRACK_ICON_INACTIVE_COLOR",
+            "RangeSlider.SW_THUMB_STROKE_COLOR",
+            "RangeSlider.SW_TRACK_ICON_ACTIVE_COLOR",
+            "RangeSlider.SW_TRACK_ICON_INACTIVE_COLOR",
+            "FloatingActionButton.S8_SHOW_MOTION_SPEC",
+            "FloatingActionButton.S8_HIDE_MOTION_SPEC",
+            "Chip.S8_SHOW_MOTION_SPEC",
+            "Chip.S8_HIDE_MOTION_SPEC",
+            "View.SHAPE_APPEARANCE",
+            "View.SHAPE_APPEARANCE_OVERLAY",
+            "FloatingActionButton.BACKGROUND_TINT_MODE",
+            "MaterialToolbar.LOGO_SCALE_TYPE",
+            "TextInputLayout.TIL_ERROR_CONTENT_DESC",
+            "TextInputLayout.TIL_CURSOR_COLOR",
+            "TextInputLayout.TIL_START_ICON_DESC",
+            "TextInputLayout.TIL_START_ICON_SCALE_TYPE",
+            "TextInputLayout.TIL_END_ICON_DESC",
+            "TextInputLayout.TIL_END_ICON_SCALE_TYPE",
+            "SearchBar.HINT",
+            "SearchView.HINT",
         )
+
+    /** Attr id to constant name, so the failure message says which attribute, not which number. */
+    private val names: Map<Int, String> =
+        com.morpho.core.render.Attr::class.java.fields
+            .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == Int::class.javaPrimitiveType }
+            .mapNotNull { f -> runCatching { f.getInt(null) to f.name }.getOrNull() }
+            .toMap()
 
     private fun fresh(type: Class<*>): View? =
         runCatching { type.getDeclaredConstructor(Context::class.java).newInstance(ctx) as View }.getOrNull()
@@ -70,7 +76,7 @@ class MaterialRowUndoTest {
         for (row in rows) {
             val view = fresh(row.type) ?: continue
             checked++
-            if (!row.undoes(view)) cannot += row.type.simpleName + "#" + row.attrId
+            if (!row.undoes(view)) cannot += row.type.simpleName + "." + (names[row.attrId] ?: row.attrId.toString())
         }
         assertEquals(
             "rows that would make their view unpoolable, checked $checked of ${rows.size}: $cannot",
