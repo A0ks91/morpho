@@ -89,12 +89,19 @@ class MorphoCodegenTest {
     // ── attrRef ─────────────────────────────────────────────────────────────
 
     @Test
-    fun `attrRef resolves builtins to Attr constants and customs to runtime registration`() {
+    fun `attrRef resolves builtins and declared attributes to constants, never to a runtime registration`() {
         assertEquals("Attr.TEXT_SIZE", MorphoCodegen.attrRef("textSize", emptySet()))
-        assertEquals(
-            "Attr.registerCustomAttr(\"cardColor\")",
-            MorphoCodegen.attrRef("cardColor", setOf("cardColor"))
-        )
+        MorphoCodegen.customAttrConsts = mapOf("cardColor" to "CARD_COLOR")
+        try {
+            assertEquals("MorphoAttrIds.CARD_COLOR", MorphoCodegen.attrRef("cardColor", setOf("cardColor")))
+        } finally {
+            MorphoCodegen.customAttrConsts = emptyMap()
+        }
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `a declared attribute with no catalog id fails the build instead of registering at runtime`() {
+        MorphoCodegen.attrRef("cardColor", setOf("cardColor"))
     }
 
     // ── stringLiteral ───────────────────────────────────────────────────────
@@ -148,14 +155,19 @@ class MorphoCodegenTest {
 
     @Test
     fun `compiledSetters emits method and property setters`() {
-        val src = MorphoCodegen.compiledSettersSource(
-            listOf(
-                MorphoCodegen.DirectSetterInfo("title", "com.x.Card", true, "setTitle", "String"),
-                MorphoCodegen.DirectSetterInfo("elevation", "com.x.Card", false, "elevation", "Float")
-            ),
-            customAttrNames = setOf("title")
-        )
-        assertTrue(src.contains("DirectAttributeSetters.register(Attr.registerCustomAttr(\"title\"))"))
+        MorphoCodegen.customAttrConsts = mapOf("title" to "TITLE")
+        val src = try {
+            MorphoCodegen.compiledSettersSource(
+                listOf(
+                    MorphoCodegen.DirectSetterInfo("title", "com.x.Card", true, "setTitle", "String"),
+                    MorphoCodegen.DirectSetterInfo("elevation", "com.x.Card", false, "elevation", "Float")
+                ),
+                customAttrNames = setOf("title")
+            )
+        } finally {
+            MorphoCodegen.customAttrConsts = emptyMap()
+        }
+        assertTrue(src.contains("DirectAttributeSetters.register(MorphoAttrIds.TITLE)"))
         assertTrue(src.contains("(view as com.x.Card).setTitle(value as String)"))
         assertTrue(src.contains("DirectAttributeSetters.register(Attr.ELEVATION)"))
         assertTrue(src.contains("(view as com.x.Card).elevation = value as Float"))
@@ -222,10 +234,15 @@ class MorphoCodegenTest {
     }
 
     @Test
-    fun `custom attribute in a layout resolves at runtime`() {
+    fun `custom attribute in a layout is written as its catalog id`() {
         val node = loginNode().copy(attributes = mapOf("cardColor" to "#FF0000"))
-        val src = MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to node), setOf("cardColor"))
-        assertTrue(src.contains("put(Attr.registerCustomAttr(\"cardColor\"), \"#FF0000\")"))
+        MorphoCodegen.customAttrConsts = mapOf("cardColor" to "CARD_COLOR")
+        val src = try {
+            MorphoCodegen.precompiledBlueprintsSource(mapOf("l" to node), setOf("cardColor"))
+        } finally {
+            MorphoCodegen.customAttrConsts = emptyMap()
+        }
+        assertTrue(src.contains("put(MorphoAttrIds.CARD_COLOR, \"#FF0000\")"))
     }
 
     @Test

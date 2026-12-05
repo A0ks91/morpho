@@ -35,6 +35,15 @@ class CustomAttrSeedTest {
     }
 
     @Test
+    fun aBuildAssignedIdReplacesOneTheAllocatorInvented() {
+        val invented = CustomAttributes.registerCustomAttr("cardColor")
+        CustomAttributes.seed("cardColor", 2048)
+        assertEquals("the catalog id wins over the invented one", 2048, CustomAttributes.getCustomAttrId("cardColor"))
+        assertEquals("cardColor", CustomAttributes.getCustomAttrName(2048))
+        assertNull("the invented id must not keep the name", CustomAttributes.getCustomAttrName(invented))
+    }
+
+    @Test
     fun seedingTheSameNameTwiceKeepsTheFirstId() {
         CustomAttributes.seed("cardColor", 2048)
         CustomAttributes.seed("cardColor", 2049)

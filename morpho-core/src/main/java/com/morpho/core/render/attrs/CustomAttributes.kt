@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicInteger
     private val start: Int,
     private val max: Int,
 ) {
+    private val seeded = HashSet<String>()
     private val byName = ConcurrentHashMap<String, Int>()
     private val byId = ConcurrentHashMap<Int, String>()
     private val next = AtomicInteger(start)
@@ -77,8 +78,14 @@ import java.util.concurrent.atomic.AtomicInteger
         id: Int,
     ) {
         synchronized(this) {
-            // The first id a name gets is the one it keeps; a later seed is a no-op, not a second alias.
-            if (byName.putIfAbsent(name, id) == null) byId.putIfAbsent(id, name)
+            // A second seed for the same name is ignored: the catalog assigns an id once, so a stale
+            // duplicate must not move a name. A seed does replace an id the allocator invented earlier,
+            // because the committed catalog is the single source of ids and a layout parsed before
+            // initialization must not leave a name on an id generated code does not hold.
+            if (!seeded.add(name)) return
+            val previous = byName.put(name, id)
+            if (previous != null && previous != id) byId.remove(previous)
+            byId[id] = name
             while (true) {
                 val current = next.get()
                 if (id < current) break
@@ -95,6 +102,7 @@ import java.util.concurrent.atomic.AtomicInteger
         synchronized(this) {
             byName.clear()
             byId.clear()
+            seeded.clear()
             next.set(start)
         }
     }

@@ -7,8 +7,9 @@ package com.morpho.ksp
  * tested directly. It carries NO copy of the attribute-id table: every
  * built-in attribute is emitted as a reference to its [com.morpho.core.render.Attr]
  * constant (derived mechanically from the attribute name), and every custom
- * attribute is resolved at runtime through `Attr.registerCustomAttr`. The
- * runtime `Attr` object stays the single source of truth, so the "shifted
+ * attribute is emitted as its constant from the committed catalog, so generated
+ * code never registers an id at runtime. The runtime `Attr` object stays the
+ * single source of truth, so the "shifted
  * attribute ids" bug class (a stale hard-coded copy drifting from `Attr`)
  * cannot reoccur: a renamed or removed attribute fails compilation here
  * instead of silently mis-resolving at runtime.
@@ -68,8 +69,17 @@ object MorphoCodegen {
     fun attrRef(name: String, customAttrNames: Set<String>, builtins: Map<String, String> = emptyMap()): String =
         builtins[name]?.let { "Attr.$it" }
             ?: customAttrConsts[name]?.let { "MorphoAttrIds.$it" }
-            ?: if (name in customAttrNames) "Attr.registerCustomAttr(${stringLiteral(name)})"
-            else "Attr.${toConstName(name)}"
+            ?: if (name in customAttrNames) {
+                // A declared custom attribute gets its id from the committed catalog and nothing else:
+                // generated code holds the constant, so no id is ever invented at runtime. Reaching
+                // this means the catalog was not extended, which the build has to fix, not the device.
+                throw IllegalArgumentException(
+                    "custom attribute \"$name\" has no id in the committed catalog; " +
+                        "build once to append it and commit the catalog file",
+                )
+            } else {
+                "Attr.${toConstName(name)}"
+            }
 
     /**
      * Const names for the attributes in the committed catalog, installed by the processor before
