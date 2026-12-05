@@ -207,8 +207,6 @@ Built and tested (unit tests) against Material 1.14.0 (`gradle/libs.versions.tom
 
 ## Not supported, with reasons
 
-## Not supported, with reasons
-
 Checked with javap against the Material 1.14.0 aar. Reflection was not shipped for any of these: a private final field changed after construction is not re-read by the view, and a renamed field in a minified app would silently stop working.
 
 | View | Attribute or feature | Reason |

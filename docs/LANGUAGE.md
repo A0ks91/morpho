@@ -11,7 +11,7 @@ Column(padding=16, width=match_parent) {
 }
 ```
 
-The engine detects the format from the first non-space character: `{` is JSON, anything else is MorphoML. Files use the extension `.morpho`.
+The engine detects the format in that order: the MRPH binary magic first, then `{` at the first non-space character for JSON, and anything else is MorphoML. Files use the extension `.morpho`.
 
 A document may open with one `@name` directive giving the layout its update identity, the same role as the JSON document's `"name"` field: a view patch registered under that name (from a hot-update manifest) applies however the layout is inflated, cache key or not. The value may be quoted or a bare word (`@name home`). A second `@name`, an empty name, or an unknown `@directive` is a syntax error. `MorphoMlWriter` emits the directive when the tree is named.
 
