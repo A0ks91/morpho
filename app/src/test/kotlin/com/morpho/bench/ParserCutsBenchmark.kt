@@ -11,6 +11,11 @@ import org.robolectric.RobolectricTestRunner
 /**
  * Parse cost of one JSON document and one MRPH document, median of timed rounds, per document. Opt-in:
  * MORPHO_PARSER_CUTS=1. Prints PARSECUT lines. A JVM harness, not a device.
+ *
+ * Always run it with `--rerun --no-build-cache`. Gradle keys up-to-dateness on content hashes, so touching a source
+ * file does not force a rerun, and without --no-build-cache a repeat of an identical tree restores the previous run's
+ * result XML verbatim, which reads as a perfect measurement. One pair is also not enough to settle a cut: this
+ * harness drifts by up to 18% run to run, so alternate before and after and compare the medians.
  */
 @RunWith(RobolectricTestRunner::class)
 class ParserCutsBenchmark {
