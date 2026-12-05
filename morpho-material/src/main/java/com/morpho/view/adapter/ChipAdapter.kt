@@ -3,7 +3,6 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.content.res.ColorStateList
 import com.google.android.material.chip.Chip
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
@@ -99,20 +98,16 @@ private fun Chip.setCornerRadius(radius: Float) {
         blueprint.typedAttrs?.let { it.getString(Attr.CHIP_TEXT)?.let { t -> view.text = t } }
     }
 
+    override fun captureDefaults(view: Chip) {
+        CreatedDefaults.capture(view, CreatedDefaults.Checkable(view.isCheckable))
+    }
+
+    /** The three icons and the checkable flag are set only when a layout names them, so a recycled chip kept them. */
     override fun resetForPool(view: Chip) {
         view.chipIcon = null
         view.closeIcon = null
         view.checkedIcon = null
-    }
-
-    override fun reset(view: Chip) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.text = ""
-        view.chipIcon = null
-        view.closeIcon = null
-        view.checkedIcon = null
-        view.isChecked = false
-        view.isCheckable = false
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.Checkable ?: return
+        if (view.isCheckable != created.value) view.isCheckable = created.value
     }
 }

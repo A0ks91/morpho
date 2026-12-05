@@ -2,7 +2,6 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import com.google.android.material.textfield.TextInputLayout
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import com.morpho.core.render.MorphoResources
@@ -83,15 +82,17 @@ import com.morpho.core.render.MorphoResources
         }
     }
 
-    override fun reset(view: TextInputLayout) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.hint = null
-        view.error = null
-        view.helperText = null
-        view.isCounterEnabled = false
-        view.placeholderText = null
-        view.prefixText = null
-        view.suffixText = null
+    /**
+     * A TextInputLayout is not a TextView, so the pool's text defaults never reach it: without this a recycled
+     * field kept the previous screen's hint, error, helper, placeholder, prefix and suffix text.
+     */
+    override fun resetForPool(view: TextInputLayout) {
+        if (view.hint != null) view.hint = null
+        if (view.error != null) view.error = null
+        if (view.helperText != null) view.helperText = null
+        if (view.isCounterEnabled) view.isCounterEnabled = false
+        if (view.placeholderText != null) view.placeholderText = null
+        if (view.prefixText != null) view.prefixText = null
+        if (view.suffixText != null) view.suffixText = null
     }
 }

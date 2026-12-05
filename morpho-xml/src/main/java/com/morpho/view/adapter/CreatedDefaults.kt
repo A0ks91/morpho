@@ -47,6 +47,11 @@ import android.view.View
         public val rows: Int,
     )
 
+    /** Whether a view started out checkable. */
+    public class Checkable(
+        public val value: Boolean,
+    )
+
     /** Whether a refresh layout started out refreshing. */
     public class Refreshing(
         public val value: Boolean,

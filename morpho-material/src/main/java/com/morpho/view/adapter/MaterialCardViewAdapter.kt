@@ -25,5 +25,12 @@ import com.morpho.core.render.Attr
         base.applyAttributes(view, blueprint)
     }
 
-    override fun reset(view: CardView): Unit = base.reset(view)
+    /** The card defaults are the CardView adapter's; without this a Material card kept the previous screen's. */
+    override fun captureDefaults(view: CardView) {
+        base.captureDefaults(view)
+    }
+
+    override fun resetForPool(view: CardView) {
+        base.resetForPool(view)
+    }
 }

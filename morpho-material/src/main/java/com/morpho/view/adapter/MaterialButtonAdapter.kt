@@ -3,12 +3,29 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.content.res.ColorStateList
 import com.google.android.material.button.MaterialButton
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class MaterialButtonAdapter : ViewAdapter<MaterialButton> {
+    /** The corner radius, stroke and icon a button was created with; each is set only when a layout names it. */
+    private class ButtonDefaults(
+        val cornerRadius: Int,
+        val strokeWidth: Int,
+        val icon: android.graphics.drawable.Drawable?,
+    )
+
     override fun createView(context: Context): MaterialButton = MaterialButton(context)
+
+    override fun captureDefaults(view: MaterialButton) {
+        CreatedDefaults.capture(view, ButtonDefaults(view.cornerRadius, view.strokeWidth, view.icon))
+    }
+
+    override fun resetForPool(view: MaterialButton) {
+        val created = CreatedDefaults.get(view) as? ButtonDefaults ?: return
+        if (view.cornerRadius != created.cornerRadius) view.cornerRadius = created.cornerRadius
+        if (view.strokeWidth != created.strokeWidth) view.strokeWidth = created.strokeWidth
+        if (view.icon !== created.icon) view.icon = created.icon
+    }
 
     override fun applyAttributes(
         view: MaterialButton,
@@ -68,19 +85,5 @@ import com.morpho.core.render.Attr
             view.text = typed.getString(Attr.TEXT) ?: ""
             typed.getString(Attr.HINT)?.let { view.hint = it }
         }
-    }
-
-    override fun resetForPool(view: MaterialButton) {
-        view.icon = null
-        view.strokeWidth = 0
-    }
-
-    override fun reset(view: MaterialButton) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.text = ""
-        view.icon = null
-        view.cornerRadius = 0
-        view.strokeWidth = 0
     }
 }

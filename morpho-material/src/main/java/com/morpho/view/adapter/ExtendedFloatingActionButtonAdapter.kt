@@ -3,12 +3,29 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.content.res.ColorStateList
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class ExtendedFloatingActionButtonAdapter : ViewAdapter<ExtendedFloatingActionButton> {
+    /** The icon and size a button was created with; both are set only when a layout names them. */
+    private class FabDefaults(
+        val icon: android.graphics.drawable.Drawable?,
+        val extended: Boolean,
+    )
+
     override fun createView(context: Context): ExtendedFloatingActionButton = ExtendedFloatingActionButton(context)
+
+    override fun captureDefaults(view: ExtendedFloatingActionButton) {
+        CreatedDefaults.capture(view, FabDefaults(view.icon, view.isExtended))
+    }
+
+    override fun resetForPool(view: ExtendedFloatingActionButton) {
+        val created = CreatedDefaults.get(view) as? FabDefaults ?: return
+        if (view.icon !== created.icon) view.icon = created.icon
+        if (view.isExtended != created.extended) {
+            if (created.extended) view.extend() else view.shrink()
+        }
+    }
 
     override fun applyAttributes(
         view: ExtendedFloatingActionButton,
@@ -37,12 +54,5 @@ import com.morpho.core.render.Attr
         )
         if (hasIcon && iconRes != 0) view.setIconResource(iconRes)
         blueprint.typedAttrs?.let { it.getString(Attr.TEXT)?.let { t -> view.text = t } }
-    }
-
-    override fun reset(view: ExtendedFloatingActionButton) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.text = ""
-        view.icon = null
     }
 }

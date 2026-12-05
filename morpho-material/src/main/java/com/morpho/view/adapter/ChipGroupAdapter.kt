@@ -2,12 +2,29 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import com.google.android.material.chip.ChipGroup
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class ChipGroupAdapter : ViewAdapter<ChipGroup> {
+    /** The selection settings a group was created with; each is set only when a layout names it. */
+    private class GroupDefaults(
+        val singleSelection: Boolean,
+        val selectionRequired: Boolean,
+        val singleLine: Boolean,
+    )
+
     override fun createView(context: Context): ChipGroup = ChipGroup(context)
+
+    override fun captureDefaults(view: ChipGroup) {
+        CreatedDefaults.capture(view, GroupDefaults(view.isSingleSelection, view.isSelectionRequired, view.isSingleLine))
+    }
+
+    override fun resetForPool(view: ChipGroup) {
+        val created = CreatedDefaults.get(view) as? GroupDefaults ?: return
+        if (view.isSingleSelection != created.singleSelection) view.isSingleSelection = created.singleSelection
+        if (view.isSelectionRequired != created.selectionRequired) view.isSelectionRequired = created.selectionRequired
+        if (view.isSingleLine != created.singleLine) view.isSingleLine = created.singleLine
+    }
 
     override fun applyAttributes(
         view: ChipGroup,
@@ -20,8 +37,7 @@ import com.morpho.core.render.Attr
                 val cg = v as ChipGroup
                 when (attrId) {
                     Attr.CHIP_SPACING -> {
-                        // Set both horizontal and vertical spacing to the same value
-                        cg.setChipSpacing(value)
+                        // One value sets both axes, and setChipSpacing only reaches one of them.
                         cg.setChipSpacingHorizontal(value)
                         cg.setChipSpacingVertical(value)
                     }
@@ -33,14 +49,5 @@ import com.morpho.core.render.Attr
                 }
             },
         )
-    }
-
-    override fun reset(view: ChipGroup) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.isSingleSelection = false
-        view.isSelectionRequired = false
-        view.isSingleLine = false
-        view.removeAllViews()
     }
 }

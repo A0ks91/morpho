@@ -24,9 +24,9 @@ import com.morpho.core.render.Attr
         blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.setCheckedItem(i) }
     }
 
-    override fun reset(view: NavigationView) {
-        base.reset(view)
-        view.menu.clear()
+    /** A recycled drawer must not show the previous screen's items when the next layout names none. */
+    override fun resetForPool(view: NavigationView) {
+        if (view.menu.size != 0) view.menu.clear()
     }
 }
 
@@ -46,7 +46,7 @@ import com.morpho.core.render.Attr
         blueprint.intOrNull(Attr.LABEL_VISIBILITY_MODE)?.let { view.labelVisibilityMode = it }
     }
 
-    override fun reset(view: NavigationRailView) {
-        view.menu.clear()
+    override fun resetForPool(view: NavigationRailView) {
+        if (view.menu.size != 0) view.menu.clear()
     }
 }

@@ -15,9 +15,29 @@ import com.morpho.core.render.Attr
 ) : ViewAdapter<T>, com.morpho.view.adapter.TableDrivenAdapter {
     private val linear = LinearLayoutAdapter()
 
+    /** The selection settings a toggle group was created with. */
+    private class ToggleDefaults(
+        val singleSelection: Boolean,
+        val selectionRequired: Boolean,
+    )
+
     override fun attrTableIds(): IntArray = (linear as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)
 
     override fun createView(context: Context): T = create(context)
+
+    override fun captureDefaults(view: T) {
+        if (view is MaterialButtonToggleGroup) {
+            CreatedDefaults.capture(view, ToggleDefaults(view.isSingleSelection, view.isSelectionRequired))
+        }
+    }
+
+    override fun resetForPool(view: T) {
+        if (view is MaterialButtonToggleGroup) {
+            val created = CreatedDefaults.get(view) as? ToggleDefaults ?: return
+            if (view.isSingleSelection != created.singleSelection) view.isSingleSelection = created.singleSelection
+            if (view.isSelectionRequired != created.selectionRequired) view.isSelectionRequired = created.selectionRequired
+        }
+    }
 
     override fun applyAttributes(
         view: T,
@@ -27,14 +47,6 @@ import com.morpho.core.render.Attr
         if (view is MaterialButtonToggleGroup) {
             blueprint.flag(Attr.SINGLE_SELECTION)?.let { view.isSingleSelection = it }
             blueprint.flag(Attr.SELECTION_REQUIRED)?.let { view.isSelectionRequired = it }
-        }
-    }
-
-    override fun reset(view: T) {
-        if (view is MaterialButtonToggleGroup) {
-            view.isSingleSelection = false
-            view.isSelectionRequired = false
-            view.clearChecked()
         }
     }
 }

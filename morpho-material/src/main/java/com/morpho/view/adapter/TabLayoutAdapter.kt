@@ -3,7 +3,6 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.content.res.ColorStateList
 import com.google.android.material.tabs.TabLayout
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
@@ -79,9 +78,8 @@ import com.morpho.core.render.Attr
         }
     }
 
-    override fun reset(view: TabLayout) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.removeAllTabs()
+    /** A recycled tab layout must not show the previous screen's tabs when the next layout adds none. */
+    override fun resetForPool(view: TabLayout) {
+        if (view.tabCount != 0) view.removeAllTabs()
     }
 }

@@ -50,10 +50,6 @@ import com.morpho.core.parser.ViewBlueprint
         adapterFor(view).resetForPool(view)
     }
 
-    override fun reset(view: B) {
-        adapterFor(view).reset(view)
-    }
-
     /** The preferred (Material) adapter's table: that is the class this theme creates. */
     override fun attrTableIds(): IntArray =
         (materialAdapter.value as? com.morpho.view.adapter.TableDrivenAdapter)?.attrTableIds() ?: IntArray(0)

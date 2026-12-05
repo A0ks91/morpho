@@ -60,11 +60,6 @@ import com.morpho.core.render.Attr
         view.install()
     }
 
-    override fun reset(view: MorphoBottomSheet) {
-        base.reset(view)
-        view.peekHeight = -1
-        view.hideable = false
-    }
 }
 
 /** A container that becomes a Material side sheet once it sits inside a CoordinatorLayout. `sheetState` (expanded, hidden), `draggable`, `hideFriction`. */
@@ -118,13 +113,5 @@ import com.morpho.core.render.Attr
         view.draggable = blueprint.flag(Attr.SIDE_DRAGGABLE) ?: true
         view.hideFriction = blueprint.floatOrNull(Attr.SIDE_HIDE_FRICTION)?.coerceIn(0f, 1f) ?: 0.1f
         view.install()
-    }
-
-    override fun reset(view: MorphoSideSheet) {
-        base.reset(view)
-        view.initialState = com.google.android.material.sidesheet.SideSheetBehavior.STATE_HIDDEN
-        view.draggable = true
-        view.hideFriction =
-            0.1f
     }
 }
