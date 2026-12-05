@@ -19,20 +19,33 @@ public class BlueprintCompiler {
      * Resolves each attribute name once and builds all three attribute stores from that.
      * Output equals `compileWithBindings(node).blueprint`; a test enforces it.
      */
-    public fun compile(node: LayoutNode): ViewBlueprint {
+    public fun compile(node: LayoutNode): ViewBlueprint = compile(node, if (AttributeDiagnostics.active) "root" else null)
+
+    /**
+     * [path] is null unless a diagnostic handler is installed, so a clean layout pays one flag read
+     * per node and never builds a string. It is a parameter rather than a field because a compiler
+     * instance is used from more than one thread.
+     */
+    private fun compile(
+        node: LayoutNode,
+        path: String?,
+    ): ViewBlueprint {
         var n = node
         while (canFlatten(n)) n = n.children!![0]
-        val stores = compileAttrStores(n.attributes)
+        val stores = compileAttrStores(n.attributes, n.type, path ?: "root")
         val kids = n.children
         val children =
             if (kids == null) {
                 emptyList()
             } else {
                 val out = ArrayList<ViewBlueprint>(kids.size)
-                for (c in kids) out.add(compile(c))
+                for (i in kids.indices) {
+                    val c = kids[i]
+                    out.add(compile(c, path?.let { "$it/${c.type}[$i]" }))
+                }
                 out
             }
-        return makeBlueprint(n, stores, children)
+        return makeBlueprint(n, stores, children, path ?: "root")
     }
 
     /** The one place a node and its already compiled children become a blueprint; both compile paths use it. */
@@ -40,9 +53,10 @@ public class BlueprintCompiler {
         n: LayoutNode,
         stores: AttrStores,
         children: List<ViewBlueprint>,
+        nodePath: String = "root",
     ): ViewBlueprint {
         val attributes = n.attributes
-        val (iKeys, iActions) = compileInteractions(n.interaction ?: emptyMap())
+        val (iKeys, iActions) = compileInteractions(n.interaction ?: emptyMap(), n.type, nodePath)
         val (aKeys, aValues) = compileAccessibility(n.accessibility)
         var flags = 0
         if (n.focusable == true) flags = flags or 1
@@ -83,7 +97,11 @@ public class BlueprintCompiler {
         val marginAttrs: Boolean = false,
     )
 
-    private fun compileAttrStores(attributes: Map<String, Any>?): AttrStores {
+    private fun compileAttrStores(
+        attributes: Map<String, Any>?,
+        nodeType: String,
+        nodePath: String,
+    ): AttrStores {
         if (attributes == null || attributes.isEmpty()) {
             return AttrStores(
                 SparseArray(),
@@ -98,12 +116,24 @@ public class BlueprintCompiler {
         var i = 0
         var marginAttrs = false
         for ((k, v) in attributes) {
-            val id = attrIdFor(k)
+            // 0 means no catalog knows the name: the attribute is left off the node rather than
+            // stored under an id another attribute could also claim.
+            val id = attrIdFor(k, nodeType, nodePath)
+            if (id == 0) continue
             if (id in Attr.LAYOUT_MARGIN..Attr.LAYOUT_MARGIN_END) marginAttrs = true
             ids[i] = id
             vals[i] = v
             sparse.put(id, v)
             i++
+        }
+        if (i < size) {
+            // Unknown names were left out, so the arrays are only as long as what resolved.
+            return AttrStores(
+                sparse,
+                TypedAttributeArray.fromIdsAndValues(ids.copyOf(i), vals.copyOf(i), i),
+                packFrom(ids, vals, i),
+                marginAttrs,
+            )
         }
         return AttrStores(sparse, TypedAttributeArray.fromIdsAndValues(ids, vals, size), packFrom(ids, vals, size), marginAttrs)
     }
@@ -136,7 +166,7 @@ public class BlueprintCompiler {
             return compileWithBindings(node.children!![0], dataVariables, path)
         }
 
-        val stores = compileAttrStores(node.attributes)
+        val stores = compileAttrStores(node.attributes, node.type, path)
         val attrs = stores.sparse
 
         val nodeBindings = mutableListOf<BindingDeclaration>()
@@ -260,21 +290,40 @@ public class BlueprintCompiler {
     // overwrite each other (deep review D15); register them as custom attrs
     // so they keep their own IDs and stay readable by adapters. "tag" is a
     // real attribute (Attr.TAG) applied to View.tag.
-    private fun attrIdFor(name: String): Int {
+    private fun attrIdFor(
+        name: String,
+        nodeType: String,
+        nodePath: String,
+    ): Int {
         val id = Attr.fromString(name)
-        return if (id != 0) id else Attr.registerCustomAttr(name)
+        if (id != 0) return id
+        // No catalog knows this name, so the node is built without it and the name is reported.
+        // Nothing is registered: an id invented at runtime could differ from the one generated code
+        // holds, and the two would then disagree about the same attribute.
+        AttributeDiagnostics.report(name, nodeType, nodePath)
+        return 0
     }
 
-    private fun compileInteractions(interact: Map<String, ActionBinding>): Pair<IntArray, Array<ActionBinding>> {
+    private fun compileInteractions(
+        interact: Map<String, ActionBinding>,
+        nodeType: String,
+        nodePath: String,
+    ): Pair<IntArray, Array<ActionBinding>> {
         if (interact.isEmpty()) return Pair(EMPTY_INT_ARRAY, EMPTY_ACTIONS)
         val size = interact.size
         val keys = IntArray(size)
         val values = arrayOfNulls<ActionBinding>(size)
         var i = 0
         for ((k, v) in interact) {
-            keys[i] = attrIdFor(k)
+            val id = attrIdFor(k, nodeType, nodePath)
+            if (id == 0) continue
+            keys[i] = id
             values[i] = v
             i++
+        }
+        if (i < size) {
+            // A name no catalog knows is left out, so the arrays carry only the events that resolved.
+            return Pair(keys.copyOf(i), values.copyOf(i) as Array<ActionBinding>)
         }
         @Suppress("UNCHECKED_CAST")
         return Pair(keys, values as Array<ActionBinding>)

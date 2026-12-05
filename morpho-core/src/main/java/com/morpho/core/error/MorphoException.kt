@@ -70,6 +70,7 @@ public open class MorphoException(
 
         /** Compile */
         COMPILE(Area.COMPILE, "Check the blueprint being compiled."),
+        UNKNOWN_ATTRIBUTE(Area.COMPILE, "Use an attribute name a catalog knows, or declare it and commit the attribute catalog."),
 
         /** Inflate */
         INFLATE(Area.INFLATE, "Check the view type and attributes named in the message."),
