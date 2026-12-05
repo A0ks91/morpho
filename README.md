@@ -340,6 +340,10 @@ Notes on recent behavior:
 
 Publishing for every module and the bom is configured once in `gradle/publishing.gradle.kts` (`publishToMavenLocal` works with no credentials; the version comes from `-PVERSION_NAME`, default `0.1.0-SNAPSHOT`). Release signing and Central credentials come from environment variables or Gradle properties and are never stored in the repo.
 
+## Credits
+
+The update module's staging and activation design follows ideas from [Tencent Tinker](https://github.com/Tencent/tinker) (BSD 3-Clause, Copyright (C) 2016 THL A29 Limited). No Tinker source code is copied; see [NOTICE](NOTICE) for what was adopted and under which license.
+
 ## Status
 
 `v0.1.0` is served through JitPack (see Install); Maven Central and the Gradle Plugin Portal are not used yet. CI runs the unit tests on every push. Nothing has run on a real device (see `docs/DEVICE_TESTS.md`), so treat the dex loader as not production ready.

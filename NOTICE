@@ -1,0 +1,22 @@
+Morpho
+Copyright (C) 2026 A0ks91
+
+This product includes design ideas from Tencent Tinker.
+
+  Tencent Tinker
+  Copyright (C) 2016 THL A29 Limited
+  Licensed under the BSD 3-Clause License
+  https://github.com/Tencent/tinker (read at c72fce2)
+
+Tinker is a hot-update library for Android. Morpho's update module adopts its
+approach to ordering and safety: prepare work away from the moment of
+activation, write the record that makes a change live last, hold a lock on the
+version in use so cleanup cannot delete it, refuse a module whose hash does not
+match, and keep a crash record tied to the active update. Morpho's
+implementation is its own: no Tinker source code is copied, no dex optimization
+is forced through private framework calls, and the app's class loader, its
+dexElements and its AssetManager are never replaced.
+
+Morpho is licensed under the Apache License 2.0, which is compatible with the
+BSD 3-Clause license Tinker is distributed under. The Tencent and Tinker names
+are used here only to credit the source of these ideas, not to promote Morpho.
