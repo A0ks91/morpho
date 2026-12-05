@@ -90,3 +90,36 @@ jobs:
           name: morpho-aars
           path: app/build/outputs/aar/
           retention-days: 7
+
+  sample-apk:
+    name: Sample APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # The demo keystore lives in ~/.android; building the debug variant first creates it, so the release
+      # variant can be signed the same way it is on a developer machine.
+      - name: Build the sample APK
+        run: |
+          ./gradlew :sample:assembleDebug --warning-mode all
+          ./gradlew :sample:assembleRelease --warning-mode all
+
+      - name: Upload the sample APK
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sample-apk
+          path: |
+            sample/build/outputs/apk/release/*.apk
+            sample/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn

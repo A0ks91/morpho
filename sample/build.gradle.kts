@@ -42,8 +42,13 @@ android {
     }
     buildTypes {
         release {
-            // Demo app: R8 is verified on the library (:app:assembleRelease).
-            isMinifyEnabled = false
+            // The demo app ships shrunk too: the library's consumer rules carry the widget sets and the
+            // generated hooks, and this is the build a phone installs to read startup timings off.
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = signingConfigs.getByName("demoRelease")
         }
     }
