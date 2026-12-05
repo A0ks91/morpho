@@ -35,8 +35,8 @@ private object SliderRules {
         o: SliderOps,
         bp: ViewBlueprint,
     ) {
-        val from = bp.getFloatOrNull(Attr.SLIDER_VALUE_FROM)
-        val to = bp.getFloatOrNull(Attr.SLIDER_VALUE_TO)
+        val from = bp.floatOrNull(Attr.SLIDER_VALUE_FROM)
+        val to = bp.floatOrNull(Attr.SLIDER_VALUE_TO)
         if (from != null && to != null) {
             // Order the writes so the intermediate range is never inverted.
             if (from >= o.to()) {
@@ -50,7 +50,7 @@ private object SliderRules {
             from?.let { o.setFrom(it) }
             to?.let { o.setTo(it) }
         }
-        bp.getFloatOrNull(Attr.SLIDER_STEP_SIZE)?.let { o.setStep(it) }
+        bp.floatOrNull(Attr.SLIDER_STEP_SIZE)?.let { o.setStep(it) }
     }
 
     /** Clamps [v] into the slider's range and snaps it to the step grid. */
@@ -67,11 +67,33 @@ private object SliderRules {
     }
 }
 
-private fun ViewBlueprint.getFloatOrNull(id: Int): Float? =
-    if (hasAttr(id)) (getAttr(id) as? Number)?.toFloat() ?: getFloatAttr(id) else null
+/** The sizes and tints a slider was created with; each is set only when a layout names it. */
+private class SliderDefaults(
+    val trackHeight: Int,
+    val thumbRadius: Int,
+    val activeTint: android.content.res.ColorStateList?,
+    val inactiveTint: android.content.res.ColorStateList?,
+    val thumbTint: android.content.res.ColorStateList?,
+)
 
 @com.morpho.annot.MorphoInternalApi public class SliderAdapter : ViewAdapter<Slider> {
     override fun createView(context: Context): Slider = Slider(context)
+
+    override fun captureDefaults(view: Slider) {
+        CreatedDefaults.capture(
+            view,
+            SliderDefaults(view.trackHeight, view.thumbRadius, view.trackActiveTintList, view.trackInactiveTintList, view.thumbTintList),
+        )
+    }
+
+    override fun resetForPool(view: Slider) {
+        val created = CreatedDefaults.get(view) as? SliderDefaults ?: return
+        if (view.trackHeight != created.trackHeight) view.trackHeight = created.trackHeight
+        if (view.thumbRadius != created.thumbRadius) view.thumbRadius = created.thumbRadius
+        created.activeTint?.takeIf { it !== view.trackActiveTintList }?.let { view.trackActiveTintList = it }
+        created.inactiveTint?.takeIf { it !== view.trackInactiveTintList }?.let { view.trackInactiveTintList = it }
+        created.thumbTint?.takeIf { it !== view.thumbTintList }?.let { view.thumbTintList = it }
+    }
 
     override fun applyAttributes(
         view: Slider,
@@ -80,7 +102,7 @@ private fun ViewBlueprint.getFloatOrNull(id: Int): Float? =
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
         val o = ops(view)
         SliderRules.applyRange(o, blueprint)
-        blueprint.getFloatOrNull(Attr.SLIDER_VALUE)?.let { view.value = SliderRules.fit(o, it) }
+        blueprint.floatOrNull(Attr.SLIDER_VALUE)?.let { view.value = SliderRules.fit(o, it) }
         blueprint.floatOrNull(Attr.TRACK_HEIGHT)?.let { if (it > 0f) view.trackHeight = it.toInt() }
         blueprint.floatOrNull(Attr.THUMB_RADIUS)?.let { if (it >= 0f) view.thumbRadius = it.toInt() }
         blueprint.colorStateList(Attr.TRACK_COLOR_ACTIVE)?.let { view.trackActiveTintList = it }
@@ -90,6 +112,22 @@ private fun ViewBlueprint.getFloatOrNull(id: Int): Float? =
 }
 
 @com.morpho.annot.MorphoInternalApi public class RangeSliderAdapter : ViewAdapter<RangeSlider> {
+    override fun captureDefaults(view: RangeSlider) {
+        CreatedDefaults.capture(
+            view,
+            SliderDefaults(view.trackHeight, view.thumbRadius, view.trackActiveTintList, view.trackInactiveTintList, view.thumbTintList),
+        )
+    }
+
+    override fun resetForPool(view: RangeSlider) {
+        val created = CreatedDefaults.get(view) as? SliderDefaults ?: return
+        if (view.trackHeight != created.trackHeight) view.trackHeight = created.trackHeight
+        if (view.thumbRadius != created.thumbRadius) view.thumbRadius = created.thumbRadius
+        created.activeTint?.takeIf { it !== view.trackActiveTintList }?.let { view.trackActiveTintList = it }
+        created.inactiveTint?.takeIf { it !== view.trackInactiveTintList }?.let { view.trackInactiveTintList = it }
+        created.thumbTint?.takeIf { it !== view.thumbTintList }?.let { view.thumbTintList = it }
+    }
+
     override fun createView(context: Context): RangeSlider = RangeSlider(context)
 
     override fun applyAttributes(

@@ -190,7 +190,7 @@ import com.morpho.view.adapter.ViewAdapter
         optional { reg("MaskableFrameLayout") { sub({ c: Context -> MaskableFrameLayout(c) }, frame) } }
         optional { reg("CircularRevealFrameLayout") { sub({ c: Context -> CircularRevealFrameLayout(c) }, frame) } }
         optional { reg("CircularRevealGridLayout") { sub({ c: Context -> CircularRevealGridLayout(c) }, GridLayoutAdapter()) } }
-        reg("CircularRevealRelativeLayout") { SimpleViewAdapter { c: Context -> CircularRevealRelativeLayout(c) } }
+        reg("CircularRevealRelativeLayout") { sub({ c: Context -> CircularRevealRelativeLayout(c) }, RelativeLayoutAdapter()) }
         optional { reg("CircularRevealCardView") { sub({ c: Context -> CircularRevealCardView(c) }, MaterialCardViewAdapter()) } }
         optional { reg("CircularRevealCoordinatorLayout") { sub({ c: Context -> CircularRevealCoordinatorLayout(c) }, CoordinatorLayoutAdapter()) } }
         optional { reg("QuickContactBadge") { sub({ c: Context -> android.widget.QuickContactBadge(c) }, ImageViewAdapter()) } }

@@ -17,16 +17,39 @@ import java.util.WeakHashMap
  * Missing or wrong targets are ignored.
  */
 @com.morpho.annot.MorphoInternalApi public object TabPagerLink {
-    private class Target(
+    private data class Target(
         val id: String,
         val autoRefresh: Boolean,
         val smoothScroll: Boolean,
     )
 
+    /**
+     * What one tab layout is currently wired to, so a screen change can tear the old wiring down. Every entry is weak:
+     * a value that reached its key strongly would keep the tab layout from ever being collected.
+     */
+    private class Link {
+        var pager: java.lang.ref.WeakReference<ViewPager2>? = null
+        var mediator: java.lang.ref.WeakReference<TabLayoutMediator>? = null
+        var provisional: java.lang.ref.WeakReference<TabLayout.OnTabSelectedListener>? = null
+        var sync: java.lang.ref.WeakReference<ViewPager2.OnPageChangeCallback>? = null
+
+        fun attached(): Boolean = mediator?.get() != null
+
+        fun detach(tl: TabLayout) {
+            mediator?.get()?.detach()
+            mediator = null
+            provisional?.get()?.let { tl.removeOnTabSelectedListener(it) }
+            provisional = null
+            sync?.get()?.let { cb -> pager?.get()?.unregisterOnPageChangeCallback(cb) }
+            sync = null
+            pager = null
+        }
+    }
+
     private val targets = WeakHashMap<TabLayout, Target>()
     // Values must not point back at their key: a WeakHashMap value that holds its key is never collected.
     private val linked = WeakHashMap<TabLayout, java.lang.ref.WeakReference<ViewPager2>>()
-    private val attached = WeakHashMap<TabLayout, Boolean>()
+    private val links = WeakHashMap<TabLayout, Link>()
 
     public fun remember(
         tl: TabLayout,
@@ -34,7 +57,13 @@ import java.util.WeakHashMap
         autoRefresh: Boolean = true,
         smoothScroll: Boolean = true,
     ) {
-        if (id.isNullOrBlank()) targets.remove(tl) else targets[tl] = Target(id.trim(), autoRefresh, smoothScroll)
+        val next = id?.trim()?.takeIf { it.isNotEmpty() }?.let { Target(it, autoRefresh, smoothScroll) }
+        if (targets[tl] == next) return
+        // A different target belongs to a different screen: the old mediator and link go with it.
+        targets.remove(tl)
+        links.remove(tl)?.detach(tl)
+        linked.remove(tl)
+        if (next != null) targets[tl] = next
     }
 
     public fun linkAll(root: View) {
@@ -46,6 +75,9 @@ import java.util.WeakHashMap
             val pager = root.findViewById<View>(ViewInflator.stableViewId(target.id)) as? ViewPager2 ?: continue
             if (linked[tl]?.get() === pager) continue
             linked[tl] = java.lang.ref.WeakReference(pager)
+            // A recycled tab layout carries the mediator and listeners of the pager it came from: drop them first,
+            // otherwise selecting a tab still moves the previous screen's pager.
+            links.remove(tl)?.detach(tl)
             link(tl, pager, target)
         }
     }
@@ -81,24 +113,30 @@ import java.util.WeakHashMap
                     }
                 }
             }
+        val link = Link()
+        link.pager = java.lang.ref.WeakReference(pager)
+        link.provisional = java.lang.ref.WeakReference(provisional)
+        link.sync = java.lang.ref.WeakReference(syncFromPager)
+        links[tl] = link
         tl.addOnTabSelectedListener(provisional)
         pager.registerOnPageChangeCallback(syncFromPager)
 
         fun tryAttach(): Boolean {
-            if (attached.containsKey(tl) || pager.adapter == null) return attached.containsKey(tl)
-            val ok =
-                runCatching {
-                    val m =
-                        TabLayoutMediator(tl, pager, target.autoRefresh, target.smoothScroll) { tab, pos ->
-                            tab.text = titles.getOrNull(pos) ?: "Tab ${pos + 1}"
-                            icons.getOrNull(pos)?.let { tab.icon = it }
-                        }
-                    tl.removeOnTabSelectedListener(provisional)
-                    pager.unregisterOnPageChangeCallback(syncFromPager)
-                    m.attach()
-                    attached[tl] = true
-                }.isSuccess
-            return ok
+            if (link.attached()) return true
+            if (pager.adapter == null) return false
+            return runCatching {
+                val m =
+                    TabLayoutMediator(tl, pager, target.autoRefresh, target.smoothScroll) { tab, pos ->
+                        tab.text = titles.getOrNull(pos) ?: "Tab ${pos + 1}"
+                        icons.getOrNull(pos)?.let { tab.icon = it }
+                    }
+                tl.removeOnTabSelectedListener(provisional)
+                link.provisional = null
+                pager.unregisterOnPageChangeCallback(syncFromPager)
+                link.sync = null
+                m.attach()
+                link.mediator = java.lang.ref.WeakReference(m)
+            }.isSuccess
         }
         if (!tryAttach()) {
             pager.addOnLayoutChangeListener(
