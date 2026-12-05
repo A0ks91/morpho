@@ -7,7 +7,6 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.flexbox.JustifyContent
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
@@ -78,9 +77,4 @@ import com.morpho.core.render.Attr
         FlexNames.resolve(blueprint.getAttr(Attr.ALIGN_CONTENT), FlexNames.ALIGN_CONTENT)?.let { view.alignContent = it }
     }
 
-    override fun reset(view: FlexboxLayout) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.removeAllViews()
-    }
 }

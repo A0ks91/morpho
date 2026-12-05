@@ -35,11 +35,14 @@ import com.morpho.core.render.Attr
         AttrTable.apply(table(), view, blueprint)
     }
 
-    override fun reset(view: GridLayout) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.columnCount = 0
-        view.rowCount = 0
-        view.removeAllViews()
+    override fun captureDefaults(view: GridLayout) {
+        CreatedDefaults.capture(view, CreatedDefaults.Grid(view.columnCount, view.rowCount))
+    }
+
+    /** A recycled grid goes back to the counts it was created with, so one layout's columns do not leak into the next. */
+    override fun resetForPool(view: GridLayout) {
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.Grid ?: return
+        if (view.columnCount != created.columns) view.columnCount = created.columns
+        if (view.rowCount != created.rows) view.rowCount = created.rows
     }
 }

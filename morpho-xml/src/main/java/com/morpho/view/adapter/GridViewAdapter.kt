@@ -2,7 +2,6 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import android.widget.GridView
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
@@ -36,9 +35,4 @@ import com.morpho.core.render.Attr
         AttrTable.apply(table(), view, blueprint)
     }
 
-    override fun reset(view: GridView) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.removeAllViews()
-    }
 }

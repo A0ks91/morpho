@@ -74,9 +74,6 @@ import java.util.Locale
 
     override fun attrTableIds(): IntArray = TextAttributes.editIds()
 
-    override fun reset(view: AutoCompleteTextView) {
-        view.text.clear()
-    }
 }
 
 /** VideoView: videoUri (web, app resource or asset URIs only). Playback stays under the app's control. */

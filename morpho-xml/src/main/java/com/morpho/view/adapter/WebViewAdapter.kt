@@ -2,7 +2,6 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import android.webkit.WebView
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
@@ -68,11 +67,8 @@ import com.morpho.core.render.Attr
         AttrTable.apply(table(), view, blueprint)
     }
 
-    override fun reset(view: WebView) {
-        // Clear the previous binding.
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        // Blank page clears loaded content.
+    /** A recycled WebView must not keep the page it showed: nothing else clears loaded content. */
+    override fun resetForPool(view: WebView) {
         view.loadUrl("about:blank")
     }
 }

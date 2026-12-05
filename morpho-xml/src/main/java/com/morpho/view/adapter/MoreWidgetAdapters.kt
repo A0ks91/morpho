@@ -36,10 +36,6 @@ import com.morpho.core.render.Attr
         if (view is CompoundButton) blueprint.flag(Attr.CHECKED)?.let { view.isChecked = it }
     }
 
-    override fun reset(view: T) {
-        view.text = ""
-        if (view is CompoundButton) view.isChecked = false
-    }
 }
 
 @com.morpho.annot.MorphoInternalApi public fun editTextAdapter(): TextWidgetAdapter<EditText> = TextWidgetAdapter(::EditText, editField = true)
@@ -132,8 +128,6 @@ import com.morpho.core.render.Attr
         view: T,
         blueprint: ViewBlueprint,
     ): Unit = base.applyAttributes(view, blueprint)
-
-    override fun reset(view: T): Unit = base.reset(view)
 
     override fun captureDefaults(view: T): Unit = base.captureDefaults(view)
 

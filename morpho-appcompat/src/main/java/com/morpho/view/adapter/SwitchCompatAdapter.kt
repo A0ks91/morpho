@@ -5,7 +5,6 @@ import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import androidx.appcompat.widget.SwitchCompat
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 
@@ -95,10 +94,4 @@ import com.morpho.core.render.Attr
         }
     }
 
-    override fun reset(view: SwitchCompat) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.isChecked = false
-        view.text = ""
-    }
 }

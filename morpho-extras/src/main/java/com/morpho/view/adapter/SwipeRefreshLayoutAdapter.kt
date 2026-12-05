@@ -2,7 +2,6 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 import com.morpho.core.render.Attr
 import com.morpho.core.render.ResourceResolver
@@ -39,10 +38,13 @@ import com.morpho.core.render.ResourceResolver
             else -> null
         }
 
-    override fun reset(view: SwipeRefreshLayout) {
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        view.isRefreshing = false
-        view.removeAllViews()
+    override fun captureDefaults(view: SwipeRefreshLayout) {
+        CreatedDefaults.capture(view, CreatedDefaults.Refreshing(view.isRefreshing))
+    }
+
+    /** A recycled refresh layout must not come back still spinning. */
+    override fun resetForPool(view: SwipeRefreshLayout) {
+        val created = CreatedDefaults.get(view) as? CreatedDefaults.Refreshing ?: return
+        if (view.isRefreshing != created.value) view.isRefreshing = created.value
     }
 }

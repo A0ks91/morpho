@@ -41,6 +41,17 @@ import android.view.View
         public val value: Int,
     )
 
+    /** The grid counts a grid layout starts with. */
+    public class Grid(
+        public val columns: Int,
+        public val rows: Int,
+    )
+
+    /** Whether a refresh layout started out refreshing. */
+    public class Refreshing(
+        public val value: Boolean,
+    )
+
     /** The elevation a view starts with. */
     public class Elevation(
         public val value: Float,

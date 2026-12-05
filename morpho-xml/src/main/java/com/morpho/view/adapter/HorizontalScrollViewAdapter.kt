@@ -2,7 +2,6 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import android.widget.HorizontalScrollView
-import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
 
 /** Adapter for HorizontalScrollView: common attributes only. */
@@ -17,11 +16,4 @@ import com.morpho.core.parser.ViewBlueprint
         ViewPropertyApplier.applyCommonAttributes(view, blueprint)
     }
 
-    override fun reset(view: HorizontalScrollView) {
-        // Clear the previous binding.
-        MorphoTags.setBlueprintId(view, null)
-        MorphoTags.setInteractionData(view, null)
-        // No stale children.
-        view.removeAllViews()
-    }
 }

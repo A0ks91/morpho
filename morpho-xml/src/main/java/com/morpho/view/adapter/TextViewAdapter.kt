@@ -19,12 +19,6 @@ import com.morpho.core.render.Attr
 
     override fun attrTableIds(): IntArray = TextAttributes.ids()
 
-    override fun reset(view: TextView) {
-        view.text = ""
-        view.textSize = 14f
-        view.setTextColor(0xFF000000.toInt())
-    }
-
     public companion object {
         /** Text, size, color and the extended text attributes. */
         @com.morpho.annot.MorphoInternalApi public fun applyText(

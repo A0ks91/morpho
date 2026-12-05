@@ -17,8 +17,4 @@ import com.morpho.core.parser.ViewBlueprint
 
     override fun attrTableIds(): IntArray = TextAttributes.ids()
 
-    override fun reset(view: Button) {
-        view.text = ""
-        view.textSize = 14f
-    }
 }
