@@ -62,7 +62,27 @@ class InflateHeadToHeadBenchmark {
         val ctx = android.view.ContextThemeWrapper(RuntimeEnvironment.getApplication(), android.R.style.Theme_Material_Light)
         com.morpho.core.view.ViewFactoryRegistry.clear()
         com.morpho.core.view.BuiltinAdapters.registerAll(ctx)
+        // Both sides build the same classes: the factory below is Android's own mechanism for choosing a view class,
+        // standing in for what Morpho's adapter registry does. Morpho registers Material widgets, so a TextView here
+        // is a MaterialTextView - that is the library difference recorded at the top of this file, not a defect of the
+        // benchmark.
         val inflater = LayoutInflater.from(ctx)
+        inflater.factory2 =
+            object : LayoutInflater.Factory2 {
+                override fun onCreateView(
+                    parent: View?,
+                    name: String,
+                    context: android.content.Context,
+                    attrs: android.util.AttributeSet,
+                ): View? =
+                    if (name == "TextView") com.google.android.material.textview.MaterialTextView(context, attrs) else null
+
+                override fun onCreateView(
+                    name: String,
+                    context: android.content.Context,
+                    attrs: android.util.AttributeSet,
+                ): View? = onCreateView(null, name, context, attrs)
+            }
         val compiler = BlueprintCompiler()
         for (c in cases) {
             val id = ctx.resources.getIdentifier("morpho_bench_${c.name}", "layout", ctx.packageName)
