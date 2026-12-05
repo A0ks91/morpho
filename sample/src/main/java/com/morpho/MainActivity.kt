@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
         // The window paints before Compose draws: give it the app's own background so a slow first
         // frame is never a white flash.
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0xFF1C1B1F.toInt()))
+        // Already started in SampleApp.onCreate; this is a no-op that keeps the order explicit here.
         Morpho.initializeAsync(this)
 
         // Only the window's very first frame is held, never the page: the draw is postponed until the saved layout

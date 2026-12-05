@@ -23,4 +23,11 @@ class SampleApp : Application() {
             )
         }
     }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Start the adapter registration at process start, not when the first Activity appears: it is the one
+        // cost that cannot be removed from the first frame, so it gets as much of a head start as it can.
+        com.morpho.api.Morpho.initializeAsync(this)
+    }
 }
