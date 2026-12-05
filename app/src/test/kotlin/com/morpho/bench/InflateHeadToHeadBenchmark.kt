@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.morpho.core.inflate.ViewInflator
 import com.morpho.core.parser.BlueprintCompiler
+import com.morpho.core.parser.MorphoBinary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -47,7 +48,11 @@ class InflateHeadToHeadBenchmark {
         val id = ctx.resources.getIdentifier("morpho_bench_flat_121", "layout", ctx.packageName)
         assertTrue("layout resource missing", id != 0)
         val node = com.morpho.tooling.AndroidXmlImporter.import(file.readText()).root
-        val blueprint = BlueprintCompiler().compile(node)
+        val compiler = BlueprintCompiler()
+        val blueprint = compiler.compile(node)
+        // Route C: the same tree through the wire format and back, then the same build.
+        val binary = MorphoBinary.encode(node)
+        val fromBinary = compiler.compile(MorphoBinary.decode(binary))
         val fromXml = inflater.inflate(id, null)
         val fromMorpho = ViewInflator(ctx).inflate(blueprint)
         val a = ArrayList<String>()
@@ -58,9 +63,11 @@ class InflateHeadToHeadBenchmark {
         repeat(warmup) {
             inflater.inflate(id, null)
             ViewInflator(ctx).inflate(blueprint)
+            ViewInflator(ctx).inflate(fromBinary)
         }
         val xs = DoubleArray(rounds)
         val bs = DoubleArray(rounds)
+        val cs = DoubleArray(rounds)
         for (r in 0 until rounds) {
             var t = System.nanoTime()
             inflater.inflate(id, null)
@@ -68,7 +75,17 @@ class InflateHeadToHeadBenchmark {
             t = System.nanoTime()
             ViewInflator(ctx).inflate(blueprint)
             bs[r] = (System.nanoTime() - t) / 1000.0
+            t = System.nanoTime()
+            MorphoBinary.decode(binary).let { compiler.compile(it) }.let { ViewInflator(ctx).inflate(it) }
+            cs[r] = (System.nanoTime() - t) / 1000.0
         }
-        println("INFLATE flat_121 nodes=${a.size} inflater[${spread(xs)}] morpho[${spread(bs)}] ratio=%.2f".format(median(xs) / median(bs)))
+        val fromBinaryTree = ArrayList<String>()
+        flat(ViewInflator(ctx).inflate(fromBinary), fromBinaryTree)
+        assertEquals("binary route builds the same tree", a, fromBinaryTree)
+        println("INFLATE flat_121 nodes=${a.size}")
+        println("INFLATE   inflater   [${spread(xs)}]")
+        println("INFLATE   morpho-xml [${spread(bs)}]")
+        println("INFLATE   morpho-mrph[${spread(cs)}]")
+        println("INFLATE   ratio android/mrph=%.2f".format(median(xs) / median(cs)))
     }
 }
