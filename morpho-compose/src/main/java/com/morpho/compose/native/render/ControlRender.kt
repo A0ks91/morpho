@@ -1476,30 +1476,27 @@ private fun RenderSliderCore(
         val tintMap = rememberTints(spec.tints)
         val colors = sliderColors(tintMap)
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        // One state and one change handler for both shapes. Compose counts the stops between the ends, so a
+        // step of 10 over 0..100 is 9 steps.
+        val sliderState =
+            remember(spec.valueFrom, spec.valueTo, spec.stepSize) {
+                androidx.compose.material3.SliderState(value = value, steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize), trackRange = spec.valueFrom..spec.valueTo)
+            }.also { it.value = value }
+        val onChange: (Float) -> Unit = {
+            value = it
+            onValue(it)
+            spec.action?.let { a -> onAction("$a:$it") }
+        }
         if (spec.look.isDefault && !spec.hasTrackExtras) androidx.compose.material3.Slider(
-            value = value,
-            onValueChange = {
-                value = it
-                onValue(it)
-                spec.action?.let { a -> onAction("$a:$it") }
-            },
-            valueRange = spec.valueFrom..spec.valueTo,
-            // Compose counts the stops between the ends, so a step of 10 over 0..100 is 9 steps.
-            steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
+            // The state overload draws Material's own thumb and track when neither slot is given, so the
+            // default look is what the deprecated value overload drew.
+            state = sliderState,
+            onValueChange = onChange,
             modifier = modifier,
             colors = colors,
         ) else androidx.compose.material3.Slider(
-            // material3 1.5.0 dropped the value overload that takes thumb and track slots, so the state
-            // overload is used, with the same state the value overload built.
-            state =
-                remember(spec.valueFrom, spec.valueTo, spec.stepSize) {
-                    androidx.compose.material3.SliderState(value = value, steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize), trackRange = spec.valueFrom..spec.valueTo)
-                }.also { it.value = value },
-            onValueChange = {
-                value = it
-                onValue(it)
-                spec.action?.let { a -> onAction("$a:$it") }
-            },
+            state = sliderState,
+            onValueChange = onChange,
             modifier = modifier,
             colors = colors,
             interactionSource = source,
@@ -1540,34 +1537,32 @@ internal fun RenderRangeSlider(
     val tintMap = rememberTints(spec.tints)
     val colors = sliderColors(tintMap)
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    // One state and one change handler for both shapes, the same way the single slider does it.
+    val rangeState =
+        remember(spec.valueFrom, spec.valueTo, spec.stepSize) {
+            androidx.compose.material3.RangeSliderState(
+                startValue = range.start,
+                endValue = range.endInclusive,
+                steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
+                trackRange = spec.valueFrom..spec.valueTo,
+            )
+        }.also {
+            it.startValue = range.start
+            it.endValue = range.endInclusive
+        }
+    val onRangeChange: (ClosedFloatingPointRange<Float>) -> Unit = {
+        range = it
+        spec.action?.let { a -> onAction("$a:${it.start},${it.endInclusive}") }
+    }
     if (spec.look.isDefault) androidx.compose.material3.RangeSlider(
-        value = range,
-        onValueChange = {
-            range = it
-            spec.action?.let { a -> onAction("$a:${it.start},${it.endInclusive}") }
-        },
-        valueRange = spec.valueFrom..spec.valueTo,
-        steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
+        // The state overload draws Material's own thumbs and track when no slot is given.
+        state = rangeState,
+        onValueChange = onRangeChange,
         modifier = modifier,
         colors = colors,
     ) else androidx.compose.material3.RangeSlider(
-        // material3 1.5.0 dropped the value overload that takes thumb and track slots, so the state overload is used.
-        state =
-            remember(spec.valueFrom, spec.valueTo, spec.stepSize) {
-                androidx.compose.material3.RangeSliderState(
-                    startValue = range.start,
-                    endValue = range.endInclusive,
-                    steps = SliderSteps.between(spec.valueFrom, spec.valueTo, spec.stepSize),
-                    trackRange = spec.valueFrom..spec.valueTo,
-                )
-            }.also {
-                it.startValue = range.start
-                it.endValue = range.endInclusive
-            },
-        onValueChange = {
-            range = it
-            spec.action?.let { a -> onAction("$a:${it.start},${it.endInclusive}") }
-        },
+        state = rangeState,
+        onValueChange = onRangeChange,
         modifier = modifier,
         colors = colors,
         startThumbInteractionSource = source,
@@ -2577,6 +2572,7 @@ internal fun RenderTabs(
             }
             if (spec.scrollable) {
                 if (ownAnim) {
+                    @Suppress("DEPRECATION") // PrimaryScrollableTabRow takes a TabIndicatorScope, which cannot hand an indicator the tab positions; the animated indicator needs them.
                     androidx.compose.material3.ScrollableTabRow(selectedTabIndex = selected, modifier = modifier, containerColor = container, edgePadding = 16.dp, indicator = animIndicator, tabs = tabs)
                 } else if (customIndicator) {
                     androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = modifier, containerColor = container, edgePadding = 16.dp, indicator = indicator, tabs = tabs)
@@ -2584,6 +2580,7 @@ internal fun RenderTabs(
                     androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = selected, modifier = modifier, containerColor = container, edgePadding = 16.dp, tabs = tabs)
                 }
             } else if (ownAnim) {
+                @Suppress("DEPRECATION") // Same reason as the scrollable row above: the animated indicator needs the tab positions.
                 androidx.compose.material3.TabRow(selectedTabIndex = selected, modifier = modifier, containerColor = container, indicator = animIndicator, tabs = tabs)
             } else if (customIndicator) {
                 androidx.compose.material3.PrimaryTabRow(selectedTabIndex = selected, modifier = modifier, containerColor = container, indicator = indicator, tabs = tabs)
