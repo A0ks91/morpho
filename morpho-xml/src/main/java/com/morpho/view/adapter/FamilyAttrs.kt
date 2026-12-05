@@ -65,6 +65,24 @@ import java.util.concurrent.ConcurrentHashMap
         }
     }
 
+    /**
+     * True when this row can put back what it overwrote: it clears the slot, it reverts a null original, or it reads
+     * the value it replaces. A row that can do none of these marks its view unpoolable the first time it is applied,
+     * so every declared row is expected to answer true unless the widget has no getter for that property.
+     */
+    @Suppress("UNCHECKED_CAST")
+    public fun undoes(view: View): Boolean {
+        if (missingMember) return true
+        if (clear != null) return true
+        if (revert != null && restoresNull) return true
+        val v = view as V
+        return try {
+            (if (snapshot != null) snapshot.invoke(v) else get(v)) != null
+        } catch (e: LinkageError) {
+            true
+        }
+    }
+
     @Suppress("UNCHECKED_CAST")
     public fun restore(
         view: View,
