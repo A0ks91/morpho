@@ -49,7 +49,8 @@ class DependencyScannerTest {
         assertEquals(first.first().attributes.map { it.setterDescriptor }, second.first().attributes.map { it.setterDescriptor })
         val ids = linkedMapOf("badgeColor" to 2048, "badgeLabel" to 2049)
         val source = MorphoCodegen.discoveredSettersSource(second, ids, MorphoCodegen.attrConstNames(ids))
-        assertTrue(source.contains("setBadgeColor(value as Int)"))
+        assertTrue(source.contains("DirectAttributeSetters.registerInt(MorphoAttrIds.BADGECOLOR)"))
+        assertTrue(source.contains("setBadgeColor(value)"))
     }
 
     @Test
