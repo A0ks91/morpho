@@ -260,122 +260,144 @@ class MorphoProcessor(
             ?: File(options["projectDir"] ?: ".", options["assetsDir"] ?: "src/main/assets/layouts")
         if (!dir.isDirectory) return emptyMap()
         val result = LinkedHashMap<String, MorphoCodegen.LayoutNode>()
-        dir.listFiles { f -> f.extension == "json" }
-            ?.sortedBy { it.name }
-            ?.forEach { file ->
-                try {
-                    parseLayout(file)?.let { result[file.nameWithoutExtension] = it }
-                } catch (e: Exception) {
-                    logger.error("Failed to parse layout ${file.name}: ${e.message}")
-                }
+        for ((name, file) in layoutFiles(dir) { logger.error(it) }) {
+            try {
+                parseLayout(file)?.let { result[name] = it }
+            } catch (e: Exception) {
+                logger.error("Failed to parse layout ${file.name}: ${e.message}")
             }
+        }
         return result
     }
 
     companion object {
-    internal fun parseLayoutForTest(file: File): MorphoCodegen.LayoutNode? = parseLayout(file)
-
-    private fun parseLayout(file: File): MorphoCodegen.LayoutNode? {
-        val reader = JsonReader.of(Buffer().write(file.readBytes()))
-        reader.isLenient = true
-        var root: MorphoCodegen.LayoutNode? = null
-        var variables: Map<String, String>? = null
-        var name: String? = null
-        reader.beginObject()
-        while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "root" -> root = readNode(reader)
-                "name" -> name = reader.nextString()
-                "data" -> {
-                    val data = readMap(reader)
-                    @Suppress("UNCHECKED_CAST")
-                    val v = data["variables"] as? Map<String, Any?>
-                    variables = v?.mapValues { it.value?.toString() ?: "" }
+        /**
+         * Every `*.json` layout under [dir], at any depth, as blueprint name to file, in path order so a
+         * build is deterministic. A layout's blueprint name is its file name without the extension, so two
+         * files with the same base name in different folders cannot both compile; the first keeps the name
+         * and the later one is reported instead of silently replacing it.
+         */
+        internal fun layoutFiles(
+            dir: File,
+            onDuplicate: (String) -> Unit,
+        ): List<Pair<String, File>> {
+            val seen = HashMap<String, File>()
+            val out = ArrayList<Pair<String, File>>()
+            for (file in dir.walkTopDown().filter { it.isFile && it.extension == "json" }.sortedBy { it.path }) {
+                val name = file.nameWithoutExtension
+                val first = seen.putIfAbsent(name, file)
+                if (first != null) {
+                    onDuplicate("Two layouts both compile to the blueprint \"$name\": ${first.path} was kept, ${file.path} was skipped")
+                    continue
                 }
-                else -> reader.skipValue()
+                out += name to file
+            }
+            return out
+        }
+
+        internal fun parseLayoutForTest(file: File): MorphoCodegen.LayoutNode? = parseLayout(file)
+
+        private fun parseLayout(file: File): MorphoCodegen.LayoutNode? {
+            val reader = JsonReader.of(Buffer().write(file.readBytes()))
+            reader.isLenient = true
+            var root: MorphoCodegen.LayoutNode? = null
+            var variables: Map<String, String>? = null
+            var name: String? = null
+            reader.beginObject()
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "root" -> root = readNode(reader)
+                    "name" -> name = reader.nextString()
+                    "data" -> {
+                        val data = readMap(reader)
+                        @Suppress("UNCHECKED_CAST")
+                        val v = data["variables"] as? Map<String, Any?>
+                        variables = v?.mapValues { it.value?.toString() ?: "" }
+                    }
+                    else -> reader.skipValue()
+                }
+            }
+            reader.endObject()
+            var out = if (variables.isNullOrEmpty()) root else root?.copy(dataVariables = variables)
+            if (name != null) out = out?.copy(name = name)
+            return out
+        }
+
+        private fun readNode(reader: JsonReader): MorphoCodegen.LayoutNode {
+            var type = ""
+            var id: String? = null
+            var attributes: Map<String, Any?>? = null
+            var layoutParams: Map<String, Any?>? = null
+            var children: List<MorphoCodegen.LayoutNode>? = null
+            var interactions: Map<String, Map<String, Any?>>? = null
+            var persistence: String? = null
+            var focusable: Boolean? = null
+            var accessibility: Map<String, Any?>? = null
+            var bindings: Map<String, String>? = null
+            var touchMode: String? = null
+
+            reader.beginObject()
+            while (reader.hasNext()) {
+                when (reader.nextName()) {
+                    "type" -> type = reader.nextString()
+                    "id" -> id = if (reader.peek() == JsonReader.Token.NULL) reader.nextNull<String?>() else reader.nextString()
+                    "persistence" -> persistence = reader.nextString()
+                    "focusable" -> focusable = reader.nextBoolean()
+                    "touchMode" -> touchMode = reader.nextString()
+                    "accessibility" -> accessibility = readMap(reader)
+                    "bindings" -> bindings = readMap(reader).mapValues { it.value?.toString() ?: "" }
+                    "attributes" -> attributes = readMap(reader)
+                    "layoutParams" -> layoutParams = readMap(reader)
+                    "children" -> {
+                        val list = mutableListOf<MorphoCodegen.LayoutNode>()
+                        reader.beginArray()
+                        while (reader.hasNext()) list.add(readNode(reader))
+                        reader.endArray()
+                        children = list
+                    }
+                    "interaction" -> {
+                        val map = LinkedHashMap<String, Map<String, Any?>>()
+                        reader.beginObject()
+                        while (reader.hasNext()) map[reader.nextName()] = readMap(reader)
+                        reader.endObject()
+                        interactions = map
+                    }
+                    else -> reader.skipValue()
+                }
+            }
+            reader.endObject()
+            return MorphoCodegen.LayoutNode(type, id, attributes, layoutParams, children, interactions, persistence, focusable, accessibility, bindings, touchMode)
+        }
+
+        private fun readMap(reader: JsonReader): Map<String, Any?> {
+            val map = LinkedHashMap<String, Any?>()
+            reader.beginObject()
+            while (reader.hasNext()) map[reader.nextName()] = readAny(reader)
+            reader.endObject()
+            return map
+        }
+
+        private fun readAny(reader: JsonReader): Any? = when (reader.peek()) {
+            JsonReader.Token.STRING -> reader.nextString()
+            JsonReader.Token.NUMBER -> {
+                val s = reader.nextString()
+                s.toIntOrNull() ?: s.toLongOrNull() ?: s.toDoubleOrNull() ?: s
+            }
+            JsonReader.Token.BOOLEAN -> reader.nextBoolean()
+            JsonReader.Token.NULL -> reader.nextNull<Any?>()
+            JsonReader.Token.BEGIN_ARRAY -> {
+                val list = mutableListOf<Any?>()
+                reader.beginArray()
+                while (reader.hasNext()) list.add(readAny(reader))
+                reader.endArray()
+                list
+            }
+            JsonReader.Token.BEGIN_OBJECT -> readMap(reader)
+            else -> {
+                reader.skipValue()
+                null
             }
         }
-        reader.endObject()
-        var out = if (variables.isNullOrEmpty()) root else root?.copy(dataVariables = variables)
-        if (name != null) out = out?.copy(name = name)
-        return out
-    }
-
-    private fun readNode(reader: JsonReader): MorphoCodegen.LayoutNode {
-        var type = ""
-        var id: String? = null
-        var attributes: Map<String, Any?>? = null
-        var layoutParams: Map<String, Any?>? = null
-        var children: List<MorphoCodegen.LayoutNode>? = null
-        var interactions: Map<String, Map<String, Any?>>? = null
-        var persistence: String? = null
-        var focusable: Boolean? = null
-        var accessibility: Map<String, Any?>? = null
-        var bindings: Map<String, String>? = null
-        var touchMode: String? = null
-
-        reader.beginObject()
-        while (reader.hasNext()) {
-            when (reader.nextName()) {
-                "type" -> type = reader.nextString()
-                "id" -> id = if (reader.peek() == JsonReader.Token.NULL) reader.nextNull<String?>() else reader.nextString()
-                "persistence" -> persistence = reader.nextString()
-                "focusable" -> focusable = reader.nextBoolean()
-                "touchMode" -> touchMode = reader.nextString()
-                "accessibility" -> accessibility = readMap(reader)
-                "bindings" -> bindings = readMap(reader).mapValues { it.value?.toString() ?: "" }
-                "attributes" -> attributes = readMap(reader)
-                "layoutParams" -> layoutParams = readMap(reader)
-                "children" -> {
-                    val list = mutableListOf<MorphoCodegen.LayoutNode>()
-                    reader.beginArray()
-                    while (reader.hasNext()) list.add(readNode(reader))
-                    reader.endArray()
-                    children = list
-                }
-                "interaction" -> {
-                    val map = LinkedHashMap<String, Map<String, Any?>>()
-                    reader.beginObject()
-                    while (reader.hasNext()) map[reader.nextName()] = readMap(reader)
-                    reader.endObject()
-                    interactions = map
-                }
-                else -> reader.skipValue()
-            }
-        }
-        reader.endObject()
-        return MorphoCodegen.LayoutNode(type, id, attributes, layoutParams, children, interactions, persistence, focusable, accessibility, bindings, touchMode)
-    }
-
-    private fun readMap(reader: JsonReader): Map<String, Any?> {
-        val map = LinkedHashMap<String, Any?>()
-        reader.beginObject()
-        while (reader.hasNext()) map[reader.nextName()] = readAny(reader)
-        reader.endObject()
-        return map
-    }
-
-    private fun readAny(reader: JsonReader): Any? = when (reader.peek()) {
-        JsonReader.Token.STRING -> reader.nextString()
-        JsonReader.Token.NUMBER -> {
-            val s = reader.nextString()
-            s.toIntOrNull() ?: s.toLongOrNull() ?: s.toDoubleOrNull() ?: s
-        }
-        JsonReader.Token.BOOLEAN -> reader.nextBoolean()
-        JsonReader.Token.NULL -> reader.nextNull<Any?>()
-        JsonReader.Token.BEGIN_ARRAY -> {
-            val list = mutableListOf<Any?>()
-            reader.beginArray()
-            while (reader.hasNext()) list.add(readAny(reader))
-            reader.endArray()
-            list
-        }
-        JsonReader.Token.BEGIN_OBJECT -> readMap(reader)
-        else -> {
-            reader.skipValue()
-            null
-        }
-    }
     }
 }
 

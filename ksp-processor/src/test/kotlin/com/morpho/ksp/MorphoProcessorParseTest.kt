@@ -21,4 +21,22 @@ class MorphoProcessorParseTest {
         assertEquals("@{muted}", node.bindings?.get("checked"))
         f.delete()
     }
+
+    @Test fun `layouts in subfolders are found and a duplicate name is reported once`() {
+        val dir = java.nio.file.Files.createTempDirectory("layouts").toFile()
+        File(dir, "screens").mkdirs()
+        File(dir, "dialogs").mkdirs()
+        File(dir, "home.json").writeText("""{"root":{"type":"TextView"}}""")
+        File(dir, "screens/list.json").writeText("""{"root":{"type":"RecyclerView"}}""")
+        File(dir, "dialogs/list.json").writeText("""{"root":{"type":"LinearLayout"}}""")
+        val duplicates = mutableListOf<String>()
+        val files = MorphoProcessor.layoutFiles(dir) { duplicates += it }
+        // Path order, so the same tree always compiles the same way: dialogs/list.json comes first and
+        // keeps the name "list"; screens/list.json is the one reported.
+        assertEquals(listOf("list", "home"), files.map { it.first })
+        assertEquals("dialogs/list.json", files.first().second.path.substringAfter(dir.path + "/"))
+        assertEquals(1, duplicates.size)
+        assertTrue(duplicates.single().contains("screens/list.json"))
+        dir.deleteRecursively()
+    }
 }
