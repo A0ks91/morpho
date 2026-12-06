@@ -158,6 +158,31 @@ class RealScreenBenchmark {
             ViewPool.release(rootType, second)
         }
         println("REALSCREEN $label open with the pool warm ${stats(pooled)} against fresh ${stats(newTimes)}")
+
+        // The pool priced against constructing every view, alternating inside one loop so both sides see the same
+        // warm-up and the same machine state. Nothing is released here, so both sides construct every view: this is the
+        // pool's own overhead on a cold pool, not its benefit.
+        val noPool = DoubleArray(rounds)
+        val withPool = DoubleArray(rounds)
+        for (r in 0 until rounds) {
+            ViewPool.reuseDisabled = true
+            var t0 = System.nanoTime()
+            inflator.inflate(PlanDocument.decode(planBytes)!!.roots.first())
+            noPool[r] = (System.nanoTime() - t0) / 1000.0
+            ViewPool.reuseDisabled = false
+            t0 = System.nanoTime()
+            inflator.inflate(PlanDocument.decode(planBytes)!!.roots.first())
+            withPool[r] = (System.nanoTime() - t0) / 1000.0
+        }
+        // The pool's own bookkeeping, on its own: one acquire plus one release, per node.
+        val ops = 200
+        val t0 = System.nanoTime()
+        repeat(ops) {
+            val v = ViewPool.acquire(ctx, rootType)
+            ViewPool.release(rootType, v)
+        }
+        val perOp = (System.nanoTime() - t0) / 1000.0 / ops
+        println("REALSCREEN $label cold-pool overhead: off ${stats(noPool)} on ${stats(withPool)} acquire+release=%.2fus".format(perOp))
     }
 
     private fun collect(

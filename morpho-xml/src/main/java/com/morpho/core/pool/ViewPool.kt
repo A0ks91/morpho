@@ -179,6 +179,13 @@ public object ViewPool {
         return result
     }
 
+    /**
+     * Turns reuse off: acquire always constructs and release drops the view. Only a measurement switch, so the cost of
+     * the pool itself can be priced against constructing every view.
+     */
+    @com.morpho.annot.MorphoInternalApi
+    @JvmField public var reuseDisabled: Boolean = false
+
     public fun acquire(
         context: Context,
         type: String,
@@ -190,7 +197,7 @@ public object ViewPool {
         adapter: com.morpho.view.adapter.ViewAdapter<View>? = null,
     ): View {
         val owner = ownerOf(context)
-        if (isPersistent && id != null) {
+        if (!reuseDisabled && isPersistent && id != null) {
             synchronized(persistentLock) { persistentPool[id] }?.takeIf { ownerOf(it.context).let { o -> o === owner || o !is android.app.Activity } }?.let {
                 (it.parent as? ViewGroup)?.removeView(it)
                 metrics.hits.incrementAndGet()
@@ -202,10 +209,10 @@ public object ViewPool {
         // A construction-time overlay (see ViewAdapter.constructionOverlay) gets its own pool, so reuse never mixes values.
         val base = if (overlay != 0) "$type~o$overlay" else type
         var view: View? = null
-        if (baselineIndex in 0 until childCount) {
+        if (!reuseDisabled && baselineIndex in 0 until childCount) {
             view = typePool[com.morpho.view.adapter.PostChildrenAttrs.poolKey(base, baselineIndex)]?.pollFor(owner)
         }
-        if (view == null) view = typePool[base]?.pollFor(owner)
+        if (view == null && !reuseDisabled) view = typePool[base]?.pollFor(owner)
 
         if (view != null) {
             metrics.hits.incrementAndGet()
@@ -235,6 +242,7 @@ public object ViewPool {
         type: String,
         view: View,
     ) {
+        if (reuseDisabled) return
         if (synchronized(persistentLock) { persistentViews.contains(view) }) return
 
         // Detach first: a pooled view that still has a parent corrupts both
