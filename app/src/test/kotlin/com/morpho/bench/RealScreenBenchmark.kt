@@ -183,6 +183,14 @@ class RealScreenBenchmark {
         }
         val perOp = (System.nanoTime() - t0) / 1000.0 / ops
         println("REALSCREEN $label cold-pool overhead: off ${stats(noPool)} on ${stats(withPool)} acquire+release=%.2fus".format(perOp))
+
+        // What the blueprint itself costs per screen: the bytes one decode allocates, which is the memory the read path
+        // materialises for this document. A reader that keeps the plan's own bytes and builds no per-node objects has to
+        // beat this number, so it is measured here rather than assumed.
+        var before = allocated()
+        repeat(10) { PlanDocument.decode(planBytes) }
+        val decodeAlloc = (allocated() - before) / 10
+        println("REALSCREEN $label decode allocates ${decodeAlloc}B for $nodes nodes")
     }
 
     private fun collect(

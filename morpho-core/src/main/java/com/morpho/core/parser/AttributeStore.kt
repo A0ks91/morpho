@@ -134,10 +134,19 @@ public class AttributeStore private constructor(
         private var tags = ByteArray(keys.size)
         private var n = 0
 
+        /** Set once [build] has handed the arrays to a store, so a later [put] cannot write into that store. */
+        private var handedOver = false
+
         public fun put(
             key: Int,
             value: Any?,
         ): Builder {
+            if (handedOver) {
+                keys = keys.copyOf(n)
+                values = values.copyOf(n)
+                tags = tags.copyOf(n)
+                handedOver = false
+            }
             if (n == keys.size) {
                 keys = keys.copyOf(n * 2)
                 values = values.copyOf(n * 2)
@@ -183,6 +192,12 @@ public class AttributeStore private constructor(
                 tags[written] = tags[last]
                 written++
                 r = last + 1
+            }
+            // A builder sized exactly to what was put hands its arrays straight over: a copy per node is pure waste on
+            // the read path, which builds one store per node.
+            if (written == keys.size) {
+                handedOver = true
+                return AttributeStore(keys, values, tags)
             }
             return AttributeStore(keys.copyOf(written), values.copyOf(written), tags.copyOf(written))
         }
