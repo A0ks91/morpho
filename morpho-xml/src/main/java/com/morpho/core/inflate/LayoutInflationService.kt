@@ -164,6 +164,13 @@ public class LayoutInflationService(
         patchKey: String?,
     ): com.morpho.core.parser.CompiledLayout {
         val bytes = inputStream.use { it.readBytes() }
+        // A version 6 document already carries the compiled plan: no tree, no compiler, and nothing to cache on the
+        // way in. The plan names the catalogs it was written against, so a document from another build is refused
+        // by PlanDocument rather than read with ids that mean something else.
+        if (com.morpho.core.parser.PlanDocument.isPlan(bytes)) {
+            val content = com.morpho.core.parser.PlanDocument.decode(bytes)!!
+            return com.morpho.core.parser.CompiledLayout(content.roots.first(), content.variables, content.bindings)
+        }
         // The same text seen before is decoded from MRPH binary instead of parsed again. The cached
         // entry is the tree before includes are expanded, so an include is still resolved per load.
         // View patches apply after expansion, keyed by the layout's cache key or its own document
