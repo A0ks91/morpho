@@ -30,6 +30,28 @@ public class PackedAttributeArray private constructor(
      *  Float.fromBits (alpha, elevation) must use this, not [intValueAt]. */
     public fun rawValueAt(i: Int): Int = pairs[i].toInt()
 
+    /**
+     * [raw] (one packed pair) as the Float its tag says it is. The row table takes a pair and a key rather than a
+     * packed array and an index, so this is how a row that wants a float decodes the pair it was handed.
+     */
+    public fun floatOf(raw: Long): Float {
+        val bits = raw.toInt()
+        return when (((raw ushr 32).toInt()) and 0x3) {
+            TAG_FLOAT -> Float.fromBits(bits)
+            TAG_BOOL -> if (bits != 0) 1f else 0f
+            else -> bits.toFloat()
+        }
+    }
+
+    /** [raw] (one packed pair) as the Int its tag says it is: float bits are converted, booleans are 1/0. */
+    public fun intOf(raw: Long): Int {
+        val bits = raw.toInt()
+        return when (((raw ushr 32).toInt()) and 0x3) {
+            TAG_FLOAT -> Float.fromBits(bits).toInt()
+            else -> bits
+        }
+    }
+
     /** Value at index [i] as Int: float bits are converted, booleans are 1/0. */
     public fun intValueAt(i: Int): Int {
         val raw = pairs[i].toInt()
