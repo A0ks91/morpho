@@ -139,47 +139,12 @@ public object PlanCodec {
         val persistence = PersistenceMode.entries[r.varint()]
         val bits = r.varint()
 
-        // One list in the file, split back into the blueprint's stores on the way in: typed for the four value
-        // types a view applies directly, sparse for everything else. Packed stays empty, since it only ever held a
-        // copy of what the typed store already has.
+        // One list in the file and one store in the node: no split into typed, packed and sparse on the way in,
+        // and no reader left to guess which of the three holds a key.
         val attrCount = r.varint()
-        var sparse: SparseArray<Any?>? = null
-        val ints = ArrayList<IntArray>(attrCount)
-        val floats = ArrayList<IntArray>(attrCount)
-        val bools = ArrayList<IntArray>(attrCount)
-        val strings = ArrayList<Array<Any>>(attrCount)
-        repeat(attrCount) {
-            val key = r.varint()
-            when (val v = value(r)) {
-                is Int -> ints.add(intArrayOf(key, v))
-                is Float -> floats.add(intArrayOf(key, v.toRawBits()))
-                is Boolean -> bools.add(intArrayOf(key, if (v) 1 else 0))
-                is String -> strings.add(arrayOf<Any>(key, v))
-                else -> {
-                    val store = sparse ?: SparseArray<Any?>().also { sparse = it }
-                    store.put(key, v)
-                }
-            }
-        }
-        val typed =
-            if (ints.isEmpty() && floats.isEmpty() && bools.isEmpty() && strings.isEmpty()) {
-                null
-            } else {
-                ints.sortBy { it[0] }
-                floats.sortBy { it[0] }
-                bools.sortBy { it[0] }
-                strings.sortBy { it[0] as Int }
-                TypedAttributeArray(
-                    IntArray(ints.size) { ints[it][0] },
-                    IntArray(ints.size) { ints[it][1] },
-                    IntArray(floats.size) { floats[it][0] },
-                    FloatArray(floats.size) { java.lang.Float.intBitsToFloat(floats[it][1]) },
-                    IntArray(strings.size) { strings[it][0] as Int },
-                    Array<String?>(strings.size) { strings[it][1] as String },
-                    IntArray(bools.size) { bools[it][0] },
-                    BooleanArray(bools.size) { bools[it][1] != 0 },
-                )
-            }
+        val attrs = AttributeStore.builder(attrCount)
+        repeat(attrCount) { attrs.put(r.varint(), value(r)) }
+        val store = attrs.build()
 
         val rare = if (bits and F_RARE != 0) r.ints() else null
 
@@ -221,9 +186,10 @@ public object PlanCodec {
                 type = type,
                 id = id,
                 persistence = persistence,
-                attrs = sparse ?: SparseArray(),
-                typedAttrs = typed,
+                attrs = SparseArray(),
+                typedAttrs = null,
                 packedAttrs = null,
+                store = store,
                 interactKeys = interactKeys,
                 interactActions = actions,
                 accessKeys = accessKeys,

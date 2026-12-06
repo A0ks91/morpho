@@ -82,6 +82,25 @@ public class AttributeStore private constructor(
         return keys.size
     }
 
+    /**
+     * Content equality, so two nodes decoded from the same bytes compare equal and a diff of two blueprints does
+     * not report a change that is only a different store instance.
+     */
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is AttributeStore || other.size != size) return false
+        for (i in 0 until size) {
+            if (keys[i] != other.keys[i] || tags[i] != other.tags[i] || values[i] != other.values[i]) return false
+        }
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var h = 1
+        for (i in 0 until size) h = 31 * (31 * h + keys[i]) + (values[i]?.hashCode() ?: 0)
+        return h
+    }
+
     public fun copy(): AttributeStore = AttributeStore(keys.copyOf(), values.copyOf(), tags.copyOf())
 
     public class Builder internal constructor(

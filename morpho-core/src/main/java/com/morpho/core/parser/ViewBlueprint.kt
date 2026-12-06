@@ -24,6 +24,12 @@ public data class ViewBlueprint(
     val children: List<ViewBlueprint> = emptyList(),
     val flags: Int = 0,
     val preloadTargets: IntArray? = null,
+    /**
+     * Every attribute in one store. A node read from a plan carries its attributes here and nowhere else; a node
+     * the compiler built still uses the three stores below, which are the shape its writers produce. The getters
+     * ask the store first, so a reader of either route sees the same values.
+     */
+    val store: AttributeStore = AttributeStore.EMPTY,
 ) {
     public fun deepCopy(): ViewBlueprint {
         val newAttrs = attrs.clone()
@@ -36,6 +42,7 @@ public data class ViewBlueprint(
         // The copy holds the same attributes, so what was worked out for them still applies.
         copy.rareKeys = rareKeys
         copy.rareVersion = rareVersion
+        copy.handlerPlan = handlerPlan
         return copy
     }
 
@@ -81,7 +88,8 @@ public data class ViewBlueprint(
 
     /** Upper bound on [collectKeys] output: every store counted once. */
     public fun keyCapacity(): Int =
-        (packedAttrs?.size ?: 0) + (typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + attrs.size
+        store.size +
+            (packedAttrs?.size ?: 0) + (typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + attrs.size
 
     /**
      * Writes every distinct attribute key into [out] from [offset], unsorted, and returns how many.
@@ -93,6 +101,10 @@ public data class ViewBlueprint(
         out: IntArray,
         offset: Int,
     ): Int {
+        if (store.size > 0) {
+            // A node read from a plan holds everything in the one store; there is nothing else to union with.
+            return store.collectKeys(out, offset)
+        }
         val packed = packedAttrs
         val typed = typedAttrs
         var n = offset
@@ -136,6 +148,7 @@ public data class ViewBlueprint(
      * place that answers this, so a writer of any format cannot read a value as the wrong type.
      */
     public fun attrValue(keyId: Int): Any? {
+        if (store.size > 0) return store.get(keyId)
         val typed = typedAttrs
         if (typed != null) {
             val i = typed.intKeys.binarySearch(keyId)
@@ -151,6 +164,7 @@ public data class ViewBlueprint(
     }
 
     public fun getAttr(keyId: Int): Any? {
+        if (store.size > 0) return store.get(keyId)
         val value = attrs.get(keyId, MISSING_SENTINEL)
         return if (value === MISSING_SENTINEL) null else value
     }
@@ -159,6 +173,7 @@ public data class ViewBlueprint(
         keyId: Int,
         default: Int = 0,
     ): Int {
+        if (store.size > 0) return store.getInt(keyId, default)
         packedAttrs?.let { return it.getInt(keyId, default) }
         typedAttrs?.let { return it.getInt(keyId, default) }
         val v = getAttr(keyId)
@@ -172,6 +187,7 @@ public data class ViewBlueprint(
         keyId: Int,
         default: Float = 0f,
     ): Float {
+        if (store.size > 0) return store.getFloat(keyId, default)
         packedAttrs?.let { return it.getFloat(keyId, default) }
         typedAttrs?.let { return it.getFloat(keyId, default) }
         val v = getAttr(keyId)
@@ -185,6 +201,7 @@ public data class ViewBlueprint(
         keyId: Int,
         default: Boolean = false,
     ): Boolean {
+        if (store.size > 0) return store.getBoolean(keyId, default)
         packedAttrs?.let { return it.getBoolean(keyId, default) }
         typedAttrs?.let { return it.getBoolean(keyId, default) }
         val v = getAttr(keyId)
@@ -197,6 +214,7 @@ public data class ViewBlueprint(
 
     /** Typed store first (where string attributes live), then the sparse store. */
     public fun getStringAttr(keyId: Int): String? {
+        if (store.size > 0) return store.getString(keyId)
         typedAttrs?.getString(keyId)?.let { return it }
         val v = getAttr(keyId)
         return v?.toString()
@@ -218,6 +236,7 @@ public data class ViewBlueprint(
 
     /** True when any store (packed, typed or sparse) holds [keyId]. */
     public fun hasAttr(keyId: Int): Boolean {
+        if (store.size > 0) return store.hasKey(keyId)
         if (packedAttrs?.hasKey(keyId) == true) return true
         if (typedAttrs?.hasKey(keyId) == true) return true
         return attrs.indexOfKey(keyId) >= 0
