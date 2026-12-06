@@ -102,6 +102,11 @@ class PlanRouteBenchmark {
         println("PLANROUTE read new plan decode    ${stats(newParse)}")
         println("PLANROUTE read bare plan (no vars, no bindings) ${stats(bareRead)}")
         println("PLANROUTE nodes=$nodes treeDoc=${treeBytes.size}B planDoc=${planBytes.size}B planOnly=${barePlan.size}B")
+
+        var beforeAlloc = allocated()
+        repeat(5) { PlanDocument.decode(planBytes) }
+        val decodeAlloc = (allocated() - beforeAlloc) / 5
+        println("PLANROUTE decode allocates ${decodeAlloc}B for $nodes nodes, ${decodeAlloc / nodes}B per node")
         println("PLANROUTE old tree+compile+inflate ${stats(oldTimes)} ${allocStats(oldBytes)}")
         println("PLANROUTE new plan+inflate         ${stats(newTimes)} ${allocStats(newBytes)}")
     }
