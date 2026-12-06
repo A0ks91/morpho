@@ -127,6 +127,8 @@ import com.morpho.view.adapter.ViewAdapter
     }
 
     private fun inflateInternal(blueprint: ViewBlueprint): View {
+        val prof = InflateProfile.enabled
+        var mark = if (prof) System.nanoTime() else 0L
         val blueprintId = blueprint.id
         blueprintId?.let { checkUniqueViewId(it) }
         val resolvedContext = resolveThemeContext(blueprint)
@@ -145,6 +147,12 @@ import com.morpho.view.adapter.ViewAdapter
                 adapter?.constructionOverlay(blueprint) ?: 0,
                 adapter,
             )
+        if (prof) {
+            val now = System.nanoTime()
+            InflateProfile.add(blueprint.type, InflateProfile.ACQUIRE, now - mark)
+            InflateProfile.countNode(blueprint.type)
+            mark = now
+        }
 
         // Pooled-view fast path: keyed by MorphoTags, never the default tag
         // slot (review round 1 #10). Requires a non-null id: with a null id the
@@ -183,12 +191,32 @@ import com.morpho.view.adapter.ViewAdapter
 
         // Simplified - both branches did the same thing
         adapter.applyAttributes(view, blueprint)
+        if (prof) {
+            val now = System.nanoTime()
+            InflateProfile.add(blueprint.type, InflateProfile.APPLY, now - mark)
+            mark = now
+        }
 
         applyStateFlags(view, blueprint)
+        if (prof) {
+            val now = System.nanoTime()
+            InflateProfile.add(blueprint.type, InflateProfile.STATE, now - mark)
+            mark = now
+        }
 
         bindInteractions(view, blueprint)
+        if (prof) {
+            val now = System.nanoTime()
+            InflateProfile.add(blueprint.type, InflateProfile.INTERACT, now - mark)
+            mark = now
+        }
         AccessibilityInjector.inject(view, blueprint)
         RenderNodeFastPath.applyIfMarked(view, blueprint)
+        if (prof) {
+            val now = System.nanoTime()
+            InflateProfile.add(blueprint.type, InflateProfile.A11Y, now - mark)
+            mark = now
+        }
 
         if (view is ViewGroup) {
             // Children already present on a fresh view are its own internals
@@ -212,6 +240,7 @@ import com.morpho.view.adapter.ViewAdapter
                 .apply(view, blueprint)
         }
 
+        if (prof) InflateProfile.add(blueprint.type, InflateProfile.CHILDREN, System.nanoTime() - mark)
         MorphoTags.setAppliedBlueprint(view, blueprint)
         return view
     }

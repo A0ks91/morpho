@@ -127,6 +127,11 @@ class RealScreenBenchmark {
         println("REALSCREEN $label nodes=$nodes source=${sourceBytes}B tree=${treeBytes.size}B plan=${planBytes.size}B")
         println("REALSCREEN $label read old ${stats(oldRead)} new ${stats(newRead)}")
         println("REALSCREEN $label open old ${stats(oldTimes)} ${alloc(oldBytes)} new ${stats(newTimes)} ${alloc(newBytes)}")
+        com.morpho.core.inflate.InflateProfile.reset()
+        com.morpho.core.inflate.InflateProfile.enabled = true
+        repeat(3) { newRoute() }
+        com.morpho.core.inflate.InflateProfile.enabled = false
+        print(com.morpho.core.inflate.InflateProfile.report(limit = 8).prependIndent("REALSCREEN $label stage "))
     }
 
     private fun collect(
