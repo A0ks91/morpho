@@ -1,0 +1,149 @@
+package com.morpho.bench
+
+import com.morpho.core.inflate.ViewInflator
+import com.morpho.core.parser.BlueprintCompiler
+import com.morpho.core.parser.LayoutNode
+import com.morpho.core.parser.MorphoBinary
+import com.morpho.core.parser.MorphoCatalog
+import com.morpho.core.parser.PlanDocument
+import com.morpho.core.view.BuiltinAdapters
+import com.morpho.core.view.ViewFactoryRegistry
+import org.junit.After
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import java.io.File
+
+/**
+ * The same numbers as [PlanRouteBenchmark], but on a real Android layout from the sample's debug resources instead of
+ * a synthetic tree: file size in both formats, read time, full open, and allocation from the JVM's per-thread counter.
+ *
+ * Opt-in: MORPHO_REALSCREEN=1.
+ */
+@RunWith(RobolectricTestRunner::class)
+class RealScreenBenchmark {
+    private val rounds = 15
+
+    @After
+    fun tearDown() {
+        MorphoCatalog.clear()
+        ViewFactoryRegistry.clear()
+    }
+
+    @Test
+    fun run() {
+        assumeTrue(System.getenv("MORPHO_REALSCREEN") == "1")
+        val ctx = RuntimeEnvironment.getApplication()
+        ViewFactoryRegistry.clear()
+        BuiltinAdapters.registerAll(ctx)
+        val file =
+            listOf(
+                File("src/debug/res/layout/morpho_test_nav_header.xml"),
+                File("app/src/debug/res/layout/morpho_test_nav_header.xml"),
+            ).firstOrNull { it.exists() } ?: error("the sample debug layout is not where the bench expects it")
+        val xml = file.readBytes()
+        val tree = com.morpho.tooling.AndroidXmlImporter.import(xml.inputStream()).root
+
+        val names = LinkedHashSet<String>()
+        val types = LinkedHashSet<String>()
+        collect(tree, names, types)
+        MorphoCatalog.installAttributes(0x7EA1, IntArray(names.size) { 4096 + it }, names.toTypedArray())
+        MorphoCatalog.installViewTypes(0x7EA1, IntArray(types.size) { 1 + it }, types.toTypedArray())
+
+        val compiler = BlueprintCompiler()
+        val compiled = compiler.compileWithBindings(tree, emptyMap())
+        val treeBytes = MorphoBinary.encode(tree)
+        val planBytes = PlanDocument.encode(compiled.blueprint)
+        val nodes = count(tree)
+        val inflator = ViewInflator(ctx)
+
+        fun oldRoute() {
+            val node = MorphoBinary.decodeWithData(treeBytes).first
+            inflator.inflate(compiler.compileWithBindings(node, emptyMap()).blueprint)
+        }
+
+        fun newRoute() {
+            inflator.inflate(PlanDocument.decode(planBytes)!!.roots.first())
+        }
+
+        repeat(3) {
+            oldRoute()
+            newRoute()
+        }
+        val oldTimes = DoubleArray(rounds)
+        val newTimes = DoubleArray(rounds)
+        val oldBytes = LongArray(rounds)
+        val newBytes = LongArray(rounds)
+        for (r in 0 until rounds) {
+            var before = allocated()
+            var t0 = System.nanoTime()
+            oldRoute()
+            oldTimes[r] = (System.nanoTime() - t0) / 1000.0
+            oldBytes[r] = allocated() - before
+            before = allocated()
+            t0 = System.nanoTime()
+            newRoute()
+            newTimes[r] = (System.nanoTime() - t0) / 1000.0
+            newBytes[r] = allocated() - before
+        }
+
+        val oldRead = DoubleArray(rounds)
+        val newRead = DoubleArray(rounds)
+        for (r in 0 until rounds) {
+            var t0 = System.nanoTime()
+            compiler.compileWithBindings(MorphoBinary.decodeWithData(treeBytes).first, emptyMap())
+            oldRead[r] = (System.nanoTime() - t0) / 1000.0
+            t0 = System.nanoTime()
+            PlanDocument.decode(planBytes)
+            newRead[r] = (System.nanoTime() - t0) / 1000.0
+        }
+
+        println("REALSCREEN file=${file.name} nodes=$nodes xml=${xml.size}B tree=${treeBytes.size}B plan=${planBytes.size}B")
+        println("REALSCREEN read old tree+compile ${stats(oldRead)}")
+        println("REALSCREEN read new plan         ${stats(newRead)}")
+        println("REALSCREEN open old ${stats(oldTimes)} ${alloc(oldBytes)}")
+        println("REALSCREEN open new ${stats(newTimes)} ${alloc(newBytes)}")
+    }
+
+    private fun collect(
+        node: LayoutNode,
+        names: MutableSet<String>,
+        types: MutableSet<String>,
+    ) {
+        types += node.type
+        node.attributes?.keys?.let { names += it }
+        node.layoutParams?.keys?.let { names += it }
+        node.children?.forEach { collect(it, names, types) }
+    }
+
+    private fun count(n: LayoutNode): Int = 1 + (n.children?.sumOf { count(it) } ?: 0)
+
+    private fun stats(values: DoubleArray): String {
+        val sorted = values.sorted()
+        return "median=%.1fus".format(sorted[sorted.size / 2])
+    }
+
+    private fun alloc(bytes: LongArray): String {
+        if (bytes[0] < 0) return "alloc=unavailable"
+        val sorted = bytes.sorted()
+        return "alloc median=${sorted[sorted.size / 2]}B"
+    }
+
+    private fun allocated(): Long {
+        val bean = allocBean ?: return -1
+        return bean.getThreadAllocatedBytes(Thread.currentThread().id)
+    }
+
+    private val allocBean: com.sun.management.ThreadMXBean? by lazy {
+        val bean = java.lang.management.ManagementFactory.getThreadMXBean()
+        val sun = bean as? com.sun.management.ThreadMXBean
+        if (sun != null && sun.isThreadAllocatedMemorySupported) {
+            if (!sun.isThreadAllocatedMemoryEnabled) sun.isThreadAllocatedMemoryEnabled = true
+            sun
+        } else {
+            null
+        }
+    }
+}
