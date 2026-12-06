@@ -7,6 +7,7 @@ import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MorphoCatalog
 import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.parser.PlanDocument
+import com.morpho.core.pool.ViewPool
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.core.view.ViewFactoryRegistry
 import org.junit.After
@@ -132,6 +133,31 @@ class RealScreenBenchmark {
         repeat(3) { newRoute() }
         com.morpho.core.inflate.InflateProfile.enabled = false
         print(com.morpho.core.inflate.InflateProfile.report(limit = 8).prependIndent("REALSCREEN $label stage "))
+
+        // A screen opened twice, the way an app opens, leaves and comes back: the first view is handed back to the pool,
+        // so the second open can reuse it. This is the only measurement that says whether reuse is happening at all.
+        val rootType = compiled.blueprint.type
+        val pooled = DoubleArray(rounds)
+        repeat(2) {
+            val warm = inflator.inflate(PlanDocument.decode(planBytes)!!.roots.first())
+            ViewPool.release(rootType, warm)
+            inflator.inflate(PlanDocument.decode(planBytes)!!.roots.first())
+        }
+        for (r in 0 until rounds) {
+            val first = inflator.inflate(PlanDocument.decode(planBytes)!!.roots.first())
+            ViewPool.release(rootType, first)
+            com.morpho.core.inflate.InflateProfile.reset()
+            com.morpho.core.inflate.InflateProfile.enabled = true
+            val t0 = System.nanoTime()
+            val second = inflator.inflate(PlanDocument.decode(planBytes)!!.roots.first())
+            pooled[r] = (System.nanoTime() - t0) / 1000.0
+            com.morpho.core.inflate.InflateProfile.enabled = false
+            if (r == rounds - 1) {
+                print(com.morpho.core.inflate.InflateProfile.report(limit = 4).prependIndent("REALSCREEN $label pooled-stage "))
+            }
+            ViewPool.release(rootType, second)
+        }
+        println("REALSCREEN $label open with the pool warm ${stats(pooled)} against fresh ${stats(newTimes)}")
     }
 
     private fun collect(

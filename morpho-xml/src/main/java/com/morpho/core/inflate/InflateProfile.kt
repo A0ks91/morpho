@@ -22,10 +22,17 @@ public object InflateProfile {
 
     private val nanos = HashMap<String, LongArray>()
     private val nodes = HashMap<String, Int>()
+    private val reused = HashMap<String, Int>()
+
+    /** Nodes that came back from the pool already showing this exact node, so their subtree was skipped. */
+    public fun countReused(type: String) {
+        reused[type] = (reused[type] ?: 0) + 1
+    }
 
     public fun reset() {
         nanos.clear()
         nodes.clear()
+        reused.clear()
     }
 
     public fun add(
@@ -51,6 +58,7 @@ public object InflateProfile {
         val out = StringBuilder()
         for ((type, row, total) in rows) {
             out.append(type).append(" nodes=").append(nodes[type] ?: 0)
+            out.append(" reused=").append(reused[type] ?: 0)
             out.append(" total=").append(total / 1000).append("us")
             for (s in 0 until STAGES) {
                 if (row[s] == 0L) continue

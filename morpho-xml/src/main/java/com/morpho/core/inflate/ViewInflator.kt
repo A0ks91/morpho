@@ -166,6 +166,7 @@ import com.morpho.view.adapter.ViewAdapter
             MorphoTags.getAppliedBlueprint(view) === blueprint &&
             ((view as? ViewGroup)?.childCount ?: 0) > 0
         ) {
+            if (prof) InflateProfile.countReused(blueprint.type)
             adapter?.applyAttributes(view, blueprint)
             applyStateFlags(view, blueprint)
             bindInteractions(view, blueprint)
