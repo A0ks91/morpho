@@ -359,7 +359,7 @@ public class MorphoEngine(
 
     private fun resolveBindingTarget(
         root: View,
-        rootBlueprint: ViewBlueprint,
+        rootBlueprint: com.morpho.core.parser.ViewFrame,
         key: String,
     ): View? {
         if (key == "root") return root
