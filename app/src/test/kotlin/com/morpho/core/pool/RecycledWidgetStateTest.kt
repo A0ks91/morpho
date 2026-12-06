@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.RatingBar
+import android.widget.TextView
 import com.morpho.core.inflate.ViewInflator
 import com.morpho.core.parser.ActionBinding
 import com.morpho.core.parser.BlueprintCompiler
@@ -44,6 +45,21 @@ class RecycledWidgetStateTest {
         val second = ViewInflator(ctx).inflate(BlueprintCompiler().compile(LayoutNode(type = "TextView", id = "w", attributes = emptyMap())))
         assertSame(first, second)
         assertFalse("a node with no interactions must still clear the recycled view's", second.hasOnClickListeners())
+    }
+
+    @Test fun theGateBindsAViewThatStillCarriesInteractionData() {
+        // The gate exists to skip the common node, not to skip the clear: a view holding events from a previous
+        // life must be bound even when the node arriving declares none, because bind is what removes them.
+        val inflator = ViewInflator(ctx)
+        val plain = BlueprintCompiler().compile(LayoutNode(type = "TextView", id = "w"))
+        val withEvents = BlueprintCompiler().compile(LayoutNode(type = "TextView", id = "w", interaction = mapOf("onClick" to ActionBinding("navigate"))))
+        val clean = TextView(ctx)
+        val carrying = TextView(ctx)
+        com.morpho.core.inflate.MorphoTags.setInteractionData(carrying, com.morpho.core.interaction.InteractionTag.EMPTY)
+
+        assertTrue("a node with events must bind", inflator.shouldBindInteractions(clean, withEvents))
+        assertTrue("a view carrying data must bind even when the node declares none", inflator.shouldBindInteractions(carrying, plain))
+        assertFalse("a node with nothing and a clean view is the case the gate exists for", inflator.shouldBindInteractions(clean, plain))
     }
 
     @Test fun progressBarGoesBackToItsDefaults() {

@@ -28,11 +28,17 @@ import com.morpho.view.adapter.ViewAdapter
      * declares nothing *and* the view carries nothing: the common case, where it would have looked up a tag to
      * find nothing and cleared nothing.
      */
+    @com.morpho.annot.MorphoInternalApi
+    public fun shouldBindInteractions(
+        view: View,
+        blueprint: ViewBlueprint,
+    ): Boolean = blueprint.interactKeys.isNotEmpty() || MorphoTags.getInteractionData(view) != null
+
     private fun bindInteractions(
         view: View,
         blueprint: ViewBlueprint,
     ) {
-        if (blueprint.interactKeys.isEmpty() && MorphoTags.getInteractionData(view) == null) return
+        if (!shouldBindInteractions(view, blueprint)) return
         interactionController.bind(view, blueprint)
     }
 
