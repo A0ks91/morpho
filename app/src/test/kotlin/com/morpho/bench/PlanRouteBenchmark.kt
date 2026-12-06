@@ -7,6 +7,7 @@ import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MorphoCatalog
 import com.morpho.core.parser.PlanDocument
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.pool.ViewPool
 import com.morpho.core.parser.ViewFrame
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.core.view.ViewFactoryRegistry
@@ -211,6 +212,33 @@ class PlanRouteBenchmark {
         println("PLANROUTE phases plan-node build  ${stats(nodeBuild)} = %.1f%%".format(100.0 * nb / (nd + nb)))
         println("PLANROUTE phases old decode+compile ${stats(oldDecode)} = %.1f%% of %.1fus".format(100.0 * od / (od + ob), od + ob))
         println("PLANROUTE phases old build         ${stats(oldBuild)} = %.1f%%".format(100.0 * ob / (od + ob)))
+
+        // The profile says construction dominates, and the pool is the only thing that can remove construction: a
+        // screen opened twice hands its views back and the second open reuses them. Measured on the plan-node route,
+        // release included in the timed section, so this is the cost an app pays on the second visit.
+        val pooledOpen = DoubleArray(rounds)
+        for (r in 0 until rounds) {
+            val node = PlanDocument.decodeNodes(planBytes)!!.first()
+            ViewPool.release(node.type, inflator.inflate(node))
+            val t0 = System.nanoTime()
+            inflator.inflate(PlanDocument.decodeNodes(planBytes)!!.first())
+            pooledOpen[r] = (System.nanoTime() - t0) / 1000.0
+        }
+        val po = median(pooledOpen)
+        val fresh = median(nodeTimes)
+        println(
+            "PLANROUTE pooled open ${stats(pooledOpen)} against fresh ${stats(nodeTimes)} = %.1f%% of fresh".format(
+                100.0 * po / fresh,
+            ),
+        )
+
+        // Where inside build-views the time goes, per view type and per stage: item 20's counter, run on the plan-node
+        // route so it describes the path an app actually takes.
+        com.morpho.core.inflate.InflateProfile.reset()
+        com.morpho.core.inflate.InflateProfile.enabled = true
+        repeat(5) { nodeRoute() }
+        com.morpho.core.inflate.InflateProfile.enabled = false
+        print(com.morpho.core.inflate.InflateProfile.report(limit = 12).prependIndent("PLANROUTE profile "))
 
         // The other half of what people mean by Android speed: finding a view by id, once per node.
         val ids = ArrayList<Int>()
