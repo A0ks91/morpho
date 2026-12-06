@@ -12,6 +12,7 @@ import com.morpho.core.lifecycle.PersistenceMode
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.LayoutParamsBlueprint
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.pool.ViewPool
 import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewFactoryRegistry
@@ -31,15 +32,15 @@ import com.morpho.view.adapter.ViewAdapter
     @com.morpho.annot.MorphoInternalApi
     public fun shouldBindInteractions(
         view: View,
-        blueprint: ViewBlueprint,
-    ): Boolean = blueprint.interactKeys.isNotEmpty() || MorphoTags.getInteractionData(view) != null
+        frame: ViewFrame,
+    ): Boolean = frame.interactKeys.isNotEmpty() || MorphoTags.getInteractionData(view) != null
 
     private fun bindInteractions(
         view: View,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        if (!shouldBindInteractions(view, blueprint)) return
-        interactionController.bind(view, blueprint)
+        if (!shouldBindInteractions(view, frame)) return
+        interactionController.bind(view, frame)
     }
 
     /** View ids in the tree being inflated, so two different ids sharing one View id fail loudly. */
@@ -51,11 +52,15 @@ import com.morpho.view.adapter.ViewAdapter
     /** Style id -> themed context. A ContextThemeWrapper is immutable for a given style, so one serves every node that names it. */
     private val themeContexts = HashMap<String, Context>()
 
-    public fun inflate(blueprint: ViewBlueprint): View {
+    /**
+     * Inflates one node. A [ViewFrame] is all it takes: a compiled blueprint and a node read straight from a plan
+     * document both go through here, and nothing in this path needs the blueprint's own fields.
+     */
+    public fun inflate(frame: ViewFrame): View {
         seenIds = ViewIdSet()
         val view =
             try {
-                inflateInternal(blueprint)
+                inflateInternal(frame)
             } finally {
                 seenIds = null
             }
@@ -111,7 +116,7 @@ import com.morpho.view.adapter.ViewAdapter
         /** Visibility, focusable and clickable from the blueprint flags; shared by inflate and patch. */
         @com.morpho.annot.MorphoInternalApi public fun applyStateFlags(
             view: View,
-            blueprint: ViewBlueprint,
+            blueprint: ViewFrame,
         ) {
             val vis =
                 when ((blueprint.flags shr 2) and 0x3) {
@@ -126,7 +131,7 @@ import com.morpho.view.adapter.ViewAdapter
         }
     }
 
-    private fun inflateInternal(blueprint: ViewBlueprint): View {
+    private fun inflateInternal(blueprint: ViewFrame): View {
         val prof = InflateProfile.enabled
         var mark = if (prof) System.nanoTime() else 0L
         val blueprintId = blueprint.id
@@ -163,7 +168,7 @@ import com.morpho.view.adapter.ViewAdapter
         // kept by id can come back with different content, and its old children would stay on screen.
         if (blueprintId != null &&
             view.id == stableViewId(blueprintId) &&
-            MorphoTags.getAppliedBlueprint(view) === blueprint &&
+            MorphoTags.getAppliedFrame(view) === blueprint &&
             ((view as? ViewGroup)?.childCount ?: 0) > 0
         ) {
             if (prof) InflateProfile.countReused(blueprint.type)
@@ -176,7 +181,7 @@ import com.morpho.view.adapter.ViewAdapter
                 com.morpho.view.adapter.PostChildrenAttrs
                     .apply(it, blueprint)
             }
-            MorphoTags.setAppliedBlueprint(view, blueprint)
+            MorphoTags.setAppliedFrame(view, blueprint)
             return view
         }
 
@@ -242,7 +247,7 @@ import com.morpho.view.adapter.ViewAdapter
         }
 
         if (prof) InflateProfile.add(blueprint.type, InflateProfile.CHILDREN, System.nanoTime() - mark)
-        MorphoTags.setAppliedBlueprint(view, blueprint)
+        MorphoTags.setAppliedFrame(view, blueprint)
         return view
     }
 
@@ -260,14 +265,11 @@ import com.morpho.view.adapter.ViewAdapter
         }
     }
 
-    private fun resolveThemeContext(blueprint: ViewBlueprint): Context {
-        val attrs = blueprint.attrs
-        // Runs for every view: bail out before any lookup when there are no attributes, and use one
-        // binary search on the sorted key array instead of a name lookup per attribute.
-        if (attrs.isEmpty()) return context
-        val idx = attrs.indexOfKey(themeAttrId())
-        if (idx < 0) return context
-        val themeRef = attrs.valueAt(idx)?.toString() ?: return context
+    private fun resolveThemeContext(blueprint: ViewFrame): Context {
+        // Runs for every view: bail out before any lookup when the node holds nothing. A frame reports its key
+        // capacity without allocating, which is what the old attrs.isEmpty() check did for a blueprint.
+        if (blueprint.keyCapacity() == 0) return context
+        val themeRef = blueprint.getAttr(themeAttrId())?.toString() ?: return context
         // Resolve @style/Name through the context's own resources
         // (review round 1: MorphoResources was KSP-generated, now gone).
         themeContexts[themeRef]?.let { return it }

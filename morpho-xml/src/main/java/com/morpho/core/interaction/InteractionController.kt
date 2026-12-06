@@ -13,12 +13,12 @@ import com.morpho.core.dispatch.EventDispatcher
 import com.morpho.core.events.MorphoEvent
 import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ActionBinding
-import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import com.morpho.core.view.ViewHooks
 
 /**
- * Binds every declarative event (Attr.ON_*) of a blueprint to the matching Android listener.
+ * Binds every declarative event (Attr.ON_*) of a frame to the matching Android listener.
  * Listeners read their [ActionBinding] from the view's [InteractionTag] at event time, so
  * re-binding a recycled or patched view only swaps data. Whatever has to be removed later
  * (additive listeners) is remembered in [Installed] so [scrub] can undo it.
@@ -26,19 +26,19 @@ import com.morpho.core.view.ViewHooks
 @com.morpho.annot.MorphoInternalApi public class InteractionController {
     public fun bind(
         view: View,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        val keys = blueprint.interactKeys
+        val keys = frame.interactKeys
         if (keys.isEmpty()) {
             clearEvents(view)
             return
         }
-        // Fresh blueprint: start from its events only (a patched view drops events it no longer has).
+        // Fresh frame: start from its events only (a patched view drops events it no longer has).
         var tag: InteractionTag? = null
         for (i in keys.indices) {
             val id = keys[i]
             if (id !in EVENT_IDS) continue
-            tag = (tag ?: InteractionTag.EMPTY).with(id, blueprint.interactActions[i])
+            tag = (tag ?: InteractionTag.EMPTY).with(id, frame.interactActions[i])
         }
         if (tag == null) {
             clearEvents(view)
@@ -74,7 +74,7 @@ import com.morpho.core.view.ViewHooks
     }
 
     /**
-     * A blueprint with no (valid) events removes what a previous blueprint
+     * A frame with no (valid) events removes what a previous frame
      * installed: without this a patched or recycled view kept firing stale
      * actions (full review F5).
      */

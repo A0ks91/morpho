@@ -1,7 +1,7 @@
 package com.morpho.core.inflate
 
 import android.view.View
-import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /**
@@ -23,13 +23,13 @@ import com.morpho.core.render.Attr
 
     public fun isSupported(): Boolean = enabled
 
-    /** Applies the hardware layer when [blueprint] is marked with cacheLayer. */
+    /** Applies the hardware layer when [frame] is marked with cacheLayer. */
     public fun applyIfMarked(
         view: View,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         if (!isSupported()) return
-        if (blueprint.getBooleanAttr(Attr.CACHE_LAYER, false)) {
+        if (frame.getBooleanAttr(Attr.CACHE_LAYER, false)) {
             view.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         }
     }

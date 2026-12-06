@@ -3,7 +3,7 @@ package com.morpho.view.adapter
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /**
@@ -42,14 +42,14 @@ import com.morpho.core.render.Attr
 
     public fun apply(
         view: ViewGroup,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         if (!bp.hasAttr(Attr.S9_BASELINE_ALIGNED_CHILD_INDEX)) return
         val setter = setters.firstOrNull { it.cls.isInstance(view) } ?: return
         val index = bp.getIntAttr(Attr.S9_BASELINE_ALIGNED_CHILD_INDEX, -1)
         if (index < 0 || index >= view.childCount) {
-            // A reused view already holds this exact index. With fewer children than the blueprint it would point past the end,
-            // so it must never go back to the pool (not reachable today: every child blueprint is inflated and added).
+            // A reused view already holds this exact index. With fewer children than the frame it would point past the end,
+            // so it must never go back to the pool (not reachable today: every child frame is inflated and added).
             if (heldIndex(view) >= view.childCount) view.setTag(TAG_KEY, UNPOOLABLE)
             return
         }
@@ -82,8 +82,8 @@ import com.morpho.core.render.Attr
         index: Int,
     ): String = type + POOL_SUFFIX + index
 
-    /** The blueprint's index when it is usable with its own children (a view that took one may be reused for it), else -1. */
-    public fun wantedIndex(bp: ViewBlueprint): Int {
+    /** The frame's index when it is usable with its own children (a view that took one may be reused for it), else -1. */
+    public fun wantedIndex(bp: ViewFrame): Int {
         if (!bp.hasAttr(Attr.S9_BASELINE_ALIGNED_CHILD_INDEX)) return -1
         val index = bp.getIntAttr(Attr.S9_BASELINE_ALIGNED_CHILD_INDEX, -1)
         return if (index in 0 until bp.children.size) index else -1

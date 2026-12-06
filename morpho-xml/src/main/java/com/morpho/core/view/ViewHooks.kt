@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.morpho.core.parser.LayoutParamsBlueprint
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -25,7 +26,7 @@ public object ViewHooks {
         /** Builds the children of [view] itself and returns true, or returns false to let the core inflate them. */
         public fun build(
             view: ViewGroup,
-            blueprint: ViewBlueprint,
+            frame: ViewFrame,
         ): Boolean
     }
 
@@ -91,9 +92,9 @@ public object ViewHooks {
 
     public fun buildChildren(
         view: ViewGroup,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ): Boolean {
-        for (h in childrenHooks) if (h.build(view, blueprint)) return true
+        for (h in childrenHooks) if (h.build(view, frame)) return true
         return false
     }
 }

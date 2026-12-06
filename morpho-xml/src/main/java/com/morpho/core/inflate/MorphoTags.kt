@@ -90,6 +90,17 @@ import android.view.ViewGroup
         view?.setTag(KEY_APPLIED_BLUEPRINT, blueprint)
     }
 
+    /** The same tag, as whatever kind of node built the view: a compiled blueprint or a node read from a plan. */
+    public fun setAppliedFrame(
+        view: View?,
+        frame: Any?,
+    ) {
+        view?.setTag(KEY_APPLIED_BLUEPRINT, frame)
+    }
+
+    public fun getAppliedFrame(view: View?): com.morpho.core.parser.ViewFrame? =
+        view?.getTag(KEY_APPLIED_BLUEPRINT) as? com.morpho.core.parser.ViewFrame
+
     public fun getAppliedBlueprint(view: View?): com.morpho.core.parser.ViewBlueprint? =
         view?.getTag(KEY_APPLIED_BLUEPRINT) as? com.morpho.core.parser.ViewBlueprint
 

@@ -14,14 +14,14 @@ import com.morpho.core.lifecycle.PersistenceMode
 public class PlanNode(
     override val type: String,
     override val id: String?,
-    public val persistence: PersistenceMode,
+    override val persistence: PersistenceMode,
     public val store: AttributeStore,
     override val flags: Int,
     override val interactKeys: IntArray,
-    public val interactActions: Array<ActionBinding>,
+    override val interactActions: Array<ActionBinding>,
     override val accessKeys: IntArray,
     override val accessValues: Array<String?>,
-    public val layoutParams: LayoutParamsBlueprint,
+    override val layoutParams: LayoutParamsBlueprint,
     override val children: List<ViewFrame>,
     public val preloadTargets: IntArray?,
 ) : ViewFrame {

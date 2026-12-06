@@ -1,6 +1,7 @@
 package com.morpho.core.parser
 
 import com.morpho.annot.MorphoInternalApi
+import com.morpho.core.lifecycle.PersistenceMode
 
 /**
  * What an adapter is allowed to read from a node: its type, its attribute values by id, and the few flags and
@@ -20,6 +21,15 @@ public interface ViewFrame {
 
     public val interactKeys: IntArray
 
+    /** The action each key in [interactKeys] runs, index for index. */
+    public val interactActions: Array<ActionBinding>
+
+    /** Whether the view is kept across screens, which is what the pool needs to know before it constructs one. */
+    public val persistence: PersistenceMode
+
+    /** Width, height, margins, weight and gravity, which a parent applies to this node's view when it adds it. */
+    public val layoutParams: LayoutParamsBlueprint
+
     public val accessKeys: IntArray
 
     public val accessValues: Array<String?>
@@ -33,6 +43,18 @@ public interface ViewFrame {
      * one of them has been through a view set.
      */
     public var handlerPlan: Any?
+
+    /** The access value for [keyId] - a content description or a focus target - or null. */
+    public fun getAccess(keyId: Int): String? {
+        for (i in accessKeys.indices) {
+            if (accessKeys[i] == keyId) return accessValues[i]
+        }
+        return null
+    }
+
+    public fun isFocusable(): Boolean = (flags and 1) != 0
+
+    public fun isClickable(): Boolean = (flags and 2) != 0
 
     /** The value held for [keyId] as the type it really is, or null when the node does not hold it. */
     public fun attrValue(keyId: Int): Any?

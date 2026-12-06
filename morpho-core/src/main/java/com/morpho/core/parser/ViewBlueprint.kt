@@ -19,15 +19,15 @@ private val EMPTY_STRINGS: Array<String?> = emptyArray()
 public data class ViewBlueprint(
     override val type: String,
     override val id: String?,
-    val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
+    override val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
     var attrs: SparseArray<Any?> = EMPTY_ATTRS,
     val typedAttrs: TypedAttributeArray? = null,
     val packedAttrs: PackedAttributeArray? = null,
     override val interactKeys: IntArray = EMPTY_INT_ARRAY,
-    val interactActions: Array<ActionBinding> = EMPTY_ACTIONS,
+    override val interactActions: Array<ActionBinding> = EMPTY_ACTIONS,
     override val accessKeys: IntArray = EMPTY_INT_ARRAY,
     override val accessValues: Array<String?> = EMPTY_STRINGS,
-    val layoutParams: LayoutParamsBlueprint = LayoutParamsBlueprint.DEFAULT,
+    override val layoutParams: LayoutParamsBlueprint = LayoutParamsBlueprint.DEFAULT,
     override val children: List<ViewBlueprint> = emptyList(),
     override val flags: Int = 0,
     val preloadTargets: IntArray? = null,
@@ -142,9 +142,9 @@ public data class ViewBlueprint(
         return out.copyOf(collectKeys(out, 0))
     }
 
-    public fun isFocusable(): Boolean = (flags and 1) != 0
+    override fun isFocusable(): Boolean = (flags and 1) != 0
 
-    public fun isClickable(): Boolean = (flags and 2) != 0
+    override fun isClickable(): Boolean = (flags and 2) != 0
 
     public fun getVisibility(): Int = (flags shr 2) and 0x3
 
@@ -271,7 +271,7 @@ public data class ViewBlueprint(
         return null
     }
 
-    public fun getAccess(keyId: Int): String? {
+    override fun getAccess(keyId: Int): String? {
         for (i in accessKeys.indices) {
             if (accessKeys[i] == keyId) return accessValues[i]
         }
