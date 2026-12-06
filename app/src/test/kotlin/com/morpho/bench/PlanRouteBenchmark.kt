@@ -7,6 +7,7 @@ import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MorphoCatalog
 import com.morpho.core.parser.PlanDocument
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.core.view.ViewFactoryRegistry
 import org.junit.After
@@ -18,7 +19,14 @@ import org.robolectric.RuntimeEnvironment
 
 /**
  * The old read against the new one, on the same 121-node tree: decode plus compile plus inflate, against plan
- * decode plus inflate. Alternating in one loop, so both see the same machine state.
+ * decode plus inflate, against a hand-written XML layout of the same tree inflated by Android's own LayoutInflater.
+ *
+ * The native route is the baseline the ratio is reported against: our own old route says whether we improved, the
+ * native one says how far from Android we still are. All four run in one alternating loop, so machine state cancels
+ * for every pair.
+ *
+ * The native layout carries no ids: `@+id/...` needs aapt at build time and this bench builds its XML at runtime, so
+ * the lookup pass is measured on our trees only and the native side has nothing to compare it to.
  *
  * Opt-in: MORPHO_PLANROUTE=1.
  */
@@ -67,14 +75,24 @@ class PlanRouteBenchmark {
             inflator.inflate(PlanDocument.decodeNodes(planBytes)!!.first())
         }
 
+        // The same tree as a compiled XML layout, inflated by Android's own LayoutInflater - the baseline every other
+        // number is a ratio to. Robolectric only inflates a resource XML (a runtime parser is refused), which is why
+        // the layout is a debug resource generated from sampleTree(20) rather than a string built here.
+        val nativeInflater = android.view.LayoutInflater.from(ctx)
+        fun nativeRoute() {
+            nativeInflater.inflate(com.morpho.R.layout.morpho_bench_cards_121, null, false)
+        }
+
         repeat(5) {
             oldRoute()
             newRoute()
             nodeRoute()
+            nativeRoute()
         }
         val oldTimes = DoubleArray(rounds)
         val newTimes = DoubleArray(rounds)
         val nodeTimes = DoubleArray(rounds)
+        val nativeTimes = DoubleArray(rounds)
         val oldBytes = LongArray(rounds)
         val newBytes = LongArray(rounds)
         for (r in 0 until rounds) {
@@ -91,6 +109,9 @@ class PlanRouteBenchmark {
             t0 = System.nanoTime()
             nodeRoute()
             nodeTimes[r] = (System.nanoTime() - t0) / 1000.0
+            t0 = System.nanoTime()
+            nativeRoute()
+            nativeTimes[r] = (System.nanoTime() - t0) / 1000.0
         }
 
         val oldParse = DoubleArray(rounds)
@@ -144,6 +165,43 @@ class PlanRouteBenchmark {
         println("PLANROUTE old tree+compile+inflate ${stats(oldTimes)} ${allocStats(oldBytes)}")
         println("PLANROUTE new plan+inflate         ${stats(newTimes)} ${allocStats(newBytes)}")
         println("PLANROUTE plan node+inflate        ${stats(nodeTimes)}")
+        println("PLANROUTE native xml inflate       ${stats(nativeTimes)}")
+
+        // The headline: every route as a ratio to Android's own inflater, measured in the same loop.
+        val nativeMedian = nativeTimes.sorted()[nativeTimes.size / 2]
+        val oldMedian = oldTimes.sorted()[oldTimes.size / 2]
+        val newMedian = newTimes.sorted()[newTimes.size / 2]
+        val nodeMedian = nodeTimes.sorted()[nodeTimes.size / 2]
+        println(
+            "PLANROUTE ratio to native old=%.2fx plan=%.2fx plan-node=%.2fx (native median=%.1fus)".format(
+                oldMedian / nativeMedian,
+                newMedian / nativeMedian,
+                nodeMedian / nativeMedian,
+                nativeMedian,
+            ),
+        )
+
+        // The other half of what people mean by Android speed: finding a view by id, once per node.
+        val ids = ArrayList<Int>()
+        collectIds(compiled.blueprint, ids)
+        val lookups = DoubleArray(rounds)
+        val root = inflator.inflate(compiled.blueprint)
+        for (r in 0 until rounds) {
+            val t0 = System.nanoTime()
+            for (id in ids) root.findViewById<View>(id)
+            lookups[r] = (System.nanoTime() - t0) / 1000.0
+        }
+        println("PLANROUTE lookup ${ids.size} ids ${stats(lookups)} (%.2fus per id)".format(lookups.sorted()[rounds / 2] / ids.size))
+    }
+
+
+    /** Every view id in a tree, so the lookup pass asks for each one once. */
+    private fun collectIds(
+        frame: ViewFrame,
+        out: MutableList<Int>,
+    ) {
+        frame.id?.let { out.add(ViewInflator.stableViewId(it)) }
+        for (child in frame.children) collectIds(child, out)
     }
 
     /** Median and range, so a noisy counter shows as a range instead of being hidden by an average. */
