@@ -93,12 +93,15 @@ public class LayoutInflationService(
                         // blueprint stale: the patch exists only as tree ops, so the layout is
                         // re-parsed and the ops applied (patches win over speed).
                         val patched = hasPatch(cacheKey)
+                        val cacheAt = android.os.SystemClock.uptimeMillis()
                         val cached =
                             synchronized(compiledCacheLock) {
                                 compiledCache[cacheKey]
                                     ?.takeIf { it.generation == com.morpho.core.inflate.ViewPatches.generation }
                                     ?.compiled
                             }
+                        com.morpho.core.startup.MorphoStartup.span("cache-lookup", cacheAt)
+                        com.morpho.core.startup.MorphoStartup.mark(if (cached != null) "cache-hit" else "cache-miss")
                         (
                             cached
                                 ?: if (patched) null else GeneratedCodeHooks.precompiledLayout(cacheKey)
@@ -163,12 +166,18 @@ public class LayoutInflationService(
         inputStream: InputStream,
         patchKey: String?,
     ): com.morpho.core.parser.CompiledLayout {
+        val readAt = android.os.SystemClock.uptimeMillis()
         val bytes = inputStream.use { it.readBytes() }
+        com.morpho.core.startup.MorphoStartup.span("read-bytes", readAt)
+        com.morpho.core.startup.MorphoStartup.value("document-bytes", bytes.size.toLong())
         // A version 6 document already carries the compiled plan: no tree, no compiler, and nothing to cache on the
         // way in. The plan names the catalogs it was written against, so a document from another build is refused
         // by PlanDocument rather than read with ids that mean something else.
         if (com.morpho.core.parser.PlanDocument.isPlan(bytes)) {
+            val decodeAt = android.os.SystemClock.uptimeMillis()
             val content = com.morpho.core.parser.PlanDocument.decode(bytes)!!
+            com.morpho.core.startup.MorphoStartup.span("plan-decode", decodeAt)
+            com.morpho.core.startup.MorphoStartup.value("plan-nodes", countNodes(content.roots.first()).toLong())
             return com.morpho.core.parser.CompiledLayout(content.roots.first(), content.variables, content.bindings)
         }
         // The same text seen before is decoded from MRPH binary instead of parsed again. The cached
@@ -176,6 +185,7 @@ public class LayoutInflationService(
         // View patches apply after expansion, keyed by the layout's cache key or its own document
         // name when it declares one (ViewPatches.apply falls back to it), so even keyless inflates
         // of a self-named layout are patched.
+        val parseAt = android.os.SystemClock.uptimeMillis()
         val cached = LayoutBinaryCache.readEntry(bytes)
         val node: com.morpho.core.parser.LayoutNode
         val data: com.morpho.core.parser.MoshiStreamingParser.DataBlock?
@@ -189,7 +199,19 @@ public class LayoutInflationService(
             LayoutBinaryCache.write(bytes, parsed, data)
             node = com.morpho.core.inflate.ViewPatches.apply(patchKey, LayoutSources.expand(parsed))
         }
-        return compiler.compileWithBindings(node, data?.variables ?: emptyMap())
+        com.morpho.core.startup.MorphoStartup.span("tree-parse", parseAt)
+        val compileAt = android.os.SystemClock.uptimeMillis()
+        val compiled = compiler.compileWithBindings(node, data?.variables ?: emptyMap())
+        com.morpho.core.startup.MorphoStartup.span("compile", compileAt)
+        com.morpho.core.startup.MorphoStartup.value("tree-nodes", countNodes(compiled.blueprint).toLong())
+        return compiled
+    }
+
+    /** Nodes in a tree, so a cold-start line can be read against the screen it describes. */
+    private fun countNodes(frame: com.morpho.core.parser.ViewFrame): Int {
+        var n = 1
+        for (child in frame.children) n += countNodes(child)
+        return n
     }
 
     private fun parseAndCache(
