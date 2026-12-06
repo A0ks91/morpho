@@ -66,6 +66,94 @@ public object PlanCodec {
         offset: Int = 0,
     ): ViewBlueprint = decode(bytes, offset)[0]
 
+    /**
+     * The same document read into [PlanNode]s instead of blueprints: the read path's own node, with no legacy stores and
+     * no compiled-path fields to leave empty. Same bytes, same values, fewer objects per node.
+     */
+    public fun decodeNodes(
+        bytes: ByteArray,
+        offset: Int = 0,
+    ): List<PlanNode> {
+        val r = PlanReader(bytes, offset)
+        val count = r.varint()
+        val out = ArrayList<PlanNode>(count)
+        for (i in 0 until count) out.add(planNode(r))
+        return out
+    }
+
+    private fun planNode(r: PlanReader): PlanNode {
+        val flags = r.varint()
+        val typeId = r.varint()
+        val type = if (typeId == TYPE_LITERAL) r.str()!! else MorphoCatalog.viewTypeName(typeId) ?: error("unknown view type id $typeId")
+        val id = r.str()
+        val persistence = PersistenceMode.entries[r.varint()]
+        val bits = r.varint()
+
+        val attrCount = r.varint()
+        val attrs = AttributeStore.builder(attrCount)
+        repeat(attrCount) { attrs.put(r.varint(), value(r)) }
+        val store = attrs.build()
+
+        val rare = if (bits and F_RARE != 0) r.ints() else null
+
+        var interactKeys = EMPTY_INTS
+        var actions: Array<ActionBinding> = EMPTY_ACTIONS
+        if (bits and F_INTERACT != 0) {
+            interactKeys = r.ints()
+            actions = Array(r.varint()) { action(r) }
+        }
+
+        var accessKeys = EMPTY_INTS
+        var accessValues: Array<String?> = EMPTY_STRINGS
+        if (bits and F_ACCESS != 0) {
+            accessKeys = r.ints()
+            accessValues = arrayOfNulls(r.varint())
+            for (i in accessValues.indices) accessValues[i] = r.str()
+        }
+
+        val params = params(r)
+
+        val childCount = r.varint()
+        val children: List<ViewFrame> =
+            if (childCount == 0) {
+                emptyList()
+            } else {
+                val kids = ArrayList<ViewFrame>(childCount)
+                for (i in 0 until childCount) kids.add(planNode(r))
+                kids
+            }
+
+        var extras: LinkedHashMap<String, Any>? = null
+        if (bits and F_EXTRAS != 0) {
+            val extraCount = r.varint()
+            extras = LinkedHashMap<String, Any>(extraCount * 2)
+            repeat(extraCount) {
+                val k = r.str()!!
+                extras!![k] = value(r)!!
+            }
+        }
+
+        val preload = if (bits and F_PRELOAD != 0) r.ints() else null
+
+        val node =
+            PlanNode(
+                type = type,
+                id = id,
+                persistence = persistence,
+                store = store,
+                flags = flags,
+                interactKeys = interactKeys,
+                interactActions = actions,
+                accessKeys = accessKeys,
+                accessValues = accessValues,
+                layoutParams = if (extras == null) params else params.copy(extras = extras),
+                children = children,
+                preloadTargets = preload,
+            )
+        if (rare != null) node.seedRareAttrKeys(rare)
+        return node
+    }
+
     private fun node(
         w: PlanWriter,
         bp: ViewBlueprint,

@@ -191,6 +191,23 @@ class RealScreenBenchmark {
         repeat(10) { PlanDocument.decode(planBytes) }
         val decodeAlloc = (allocated() - before) / 10
         println("REALSCREEN $label decode allocates ${decodeAlloc}B for $nodes nodes")
+
+        // The same bytes into PlanNodes, which is the reader stage: what one read of the plan's own nodes costs, with no
+        // blueprint per node. Paired with the blueprint read on the same document in one loop.
+        before = allocated()
+        repeat(10) { PlanDocument.decodeNodes(planBytes) }
+        val nodeAlloc = (allocated() - before) / 10
+        val blueprintRead = DoubleArray(20)
+        val nodeRead = DoubleArray(20)
+        for (r in blueprintRead.indices) {
+            var t0 = System.nanoTime()
+            PlanDocument.decode(planBytes)
+            blueprintRead[r] = (System.nanoTime() - t0) / 1000.0
+            t0 = System.nanoTime()
+            PlanDocument.decodeNodes(planBytes)
+            nodeRead[r] = (System.nanoTime() - t0) / 1000.0
+        }
+        println("REALSCREEN $label plan node decode allocates ${nodeAlloc}B for $nodes nodes (blueprint ${decodeAlloc}B) read ${stats(blueprintRead)} / ${stats(nodeRead)}")
     }
 
     private fun collect(

@@ -107,6 +107,30 @@ class PlanRouteBenchmark {
         repeat(5) { PlanDocument.decode(planBytes) }
         val decodeAlloc = (allocated() - beforeAlloc) / 5
         println("PLANROUTE decode allocates ${decodeAlloc}B for $nodes nodes, ${decodeAlloc / nodes}B per node")
+
+        // The same bytes into PlanNodes: the read path's own node, which is what the reader stage is for.
+        var beforeNode = allocated()
+        repeat(5) { PlanDocument.decodeNodes(planBytes) }
+        val nodeAlloc = (allocated() - beforeNode) / 5
+        println("PLANNODE decode allocates ${nodeAlloc}B for $nodes nodes, ${nodeAlloc / nodes}B per node (blueprint ${decodeAlloc / nodes}B per node)")
+
+        // Read time needs more rounds than the inflate loop: a decode of this tree is tens of microseconds, so 20
+        // samples sit inside the noise and two passes disagreed. 200 alternating rounds with a warm-up of 50.
+        repeat(50) {
+            PlanDocument.decode(barePlan)
+            PlanDocument.decodeNodes(barePlan)
+        }
+        val blueprintRead = DoubleArray(200)
+        val nodeRead = DoubleArray(200)
+        for (r in blueprintRead.indices) {
+            var t0 = System.nanoTime()
+            PlanDocument.decode(barePlan)
+            blueprintRead[r] = (System.nanoTime() - t0) / 1000.0
+            t0 = System.nanoTime()
+            PlanDocument.decodeNodes(barePlan)
+            nodeRead[r] = (System.nanoTime() - t0) / 1000.0
+        }
+        println("PLANNODE read same bare doc, blueprint ${stats(blueprintRead)} / plan node ${stats(nodeRead)}")
         println("PLANROUTE old tree+compile+inflate ${stats(oldTimes)} ${allocStats(oldBytes)}")
         println("PLANROUTE new plan+inflate         ${stats(newTimes)} ${allocStats(newBytes)}")
     }

@@ -85,14 +85,7 @@ public object PlanDocument {
      */
     public fun decode(bytes: ByteArray): PlanContent? {
         if (!isPlan(bytes)) return null
-        val attrCatalog = readInt(bytes, OFFSET_ATTRIBUTE_CATALOG)
-        val typeCatalog = readInt(bytes, OFFSET_VIEW_TYPE_CATALOG)
-        if (MorphoCatalog.attributeCatalogId != 0 && attrCatalog != MorphoCatalog.attributeCatalogId) {
-            throw IllegalArgumentException("this plan was written against a different catalog ($attrCatalog, installed ${MorphoCatalog.attributeCatalogId})")
-        }
-        if (MorphoCatalog.viewTypeCatalogId != 0 && typeCatalog != MorphoCatalog.viewTypeCatalogId) {
-            throw IllegalArgumentException("this plan was written against a different catalog ($typeCatalog, installed ${MorphoCatalog.viewTypeCatalogId})")
-        }
+        checkHeader(bytes)
 
         val head = PlanReader(bytes, HEADER_BYTES)
         val planSize = head.varint()
@@ -127,6 +120,30 @@ public object PlanDocument {
             bindings = map
         }
         return PlanContent(roots, variables, bindings)
+    }
+
+    /**
+     * The plan's nodes read as [PlanNode]s: the same bytes [decode] reads, past the same header, into the read path's
+     * own node. Null when [bytes] is not a plan document.
+     */
+    public fun decodeNodes(bytes: ByteArray): List<PlanNode>? {
+        if (!isPlan(bytes)) return null
+        checkHeader(bytes)
+        val head = PlanReader(bytes, HEADER_BYTES)
+        head.varint()
+        return PlanCodec.decodeNodes(bytes, head.position())
+    }
+
+    /** Refuses a document built against another catalog: its ids would mean something else here. */
+    private fun checkHeader(bytes: ByteArray) {
+        val attrCatalog = readInt(bytes, OFFSET_ATTRIBUTE_CATALOG)
+        val typeCatalog = readInt(bytes, OFFSET_VIEW_TYPE_CATALOG)
+        if (MorphoCatalog.attributeCatalogId != 0 && attrCatalog != MorphoCatalog.attributeCatalogId) {
+            throw IllegalArgumentException("this plan was written against a different catalog ($attrCatalog, installed ${MorphoCatalog.attributeCatalogId})")
+        }
+        if (MorphoCatalog.viewTypeCatalogId != 0 && typeCatalog != MorphoCatalog.viewTypeCatalogId) {
+            throw IllegalArgumentException("this plan was written against a different catalog ($typeCatalog, installed ${MorphoCatalog.viewTypeCatalogId})")
+        }
     }
 
     private fun withHeader(body: ByteArray): ByteArray {
