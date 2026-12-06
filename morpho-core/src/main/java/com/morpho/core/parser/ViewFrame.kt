@@ -27,6 +27,13 @@ public interface ViewFrame {
     /** The node's children, for the view sets that build their own content from them (a TabLayout's tabs). */
     public val children: List<ViewFrame>
 
+    /**
+     * A slot for something worked out from this node and worth keeping while it lives - the handler plan a view set
+     * resolves for it. Not part of equality: two nodes with the same attributes are the same node whether or not
+     * one of them has been through a view set.
+     */
+    public var handlerPlan: Any?
+
     /** The value held for [keyId] as the type it really is, or null when the node does not hold it. */
     public fun attrValue(keyId: Int): Any?
 

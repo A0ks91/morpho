@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -17,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 @com.morpho.annot.MorphoInternalApi public class FamilyAttr<V : View, T : Any>(
     public val attrId: Int,
     public val type: Class<V>,
-    private val parse: (ViewBlueprint, Int) -> T?,
+    private val parse: (ViewFrame, Int) -> T?,
     private val get: (V) -> T?,
     private val set: (V, T) -> Unit,
     private val clear: ((V) -> Unit)? = null,
@@ -44,7 +45,7 @@ import java.util.concurrent.ConcurrentHashMap
     @Suppress("UNCHECKED_CAST")
     public fun applyTo(
         view: View,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
         originals: HashMap<Int, Any?>,
     ) {
         if (missingMember) return
@@ -104,7 +105,7 @@ import java.util.concurrent.ConcurrentHashMap
 }
 
 @com.morpho.annot.MorphoInternalApi public fun mode(
-    bp: ViewBlueprint,
+    bp: ViewFrame,
     id: Int,
 ): PorterDuff.Mode? =
     when (
@@ -124,28 +125,28 @@ import java.util.concurrent.ConcurrentHashMap
     }
 
 /** An int attr that also takes a name from [names] (case and underscores ignored). */
-@com.morpho.annot.MorphoInternalApi public fun named(names: Map<String, Int>): (ViewBlueprint, Int) -> Int? =
+@com.morpho.annot.MorphoInternalApi public fun named(names: Map<String, Int>): (ViewFrame, Int) -> Int? =
     { bp, id ->
         val raw = bp.string(id)?.trim()
         raw?.lowercase()?.replace("_", "")?.let { names[it] } ?: raw?.toIntOrNull()
     }
 
 /** A flag attr: names joined with `|` are OR-ed (`beginning|end`), a plain number is taken as is, unknown names make the attr skipped. */
-@com.morpho.annot.MorphoInternalApi public fun flags(names: Map<String, Int>): (ViewBlueprint, Int) -> Int? =
+@com.morpho.annot.MorphoInternalApi public fun flags(names: Map<String, Int>): (ViewFrame, Int) -> Int? =
     { bp, id ->
         val raw = bp.string(id)?.trim()
         raw?.toIntOrNull() ?: raw?.split('|')?.map { names[it.trim().lowercase().replace("_", "")] }?.takeIf { l -> l.isNotEmpty() && l.all { it != null } }?.fold(0) { acc, f -> acc or f!! }
     }
 
 /** A BCP 47 language tag such as `ar-EG`, parsed to a Locale. */
-@com.morpho.annot.MorphoInternalApi public val locale: (ViewBlueprint, Int) -> java.util.Locale? = { bp, id ->
+@com.morpho.annot.MorphoInternalApi public val locale: (ViewFrame, Int) -> java.util.Locale? = { bp, id ->
     bp.string(id)?.trim()?.takeIf { it.isNotEmpty() }?.let { java.util.Locale.forLanguageTag(it.replace('_', '-')) }
 }
 
 /** A resource reference kept as text, resolved with the view's own context when it is applied (drawables and styles). */
-@com.morpho.annot.MorphoInternalApi public val ref: (ViewBlueprint, Int) -> String? = { bp, id -> bp.string(id) }
+@com.morpho.annot.MorphoInternalApi public val ref: (ViewFrame, Int) -> String? = { bp, id -> bp.string(id) }
 
-@com.morpho.annot.MorphoInternalApi public val text: (ViewBlueprint, Int) -> CharSequence? = { bp, id -> bp.string(id) }
+@com.morpho.annot.MorphoInternalApi public val text: (ViewFrame, Int) -> CharSequence? = { bp, id -> bp.string(id) }
 
 @com.morpho.annot.MorphoInternalApi public val scaleTypes: Map<String, ImageView.ScaleType> =
     mapOf(
@@ -160,7 +161,7 @@ import java.util.concurrent.ConcurrentHashMap
     )
 
 @com.morpho.annot.MorphoInternalApi public val scaleType: (
-    ViewBlueprint,
+    ViewFrame,
     Int,
 ) -> ImageView.ScaleType? = { bp, id ->
     bp
@@ -172,7 +173,7 @@ import java.util.concurrent.ConcurrentHashMap
 }
 
 @com.morpho.annot.MorphoInternalApi public val entries: (
-    ViewBlueprint,
+    ViewFrame,
     Int,
 ) -> List<String>? = { bp, id ->
     bp
@@ -183,23 +184,23 @@ import java.util.concurrent.ConcurrentHashMap
         ?.takeIf { it.isNotEmpty() }
 }
 
-@com.morpho.annot.MorphoInternalApi public val flag: (ViewBlueprint, Int) -> Boolean? = { bp, id -> bp.flag(id) }
+@com.morpho.annot.MorphoInternalApi public val flag: (ViewFrame, Int) -> Boolean? = { bp, id -> bp.flag(id) }
 
 @com.morpho.annot.MorphoInternalApi public val int: (
-    ViewBlueprint,
+    ViewFrame,
     Int,
 ) -> Int? = { bp, id -> bp.floatOrNull(id)?.takeIf { it.isFinite() }?.toInt() }
 
 @com.morpho.annot.MorphoInternalApi public val flt: (
-    ViewBlueprint,
+    ViewFrame,
     Int,
 ) -> Float? = { bp, id -> bp.floatOrNull(id)?.takeIf { it.isFinite() } }
 
-@com.morpho.annot.MorphoInternalApi public val csl: (ViewBlueprint, Int) -> ColorStateList? = { bp, id -> bp.colorStateList(id) }
+@com.morpho.annot.MorphoInternalApi public val csl: (ViewFrame, Int) -> ColorStateList? = { bp, id -> bp.colorStateList(id) }
 
-@com.morpho.annot.MorphoInternalApi public val tintMode: (ViewBlueprint, Int) -> PorterDuff.Mode? = { bp, id -> mode(bp, id) }
+@com.morpho.annot.MorphoInternalApi public val tintMode: (ViewFrame, Int) -> PorterDuff.Mode? = { bp, id -> mode(bp, id) }
 
-@com.morpho.annot.MorphoInternalApi public val color: (ViewBlueprint, Int) -> Int? = { bp, id -> bp.colorStateList(id)?.defaultColor }
+@com.morpho.annot.MorphoInternalApi public val color: (ViewFrame, Int) -> Int? = { bp, id -> bp.colorStateList(id)?.defaultColor }
 
 @com.morpho.annot.MorphoInternalApi public fun styleId(
     ctx: Context,
@@ -208,7 +209,7 @@ import java.util.concurrent.ConcurrentHashMap
     com.morpho.core.render.MorphoResources
         .idOf(ctx, ref, "style")
 
-@com.morpho.annot.MorphoInternalApi public val textStyle: (ViewBlueprint, Int) -> ((TextView) -> Unit)? = { bp, id ->
+@com.morpho.annot.MorphoInternalApi public val textStyle: (ViewFrame, Int) -> ((TextView) -> Unit)? = { bp, id ->
     bp.string(id)?.let { ref ->
         val apply: (TextView) -> Unit = { v -> styleId(v.context, ref).takeIf { it != 0 }?.let { v.setTextAppearance(it) } }
         apply
@@ -237,7 +238,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 @com.morpho.annot.MorphoInternalApi public inline fun <reified V : View, T : Any> row(
     id: Int,
-    noinline parse: (ViewBlueprint, Int) -> T?,
+    noinline parse: (ViewFrame, Int) -> T?,
     noinline get: (V) -> T?,
     noinline set: (V, T) -> Unit,
     noinline clear: (
@@ -353,7 +354,7 @@ import java.util.concurrent.ConcurrentHashMap
     /** Only the attrs the node holds are looked up (one binary search each over the class's row ids), never every row. */
     private fun plan(
         cls: Class<*>,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ): Plan {
         // The blueprint already holds only its rare keys (worked out when it was compiled).
         val keys = bp.rareAttrKeys()
@@ -382,7 +383,7 @@ import java.util.concurrent.ConcurrentHashMap
     /** Applies every table attr the blueprint carries that fits [view]. A class with no rows returns at once; the blueprint remembers its rows. */
     public fun apply(
         view: View,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         // A node with no rare attrs gets no plan at all: nothing to hold and nothing to allocate.
         if (bp.rareAttrKeys().isEmpty()) return

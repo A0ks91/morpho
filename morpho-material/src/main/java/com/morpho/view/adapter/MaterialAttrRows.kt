@@ -27,6 +27,7 @@ import com.google.android.material.slider.RangeSlider
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputLayout
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Attr rows for Material views. */
@@ -47,7 +48,7 @@ import com.morpho.core.render.Attr
             "escape" to 3,
         )
 
-    @com.morpho.annot.MorphoInternalApi public val shapeStyle: (ViewBlueprint, Int) -> ((View) -> Unit)? = { bp, id ->
+    @com.morpho.annot.MorphoInternalApi public val shapeStyle: (ViewFrame, Int) -> ((View) -> Unit)? = { bp, id ->
         bp.string(id)?.let { ref ->
             val overlay = id == Attr.SHAPE_APPEARANCE_OVERLAY
             val apply: (View) -> Unit = { v ->
@@ -76,7 +77,7 @@ import com.morpho.core.render.Attr
     }
 
     /** NavigationView only reads itemShapeAppearance from XML; this builds the same item background (a shape drawable) itself. */
-    @com.morpho.annot.MorphoInternalApi public val itemShape: (ViewBlueprint, Int) -> ((NavigationView) -> Unit)? = { bp, id ->
+    @com.morpho.annot.MorphoInternalApi public val itemShape: (ViewFrame, Int) -> ((NavigationView) -> Unit)? = { bp, id ->
         bp.string(id)?.let { ref ->
             val apply: (NavigationView) -> Unit = { v ->
                 val sid = styleId(v.context, ref)

@@ -156,10 +156,9 @@ import com.morpho.core.render.Attr
         handler: AttrHandler?,
     ): Boolean {
         val changed = applyAllAttrs(view, frame, handler)
-        if (frame is ViewBlueprint) {
-            FamilyAttrs.apply(view, frame)
-            return ShapeApplier.apply(view, frame) || changed
-        }
+        // A node read from a plan gets its family rows too: nothing here needs the three stores.
+        FamilyAttrs.apply(view, frame)
+        if (frame is ViewBlueprint) return ShapeApplier.apply(view, frame) || changed
         return changed
     }
 

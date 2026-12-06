@@ -84,7 +84,7 @@ public data class ViewBlueprint(
      */
     @com.morpho.annot.MorphoInternalApi
     @Volatile
-    public var handlerPlan: Any? = null
+    override var handlerPlan: Any? = null
 
     /** Upper bound on [collectKeys] output: every store counted once. */
     public fun keyCapacity(): Int =

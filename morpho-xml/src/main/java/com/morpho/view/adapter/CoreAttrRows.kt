@@ -164,7 +164,7 @@ private fun autoSize(
  * layout document has no way to name, so the sizes are written in the value itself. Entries that are not positive
  * numbers are skipped; an empty result applies nothing.
  */
-private val presetSizes: (com.morpho.core.parser.ViewBlueprint, Int) -> IntArray? = { bp, id ->
+private val presetSizes: (com.morpho.core.parser.ViewFrame, Int) -> IntArray? = { bp, id ->
     val sp = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1f, android.content.res.Resources.getSystem().displayMetrics)
     bp.string(id)
         ?.split(',')

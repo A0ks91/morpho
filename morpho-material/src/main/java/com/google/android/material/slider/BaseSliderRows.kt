@@ -11,7 +11,7 @@ private const val TICK_AUTO_HIDE = TickVisibilityMode.TICK_VISIBILITY_AUTO_HIDE
 private fun <S : BaseSlider<S, *, *>, T : Any> r(
     cls: Class<S>,
     id: Int,
-    parse: (com.morpho.core.parser.ViewBlueprint, Int) -> T?,
+    parse: (com.morpho.core.parser.ViewFrame, Int) -> T?,
     get: (S) -> T?,
     set: (S, T) -> Unit,
 ): FamilyAttr<S, T> = FamilyAttr(id, cls, parse, get, set)
