@@ -181,6 +181,37 @@ class PlanRouteBenchmark {
             ),
         )
 
+        // Where the time actually goes, measured phase by phase rather than inferred from the spans (which read 0ms
+        // under Robolectric's frozen clock). Decode against build-views decides whether more decode work can pay at
+        // all: if decode is a rounding error, the wins are in view construction.
+        val nodeDecode = DoubleArray(rounds)
+        val nodeBuild = DoubleArray(rounds)
+        val oldDecode = DoubleArray(rounds)
+        val oldBuild = DoubleArray(rounds)
+        for (r in 0 until rounds) {
+            var t0 = System.nanoTime()
+            val roots = PlanDocument.decodeNodes(planBytes)!!
+            nodeDecode[r] = (System.nanoTime() - t0) / 1000.0
+            t0 = System.nanoTime()
+            inflator.inflate(roots.first())
+            nodeBuild[r] = (System.nanoTime() - t0) / 1000.0
+
+            t0 = System.nanoTime()
+            val oldRoot = compiler.compileWithBindings(MorphoBinary.decodeWithData(treeBytes).first, emptyMap()).blueprint
+            oldDecode[r] = (System.nanoTime() - t0) / 1000.0
+            t0 = System.nanoTime()
+            inflator.inflate(oldRoot)
+            oldBuild[r] = (System.nanoTime() - t0) / 1000.0
+        }
+        val nd = median(nodeDecode)
+        val nb = median(nodeBuild)
+        val od = median(oldDecode)
+        val ob = median(oldBuild)
+        println("PLANROUTE phases plan-node decode ${stats(nodeDecode)} = %.1f%% of %.1fus".format(100.0 * nd / (nd + nb), nd + nb))
+        println("PLANROUTE phases plan-node build  ${stats(nodeBuild)} = %.1f%%".format(100.0 * nb / (nd + nb)))
+        println("PLANROUTE phases old decode+compile ${stats(oldDecode)} = %.1f%% of %.1fus".format(100.0 * od / (od + ob), od + ob))
+        println("PLANROUTE phases old build         ${stats(oldBuild)} = %.1f%%".format(100.0 * ob / (od + ob)))
+
         // The other half of what people mean by Android speed: finding a view by id, once per node.
         val ids = ArrayList<Int>()
         collectIds(compiled.blueprint, ids)
@@ -214,8 +245,10 @@ class PlanRouteBenchmark {
     private fun stats(values: DoubleArray): String {
         val sorted = values.sorted()
         val median = sorted[sorted.size / 2]
-        return "median=%.1fus mean=%.1fus".format(median, values.average())
+        return "median=%.1fus min=%.1fus max=%.1fus mean=%.1fus".format(median, sorted.first(), sorted.last(), values.average())
     }
+
+    private fun median(values: DoubleArray): Double = values.sorted()[values.size / 2]
 
     /**
      * Bytes allocated by this thread, from the JVM's own per-thread allocation counter. Not a heap-size delta: a
