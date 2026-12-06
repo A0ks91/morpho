@@ -110,10 +110,14 @@ private const val MAX_NESTING = 32
             override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, IntArray>): Boolean = size > 256
         }
 
-    /** True for one-way (@{...}) and two-way (@={...}) expressions. */
-    public fun hasExpression(value: String): Boolean = exprPattern.containsMatchIn(value) || twoWayPattern.containsMatchIn(value)
+    /**
+     * True for one-way (@{...}) and two-way (@={...}) expressions. Both patterns start with '@', so a value
+     * without one skips the regex engine: this runs on every string attribute of every node.
+     */
+    public fun hasExpression(value: String): Boolean =
+        value.indexOf('@') >= 0 && (exprPattern.containsMatchIn(value) || twoWayPattern.containsMatchIn(value))
 
-    public fun hasTwoWayExpression(value: String): Boolean = twoWayPattern.containsMatchIn(value)
+    public fun hasTwoWayExpression(value: String): Boolean = value.indexOf('@') >= 0 && twoWayPattern.containsMatchIn(value)
 
     public fun isTwoWay(value: String): Boolean = value.startsWith("@={")
 

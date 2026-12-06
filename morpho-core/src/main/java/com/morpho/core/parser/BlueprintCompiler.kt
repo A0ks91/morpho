@@ -162,68 +162,80 @@ public class BlueprintCompiler {
         dataVariables: Map<String, String> = emptyMap(),
         path: String = "root",
     ): CompiledLayout {
+        // One map for the whole document. Each level used to build its own map and merge its children's, so a
+        // layout with no bindings at all paid the same map churn as one full of them.
+        val bindings = LinkedHashMap<String, MutableList<BindingDeclaration>>()
+        val blueprint = compileWithBindings(node, dataVariables, path, bindings)
+        return CompiledLayout(blueprint = blueprint, dataVariables = dataVariables, bindings = bindings)
+    }
+
+    private fun compileWithBindings(
+        node: LayoutNode,
+        dataVariables: Map<String, String>,
+        path: String,
+        into: LinkedHashMap<String, MutableList<BindingDeclaration>>,
+    ): ViewBlueprint {
         if (canFlatten(node)) {
-            return compileWithBindings(node.children!![0], dataVariables, path)
+            return compileWithBindings(node.children!![0], dataVariables, path, into)
         }
 
         val stores = compileAttrStores(node.attributes, node.type, path)
-        val attrs = stores.sparse
-
-        val nodeBindings = mutableListOf<BindingDeclaration>()
-
-        val size = attrs.size
-        for (i in 0 until size) {
-            val key = attrs.keyAt(i)
-            val value = attrs.valueAt(i)
-            if (value is String && ExpressionParser.hasExpression(value)) {
-                val declarations = ExpressionParser.extractDeclarations(value)
-                declarations.forEach { (expr, isTwoWay) ->
-                    nodeBindings.add(BindingDeclaration(key, expr, isTwoWay))
-                }
-            }
-        }
-
-        node.bindings?.forEach { (attrName, exprSource) ->
-            val attrId = Attr.fromString(attrName)
-            if (attrId != 0) {
-                val isTwoWay = ExpressionParser.isTwoWay(exprSource)
-                val cleanSource = ExpressionParser.stripTwoWay(exprSource)
-                val expressions = ExpressionParser.extractExpressions(cleanSource)
-                expressions.forEach { expr ->
-                    nodeBindings.add(BindingDeclaration(attrId, expr, isTwoWay))
-                }
-            }
-        }
+        val declarations = bindingDeclarations(node, stores.sparse)
+        if (declarations != null) addBindings(into, node.id ?: path, declarations)
 
         val children =
             node.children?.mapIndexed { i, child ->
                 // Unique key per node (review round 1 #9): every node used to
                 // store under "root", so siblings overwrote each other's bindings.
-                compileWithBindings(child, dataVariables, "$path/${child.type}[$i]")
+                compileWithBindings(child, dataVariables, "$path/${child.type}[$i]", into)
             } ?: emptyList()
-        val childBindings = children.flatMap { it.bindings.entries }
 
-        val allBindings = mutableMapOf<String, List<BindingDeclaration>>()
-        if (nodeBindings.isNotEmpty()) allBindings[node.id ?: path] = nodeBindings
-        childBindings.forEach { (key, value) ->
-            val existing = allBindings[key]
-            if (existing == null) {
-                allBindings[key] = value
-            } else {
-                // Duplicate view id in the layout: merge instead of silently dropping
-                // one node's bindings, and warn so the developer fixes the layout.
-                android.util.Log.w(TAG, "Duplicate binding key '$key' (duplicate view id?); merging declarations")
-                allBindings[key] = existing + value
+        return makeBlueprint(node, stores, children)
+    }
+
+    /** What [node] binds, or null when it binds nothing - which is almost every node in almost every layout. */
+    private fun bindingDeclarations(
+        node: LayoutNode,
+        attrs: SparseArray<Any?>,
+    ): List<BindingDeclaration>? {
+        var found: MutableList<BindingDeclaration>? = null
+        val size = attrs.size
+        for (i in 0 until size) {
+            val value = attrs.valueAt(i)
+            if (value !is String || !ExpressionParser.hasExpression(value)) continue
+            val list = found ?: mutableListOf<BindingDeclaration>().also { found = it }
+            ExpressionParser.extractDeclarations(value).forEach { (expr, isTwoWay) ->
+                list.add(BindingDeclaration(attrs.keyAt(i), expr, isTwoWay))
             }
         }
+        node.bindings?.forEach { (attrName, exprSource) ->
+            val attrId = Attr.fromString(attrName)
+            if (attrId != 0) {
+                val isTwoWay = ExpressionParser.isTwoWay(exprSource)
+                val cleanSource = ExpressionParser.stripTwoWay(exprSource)
+                val list = found ?: mutableListOf<BindingDeclaration>().also { found = it }
+                ExpressionParser.extractExpressions(cleanSource).forEach { expr ->
+                    list.add(BindingDeclaration(attrId, expr, isTwoWay))
+                }
+            }
+        }
+        return found
+    }
 
-        val blueprint = makeBlueprint(node, stores, children.map { it.blueprint })
-
-        return CompiledLayout(
-            blueprint = blueprint,
-            dataVariables = dataVariables,
-            bindings = allBindings,
-        )
+    private fun addBindings(
+        into: MutableMap<String, MutableList<BindingDeclaration>>,
+        key: String,
+        declarations: List<BindingDeclaration>,
+    ) {
+        val existing = into[key]
+        if (existing == null) {
+            into[key] = declarations.toMutableList()
+            return
+        }
+        // Duplicate view id in the layout: merge instead of silently dropping
+        // one node's bindings, and warn so the developer fixes the layout.
+        android.util.Log.w(TAG, "Duplicate binding key '$key' (duplicate view id?); merging declarations")
+        existing.addAll(declarations)
     }
 
     /**
