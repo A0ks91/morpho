@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.view.View
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.DirectAttributeSetters
 
 /**
@@ -27,11 +28,26 @@ public interface ViewAdapter<T : View> {
      * type-specific handling. (Previously routed to DirectAttributeSetters,
      * which has no registered setters and applied nothing.)
      */
+    /**
+     * A call passing a [ViewBlueprint] binds to the blueprint overload, which hands it to the frame overload: the
+     * frame overload is where an adapter's body belongs, and the blueprint one exists so that an adapter not yet
+     * migrated keeps working unchanged.
+     */
     public fun applyAttributes(
         view: T,
         blueprint: ViewBlueprint,
+    ): Unit = applyAttributes(view, blueprint as ViewFrame)
+
+    /**
+     * The body an adapter overrides. The shared applier still walks the packed store, so for now it is reachable
+     * only for a blueprint-shaped frame; a node read from a plan has no packed store and goes through the store
+     * path once that applier moves onto the frame.
+     */
+    public fun applyAttributes(
+        view: T,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        if (frame is ViewBlueprint) ViewPropertyApplier.applyCommonAttributes(view, frame)
     }
 
     /**

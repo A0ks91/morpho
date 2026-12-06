@@ -10,19 +10,19 @@ private val EMPTY_ACTIONS: Array<ActionBinding> = emptyArray()
 private val EMPTY_STRINGS: Array<String?> = emptyArray()
 
 public data class ViewBlueprint(
-    val type: String,
-    val id: String?,
+    override val type: String,
+    override val id: String?,
     val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
     val attrs: SparseArray<Any?> = SparseArray(),
     val typedAttrs: TypedAttributeArray? = null,
     val packedAttrs: PackedAttributeArray? = null,
-    val interactKeys: IntArray = EMPTY_INT_ARRAY,
+    override val interactKeys: IntArray = EMPTY_INT_ARRAY,
     val interactActions: Array<ActionBinding> = EMPTY_ACTIONS,
-    val accessKeys: IntArray = EMPTY_INT_ARRAY,
-    val accessValues: Array<String?> = EMPTY_STRINGS,
+    override val accessKeys: IntArray = EMPTY_INT_ARRAY,
+    override val accessValues: Array<String?> = EMPTY_STRINGS,
     val layoutParams: LayoutParamsBlueprint = LayoutParamsBlueprint.DEFAULT,
     val children: List<ViewBlueprint> = emptyList(),
-    val flags: Int = 0,
+    override val flags: Int = 0,
     val preloadTargets: IntArray? = null,
     /**
      * Every attribute in one store. A node read from a plan carries its attributes here and nowhere else; a node
@@ -30,7 +30,7 @@ public data class ViewBlueprint(
      * ask the store first, so a reader of either route sees the same values.
      */
     val store: AttributeStore = AttributeStore.EMPTY,
-) {
+) : ViewFrame {
     public fun deepCopy(): ViewBlueprint {
         val newAttrs = attrs.clone()
         val copy =
@@ -97,7 +97,7 @@ public data class ViewBlueprint(
      * only a sparse key written after the stores were built can add to it; without one, the packed
      * and sparse stores are unioned. Does not allocate; [out] needs [keyCapacity] room.
      */
-    public fun collectKeys(
+    override fun collectKeys(
         out: IntArray,
         offset: Int,
     ): Int {
@@ -130,7 +130,7 @@ public data class ViewBlueprint(
     }
 
     /** Every distinct attribute key this node holds, unsorted. Allocates; for one-time planning, not per-view work. */
-    public fun attrKeys(): IntArray {
+    override fun attrKeys(): IntArray {
         val out = IntArray(keyCapacity())
         return out.copyOf(collectKeys(out, 0))
     }
@@ -147,7 +147,7 @@ public data class ViewBlueprint(
      * The value this node holds for [keyId] as the type it really is, read out of whichever store holds it. One
      * place that answers this, so a writer of any format cannot read a value as the wrong type.
      */
-    public fun attrValue(keyId: Int): Any? {
+    override fun attrValue(keyId: Int): Any? {
         if (store.size > 0) return store.get(keyId)
         val typed = typedAttrs
         if (typed != null) {
@@ -163,15 +163,15 @@ public data class ViewBlueprint(
         return getAttr(keyId)
     }
 
-    public fun getAttr(keyId: Int): Any? {
+    override fun getAttr(keyId: Int): Any? {
         if (store.size > 0) return store.get(keyId)
         val value = attrs.get(keyId, MISSING_SENTINEL)
         return if (value === MISSING_SENTINEL) null else value
     }
 
-    public fun getIntAttr(
+    override fun getIntAttr(
         keyId: Int,
-        default: Int = 0,
+        default: Int,
     ): Int {
         if (store.size > 0) return store.getInt(keyId, default)
         packedAttrs?.let { return it.getInt(keyId, default) }
@@ -183,9 +183,9 @@ public data class ViewBlueprint(
         }
     }
 
-    public fun getFloatAttr(
+    override fun getFloatAttr(
         keyId: Int,
-        default: Float = 0f,
+        default: Float,
     ): Float {
         if (store.size > 0) return store.getFloat(keyId, default)
         packedAttrs?.let { return it.getFloat(keyId, default) }
@@ -197,9 +197,9 @@ public data class ViewBlueprint(
         }
     }
 
-    public fun getBooleanAttr(
+    override fun getBooleanAttr(
         keyId: Int,
-        default: Boolean = false,
+        default: Boolean,
     ): Boolean {
         if (store.size > 0) return store.getBoolean(keyId, default)
         packedAttrs?.let { return it.getBoolean(keyId, default) }
@@ -213,7 +213,7 @@ public data class ViewBlueprint(
     }
 
     /** Typed store first (where string attributes live), then the sparse store. */
-    public fun getStringAttr(keyId: Int): String? {
+    override fun getStringAttr(keyId: Int): String? {
         if (store.size > 0) return store.getString(keyId)
         typedAttrs?.getString(keyId)?.let { return it }
         val v = getAttr(keyId)
@@ -235,7 +235,7 @@ public data class ViewBlueprint(
     }
 
     /** True when any store (packed, typed or sparse) holds [keyId]. */
-    public fun hasAttr(keyId: Int): Boolean {
+    override fun hasAttr(keyId: Int): Boolean {
         if (store.size > 0) return store.hasKey(keyId)
         if (packedAttrs?.hasKey(keyId) == true) return true
         if (typedAttrs?.hasKey(keyId) == true) return true
