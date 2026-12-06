@@ -2,6 +2,7 @@ package com.morpho.core.inflate
 import androidx.core.util.size
 
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 
 /**
  * Compares two [ViewBlueprint] instances to determine what changed between them,
@@ -42,8 +43,8 @@ import com.morpho.core.parser.ViewBlueprint
         public val typeChanged: Boolean,
         public val attrsChanged: Boolean,
         public val childCountChanged: Boolean,
-        public val oldChildren: List<ViewBlueprint>,
-        public val newChildren: List<ViewBlueprint>,
+        public val oldChildren: List<ViewFrame>,
+        public val newChildren: List<ViewFrame>,
     )
 
     /**
@@ -54,7 +55,7 @@ import com.morpho.core.parser.ViewBlueprint
      *   one per new child. Parallel to [children].
      */
     public class ChildDiffResult(
-        public val children: List<ViewBlueprint>,
+        public val children: List<ViewFrame>,
         public val actions: IntArray,
     )
 
@@ -70,8 +71,8 @@ import com.morpho.core.parser.ViewBlueprint
      * @return A [DiffResult] describing the differences.
      */
     public fun diff(
-        oldBlueprint: ViewBlueprint,
-        newBlueprint: ViewBlueprint,
+        oldBlueprint: ViewFrame,
+        newBlueprint: ViewFrame,
     ): DiffResult {
         val typeChanged = oldBlueprint.type != newBlueprint.type
         val attrsChanged = if (typeChanged) true else hasAttrsChanged(oldBlueprint, newBlueprint)
@@ -93,11 +94,14 @@ import com.morpho.core.parser.ViewBlueprint
      * @return `true` if any attribute value differs, `false` if all attributes are identical.
      */
     private fun hasAttrsChanged(
-        old: ViewBlueprint,
-        new: ViewBlueprint,
+        old: ViewFrame,
+        new: ViewFrame,
     ): Boolean {
-        // One definition of attribute equality, shared with ViewBlueprint.equals.
-        if (!old.hasSameAttrs(new)) return true
+        // A blueprint pair has one definition of attribute equality already, shared with ViewBlueprint.equals; a
+        // frame pair (a plan node against a plan node) compares the same way without the blueprint's three stores.
+        val sameAttrs =
+            if (old is ViewBlueprint && new is ViewBlueprint) old.hasSameAttrs(new) else sameFrameAttrs(old, new)
+        if (!sameAttrs) return true
 
         // Compare flags (visibility, focusable, clickable)
         if (old.flags != new.flags) return true
@@ -106,6 +110,23 @@ import com.morpho.core.parser.ViewBlueprint
         if (old.layoutParams != new.layoutParams) return true
 
         return false
+    }
+
+    /**
+     * Key-for-key, value-for-value equality over what a frame exposes. Allocates the two key arrays, so it runs on the
+     * patch path where the blueprint pair keeps its own store comparison.
+     */
+    private fun sameFrameAttrs(
+        a: ViewFrame,
+        b: ViewFrame,
+    ): Boolean {
+        val keys = a.attrKeys()
+        if (keys.size != b.attrKeys().size) return false
+        for (k in keys) {
+            if (!b.hasAttr(k)) return false
+            if (a.attrValue(k) != b.attrValue(k)) return false
+        }
+        return true
     }
 
     /**
@@ -120,8 +141,8 @@ import com.morpho.core.parser.ViewBlueprint
      * @return [ChildDiffResult] with actions encoded as [IntArray] for zero-allocation iteration.
      */
     public fun diffChildren(
-        oldChildren: List<ViewBlueprint>,
-        newChildren: List<ViewBlueprint>,
+        oldChildren: List<ViewFrame>,
+        newChildren: List<ViewFrame>,
     ): ChildDiffResult {
         if (oldChildren.isEmpty()) {
             val actions = IntArray(newChildren.size)

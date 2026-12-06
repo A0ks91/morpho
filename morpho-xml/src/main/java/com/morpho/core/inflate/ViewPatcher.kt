@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import com.morpho.core.interaction.AccessibilityInjector
 import com.morpho.core.interaction.InteractionController
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.pool.ViewPool
 import com.morpho.core.view.ViewFactoryRegistry
 import com.morpho.view.adapter.ViewAdapter
@@ -44,17 +45,17 @@ import com.morpho.view.adapter.ViewAdapter
      */
     public fun patch(
         root: View,
-        new: ViewBlueprint,
+        new: ViewFrame,
         stats: Stats = Stats(),
     ): View? {
-        val old = MorphoTags.getAppliedBlueprint(root) ?: return null
+        val old = MorphoTags.getAppliedFrame(root) ?: return null
         return patchNode(root, old, new, stats, parent = root.parent as? ViewGroup)
     }
 
     private fun patchNode(
         view: View,
-        old: ViewBlueprint,
-        new: ViewBlueprint,
+        old: ViewFrame,
+        new: ViewFrame,
         stats: Stats,
         parent: ViewGroup?,
     ): View? {
@@ -84,14 +85,14 @@ import com.morpho.view.adapter.ViewAdapter
         stats.reused++
 
         if (group != null) patchChildren(group, old, new, stats)
-        MorphoTags.setAppliedBlueprint(view, new)
+        MorphoTags.setAppliedFrame(view, new)
         return view
     }
 
     private fun patchChildren(
         group: ViewGroup,
-        old: ViewBlueprint,
-        new: ViewBlueprint,
+        old: ViewFrame,
+        new: ViewFrame,
         stats: Stats,
     ) {
         val actions = BlueprintDiffer.diffChildren(old.children, new.children).actions
@@ -127,8 +128,8 @@ import com.morpho.view.adapter.ViewAdapter
     }
 
     private fun sameAttributeKeys(
-        a: ViewBlueprint,
-        b: ViewBlueprint,
+        a: ViewFrame,
+        b: ViewFrame,
     ): Boolean {
         // Set equality over the union of all attribute stores, without the
         // boxed HashSet pair the old keys() built per node per patch: both
