@@ -5,11 +5,14 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.RatingBar
 import com.morpho.core.inflate.ViewInflator
+import com.morpho.core.parser.ActionBinding
 import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.LayoutNode
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.core.view.ViewFactoryRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
@@ -32,6 +35,15 @@ class RecycledWidgetStateTest {
         val second = ViewInflator(ctx).inflate(BlueprintCompiler().compile(LayoutNode(type = type, id = "w", attributes = emptyMap())))
         assertSame(first, second)
         return second
+    }
+
+    @Test fun aRecycledViewDropsItsListenersEvenWhenTheNextNodeDeclaresNone() {
+        val first = ViewInflator(ctx).inflate(BlueprintCompiler().compile(LayoutNode(type = "TextView", id = "w", interaction = mapOf("onClick" to ActionBinding("navigate")))))
+        assertTrue("the first node declares onClick", first.hasOnClickListeners())
+        ViewPool.release("TextView", first)
+        val second = ViewInflator(ctx).inflate(BlueprintCompiler().compile(LayoutNode(type = "TextView", id = "w", attributes = emptyMap())))
+        assertSame(first, second)
+        assertFalse("a node with no interactions must still clear the recycled view's", second.hasOnClickListeners())
     }
 
     @Test fun progressBarGoesBackToItsDefaults() {

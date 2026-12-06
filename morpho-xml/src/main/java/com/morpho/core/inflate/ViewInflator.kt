@@ -22,6 +22,20 @@ import com.morpho.view.adapter.ViewAdapter
 ) {
     private val interactionController = InteractionController()
 
+    /**
+     * InteractionController.bind is what installs a node's events and what clears the ones a recycled view still
+     * carries, so it cannot simply be skipped when the node declares none. It is skipped only when the node
+     * declares nothing *and* the view carries nothing: the common case, where it would have looked up a tag to
+     * find nothing and cleared nothing.
+     */
+    private fun bindInteractions(
+        view: View,
+        blueprint: ViewBlueprint,
+    ) {
+        if (blueprint.interactKeys.isEmpty() && MorphoTags.getInteractionData(view) == null) return
+        interactionController.bind(view, blueprint)
+    }
+
     /** View ids in the tree being inflated, so two different ids sharing one View id fail loudly. */
     private var seenIds: ViewIdSet? = null
 
@@ -140,7 +154,7 @@ import com.morpho.view.adapter.ViewAdapter
         ) {
             adapter?.applyAttributes(view, blueprint)
             applyStateFlags(view, blueprint)
-            interactionController.bind(view, blueprint)
+            bindInteractions(view, blueprint)
             AccessibilityInjector.inject(view, blueprint)
             RenderNodeFastPath.applyIfMarked(view, blueprint)
             (view as? ViewGroup)?.let {
@@ -166,7 +180,7 @@ import com.morpho.view.adapter.ViewAdapter
 
         applyStateFlags(view, blueprint)
 
-        interactionController.bind(view, blueprint)
+        bindInteractions(view, blueprint)
         AccessibilityInjector.inject(view, blueprint)
         RenderNodeFastPath.applyIfMarked(view, blueprint)
 
