@@ -50,6 +50,16 @@ public data class ViewBlueprint(
      * The compiler asks once when it builds the node, so a first inflate does no scan; a node built before the
      * view sets registered, or after they grew, works it out on first use. Any attribute change drops it.
      */
+    /**
+     * Seeds the keys that were worked out when this node was written, so a node read from a plan does no scan.
+     * Dropped like any other result when the view sets grow.
+     */
+    @com.morpho.annot.MorphoInternalApi
+    public fun seedRareAttrKeys(keys: IntArray) {
+        rareKeys = keys
+        rareVersion = RareAttrIndex.version
+    }
+
     @com.morpho.annot.MorphoInternalApi
     public fun rareAttrKeys(): IntArray {
         val v = RareAttrIndex.version
@@ -120,6 +130,25 @@ public data class ViewBlueprint(
     public fun getVisibility(): Int = (flags shr 2) and 0x3
 
     public fun isOpaque(): Boolean = (flags and (1 shl 4)) != 0
+
+    /**
+     * The value this node holds for [keyId] as the type it really is, read out of whichever store holds it. One
+     * place that answers this, so a writer of any format cannot read a value as the wrong type.
+     */
+    public fun attrValue(keyId: Int): Any? {
+        val typed = typedAttrs
+        if (typed != null) {
+            val i = typed.intKeys.binarySearch(keyId)
+            if (i >= 0) return typed.intValues[i]
+            val f = typed.floatKeys.binarySearch(keyId)
+            if (f >= 0) return typed.floatValues[f]
+            val b = typed.boolKeys.binarySearch(keyId)
+            if (b >= 0) return typed.boolValues[b]
+            val s = typed.stringKeys.binarySearch(keyId)
+            if (s >= 0) return typed.stringValues[s]
+        }
+        return getAttr(keyId)
+    }
 
     public fun getAttr(keyId: Int): Any? {
         val value = attrs.get(keyId, MISSING_SENTINEL)

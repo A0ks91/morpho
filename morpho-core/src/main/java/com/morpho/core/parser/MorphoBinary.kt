@@ -36,6 +36,9 @@ public object MorphoBinary {
      * an id to the wrong name. Versions 2 to 4 keep decoding by name exactly as before.
      */
     public const val VERSION_WITH_IDS: Int = 5
+
+    /** Version 6 carries a compiled plan instead of a node tree (see [PlanDocument]). */
+    public const val VERSION_WITH_PLAN: Int = 6
     private val MAGIC = byteArrayOf('M'.code.toByte(), 'R'.code.toByte(), 'P'.code.toByte(), 'H'.code.toByte())
 
     /** True when [head] (at least 5 bytes) starts a MRPH document. */
