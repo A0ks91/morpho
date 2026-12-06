@@ -5,6 +5,7 @@ import com.morpho.core.parser.BlueprintCompiler
 import com.morpho.core.parser.LayoutNode
 import com.morpho.core.parser.MorphoBinary
 import com.morpho.core.parser.MorphoCatalog
+import com.morpho.core.parser.MoshiStreamingParser
 import com.morpho.core.parser.PlanDocument
 import com.morpho.core.view.BuiltinAdapters
 import com.morpho.core.view.ViewFactoryRegistry
@@ -38,20 +39,45 @@ class RealScreenBenchmark {
         val ctx = RuntimeEnvironment.getApplication()
         ViewFactoryRegistry.clear()
         BuiltinAdapters.registerAll(ctx)
-        val file =
+
+        val header =
             listOf(
                 File("src/debug/res/layout/morpho_test_nav_header.xml"),
                 File("app/src/debug/res/layout/morpho_test_nav_header.xml"),
-            ).firstOrNull { it.exists() } ?: error("the sample debug layout is not where the bench expects it")
-        val xml = file.readBytes()
-        val tree = com.morpho.tooling.AndroidXmlImporter.import(xml.inputStream()).root
+            ).firstOrNull { it.exists() }
+        val headerTree = header?.let { com.morpho.tooling.AndroidXmlImporter.import(it.readBytes().inputStream()).root }
+        val sampleJson =
+            listOf(
+                File("../sample/src/main/assets/layouts/sample.json"),
+                File("sample/src/main/assets/layouts/sample.json"),
+            ).firstOrNull { it.exists() }
+        val sampleLogin =
+            listOf(
+                File("../sample/src/main/assets/layouts/sample_login.json"),
+                File("sample/src/main/assets/layouts/sample_login.json"),
+            ).firstOrNull { it.exists() }
+
+        val screens = ArrayList<Triple<String, LayoutNode, Int>>()
+        headerTree?.let { screens += Triple(header.name, it, header.readBytes().size) }
+        sampleJson?.let { f -> screens += Triple(f.name, MoshiStreamingParser().parse(f.readBytes().inputStream()), f.readBytes().size) }
+        sampleLogin?.let { f -> screens += Triple(f.name, MoshiStreamingParser().parse(f.readBytes().inputStream()), f.readBytes().size) }
+        assert(screens.isNotEmpty()) { "no screen found to measure" }
 
         val names = LinkedHashSet<String>()
         val types = LinkedHashSet<String>()
-        collect(tree, names, types)
+        for ((_, tree, _) in screens) collect(tree, names, types)
         MorphoCatalog.installAttributes(0x7EA1, IntArray(names.size) { 4096 + it }, names.toTypedArray())
         MorphoCatalog.installViewTypes(0x7EA1, IntArray(types.size) { 1 + it }, types.toTypedArray())
 
+        for ((label, tree, sourceBytes) in screens) measure(label, tree, sourceBytes, ctx)
+    }
+
+    private fun measure(
+        label: String,
+        tree: LayoutNode,
+        sourceBytes: Int,
+        ctx: android.content.Context,
+    ) {
         val compiler = BlueprintCompiler()
         val compiled = compiler.compileWithBindings(tree, emptyMap())
         val treeBytes = MorphoBinary.encode(tree)
@@ -88,7 +114,6 @@ class RealScreenBenchmark {
             newTimes[r] = (System.nanoTime() - t0) / 1000.0
             newBytes[r] = allocated() - before
         }
-
         val oldRead = DoubleArray(rounds)
         val newRead = DoubleArray(rounds)
         for (r in 0 until rounds) {
@@ -99,12 +124,9 @@ class RealScreenBenchmark {
             PlanDocument.decode(planBytes)
             newRead[r] = (System.nanoTime() - t0) / 1000.0
         }
-
-        println("REALSCREEN file=${file.name} nodes=$nodes xml=${xml.size}B tree=${treeBytes.size}B plan=${planBytes.size}B")
-        println("REALSCREEN read old tree+compile ${stats(oldRead)}")
-        println("REALSCREEN read new plan         ${stats(newRead)}")
-        println("REALSCREEN open old ${stats(oldTimes)} ${alloc(oldBytes)}")
-        println("REALSCREEN open new ${stats(newTimes)} ${alloc(newBytes)}")
+        println("REALSCREEN $label nodes=$nodes source=${sourceBytes}B tree=${treeBytes.size}B plan=${planBytes.size}B")
+        println("REALSCREEN $label read old ${stats(oldRead)} new ${stats(newRead)}")
+        println("REALSCREEN $label open old ${stats(oldTimes)} ${alloc(oldBytes)} new ${stats(newTimes)} ${alloc(newBytes)}")
     }
 
     private fun collect(
