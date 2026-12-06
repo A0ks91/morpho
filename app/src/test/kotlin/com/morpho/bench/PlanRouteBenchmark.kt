@@ -62,12 +62,19 @@ class PlanRouteBenchmark {
             inflator.inflate(content.roots.first())
         }
 
+        /** The reader stage's route: the plan's own nodes, no blueprint per node. */
+        fun nodeRoute() {
+            inflator.inflate(PlanDocument.decodeNodes(planBytes)!!.first())
+        }
+
         repeat(5) {
             oldRoute()
             newRoute()
+            nodeRoute()
         }
         val oldTimes = DoubleArray(rounds)
         val newTimes = DoubleArray(rounds)
+        val nodeTimes = DoubleArray(rounds)
         val oldBytes = LongArray(rounds)
         val newBytes = LongArray(rounds)
         for (r in 0 until rounds) {
@@ -81,6 +88,9 @@ class PlanRouteBenchmark {
             newRoute()
             newTimes[r] = (System.nanoTime() - t0) / 1000.0
             newBytes[r] = allocated() - before
+            t0 = System.nanoTime()
+            nodeRoute()
+            nodeTimes[r] = (System.nanoTime() - t0) / 1000.0
         }
 
         val oldParse = DoubleArray(rounds)
@@ -133,6 +143,7 @@ class PlanRouteBenchmark {
         println("PLANNODE read same bare doc, blueprint ${stats(blueprintRead)} / plan node ${stats(nodeRead)}")
         println("PLANROUTE old tree+compile+inflate ${stats(oldTimes)} ${allocStats(oldBytes)}")
         println("PLANROUTE new plan+inflate         ${stats(newTimes)} ${allocStats(newBytes)}")
+        println("PLANROUTE plan node+inflate        ${stats(nodeTimes)}")
     }
 
     /** Median and range, so a noisy counter shows as a range instead of being hidden by an average. */
