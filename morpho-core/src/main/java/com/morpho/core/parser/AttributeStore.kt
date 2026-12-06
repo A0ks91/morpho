@@ -1,0 +1,145 @@
+package com.morpho.core.parser
+
+/** The type tag a stored value carries, so a reader never has to guess or coerce. */
+@com.morpho.annot.MorphoInternalApi
+public object AttributeType {
+    public const val INT: Byte = 0
+    public const val FLOAT: Byte = 1
+    public const val BOOLEAN: Byte = 2
+    public const val STRING: Byte = 3
+    public const val OTHER: Byte = 4
+
+    public fun of(value: Any?): Byte =
+        when (value) {
+            is Int -> INT
+            is Float -> FLOAT
+            is Boolean -> BOOLEAN
+            is String -> STRING
+            else -> OTHER
+        }
+}
+
+/**
+ * One attribute store instead of three. Keys are sorted and values keep a type tag, so a node's attributes cost
+ * one array walk and no store is consulted before another: the packed, typed and sparse stores each held part of
+ * the same map, and every reader had to know which one to ask.
+ *
+ * Immutable. [builder] is how a node is assembled; [copy] gives an independent store with the same content.
+ */
+@com.morpho.annot.MorphoInternalApi
+public class AttributeStore private constructor(
+    private val keys: IntArray,
+    private val values: Array<Any?>,
+    private val tags: ByteArray,
+) {
+    public val size: Int get() = keys.size
+
+    public fun keyAt(index: Int): Int = keys[index]
+
+    public fun valueAt(index: Int): Any? = values[index]
+
+    public fun tagAt(index: Int): Byte = tags[index]
+
+    /** The type tag of [key], or -1 when this store does not hold it. */
+    public fun tagOf(key: Int): Byte {
+        val i = keys.binarySearch(key)
+        return if (i < 0) -1 else tags[i]
+    }
+
+    /** The index of [key], or -1 when this store does not hold it (a miss is not an insertion point). */
+    public fun indexOfKey(key: Int): Int = keys.binarySearch(key).let { if (it < 0) -1 else it }
+
+    public fun hasKey(key: Int): Boolean = keys.binarySearch(key) >= 0
+
+    public fun get(key: Int): Any? {
+        val i = keys.binarySearch(key)
+        return if (i < 0) null else values[i]
+    }
+
+    public fun getInt(
+        key: Int,
+        default: Int = 0,
+    ): Int = get(key) as? Int ?: default
+
+    public fun getFloat(
+        key: Int,
+        default: Float = 0f,
+    ): Float = get(key) as? Float ?: default
+
+    public fun getBoolean(
+        key: Int,
+        default: Boolean = false,
+    ): Boolean = get(key) as? Boolean ?: default
+
+    public fun getString(key: Int): String? = get(key) as? String
+
+    /** Writes every key into [out] from [offset] and returns how many were written. Needs [size] room. */
+    public fun collectKeys(
+        out: IntArray,
+        offset: Int,
+    ): Int {
+        System.arraycopy(keys, 0, out, offset, keys.size)
+        return keys.size
+    }
+
+    public fun copy(): AttributeStore = AttributeStore(keys.copyOf(), values.copyOf(), tags.copyOf())
+
+    public class Builder internal constructor(
+        private val capacity: Int,
+    ) {
+        private var keys = IntArray(if (capacity > 0) capacity else 8)
+        private var values = arrayOfNulls<Any?>(keys.size)
+        private var tags = ByteArray(keys.size)
+        private var n = 0
+
+        public fun put(
+            key: Int,
+            value: Any?,
+        ): Builder {
+            if (n == keys.size) {
+                keys = keys.copyOf(n * 2)
+                values = values.copyOf(n * 2)
+                tags = tags.copyOf(n * 2)
+            }
+            keys[n] = key
+            values[n] = value
+            tags[n] = AttributeType.of(value)
+            n++
+            return this
+        }
+
+        public fun build(): AttributeStore {
+            // Sorted by key so every lookup is a binary search, and a repeated key keeps the value written last.
+            val order = (0 until n).sortedBy { keys[it] }
+            val outKeys = IntArray(order.size)
+            val outValues = arrayOfNulls<Any?>(order.size)
+            val outTags = ByteArray(order.size)
+            var written = 0
+            var i = 0
+            while (i < order.size) {
+                val k = keys[order[i]]
+                var last = i
+                while (last + 1 < order.size && keys[order[last + 1]] == k) last++
+                val pick = order[last]
+                outKeys[written] = k
+                outValues[written] = values[pick]
+                outTags[written] = tags[pick]
+                written++
+                i = last + 1
+            }
+            return AttributeStore(outKeys.copyOf(written), outValues.copyOf(written), outTags.copyOf(written))
+        }
+    }
+
+    public companion object {
+        public val EMPTY: AttributeStore = AttributeStore(IntArray(0), arrayOfNulls(0), ByteArray(0))
+
+        public fun builder(capacity: Int = 0): Builder = Builder(capacity)
+
+        public fun of(vararg pairs: Pair<Int, Any?>): AttributeStore {
+            val b = builder(pairs.size)
+            for ((k, v) in pairs) b.put(k, v)
+            return b.build()
+        }
+    }
+}
