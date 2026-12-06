@@ -47,7 +47,7 @@ public interface ViewAdapter<T : View> {
         view: T,
         frame: ViewFrame,
     ) {
-        if (frame is ViewBlueprint) ViewPropertyApplier.applyCommonAttributes(view, frame)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
     }
 
     /**

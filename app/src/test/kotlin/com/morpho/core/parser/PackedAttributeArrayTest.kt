@@ -143,8 +143,8 @@ class PackedAttributeArrayTest {
         for (i in 0 until arr.size) {
             val raw = arr.pairs[i]
             val key = arr.keyAt(i)
-            assertEquals("float at $key", arr.floatValueAt(i), arr.floatOf(raw), 0f)
-            assertEquals("int at $key", arr.intValueAt(i), arr.intOf(raw))
+            assertEquals("float at $key", arr.floatValueAt(i), PackedAttributeArray.floatOf(raw), 0f)
+            assertEquals("int at $key", arr.intValueAt(i), PackedAttributeArray.intOf(raw))
             seen++
         }
         assertEquals("every stored pair was checked", 4, seen)
@@ -154,10 +154,9 @@ class PackedAttributeArrayTest {
     fun `a store value packs into the pair the rows read`() {
         // The store path of the applier hands rows the same pair a packed node would, so a value written as Int,
         // Float or Boolean must pack to something these decoders read back unchanged.
-        val probe = PackedAttributeArray.from(intArrayOf(0), intArrayOf(0))
-        assertEquals(5, probe.intOf(PackedAttributeArray.packNumber(20, 5)!!))
-        assertEquals(2.5f, probe.floatOf(PackedAttributeArray.packNumber(21, 2.5f)!!), 0f)
-        assertEquals(1, probe.intOf(PackedAttributeArray.packNumber(22, true)!!))
-        assertEquals(0, probe.intOf(PackedAttributeArray.packNumber(23, false)!!))
+                assertEquals(5, PackedAttributeArray.intOf(PackedAttributeArray.packNumber(20, 5)!!))
+        assertEquals(2.5f, PackedAttributeArray.floatOf(PackedAttributeArray.packNumber(21, 2.5f)!!), 0f)
+        assertEquals(1, PackedAttributeArray.intOf(PackedAttributeArray.packNumber(22, true)!!))
+        assertEquals(0, PackedAttributeArray.intOf(PackedAttributeArray.packNumber(23, false)!!))
     }
 }

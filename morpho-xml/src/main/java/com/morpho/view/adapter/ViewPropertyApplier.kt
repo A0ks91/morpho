@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.morpho.core.parser.PackedAttributeArray
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /**
@@ -14,14 +15,14 @@ import com.morpho.core.render.Attr
  */
 @com.morpho.annot.MorphoInternalApi public fun interface AttrHandler {
     /**
-     * Called for each packed attr NOT handled by ViewPropertyApplier.
-     * [packed] is the full packed array for direct O(1) access if needed.
+     * Called for each attribute NOT handled by ViewPropertyApplier. [raw] is the attribute's packed pair, so an
+     * adapter that needs another type reads it off [raw] rather than reaching into a store.
      */
     public fun handleAttr(
         view: View,
         attrId: Int,
         value: Int,
-        packed: PackedAttributeArray,
+        raw: Long,
     )
 }
 
@@ -46,13 +47,16 @@ import com.morpho.core.render.Attr
     @JvmStatic
     public fun applyCommonAttributes(
         view: View,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ): Boolean {
-        val changed = applyAll(view, blueprint, null)
-        applyLayoutTransition(view, blueprint)
-        applyResourceBackedAttrs(view, blueprint)
+        val changed = applyAll(view, frame, null)
+        if (frame is ViewBlueprint) {
+            applyLayoutTransition(view, frame)
+            applyResourceBackedAttrs(view, frame)
+        }
         return changed
     }
+
 
     /** `layoutAnimation` (`@anim/name`) on ViewGroups and `shapeAppearance` (`@style/name`) on Material shapeable views. */
     private fun applyResourceBackedAttrs(
@@ -145,59 +149,87 @@ import com.morpho.core.render.Attr
         }
     }
 
-    /**
-     * Core single-pass: handles all common attrs AND delegates type-specific to [handler].
-     * ONE loop over packed.keys[] — zero extra iterations.
-     */
+    @JvmStatic
     public fun applyAll(
         view: View,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
         handler: AttrHandler?,
     ): Boolean {
-        val changed = applyAllAttrs(view, blueprint, handler)
-        FamilyAttrs.apply(view, blueprint)
-        return ShapeApplier.apply(view, blueprint) || changed
+        val changed = applyAllAttrs(view, frame, handler)
+        if (frame is ViewBlueprint) {
+            FamilyAttrs.apply(view, frame)
+            return ShapeApplier.apply(view, frame) || changed
+        }
+        return changed
     }
 
+    /**
+     * One pass over the node's attributes, whichever shape it arrived in. A compiled node has a packed array; a node
+     * read from a plan has the store. Both hand every row the same thing - a key and the value's packed pair - so
+     * there is one row table and one order of application, and the packed path is the same loop it always was.
+     */
     private fun applyAllAttrs(
         view: View,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
         handler: AttrHandler?,
     ): Boolean {
         var changed = false
-        // A node whose attributes are all strings (for example only `tag`) has no packed array;
-        // its string attributes must still be applied.
-        val packed =
-            blueprint.packedAttrs ?: run {
-                applyStringAttrs(view, blueprint)
-                return false
-            }
-
         val padding = PaddingResolver()
         val scratch = ApplyScratch()
         // The base table is a direct-indexed array: applying an attribute is one index and a call.
         val rows = baseRows()
 
-        for (i in 0 until packed.size) {
-            val v = packed.rawValueAt(i)
-            val key = packed.keyAt(i)
-            if (padding.accept(key, v)) continue
-            val row = if (key < rows.size) rows[key] else null
-            if (row != null) {
-                if (row.apply(view, v, packed, i, scratch)) changed = true
-            } else {
-                handler?.handleAttr(view, key, v, packed)
+        val packed = (frame as? ViewBlueprint)?.packedAttrs
+        if (packed != null) {
+            for (i in 0 until packed.size) {
+                val raw = packed.pairs[i]
+                val key = packed.keyAt(i)
+                if (padding.accept(key, raw.toInt())) continue
+                val row = if (key < rows.size) rows[key] else null
+                if (row != null) {
+                    if (row.apply(view, key, raw, scratch)) changed = true
+                } else {
+                    handler?.handleAttr(view, key, raw.toInt(), raw)
+                }
             }
+            changed = finishDeferred(view, padding, scratch, changed)
+            applyStringAttrs(view, frame)
+            return changed
         }
 
-        // Deferred padding
-        // Apply padding changes after the main loop to avoid multiple setPadding calls
-        // which can trigger unnecessary layout passes
+        val keys = frame.attrKeys()
+        for (i in keys.indices) {
+            val key = keys[i]
+            val value = frame.attrValue(key)
+            // Strings (tag, transitionName, contentDescription) go through the setters applyStringAttrs knows.
+            if (value is String) continue
+            val raw = PackedAttributeArray.packNumber(key, value) ?: continue
+            if (padding.accept(key, raw.toInt())) continue
+            val row = if (key < rows.size) rows[key] else null
+            if (row != null) {
+                if (row.apply(view, key, raw, scratch)) changed = true
+            } else {
+                handler?.handleAttr(view, key, raw.toInt(), raw)
+            }
+        }
+        changed = finishDeferred(view, padding, scratch, changed)
+        applyStringAttrs(view, frame)
+        return changed
+    }
+
+    /**
+     * Deferred padding and margins, once per pass: applying them inside the loop would call setPadding and
+     * requestLayout several times per node instead of once.
+     */
+    private fun finishDeferred(
+        view: View,
+        padding: PaddingResolver,
+        scratch: ApplyScratch,
+        changedIn: Boolean,
+    ): Boolean {
+        var changed = changedIn
         if (padding.applyTo(view)) changed = true
 
-        // Deferred margins
-        // Apply margin changes after the main loop to avoid multiple layout requests
-        // which can trigger unnecessary layout passes
         if (scratch.hasMarginSides || scratch.margin != 0) {
             val fml = if (scratch.ml != UNSET) scratch.ml else scratch.margin
             val fmt = if (scratch.mt != UNSET) scratch.mt else scratch.margin
@@ -230,10 +262,17 @@ import com.morpho.core.render.Attr
                 }
             }
         }
-
-        applyStringAttrs(view, blueprint)
-
         return changed
+    }
+
+    /** String attrs (tag, transitionName, contentDescription) live in the typed store or the one store. */
+    private fun applyStringAttrs(
+        view: View,
+        frame: ViewFrame,
+    ) {
+        frame.getStringAttr(Attr.TRANSITION_NAME)?.let { view.transitionName = it }
+        frame.getStringAttr(Attr.TAG)?.let { view.tag = it }
+        frame.getStringAttr(Attr.CONTENT_DESCRIPTION)?.let { view.contentDescription = it }
     }
 
     /**
@@ -255,7 +294,7 @@ import com.morpho.core.render.Attr
         get: (View) -> Boolean,
         set: (View, Boolean) -> Unit,
     ): BaseAttrRow =
-        BaseAttrRow { view, v, _, _, _ ->
+        BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             val b = v == 1
             if (get(view) != b) {
                 set(view, b)
@@ -267,7 +306,7 @@ import com.morpho.core.render.Attr
 
     private fun buildBaseRows(): Array<BaseAttrRow?> {
         val rows = arrayOfNulls<BaseAttrRow>(BASE_TABLE_SIZE)
-        rows[Attr.VISIBILITY] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.VISIBILITY] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.visibility != v &&
                 !(view is android.view.ViewStub && view.parent !is android.view.ViewGroup)
             ) {
@@ -277,8 +316,8 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.ALPHA] = BaseAttrRow { view, _, p, i, _ ->
-            val f = p.floatValueAt(i)
+        rows[Attr.ALPHA] = BaseAttrRow { view, _, r, _ ->
+            val f = PackedAttributeArray.floatOf(r)
             if (view.alpha != f) {
                 view.alpha = f
                 true
@@ -286,7 +325,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.BACKGROUND] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.BACKGROUND] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             val bg = view.background
             if (bg !is ColorDrawable || bg.color != v) {
                 view.setBackgroundColor(v)
@@ -300,8 +339,8 @@ import com.morpho.core.render.Attr
         rows[Attr.LONG_CLICKABLE] = boolRow({ it.isLongClickable }, { view, b -> view.isLongClickable = b })
         rows[Attr.FOCUSABLE] = boolRow({ it.isFocusable }, { view, b -> view.isFocusable = b })
         rows[Attr.FOCUSABLE_IN_TOUCH_MODE] = boolRow({ it.isFocusableInTouchMode }, { view, b -> view.isFocusableInTouchMode = b })
-        rows[Attr.ELEVATION] = BaseAttrRow { view, _, p, i, _ ->
-            val f = p.floatValueAt(i)
+        rows[Attr.ELEVATION] = BaseAttrRow { view, _, r, _ ->
+            val f = PackedAttributeArray.floatOf(r)
             if (view.elevation != f) {
                 view.elevation = f
                 true
@@ -309,7 +348,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.FOREGROUND] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.FOREGROUND] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (v != 0) {
                 val fg = view.foreground
                 if (fg !is ColorDrawable || fg.color != v) {
@@ -325,7 +364,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.MIN_WIDTH] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.MIN_WIDTH] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.minimumWidth != v) {
                 view.minimumWidth = v
                 true
@@ -333,7 +372,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.MIN_HEIGHT] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.MIN_HEIGHT] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.minimumHeight != v) {
                 view.minimumHeight = v
                 true
@@ -341,7 +380,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.OVER_SCROLL_MODE] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.OVER_SCROLL_MODE] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.overScrollMode != v) {
                 view.overScrollMode = v
                 true
@@ -349,7 +388,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.IMPORTANT_FOR_ACCESSIBILITY] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.IMPORTANT_FOR_ACCESSIBILITY] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.importantForAccessibility != v) {
                 view.importantForAccessibility = v
                 true
@@ -357,7 +396,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.LAYER_TYPE] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.LAYER_TYPE] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.layerType != v) {
                 view.setLayerType(v, null)
                 true
@@ -366,7 +405,7 @@ import com.morpho.core.render.Attr
             }
         }
         rows[Attr.FITS_SYSTEM_WINDOWS] = boolRow({ it.fitsSystemWindows }, { view, b -> view.fitsSystemWindows = b })
-        rows[Attr.CLIP_TO_PADDING] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.CLIP_TO_PADDING] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             val b = v == 1
             if (view is ViewGroup && view.clipToPadding != b) {
                 view.clipToPadding = b
@@ -378,15 +417,15 @@ import com.morpho.core.render.Attr
         rows[Attr.KEEP_SCREEN_ON] = boolRow({ it.keepScreenOn }, { view, b -> view.keepScreenOn = b })
         rows[Attr.SOUND_EFFECTS_ENABLED] = boolRow({ it.isSoundEffectsEnabled }, { view, b -> view.isSoundEffectsEnabled = b })
         rows[Attr.HAPTIC_FEEDBACK_ENABLED] = boolRow({ it.isHapticFeedbackEnabled }, { view, b -> view.isHapticFeedbackEnabled = b })
-        rows[Attr.SCROLLBAR_FADE_DURATION] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.SCROLLBAR_FADE_DURATION] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             view.scrollBarFadeDuration = v
             true
         }
-        rows[Attr.SCROLLBAR_STYLE] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.SCROLLBAR_STYLE] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             view.scrollBarStyle = v
             true
         }
-        rows[Attr.DRAWABLE_PADDING] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.DRAWABLE_PADDING] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             val tv = view as? android.widget.TextView
             if (tv != null && tv.compoundDrawablePadding != v) {
                 tv.compoundDrawablePadding = v
@@ -395,7 +434,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.TEXT_DIRECTION] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.TEXT_DIRECTION] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.textDirection != v) {
                 view.textDirection = v
                 true
@@ -403,7 +442,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.TEXT_ALIGNMENT] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.TEXT_ALIGNMENT] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view.textAlignment != v) {
                 view.textAlignment = v
                 true
@@ -413,34 +452,34 @@ import com.morpho.core.render.Attr
         }
         rows[Attr.VERTICAL_SCROLLBAR_ENABLED] = boolRow({ it.isVerticalScrollBarEnabled }, { view, b -> view.isVerticalScrollBarEnabled = b })
         rows[Attr.HORIZONTAL_SCROLLBAR_ENABLED] = boolRow({ it.isHorizontalScrollBarEnabled }, { view, b -> view.isHorizontalScrollBarEnabled = b })
-        rows[Attr.DESCENDANT_FOCUSABILITY] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.DESCENDANT_FOCUSABILITY] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view is ViewGroup) {
                 view.descendantFocusability = v
             }
             false
         }
-        rows[Attr.JUSTIFICATION_MODE] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.JUSTIFICATION_MODE] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view is android.widget.TextView && android.os.Build.VERSION.SDK_INT >= 26) {
                 view.justificationMode = v
             }
             false
         }
-        rows[Attr.TRANSLATION_X] = BaseAttrRow { view, _, p, i, _ -> view.translationX = p.floatValueAt(i); false }
-        rows[Attr.TRANSLATION_Y] = BaseAttrRow { view, _, p, i, _ -> view.translationY = p.floatValueAt(i); false }
-        rows[Attr.TRANSLATION_Z] = BaseAttrRow { view, _, p, i, _ -> view.translationZ = p.floatValueAt(i); false }
-        rows[Attr.SCALE_X] = BaseAttrRow { view, _, p, i, _ -> view.scaleX = p.floatValueAt(i); false }
-        rows[Attr.SCALE_Y] = BaseAttrRow { view, _, p, i, _ -> view.scaleY = p.floatValueAt(i); false }
-        rows[Attr.ROTATION] = BaseAttrRow { view, _, p, i, _ -> view.rotation = p.floatValueAt(i); false }
-        rows[Attr.ROTATION_X] = BaseAttrRow { view, _, p, i, _ -> view.rotationX = p.floatValueAt(i); false }
-        rows[Attr.ROTATION_Y] = BaseAttrRow { view, _, p, i, _ -> view.rotationY = p.floatValueAt(i); false }
-        rows[Attr.TRANSFORM_PIVOT_X] = BaseAttrRow { view, _, p, i, _ -> view.pivotX = p.floatValueAt(i); false }
-        rows[Attr.TRANSFORM_PIVOT_Y] = BaseAttrRow { view, _, p, i, _ -> view.pivotY = p.floatValueAt(i); false }
-        rows[Attr.NEXT_FOCUS_DOWN] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusDownId = v; false }
-        rows[Attr.NEXT_FOCUS_UP] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusUpId = v; false }
-        rows[Attr.NEXT_FOCUS_LEFT] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusLeftId = v; false }
-        rows[Attr.NEXT_FOCUS_RIGHT] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusRightId = v; false }
-        rows[Attr.NEXT_FOCUS_FORWARD] = BaseAttrRow { view, v, _, _, _ -> view.nextFocusForwardId = v; false }
-        rows[Attr.CLIP_CHILDREN] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.TRANSLATION_X] = BaseAttrRow { view, _, r, _ -> view.translationX = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.TRANSLATION_Y] = BaseAttrRow { view, _, r, _ -> view.translationY = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.TRANSLATION_Z] = BaseAttrRow { view, _, r, _ -> view.translationZ = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.SCALE_X] = BaseAttrRow { view, _, r, _ -> view.scaleX = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.SCALE_Y] = BaseAttrRow { view, _, r, _ -> view.scaleY = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.ROTATION] = BaseAttrRow { view, _, r, _ -> view.rotation = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.ROTATION_X] = BaseAttrRow { view, _, r, _ -> view.rotationX = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.ROTATION_Y] = BaseAttrRow { view, _, r, _ -> view.rotationY = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.TRANSFORM_PIVOT_X] = BaseAttrRow { view, _, r, _ -> view.pivotX = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.TRANSFORM_PIVOT_Y] = BaseAttrRow { view, _, r, _ -> view.pivotY = PackedAttributeArray.floatOf(r); false }
+        rows[Attr.NEXT_FOCUS_DOWN] = BaseAttrRow { view, _, r, _ -> val v = r.toInt(); view.nextFocusDownId = v; false }
+        rows[Attr.NEXT_FOCUS_UP] = BaseAttrRow { view, _, r, _ -> val v = r.toInt(); view.nextFocusUpId = v; false }
+        rows[Attr.NEXT_FOCUS_LEFT] = BaseAttrRow { view, _, r, _ -> val v = r.toInt(); view.nextFocusLeftId = v; false }
+        rows[Attr.NEXT_FOCUS_RIGHT] = BaseAttrRow { view, _, r, _ -> val v = r.toInt(); view.nextFocusRightId = v; false }
+        rows[Attr.NEXT_FOCUS_FORWARD] = BaseAttrRow { view, _, r, _ -> val v = r.toInt(); view.nextFocusForwardId = v; false }
+        rows[Attr.CLIP_CHILDREN] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             val b = v == 1
             if (view is ViewGroup && view.clipChildren != b) {
                 view.clipChildren = b
@@ -449,7 +488,7 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.SPLIT_MOTION_EVENTS] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.SPLIT_MOTION_EVENTS] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             val b = v == 1
             if (view is ViewGroup && view.isMotionEventSplittingEnabled != b) {
                 view.isMotionEventSplittingEnabled = b
@@ -458,18 +497,18 @@ import com.morpho.core.render.Attr
                 false
             }
         }
-        rows[Attr.CHECKED] = BaseAttrRow { view, v, _, _, _ ->
+        rows[Attr.CHECKED] = BaseAttrRow { view, _, r, _ -> val v = r.toInt();
             if (view is android.widget.Checkable) view.isChecked = v == 1
             false
         }
         // Margins accumulate and apply once after the loop, so a view gets one layout request.
-        rows[Attr.LAYOUT_MARGIN] = BaseAttrRow { _, v, _, _, s -> s.margin = v; false }
-        rows[Attr.LAYOUT_MARGIN_LEFT] = BaseAttrRow { _, v, _, _, s -> s.ml = v; s.hasMarginSides = true; false }
-        rows[Attr.LAYOUT_MARGIN_TOP] = BaseAttrRow { _, v, _, _, s -> s.mt = v; s.hasMarginSides = true; false }
-        rows[Attr.LAYOUT_MARGIN_RIGHT] = BaseAttrRow { _, v, _, _, s -> s.mr = v; s.hasMarginSides = true; false }
-        rows[Attr.LAYOUT_MARGIN_BOTTOM] = BaseAttrRow { _, v, _, _, s -> s.mb = v; s.hasMarginSides = true; false }
-        rows[Attr.LAYOUT_MARGIN_START] = BaseAttrRow { _, v, _, _, s -> s.ms = v; false }
-        rows[Attr.LAYOUT_MARGIN_END] = BaseAttrRow { _, v, _, _, s -> s.me = v; false }
+        rows[Attr.LAYOUT_MARGIN] = BaseAttrRow { _, _, r, s -> val v = r.toInt(); s.margin = v; false }
+        rows[Attr.LAYOUT_MARGIN_LEFT] = BaseAttrRow { _, _, r, s -> val v = r.toInt(); s.ml = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_TOP] = BaseAttrRow { _, _, r, s -> val v = r.toInt(); s.mt = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_RIGHT] = BaseAttrRow { _, _, r, s -> val v = r.toInt(); s.mr = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_BOTTOM] = BaseAttrRow { _, _, r, s -> val v = r.toInt(); s.mb = v; s.hasMarginSides = true; false }
+        rows[Attr.LAYOUT_MARGIN_START] = BaseAttrRow { _, _, r, s -> val v = r.toInt(); s.ms = v; false }
+        rows[Attr.LAYOUT_MARGIN_END] = BaseAttrRow { _, _, r, s -> val v = r.toInt(); s.me = v; false }
         return rows
     }
 
@@ -509,12 +548,15 @@ private const val BASE_TABLE_SIZE = 2048
  * One base-table entry: applies the attribute at packed [index] to [view], returning whether the
  * view visibly changed. [raw] is the stored bits at that index (int attrs read it directly).
  */
+/**
+ * One attribute row: it is handed the key and the value's packed pair, never a store or an array to look the value
+ * up in. Both routes - a compiled node's packed array and a plan node's store - hand it exactly this.
+ */
 @com.morpho.annot.MorphoInternalApi public fun interface BaseAttrRow {
     public fun apply(
         view: View,
-        raw: Int,
-        packed: com.morpho.core.parser.PackedAttributeArray,
-        index: Int,
+        key: Int,
+        raw: Long,
         scratch: ApplyScratch,
     ): Boolean
 }
