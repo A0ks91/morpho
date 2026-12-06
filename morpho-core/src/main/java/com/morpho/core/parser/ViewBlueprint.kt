@@ -5,6 +5,13 @@ import android.util.SparseArray
 import com.morpho.core.lifecycle.PersistenceMode
 
 private val MISSING_SENTINEL = Any()
+
+/**
+ * The one empty attribute array every node without sparse attributes shares. It is never written: [ViewBlueprint.setAttr]
+ * and [ViewBlueprint.removeAttr] replace it with a private array first, so a node read from a plan - which keeps all its
+ * attributes in one store - carries no SparseArray of its own.
+ */
+private val EMPTY_ATTRS = SparseArray<Any?>()
 private val EMPTY_INT_ARRAY = IntArray(0)
 private val EMPTY_ACTIONS: Array<ActionBinding> = emptyArray()
 private val EMPTY_STRINGS: Array<String?> = emptyArray()
@@ -13,7 +20,7 @@ public data class ViewBlueprint(
     override val type: String,
     override val id: String?,
     val persistence: PersistenceMode = PersistenceMode.TRANSIENT,
-    val attrs: SparseArray<Any?> = SparseArray(),
+    var attrs: SparseArray<Any?> = EMPTY_ATTRS,
     val typedAttrs: TypedAttributeArray? = null,
     val packedAttrs: PackedAttributeArray? = null,
     override val interactKeys: IntArray = EMPTY_INT_ARRAY,
@@ -32,7 +39,7 @@ public data class ViewBlueprint(
     val store: AttributeStore = AttributeStore.EMPTY,
 ) : ViewFrame {
     public fun deepCopy(): ViewBlueprint {
-        val newAttrs = attrs.clone()
+        val newAttrs = if (attrs === EMPTY_ATTRS) attrs else attrs.clone()
         val copy =
             copy(
                 attrs = newAttrs,
@@ -229,6 +236,7 @@ public data class ViewBlueprint(
         keyId: Int,
         value: Any?,
     ) {
+        if (attrs === EMPTY_ATTRS) attrs = SparseArray()
         attrs.put(keyId, value)
         handlerPlan = null
         rareKeys = null
@@ -243,6 +251,7 @@ public data class ViewBlueprint(
     }
 
     public fun removeAttr(keyId: Int): Any? {
+        if (attrs === EMPTY_ATTRS) return null
         val idx = attrs.indexOfKey(keyId)
         if (idx < 0) return null
         val value = attrs.valueAt(idx)

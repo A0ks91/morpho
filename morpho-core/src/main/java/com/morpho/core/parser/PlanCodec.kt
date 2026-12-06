@@ -194,7 +194,6 @@ public object PlanCodec {
                 type = type,
                 id = id,
                 persistence = persistence,
-                attrs = SparseArray(),
                 typedAttrs = null,
                 packedAttrs = null,
                 store = store,
