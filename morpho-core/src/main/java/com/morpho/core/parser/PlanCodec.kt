@@ -165,9 +165,17 @@ public object PlanCodec {
 
         val params = params(r)
 
+        // A leaf is the common node and needs no list at all: an empty ArrayList per leaf was one allocation per node
+        // for nothing.
         val childCount = r.varint()
-        val children = ArrayList<ViewBlueprint>(childCount)
-        for (i in 0 until childCount) children.add(node(r))
+        val children: List<ViewBlueprint> =
+            if (childCount == 0) {
+                emptyList()
+            } else {
+                val kids = ArrayList<ViewBlueprint>(childCount)
+                for (i in 0 until childCount) kids.add(node(r))
+                kids
+            }
 
         var extras: LinkedHashMap<String, Any>? = null
         if (bits and F_EXTRAS != 0) {
@@ -194,7 +202,8 @@ public object PlanCodec {
                 interactActions = actions,
                 accessKeys = accessKeys,
                 accessValues = accessValues,
-                layoutParams = params.copy(extras = extras),
+                // Only a node with extras needs its own layout params; the decoded params are otherwise shared as-is.
+                layoutParams = if (extras == null) params else params.copy(extras = extras),
                 children = children,
                 flags = flags,
                 preloadTargets = preload,
