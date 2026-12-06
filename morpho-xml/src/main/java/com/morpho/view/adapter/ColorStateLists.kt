@@ -2,6 +2,7 @@ package com.morpho.view.adapter
 
 import android.content.res.ColorStateList
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.ResourceResolver
 
 /**
@@ -60,7 +61,7 @@ import com.morpho.core.render.ResourceResolver
 }
 
 /** Color state list stored under [id] in any of the attribute stores, or null. */
-@com.morpho.annot.MorphoInternalApi public fun ViewBlueprint.colorStateList(id: Int): ColorStateList? {
+@com.morpho.annot.MorphoInternalApi public fun ViewFrame.colorStateList(id: Int): ColorStateList? {
     if (!hasAttr(id)) return null
     getAttr(id)?.let { ColorStateLists.from(it)?.let { csl -> return csl } }
     string(id)?.let { s -> ColorStateLists.from(s)?.let { return it } }

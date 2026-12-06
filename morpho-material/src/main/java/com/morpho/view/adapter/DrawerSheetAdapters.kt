@@ -5,6 +5,7 @@ import android.widget.FrameLayout
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** A container that becomes a standard bottom sheet once it sits inside a CoordinatorLayout. */
@@ -46,13 +47,13 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: MorphoBottomSheet,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        base.applyAttributes(view, blueprint)
-        view.peekHeight = blueprint.floatOrNull(Attr.PEEK_HEIGHT)?.toInt() ?: -1
-        view.hideable = blueprint.flag(Attr.HIDEABLE) ?: false
+        base.applyAttributes(view, frame)
+        view.peekHeight = frame.floatOrNull(Attr.PEEK_HEIGHT)?.toInt() ?: -1
+        view.hideable = frame.flag(Attr.HIDEABLE) ?: false
         view.initialState =
-            when (blueprint.string(Attr.SHEET_STATE)?.trim()?.lowercase()) {
+            when (frame.string(Attr.SHEET_STATE)?.trim()?.lowercase()) {
                 "expanded" -> BottomSheetBehavior.STATE_EXPANDED
                 "hidden" -> BottomSheetBehavior.STATE_HIDDEN
                 else -> BottomSheetBehavior.STATE_COLLAPSED
@@ -102,16 +103,16 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: MorphoSideSheet,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        base.applyAttributes(view, blueprint)
+        base.applyAttributes(view, frame)
         view.initialState =
-            when (blueprint.string(Attr.SHEET_STATE)?.trim()?.lowercase()) {
+            when (frame.string(Attr.SHEET_STATE)?.trim()?.lowercase()) {
                 "expanded" -> com.google.android.material.sidesheet.SideSheetBehavior.STATE_EXPANDED
                 else -> com.google.android.material.sidesheet.SideSheetBehavior.STATE_HIDDEN
             }
-        view.draggable = blueprint.flag(Attr.SIDE_DRAGGABLE) ?: true
-        view.hideFriction = blueprint.floatOrNull(Attr.SIDE_HIDE_FRICTION)?.coerceIn(0f, 1f) ?: 0.1f
+        view.draggable = frame.flag(Attr.SIDE_DRAGGABLE) ?: true
+        view.hideFriction = frame.floatOrNull(Attr.SIDE_HIDE_FRICTION)?.coerceIn(0f, 1f) ?: 0.1f
         view.install()
     }
 }

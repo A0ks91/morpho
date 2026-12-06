@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.graphics.drawable.toDrawable
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class CoordinatorLayoutAdapter : ViewAdapter<CoordinatorLayout> {
@@ -11,12 +12,12 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: CoordinatorLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
 
         // CoordinatorLayout specific attributes
-        val statusBarBackground = blueprint.getIntAttr(Attr.STATUS_BAR_BACKGROUND)
+        val statusBarBackground = frame.getIntAttr(Attr.STATUS_BAR_BACKGROUND)
         if (statusBarBackground != 0) {
             view.setStatusBarBackground(statusBarBackground.toDrawable())
             // Marked on the view itself: a synchronized set of every view this adapter touched kept a lock and

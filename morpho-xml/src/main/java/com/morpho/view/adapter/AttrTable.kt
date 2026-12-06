@@ -2,6 +2,7 @@ package com.morpho.view.adapter
 
 import android.view.View
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 
 /**
  * One attribute row in a view type's table: applies its attribute to [view], reading the value
@@ -10,7 +11,7 @@ import com.morpho.core.parser.ViewBlueprint
  * at parse time and only ids travel into apply.
  */
 @com.morpho.annot.MorphoInternalApi public fun interface AttrRow {
-    public fun apply(view: View, bp: ViewBlueprint)
+    public fun apply(view: View, bp: ViewFrame)
 }
 
 /** A view type whose attributes apply through a direct-indexed table (see [AttrTable]). */
@@ -79,30 +80,15 @@ import com.morpho.core.parser.ViewBlueprint
     public fun apply(
         table: Array<AttrRow?>,
         view: View,
-        bp: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        val typed = bp.typedAttrs
-        val sparse = bp.attrs
-        if (typed != null) {
-            for (k in typed.intKeys) if (k < SIZE) table[k]?.apply(view, bp)
-            for (k in typed.floatKeys) if (k < SIZE) table[k]?.apply(view, bp)
-            for (k in typed.boolKeys) if (k < SIZE) table[k]?.apply(view, bp)
-            for (k in typed.stringKeys) if (k < SIZE) table[k]?.apply(view, bp)
-            val typedCount = typed.intKeys.size + typed.floatKeys.size + typed.boolKeys.size + typed.stringKeys.size
-            // Equal counts mean the stores hold the same keys, the common case: one comparison,
-            // no scan. Only a sparse store with extra keys pays the membership checks.
-            if (sparse.size() > typedCount) {
-                for (i in 0 until sparse.size()) {
-                    val k = sparse.keyAt(i)
-                    if (k < SIZE && !typed.hasKey(k)) table[k]?.apply(view, bp)
-                }
-            }
-        } else {
-            for (i in 0 until sparse.size()) {
-                val k = sparse.keyAt(i)
-                if (k < SIZE) table[k]?.apply(view, bp)
-            }
+        // The node's own keys, whichever store answers them: a compiled node unions its three, a node read from a
+        // plan has the one. Rows are order-independent (a row with a prerequisite applies it itself), so key order
+        // is the order.
+        val keys = frame.attrKeys()
+        for (i in keys.indices) {
+            val k = keys[i]
+            if (k < SIZE) table[k]?.apply(view, frame)
         }
     }
-
 }

@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import androidx.core.widget.NestedScrollView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import com.morpho.view.adapter.ViewPropertyApplier
 
@@ -31,10 +32,10 @@ import com.morpho.view.adapter.ViewPropertyApplier
 
     override fun applyAttributes(
         view: NestedScrollView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
 
-        AttrTable.apply(table(), view, blueprint)
+        AttrTable.apply(table(), view, frame)
     }
 }

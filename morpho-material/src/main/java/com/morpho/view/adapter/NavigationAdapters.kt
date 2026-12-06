@@ -5,6 +5,7 @@ import android.content.Context
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.navigationrail.NavigationRailView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** NavigationView: container attrs plus a `menuItems` list. */
@@ -17,11 +18,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: NavigationView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        base.applyAttributes(view, blueprint)
-        MenuItems.populate(view.menu, blueprint, checkable = true)
-        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.setCheckedItem(i) }
+        base.applyAttributes(view, frame)
+        MenuItems.populate(view.menu, frame, checkable = true)
+        frame.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.setCheckedItem(i) }
     }
 
     /** A recycled drawer must not show the previous screen's items when the next layout names none. */
@@ -36,14 +37,14 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: NavigationRailView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        MenuItems.populate(view.menu, blueprint, max = view.maxItemCount)
-        blueprint.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.selectedItemId = i }
-        blueprint.colorStateList(Attr.ITEM_ICON_TINT)?.let { view.itemIconTintList = it }
-        blueprint.colorStateList(Attr.ITEM_TEXT_COLOR)?.let { view.itemTextColor = it }
-        blueprint.intOrNull(Attr.LABEL_VISIBILITY_MODE)?.let { view.labelVisibilityMode = it }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        MenuItems.populate(view.menu, frame, max = view.maxItemCount)
+        frame.intOrNull(Attr.SELECTED_ITEM)?.let { i -> if (i >= 0 && i < view.menu.size) view.selectedItemId = i }
+        frame.colorStateList(Attr.ITEM_ICON_TINT)?.let { view.itemIconTintList = it }
+        frame.colorStateList(Attr.ITEM_TEXT_COLOR)?.let { view.itemTextColor = it }
+        frame.intOrNull(Attr.LABEL_VISIBILITY_MODE)?.let { view.labelVisibilityMode = it }
     }
 
     override fun resetForPool(view: NavigationRailView) {

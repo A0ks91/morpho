@@ -3,11 +3,12 @@ package com.morpho.view.adapter
 import android.view.Menu
 import android.view.MenuItem
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Builds menu entries from a comma separated `menuItems` attr ("Home,Search,Me"). Item ids are the positions. */
 @com.morpho.annot.MorphoInternalApi public object MenuItems {
-    public fun titles(bp: ViewBlueprint): List<String> =
+    public fun titles(bp: ViewFrame): List<String> =
         bp
             .string(Attr.MENU_ITEMS)
             ?.split(',')
@@ -17,7 +18,7 @@ import com.morpho.core.render.Attr
     /** [max] caps the count for widgets that reject more (BottomNavigationView allows 5). Never throws. */
     public fun populate(
         menu: Menu,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
         max: Int = Int.MAX_VALUE,
         showAsAction: Boolean = false,
         checkable: Boolean = false,

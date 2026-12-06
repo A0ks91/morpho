@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.android.material.slider.RangeSlider
 import com.google.android.material.slider.Slider
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import kotlin.math.roundToInt
 
@@ -33,7 +34,7 @@ private fun ops(s: RangeSlider) =
 private object SliderRules {
     fun applyRange(
         o: SliderOps,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         val from = bp.floatOrNull(Attr.SLIDER_VALUE_FROM)
         val to = bp.floatOrNull(Attr.SLIDER_VALUE_TO)
@@ -152,17 +153,17 @@ private fun restoreRange(
 
     override fun applyAttributes(
         view: Slider,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
         val o = ops(view)
-        SliderRules.applyRange(o, blueprint)
-        blueprint.floatOrNull(Attr.SLIDER_VALUE)?.let { view.value = SliderRules.fit(o, it) }
-        blueprint.floatOrNull(Attr.TRACK_HEIGHT)?.let { if (it > 0f) view.trackHeight = it.toInt() }
-        blueprint.floatOrNull(Attr.THUMB_RADIUS)?.let { if (it >= 0f) view.thumbRadius = it.toInt() }
-        blueprint.colorStateList(Attr.TRACK_COLOR_ACTIVE)?.let { view.trackActiveTintList = it }
-        blueprint.colorStateList(Attr.TRACK_COLOR_INACTIVE)?.let { view.trackInactiveTintList = it }
-        blueprint.colorStateList(Attr.THUMB_COLOR)?.let { view.thumbTintList = it }
+        SliderRules.applyRange(o, frame)
+        frame.floatOrNull(Attr.SLIDER_VALUE)?.let { view.value = SliderRules.fit(o, it) }
+        frame.floatOrNull(Attr.TRACK_HEIGHT)?.let { if (it > 0f) view.trackHeight = it.toInt() }
+        frame.floatOrNull(Attr.THUMB_RADIUS)?.let { if (it >= 0f) view.thumbRadius = it.toInt() }
+        frame.colorStateList(Attr.TRACK_COLOR_ACTIVE)?.let { view.trackActiveTintList = it }
+        frame.colorStateList(Attr.TRACK_COLOR_INACTIVE)?.let { view.trackInactiveTintList = it }
+        frame.colorStateList(Attr.THUMB_COLOR)?.let { view.thumbTintList = it }
     }
 }
 
@@ -205,20 +206,20 @@ private fun restoreRange(
 
     override fun applyAttributes(
         view: RangeSlider,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
         val o = ops(view)
-        SliderRules.applyRange(o, blueprint)
-        val raw = blueprint.getAttr(Attr.SLIDER_VALUES) as? List<*>
+        SliderRules.applyRange(o, frame)
+        val raw = frame.getAttr(Attr.SLIDER_VALUES) as? List<*>
         if (raw != null) {
             val fitted = raw.mapNotNull { (it as? Number)?.toFloat() }.map { SliderRules.fit(o, it) }
             if (fitted.isNotEmpty()) view.values = fitted
         }
-        blueprint.floatOrNull(Attr.TRACK_HEIGHT)?.let { if (it > 0f) view.trackHeight = it.toInt() }
-        blueprint.floatOrNull(Attr.THUMB_RADIUS)?.let { if (it >= 0f) view.thumbRadius = it.toInt() }
-        blueprint.colorStateList(Attr.TRACK_COLOR_ACTIVE)?.let { view.trackActiveTintList = it }
-        blueprint.colorStateList(Attr.TRACK_COLOR_INACTIVE)?.let { view.trackInactiveTintList = it }
-        blueprint.colorStateList(Attr.THUMB_COLOR)?.let { view.thumbTintList = it }
+        frame.floatOrNull(Attr.TRACK_HEIGHT)?.let { if (it > 0f) view.trackHeight = it.toInt() }
+        frame.floatOrNull(Attr.THUMB_RADIUS)?.let { if (it >= 0f) view.thumbRadius = it.toInt() }
+        frame.colorStateList(Attr.TRACK_COLOR_ACTIVE)?.let { view.trackActiveTintList = it }
+        frame.colorStateList(Attr.TRACK_COLOR_INACTIVE)?.let { view.trackInactiveTintList = it }
+        frame.colorStateList(Attr.THUMB_COLOR)?.let { view.thumbTintList = it }
     }
 }

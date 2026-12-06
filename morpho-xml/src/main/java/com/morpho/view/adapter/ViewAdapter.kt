@@ -20,28 +20,17 @@ public interface ViewAdapter<T : View> {
      * A theme overlay (style resource id) the view must be created under, for attrs the view only reads in its constructor
      * (Android has no setter). 0 means none. The pool keeps one set of views per overlay, so a reused view always has the right values.
      */
-    public fun constructionOverlay(blueprint: ViewBlueprint): Int = 0
+    public fun constructionOverlay(frame: ViewFrame): Int = 0
 
     /**
-     * Applies attributes from the blueprint to the view.
+     * Applies attributes from the frame to the view.
      * Default applies the common attributes; adapters override to add
      * type-specific handling. (Previously routed to DirectAttributeSetters,
      * which has no registered setters and applied nothing.)
      */
     /**
-     * A call passing a [ViewBlueprint] binds to the blueprint overload, which hands it to the frame overload: the
-     * frame overload is where an adapter's body belongs, and the blueprint one exists so that an adapter not yet
-     * migrated keeps working unchanged.
-     */
-    public fun applyAttributes(
-        view: T,
-        blueprint: ViewBlueprint,
-    ): Unit = applyAttributes(view, blueprint as ViewFrame)
-
-    /**
-     * The body an adapter overrides. The shared applier still walks the packed store, so for now it is reachable
-     * only for a blueprint-shaped frame; a node read from a plan has no packed store and goes through the store
-     * path once that applier moves onto the frame.
+     * Applies the node's attributes to the view. [ViewFrame] is all an adapter may read: a compiled node and a node
+     * read from a plan both arrive here, and no adapter needs to know which it was.
      */
     public fun applyAttributes(
         view: T,

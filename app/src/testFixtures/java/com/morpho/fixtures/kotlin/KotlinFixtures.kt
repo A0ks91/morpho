@@ -6,7 +6,7 @@ import com.morpho.annot.MorphoAttr
 import com.morpho.annot.MorphoView
 import com.morpho.annot.AttrType
 import com.morpho.core.render.Attr
-import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.view.adapter.ViewAdapter
 
 @MorphoView(
@@ -17,9 +17,9 @@ import com.morpho.view.adapter.ViewAdapter
 class KotlinTestViewAdapter : ViewAdapter<KotlinTestView> {
     override fun createView(context: Context): KotlinTestView = KotlinTestView(context)
 
-    override fun applyAttributes(view: KotlinTestView, blueprint: ViewBlueprint) {
-        blueprint.getAttr(Attr.fromString("title"))?.let { view.setTitle(it.toString()) }
-        blueprint.getAttr(Attr.fromString("subtitle"))?.let { view.setSubtitle(it.toString()) }
+    override fun applyAttributes(view: KotlinTestView, frame: ViewFrame) {
+        frame.getAttr(Attr.fromString("title"))?.let { view.setTitle(it.toString()) }
+        frame.getAttr(Attr.fromString("subtitle"))?.let { view.setSubtitle(it.toString()) }
     }
 }
 

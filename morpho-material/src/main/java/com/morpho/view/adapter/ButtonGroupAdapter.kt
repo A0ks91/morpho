@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /**
@@ -41,12 +42,12 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: T,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        linear.applyAttributes(view, blueprint)
+        linear.applyAttributes(view, frame)
         if (view is MaterialButtonToggleGroup) {
-            blueprint.flag(Attr.SINGLE_SELECTION)?.let { view.isSingleSelection = it }
-            blueprint.flag(Attr.SELECTION_REQUIRED)?.let { view.isSelectionRequired = it }
+            frame.flag(Attr.SINGLE_SELECTION)?.let { view.isSingleSelection = it }
+            frame.flag(Attr.SELECTION_REQUIRED)?.let { view.isSelectionRequired = it }
         }
     }
 }

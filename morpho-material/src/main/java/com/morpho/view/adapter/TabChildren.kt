@@ -2,6 +2,7 @@ package com.morpho.view.adapter
 
 import com.google.android.material.tabs.TabLayout
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /**
@@ -15,7 +16,7 @@ import com.morpho.core.render.Attr
 
     public fun populate(
         tl: TabLayout,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         tl.removeAllTabs()
         var selected = -1

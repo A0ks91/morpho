@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import com.google.android.material.button.MaterialButton
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class MaterialButtonAdapter : ViewAdapter<MaterialButton> {
@@ -29,7 +30,7 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: MaterialButton,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         var hasStroke = false
         var strokeColor = 0
@@ -41,7 +42,7 @@ import com.morpho.core.render.Attr
         var iconTint = 0
         ViewPropertyApplier.applyAll(
             view,
-            blueprint,
+            frame,
             AttrHandler { v, attrId, value, _ ->
                 val btn = v as MaterialButton
                 when (attrId) {
@@ -78,12 +79,10 @@ import com.morpho.core.render.Attr
             if (iconSize != 0) view.iconSize = iconSize
             if (iconTint != 0) view.iconTint = ColorStateList.valueOf(iconTint)
         }
-        blueprint.colorStateList(Attr.BACKGROUND_TINT_LIST)?.let { view.backgroundTintList = it }
-        blueprint.colorStateList(Attr.STROKE_TINT)?.let { view.strokeColor = it }
-        blueprint.colorStateList(Attr.ICON_TINT_LIST)?.let { view.iconTint = it }
-        blueprint.typedAttrs?.let { typed ->
-            view.text = typed.getString(Attr.TEXT) ?: ""
-            typed.getString(Attr.HINT)?.let { view.hint = it }
-        }
+        frame.colorStateList(Attr.BACKGROUND_TINT_LIST)?.let { view.backgroundTintList = it }
+        frame.colorStateList(Attr.STROKE_TINT)?.let { view.strokeColor = it }
+        frame.colorStateList(Attr.ICON_TINT_LIST)?.let { view.iconTint = it }
+        view.text = frame.getStringAttr(Attr.TEXT) ?: ""
+        frame.getStringAttr(Attr.HINT)?.let { view.hint = it }
     }
 }

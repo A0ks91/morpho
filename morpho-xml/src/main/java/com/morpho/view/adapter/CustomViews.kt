@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.view.View
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import com.morpho.core.render.AttributeIds
 import com.morpho.core.view.ViewFactoryRegistry
@@ -40,7 +41,7 @@ public object CustomViews {
 }
 
 public class CustomViewSpec<V : View> internal constructor() {
-    internal val setters = ArrayList<(V, ViewBlueprint) -> Unit>()
+    internal val setters = ArrayList<(V, ViewFrame) -> Unit>()
 
     public fun intAttr(
         name: String,
@@ -90,15 +91,15 @@ public class CustomViewSpec<V : View> internal constructor() {
 
 private class CustomViewAdapter<V : View>(
     private val create: (Context) -> V,
-    private val setters: List<(V, ViewBlueprint) -> Unit>,
+    private val setters: List<(V, ViewFrame) -> Unit>,
 ) : ViewAdapter<V> {
     override fun createView(context: Context): V = create(context)
 
     override fun applyAttributes(
         view: V,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        for (s in setters) s(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        for (s in setters) s(view, frame)
     }
 }

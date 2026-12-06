@@ -1,5 +1,7 @@
 package com.morpho.view.adapter
 
+import com.morpho.core.parser.ViewFrame
+
 import android.content.Context
 import android.widget.RelativeLayout
 
@@ -35,9 +37,9 @@ import android.widget.RelativeLayout
 
     override fun applyAttributes(
         view: RelativeLayout,
-        blueprint: com.morpho.core.parser.ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 }

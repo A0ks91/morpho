@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import com.morpho.core.render.ResourceResolver
 
@@ -15,14 +16,14 @@ import com.morpho.core.render.ResourceResolver
 
     override fun applyAttributes(
         view: SwipeRefreshLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.intOrNull(Attr.SWIPE_DISTANCE_TO_TRIGGER)?.let { view.setDistanceToTriggerSync(it) }
-        colorOf(blueprint.getAttr(Attr.SWIPE_PROGRESS_BACKGROUND))?.let { view.setProgressBackgroundColorSchemeColor(it) }
-        colors(blueprint.getAttr(Attr.SWIPE_COLOR_SCHEME))?.let { view.setColorSchemeColors(*it) }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        frame.intOrNull(Attr.SWIPE_DISTANCE_TO_TRIGGER)?.let { view.setDistanceToTriggerSync(it) }
+        colorOf(frame.getAttr(Attr.SWIPE_PROGRESS_BACKGROUND))?.let { view.setProgressBackgroundColorSchemeColor(it) }
+        colors(frame.getAttr(Attr.SWIPE_COLOR_SCHEME))?.let { view.setColorSchemeColors(*it) }
         // Last: showing the spinner needs the colors above already set.
-        blueprint.flag(Attr.SWIPE_REFRESHING)?.let { if (view.isRefreshing != it) view.isRefreshing = it }
+        frame.flag(Attr.SWIPE_REFRESHING)?.let { if (view.isRefreshing != it) view.isRefreshing = it }
     }
 
     private fun colors(v: Any?): IntArray? {

@@ -21,7 +21,7 @@ public data class ViewBlueprint(
     override val accessKeys: IntArray = EMPTY_INT_ARRAY,
     override val accessValues: Array<String?> = EMPTY_STRINGS,
     val layoutParams: LayoutParamsBlueprint = LayoutParamsBlueprint.DEFAULT,
-    val children: List<ViewBlueprint> = emptyList(),
+    override val children: List<ViewBlueprint> = emptyList(),
     override val flags: Int = 0,
     val preloadTargets: IntArray? = null,
     /**
@@ -68,7 +68,7 @@ public data class ViewBlueprint(
     }
 
     @com.morpho.annot.MorphoInternalApi
-    public fun rareAttrKeys(): IntArray {
+    override fun rareAttrKeys(): IntArray {
         val v = RareAttrIndex.version
         val known = rareKeys
         if (known != null && rareVersion == v) return known

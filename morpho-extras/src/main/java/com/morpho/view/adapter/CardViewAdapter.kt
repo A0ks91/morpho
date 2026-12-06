@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import androidx.cardview.widget.CardView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class CardViewAdapter : ViewAdapter<CardView> {
@@ -58,11 +59,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: CardView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         ViewPropertyApplier.applyAll(
             view,
-            blueprint,
+            frame,
             AttrHandler { v, attrId, value, _ ->
                 val cv = v as CardView
                 when (attrId) {
@@ -75,7 +76,7 @@ import com.morpho.core.render.Attr
                 }
             },
         )
-        applyPadding(view, blueprint)
+        applyPadding(view, frame)
     }
 
     /**
@@ -84,13 +85,13 @@ import com.morpho.core.render.Attr
      */
     private fun applyPadding(
         view: CardView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        val uniform = blueprint.getIntAttr(Attr.CONTENT_PADDING, UNSET)
-        val left = side(blueprint, Attr.CONTENT_PADDING_LEFT, Attr.CONTENT_PADDING_START)
-        val top = side(blueprint, Attr.CONTENT_PADDING_TOP, Attr.CONTENT_PADDING_TOP)
-        val right = side(blueprint, Attr.CONTENT_PADDING_RIGHT, Attr.CONTENT_PADDING_END)
-        val bottom = side(blueprint, Attr.CONTENT_PADDING_BOTTOM, Attr.CONTENT_PADDING_BOTTOM)
+        val uniform = frame.getIntAttr(Attr.CONTENT_PADDING, UNSET)
+        val left = side(frame, Attr.CONTENT_PADDING_LEFT, Attr.CONTENT_PADDING_START)
+        val top = side(frame, Attr.CONTENT_PADDING_TOP, Attr.CONTENT_PADDING_TOP)
+        val right = side(frame, Attr.CONTENT_PADDING_RIGHT, Attr.CONTENT_PADDING_END)
+        val bottom = side(frame, Attr.CONTENT_PADDING_BOTTOM, Attr.CONTENT_PADDING_BOTTOM)
         if (uniform == UNSET && left == UNSET && top == UNSET && right == UNSET && bottom == UNSET) return
         val base = if (uniform == UNSET) 0 else uniform
         view.setContentPadding(
@@ -101,14 +102,14 @@ import com.morpho.core.render.Attr
         )
     }
 
-    /** The first of two attribute ids that the blueprint sets; start and end are the same side as left and right. */
+    /** The first of two attribute ids that the frame sets; start and end are the same side as left and right. */
     private fun side(
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
         first: Int,
         second: Int,
     ): Int {
-        val value = blueprint.getIntAttr(first, UNSET)
-        return if (value != UNSET) value else blueprint.getIntAttr(second, UNSET)
+        val value = frame.getIntAttr(first, UNSET)
+        return if (value != UNSET) value else frame.getIntAttr(second, UNSET)
     }
 
     private companion object {

@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.widget.ListView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Adapter for ListView: divider height, choice mode, fast scroll, stack from bottom. */
@@ -41,11 +42,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: ListView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         // Shared view properties first.
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 
 }

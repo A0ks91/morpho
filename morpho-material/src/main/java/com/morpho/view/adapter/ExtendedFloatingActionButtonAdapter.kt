@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class ExtendedFloatingActionButtonAdapter : ViewAdapter<ExtendedFloatingActionButton> {
@@ -29,13 +30,13 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: ExtendedFloatingActionButton,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         var hasIcon = false
         var iconRes = 0
         ViewPropertyApplier.applyAll(
             view,
-            blueprint,
+            frame,
             AttrHandler { v, attrId, value, _ ->
                 val fab = v as ExtendedFloatingActionButton
                 when (attrId) {
@@ -53,6 +54,6 @@ import com.morpho.core.render.Attr
             },
         )
         if (hasIcon && iconRes != 0) view.setIconResource(iconRes)
-        blueprint.typedAttrs?.let { it.getString(Attr.TEXT)?.let { t -> view.text = t } }
+        frame.getStringAttr(Attr.TEXT)?.let { t -> view.text = t }
     }
 }

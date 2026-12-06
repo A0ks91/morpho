@@ -2,6 +2,7 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.view.MorphoOptimizedViewGroup
 
 @com.morpho.annot.MorphoInternalApi public class MorphoOptimizedViewGroupAdapter : ViewAdapter<MorphoOptimizedViewGroup> {
@@ -9,8 +10,8 @@ import com.morpho.core.view.MorphoOptimizedViewGroup
 
     override fun applyAttributes(
         view: MorphoOptimizedViewGroup,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
     }
 }

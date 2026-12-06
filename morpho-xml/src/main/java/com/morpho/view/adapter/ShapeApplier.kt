@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.view.View
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import com.morpho.core.render.ResourceResolver
 
@@ -26,7 +27,7 @@ import com.morpho.core.render.ResourceResolver
 
     public fun apply(
         view: View,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ): Boolean {
         val gradient = bp.string(Attr.GRADIENT)?.let { parseGradient(it) }
         val states = STATE_ATTRS.map { if (bp.hasAttr(it)) bp.getIntAttr(it) else null }

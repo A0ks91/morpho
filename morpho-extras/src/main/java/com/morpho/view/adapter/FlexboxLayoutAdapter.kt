@@ -8,6 +8,7 @@ import com.google.android.flexbox.FlexWrap
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.flexbox.JustifyContent
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Name tables for Flexbox values; layouts may use these names or the raw int. */
@@ -67,14 +68,14 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: FlexboxLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        FlexNames.resolve(blueprint.getAttr(Attr.FLEX_DIRECTION), FlexNames.DIRECTION)?.let { view.flexDirection = it }
-        FlexNames.resolve(blueprint.getAttr(Attr.FLEX_WRAP), FlexNames.WRAP)?.let { view.flexWrap = it }
-        FlexNames.resolve(blueprint.getAttr(Attr.JUSTIFY_CONTENT), FlexNames.JUSTIFY)?.let { view.justifyContent = it }
-        FlexNames.resolve(blueprint.getAttr(Attr.ALIGN_ITEMS), FlexNames.ALIGN_ITEMS)?.let { view.alignItems = it }
-        FlexNames.resolve(blueprint.getAttr(Attr.ALIGN_CONTENT), FlexNames.ALIGN_CONTENT)?.let { view.alignContent = it }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        FlexNames.resolve(frame.getAttr(Attr.FLEX_DIRECTION), FlexNames.DIRECTION)?.let { view.flexDirection = it }
+        FlexNames.resolve(frame.getAttr(Attr.FLEX_WRAP), FlexNames.WRAP)?.let { view.flexWrap = it }
+        FlexNames.resolve(frame.getAttr(Attr.JUSTIFY_CONTENT), FlexNames.JUSTIFY)?.let { view.justifyContent = it }
+        FlexNames.resolve(frame.getAttr(Attr.ALIGN_ITEMS), FlexNames.ALIGN_ITEMS)?.let { view.alignItems = it }
+        FlexNames.resolve(frame.getAttr(Attr.ALIGN_CONTENT), FlexNames.ALIGN_CONTENT)?.let { view.alignContent = it }
     }
 
 }

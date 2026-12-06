@@ -13,6 +13,7 @@ import android.widget.Space
 import android.widget.TextView
 import android.widget.ToggleButton
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /**
@@ -29,11 +30,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: T,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        TextViewAdapter.applyText(view, blueprint)
-        if (view is CompoundButton) blueprint.flag(Attr.CHECKED)?.let { view.isChecked = it }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        TextViewAdapter.applyText(view, frame)
+        if (view is CompoundButton) frame.flag(Attr.CHECKED)?.let { view.isChecked = it }
     }
 
 }
@@ -54,9 +55,9 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: T,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
     }
 }
 
@@ -71,8 +72,8 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: ImageButton,
-        blueprint: ViewBlueprint,
-    ): Unit = image.applyAttributes(view, blueprint)
+        frame: ViewFrame,
+    ): Unit = image.applyAttributes(view, frame)
 
     /** The image adapter's table covers an image button too. */
     override fun attrTableIds(): IntArray = image.attrTableIds()
@@ -92,12 +93,12 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: RadioGroup,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
         // Read through the shared reader: reading the name as an int returned the int default, so a group
         // written orientation="vertical" was set horizontal.
-        LayoutAttrParsing.orientationOrNull(blueprint)?.let { view.orientation = it }
+        LayoutAttrParsing.orientationOrNull(frame)?.let { view.orientation = it }
     }
 }
 
@@ -106,11 +107,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: SeekBar,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.intOrNull(Attr.PROGRESS_MAX)?.let { view.max = it }
-        blueprint.intOrNull(Attr.PROGRESS)?.let { view.progress = it }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        frame.intOrNull(Attr.PROGRESS_MAX)?.let { view.max = it }
+        frame.intOrNull(Attr.PROGRESS)?.let { view.progress = it }
     }
 }
 
@@ -118,16 +119,16 @@ import com.morpho.core.render.Attr
 @com.morpho.annot.MorphoInternalApi public class SubclassAdapter<B : View, T : B>(
     private val create: (Context) -> T,
     private val base: ViewAdapter<B>,
-    private val overlay: ((ViewBlueprint) -> Int)? = null,
+    private val overlay: ((ViewFrame) -> Int)? = null,
 ) : ViewAdapter<T>, TableDrivenAdapter {
     override fun createView(context: Context): T = create(context)
 
-    override fun constructionOverlay(blueprint: ViewBlueprint): Int = overlay?.invoke(blueprint) ?: 0
+    override fun constructionOverlay(frame: ViewFrame): Int = overlay?.invoke(frame) ?: 0
 
     override fun applyAttributes(
         view: T,
-        blueprint: ViewBlueprint,
-    ): Unit = base.applyAttributes(view, blueprint)
+        frame: ViewFrame,
+    ): Unit = base.applyAttributes(view, frame)
 
     override fun captureDefaults(view: T): Unit = base.captureDefaults(view)
 

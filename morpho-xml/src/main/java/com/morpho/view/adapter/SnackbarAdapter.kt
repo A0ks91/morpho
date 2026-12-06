@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** A static snackbar-style bar: dark rounded background, a message (`text`) and an optional `actionText`. */
@@ -98,12 +99,12 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: MorphoSnackbar,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table, view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        AttrTable.apply(table, view, frame)
         // The text row also clears: a reused snackbar whose new layout drops text or action shows neither.
-        if (!blueprint.hasAttr(Attr.TEXT) && !blueprint.hasAttr(Attr.ACTION_TEXT)) setText(view, blueprint)
+        if (!frame.hasAttr(Attr.TEXT) && !frame.hasAttr(Attr.ACTION_TEXT)) setText(view, frame)
     }
 
     override fun attrTableIds(): IntArray = AttrTable.idsOf(table)
@@ -111,7 +112,7 @@ import com.morpho.core.render.Attr
     /** Message and action travel together: the action's visibility follows whether there is one. */
     private fun setText(
         view: MorphoSnackbar,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         view.message.text = bp.string(Attr.TEXT) ?: ""
         val a = bp.string(Attr.ACTION_TEXT)

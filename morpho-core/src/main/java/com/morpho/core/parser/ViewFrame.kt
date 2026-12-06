@@ -24,6 +24,9 @@ public interface ViewFrame {
 
     public val accessValues: Array<String?>
 
+    /** The node's children, for the view sets that build their own content from them (a TabLayout's tabs). */
+    public val children: List<ViewFrame>
+
     /** The value held for [keyId] as the type it really is, or null when the node does not hold it. */
     public fun attrValue(keyId: Int): Any?
 
@@ -50,6 +53,12 @@ public interface ViewFrame {
 
     /** Every distinct attribute key this node holds, unsorted. Allocates; for one-time planning, not per-view work. */
     public fun attrKeys(): IntArray
+
+    /**
+     * The keys a view set handles through its per-class rows. A compiled node works them out once at compile time;
+     * the apply path asks for them before handing a node to a view set.
+     */
+    public fun rareAttrKeys(): IntArray
 
     /** Writes every distinct key into [out] from [offset] and returns how many. Needs [attrKeys] capacity. */
     public fun collectKeys(

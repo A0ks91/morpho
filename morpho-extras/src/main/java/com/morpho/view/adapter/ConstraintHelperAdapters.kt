@@ -2,6 +2,7 @@ package com.morpho.view.adapter
 
 import android.content.Context
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public fun guidelineAdapter(): SimpleViewAdapter<androidx.constraintlayout.widget.Guideline> =
@@ -13,10 +14,10 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: androidx.constraintlayout.widget.Barrier,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.string(Attr.BARRIER_DIRECTION)?.let { name ->
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        frame.string(Attr.BARRIER_DIRECTION)?.let { name ->
             val d =
                 when (name.trim().lowercase()) {
                     "left" -> androidx.constraintlayout.widget.Barrier.LEFT
@@ -29,7 +30,7 @@ import com.morpho.core.render.Attr
                 }
             if (d != null) view.type = d
         }
-        blueprint.string(Attr.REFERENCED_IDS)?.let { list ->
+        frame.string(Attr.REFERENCED_IDS)?.let { list ->
             val ids =
                 list
                     .split(

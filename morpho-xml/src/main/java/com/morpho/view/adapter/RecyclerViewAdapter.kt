@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Layout manager kinds a layout can request by name. */
@@ -57,10 +58,10 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: RecyclerView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table, view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        AttrTable.apply(table, view, frame)
     }
 
     override fun attrTableIds(): IntArray = AttrTable.idsOf(table)
@@ -73,7 +74,7 @@ import com.morpho.core.render.Attr
      */
     private fun layoutGroup(
         view: RecyclerView,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         val kind = ListLayout.parse(bp.string(Attr.RV_LAYOUT_MANAGER))
         val vertical =
@@ -106,7 +107,7 @@ import com.morpho.core.render.Attr
      * steps aside only for a key above it, never for one below it.
      */
     private fun isGroupLead(
-        bp: ViewBlueprint,
+        bp: ViewFrame,
         key: Int,
     ): Boolean {
         val manager = bp.hasAttr(Attr.RV_LAYOUT_MANAGER)

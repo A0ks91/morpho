@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import com.google.android.material.textfield.TextInputLayout
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import com.morpho.core.render.MorphoResources
 
@@ -11,7 +12,7 @@ import com.morpho.core.render.MorphoResources
 
     override fun applyAttributes(
         view: TextInputLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         var boxCTS = 0
         var boxCTE = 0
@@ -20,7 +21,7 @@ import com.morpho.core.render.MorphoResources
         var hasBoxRadii = false
         ViewPropertyApplier.applyAll(
             view,
-            blueprint,
+            frame,
             AttrHandler { v, attrId, value, _ ->
                 val til = v as TextInputLayout
                 when (attrId) {
@@ -53,13 +54,13 @@ import com.morpho.core.render.MorphoResources
             },
         )
         if (hasBoxRadii) view.setBoxCornerRadii(boxCTS.toFloat(), boxCTE.toFloat(), boxCBS.toFloat(), boxCBE.toFloat())
-        blueprint.string(Attr.START_ICON_DRAWABLE)?.let { ref ->
+        frame.string(Attr.START_ICON_DRAWABLE)?.let { ref ->
             MorphoResources.drawable(view.context, ref)?.let {
                 view.startIconDrawable =
                     it
             }
         }
-        blueprint.string(Attr.END_ICON_MODE)?.trim()?.lowercase()?.let { m ->
+        frame.string(Attr.END_ICON_MODE)?.trim()?.lowercase()?.let { m ->
             when (m) {
                 "password_toggle" -> com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
                 "clear_text" -> com.google.android.material.textfield.TextInputLayout.END_ICON_CLEAR_TEXT
@@ -69,17 +70,15 @@ import com.morpho.core.render.MorphoResources
                 else -> null
             }?.let { view.endIconMode = it }
         }
-        blueprint.string(Attr.END_ICON_DRAWABLE)?.let { ref ->
+        frame.string(Attr.END_ICON_DRAWABLE)?.let { ref ->
             MorphoResources.drawable(view.context, ref)?.let { view.endIconDrawable = it }
         }
-        blueprint.typedAttrs?.let { typed ->
-            typed.getString(Attr.HINT)?.let { view.hint = it }
-            typed.getString(Attr.ERROR_TEXT)?.let { view.error = it }
-            typed.getString(Attr.HELPER_TEXT)?.let { view.helperText = it }
-            typed.getString(Attr.PLACEHOLDER_TEXT)?.let { view.placeholderText = it }
-            typed.getString(Attr.PREFIX_TEXT)?.let { view.prefixText = it }
-            typed.getString(Attr.SUFFIX_TEXT)?.let { view.suffixText = it }
-        }
+        frame.getStringAttr(Attr.HINT)?.let { view.hint = it }
+        frame.getStringAttr(Attr.ERROR_TEXT)?.let { view.error = it }
+        frame.getStringAttr(Attr.HELPER_TEXT)?.let { view.helperText = it }
+        frame.getStringAttr(Attr.PLACEHOLDER_TEXT)?.let { view.placeholderText = it }
+        frame.getStringAttr(Attr.PREFIX_TEXT)?.let { view.prefixText = it }
+        frame.getStringAttr(Attr.SUFFIX_TEXT)?.let { view.suffixText = it }
     }
 
     /**

@@ -2,7 +2,7 @@ package com.morpho.fixtures.java;
 
 import android.content.Context;
 import com.morpho.annot.MorphoView;
-import com.morpho.core.parser.ViewBlueprint;
+import com.morpho.core.parser.ViewFrame;
 import com.morpho.core.render.Attr;
 import com.morpho.view.adapter.ViewAdapter;
 
@@ -15,10 +15,10 @@ public class JavaTestViewAdapter implements ViewAdapter<JavaTestView> {
     }
 
     @Override
-    public void applyAttributes(JavaTestView view, ViewBlueprint blueprint) {
+    public void applyAttributes(JavaTestView view, ViewFrame frame) {
         Integer titleAttrId = Attr.fromString("title");
         if (titleAttrId != null && titleAttrId != 0) {
-            Object titleValue = blueprint.getAttr(titleAttrId);
+            Object titleValue = frame.getAttr(titleAttrId);
             if (titleValue != null) {
                 view.setTitle(titleValue.toString());
             }

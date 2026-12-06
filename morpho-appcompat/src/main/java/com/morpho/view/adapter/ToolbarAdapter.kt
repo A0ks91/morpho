@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isNotEmpty
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class ToolbarAdapter : ViewAdapter<Toolbar> {
@@ -47,47 +48,47 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: Toolbar,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
 
         // A reused toolbar must not keep the title, subtitle, icons or menu of the layout it showed before.
-        val title = blueprint.getStringAttr(Attr.TITLE)
+        val title = frame.getStringAttr(Attr.TITLE)
         if (view.title?.toString() != title) view.title = title
 
-        val subtitle = blueprint.getStringAttr(Attr.SUBTITLE)
+        val subtitle = frame.getStringAttr(Attr.SUBTITLE)
         if (view.subtitle?.toString() != subtitle) view.subtitle = subtitle
 
         // Toolbar has no getter for either text color, so the color cannot be captured and put back: the view
         // is dropped on release instead, and the next layout builds a toolbar with its own theme colors.
-        val titleTextColor = blueprint.getIntAttr(Attr.TITLE_TEXT_COLOR)
+        val titleTextColor = frame.getIntAttr(Attr.TITLE_TEXT_COLOR)
         if (titleTextColor != 0) {
             view.setTitleTextColor(titleTextColor)
             PostChildrenAttrs.markUnpoolable(view)
         }
 
-        val subtitleTextColor = blueprint.getIntAttr(Attr.SUBTITLE_TEXT_COLOR)
+        val subtitleTextColor = frame.getIntAttr(Attr.SUBTITLE_TEXT_COLOR)
         if (subtitleTextColor != 0) {
             view.setSubtitleTextColor(subtitleTextColor)
             PostChildrenAttrs.markUnpoolable(view)
         }
 
-        val navigationIcon = blueprint.getIntAttr(Attr.NAVIGATION_ICON)
+        val navigationIcon = frame.getIntAttr(Attr.NAVIGATION_ICON)
         if (navigationIcon != 0) view.setNavigationIcon(navigationIcon) else if (view.navigationIcon != null) view.navigationIcon = null
 
-        if (MenuItems.titles(blueprint).isEmpty() && view.menu.isNotEmpty()) view.menu.clear()
-        MenuItems.populate(view.menu, blueprint, showAsAction = true)
+        if (MenuItems.titles(frame).isEmpty() && view.menu.isNotEmpty()) view.menu.clear()
+        MenuItems.populate(view.menu, frame, showAsAction = true)
 
-        if (blueprint.hasAttr(Attr.CONTENT_INSET_START) || blueprint.hasAttr(Attr.CONTENT_INSET_END)) {
+        if (frame.hasAttr(Attr.CONTENT_INSET_START) || frame.hasAttr(Attr.CONTENT_INSET_END)) {
             view.setContentInsetsRelative(
-                blueprint.floatOrNull(Attr.CONTENT_INSET_START)?.toInt() ?: view.contentInsetStart,
-                blueprint.floatOrNull(Attr.CONTENT_INSET_END)?.toInt() ?: view.contentInsetEnd,
+                frame.floatOrNull(Attr.CONTENT_INSET_START)?.toInt() ?: view.contentInsetStart,
+                frame.floatOrNull(Attr.CONTENT_INSET_END)?.toInt() ?: view.contentInsetEnd,
             )
         }
-        val navDesc = blueprint.string(Attr.NAV_CONTENT_DESCRIPTION)
+        val navDesc = frame.string(Attr.NAV_CONTENT_DESCRIPTION)
         if (view.navigationContentDescription?.toString() != navDesc) view.navigationContentDescription = navDesc
 
-        val logo = blueprint.getIntAttr(Attr.LOGO)
+        val logo = frame.getIntAttr(Attr.LOGO)
         if (logo != 0) view.setLogo(logo) else if (view.logo != null) view.logo = null
     }
 }

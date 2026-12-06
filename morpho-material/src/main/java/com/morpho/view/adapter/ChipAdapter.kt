@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import com.google.android.material.chip.Chip
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** chipCornerRadius is deprecated; the shape model is the supported way to round a Chip. */
@@ -20,7 +21,7 @@ private fun Chip.setCornerRadius(radius: Float) {
 
     override fun applyAttributes(
         view: Chip,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         var hasChipIcon = false
         var chipIconRes = 0
@@ -33,7 +34,7 @@ private fun Chip.setCornerRadius(radius: Float) {
         var checkedIconVisible = -1
         ViewPropertyApplier.applyAll(
             view,
-            blueprint,
+            frame,
             AttrHandler { v, attrId, value, _ ->
                 val c = v as Chip
                 when (attrId) {
@@ -85,17 +86,17 @@ private fun Chip.setCornerRadius(radius: Float) {
                     .getDrawable(view.context, checkedIconRes)
             view.isCheckedIconVisible = checkedIconVisible != 0
         }
-        blueprint.colorStateList(Attr.CHIP_ICON_TINT)?.let { view.chipIconTint = it }
-        blueprint.floatOrNull(Attr.CHIP_START_PADDING)?.let { view.chipStartPadding = it }
-        blueprint.floatOrNull(Attr.CHIP_END_PADDING)?.let { view.chipEndPadding = it }
-        blueprint.floatOrNull(Attr.TEXT_START_PADDING)?.let { view.textStartPadding = it }
-        blueprint.floatOrNull(Attr.TEXT_END_PADDING)?.let { view.textEndPadding = it }
-        blueprint.colorStateList(Attr.CHECKED_ICON_TINT)?.let { view.checkedIconTint = it }
-        blueprint.colorStateList(Attr.CHIP_BACKGROUND_COLOR)?.let { view.chipBackgroundColor = it }
-        blueprint.colorStateList(Attr.S8_CHIP_SURFACE_COLOR)?.let { ChipSurface.apply(view, it) }
-        blueprint.colorStateList(Attr.CHIP_STROKE_COLOR)?.let { view.chipStrokeColor = it }
-        blueprint.flag(Attr.ENSURE_MIN_TOUCH_TARGET_SIZE)?.let { view.setEnsureMinTouchTargetSize(it) }
-        blueprint.typedAttrs?.let { it.getString(Attr.CHIP_TEXT)?.let { t -> view.text = t } }
+        frame.colorStateList(Attr.CHIP_ICON_TINT)?.let { view.chipIconTint = it }
+        frame.floatOrNull(Attr.CHIP_START_PADDING)?.let { view.chipStartPadding = it }
+        frame.floatOrNull(Attr.CHIP_END_PADDING)?.let { view.chipEndPadding = it }
+        frame.floatOrNull(Attr.TEXT_START_PADDING)?.let { view.textStartPadding = it }
+        frame.floatOrNull(Attr.TEXT_END_PADDING)?.let { view.textEndPadding = it }
+        frame.colorStateList(Attr.CHECKED_ICON_TINT)?.let { view.checkedIconTint = it }
+        frame.colorStateList(Attr.CHIP_BACKGROUND_COLOR)?.let { view.chipBackgroundColor = it }
+        frame.colorStateList(Attr.S8_CHIP_SURFACE_COLOR)?.let { ChipSurface.apply(view, it) }
+        frame.colorStateList(Attr.CHIP_STROKE_COLOR)?.let { view.chipStrokeColor = it }
+        frame.flag(Attr.ENSURE_MIN_TOUCH_TARGET_SIZE)?.let { view.setEnsureMinTouchTargetSize(it) }
+        frame.getStringAttr(Attr.CHIP_TEXT)?.let { t -> view.text = t }
     }
 
     override fun captureDefaults(view: Chip) {

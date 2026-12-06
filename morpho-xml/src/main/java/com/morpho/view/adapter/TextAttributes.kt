@@ -5,6 +5,7 @@ import android.text.InputFilter
 import android.text.InputType
 import android.widget.TextView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /**
@@ -108,7 +109,7 @@ import com.morpho.core.render.Attr
     /** Applies the text attributes plus `editable`, for edit fields. */
     public fun applyToEditText(
         view: TextView,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         AttrTable.apply(editTable(), view, bp)
     }
@@ -116,14 +117,14 @@ import com.morpho.core.render.Attr
     /** Applies every text attribute the blueprint holds, one indexed lookup per present attribute. */
     public fun apply(
         view: TextView,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         AttrTable.apply(table(), view, bp)
     }
 
     private fun applyInputType(
         view: TextView,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         if (!bp.hasAttr(Attr.INPUT_TYPE)) return
         // An unknown name or no value leaves the field alone rather than clearing it to TYPE_NULL.
@@ -137,7 +138,7 @@ import com.morpho.core.render.Attr
      */
     private fun applyLines(
         view: TextView,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         val lines = bp.intOrNull(Attr.LINES)
         val min = bp.intOrNull(Attr.MIN_LINES) ?: lines
@@ -148,7 +149,7 @@ import com.morpho.core.render.Attr
 
     private fun applyLineSpacing(
         view: TextView,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         if (!bp.hasAttr(Attr.LINE_SPACING_EXTRA) && !bp.hasAttr(Attr.LINE_SPACING_MULTIPLIER)) return
         view.setLineSpacing(
@@ -159,7 +160,7 @@ import com.morpho.core.render.Attr
 
     private fun applyShadow(
         view: TextView,
-        bp: ViewBlueprint,
+        bp: ViewFrame,
     ) {
         if (!bp.hasAttr(Attr.SHADOW_RADIUS) && !bp.hasAttr(Attr.SHADOW_COLOR)) return
         view.setShadowLayer(

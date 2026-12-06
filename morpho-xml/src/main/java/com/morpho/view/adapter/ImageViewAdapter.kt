@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.widget.ImageView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class ImageViewAdapter : ViewAdapter<ImageView>, TableDrivenAdapter {
@@ -16,7 +17,7 @@ import com.morpho.core.render.Attr
         /** string(): scaleType is stored as a string, which getStringAttr (sparse store only) never saw. */
         private fun applyScaleType(
             iv: ImageView,
-            bp: ViewBlueprint,
+            bp: ViewFrame,
         ) {
             bp.string(Attr.SCALE_TYPE)?.let { name ->
                 SCALE_TYPE_MAP[name.replace("_", "").lowercase()]?.let { iv.scaleType = it }
@@ -72,9 +73,9 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: ImageView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplyer.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 }

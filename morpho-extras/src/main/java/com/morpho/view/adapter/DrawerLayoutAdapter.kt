@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import androidx.drawerlayout.widget.DrawerLayout
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** DrawerLayout: `drawerElevation`, `scrimColor`, `drawerLockMode` (unlocked, locked_closed, locked_open). */
@@ -20,15 +21,15 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: DrawerLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.floatOrNull(Attr.DRAWER_ELEVATION)?.let { view.setDrawerElevation(it) }
-        blueprint.colorStateList(Attr.SCRIM_COLOR)?.let {
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        frame.floatOrNull(Attr.DRAWER_ELEVATION)?.let { view.setDrawerElevation(it) }
+        frame.colorStateList(Attr.SCRIM_COLOR)?.let {
             view.setScrimColor(it.defaultColor)
             dropFromPool(view)
         }
-        blueprint.string(Attr.DRAWER_LOCK_MODE)?.trim()?.lowercase()?.let {
+        frame.string(Attr.DRAWER_LOCK_MODE)?.trim()?.lowercase()?.let {
             when (it) {
                 "locked_closed" -> DrawerLayout.LOCK_MODE_LOCKED_CLOSED
                 "locked_open" -> DrawerLayout.LOCK_MODE_LOCKED_OPEN

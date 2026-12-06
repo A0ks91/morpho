@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.view.View
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 
 /**
  * A bare view name (`Button`, `TextView`, `CheckBox`...) means the Material version. Many Material views refuse a theme
@@ -25,13 +26,13 @@ import com.morpho.core.parser.ViewBlueprint
 
     private fun adapterFor(view: B): ViewAdapter<B> = if (materialClass.isInstance(view)) materialAdapter.value else plainAdapter.value
 
-    override fun constructionOverlay(blueprint: ViewBlueprint): Int = materialAdapter.value.constructionOverlay(blueprint)
+    override fun constructionOverlay(frame: ViewFrame): Int = materialAdapter.value.constructionOverlay(frame)
 
     override fun applyAttributes(
         view: B,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        adapterFor(view).applyAttributes(view, blueprint)
+        adapterFor(view).applyAttributes(view, frame)
     }
 
     override fun applyAttribute(

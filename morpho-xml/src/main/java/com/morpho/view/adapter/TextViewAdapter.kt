@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.widget.TextView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Adapter for plain TextView; the text handling is shared with every TextView subclass. */
@@ -11,10 +12,10 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: TextView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        applyText(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        applyText(view, frame)
     }
 
     override fun attrTableIds(): IntArray = TextAttributes.ids()
@@ -23,7 +24,7 @@ import com.morpho.core.render.Attr
         /** Text, size, color and the extended text attributes. */
         @com.morpho.annot.MorphoInternalApi public fun applyText(
             view: TextView,
-            bp: ViewBlueprint,
+            bp: ViewFrame,
         ) {
             view.text = bp.string(Attr.TEXT) ?: ""
             val textSize = bp.getFloatAttr(Attr.TEXT_SIZE)

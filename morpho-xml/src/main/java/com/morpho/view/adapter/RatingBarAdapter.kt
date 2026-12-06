@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.widget.RatingBar
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class RatingBarAdapter : ViewAdapter<RatingBar>, TableDrivenAdapter {
@@ -35,7 +36,7 @@ import com.morpho.core.render.Attr
 
         private fun applyStarsAndStep(
             rb: RatingBar,
-            bp: ViewBlueprint,
+            bp: ViewFrame,
         ) {
             bp.intOrNull(Attr.NUM_STARS)?.let { if (it > 0) rb.numStars = it }
             bp.floatOrNull(Attr.SLIDER_STEP_SIZE)?.let { if (it > 0f) rb.stepSize = it }
@@ -47,10 +48,10 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: RatingBar,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplyer.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 
 }

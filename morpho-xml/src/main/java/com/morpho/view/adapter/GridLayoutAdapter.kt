@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.GridLayout
 import com.morpho.core.inflate.MorphoTags
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class GridLayoutAdapter : ViewAdapter<GridLayout>, TableDrivenAdapter {
@@ -29,10 +30,10 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: GridLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplyer.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplyer.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 
     override fun captureDefaults(view: GridLayout) {

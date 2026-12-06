@@ -512,20 +512,7 @@ import com.morpho.core.render.Attr
         return rows
     }
 
-    /** String attrs (tag, transitionName, contentDescription) live in the typed store only. */
-    private fun applyStringAttrs(
-        view: View,
-        blueprint: ViewBlueprint,
-    ) {
-        blueprint.typedAttrs?.let { typed ->
-            if (typed.stringKeys.isNotEmpty()) {
-                typed.getString(Attr.TRANSITION_NAME)?.let { view.transitionName = it }
-                typed.getString(Attr.TAG)?.let { view.tag = it }
-                typed.getString(Attr.CONTENT_DESCRIPTION)?.let { view.contentDescription = it }
-            }
-        }
     }
-}
 
 private const val UNSET = Int.MIN_VALUE
 

@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.webkit.WebView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Adapter for WebView: JavaScript, DOM storage, user agent, zoom and html/url loading. */
@@ -40,7 +41,7 @@ import com.morpho.core.render.Attr
         /** html wins over url, and relative links resolve against the base url when one is allowed. */
         private fun load(
             view: WebView,
-            bp: ViewBlueprint,
+            bp: ViewFrame,
         ) {
             val html = bp.string(Attr.WEB_HTML)
             val url = bp.string(Attr.WEB_URL)?.trim()
@@ -60,11 +61,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: WebView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         // Shared view properties first.
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 
     /** A recycled WebView must not keep the page it showed: nothing else clears loaded content. */

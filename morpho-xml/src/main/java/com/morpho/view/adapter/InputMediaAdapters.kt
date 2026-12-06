@@ -7,6 +7,7 @@ import android.widget.CalendarView
 import android.widget.SearchView
 import android.widget.VideoView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -31,14 +32,14 @@ import java.util.Locale
 
     override fun applyAttributes(
         view: CalendarView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
         // Bounds before the date: CalendarView validates the date against them.
-        parseDate(blueprint.getAttr(Attr.CAL_MIN_DATE))?.let { view.minDate = it }
-        parseDate(blueprint.getAttr(Attr.CAL_MAX_DATE))?.let { view.maxDate = it }
-        parseDate(blueprint.getAttr(Attr.CAL_DATE))?.let { view.date = it }
-        blueprint.getIntAttr(Attr.CAL_FIRST_DAY_OF_WEEK).takeIf { it in 1..7 }?.let { view.firstDayOfWeek = it }
+        parseDate(frame.getAttr(Attr.CAL_MIN_DATE))?.let { view.minDate = it }
+        parseDate(frame.getAttr(Attr.CAL_MAX_DATE))?.let { view.maxDate = it }
+        parseDate(frame.getAttr(Attr.CAL_DATE))?.let { view.date = it }
+        frame.getIntAttr(Attr.CAL_FIRST_DAY_OF_WEEK).takeIf { it in 1..7 }?.let { view.firstDayOfWeek = it }
     }
 }
 
@@ -48,13 +49,13 @@ import java.util.Locale
 
     override fun applyAttributes(
         view: SearchView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.getStringAttr(Attr.SEARCH_QUERY_HINT)?.let { view.queryHint = it }
-        blueprint.getStringAttr(Attr.SEARCH_QUERY)?.let { view.setQuery(it, false) }
-        blueprint.flag(Attr.SEARCH_ICONIFIED)?.let { view.setIconifiedByDefault(it) }
-        blueprint.flag(Attr.SEARCH_SUBMIT_ENABLED)?.let { view.isSubmitButtonEnabled = it }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        frame.getStringAttr(Attr.SEARCH_QUERY_HINT)?.let { view.queryHint = it }
+        frame.getStringAttr(Attr.SEARCH_QUERY)?.let { view.setQuery(it, false) }
+        frame.flag(Attr.SEARCH_ICONIFIED)?.let { view.setIconifiedByDefault(it) }
+        frame.flag(Attr.SEARCH_SUBMIT_ENABLED)?.let { view.isSubmitButtonEnabled = it }
     }
 }
 
@@ -64,12 +65,12 @@ import java.util.Locale
 
     override fun applyAttributes(
         view: AutoCompleteTextView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        TextViewAdapter.applyText(view, blueprint)
-        blueprint.getStringAttr(Attr.AC_COMPLETION_HINT)?.let { view.completionHint = it }
-        blueprint.getIntAttr(Attr.AC_THRESHOLD).takeIf { it > 0 }?.let { view.threshold = it }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        TextViewAdapter.applyText(view, frame)
+        frame.getStringAttr(Attr.AC_COMPLETION_HINT)?.let { view.completionHint = it }
+        frame.getIntAttr(Attr.AC_THRESHOLD).takeIf { it > 0 }?.let { view.threshold = it }
     }
 
     override fun attrTableIds(): IntArray = TextAttributes.editIds()
@@ -82,17 +83,17 @@ import java.util.Locale
 
     override fun applyAttributes(
         view: VideoView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        blueprint.getStringAttr(Attr.VIDEO_URI)?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { view.setVideoURI(it.trim().toUri()) }
-        if (blueprint.flag(Attr.MEDIA_CONTROLLER) ==
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        frame.getStringAttr(Attr.VIDEO_URI)?.takeIf { com.morpho.core.render.WebUrls.isAllowedMedia(it) }?.let { view.setVideoURI(it.trim().toUri()) }
+        if (frame.flag(Attr.MEDIA_CONTROLLER) ==
             true
         ) {
             view.setMediaController(android.widget.MediaController(view.context).also { it.setAnchorView(view) })
         }
-        val loop = blueprint.flag(Attr.VIDEO_LOOP) == true
-        val auto = blueprint.flag(Attr.VIDEO_AUTOPLAY) == true
+        val loop = frame.flag(Attr.VIDEO_LOOP) == true
+        val auto = frame.flag(Attr.VIDEO_AUTOPLAY) == true
         if (loop || auto) {
             view.setOnPreparedListener { mp ->
                 mp.isLooping = loop

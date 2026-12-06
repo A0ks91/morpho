@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import androidx.appcompat.widget.LinearLayoutCompat
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 
 /**
  * LinearLayoutCompat is not a LinearLayout subclass, so it gets its own adapter. The attributes are read
@@ -23,10 +24,10 @@ import com.morpho.core.parser.ViewBlueprint
 
     override fun applyAttributes(
         view: LinearLayoutCompat,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        LayoutAttrParsing.orientationOrNull(blueprint)?.let { view.orientation = it }
-        LayoutAttrParsing.gravityOrNull(blueprint)?.let { view.gravity = it }
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        LayoutAttrParsing.orientationOrNull(frame)?.let { view.orientation = it }
+        LayoutAttrParsing.gravityOrNull(frame)?.let { view.gravity = it }
     }
 }

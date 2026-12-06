@@ -1,6 +1,7 @@
 package com.morpho.view.adapter
 
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 import com.morpho.module.material.R
 
@@ -10,7 +11,7 @@ import com.morpho.module.material.R
  */
 @com.morpho.annot.MorphoInternalApi public object ConstructionOverlays {
     /** BottomAppBar: addElevationShadow and removeEmbeddedFabElevation. 0 when the layout sets neither. */
-    public fun bottomAppBar(bp: ViewBlueprint): Int {
+    public fun bottomAppBar(bp: ViewFrame): Int {
         val shadow = bp.flag(Attr.S9_ADD_ELEVATION_SHADOW)
         val fab = bp.flag(Attr.S9_REMOVE_EMBEDDED_FAB_ELEVATION)
         return when {

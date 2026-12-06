@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import com.google.android.material.chip.ChipGroup
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class ChipGroupAdapter : ViewAdapter<ChipGroup> {
@@ -28,11 +29,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: ChipGroup,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         ViewPropertyApplier.applyAll(
             view,
-            blueprint,
+            frame,
             AttrHandler { v, attrId, value, _ ->
                 val cg = v as ChipGroup
                 when (attrId) {

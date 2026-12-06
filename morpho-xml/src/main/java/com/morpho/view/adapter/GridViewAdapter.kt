@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.widget.GridView
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 @com.morpho.annot.MorphoInternalApi public class GridViewAdapter : ViewAdapter<GridView>, TableDrivenAdapter {
@@ -29,10 +30,10 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: GridView,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 
 }

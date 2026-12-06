@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.widget.FrameLayout
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 import com.morpho.core.render.Attr
 
 /** Adapter for FrameLayout: common attributes plus measureAllChildren. */
@@ -23,11 +24,11 @@ import com.morpho.core.render.Attr
 
     override fun applyAttributes(
         view: FrameLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         // Shared view properties first.
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
-        AttrTable.apply(table(), view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
+        AttrTable.apply(table(), view, frame)
     }
 
 }

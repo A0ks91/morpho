@@ -3,6 +3,7 @@ package com.morpho.view.adapter
 import android.content.Context
 import android.widget.FrameLayout
 import com.morpho.core.parser.ViewBlueprint
+import com.morpho.core.parser.ViewFrame
 
 /**
  * Adapter for [FrameLayout] used as a container for Compose-integrated Morpho layouts.
@@ -15,10 +16,10 @@ internal class ComposeViewAdapter : ViewAdapter<FrameLayout> {
 
     override fun applyAttributes(
         view: FrameLayout,
-        blueprint: ViewBlueprint,
+        frame: ViewFrame,
     ) {
         // The interface default routes to DirectAttributeSetters, which is a
         // no-op; apply common attributes explicitly.
-        ViewPropertyApplier.applyCommonAttributes(view, blueprint)
+        ViewPropertyApplier.applyCommonAttributes(view, frame)
     }
 }
