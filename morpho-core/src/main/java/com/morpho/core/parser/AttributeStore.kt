@@ -56,20 +56,43 @@ public class AttributeStore private constructor(
         return if (i < 0) null else values[i]
     }
 
+    /**
+     * [key] as an Int, converting the way the packed and typed stores did: a Float truncates, a Boolean is 1 or 0.
+     * A caller asking for a float of an attribute the layout wrote as an integer (300, not 300f) must get 300, not
+     * the default - that is the difference between a value being applied and being silently dropped.
+     */
     public fun getInt(
         key: Int,
         default: Int = 0,
-    ): Int = get(key) as? Int ?: default
+    ): Int =
+        when (val v = get(key)) {
+            is Int -> v
+            is Number -> v.toInt()
+            is Boolean -> if (v) 1 else 0
+            else -> default
+        }
 
+    /** [key] as a Float, widening an Int and reading a Boolean as 1f or 0f, as the old stores did. */
     public fun getFloat(
         key: Int,
         default: Float = 0f,
-    ): Float = get(key) as? Float ?: default
+    ): Float =
+        when (val v = get(key)) {
+            is Float -> v
+            is Number -> v.toFloat()
+            is Boolean -> if (v) 1f else 0f
+            else -> default
+        }
 
     public fun getBoolean(
         key: Int,
         default: Boolean = false,
-    ): Boolean = get(key) as? Boolean ?: default
+    ): Boolean =
+        when (val v = get(key)) {
+            is Boolean -> v
+            is Number -> v.toInt() != 0
+            else -> default
+        }
 
     public fun getString(key: Int): String? = get(key) as? String
 

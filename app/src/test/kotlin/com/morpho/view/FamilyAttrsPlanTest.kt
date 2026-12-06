@@ -11,6 +11,7 @@ import com.morpho.view.adapter.FamilyAttrs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -74,5 +75,19 @@ class FamilyAttrsPlanTest {
         assertEquals(1, b.deepCopy().rareAttrKeys().size)
         b.removeAttr(Attr.S5_FIRST_BASELINE_TO_TOP_HEIGHT)
         assertEquals(0, b.rareAttrKeys().size)
+    }
+
+    @Test fun aNodeReadFromAPlanGetsItsFamilyRows() {
+        // The plan route hands the applier a node whose attributes live in one store. Before the frame carried the
+        // handler plan, this path skipped FamilyAttrs entirely and a plan node silently lost every family row.
+        val compiled = bp("\"firstBaselineToTopHeight\":300")
+        val decoded = com.morpho.core.parser.PlanCodec.decode(com.morpho.core.parser.PlanCodec.encode(compiled)).first()
+        assertNull("the decoded node carries no typed store", decoded.typedAttrs)
+        assertEquals("attr keys survive the plan", compiled.attrKeys().toList(), decoded.attrKeys().toList())
+        assertEquals("rare keys survive the plan", compiled.rareAttrKeys().toList(), decoded.rareAttrKeys().toList())
+        assertTrue("the decoded node has a rare key", decoded.rareAttrKeys().isNotEmpty())
+        val view = TextView(ctx)
+        com.morpho.view.adapter.ViewPropertyApplier.applyAll(view, decoded, null)
+        assertEquals(300, view.firstBaselineToTopHeight)
     }
 }
