@@ -128,25 +128,40 @@ public class AttributeStore private constructor(
         }
 
         public fun build(): AttributeStore {
-            // Sorted by key so every lookup is a binary search, and a repeated key keeps the value written last.
-            val order = (0 until n).sortedBy { keys[it] }
-            val outKeys = IntArray(order.size)
-            val outValues = arrayOfNulls<Any?>(order.size)
-            val outTags = ByteArray(order.size)
-            var written = 0
-            var i = 0
-            while (i < order.size) {
-                val k = keys[order[i]]
-                var last = i
-                while (last + 1 < order.size && keys[order[last + 1]] == k) last++
-                val pick = order[last]
-                outKeys[written] = k
-                outValues[written] = values[pick]
-                outTags[written] = tags[pick]
-                written++
-                i = last + 1
+            if (n == 0) return EMPTY
+            // Sorted in place by insertion: a node has a handful of keys, they usually arrive in order, and
+            // sorting a boxed index list - what a comparator sort of an IntArray costs - was allocating for
+            // every node on the read path.
+            var i = 1
+            while (i < n) {
+                val k = keys[i]
+                val v = values[i]
+                val t = tags[i]
+                var j = i - 1
+                while (j >= 0 && keys[j] > k) {
+                    keys[j + 1] = keys[j]
+                    values[j + 1] = values[j]
+                    tags[j + 1] = tags[j]
+                    j--
+                }
+                keys[j + 1] = k
+                values[j + 1] = v
+                tags[j + 1] = t
+                i++
             }
-            return AttributeStore(outKeys.copyOf(written), outValues.copyOf(written), outTags.copyOf(written))
+            // The sort is stable, so a repeated key's runs stay in write order and the last write is the one kept.
+            var written = 0
+            var r = 0
+            while (r < n) {
+                var last = r
+                while (last + 1 < n && keys[last + 1] == keys[r]) last++
+                keys[written] = keys[last]
+                values[written] = values[last]
+                tags[written] = tags[last]
+                written++
+                r = last + 1
+            }
+            return AttributeStore(keys.copyOf(written), values.copyOf(written), tags.copyOf(written))
         }
     }
 
