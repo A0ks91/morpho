@@ -87,7 +87,7 @@ public data class ViewBlueprint(
     override var handlerPlan: Any? = null
 
     /** Upper bound on [collectKeys] output: every store counted once. */
-    public fun keyCapacity(): Int =
+    override fun keyCapacity(): Int =
         store.size +
             (packedAttrs?.size ?: 0) + (typedAttrs?.let { it.intKeys.size + it.floatKeys.size + it.boolKeys.size + it.stringKeys.size } ?: 0) + attrs.size
 

@@ -67,6 +67,9 @@ public interface ViewFrame {
      */
     public fun rareAttrKeys(): IntArray
 
+    /** Upper bound on what [collectKeys] can write: every store counted once, no allocation. */
+    public fun keyCapacity(): Int
+
     /** Writes every distinct key into [out] from [offset] and returns how many. Needs [attrKeys] capacity. */
     public fun collectKeys(
         out: IntArray,

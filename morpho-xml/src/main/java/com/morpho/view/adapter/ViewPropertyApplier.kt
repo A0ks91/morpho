@@ -196,19 +196,19 @@ import com.morpho.core.render.Attr
             return changed
         }
 
-        val keys = frame.attrKeys()
-        for (i in keys.indices) {
-            val key = keys[i]
+        KeyWalk.forEach(frame) { key ->
             val value = frame.attrValue(key)
             // Strings (tag, transitionName, contentDescription) go through the setters applyStringAttrs knows.
-            if (value is String) continue
-            val raw = PackedAttributeArray.packNumber(key, value) ?: continue
-            if (padding.accept(key, raw.toInt())) continue
-            val row = if (key < rows.size) rows[key] else null
-            if (row != null) {
-                if (row.apply(view, key, raw, scratch)) changed = true
-            } else {
-                handler?.handleAttr(view, key, raw.toInt(), raw)
+            if (value !is String) {
+                val raw = PackedAttributeArray.packNumber(key, value)
+                if (raw != null && !padding.accept(key, raw.toInt())) {
+                    val row = if (key < rows.size) rows[key] else null
+                    if (row != null) {
+                        if (row.apply(view, key, raw, scratch)) changed = true
+                    } else {
+                        handler?.handleAttr(view, key, raw.toInt(), raw)
+                    }
+                }
             }
         }
         changed = finishDeferred(view, padding, scratch, changed)

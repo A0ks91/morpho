@@ -85,9 +85,7 @@ import com.morpho.core.parser.ViewFrame
         // The node's own keys, whichever store answers them: a compiled node unions its three, a node read from a
         // plan has the one. Rows are order-independent (a row with a prerequisite applies it itself), so key order
         // is the order.
-        val keys = frame.attrKeys()
-        for (i in keys.indices) {
-            val k = keys[i]
+        KeyWalk.forEach(frame) { k ->
             if (k < SIZE) table[k]?.apply(view, frame)
         }
     }

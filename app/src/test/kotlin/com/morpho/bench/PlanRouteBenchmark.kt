@@ -102,8 +102,15 @@ class PlanRouteBenchmark {
         println("PLANROUTE read new plan decode    ${stats(newParse)}")
         println("PLANROUTE read bare plan (no vars, no bindings) ${stats(bareRead)}")
         println("PLANROUTE nodes=$nodes treeDoc=${treeBytes.size}B planDoc=${planBytes.size}B planOnly=${barePlan.size}B")
-        println("PLANROUTE old tree+compile+inflate ${stats(oldTimes)} alloc=${oldBytes.average().toLong()}B")
-        println("PLANROUTE new plan+inflate         ${stats(newTimes)} alloc=${newBytes.average().toLong()}B")
+        println("PLANROUTE old tree+compile+inflate ${stats(oldTimes)} ${allocStats(oldBytes)}")
+        println("PLANROUTE new plan+inflate         ${stats(newTimes)} ${allocStats(newBytes)}")
+    }
+
+    /** Median and range, so a noisy counter shows as a range instead of being hidden by an average. */
+    private fun allocStats(bytes: LongArray): String {
+        if (bytes[0] < 0) return "alloc=unavailable"
+        val sorted = bytes.sorted()
+        return "alloc median=${sorted[sorted.size / 2]}B min=${sorted.first()}B max=${sorted.last()}B"
     }
 
     private fun stats(values: DoubleArray): String {
@@ -112,10 +119,26 @@ class PlanRouteBenchmark {
         return "median=%.1fus mean=%.1fus".format(median, values.average())
     }
 
+    /**
+     * Bytes allocated by this thread, from the JVM's own per-thread allocation counter. Not a heap-size delta: a
+     * freeMemory difference moves with GC timing and with whatever else the JVM is doing, which is why an unchanged
+     * route once measured 556,827B and then 2,043,503B. When the counter is unavailable the bench says so and the
+     * byte columns are left out rather than replaced by a guess.
+     */
     private fun allocated(): Long {
-        val rt = Runtime.getRuntime()
-        return rt.totalMemory() - rt.freeMemory()
+        val bean = allocBean ?: return -1
+        return bean.getThreadAllocatedBytes(Thread.currentThread().id)
     }
 
+    private val allocBean: com.sun.management.ThreadMXBean? by lazy {
+        val bean = java.lang.management.ManagementFactory.getThreadMXBean()
+        val sun = bean as? com.sun.management.ThreadMXBean
+        if (sun != null && sun.isThreadAllocatedMemorySupported) {
+            if (!sun.isThreadAllocatedMemoryEnabled) sun.isThreadAllocatedMemoryEnabled = true
+            sun
+        } else {
+            null
+        }
+    }
     private fun count(bp: ViewBlueprint): Int = 1 + bp.children.sumOf { count(it) }
 }
